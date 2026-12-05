@@ -500,5 +500,12 @@ extension RungsFromV340 on AppDatabase {
     // beforeOpen. The floor rises to 411 (see minimumCompatibleSchemaVersion).
     if (from < 411) await _assertPlanPrintedRuntimeColumn();
     if (from < 411) await reportProgress();
+
+    // v414 (issue #5286): dive centre prices, trip cost lines, a dive's own
+    // cost, a centre's prices-as-of date and centre tags. New synced tables
+    // and nullable or defaulted columns, re-asserted in beforeOpen. The
+    // floor does not move.
+    if (from < 414) await _assertDiveCenterPricesSchema();
+    if (from < 414) await reportProgress();
   }
 }

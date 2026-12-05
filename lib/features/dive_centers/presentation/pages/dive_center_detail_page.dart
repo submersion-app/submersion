@@ -25,6 +25,13 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_centers/presentation/widgets/gear_here_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_bought_from_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/prices_section.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_prices_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_tags_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
+import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_delete_usage.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';

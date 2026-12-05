@@ -8,6 +8,8 @@ import 'package:submersion/features/dive_centers/data/repositories/dive_center_r
 import 'package:submersion/features/dive_centers/data/services/dive_center_api_service.dart';
 import 'package:submersion/features/dive_centers/domain/constants/dive_center_field.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/domain/services/dive_center_price_sort.dart';
 import 'package:submersion/features/dive_log/data/repositories/view_config_repository.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
@@ -61,11 +63,17 @@ final diveCenterSortProvider = Provider<SortState<DiveCenterSortField>>(
 ///
 /// [diveCounts] maps a center id to its dive count; a center missing from it
 /// has none.
+///
+/// [singleDivePrices] maps a center id to the single-dive price it is
+/// compared by (issue #5286), grouped by currency with [defaultCurrency]
+/// first; a center with none comes last whichever way the sort runs.
 List<DiveCenter> applyDiveCenterSorting(
   List<DiveCenter> centers,
   SortState<DiveCenterSortField> sort,
-  Map<String, int> diveCounts,
-) {
+  Map<String, int> diveCounts, {
+  Map<String, DiveCenterPrice> singleDivePrices = const {},
+  String defaultCurrency = 'USD',
+}) {
   final sorted = List<DiveCenter>.from(centers);
 
   int compareNames(DiveCenter a, DiveCenter b) =>
@@ -86,6 +94,23 @@ List<DiveCenter> applyDiveCenterSorting(
         // Ties read A to Z whichever way the counts run.
         if (comparison == 0) return compareNames(a, b);
         return ascending ? comparison : -comparison;
+      case DiveCenterSortField.singleDivePrice:
+        final pa = singleDivePrices[a.id];
+        final pb = singleDivePrices[b.id];
+        final sameCurrency =
+            pa != null &&
+            pb != null &&
+            (pa.currency ?? defaultCurrency) ==
+                (pb.currency ?? defaultCurrency);
+        final comparison = compareBySingleDivePrice(
+          pa,
+          pb,
+          defaultCurrency: defaultCurrency,
+        );
+        if (comparison == 0) return compareNames(a, b);
+        // Only the amount within a currency turns; the currency order and
+        // the centers without a price stay put.
+        return sameCurrency && !ascending ? -comparison : comparison;
     }
   });
 

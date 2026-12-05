@@ -197,3 +197,24 @@ DateTime diveTripSuggestionDay(Dive dive) {
   final entry = dive.effectiveEntryTime;
   return DateTime(entry.year, entry.month, entry.day);
 }
+
+/// What the diver paid for the dive on its own (issue #5286), in
+/// [diveCostCurrencyField]'s currency. Empty is no cost.
+final diveCostField = EditField<Dive, double?>(
+  id: 'cost',
+  cardId: _card,
+  read: (dive) => dive.cost,
+  write: (dive, value) => value == null
+      ? dive.copyWith(clearCost: true)
+      : dive.copyWith(cost: value),
+);
+
+/// The currency of [diveCostField]; null is the diver's default currency.
+final diveCostCurrencyField = EditField<Dive, String?>(
+  id: 'costCurrency',
+  cardId: _card,
+  read: (dive) => dive.costCurrency,
+  write: (dive, value) => value == null
+      ? dive.copyWith(clearCostCurrency: true)
+      : dive.copyWith(costCurrency: value),
+);

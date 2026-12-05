@@ -80,6 +80,37 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
                   ),
                 ),
               _gatedRow(
+                BulkField.cost,
+                FormRow.text(
+                  label: l10n.diveLog_edit_row_cost,
+                  controller: _costController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  alwaysEditing: true,
+                  inputValidator: _bulkValidator(BulkField.cost),
+                ),
+              ),
+              _gatedRow(
+                BulkField.costCurrency,
+                FormRow.custom(
+                  label: l10n.diveLog_edit_row_costCurrency,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: SizedBox(
+                      width: _bulkCurrencyWidth,
+                      child: CurrencyPickerField(
+                        value:
+                            _costCurrency ?? ref.watch(defaultCurrencyProvider),
+                        label: l10n.diveLog_edit_row_costCurrency,
+                        onChanged: (code) =>
+                            _update(() => _costCurrency = code),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              _gatedRow(
                 BulkField.trip,
                 FormRow.picker(
                   label: l10n.diveLog_edit_row_trip,
@@ -401,7 +432,10 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
   /// switched off: text in a row that will not be written must not block
   /// the save (#1900 review).
   FormFieldValidator<String>? _bulkValidator(BulkField field) =>
-      _bulkEnabled.contains(field) ? numberValidator(context) : null;
+      _bulkEnabled.contains(field)
+      // A cost is never below zero, as on the dive's own Cost row (#5286).
+      ? numberValidator(context, allowNegative: field != BulkField.cost)
+      : null;
 
   /// A bulk-edit number. It has no controller of its own, so it owns one
   /// through [_bulkNumberControllers]; [_saveBulk] validates the form first,
@@ -650,3 +684,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
     });
   }
 }
+
+/// Wide enough for a three-letter code and the picker's arrow, as the fill
+/// sheet's currency field is.
+const double _bulkCurrencyWidth = 120;

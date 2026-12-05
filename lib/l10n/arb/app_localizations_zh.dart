@@ -34362,7 +34362,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tags_manage_narrowDialog_title => '从现有项目中移除此标签？';
 
   @override
-  String get tags_manage_scopeRequired => '请至少选择一项：潜水、潜水点、装备、媒体或文档';
+  String get tags_manage_scopeRequired => '请至少选择一项：潜水、潜水点、装备、媒体、文档或潜水中心';
 
   @override
   String get tags_manage_existingTagNote => '此标签已存在。保存后将为其添加所勾选的用途。';
@@ -65371,4 +65371,381 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => '任意类型';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => '价格截至';
+
+  @override
+  String get settings_conflict_field_priceKind => '价格类型';
+
+  @override
+  String get settings_conflict_field_priceUnit => '计费单位';
+
+  @override
+  String get settings_conflict_field_amount => '金额';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => '来自价格';
+
+  @override
+  String get settings_conflict_field_quantity => '数量';
+
+  @override
+  String get settings_conflict_field_unitAmount => '单价';
+
+  @override
+  String get settings_conflict_field_costStatus => '计划或已付';
+
+  @override
+  String get settings_conflict_field_paidOn => '付款日期';
+
+  @override
+  String get settings_conflict_field_appliesToCenters => '可用于潜水中心';
+
+  @override
+  String get settings_conflict_field_costCurrency => '费用币种';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => '单次潜水';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => '潜水套餐';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => '装备租赁';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => '高氧充气';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => '船费';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => '保护区费';
+
+  @override
+  String get diveCenters_prices_kind_course => '课程';
+
+  @override
+  String get diveCenters_prices_kind_custom => '其他';
+
+  @override
+  String get diveCenters_prices_unit_perDive => '每次潜水';
+
+  @override
+  String get diveCenters_prices_unit_perDay => '每天';
+
+  @override
+  String get diveCenters_prices_unit_perFill => '每次充气';
+
+  @override
+  String get diveCenters_prices_unit_each => '每项';
+
+  @override
+  String get trips_costs_status_planned => '计划';
+
+  @override
+  String get trips_costs_status_paid => '已付';
+
+  @override
+  String get diveCenters_prices_sectionTitle => '价格';
+
+  @override
+  String get diveCenters_prices_empty => '此中心暂无价格。';
+
+  @override
+  String get diveCenters_prices_add => '添加价格';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return '截至 $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => '今天已核对';
+
+  @override
+  String get diveCenters_prices_clearAsOf => '清除日期';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '每潜 $amount';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count潜套餐',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => '新价格';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => '编辑价格';
+
+  @override
+  String get diveCenters_prices_kindLabel => '类型';
+
+  @override
+  String get diveCenters_prices_labelLabel => '名称（可选）';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => '套餐潜水次数';
+
+  @override
+  String get diveCenters_prices_amountLabel => '价格';
+
+  @override
+  String get diveCenters_prices_currencyLabel => '币种';
+
+  @override
+  String get diveCenters_prices_unitLabel => '计费';
+
+  @override
+  String get diveCenters_prices_notesLabel => '备注';
+
+  @override
+  String get diveCenters_prices_amountInvalid => '请输入大于或等于零的价格';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid => '请输入潜水次数，至少为 1';
+
+  @override
+  String get tags_manage_scope_centers => '潜水中心';
+
+  @override
+  String get tags_manage_useForCenters => '用于潜水中心';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水中心',
+      one: '$count 个潜水中心',
+      zero: '0 个潜水中心',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此标签用于 $count 个潜水中心。关闭“用于潜水中心”会将其从这些潜水中心移除。',
+      one: '此标签用于 $count 个潜水中心。关闭“用于潜水中心”会将其从该潜水中心移除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水中心',
+      one: '$count 个潜水中心',
+    );
+    return '\"$tagName\"将从$_temp0中移除。此操作无法撤消。';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水中心',
+      one: '$count 个潜水中心',
+    );
+    return '这些标签将从共$_temp0中移除。此操作无法撤消。';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水中心',
+      one: '$count 个潜水中心',
+    );
+    return '这将影响共$_temp0。';
+  }
+
+  @override
+  String get query_centers_tags => '标签';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return '显示带有标签 $tag 的潜水中心';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => '单次潜水价格';
+
+  @override
+  String get diveLog_edit_row_cost => '费用';
+
+  @override
+  String get diveLog_edit_row_costCurrency => '币种';
+
+  @override
+  String get diveLog_edit_costFromPriceList => '来自中心的价格表';
+
+  @override
+  String get diveLog_detail_label_cost => '费用';
+
+  @override
+  String get trips_detail_tab_costs => '费用';
+
+  @override
+  String get trips_costs_empty => '记录此次旅行的花费：套餐、租赁、费用。计划项为估算；已付项计入支出。';
+
+  @override
+  String get trips_costs_addLine => '添加项目';
+
+  @override
+  String get trips_costs_estimate => '根据价格估算';
+
+  @override
+  String get trips_costs_markPaid => '标记为已付';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return '已付 $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return '计划 $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    return '$count 次潜水，每潜 $amount';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    return '$count 次充气（来自气瓶）';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return '潜水 $number（单独费用）';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => '一次潜水（单独费用）';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return '在 $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => '无法加载费用';
+
+  @override
+  String get trips_costs_sheetTitleNew => '新费用项';
+
+  @override
+  String get trips_costs_sheetTitleEdit => '编辑费用项';
+
+  @override
+  String get trips_costs_descriptionLabel => '用途';
+
+  @override
+  String get trips_costs_centerLabel => '潜水中心（可选）';
+
+  @override
+  String get trips_costs_noCenter => '无';
+
+  @override
+  String get trips_costs_quantityLabel => '数量';
+
+  @override
+  String get trips_costs_unitAmountLabel => '单价';
+
+  @override
+  String get trips_costs_paidOnLabel => '付款日期';
+
+  @override
+  String get trips_costs_quantityInvalid => '请输入大于零的数量';
+
+  @override
+  String get trips_costs_estimate_center => '潜水中心';
+
+  @override
+  String get trips_costs_estimate_dives => '行程潜水次数';
+
+  @override
+  String get trips_costs_estimate_currency => '价格币种';
+
+  @override
+  String get trips_costs_estimate_suggested => '最便宜的组合';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    return '$count 次潜水共 $amount';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    return '$count 次单次潜水：$amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => '另外添加';
+
+  @override
+  String get trips_costs_estimate_add => '添加为计划项';
+
+  @override
+  String get trips_costs_estimate_noDivePrices => '此中心暂无潜水价格。';
+
+  @override
+  String get trips_costs_estimate_noCenters => '尚无中心有价格。请在中心页面添加。';
+
+  @override
+  String get insights_spending_title => '潜水支出';
+
+  @override
+  String get insights_spending_subtitle => '已付行程费用、充气和潜水';
+
+  @override
+  String get insights_spending_total => '已花费';
+
+  @override
+  String get insights_spending_perDive => '每次潜水';
+
+  @override
+  String get insights_spending_byYear => '按年份';
+
+  @override
+  String get insights_spending_byCenter => '按潜水中心';
+
+  @override
+  String get insights_spending_noCenter => '无潜水中心';
+
+  @override
+  String get insights_spending_empty => '尚未记录费用。请在行程的“费用”标签或潜水的“详情”中添加。';
+
+  @override
+  String get insights_spending_error => '无法加载潜水支出';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return '一个套餐最多包含 $max 次潜水';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return '请输入不超过 $max 次潜水';
+  }
 }

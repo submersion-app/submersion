@@ -12,6 +12,7 @@ import 'package:submersion/features/agent_access/data/writes/families/dive_notes
 import 'package:submersion/features/agent_access/data/writes/families/trip_rules.dart'
     show foreignSlotLinks;
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
+import 'package:submersion/features/agent_access/data/writes/families/service_ledger_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
@@ -83,6 +84,9 @@ class DiveWrites extends WritableEntry {
     'dive_operator': _text,
     'boat_name': _text,
     'boat_captain': _text,
+    // What the dive cost on its own (issue #5286).
+    'cost': const FieldCodec.number(min: 0, max: 1000000, nullable: true),
+    'cost_currency': currencyCodec,
     'dive_master': _text,
     'buddy': _text,
     'current_direction': FieldCodec.enumName(
@@ -473,6 +477,8 @@ class DiveWrites extends WritableEntry {
         diveOperator: v['dive_operator'] as String?,
         boatName: v['boat_name'] as String?,
         boatCaptain: v['boat_captain'] as String?,
+        cost: (v['cost'] as num?)?.toDouble(),
+        costCurrency: v['cost_currency'] as String?,
         diveMaster: v['dive_master'] as String?,
         buddy: v['buddy'] as String?,
         currentDirection: _enum(
@@ -624,6 +630,10 @@ class DiveWrites extends WritableEntry {
       diveOperator: field('dive_operator'),
       boatName: field('boat_name'),
       boatCaptain: field('boat_captain'),
+      cost: v.containsKey('cost')
+          ? Value((v['cost'] as num?)?.toDouble())
+          : const Value.absent(),
+      costCurrency: field('cost_currency'),
       diveMaster: field('dive_master'),
       buddy: field('buddy'),
       currentDirection: field('current_direction'),

@@ -57564,7 +57564,7 @@ abstract class AppLocalizations {
   /// No description provided for @tags_manage_scopeRequired.
   ///
   /// In en, this message translates to:
-  /// **'Choose at least one: dives, sites, equipment, media, or documents'**
+  /// **'Choose at least one: dives, sites, equipment, media, documents, or dive centers'**
   String get tags_manage_scopeRequired;
 
   /// No description provided for @tags_manage_existingTagNote.
@@ -108755,6 +108755,612 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any type'**
   String get equipment_typePicker_anyType;
+
+  /// Sync conflict field: the date a dive center's price list was last checked
+  ///
+  /// In en, this message translates to:
+  /// **'Prices as of'**
+  String get settings_conflict_field_pricesAsOf;
+
+  /// Sync conflict field: what a price or cost line is for (single dive, package, rental...)
+  ///
+  /// In en, this message translates to:
+  /// **'Price type'**
+  String get settings_conflict_field_priceKind;
+
+  /// Sync conflict field: what a dive center price is charged per (dive, day, fill, each)
+  ///
+  /// In en, this message translates to:
+  /// **'Charged per'**
+  String get settings_conflict_field_priceUnit;
+
+  /// Sync conflict field: a price's amount
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get settings_conflict_field_amount;
+
+  /// Sync conflict field: the dive center price a trip cost line was made from
+  ///
+  /// In en, this message translates to:
+  /// **'From price'**
+  String get settings_conflict_field_sourcePriceId;
+
+  /// Sync conflict field: how many of a trip cost line's unit price
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get settings_conflict_field_quantity;
+
+  /// Sync conflict field: the price of one unit on a trip cost line
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get settings_conflict_field_unitAmount;
+
+  /// Sync conflict field: whether a trip cost line is planned or paid
+  ///
+  /// In en, this message translates to:
+  /// **'Planned or paid'**
+  String get settings_conflict_field_costStatus;
+
+  /// Sync conflict field: the date a trip cost line was paid
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get settings_conflict_field_paidOn;
+
+  /// Sync conflict field: whether a tag is offered on dive centers
+  ///
+  /// In en, this message translates to:
+  /// **'Offered on dive centers'**
+  String get settings_conflict_field_appliesToCenters;
+
+  /// Sync conflict field: the currency of a dive's own cost
+  ///
+  /// In en, this message translates to:
+  /// **'Cost currency'**
+  String get settings_conflict_field_costCurrency;
+
+  /// Dive center price kind: the price of one dive
+  ///
+  /// In en, this message translates to:
+  /// **'Single dive'**
+  String get diveCenters_prices_kind_singleDive;
+
+  /// Dive center price kind: a package of several dives for one price
+  ///
+  /// In en, this message translates to:
+  /// **'Dive package'**
+  String get diveCenters_prices_kind_divePackage;
+
+  /// Dive center price kind: renting gear
+  ///
+  /// In en, this message translates to:
+  /// **'Gear rental'**
+  String get diveCenters_prices_kind_gearRental;
+
+  /// Dive center price kind: a nitrox cylinder fill
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox fill'**
+  String get diveCenters_prices_kind_nitrox;
+
+  /// Dive center price kind: a boat fee
+  ///
+  /// In en, this message translates to:
+  /// **'Boat fee'**
+  String get diveCenters_prices_kind_boatFee;
+
+  /// Dive center price kind: a marine park or reserve fee
+  ///
+  /// In en, this message translates to:
+  /// **'Park fee'**
+  String get diveCenters_prices_kind_parkFee;
+
+  /// Dive center price kind: a training course
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get diveCenters_prices_kind_course;
+
+  /// Dive center price kind: anything else, named by the diver
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get diveCenters_prices_kind_custom;
+
+  /// Dive center price unit, shown after an amount: EUR 45 per dive
+  ///
+  /// In en, this message translates to:
+  /// **'per dive'**
+  String get diveCenters_prices_unit_perDive;
+
+  /// Dive center price unit, shown after an amount: EUR 25 per day
+  ///
+  /// In en, this message translates to:
+  /// **'per day'**
+  String get diveCenters_prices_unit_perDay;
+
+  /// Dive center price unit, shown after an amount: EUR 8 per fill
+  ///
+  /// In en, this message translates to:
+  /// **'per fill'**
+  String get diveCenters_prices_unit_perFill;
+
+  /// Dive center price unit: the amount is for the whole item (a package, a course, a fee)
+  ///
+  /// In en, this message translates to:
+  /// **'each'**
+  String get diveCenters_prices_unit_each;
+
+  /// Trip cost line status: an estimate, not yet paid
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get trips_costs_status_planned;
+
+  /// Trip cost line status: money actually paid
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get trips_costs_status_paid;
+
+  /// Dive center page: title of the price list card
+  ///
+  /// In en, this message translates to:
+  /// **'Prices'**
+  String get diveCenters_prices_sectionTitle;
+
+  /// Dive center price card: shown while the center has no prices
+  ///
+  /// In en, this message translates to:
+  /// **'No prices for this center yet.'**
+  String get diveCenters_prices_empty;
+
+  /// Dive center price card: tooltip of the add button
+  ///
+  /// In en, this message translates to:
+  /// **'Add price'**
+  String get diveCenters_prices_add;
+
+  /// Dive center price card: when the diver last checked the prices, e.g. 'as of Mar 2026'
+  ///
+  /// In en, this message translates to:
+  /// **'as of {date}'**
+  String diveCenters_prices_asOf(String date);
+
+  /// Dive center price card editor: sets the prices' as-of date to today
+  ///
+  /// In en, this message translates to:
+  /// **'Checked today'**
+  String get diveCenters_prices_checkedToday;
+
+  /// Dive center price card editor: removes the prices' as-of date
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get diveCenters_prices_clearAsOf;
+
+  /// Dive center price card: what one dive costs in a package, e.g. '€40.00 a dive'
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a dive'**
+  String diveCenters_prices_perDive(String amount);
+
+  /// Dive center price: the name of a dive package that has no name of its own
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count}-dive package} other{{count}-dive package}}'**
+  String diveCenters_prices_packageName(int count);
+
+  /// Dive center price sheet title when adding
+  ///
+  /// In en, this message translates to:
+  /// **'New price'**
+  String get diveCenters_prices_sheetTitleNew;
+
+  /// Dive center price sheet title when editing
+  ///
+  /// In en, this message translates to:
+  /// **'Edit price'**
+  String get diveCenters_prices_sheetTitleEdit;
+
+  /// Dive center price sheet: the kind of price field
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get diveCenters_prices_kindLabel;
+
+  /// Dive center price sheet: the diver's own name for the price; blank uses the type
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get diveCenters_prices_labelLabel;
+
+  /// Dive center price sheet: how many dives a package covers
+  ///
+  /// In en, this message translates to:
+  /// **'Dives in the package'**
+  String get diveCenters_prices_diveCountLabel;
+
+  /// Dive center price sheet: the amount field; for a package, the whole package's price
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get diveCenters_prices_amountLabel;
+
+  /// Dive center price sheet: the currency field
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get diveCenters_prices_currencyLabel;
+
+  /// Dive center price sheet: what the price is charged per (per dive, per day...)
+  ///
+  /// In en, this message translates to:
+  /// **'Charged'**
+  String get diveCenters_prices_unitLabel;
+
+  /// Dive center price sheet: notes field
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get diveCenters_prices_notesLabel;
+
+  /// Dive center price sheet: error when the price is missing or negative
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price of zero or more'**
+  String get diveCenters_prices_amountInvalid;
+
+  /// Dive center price sheet: error when a package has no valid dive count
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many dives, 1 or more'**
+  String get diveCenters_prices_diveCountInvalid;
+
+  /// Tag scope name: dive centers
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centers'**
+  String get tags_manage_scope_centers;
+
+  /// Tag editor checkbox: offer the tag on dive centers
+  ///
+  /// In en, this message translates to:
+  /// **'Use for dive centers'**
+  String get tags_manage_useForCenters;
+
+  /// No description provided for @tags_manage_centerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 dive centers} =1{{count} dive center} other{{count} dive centers}}'**
+  String tags_manage_centerCount(int count);
+
+  /// No description provided for @tags_manage_narrowDialog_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This tag is on {count} dive center. Turning off \"Use for dive centers\" removes it from that dive center.} other{This tag is on {count} dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.}}'**
+  String tags_manage_narrowDialog_centers(int count);
+
+  /// No description provided for @tags_manage_deleteMessage_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{tagName}\" will be removed from {count, plural, =1{{count} dive center} other{{count} dive centers}}. This cannot be undone.'**
+  String tags_manage_deleteMessage_centers(String tagName, int count);
+
+  /// No description provided for @tags_manage_bulkDeleteMessage_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'These tags will be removed from {count, plural, =1{{count} dive center} other{{count} dive centers}} total. This cannot be undone.'**
+  String tags_manage_bulkDeleteMessage_centers(int count);
+
+  /// No description provided for @tags_manage_mergeAffected_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'This will affect {count, plural, =1{{count} dive center} other{{count} dive centers}} total.'**
+  String tags_manage_mergeAffected_centers(int count);
+
+  /// Query language: a dive center's tags relation
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get query_centers_tags;
+
+  /// Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag
+  ///
+  /// In en, this message translates to:
+  /// **'Show dive centers tagged {tag}'**
+  String diveCenters_detail_showCentersWith(String tag);
+
+  /// Dive center list sort field: by the center's single-dive price
+  ///
+  /// In en, this message translates to:
+  /// **'Single-dive price'**
+  String get enum_sortField_singleDivePrice;
+
+  /// Dive Details card: what the diver paid for this dive on its own
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get diveLog_edit_row_cost;
+
+  /// Dive Details card: the currency of the dive's cost
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get diveLog_edit_row_costCurrency;
+
+  /// Dive Details card: tooltip of the offer to fill the cost from the dive center's single-dive price
+  ///
+  /// In en, this message translates to:
+  /// **'From the center\'s price list'**
+  String get diveLog_edit_costFromPriceList;
+
+  /// Dive detail: label of the dive's own cost
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get diveLog_detail_label_cost;
+
+  /// Trip page tab: the trip's costs
+  ///
+  /// In en, this message translates to:
+  /// **'Costs'**
+  String get trips_detail_tab_costs;
+
+  /// Trip Costs tab: shown while the trip has no costs
+  ///
+  /// In en, this message translates to:
+  /// **'Record what this trip costs: packages, rentals, fees. Planned lines are an estimate; paid lines count as spent.'**
+  String get trips_costs_empty;
+
+  /// Trip Costs tab: button that adds a cost line
+  ///
+  /// In en, this message translates to:
+  /// **'Add line'**
+  String get trips_costs_addLine;
+
+  /// Trip Costs tab: button that builds planned lines from a dive center's prices
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate from prices'**
+  String get trips_costs_estimate;
+
+  /// Trip Costs tab: marks a planned line as paid
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get trips_costs_markPaid;
+
+  /// Trip Costs tab totals: money paid in one currency
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String trips_costs_totalPaid(String amount);
+
+  /// Trip Costs tab totals: planned (estimated) money in one currency
+  ///
+  /// In en, this message translates to:
+  /// **'Planned {amount}'**
+  String trips_costs_totalPlanned(String amount);
+
+  /// Trip Costs tab totals: money paid per logged dive
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a dive over {count, plural, =1{{count} dive} other{{count} dives}}'**
+  String trips_costs_perDive(String amount, int count);
+
+  /// Trip Costs tab: the row summing the trip's cylinder fills with a cost
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} fill (from cylinders)} other{{count} fills (from cylinders)}}'**
+  String trips_costs_fillsRow(int count);
+
+  /// Trip Costs tab: a dive on the trip with its own cost
+  ///
+  /// In en, this message translates to:
+  /// **'Dive {number} (own cost)'**
+  String trips_costs_diveRow(int number);
+
+  /// Trip Costs tab: a dive with no number with its own cost
+  ///
+  /// In en, this message translates to:
+  /// **'A dive (own cost)'**
+  String get trips_costs_diveRowUnnumbered;
+
+  /// Trip Costs tab: a line that belongs to a side trip
+  ///
+  /// In en, this message translates to:
+  /// **'On {name}'**
+  String trips_costs_onSideTrip(String name);
+
+  /// Trip Costs tab: the costs could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the costs'**
+  String get trips_costs_errorLoading;
+
+  /// Trip cost line sheet title when adding
+  ///
+  /// In en, this message translates to:
+  /// **'New cost line'**
+  String get trips_costs_sheetTitleNew;
+
+  /// Trip cost line sheet title when editing
+  ///
+  /// In en, this message translates to:
+  /// **'Edit cost line'**
+  String get trips_costs_sheetTitleEdit;
+
+  /// Trip cost line sheet: what the money was for
+  ///
+  /// In en, this message translates to:
+  /// **'What it was for'**
+  String get trips_costs_descriptionLabel;
+
+  /// Trip cost line sheet: the dive center charged, optional
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center (optional)'**
+  String get trips_costs_centerLabel;
+
+  /// Trip cost line sheet: no dive center chosen
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get trips_costs_noCenter;
+
+  /// Trip cost line sheet: how many
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get trips_costs_quantityLabel;
+
+  /// Trip cost line sheet: the price of one
+  ///
+  /// In en, this message translates to:
+  /// **'Price each'**
+  String get trips_costs_unitAmountLabel;
+
+  /// Trip cost line sheet: the date a line was paid
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get trips_costs_paidOnLabel;
+
+  /// Trip cost line sheet: error for a missing or non-positive quantity
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity above zero'**
+  String get trips_costs_quantityInvalid;
+
+  /// Estimate sheet: the dive center whose prices are used
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center'**
+  String get trips_costs_estimate_center;
+
+  /// Estimate sheet: how many dives the trip is expected to hold
+  ///
+  /// In en, this message translates to:
+  /// **'Dives on the trip'**
+  String get trips_costs_estimate_dives;
+
+  /// Estimate sheet: which currency's dive prices to combine
+  ///
+  /// In en, this message translates to:
+  /// **'Prices in'**
+  String get trips_costs_estimate_currency;
+
+  /// Estimate sheet: heading of the cheapest mix of dive packages
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest mix of dives'**
+  String get trips_costs_estimate_suggested;
+
+  /// Estimate sheet: total of the suggested mix and how many dives it buys
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for {count, plural, =1{{count} dive} other{{count} dives}}'**
+  String trips_costs_estimate_total(String amount, int count);
+
+  /// Estimate sheet: what the same dives cost bought one at a time
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} single dive} other{{count} single dives}}: {amount}'**
+  String trips_costs_estimate_singles(String amount, int count);
+
+  /// Estimate sheet: heading of the center's other prices to add
+  ///
+  /// In en, this message translates to:
+  /// **'Also add'**
+  String get trips_costs_estimate_extras;
+
+  /// Estimate sheet: adds the chosen prices as planned lines
+  ///
+  /// In en, this message translates to:
+  /// **'Add as planned lines'**
+  String get trips_costs_estimate_add;
+
+  /// Estimate sheet: the chosen center has no dive prices
+  ///
+  /// In en, this message translates to:
+  /// **'This center has no dive prices yet.'**
+  String get trips_costs_estimate_noDivePrices;
+
+  /// Estimate sheet: no dive center has prices yet
+  ///
+  /// In en, this message translates to:
+  /// **'No dive center has prices yet. Add them on a center\'s page.'**
+  String get trips_costs_estimate_noCenters;
+
+  /// Insights section title: what diving has cost
+  ///
+  /// In en, this message translates to:
+  /// **'Dive spending'**
+  String get insights_spending_title;
+
+  /// Insights Dive spending subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Paid trip costs, fills and dives'**
+  String get insights_spending_subtitle;
+
+  /// Insights Dive spending: label under the total spent
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get insights_spending_total;
+
+  /// Insights Dive spending: label under the cost per dive
+  ///
+  /// In en, this message translates to:
+  /// **'Per dive'**
+  String get insights_spending_perDive;
+
+  /// Insights Dive spending: heading of the per-year chart
+  ///
+  /// In en, this message translates to:
+  /// **'By year'**
+  String get insights_spending_byYear;
+
+  /// Insights Dive spending: heading of the per-center list
+  ///
+  /// In en, this message translates to:
+  /// **'By dive center'**
+  String get insights_spending_byCenter;
+
+  /// Insights Dive spending: money with no dive center
+  ///
+  /// In en, this message translates to:
+  /// **'No dive center'**
+  String get insights_spending_noCenter;
+
+  /// Insights Dive spending: shown with no costs recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No costs recorded yet. Add them on a trip\'s Costs tab or a dive\'s Details.'**
+  String get insights_spending_empty;
+
+  /// Insights Dive spending: the report could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load dive spending'**
+  String get insights_spending_error;
+
+  /// Dive center price sheet: error when a package's dive count is above the limit
+  ///
+  /// In en, this message translates to:
+  /// **'A package covers at most {max} dives'**
+  String diveCenters_prices_diveCountTooMany(int max);
+
+  /// Trip cost estimate sheet: error when the trip's dive count is above the limit
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {max} dives or fewer'**
+  String trips_costs_estimate_divesTooMany(int max);
 }
 
 class _AppLocalizationsDelegate

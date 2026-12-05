@@ -36304,7 +36304,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Kies er minstens één: duiken, duikstekken, uitrusting, media of documenten';
+      'Kies er minstens één: duiken, duikstekken, uitrusting, media, documenten of duikcentra';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -69327,4 +69327,418 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Elk type';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Prijzen per';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Prijssoort';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Berekend per';
+
+  @override
+  String get settings_conflict_field_amount => 'Bedrag';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'Uit prijs';
+
+  @override
+  String get settings_conflict_field_quantity => 'Aantal';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Prijs per stuk';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Gepland of betaald';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Betaald op';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Aangeboden bij duikcentra';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Valuta van de kosten';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Losse duik';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Duikpakket';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Uitrustingshuur';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Nitroxvulling';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Bootkosten';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Parkentree';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Cursus';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Overig';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'per duik';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'per dag';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'per vulling';
+
+  @override
+  String get diveCenters_prices_unit_each => 'per stuk';
+
+  @override
+  String get trips_costs_status_planned => 'Gepland';
+
+  @override
+  String get trips_costs_status_paid => 'Betaald';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Prijzen';
+
+  @override
+  String get diveCenters_prices_empty => 'Nog geen prijzen voor dit centrum.';
+
+  @override
+  String get diveCenters_prices_add => 'Prijs toevoegen';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'per $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Vandaag gecontroleerd';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Datum wissen';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount per duik';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pakket van $count duiken',
+      one: 'Pakket van $count duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'Nieuwe prijs';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Prijs bewerken';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Soort';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Naam (optioneel)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Duiken in het pakket';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Prijs';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Valuta';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Berekend';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Notities';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Voer een prijs van nul of meer in';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Voer het aantal duiken in, 1 of meer';
+
+  @override
+  String get tags_manage_scope_centers => 'Duikcentra';
+
+  @override
+  String get tags_manage_useForCenters => 'Gebruiken voor duikcentra';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '$count duikcentrum',
+      zero: '0 duikcentra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Deze tag staat op $count duikcentra. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van die duikcentra verwijderd.',
+      one:
+          'Deze tag staat op $count duikcentrum. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van dat duikcentrum verwijderd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '$count duikcentrum',
+    );
+    return '\"$tagName\" wordt verwijderd van $_temp0. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '$count duikcentrum',
+    );
+    return 'Deze tags worden in totaal van $_temp0 verwijderd. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '$count duikcentrum',
+    );
+    return 'Dit heeft in totaal invloed op $_temp0.';
+  }
+
+  @override
+  String get query_centers_tags => 'Tags';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'Duikcentra met tag $tag tonen';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Prijs per duik';
+
+  @override
+  String get diveLog_edit_row_cost => 'Kosten';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Valuta';
+
+  @override
+  String get diveLog_edit_costFromPriceList =>
+      'Uit de prijslijst van het centrum';
+
+  @override
+  String get diveLog_detail_label_cost => 'Kosten';
+
+  @override
+  String get trips_detail_tab_costs => 'Kosten';
+
+  @override
+  String get trips_costs_empty =>
+      'Leg vast wat deze reis kost: pakketten, huur, kosten. Geplande regels zijn een schatting; betaalde regels tellen als uitgegeven.';
+
+  @override
+  String get trips_costs_addLine => 'Regel toevoegen';
+
+  @override
+  String get trips_costs_estimate => 'Schatten uit prijzen';
+
+  @override
+  String get trips_costs_markPaid => 'Markeren als betaald';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'Betaald $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'Gepland $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return '$amount per duik over $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vullingen (uit flessen)',
+      one: '$count vulling (uit flessen)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'Duik $number (eigen kosten)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'Een duik (eigen kosten)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'Op $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'De kosten konden niet worden geladen';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'Nieuwe kostenregel';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'Kostenregel bewerken';
+
+  @override
+  String get trips_costs_descriptionLabel => 'Waarvoor';
+
+  @override
+  String get trips_costs_centerLabel => 'Duikcentrum (optioneel)';
+
+  @override
+  String get trips_costs_noCenter => 'Geen';
+
+  @override
+  String get trips_costs_quantityLabel => 'Aantal';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'Prijs per stuk';
+
+  @override
+  String get trips_costs_paidOnLabel => 'Betaald op';
+
+  @override
+  String get trips_costs_quantityInvalid => 'Voer een aantal boven nul in';
+
+  @override
+  String get trips_costs_estimate_center => 'Duikcentrum';
+
+  @override
+  String get trips_costs_estimate_dives => 'Duiken op de reis';
+
+  @override
+  String get trips_costs_estimate_currency => 'Prijzen in';
+
+  @override
+  String get trips_costs_estimate_suggested => 'Goedkoopste combinatie';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return '$amount voor $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count losse duiken',
+      one: '$count losse duik',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'Ook toevoegen';
+
+  @override
+  String get trips_costs_estimate_add => 'Toevoegen als geplande regels';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'Dit centrum heeft nog geen duikprijzen.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'Nog geen centrum heeft prijzen. Voeg ze toe op de pagina van een centrum.';
+
+  @override
+  String get insights_spending_title => 'Duikuitgaven';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Betaalde reiskosten, vullingen en duiken';
+
+  @override
+  String get insights_spending_total => 'Uitgegeven';
+
+  @override
+  String get insights_spending_perDive => 'Per duik';
+
+  @override
+  String get insights_spending_byYear => 'Per jaar';
+
+  @override
+  String get insights_spending_byCenter => 'Per duikcentrum';
+
+  @override
+  String get insights_spending_noCenter => 'Geen duikcentrum';
+
+  @override
+  String get insights_spending_empty =>
+      'Nog geen kosten vastgelegd. Voeg ze toe op het tabblad Kosten van een reis of bij de Details van een duik.';
+
+  @override
+  String get insights_spending_error =>
+      'Duikuitgaven konden niet worden geladen';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Een pakket omvat hoogstens $max duiken';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Voer $max duiken of minder in';
+  }
 }

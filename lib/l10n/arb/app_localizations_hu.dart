@@ -36343,7 +36343,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Válasszon legalább egyet: merülések, merülőhelyek, felszerelés, média vagy dokumentumok';
+      'Válasszon legalább egyet: merülések, merülőhelyek, felszerelés, média, dokumentumok vagy búvárközpontok';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -69334,4 +69334,393 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Bármely típus';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Árak dátuma';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Ár típusa';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Elszámolás egysége';
+
+  @override
+  String get settings_conflict_field_amount => 'Összeg';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'Árból';
+
+  @override
+  String get settings_conflict_field_quantity => 'Mennyiség';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Egységár';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Tervezett vagy fizetett';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Fizetés dátuma';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Merülőközpontokhoz elérhető';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Költség pénzneme';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Egyszeri merülés';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Merülőcsomag';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Felszerelésbérlés';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Nitrox töltés';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Hajódíj';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Parkbelépő';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Tanfolyam';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Egyéb';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'merülésenként';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'naponta';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'töltésenként';
+
+  @override
+  String get diveCenters_prices_unit_each => 'darabonként';
+
+  @override
+  String get trips_costs_status_planned => 'Tervezett';
+
+  @override
+  String get trips_costs_status_paid => 'Fizetve';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Árak';
+
+  @override
+  String get diveCenters_prices_empty =>
+      'Ehhez a központhoz még nincsenek árak.';
+
+  @override
+  String get diveCenters_prices_add => 'Ár hozzáadása';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return '$date szerint';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Ma ellenőrizve';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Dátum törlése';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount merülésenként';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülésből álló csomag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'Új ár';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Ár szerkesztése';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Típus';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Név (nem kötelező)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Merülések a csomagban';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Ár';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Pénznem';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Elszámolás';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Jegyzetek';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Adj meg nulla vagy nagyobb árat';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Add meg a merülések számát, legalább 1';
+
+  @override
+  String get tags_manage_scope_centers => 'Búvárközpontok';
+
+  @override
+  String get tags_manage_useForCenters => 'Búvárközpontokhoz';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpont',
+      one: '$count búvárközpont',
+      zero: '0 búvárközpont',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ez a címke $count búvárközponton szerepel. A „Búvárközpontokhoz” kikapcsolása eltávolítja ezekről a búvárközpontokról.',
+      one:
+          'Ez a címke $count búvárközponton szerepel. A „Búvárközpontokhoz” kikapcsolása eltávolítja erről a búvárközpontról.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpontról',
+      one: '$count búvárközpontról',
+    );
+    return 'A(z) \"$tagName\" eltávolításra kerül $_temp0. Ez nem vonható vissza.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpontról',
+      one: '$count búvárközpontról',
+    );
+    return 'Ezek a címkék eltávolításra kerülnek összesen $_temp0. Ez nem vonható vissza.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpontot',
+      one: '$count búvárközpontot',
+    );
+    return 'Ez összesen $_temp0 érint.';
+  }
+
+  @override
+  String get query_centers_tags => 'Címkék';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return '$tag címkéjű búvárközpontok megjelenítése';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Egyszeri merülés ára';
+
+  @override
+  String get diveLog_edit_row_cost => 'Költség';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Pénznem';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'A központ árlistájából';
+
+  @override
+  String get diveLog_detail_label_cost => 'Költség';
+
+  @override
+  String get trips_detail_tab_costs => 'Költségek';
+
+  @override
+  String get trips_costs_empty =>
+      'Rögzítsd, mennyibe kerül ez az út: csomagok, bérlés, díjak. A tervezett tételek becslések; a fizetettek kiadásnak számítanak.';
+
+  @override
+  String get trips_costs_addLine => 'Tétel hozzáadása';
+
+  @override
+  String get trips_costs_estimate => 'Becslés az árakból';
+
+  @override
+  String get trips_costs_markPaid => 'Fizetettnek jelöl';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'Fizetve $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'Tervezett $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    return '$amount merülésenként, $count merülés alapján';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    return '$count töltés (a palackokból)';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return '$number. merülés (saját költség)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'Egy merülés (saját költség)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return '$name úton';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'A költségek nem tölthetők be';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'Új költségtétel';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'Költségtétel szerkesztése';
+
+  @override
+  String get trips_costs_descriptionLabel => 'Mire';
+
+  @override
+  String get trips_costs_centerLabel => 'Búvárközpont (nem kötelező)';
+
+  @override
+  String get trips_costs_noCenter => 'Nincs';
+
+  @override
+  String get trips_costs_quantityLabel => 'Mennyiség';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'Egységár';
+
+  @override
+  String get trips_costs_paidOnLabel => 'Fizetés dátuma';
+
+  @override
+  String get trips_costs_quantityInvalid =>
+      'Adj meg nullánál nagyobb mennyiséget';
+
+  @override
+  String get trips_costs_estimate_center => 'Búvárközpont';
+
+  @override
+  String get trips_costs_estimate_dives => 'Merülések az úton';
+
+  @override
+  String get trips_costs_estimate_currency => 'Árak pénzneme';
+
+  @override
+  String get trips_costs_estimate_suggested => 'Legolcsóbb összeállítás';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    return '$amount $count merülésért';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    return '$count egyszeri merülés: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'Továbbá';
+
+  @override
+  String get trips_costs_estimate_add => 'Hozzáadás tervezett tételként';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'Ennek a központnak még nincsenek merülési árai.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'Még egyik központnak sincsenek árai. Add meg őket egy központ oldalán.';
+
+  @override
+  String get insights_spending_title => 'Merülési kiadások';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Kifizetett úti költségek, töltések és merülések';
+
+  @override
+  String get insights_spending_total => 'Elköltve';
+
+  @override
+  String get insights_spending_perDive => 'Merülésenként';
+
+  @override
+  String get insights_spending_byYear => 'Évenként';
+
+  @override
+  String get insights_spending_byCenter => 'Búvárközpontonként';
+
+  @override
+  String get insights_spending_noCenter => 'Nincs búvárközpont';
+
+  @override
+  String get insights_spending_empty =>
+      'Még nincs rögzített költség. Add meg egy út Költségek lapján vagy egy merülés Részleteinél.';
+
+  @override
+  String get insights_spending_error => 'A merülési kiadások nem tölthetők be';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Egy csomag legfeljebb $max merülést tartalmaz';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Legfeljebb $max merülést adj meg';
+  }
 }

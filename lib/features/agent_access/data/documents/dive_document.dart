@@ -100,6 +100,8 @@ Map<String, Object?> diveDocument(Dive dive) {
     'weight_type': dive.weightType?.name,
     'weighting_feedback': dive.weightingFeedback?.name,
     'weighting_feedback_kg': dive.weightingFeedbackKg,
+    'cost': dive.cost,
+    'cost_currency': dive.costCurrency,
     'setpoint_low_bar': dive.setpointLow,
     'setpoint_high_bar': dive.setpointHigh,
     'setpoint_deco_bar': dive.setpointDeco,

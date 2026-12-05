@@ -28,13 +28,17 @@ class PlacesSeeder implements DemoSeeder {
   String get name => 'tags, species, sites and centres';
 
   static const _tags = <String, (String, Set<TagScope>)>{
-    'Favourite': ('#E53935', {TagScope.dives, TagScope.sites, TagScope.media}),
+    'Favourite': (
+      '#E53935',
+      {TagScope.dives, TagScope.sites, TagScope.media, TagScope.centers},
+    ),
     'Photo': ('#1E88E5', {TagScope.dives, TagScope.media}),
     'Training': ('#43A047', {TagScope.dives, TagScope.documents}),
     'Wreck': ('#6D4C41', {TagScope.dives, TagScope.sites}),
     'Current': ('#00897B', {TagScope.dives, TagScope.sites}),
     'Travel kit': ('#8E24AA', {TagScope.equipment}),
     'Needs service': ('#FB8C00', {TagScope.equipment}),
+    'Go back': ('#3949AB', {TagScope.centers}),
   };
 
   static const _tankNotes = [

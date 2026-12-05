@@ -2578,6 +2578,8 @@ class DiveRepository {
                 weightType: Value(dive.weightType?.name),
                 weightingFeedback: Value(dive.weightingFeedback?.name),
                 weightingFeedbackKg: Value(dive.weightingFeedbackKg),
+                cost: Value(dive.cost),
+                costCurrency: Value(dive.costCurrency),
                 // Favorite flag
                 isFavorite: Value(dive.isFavorite),
                 excludedFromStats: Value(dive.excludedFromStats),
@@ -2926,6 +2928,8 @@ class DiveRepository {
             weightType: Value(dive.weightType?.name),
             weightingFeedback: Value(dive.weightingFeedback?.name),
             weightingFeedbackKg: Value(dive.weightingFeedbackKg),
+            cost: Value(dive.cost),
+            costCurrency: Value(dive.costCurrency),
             // Favorite flag
             isFavorite: Value(dive.isFavorite),
             excludedFromStats: Value(dive.excludedFromStats),
@@ -5376,6 +5380,8 @@ class DiveRepository {
             )
           : null,
       weightingFeedbackKg: row.weightingFeedbackKg,
+      cost: row.cost,
+      costCurrency: row.costCurrency,
       // Weather conditions
       windSpeed: row.windSpeed,
       windDirection: row.windDirection != null
@@ -5851,6 +5857,8 @@ class DiveRepository {
             )
           : null,
       weightingFeedbackKg: row.weightingFeedbackKg,
+      cost: row.cost,
+      costCurrency: row.costCurrency,
       // Weather conditions
       windSpeed: row.windSpeed,
       windDirection: row.windDirection != null

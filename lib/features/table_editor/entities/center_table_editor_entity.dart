@@ -123,6 +123,7 @@ class CenterTableEditorEntity
       fillClosesAt: c.fillClosesAt,
       isPermanentlyClosed: c.isPermanentlyClosed,
       logo: c.logo,
+      pricesAsOf: c.pricesAsOf,
       createdAt: c.createdAt,
       updatedAt: c.updatedAt,
     );

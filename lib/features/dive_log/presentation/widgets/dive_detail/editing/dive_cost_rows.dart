@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/utils/currency.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_cost_suggestion.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/form_row.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/record_number_row.dart';
+
+/// The Details card's Cost rows (issue #5286): what the diver paid for the
+/// dive on its own, and its currency. While the dive has no cost, its
+/// centre's single-dive price is offered as a one-tap fill; nothing is
+/// stored unless the diver takes it.
+class DiveCostRows extends ConsumerWidget {
+  const DiveCostRows({super.key, required this.session});
+
+  final EditSession<Dive> session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final fallback = ref.watch(defaultCurrencyProvider);
+    final dive = session.working;
+    final cost = session.valueOf(diveCostField);
+    final currency = session.valueOf(diveCostCurrencyField);
+    final centerId = dive.diveCenter?.id;
+    // The top trip's lines, which hold its side trips' too: a package paid
+    // on the parent covers a dive logged on one of its side trips.
+    final tripId = dive.trip?.parentTripId ?? dive.tripId ?? dive.trip?.id;
+    final prices = centerId == null
+        ? const <DiveCenterPrice>[]
+        : ref.watch(diveCenterPricesProvider(centerId)).value ?? const [];
+    final tripLines = tripId == null
+        ? null
+        : ref.watch(tripCostsProvider(tripId)).value;
+    // While the trip's lines are still being read, a paid package cannot
+    // be ruled out, so nothing is offered yet.
+    final tripLinesUnknown = tripId != null && tripLines == null;
+    final offer = tripLinesUnknown
+        ? null
+        : suggestedDivePrice(
+            currentCost: cost,
+            centerPrices: prices,
+            tripHasPaidPackageFromCenter:
+                tripLines?.any(
+                  (l) =>
+                      l.isPaid &&
+                      l.kind == PriceKind.divePackage &&
+                      l.diveCenterId == centerId,
+                ) ??
+                false,
+            defaultCurrency: fallback,
+          );
+    final offerCurrency = offer?.currency ?? fallback;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RecordNumberRow<Dive>(
+          key: const ValueKey('dive-cost'),
+          session: session,
+          field: diveCostField,
+          label: l10n.diveLog_edit_row_cost,
+          suffixText: currency ?? fallback,
+          fractionDigits: 2,
+          allowNegative: false,
+          suggestion: offer == null
+              ? null
+              : ProfileSuggestion(
+                  value: formatMoney(offer.amount, offerCurrency),
+                  tooltip: l10n.diveLog_edit_costFromPriceList,
+                  onUse: () {
+                    session.set(diveCostField, offer.amount);
+                    session.set(diveCostCurrencyField, offerCurrency);
+                  },
+                ),
+        ),
+        FormRow.custom(
+          label: l10n.diveLog_edit_row_costCurrency,
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: SizedBox(
+              width: _currencyWidth,
+              child: CurrencyPickerField(
+                key: const ValueKey('dive-cost-currency'),
+                value: currency ?? fallback,
+                label: l10n.diveLog_edit_row_costCurrency,
+                onChanged: (code) => session.set(diveCostCurrencyField, code),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Wide enough for a three-letter code and the picker's arrow, as the fill
+/// sheet's currency field is.
+const double _currencyWidth = 120;

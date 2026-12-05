@@ -1299,6 +1299,10 @@ class UddfExportBuilders {
                           'appliestodocuments',
                           nest: tag.appliesTo(TagScope.documents).toString(),
                         );
+                        builder.element(
+                          'appliestocenters',
+                          nest: tag.appliesTo(TagScope.centers).toString(),
+                        );
                       },
                     );
                   }

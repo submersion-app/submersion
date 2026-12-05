@@ -76,6 +76,7 @@ extension DiveCenterSortFieldDisplay on DiveCenterSortField {
   String localizedName(AppLocalizations l10n) => switch (this) {
     DiveCenterSortField.name => l10n.enum_sortField_name,
     DiveCenterSortField.diveCount => l10n.enum_sortField_diveCount,
+    DiveCenterSortField.singleDivePrice => l10n.enum_sortField_singleDivePrice,
   };
 }
 
