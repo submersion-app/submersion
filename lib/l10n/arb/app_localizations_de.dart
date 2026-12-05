@@ -69443,6 +69443,253 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Werte passen bereits zu diesem Modell. Nach dem Verknüpfen erscheinen die Herstellerlinks auf der Ausrüstungsseite.';
 
   @override
+  String get equipment_catalogueBrowser_title => 'Ausrüstungskatalog';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'Modell wählen';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'Katalog durchsuchen';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => 'Typ';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'Hersteller';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'Alle Hersteller';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'Modelle suchen';
+
+  @override
+  String get equipment_catalogueBrowser_sort => 'Sortieren';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => 'Name';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => 'Aufsteigend';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Modelle',
+      one: '$count Modell',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · Katalog vom $date';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'Keine passenden Modelle in $type.';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'Modell vorschlagen';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind =>
+      'Dein Modell fehlt? Schlag es vor';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'Der Ausrüstungskatalog ist auf diesem Gerät nicht verfügbar.';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return 'Vergleichen ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit =>
+      'Du kannst bis zu vier Modelle vergleichen.';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return '$name vergleichen';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => 'In deiner Ausrüstung';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt =>
+      'Wähle ein Modell, um die Details zu sehen.';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return 'In deiner Ausrüstung: $name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Teile in deiner Ausrüstung',
+      one: '$count Teil in deiner Ausrüstung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => 'Technische Daten';
+
+  @override
+  String get equipment_catalogueModel_noSpecs =>
+      'Der Katalog hat noch keine technischen Daten zu diesem Modell.';
+
+  @override
+  String get equipment_catalogueModel_aliases => 'Auch bekannt als';
+
+  @override
+  String get equipment_catalogueModel_links => 'Seiten des Herstellers';
+
+  @override
+  String get equipment_catalogueModel_sources => 'Quellen';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return 'Von $publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return 'Liefert $fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => 'Quellseite';
+
+  @override
+  String get equipment_catalogueModel_similar => 'Ähnliche Modelle';
+
+  @override
+  String get equipment_catalogueModel_addToGear =>
+      'Zu meiner Ausrüstung hinzufügen';
+
+  @override
+  String get equipment_catalogueModel_addToWanted =>
+      'Zu „Gewünscht“ hinzufügen';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection =>
+      'Korrektur vorschlagen';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'Dieses Modell verwenden';
+
+  @override
+  String get equipment_catalogueModel_notFound =>
+      'Dieses Modell ist im Katalog auf diesem Gerät nicht enthalten.';
+
+  @override
+  String get equipment_catalogueModel_browse => 'Katalog durchsuchen';
+
+  @override
+  String get equipment_catalogueCompare_title => 'Modelle vergleichen';
+
+  @override
+  String get equipment_catalogueCompare_notListed => 'Nicht angegeben';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return '$name aus dem Vergleich entfernen';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough =>
+      'Wähle mindestens zwei Modelle zum Vergleichen.';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle =>
+      'Korrektur vorschlagen';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => 'Modell vorschlagen';
+
+  @override
+  String get equipment_catalogueSuggest_field => 'Feld';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'Etwas anderes';
+
+  @override
+  String get equipment_catalogueSuggest_current => 'Aktueller Wert';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => 'Vorgeschlagener Wert';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => 'Mit Einheit angeben';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired =>
+      'Gib einen vorgeschlagenen Wert ein';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired =>
+      'Gib den Hersteller ein';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'Gib das Modell ein';
+
+  @override
+  String get equipment_catalogueSuggest_specs => 'Mitzusendende Daten';
+
+  @override
+  String get equipment_catalogueSuggest_source => 'Quell-Link';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'Wo der Hersteller es veröffentlicht. Der Katalog übernimmt nur Seiten und Dokumente des Herstellers, keine Shops oder Testberichte.';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'Notiz';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'Dies wird öffentlich auf GitHub veröffentlicht, über dein eigenes Konto:';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'Auf GitHub öffnen';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'Für den Katalog vorschlagen';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => 'Im Katalog ansehen';
+
+  @override
   String get equipment_manufacturer_title => 'Vom Hersteller';
 
   @override

@@ -108428,6 +108428,390 @@ abstract class AppLocalizations {
   /// **'Your values already match this model. Linking it shows the manufacturer\'s links on the gear page.'**
   String get equipment_catalogue_nothingToFill;
 
+  /// No description provided for @equipment_catalogueBrowser_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment catalogue'**
+  String get equipment_catalogueBrowser_title;
+
+  /// No description provided for @equipment_catalogueBrowser_pickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model'**
+  String get equipment_catalogueBrowser_pickTitle;
+
+  /// No description provided for @equipment_catalogueBrowser_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse catalogue'**
+  String get equipment_catalogueBrowser_menu;
+
+  /// No description provided for @equipment_catalogueBrowser_typeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get equipment_catalogueBrowser_typeLabel;
+
+  /// No description provided for @equipment_catalogueBrowser_typeOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} ({count})'**
+  String equipment_catalogueBrowser_typeOption(String type, int count);
+
+  /// No description provided for @equipment_catalogueBrowser_makerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maker'**
+  String get equipment_catalogueBrowser_makerLabel;
+
+  /// No description provided for @equipment_catalogueBrowser_makerAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any maker'**
+  String get equipment_catalogueBrowser_makerAny;
+
+  /// No description provided for @equipment_catalogueBrowser_searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search models'**
+  String get equipment_catalogueBrowser_searchHint;
+
+  /// No description provided for @equipment_catalogueBrowser_sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get equipment_catalogueBrowser_sort;
+
+  /// No description provided for @equipment_catalogueBrowser_sortByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get equipment_catalogueBrowser_sortByName;
+
+  /// No description provided for @equipment_catalogueBrowser_sortLowToHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Low to high'**
+  String get equipment_catalogueBrowser_sortLowToHigh;
+
+  /// No description provided for @equipment_catalogueBrowser_modelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} model} other{{count} models}}'**
+  String equipment_catalogueBrowser_modelCount(int count);
+
+  /// No description provided for @equipment_catalogueBrowser_header.
+  ///
+  /// In en, this message translates to:
+  /// **'{models} · catalogue of {date}'**
+  String equipment_catalogueBrowser_header(String models, String date);
+
+  /// No description provided for @equipment_catalogueBrowser_noMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No models match in {type}.'**
+  String equipment_catalogueBrowser_noMatch(String type);
+
+  /// No description provided for @equipment_catalogueBrowser_suggestModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a model'**
+  String get equipment_catalogueBrowser_suggestModel;
+
+  /// No description provided for @equipment_catalogueBrowser_cantFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find your model? Suggest it'**
+  String get equipment_catalogueBrowser_cantFind;
+
+  /// No description provided for @equipment_catalogueBrowser_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The equipment catalogue isn\'t available on this device.'**
+  String get equipment_catalogueBrowser_unavailable;
+
+  /// No description provided for @equipment_catalogueBrowser_compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare ({count})'**
+  String equipment_catalogueBrowser_compare(int count);
+
+  /// No description provided for @equipment_catalogueBrowser_compareLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can compare up to four models.'**
+  String get equipment_catalogueBrowser_compareLimit;
+
+  /// No description provided for @equipment_catalogueBrowser_compareTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare {name}'**
+  String equipment_catalogueBrowser_compareTick(String name);
+
+  /// No description provided for @equipment_catalogueBrowser_inYourGear.
+  ///
+  /// In en, this message translates to:
+  /// **'In your gear'**
+  String get equipment_catalogueBrowser_inYourGear;
+
+  /// No description provided for @equipment_catalogueBrowser_choosePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model to see its details.'**
+  String get equipment_catalogueBrowser_choosePrompt;
+
+  /// No description provided for @equipment_catalogueBrowser_specPair.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {value}'**
+  String equipment_catalogueBrowser_specPair(String label, String value);
+
+  /// No description provided for @equipment_catalogueModel_makerAndType.
+  ///
+  /// In en, this message translates to:
+  /// **'{maker} · {type}'**
+  String equipment_catalogueModel_makerAndType(String maker, String type);
+
+  /// No description provided for @equipment_catalogueModel_inYourGearOne.
+  ///
+  /// In en, this message translates to:
+  /// **'In your gear: {name}'**
+  String equipment_catalogueModel_inYourGearOne(String name);
+
+  /// No description provided for @equipment_catalogueModel_inYourGearMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} item in your gear} other{{count} items in your gear}}'**
+  String equipment_catalogueModel_inYourGearMany(int count);
+
+  /// No description provided for @equipment_catalogueModel_itemWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {status}'**
+  String equipment_catalogueModel_itemWithStatus(String name, String status);
+
+  /// No description provided for @equipment_catalogueModel_specs.
+  ///
+  /// In en, this message translates to:
+  /// **'Specs'**
+  String get equipment_catalogueModel_specs;
+
+  /// No description provided for @equipment_catalogueModel_noSpecs.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue has no specs for this model yet.'**
+  String get equipment_catalogueModel_noSpecs;
+
+  /// No description provided for @equipment_catalogueModel_aliases.
+  ///
+  /// In en, this message translates to:
+  /// **'Also known as'**
+  String get equipment_catalogueModel_aliases;
+
+  /// No description provided for @equipment_catalogueModel_links.
+  ///
+  /// In en, this message translates to:
+  /// **'Maker\'s pages'**
+  String get equipment_catalogueModel_links;
+
+  /// No description provided for @equipment_catalogueModel_sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get equipment_catalogueModel_sources;
+
+  /// No description provided for @equipment_catalogueModel_sourceUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'From {publisher}'**
+  String equipment_catalogueModel_sourceUndated(String publisher);
+
+  /// No description provided for @equipment_catalogueModel_sourceFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives {fields}'**
+  String equipment_catalogueModel_sourceFields(String fields);
+
+  /// No description provided for @equipment_catalogueModel_sourcePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Source page'**
+  String get equipment_catalogueModel_sourcePage;
+
+  /// No description provided for @equipment_catalogueModel_similar.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar models'**
+  String get equipment_catalogueModel_similar;
+
+  /// No description provided for @equipment_catalogueModel_addToGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my gear'**
+  String get equipment_catalogueModel_addToGear;
+
+  /// No description provided for @equipment_catalogueModel_addToWanted.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to wanted'**
+  String get equipment_catalogueModel_addToWanted;
+
+  /// No description provided for @equipment_catalogueModel_suggestCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a correction'**
+  String get equipment_catalogueModel_suggestCorrection;
+
+  /// No description provided for @equipment_catalogueModel_useThisModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this model'**
+  String get equipment_catalogueModel_useThisModel;
+
+  /// No description provided for @equipment_catalogueModel_notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This model isn\'t in the catalogue on this device.'**
+  String get equipment_catalogueModel_notFound;
+
+  /// No description provided for @equipment_catalogueModel_browse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the catalogue'**
+  String get equipment_catalogueModel_browse;
+
+  /// No description provided for @equipment_catalogueCompare_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare models'**
+  String get equipment_catalogueCompare_title;
+
+  /// No description provided for @equipment_catalogueCompare_notListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed'**
+  String get equipment_catalogueCompare_notListed;
+
+  /// No description provided for @equipment_catalogueCompare_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the comparison'**
+  String equipment_catalogueCompare_remove(String name);
+
+  /// No description provided for @equipment_catalogueCompare_notEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least two models to compare.'**
+  String get equipment_catalogueCompare_notEnough;
+
+  /// No description provided for @equipment_catalogueSuggest_correctionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a correction'**
+  String get equipment_catalogueSuggest_correctionTitle;
+
+  /// No description provided for @equipment_catalogueSuggest_newModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a model'**
+  String get equipment_catalogueSuggest_newModelTitle;
+
+  /// No description provided for @equipment_catalogueSuggest_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get equipment_catalogueSuggest_field;
+
+  /// No description provided for @equipment_catalogueSuggest_somethingElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get equipment_catalogueSuggest_somethingElse;
+
+  /// No description provided for @equipment_catalogueSuggest_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current value'**
+  String get equipment_catalogueSuggest_current;
+
+  /// No description provided for @equipment_catalogueSuggest_suggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested value'**
+  String get equipment_catalogueSuggest_suggested;
+
+  /// No description provided for @equipment_catalogueSuggest_suggestedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Include its unit'**
+  String get equipment_catalogueSuggest_suggestedHelp;
+
+  /// No description provided for @equipment_catalogueSuggest_suggestedRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a suggested value'**
+  String get equipment_catalogueSuggest_suggestedRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_makerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the maker'**
+  String get equipment_catalogueSuggest_makerRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_modelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the model'**
+  String get equipment_catalogueSuggest_modelRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_specs.
+  ///
+  /// In en, this message translates to:
+  /// **'Specs to include'**
+  String get equipment_catalogueSuggest_specs;
+
+  /// No description provided for @equipment_catalogueSuggest_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source link'**
+  String get equipment_catalogueSuggest_source;
+
+  /// No description provided for @equipment_catalogueSuggest_sourceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the maker publishes it. The catalogue takes the maker\'s own pages and documents, not shops or reviews.'**
+  String get equipment_catalogueSuggest_sourceHelp;
+
+  /// No description provided for @equipment_catalogueSuggest_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get equipment_catalogueSuggest_note;
+
+  /// No description provided for @equipment_catalogueSuggest_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'This is posted publicly on GitHub, from your own account:'**
+  String get equipment_catalogueSuggest_preview;
+
+  /// No description provided for @equipment_catalogueSuggest_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on GitHub'**
+  String get equipment_catalogueSuggest_open;
+
+  /// No description provided for @equipment_catalogueSuggest_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest for the catalogue'**
+  String get equipment_catalogueSuggest_menu;
+
+  /// No description provided for @equipment_catalogueSuggest_viewInCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'View in catalogue'**
+  String get equipment_catalogueSuggest_viewInCatalogue;
+
   /// No description provided for @equipment_manufacturer_title.
   ///
   /// In en, this message translates to:
