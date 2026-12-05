@@ -24,6 +24,11 @@ void main() {
         tester.element(find.byType(EquipmentDetailPage)),
       );
 
+  OpenGearSitting? openSitting(WidgetTester tester) => openGearSittingFor(
+    containerOf(tester).read(openGearSittingsProvider),
+    apex.id,
+  );
+
   Future<void> settle(WidgetTester tester) async {
     // The page tells the drop slot after the frame's work.
     await tester.pump();
@@ -43,18 +48,18 @@ void main() {
   testWidgets('locked: none; unlocked: this item; Cancel: none again', (
     tester,
   ) async {
-    await pumpGearPage(tester);
-    final container = containerOf(tester);
-    expect(container.read(openGearSittingProvider), isNull);
+    // The Cancel label is English.
+    await pumpGearPage(tester, locale: const Locale('en'));
+    expect(openSitting(tester), isNull);
 
     await unlock(tester);
-    final open = container.read(openGearSittingProvider);
+    final open = openSitting(tester);
     expect(open?.equipmentId, apex.id);
     expect(open?.session.isDisposed, isFalse);
 
     await tester.tap(find.text('Cancel'));
     await settle(tester);
-    expect(container.read(openGearSittingProvider), isNull);
+    expect(containerOf(tester).read(openGearSittingsProvider), isEmpty);
   });
 
   testWidgets('showing the Photos card for a drop opens its editor', (
@@ -64,7 +69,7 @@ void main() {
     await unlock(tester);
     expect(photosEditor, findsNothing);
 
-    containerOf(tester).read(openGearSittingProvider)!.showPhotosCard();
+    openSitting(tester)!.showPhotosCard();
     await settle(tester);
     expect(photosEditor, findsOneWidget);
   });

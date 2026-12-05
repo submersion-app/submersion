@@ -53,4 +53,40 @@ void main() {
       GearDropAnswer.refuse,
     );
   });
+
+  // Issue #5374 review: an unlocked item in the list's pane with another
+  // item's page pushed above it. Each page tells the slot about its own
+  // sitting only, so the one on top locking leaves the pane's in place.
+  test('each page adds and takes away only its own sitting', () {
+    final pane = EditSession<EquipmentItem>(item);
+    addTearDown(pane.dispose);
+    final pushed = EditSession<EquipmentItem>(item.copyWith(id: 'g2'));
+    addTearDown(pushed.dispose);
+    final paneOpen = open(pane);
+    final pushedOpen = OpenGearSitting(
+      equipmentId: 'g2',
+      session: pushed,
+      showPhotosCard: () {},
+    );
+
+    var slot = withOpenGearSitting(const [], told: null, open: paneOpen);
+    slot = withOpenGearSitting(slot, told: null, open: pushedOpen);
+    expect(openGearSittingFor(slot, 'g1'), paneOpen);
+    expect(openGearSittingFor(slot, 'g2'), pushedOpen);
+
+    slot = withOpenGearSitting(slot, told: pushed, open: null);
+    expect(openGearSittingFor(slot, 'g1'), paneOpen);
+    expect(openGearSittingFor(slot, 'g2'), isNull);
+  });
+
+  test('a new sitting on the same page replaces its old one', () {
+    final first = EditSession<EquipmentItem>(item);
+    addTearDown(first.dispose);
+    final second = EditSession<EquipmentItem>(item);
+    addTearDown(second.dispose);
+    var slot = withOpenGearSitting(const [], told: null, open: open(first));
+    slot = withOpenGearSitting(slot, told: first, open: open(second));
+    expect(slot, hasLength(1));
+    expect(openGearSittingFor(slot, 'g1')?.session, second);
+  });
 }

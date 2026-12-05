@@ -68,7 +68,10 @@ Future<void> importDroppedMedia(
     return;
   }
   if (target is EquipmentAttachTarget) {
-    final open = ref.read(openGearSittingProvider);
+    final open = openGearSittingFor(
+      ref.read(openGearSittingsProvider),
+      target.equipmentId,
+    );
     switch (gearDropAnswer(open: open, equipmentId: target.equipmentId)) {
       case GearDropAnswer.refuse:
         ScaffoldMessenger.of(context).showSnackBar(

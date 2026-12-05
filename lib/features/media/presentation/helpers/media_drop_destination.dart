@@ -24,8 +24,9 @@ class MediaDropDestination extends Equatable {
   List<Object?> get props => [target];
 }
 
-/// The [MediaDropDestination] for the screen on show at [context]: the dive
-/// or site it shows, or the Media section's library importer anywhere else.
+/// The [MediaDropDestination] for the screen on show at [context]: the
+/// dive, site or gear item it shows, or the Media section's library importer
+/// anywhere else.
 MediaDropDestination mediaDropDestinationFor(
   BuildContext context,
   WidgetRef ref,

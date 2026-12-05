@@ -32,7 +32,7 @@ void main() {
     addTearDown(container.dispose);
     container.read(openDiveSittingProvider.notifier).state = open;
     container.read(siteEditingPageProvider.notifier).state = sitePage;
-    container.read(openGearSittingProvider.notifier).state = gearOpen;
+    container.read(openGearSittingsProvider.notifier).state = [?gearOpen];
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
