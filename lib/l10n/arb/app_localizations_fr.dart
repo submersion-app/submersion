@@ -17732,7 +17732,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Dû sous $count jours',
-      one: 'Dû sous 1 jour',
+      one: 'Dû sous $count jour',
     );
     return '$_temp0';
   }
@@ -17743,7 +17743,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'équipement à entretenir sous $count jours',
-      one: 'équipement à entretenir sous 1 jour',
+      one: 'équipement à entretenir sous $count jour',
     );
     return '$_temp0';
   }
@@ -17768,7 +17768,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count jours',
-      one: '1 jour',
+      one: '$count jour',
     );
     return '$_temp0';
   }

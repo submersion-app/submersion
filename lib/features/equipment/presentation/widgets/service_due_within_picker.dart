@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/query/service_due_within_query.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/number_field.dart';
+import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
 /// The window of the filter sheet's "Due within" choice (issue #1713):
 /// preset chips, a whole-number field for any other value, and a line
@@ -72,7 +73,16 @@ class _ServiceDueWithinPickerState extends State<ServiceDueWithinPicker> {
   }
 
   void _typed(String text) {
-    final days = int.tryParse(text);
+    // A whole, non-negative number of days; blank, unreadable or
+    // fractional text is invalid, and so is anything out of range.
+    final days = switch (readNumber(
+      text,
+      integer: true,
+      allowNegative: false,
+    )) {
+      NumberValue(:final value) => value.toInt(),
+      NumberBlank() || NumberInvalid() => null,
+    };
     final valid =
         days != null &&
         days >= kServiceDueWithinMinDays &&
@@ -116,7 +126,7 @@ class _ServiceDueWithinPickerState extends State<ServiceDueWithinPicker> {
                 controller: _controller,
                 focusNode: _focus,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: numberInputFormatters(),
                 decoration: InputDecoration(
                   labelText: l10n.equipment_filter_serviceDueWithin_fieldLabel,
                   isDense: true,

@@ -17697,7 +17697,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Vence em $count dias',
-      one: 'Vence em 1 dia',
+      one: 'Vence em $count dia',
     );
     return '$_temp0';
   }
@@ -17708,7 +17708,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'equipamento com manutenção em $count dias',
-      one: 'equipamento com manutenção em 1 dia',
+      one: 'equipamento com manutenção em $count dia',
     );
     return '$_temp0';
   }
@@ -17733,7 +17733,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dias',
-      one: '1 dia',
+      one: '$count dia',
     );
     return '$_temp0';
   }

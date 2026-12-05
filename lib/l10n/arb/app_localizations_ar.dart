@@ -17983,6 +17983,9 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'مستحق خلال $count يوم',
+      many: 'مستحق خلال $count يومًا',
+      few: 'مستحق خلال $count أيام',
+      two: 'مستحق خلال يومين',
       one: 'مستحق خلال يوم واحد',
     );
     return '$_temp0';
@@ -17994,6 +17997,9 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'معدات مستحقة الصيانة خلال $count يوم',
+      many: 'معدات مستحقة الصيانة خلال $count يومًا',
+      few: 'معدات مستحقة الصيانة خلال $count أيام',
+      two: 'معدات مستحقة الصيانة خلال يومين',
       one: 'معدات مستحقة الصيانة خلال يوم واحد',
     );
     return '$_temp0';
@@ -18004,7 +18010,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'لا شيء متأخر أو مستحق خلال الأيام الـ $count القادمة.',
+      other: 'لا شيء متأخر أو مستحق خلال الـ $count يوم القادمة.',
+      many: 'لا شيء متأخر أو مستحق خلال الـ $count يومًا القادمة.',
+      few: 'لا شيء متأخر أو مستحق خلال الأيام الـ $count القادمة.',
+      two: 'لا شيء متأخر أو مستحق خلال اليومين القادمين.',
       one: 'لا شيء متأخر أو مستحق خلال اليوم القادم.',
     );
     return '$_temp0';
@@ -18019,6 +18028,9 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
       one: 'يوم واحد',
     );
     return '$_temp0';
@@ -18033,7 +18045,12 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other:
+          'المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال الـ $count يوم القادمة.',
+      many:
+          'المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال الـ $count يومًا القادمة.',
+      few:
           'المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال الأيام الـ $count القادمة.',
+      two: 'المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال اليومين القادمين.',
       one: 'المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال اليوم القادم.',
     );
     return '$_temp0';
