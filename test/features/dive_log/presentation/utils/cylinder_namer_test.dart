@@ -65,7 +65,124 @@ void main() {
     expect(n.title(tank), 'AL80');
   });
 
-  test('titleWithGas adds the gas', () {
+  group('an unnamed cylinder with a role goes by it', () {
+    test('before its size', () {
+      const left = DiveTank(
+        id: 'l',
+        volume: 11.1,
+        role: TankRole.sidemountLeft,
+      );
+      const right = DiveTank(
+        id: 'r',
+        volume: 11.1,
+        role: TankRole.sidemountRight,
+        order: 1,
+      );
+      final n = namer([left, right]);
+      expect(n.title(left), 'Sidemount Left');
+      expect(n.title(right), 'Sidemount Right');
+      expect(n.titledByRole(left), isTrue);
+    });
+
+    test('but not back gas, which most dives breathe', () {
+      const tank = DiveTank(id: 'a', presetName: 'al80');
+      final n = namer([tank]);
+      expect(n.title(tank), 'AL80');
+      expect(n.titledByRole(tank), isFalse);
+    });
+
+    test('nor a role guessed from a transmitter name', () {
+      const tank = DiveTank(
+        id: 'a',
+        presetName: 'al80',
+        role: TankRole.oxygenSupply,
+        roleSource: TankRoleSource.transmitterName,
+      );
+      final n = namer([tank]);
+      expect(n.title(tank), 'AL80');
+      expect(n.titledByRole(tank), isFalse);
+    });
+
+    test('and its own name still comes first', () {
+      const tank = DiveTank(id: 'a', name: 'Lefty', role: TankRole.deco);
+      final n = namer([tank]);
+      expect(n.title(tank), 'Lefty');
+      expect(n.titledByRole(tank), isFalse);
+    });
+
+    test('with the gas in front where no gas chip shows', () {
+      const deco = DiveTank(
+        id: 'd',
+        role: TankRole.deco,
+        gasMix: GasMix(o2: 50),
+      );
+      const twin = DiveTank(id: 't', role: TankRole.twinSet, order: 1);
+      final n = namer([deco, twin]);
+      expect(n.titleWithGas(deco), 'EAN50 Deco');
+      expect(n.titleWithGas(twin), 'Air Twin Set');
+    });
+
+    test('an oxygen supply of oxygen does not say it twice', () {
+      const o2 = DiveTank(
+        id: 'o',
+        role: TankRole.oxygenSupply,
+        gasMix: GasMix(o2: 100),
+      );
+      expect(namer([o2]).titleWithGas(o2), 'O₂ Supply');
+    });
+
+    test('two with one role are told apart by their gas', () {
+      const ean50 = DiveTank(
+        id: 'a',
+        role: TankRole.deco,
+        gasMix: GasMix(o2: 50),
+      );
+      const oxygen = DiveTank(
+        id: 'b',
+        role: TankRole.deco,
+        gasMix: GasMix(o2: 100),
+        order: 1,
+      );
+      final n = namer([ean50, oxygen]);
+      expect(n.title(ean50), 'EAN50 Deco');
+      expect(n.title(oxygen), 'O2 Deco');
+      // The gas is in the title already.
+      expect(n.titleWithGas(oxygen), 'O2 Deco');
+    });
+
+    test('and by number when the gas is the same too', () {
+      const first = DiveTank(
+        id: 'a',
+        role: TankRole.stage,
+        gasMix: GasMix(o2: 50),
+      );
+      const second = DiveTank(
+        id: 'b',
+        role: TankRole.stage,
+        gasMix: GasMix(o2: 50),
+        order: 2,
+      );
+      const oxygen = DiveTank(
+        id: 'c',
+        role: TankRole.stage,
+        gasMix: GasMix(o2: 100),
+        order: 1,
+      );
+      final n = namer([second, oxygen, first]);
+      expect(n.title(first), 'Stage 1');
+      expect(n.title(second), 'Stage 2');
+      expect(n.title(oxygen), 'O2 Stage');
+      expect(n.titleWithGas(second), 'EAN50 Stage 2');
+    });
+
+    test('a named cylinder does not count toward the duplicates', () {
+      const named = DiveTank(id: 'a', name: 'Lefty', role: TankRole.stage);
+      const unnamed = DiveTank(id: 'b', role: TankRole.stage, order: 1);
+      expect(namer([named, unnamed]).title(unnamed), 'Stage');
+    });
+  });
+
+  test('titleWithGas adds the gas after a size', () {
     const tank = DiveTank(id: 'a', presetName: 'al80', gasMix: GasMix(o2: 32));
     expect(namer([tank]).titleWithGas(tank), 'AL80 (EAN32)');
   });

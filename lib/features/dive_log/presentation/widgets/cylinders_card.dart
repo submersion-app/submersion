@@ -572,7 +572,7 @@ class CylindersCard extends ConsumerWidget {
       title: title,
       subtitle: [
         if (sizeLabel != null && sizeLabel != title) Text(sizeLabel),
-        if (showRole && roleLabel != title)
+        if (showRole && !namer.titledByRole(tank) && roleLabel != title)
           KeyedSubtree(
             key: Key('tank-role-${tank.id}'),
             child: Text(roleLabel),

@@ -3752,6 +3752,8 @@
   "diveLog_tank_computerMix_restore": "استعادة",
   "diveLog_tank_selectPreset": "اختر إعداداً مسبقاً...",
   "diveLog_tank_title": "أسطوانة {number}",
+  "diveLog_tank_roleNumbered": "{role} {number}",
+  "diveLog_tank_roleWithGas": "{role} {gas}",
   "diveLog_tank_tooltip_remove": "إزالة الأسطوانة",
   "diveLog_tank_regulatorLabel": "منظم التنفس",
   "diveLog_tank_regulatorNone": "لا شيء",

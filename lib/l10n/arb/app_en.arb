@@ -6441,6 +6441,8 @@
     }
   },
   "diveLog_tank_title": "Cylinder {number}",
+  "diveLog_tank_roleNumbered": "{role} {number}",
+  "diveLog_tank_roleWithGas": "{gas} {role}",
   "diveLog_tank_tooltip_remove": "Remove cylinder",
   "diveLog_tank_fromOwnCylinder": "Fill from my cylinders",
   "diveLog_tank_ownCylinderFailed": "Could not fill this dive's cylinder from that one. Try again.",
@@ -7340,6 +7342,28 @@
     "placeholders": {
       "number": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveLog_tank_roleNumbered": {
+    "description": "An unnamed cylinder called by its role, when another on the dive has the same role and gas: Stage 2.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_tank_roleWithGas": {
+    "description": "An unnamed cylinder called by its role, with the gas it held: EAN50 Deco.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
       }
     }
   },

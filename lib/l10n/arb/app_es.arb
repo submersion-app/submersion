@@ -3752,6 +3752,8 @@
   "diveLog_tank_computerMix_restore": "Restaurar",
   "diveLog_tank_selectPreset": "Seleccionar preajuste...",
   "diveLog_tank_title": "Botella {number}",
+  "diveLog_tank_roleNumbered": "{role} {number}",
+  "diveLog_tank_roleWithGas": "{role} {gas}",
   "diveLog_tank_tooltip_remove": "Eliminar botella",
   "diveLog_tank_regulatorLabel": "Regulador",
   "diveLog_tank_regulatorNone": "Ninguno",
