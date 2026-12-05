@@ -5,10 +5,10 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Where a settings `ListTile`'s title starts: its 16 px padding, 40 px
-/// leading slot and 16 px gap. Off the spacing scale on purpose, so the
+/// Where a settings `ListTile`'s title starts: its 16 px padding, 24 px
+/// leading icon and 16 px gap. Off the spacing scale on purpose, so the
 /// switches line up under the Map Style row's title.
-const double _settingsTitleInset = 72;
+const double _settingsTitleInset = 56;
 
 /// The three chart overlay switches, shared by the map layers menu and
 /// Settings > Appearance so both show the same labels, hints and state
