@@ -131,23 +131,26 @@ class IdentificationLabels extends ConsumerWidget {
       return [
         Positioned.fromRect(
           rect: dotTarget,
-          child: _target(
-            key: ValueKey('${keyPrefix}_dot_${label.identificationId}'),
-            label: session != null
-                ? l10n.media_species_unnamedFish
-                : l10n.media_species_unnamedFishLocked,
-            onTap: session == null
-                ? null
-                : () => pickOtherSpecies(
-                    context,
-                    ref,
-                    item,
-                    session,
-                    onPicked: (picked) => ref
-                        .read(mediaIdentificationServiceProvider)
-                        .claim(item.id, found.id, picked.id),
-                  ),
-            child: const Center(child: TrackDot()),
+          child: _faded(
+            label.opacity,
+            _target(
+              key: ValueKey('${keyPrefix}_dot_${label.identificationId}'),
+              label: session != null
+                  ? l10n.media_species_unnamedFish
+                  : l10n.media_species_unnamedFishLocked,
+              onTap: session == null
+                  ? null
+                  : () => pickOtherSpecies(
+                      context,
+                      ref,
+                      item,
+                      session,
+                      onPicked: (picked) => ref
+                          .read(mediaIdentificationServiceProvider)
+                          .claim(item.id, found.id, picked.id),
+                    ),
+              child: const Center(child: TrackDot()),
+            ),
           ),
         ),
       ];
@@ -164,7 +167,7 @@ class IdentificationLabels extends ConsumerWidget {
         left: at.dot.dx - 0.75,
         top: math.min(at.dot.dy, pillEdge),
         height: (at.dot.dy - pillEdge).abs(),
-        child: const IgnorePointer(child: TrackLine()),
+        child: _faded(label.opacity, const IgnorePointer(child: TrackLine())),
       ),
       Positioned.fromRect(
         rect: Rect.fromCenter(
@@ -172,29 +175,37 @@ class IdentificationLabels extends ConsumerWidget {
           width: TrackDot.size,
           height: TrackDot.size,
         ),
-        child: const IgnorePointer(child: TrackDot()),
+        child: _faded(label.opacity, const IgnorePointer(child: TrackDot())),
       ),
       Positioned.fill(
         child: CustomSingleChildLayout(
           delegate: _PillLayout(centre: at.pillCentre, picture: picture),
-          child: _target(
-            key: ValueKey('${keyPrefix}_pill_${label.identificationId}'),
-            label: name,
-            onTap: session == null
-                ? null
-                : () => _openPill(context, label, found, session),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical:
-                    (dotTarget.height - TrackLabelGeometry.pillHeight) / 2,
+          child: _faded(
+            label.opacity,
+            _target(
+              key: ValueKey('${keyPrefix}_pill_${label.identificationId}'),
+              label: name,
+              onTap: session == null
+                  ? null
+                  : () => _openPill(context, label, found, session),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical:
+                      (dotTarget.height - TrackLabelGeometry.pillHeight) / 2,
+                ),
+                child: TrackPill(name: name, kind: label.kind),
               ),
-              child: TrackPill(name: name, kind: label.kind),
             ),
           ),
         ),
       ),
     ];
   }
+
+  /// [child] drawn at [opacity]: a label fading in or out at its track's
+  /// ends (issue #5375). In full it is drawn as is.
+  Widget _faded(double opacity, Widget child) =>
+      opacity < 1 ? Opacity(opacity: opacity, child: child) : child;
 
   /// A labelled part: a button while it takes taps, else see-through to
   /// what is under it.

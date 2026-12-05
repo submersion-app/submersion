@@ -627,6 +627,47 @@ void main() {
     expect(pillRect.left, greaterThanOrEqualTo(layer.left));
   });
 
+  group('a label fades in and out at its track\'s ends (issue #5375)', () {
+    /// The opacities [part] is drawn under, nearest first.
+    List<double> opacities(WidgetTester tester, Finder part) => [
+      for (final o in tester.widgetList<Opacity>(
+        find.ancestor(of: part, matching: find.byType(Opacity)),
+      ))
+        o.opacity,
+    ];
+
+    testWidgets('halfway through the fade in, line, dot and pill are '
+        'half drawn', (tester) async {
+      await pump(tester, tracks: [confident]);
+      // Paused, the playhead goes where the player reports.
+      playback.value = playback.value.copyWith(
+        position: const Duration(milliseconds: 1075),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        opacities(tester, find.byType(TrackPill)).first,
+        closeTo(0.5, 0.01),
+      );
+      expect(
+        opacities(tester, find.byType(TrackDot)).first,
+        closeTo(0.5, 0.01),
+      );
+      expect(
+        opacities(tester, find.byType(TrackLine)).first,
+        closeTo(0.5, 0.01),
+      );
+    });
+
+    testWidgets('faded in, the label is drawn in full', (tester) async {
+      await pump(tester, tracks: [confident]);
+      expect(find.byType(TrackPill), findsOneWidget);
+      expect(
+        opacities(tester, find.byType(TrackPill)).where((o) => o < 1),
+        isEmpty,
+      );
+    });
+  });
+
   testWidgets('a pill with room is centred on its dot', (tester) async {
     await pump(
       tester,
