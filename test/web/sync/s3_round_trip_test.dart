@@ -15,6 +15,8 @@ import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/marine_life/data/services/species_seed_service.dart';
+import 'package:submersion/features/marine_life/domain/entities/bundled_species_catalog.dart';
 
 import '../web_test_assets.dart';
 import 'minio_round_trip_support.dart';
@@ -48,6 +50,15 @@ void main() {
     BackgroundDatabaseConnection.assetBase = previousAssetBase;
     ComputeWorkerClient.assetBase = previousWorkerBase;
   });
+  setUp(() {
+    // Each apply folds custom species into the bundled catalog's rows
+    // (#5274), and a test page cannot load the app's assets: the read never
+    // answers, and the first pull waits on it for good (#5357).
+    SpeciesSeedService.overrideCatalog(
+      const BundledSpeciesCatalog(version: 1, species: []),
+    );
+  });
+  tearDown(SpeciesSeedService.clearCache);
 
   Future<AppDatabase> openWebDatabase(String path) async {
     final connection = await BackgroundDatabaseConnection.open(path);
