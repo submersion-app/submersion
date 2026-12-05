@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'package:submersion/core/theme/app_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -14,6 +16,11 @@ import 'package:submersion/features/certification_agencies/domain/certification_
 ///
 /// Shows the uploaded front photo when the diver captured one, otherwise a
 /// generated card in the issuing agency's colours.
+/// Height of the agency logo on the e-card: about the cap height of the
+/// 16 px agency name it replaces plus its line spacing, so the header keeps
+/// its height.
+const double _logoHeight = 22;
+
 class CertificationEcardFront extends StatelessWidget {
   /// The certification to display.
   final Certification certification;
@@ -122,25 +129,63 @@ class CertificationEcardFront extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final agency = context.certificationCatalog.agency(certification.agency);
+    final name = agency.localizedName(context.l10n);
+    final logo = agency.builtIn?.logoAsset;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text(
-            context.certificationCatalog
-                .agency(certification.agency)
-                .localizedName(context.l10n),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
-            ),
-          ),
+          child: logo == null
+              ? Text(
+                  name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                )
+              : Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _buildLogoPlate(logo, name),
+                ),
         ),
         _buildStatusBadge(context) ?? const SizedBox.shrink(),
       ],
+    );
+  }
+
+  /// The agency's logo on a white plate, where the printed card carries it
+  /// (issue #5349). The logo is full-colour and made for white, so it never
+  /// sits straight on the agency gradient.
+  Widget _buildLogoPlate(String asset, String agencyName) {
+    return Semantics(
+      label: agencyName,
+      child: LayoutBuilder(
+        builder: (context, constraints) => ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.logoPlate,
+              borderRadius: BorderRadius.circular(Radii.r6),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.s8,
+                vertical: Spacing.s4,
+              ),
+              child: Image.asset(
+                asset,
+                height: _logoHeight,
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photo.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_ecard.dart';
@@ -184,6 +185,53 @@ void main() {
 
       expect(find.byType(CertificationCardPhoto), findsNothing);
       expect(find.text('Open Water Diver'), findsOneWidget);
+    });
+  });
+
+  group('CertificationEcard generated front agency logo (issue #5349)', () {
+    Finder padiLogo() =>
+        find.image(const AssetImage('assets/certification_agencies/padi.png'));
+
+    testWidgets('shows the agency logo on a white plate', (tester) async {
+      await _pumpCard(tester, certification: _makeCert());
+
+      expect(padiLogo(), findsOneWidget);
+      expect(find.text('PADI'), findsNothing);
+      final plate = tester.widget<DecoratedBox>(
+        find
+            .ancestor(of: padiLogo(), matching: find.byType(DecoratedBox))
+            .first,
+      );
+      expect((plate.decoration as BoxDecoration).color, AppColors.logoPlate);
+    });
+
+    testWidgets('an agency with no logo keeps the name text', (tester) async {
+      await _pumpCard(tester, certification: _makeCert(agency: 'other'));
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.text('Other'), findsOneWidget);
+    });
+
+    testWidgets('the plate is labelled with the agency name', (tester) async {
+      // The card merges its children into its own semantics node, so the
+      // plate's label is read from the widget, as the name text was before.
+      await _pumpCard(tester, certification: _makeCert());
+
+      final labels = tester
+          .widgetList<Semantics>(
+            find.ancestor(of: padiLogo(), matching: find.byType(Semantics)),
+          )
+          .map((s) => s.properties.label);
+      expect(labels, contains('PADI'));
+    });
+
+    testWidgets('a photographed front shows no logo', (tester) async {
+      await _pumpCard(
+        tester,
+        certification: _makeCert(photoFront: _onePixelPng),
+      );
+
+      expect(padiLogo(), findsNothing);
     });
   });
 
