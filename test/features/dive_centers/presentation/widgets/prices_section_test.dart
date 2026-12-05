@@ -186,4 +186,43 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('A long custom fee name'), findsNWidgets(30));
   });
+
+  testWidgets('a price in the default currency keeps it when edited', (
+    tester,
+  ) async {
+    await pumpDiveCenterPage(
+      tester,
+      openUnlocked: true,
+      extraOverrides: pricesOverride(const []),
+    );
+    final session = sessionOf(tester);
+    diveCenterPriceList.loadNone(session);
+    // No currency is the diver's default (USD here); the last price on the
+    // list is in another one.
+    diveCenterPriceList.set(session, [
+      _price('a', PriceKind.singleDive, 45).copyWith(currency: null),
+      _price('b', PriceKind.parkFee, 300, order: 1).copyWith(currency: 'THB'),
+    ]);
+    await tester.pumpAndSettle();
+    await openPrices(tester);
+
+    final row = find.byKey(const ValueKey('price-row-a'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('price-currency')),
+        matching: find.text('USD'),
+      ),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byKey(const ValueKey('price-label')), 'Shore');
+    await tester.tap(find.byKey(const ValueKey('price-save')));
+    await tester.pumpAndSettle();
+
+    final held = diveCenterPriceList.current(session)!.first;
+    expect(held.label, 'Shore');
+    expect(held.currency, isNull);
+  });
 }

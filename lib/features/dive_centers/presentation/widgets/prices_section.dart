@@ -63,11 +63,14 @@ class PricesSection extends ConsumerWidget {
     }
     final before = diveCenterPriceList.current(session);
     if (before == null || session.isDisposed || !context.mounted) return;
+    final fallback = ref.read(defaultCurrencyProvider);
     final edit = await showPriceEditSheet(
       context,
       diveCenterId: center.id,
       editing: price,
-      currency: newPriceCurrency(before, ref.read(defaultCurrencyProvider)),
+      // A new price starts in the list's last currency; a stored price with
+      // none is in the diver's default, not in the list's last one.
+      currency: price == null ? newPriceCurrency(before, fallback) : fallback,
     );
     if (edit == null || session.isDisposed) return;
     final current = diveCenterPriceList.current(session) ?? before;

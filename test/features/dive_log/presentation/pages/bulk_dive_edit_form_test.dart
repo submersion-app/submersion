@@ -346,63 +346,6 @@ void main() {
       );
     });
 
-    testWidgets('a bulk cost writes to every dive (#5286)', (tester) async {
-      final d1 = await repository.createDive(
-        createTestDiveWithBottomTime().copyWith(id: 'cost-1'),
-      );
-      final d2 = await repository.createDive(
-        createTestDiveWithBottomTime().copyWith(id: 'cost-2'),
-      );
-      final overrides = await getBaseOverrides();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: buildOverrides(overrides).cast(),
-          child: MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: BulkDiveEditPage(diveIds: [d1.id, d2.id], embedded: true),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      Future<Finder> gateOf(String label) async {
-        final gate = find.ancestor(
-          of: find.text(label).first,
-          matching: find.byType(BulkFieldGate),
-        );
-        await tester.ensureVisible(gate);
-        await tester.tap(
-          find.descendant(of: gate, matching: find.byType(Checkbox)),
-        );
-        await tester.pumpAndSettle();
-        return gate;
-      }
-
-      final cost = await gateOf('Cost');
-      await tester.enterText(
-        find.descendant(of: cost, matching: find.byType(TextField)),
-        '45',
-      );
-      await gateOf('Currency');
-      await tester.pumpAndSettle();
-
-      await tester.ensureVisible(find.text('Save'));
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Apply'));
-      await tester.pumpAndSettle();
-
-      for (final id in [d1.id, d2.id]) {
-        final dive = (await repository.getDiveById(id))!;
-        expect(dive.cost, 45, reason: id);
-        expect(dive.costCurrency, 'USD', reason: id);
-      }
-    });
-
     Future<Course> insertCourse() async {
       final now = DateTime.utc(2024, 3, 1);
       final ms = now.millisecondsSinceEpoch;

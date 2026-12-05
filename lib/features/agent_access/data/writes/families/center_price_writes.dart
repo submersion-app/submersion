@@ -72,14 +72,19 @@ class CenterPriceWrites extends WritableEntry {
   Future<String> create(String diverId, Map<String, Object?> values) async {
     final now = DateTime.now().toUtc();
     final kind = PriceKind.values.byName(values['kind']! as String);
+    final centerId = values['center_id']! as String;
+    // With no order named, a new price joins the end of the list.
+    final listed = await _r.centerPrices.getForCenter(centerId);
+    final last = listed.fold(-1, (n, p) => p.sortOrder > n ? p.sortOrder : n);
     final price = await _r.centerPrices.create(
       _applied(
         DiveCenterPrice(
           id: '',
-          diveCenterId: values['center_id']! as String,
+          diveCenterId: centerId,
           kind: kind,
           unit: kind.defaultUnit,
           amount: (values['amount']! as num).toDouble(),
+          sortOrder: last + 1,
           createdAt: now,
           updatedAt: now,
         ),

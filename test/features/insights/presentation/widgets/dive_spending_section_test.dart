@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/insights/domain/dive_spending.dart';
 import 'package:submersion/features/insights/presentation/providers/dive_spending_providers.dart';
@@ -13,14 +16,20 @@ import '../../../../helpers/mock_providers.dart';
 void main() {
   final l = AppLocalizationsEn();
 
-  Future<void> pump(WidgetTester tester, DiveSpending spending) async {
+  Future<void> pump(
+    WidgetTester tester,
+    DiveSpending spending, {
+    Future<List<DiveCenter>>? centers,
+  }) async {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...overrides,
           diveSpendingProvider.overrideWith((ref) async => spending),
-          allDiveCentersProvider.overrideWith((ref) async => []),
+          allDiveCentersProvider.overrideWith(
+            (ref) => centers ?? Future.value(const <DiveCenter>[]),
+          ),
         ].cast(),
         child: const MaterialApp(
           locale: Locale('en'),
@@ -69,5 +78,27 @@ void main() {
     expect(find.text('€495.00'), findsWidgets);
     expect(find.text('€45.00'), findsOneWidget);
     expect(find.text(l.insights_spending_noCenter), findsOneWidget);
+  });
+
+  testWidgets('centres still loading are not named as no centre', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const DiveSpending(
+        byCurrency: [
+          CurrencySpending(
+            currency: 'EUR',
+            total: 300,
+            perDive: null,
+            byYear: [(2026, 300)],
+            byCenter: [('c1', 200), ('c2', 100)],
+          ),
+        ],
+      ),
+      centers: Completer<List<DiveCenter>>().future,
+    );
+    expect(find.text('€300.00'), findsOneWidget);
+    expect(find.text(l.insights_spending_noCenter), findsNothing);
   });
 }

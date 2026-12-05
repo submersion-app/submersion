@@ -45,13 +45,16 @@ class DiveCenterListTile extends ConsumerWidget {
     );
 
     final card = Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: const EdgeInsets.symmetric(
+        horizontal: Spacing.s16,
+        vertical: Spacing.s4,
+      ),
       color: isSelected
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Radii.r12),
         child: Padding(
           padding: const EdgeInsets.all(kRecordCardDetailedPadding),
           child: Row(
@@ -68,7 +71,7 @@ class DiveCenterListTile extends ConsumerWidget {
                   shape: DiveCenterAvatarShape.roundedSquare,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: Spacing.s16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +84,7 @@ class DiveCenterListTile extends ConsumerWidget {
                       ),
                     ),
                     if (center.fullLocationString != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: Spacing.s4),
                       Row(
                         children: [
                           Icon(
@@ -89,7 +92,7 @@ class DiveCenterListTile extends ConsumerWidget {
                             size: 16,
                             color: theme.colorScheme.outline,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: Spacing.s4),
                           Expanded(
                             child: Text(
                               center.fullLocationString!,
@@ -103,7 +106,7 @@ class DiveCenterListTile extends ConsumerWidget {
                       ),
                     ],
                     if (center.affiliations.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: Spacing.s4),
                       Text(
                         center.affiliationsDisplay,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -126,7 +129,7 @@ class DiveCenterListTile extends ConsumerWidget {
                           size: 16,
                           color: Colors.amber.shade700,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: Spacing.s4),
                         Text(
                           formatRatingForDisplay(center.rating!),
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -135,7 +138,7 @@ class DiveCenterListTile extends ConsumerWidget {
                         ),
                       ],
                     ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: Spacing.s4),
                   diveCountAsync.when(
                     data: (count) => Text(
                       context.l10n.diveCenters_label_diveCount(count),

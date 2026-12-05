@@ -432,7 +432,10 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
   /// switched off: text in a row that will not be written must not block
   /// the save (#1900 review).
   FormFieldValidator<String>? _bulkValidator(BulkField field) =>
-      _bulkEnabled.contains(field) ? numberValidator(context) : null;
+      _bulkEnabled.contains(field)
+      // A cost is never below zero, as on the dive's own Cost row (#5286).
+      ? numberValidator(context, allowNegative: field != BulkField.cost)
+      : null;
 
   /// A bulk-edit number. It has no controller of its own, so it owns one
   /// through [_bulkNumberControllers]; [_saveBulk] validates the form first,

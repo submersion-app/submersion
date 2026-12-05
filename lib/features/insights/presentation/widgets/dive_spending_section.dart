@@ -68,10 +68,10 @@ class DiveSpendingSection extends ConsumerWidget {
   Widget _body(BuildContext context, WidgetRef ref, CurrencySpending s) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final centers = {
-      for (final c in ref.watch(allDiveCentersProvider).value ?? const [])
-        c.id: c.name,
-    };
+    // Null until the centres are read: rows then wait, rather than naming
+    // every centre as none.
+    final loadedCenters = ref.watch(allDiveCentersProvider).value;
+    final centers = {for (final c in loadedCenters ?? const []) c.id: c.name};
     final noteStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -116,7 +116,7 @@ class DiveSpendingSection extends ConsumerWidget {
                 year.length > 2 ? "'${year.substring(year.length - 2)}" : year,
           ),
         ],
-        if (s.byCenter.isNotEmpty) ...[
+        if (s.byCenter.isNotEmpty && loadedCenters != null) ...[
           const SizedBox(height: Spacing.s16),
           Text(l10n.insights_spending_byCenter, style: noteStyle),
           for (final (id, amount) in s.byCenter.take(_centerRows))

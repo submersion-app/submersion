@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_cost_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -65,6 +66,8 @@ void main() {
                 ? Completer<List<TripCost>>().future
                 : Future.value(tripLines),
           ),
+          // A side trip of t1 with no lines of its own.
+          tripCostsProvider('s1').overrideWith((ref) async => const []),
         ].cast(),
         child: MaterialApp(
           locale: const Locale('en'),
@@ -102,6 +105,42 @@ void main() {
   ) async {
     await pump(
       tester,
+      tripLines: [
+        TripCost(
+          id: 'k',
+          tripId: 't1',
+          diverId: 'd1',
+          diveCenterId: 'c1',
+          kind: PriceKind.divePackage,
+          unitAmount: 400,
+          status: TripCostStatus.paid,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      ],
+    );
+    expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+  });
+
+  testWidgets('no offer on a side trip when its parent paid a package', (
+    tester,
+  ) async {
+    final sideTrip = Trip(
+      id: 's1',
+      name: 'Day trip',
+      startDate: DateTime(2026, 11, 4),
+      endDate: DateTime(2026, 11, 4),
+      parentTripId: 't1',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    await pump(
+      tester,
+      dive: createTestDiveWithBottomTime().copyWith(
+        diveCenter: _center,
+        tripId: 's1',
+        trip: sideTrip,
+      ),
       tripLines: [
         TripCost(
           id: 'k',

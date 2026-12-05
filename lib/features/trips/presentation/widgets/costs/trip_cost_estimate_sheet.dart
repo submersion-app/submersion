@@ -80,6 +80,9 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
   final _typed = <String>{};
   final _ticked = <String>{};
 
+  /// Ticked extras whose quantity could not be read at the last Add.
+  final _badQuantity = <String>{};
+
   @override
   void initState() {
     super.initState();
@@ -372,6 +375,7 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
                 _ticked.add(price.id);
               } else {
                 _ticked.remove(price.id);
+                _badQuantity.remove(price.id);
               }
             }),
           ),
@@ -388,13 +392,20 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
               key: ValueKey('estimate-extra-qty-${price.id}'),
               controller: controller,
               enabled: ticked,
-              onChanged: (_) => _typed.add(price.id),
+              onChanged: (_) {
+                _typed.add(price.id);
+                if (_badQuantity.remove(price.id)) setState(() {});
+              },
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
               decoration: InputDecoration(
                 isDense: true,
                 labelText: l10n.trips_costs_quantityLabel,
+                errorText: _badQuantity.contains(price.id)
+                    ? l10n.trips_costs_quantityInvalid
+                    : null,
+                errorMaxLines: 3,
               ),
             ),
           ),
@@ -410,13 +421,31 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
     List<DiveCenterPrice> extras,
   ) {
     final l10n = context.l10n;
-    final chosen = <DiveCenterPrice, double>{
+    double? quantityOf(DiveCenterPrice p) =>
+        switch (readNumber(_extras[p.id]?.text ?? '')) {
+          NumberValue(:final value) when value > 0 => value,
+          _ => null,
+        };
+    final ticked = [
       for (final p in extras)
-        if (_ticked.contains(p.id))
-          p: switch (readNumber(_extras[p.id]?.text ?? '')) {
-            NumberValue(:final value) when value > 0 => value,
-            _ => 0,
-          },
+        if (_ticked.contains(p.id)) p,
+    ];
+    // A ticked extra is never left out without a word: its field says what
+    // is wrong and the sheet stays open.
+    final bad = {
+      for (final p in ticked)
+        if (quantityOf(p) == null) p.id,
+    };
+    if (bad.isNotEmpty) {
+      setState(
+        () => _badQuantity
+          ..clear()
+          ..addAll(bad),
+      );
+      return;
+    }
+    final chosen = <DiveCenterPrice, double>{
+      for (final p in ticked) p: quantityOf(p)!,
     };
     final lines = plannedLinesFor(
       tripId: widget.trip.id,

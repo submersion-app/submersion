@@ -49,7 +49,8 @@ class PriceEditSheet extends StatefulWidget {
   /// The kind a new price starts as.
   final PriceKind kind;
 
-  /// The currency a new price starts in.
+  /// The currency a new price starts in, and the one shown for an
+  /// [editing] price that has none (the diver's default).
   final String currency;
 
   @override
@@ -60,6 +61,10 @@ class _PriceEditSheetState extends State<PriceEditSheet> {
   late PriceKind _kind;
   late PriceUnit _unit;
   late String _currency;
+
+  /// Whether the diver picked a currency: an edited price with none keeps
+  /// none (the diver's default) unless they did.
+  bool _currencyPicked = false;
   late final TextEditingController _label;
   late final TextEditingController _diveCount;
   late final TextEditingController _amount;
@@ -145,7 +150,12 @@ class _PriceEditSheetState extends State<PriceEditSheet> {
       diveCount: dives,
       unit: _kind.fixesUnit ? _kind.defaultUnit : _unit,
       amount: amount,
-      currency: _currency,
+      currency:
+          widget.editing != null &&
+              widget.editing!.currency == null &&
+              !_currencyPicked
+          ? null
+          : _currency,
       notes: _notes.text.trim(),
     );
     Navigator.of(context).pop((price: price, removed: false));
@@ -235,7 +245,11 @@ class _PriceEditSheetState extends State<PriceEditSheet> {
                     value: _currency,
                     label: l10n.diveCenters_prices_currencyLabel,
                     onChanged: (code) {
-                      if (code != null) setState(() => _currency = code);
+                      if (code == null) return;
+                      setState(() {
+                        _currency = code;
+                        _currencyPicked = true;
+                      });
                     },
                   ),
                 ),

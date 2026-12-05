@@ -328,6 +328,47 @@ void main() {
     expect(qty().controller!.text, '8');
   });
 
+  testWidgets('a ticked extra with no quantity keeps the sheet open', (
+    tester,
+  ) async {
+    List<TripCost>? added;
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => added = await showTripCostEstimateSheet(
+            context,
+            trip: _trip,
+            diverId: 'd1',
+            loggedDives: 0,
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await openEstimate(tester);
+    await tester.tap(find.byKey(const ValueKey('estimate-extra-rental')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('estimate-extra-qty-rental')),
+      '',
+    );
+    await tester.tap(find.byKey(const ValueKey('estimate-add')));
+    await tester.pumpAndSettle();
+    // Not dropped without a word: the field says what is wrong.
+    expect(find.text('Enter a quantity above zero'), findsOneWidget);
+    expect(find.byKey(const ValueKey('estimate-add')), findsOneWidget);
+    expect(added, isNull);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('estimate-extra-qty-rental')),
+      '3',
+    );
+    await tester.tap(find.byKey(const ValueKey('estimate-add')));
+    await tester.pumpAndSettle();
+    expect(added!.last.quantity, 3);
+  });
+
   testWidgets('a dive count past the limit says so and suggests nothing', (
     tester,
   ) async {

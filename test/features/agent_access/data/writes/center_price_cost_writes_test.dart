@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show OrderingTerm, Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
@@ -43,6 +44,69 @@ void main() {
       include: ['prices'],
     ))!;
     expect((center['prices'] as List).single['id'], priceId);
+  });
+
+  test('a price or cost line made without an order goes last', () async {
+    // Lists the page saved are numbered from 0; a new row joins the end.
+    final centerId = await made('centers', {'name': 'Blue Ocean'});
+    final first = await made('center_prices', {
+      'center_id': centerId,
+      'kind': 'singleDive',
+      'amount': 45,
+      'sort_order': 0,
+    });
+    final second = await made('center_prices', {
+      'center_id': centerId,
+      'kind': 'nitrox',
+      'amount': 8,
+      'sort_order': 1,
+    });
+    final third = await made('center_prices', {
+      'center_id': centerId,
+      'kind': 'boatFee',
+      'amount': 20,
+    });
+    final center = (await h.records.one(
+      'centers',
+      centerId,
+      diverId: kDiverA,
+      include: ['prices'],
+    ))!;
+    expect(
+      [for (final p in center['prices'] as List) p['id']],
+      [first, second, third],
+    );
+
+    final tripId = await made('trips', {
+      'name': 'Red Sea',
+      'start_date': '2024-03-10',
+      'end_date': '2024-03-12',
+    });
+    final saved = [
+      for (final d in ['Package', 'Nitrox'])
+        await made('trip_costs', {
+          'trip_id': tripId,
+          'description': d,
+          'unit_amount': 10,
+        }),
+    ];
+    for (final (i, id) in saved.indexed) {
+      await (db.update(db.tripCosts)..where((t) => t.id.equals(id))).write(
+        TripCostsCompanion(sortOrder: Value(i)),
+      );
+    }
+    final added = await made('trip_costs', {
+      'trip_id': tripId,
+      'description': 'Park fee',
+      'unit_amount': 10,
+    });
+    final rows =
+        await (db.select(db.tripCosts)..orderBy([
+              (t) => OrderingTerm.asc(t.sortOrder),
+              (t) => OrderingTerm.asc(t.createdAt),
+            ]))
+            .get();
+    expect([for (final r in rows) r.id], [...saved, added]);
   });
 
   test('a package without a dive count is refused', () async {

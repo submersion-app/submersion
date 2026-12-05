@@ -63,6 +63,13 @@ class TripCostWrites extends WritableEntry {
     final tripId = values['trip_id']! as String;
     final trip = await _r.trips.getTripById(tripId);
     final start = trip?.startDate ?? now;
+    // A new line joins the end of the diver's list on the trip.
+    final listed = await _r.tripCosts.getForTrip(
+      tripId,
+      diverId: diverId,
+      includeSideTrips: false,
+    );
+    final last = listed.fold(-1, (n, c) => c.sortOrder > n ? c.sortOrder : n);
     final line = _applied(
       TripCost(
         id: '',
@@ -72,6 +79,7 @@ class TripCostWrites extends WritableEntry {
         unitAmount: (values['unit_amount']! as num).toDouble(),
         status: TripCostStatus.paid,
         paidOn: DateTime.utc(start.year, start.month, start.day),
+        sortOrder: last + 1,
         createdAt: now,
         updatedAt: now,
       ),

@@ -32,7 +32,9 @@ class DiveCostRows extends ConsumerWidget {
     final cost = session.valueOf(diveCostField);
     final currency = session.valueOf(diveCostCurrencyField);
     final centerId = dive.diveCenter?.id;
-    final tripId = dive.tripId ?? dive.trip?.id;
+    // The top trip's lines, which hold its side trips' too: a package paid
+    // on the parent covers a dive logged on one of its side trips.
+    final tripId = dive.trip?.parentTripId ?? dive.tripId ?? dive.trip?.id;
     final prices = centerId == null
         ? const <DiveCenterPrice>[]
         : ref.watch(diveCenterPricesProvider(centerId)).value ?? const [];
