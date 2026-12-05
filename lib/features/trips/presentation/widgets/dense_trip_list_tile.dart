@@ -22,7 +22,8 @@ class DenseTripListTile extends ConsumerWidget {
   final ValueChanged<bool>? onCheckChanged;
 
   /// Marks the row with [UpcomingTripStripe] (issue #5384). The trip list
-  /// passes `trip.isUpcoming`; other hosts such as global search leave it off.
+  /// sets it for the trips it places in its Upcoming section (not yet ended);
+  /// other hosts such as global search leave it off.
   final bool isUpcoming;
 
   /// How the trip nests (issue #3658): its side trip count, or the larger

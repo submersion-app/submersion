@@ -105,4 +105,29 @@ void main() {
       findsWidgets,
     );
   });
+
+  testWidgets('keeps the constraints its child had', (tester) async {
+    // A child that sizes to its content must still fill a tight parent once
+    // wrapped, as it did unwrapped (StackFit.passthrough).
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [accentListIconsProvider.overrideWithValue(true)],
+        child: const MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 300,
+              height: 72,
+              child: UpcomingTripStripe(
+                show: true,
+                child: Text('Red Sea', key: _childKey),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byKey(_childKey)), const Size(300, 72));
+  });
 }

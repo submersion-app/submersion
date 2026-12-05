@@ -144,5 +144,15 @@ void main() {
         scheme.primaryContainer.withValues(alpha: 0.5),
       );
     });
+    testWidgets('only an upcoming card clips; a past one keeps the theme '
+        'default', (tester) async {
+      await pump(tester, isUpcoming: true);
+      expect(
+        tester.widget<Card>(find.byType(Card)).clipBehavior,
+        Clip.antiAlias,
+      );
+      await pump(tester);
+      expect(tester.widget<Card>(find.byType(Card)).clipBehavior, isNull);
+    });
   });
 }

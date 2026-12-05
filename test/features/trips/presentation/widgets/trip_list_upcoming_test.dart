@@ -384,5 +384,72 @@ void main() {
       expect(stripeInRowOf('Ends Today'), findsOneWidget);
       expect(stripeInRowOf('Ended Yesterday'), findsNothing);
     });
+
+    testWidgets('a row built after midnight still matches its section', (
+      tester,
+    ) async {
+      // The list splits its sections once per build, but ListView.builder
+      // builds rows lazily. A row scrolled into view after midnight must
+      // still be marked as the Upcoming section it sits in (#5384).
+      await setMobileSize(tester);
+      final day = DateTime(2026, 3, 10);
+      final created = DateTime(2026, 1, 1);
+      Trip trip(String id, String name, int start, int end) => Trip(
+        id: id,
+        name: name,
+        startDate: DateTime(day.year, day.month, day.day + start),
+        endDate: DateTime(day.year, day.month, day.day + end),
+        createdAt: created,
+        updatedAt: created,
+      );
+      // Enough longer trips, starting earlier, to push the target row well
+      // below the first screen and its cache extent.
+      final trips = [
+        for (var i = 0; i < 12; i++)
+          TripWithStats(trip: trip('long-$i', 'Long $i', -30, 5)),
+        TripWithStats(trip: trip('ends-today', 'Ends Today', -1, 0)),
+      ];
+
+      await withClock(Clock.fixed(DateTime(2026, 3, 10, 23, 59)), () async {
+        await tester.pumpWidget(
+          _buildTestWidget(overrides: baseOverrides(trips)),
+        );
+        await tester.pumpAndSettle();
+      });
+      expect(find.text('Ends Today'), findsNothing);
+
+      await withClock(Clock.fixed(DateTime(2026, 3, 11, 0, 1)), () async {
+        await tester.scrollUntilVisible(
+          find.text('Ends Today'),
+          300,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+      });
+
+      expect(stripeInRowOf('Ends Today'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Ends Today'),
+          matching: find.byType(KeyboardListItem),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Ends Today'),
+            matching: find.byType(KeyboardListItem),
+          ),
+          matching: find.byType(UpcomingTripBanner),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }
