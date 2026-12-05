@@ -17,30 +17,36 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/species_id/data/repositories/dive_place_repository.dart';
 import 'package:submersion/features/species_id/data/services/unfinished_scan_sweep.dart';
+import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 import '../../../helpers/temp_dir.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
 
-/// A dive repository that counts its dive reads, or fails them.
-class _Dives extends Fake implements DiveRepository {
-  _Dives({this.fail = false});
+/// Dive places that count their reads, or fail them; a full dive read
+/// fails, since the sweep must never hydrate a whole dive for a place.
+class _Places extends DivePlaceRepository {
+  _Places({this.fail = false});
 
   final bool fail;
   var reads = 0;
 
   @override
-  Future<Dive?> getDiveById(String id) async {
+  Future<({bool exists, GeoPoint? site, GeoPoint? entry})> placeOf(
+    String diveId,
+  ) async {
     reads++;
     if (fail) throw StateError('no logbook');
-    return Dive(
-      id: id,
-      dateTime: DateTime.utc(2026, 12, 1),
-      entryLocation: const GeoPoint(20.5, -86.9),
-    );
+    return (exists: true, site: null, entry: const GeoPoint(20.5, -86.9));
   }
+}
+
+class _NoFullDives extends Fake implements DiveRepository {
+  @override
+  Future<Dive?> getDiveById(String id) => throw StateError('a full dive read');
 }
 
 /// The app's wiring for scans carried on in the background (issue #5334).
@@ -58,13 +64,14 @@ void main() {
   }
 
   ProviderContainer make({
-    DiveRepository? dives,
+    DivePlaceRepository? places,
     List<Override> overrides = const [],
   }) {
     final container = ProviderContainer(
       overrides: [
         mediaStoreRuntimeProvider.overrideWith((ref) async => null),
-        diveRepositoryProvider.overrideWithValue(dives ?? _Dives()),
+        diveRepositoryProvider.overrideWithValue(_NoFullDives()),
+        divePlaceRepositoryProvider.overrideWithValue(places ?? _Places()),
         ...overrides,
       ],
     );
@@ -196,27 +203,30 @@ void main() {
       expect(await carryOnLocationOf(ref, item), const GeoPoint(10, 20));
     });
 
-    test('reads each dive once per sweep', () async {
-      final dives = _Dives();
-      final ref = refOf(make(dives: dives));
-      final shared = <String, Future<Dive?>>{};
-      final first = await carryOnLocationOf(
-        ref,
-        video(diveId: 'd1'),
-        dives: shared,
-      );
-      final second = await carryOnLocationOf(
-        ref,
-        video(diveId: 'd1'),
-        dives: shared,
-      );
-      expect(first, const GeoPoint(20.5, -86.9));
-      expect(second, first);
-      expect(dives.reads, 1);
-    });
+    test(
+      'reads the place of each dive once per sweep, never the whole dive',
+      () async {
+        final places = _Places();
+        final ref = refOf(make(places: places));
+        final shared = <String, Future<DivePlace>>{};
+        final first = await carryOnLocationOf(
+          ref,
+          video(diveId: 'd1'),
+          places: shared,
+        );
+        final second = await carryOnLocationOf(
+          ref,
+          video(diveId: 'd1'),
+          places: shared,
+        );
+        expect(first, const GeoPoint(20.5, -86.9));
+        expect(second, first);
+        expect(places.reads, 1);
+      },
+    );
 
     test('a dive that cannot be read counts as no place', () async {
-      final ref = refOf(make(dives: _Dives(fail: true)));
+      final ref = refOf(make(places: _Places(fail: true)));
       expect(await carryOnLocationOf(ref, video(diveId: 'd1')), isNull);
     });
   });

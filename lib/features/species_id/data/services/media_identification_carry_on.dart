@@ -15,10 +15,11 @@ extension CarryOnLane on MediaIdentificationService {
   /// Queues [items] to carry on scanning in the background, oldest first,
   /// behind those already waiting. Media already queued or running, media
   /// that are not videos, and everything when videos are not scanned here
-  /// or no stored-video resolver was given, are left out.
-  void carryOn(Iterable<CarryOnItem> items) {
+  /// or no stored-video resolver was given, are left out. Returns how many
+  /// it queued.
+  int carryOn(Iterable<CarryOnItem> items) {
     final resolve = _resolveStoredVideo;
-    if (resolve == null || _disposed || _carryOnHot || !_videoRuns()) return;
+    if (resolve == null || _disposed || _carryOnHot || !_videoRuns()) return 0;
     // Waiting ones from a logbook since closed would never run: they are
     // dropped, so this logbook's own carry on in their place.
     final generation = _databaseGeneration();
@@ -31,7 +32,7 @@ extension CarryOnLane on MediaIdentificationService {
       job.outcome = RunItemOutcome.skipped;
       job.done.complete();
     }
-    var added = stale.isNotEmpty;
+    var queued = 0;
     for (final (:item, :location) in items) {
       // Media being settled for good is never taken up again.
       if (item.mediaType != MediaType.video ||
@@ -45,11 +46,13 @@ extension CarryOnLane on MediaIdentificationService {
         generation,
         resolve,
       );
-      added = true;
+      queued++;
     }
-    if (!added) return;
-    _changed();
-    _pump();
+    if (queued > 0 || stale.isNotEmpty) {
+      _changed();
+      _pump();
+    }
+    return queued;
   }
 
   /// [job] is a viewer's video scan the diver left after it started: it

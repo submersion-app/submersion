@@ -49,6 +49,7 @@ void main() {
       bool available = true,
       List<String> unfinished = const ['v2', 'v1', 'gone'],
       bool switchLogbook = false,
+      bool skipOne = false,
     }) => resumeUnfinishedScans(
       available: () async => available,
       databaseGeneration: () => generation,
@@ -66,7 +67,10 @@ void main() {
         if (switchLogbook) generation++;
         return item.id == 'v1' ? here : null;
       },
-      carryOn: queued.addAll,
+      carryOn: (items) {
+        queued.addAll(items);
+        return skipOne ? items.length - 1 : items.length;
+      },
     );
 
     test('asks for this device scans since the cutoff', () async {
@@ -90,6 +94,10 @@ void main() {
     test('queues nothing when another logbook opened meanwhile', () async {
       expect(await sweep(switchLogbook: true), 0);
       expect(queued, isEmpty);
+    });
+
+    test('counts only what the service queued', () async {
+      expect(await sweep(skipOne: true), 1);
     });
 
     test('queues nothing with nothing unfinished', () async {

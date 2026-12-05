@@ -8,8 +8,6 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -159,22 +157,26 @@ bool appInForeground() {
   return state == null || state == AppLifecycleState.resumed;
 }
 
+/// Where a dive is, as [DivePlaceRepository.placeOf] reads it.
+typedef DivePlace = ({bool exists, GeoPoint? site, GeoPoint? entry});
+
 /// Where [item] was taken, as the viewer works it out: its own position,
 /// else its dive's site or entry point, else the site it is attached to.
-/// Each dive is read once per [dives], which one sweep shares. Never
-/// throws: what cannot be read counts as unknown.
+/// The dive's place is read lean, as a Find species run reads it, never the
+/// whole dive, and once per [places], which one sweep shares. Never throws:
+/// what cannot be read counts as unknown.
 Future<GeoPoint?> carryOnLocationOf(
   Ref ref,
   MediaItem item, {
-  Map<String, Future<Dive?>>? dives,
+  Map<String, Future<DivePlace>>? places,
 }) async {
   try {
     final diveId = item.diveId;
-    final dive = diveId == null
+    final place = diveId == null
         ? null
-        : await (dives ?? {}).putIfAbsent(
+        : await (places ?? {}).putIfAbsent(
             diveId,
-            () => ref.read(diveRepositoryProvider).getDiveById(diveId),
+            () => ref.read(divePlaceRepositoryProvider).placeOf(diveId),
           );
     final ownSiteId = diveId == null ? item.siteId : null;
     final ownSite = ownSiteId == null
@@ -182,8 +184,8 @@ Future<GeoPoint?> carryOnLocationOf(
         : await ref.read(siteRepositoryProvider).getSiteById(ownSiteId);
     return mediaLocation(
       item,
-      siteLocation: dive?.site?.location,
-      entryLocation: dive?.entryLocation,
+      siteLocation: place?.site,
+      entryLocation: place?.entry,
       ownSiteLocation: ownSite?.location,
     );
   } on Object catch (e) {
@@ -196,7 +198,7 @@ Future<GeoPoint?> carryOnLocationOf(
 /// how many it queued.
 final unfinishedScanResumerProvider = Provider<Future<int> Function()>(
   (ref) => () {
-    final dives = <String, Future<Dive?>>{};
+    final places = <String, Future<DivePlace>>{};
     return resumeUnfinishedScans(
       databaseGeneration: () => DatabaseService.instance.generation,
       available: () async =>
@@ -209,7 +211,7 @@ final unfinishedScanResumerProvider = Provider<Future<int> Function()>(
           .read(mediaIdentificationRepositoryProvider)
           .unfinishedVideoMediaIds,
       mediaByIds: ref.read(mediaRepositoryProvider).getMediaByIds,
-      locationOf: (item) => carryOnLocationOf(ref, item, dives: dives),
+      locationOf: (item) => carryOnLocationOf(ref, item, places: places),
       // Read only once there is something to carry on.
       carryOn: (items) =>
           ref.read(mediaIdentificationServiceProvider).carryOn(items),

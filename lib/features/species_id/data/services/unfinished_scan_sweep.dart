@@ -43,7 +43,7 @@ Future<int> resumeUnfinishedScans({
   unfinished,
   required Future<List<MediaItem>> Function(List<String> ids) mediaByIds,
   required Future<GeoPoint?> Function(MediaItem item) locationOf,
-  required void Function(Iterable<CarryOnItem> items) carryOn,
+  required int Function(Iterable<CarryOnItem> items) carryOn,
 }) async {
   if (!await available()) return 0;
   // Everything below is read from the logbook open now: one opened
@@ -61,6 +61,5 @@ Future<int> resumeUnfinishedScans({
         (item: item, location: await locationOf(item)),
   ];
   if (items.isEmpty || databaseGeneration() != generation) return 0;
-  carryOn(items);
-  return items.length;
+  return carryOn(items);
 }
