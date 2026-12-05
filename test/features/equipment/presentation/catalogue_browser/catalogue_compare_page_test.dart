@@ -87,6 +87,53 @@ void main() {
     expect(find.text('Bigblue AL1200NP'), findsOneWidget);
   });
 
+  testWidgets('on a phone the labels stay while the models scroll '
+      '(final review)', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: compare('a,b,c'),
+    );
+    final label = find.byKey(const ValueKey('compare-label-lumens'));
+    final before = tester.getTopLeft(label);
+    await tester.drag(
+      find.byKey(const ValueKey('compare-values')),
+      const Offset(-400, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(label), before);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('duplicate ids show once and at most four models', (
+    tester,
+  ) async {
+    final five = catalogueOf([
+      a,
+      b,
+      c,
+      d,
+      catalogueLight('e', 'Zeta', 'Five', attributes: {'lumens': 1}),
+    ]);
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: five,
+      location: compare('a,a,b,c,d,e'),
+      size: const Size(1400, 900),
+    );
+    expect(find.text('Bigblue AL1200NP'), findsOneWidget);
+    expect(find.text('Zeta Five'), findsNothing);
+  });
+
+  testWidgets('too few models offer a way back to the browser', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: compare('a'),
+    );
+    expect(find.text('Browse the catalogue'), findsOneWidget);
+  });
+
   testWidgets('drops ids this device lacks', (tester) async {
     await pumpCatalogueRoute(
       tester,

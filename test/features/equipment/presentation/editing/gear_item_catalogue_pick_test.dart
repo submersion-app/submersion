@@ -134,6 +134,26 @@ void main() {
     expect(session.valueOf(gearBrandField), 'Lumo');
   });
 
+  testWidgets('an existing item of a type the catalogue lacks has no Browse '
+      '(final review)', (tester) async {
+    await pump(
+      tester,
+      const EquipmentItem(id: 'e1', name: 'Cam', type: EquipmentType.camera),
+    );
+    expect(find.byKey(const ValueKey('gear-catalogue-browse')), findsNothing);
+  });
+
+  testWidgets('a new item of a type the catalogue lacks can still browse', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const EquipmentItem(id: 'n1', name: '', type: EquipmentType.camera),
+      isNew: true,
+    );
+    expect(find.byKey(const ValueKey('gear-catalogue-browse')), findsOneWidget);
+  });
+
   testWidgets("an existing item's browser keeps its own type", (tester) async {
     await pump(tester, existing);
     await tester.tap(find.byKey(const ValueKey('gear-catalogue-browse')));

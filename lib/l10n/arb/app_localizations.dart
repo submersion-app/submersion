@@ -108213,8 +108213,8 @@ abstract class AppLocalizations {
   /// No description provided for @equipment_catalogueBrowser_noMatch.
   ///
   /// In en, this message translates to:
-  /// **'No models match.'**
-  String get equipment_catalogueBrowser_noMatch;
+  /// **'No models match in {type}.'**
+  String equipment_catalogueBrowser_noMatch(String type);
 
   /// No description provided for @equipment_catalogueBrowser_suggestModel.
   ///
@@ -108447,7 +108447,7 @@ abstract class AppLocalizations {
   /// No description provided for @equipment_catalogueSuggest_suggestedHelp.
   ///
   /// In en, this message translates to:
-  /// **'Include the unit, such as 100 m'**
+  /// **'Include its unit'**
   String get equipment_catalogueSuggest_suggestedHelp;
 
   /// No description provided for @equipment_catalogueSuggest_suggestedRequired.

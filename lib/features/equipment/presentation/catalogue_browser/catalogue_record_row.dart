@@ -45,6 +45,8 @@ class CatalogueRecordRow extends ConsumerWidget {
     final specs = catalogueSpecLine(l10n, units, record, sortKey: sortKey);
     return ListTile(
       selected: selected,
+      // Selection is a fill (ui-conventions), as in the type picker.
+      selectedTileColor: theme.colorScheme.secondaryContainer,
       onTap: onTap,
       title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: specs.isEmpty && !inYourGear

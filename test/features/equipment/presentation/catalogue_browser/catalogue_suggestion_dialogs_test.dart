@@ -31,6 +31,28 @@ void main() {
       return harness;
     }
 
+    testWidgets('the unit hint names no unit system (final review)', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text('Include its unit'), findsOneWidget);
+    });
+
+    testWidgets('caps the note so the preview is what is posted', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('suggest-note')),
+        'n' * 900,
+      );
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('suggest-note')),
+      );
+      expect(field.controller!.text.length, 400);
+    });
+
     testWidgets('refuses an empty suggested value', (tester) async {
       final harness = await open(tester);
       await tester.tap(find.byKey(const ValueKey('suggest-open')));
@@ -145,6 +167,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Lumens: 3000'), findsWidgets);
       expect(find.textContaining('Light A'), findsNothing);
+      // Another type drops the specs, whose keys may not be that type's.
+      void pickType(EquipmentType type) => tester
+          .widget<DropdownButtonFormField<EquipmentType>>(
+            find.byKey(const ValueKey('new-model-type')),
+          )
+          .onChanged!(type);
+      pickType(EquipmentType.mask);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('new-model-spec-0')), findsNothing);
+      pickType(EquipmentType.light);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('new-model-spec-1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('suggest-open')));

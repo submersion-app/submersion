@@ -68992,7 +68992,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => 'Nincs egyező modell.';
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'Nincs egyező modell itt: $type.';
+  }
 
   @override
   String get equipment_catalogueBrowser_suggestModel => 'Modell javaslása';
@@ -69146,7 +69148,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_catalogueSuggest_suggestedHelp =>
-      'Adja meg a mértékegységet is, például 100 m';
+      'Adja meg a mértékegységet is';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired =>

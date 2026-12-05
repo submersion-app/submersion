@@ -6,6 +6,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_similarity.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_sections.dart';
 import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
@@ -58,7 +59,13 @@ class CatalogueModelView extends ConsumerWidget {
     final catalogue =
         ref.watch(equipmentCatalogueProvider).value ?? EquipmentCatalogue.empty;
     final record = catalogue.byId(recordId);
-    if (record == null) return const CatalogueModelNotFound();
+    if (record == null) {
+      // In the picker, back to the list: going to the browser's address
+      // would close the gear editor under it.
+      return CatalogueModelNotFound(
+        onBack: this.onPick == null ? null : () => Navigator.of(context).pop(),
+      );
+    }
     final items = ref.watch(catalogueGearByRecordProvider).value?[record.id];
     final similar = similarCatalogueRecords(catalogue, record);
     final aliases = [...record.aliases, ...record.manufacturerAliases];
@@ -83,7 +90,10 @@ class CatalogueModelView extends ConsumerWidget {
       if (items != null && items.isNotEmpty)
         CatalogueInYourGear(
           items: items,
-          onOpen: (item) => context.push('/equipment/${item.id}'),
+          // Not while picking: the gear editor waits under the picker.
+          onOpen: onPick != null
+              ? null
+              : (item) => context.push('/equipment/${item.id}'),
         ),
       CatalogueSpecs(record: record),
       if (aliases.isNotEmpty)
@@ -175,7 +185,10 @@ class CatalogueModelView extends ConsumerWidget {
 /// A model id this device's catalogue lacks: an old link, or a record a
 /// newer copy removed.
 class CatalogueModelNotFound extends StatelessWidget {
-  const CatalogueModelNotFound({super.key});
+  const CatalogueModelNotFound({super.key, this.onBack});
+
+  /// Leaves the page; by default the browser's address is opened.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -192,7 +205,7 @@ class CatalogueModelNotFound extends StatelessWidget {
             ),
             const SizedBox(height: Spacing.s12),
             OutlinedButton(
-              onPressed: () => context.go('/equipment/catalogue'),
+              onPressed: onBack ?? () => context.go(kCatalogueBrowserPath),
               child: Text(l10n.equipment_catalogueModel_browse),
             ),
           ],

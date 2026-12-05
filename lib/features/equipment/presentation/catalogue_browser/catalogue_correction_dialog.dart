@@ -220,6 +220,7 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
             TextField(
               key: const ValueKey('correction-suggested'),
               controller: _suggested,
+              maxLength: kSuggestionValueMax,
               decoration: InputDecoration(
                 labelText: l10n.equipment_catalogueSuggest_suggested,
                 helperText: l10n.equipment_catalogueSuggest_suggestedHelp,

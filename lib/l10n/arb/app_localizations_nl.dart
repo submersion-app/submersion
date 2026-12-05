@@ -68987,7 +68987,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => 'Geen modellen gevonden.';
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'Geen modellen gevonden in $type.';
+  }
 
   @override
   String get equipment_catalogueBrowser_suggestModel => 'Een model voorstellen';
@@ -69141,8 +69143,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_catalogueSuggest_suggested => 'Voorgestelde waarde';
 
   @override
-  String get equipment_catalogueSuggest_suggestedHelp =>
-      'Vermeld de eenheid, bijvoorbeeld 100 m';
+  String get equipment_catalogueSuggest_suggestedHelp => 'Vermeld de eenheid';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired =>

@@ -92,6 +92,24 @@ void main() {
     expect(_ids(similarCatalogueRecords(c, suit)), ['seven', 'three']);
   });
 
+  test('several close specs beat one exact one (final review)', () {
+    final t = _rec('t', 'X', {
+      'lumens': 1300,
+      'burn_time_h': 2,
+      'depth_rating_m': 150,
+    });
+    // Shares only the depth rating, exactly.
+    final one = _rec('a-one', 'Y', {'depth_rating_m': 150});
+    // Shares all three, each a little off.
+    final close = _rec('z-close', 'Y', {
+      'lumens': 1250,
+      'burn_time_h': 2,
+      'depth_rating_m': 100,
+    });
+    final c = _catalogue([t, one, close]);
+    expect(_ids(similarCatalogueRecords(c, t)), ['z-close', 'a-one']);
+  });
+
   test('two zeros are equal', () {
     final t = _rec('t', 'X', {'lumens': 0});
     final z = _rec('z', 'Y', {'lumens': 0});

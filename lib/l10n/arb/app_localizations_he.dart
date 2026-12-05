@@ -67991,7 +67991,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => 'אין דגמים מתאימים.';
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'אין דגמים מתאימים בסוג $type.';
+  }
 
   @override
   String get equipment_catalogueBrowser_suggestModel => 'הצעת דגם';
@@ -68142,8 +68144,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogueSuggest_suggested => 'ערך מוצע';
 
   @override
-  String get equipment_catalogueSuggest_suggestedHelp =>
-      'יש לציין יחידה, למשל 100 מ\'';
+  String get equipment_catalogueSuggest_suggestedHelp => 'יש לציין את היחידה';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired =>

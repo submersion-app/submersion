@@ -262,7 +262,18 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               type: type,
               brand: _brand.controller,
               model: _model.controller,
-              onBrowse: () => pickGearFromCatalogue(context, ref, _session),
+              // An existing item keeps its type, so it browses only a type
+              // the catalogue has models of (final review of #5301).
+              onBrowse:
+                  _session.isNew ||
+                      (ref
+                              .watch(equipmentCatalogueProvider)
+                              .value
+                              ?.typeCounts
+                              .containsKey(type) ??
+                          false)
+                  ? () => pickGearFromCatalogue(context, ref, _session)
+                  : null,
             ),
             // The catalogue has the model typed (issue #5118).
             GearCatalogueOfferLine(session: _session),

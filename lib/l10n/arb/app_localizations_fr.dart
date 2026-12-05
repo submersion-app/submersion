@@ -69530,8 +69530,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch =>
-      'Aucun modèle ne correspond.';
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'Aucun modèle ne correspond dans $type.';
+  }
 
   @override
   String get equipment_catalogueBrowser_suggestModel => 'Suggérer un modèle';
@@ -69683,8 +69684,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_catalogueSuggest_suggested => 'Valeur suggérée';
 
   @override
-  String get equipment_catalogueSuggest_suggestedHelp =>
-      'Indiquez l\'unité, par exemple 100 m';
+  String get equipment_catalogueSuggest_suggestedHelp => 'Indiquez l\'unité';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired =>

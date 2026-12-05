@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/domain/catalogue/catalogue_attribu
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_state.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_value_text.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
@@ -23,9 +24,20 @@ const double kCatalogueCompareLabelWidth = 140;
 /// lines, and a value with its unit on one.
 const double kCatalogueCompareColumnWidth = 180;
 
+/// Compare's row heights, before the diver's text scale: the label column
+/// stays put while the models scroll, so its rows and theirs share fixed
+/// heights rather than each sizing to its own text. Two lines of a name or
+/// a value fit; longer ones end in an ellipsis.
+const double _headerHeight = 76;
+const double _rowHeight = 56;
+
+/// One maker's-page link row, as [CatalogueLinkRow] lays it out.
+const double _linkHeight = 40;
+
 /// Two to four catalogue models of one type side by side (issue #5301):
-/// a row per spec any of them gives, then the maker's pages. Values are
-/// shown alike; judging them is the diver's.
+/// a row per spec any of them gives, then the maker's pages. The labels
+/// stay in place while the models scroll sideways. Values are shown alike;
+/// judging them is the diver's.
 class CatalogueComparePage extends ConsumerWidget {
   const CatalogueComparePage({super.key, required this.ids});
 
@@ -34,31 +46,60 @@ class CatalogueComparePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final catalogue =
-        ref.watch(equipmentCatalogueProvider).value ?? EquipmentCatalogue.empty;
-    final records = [for (final id in ids) ?catalogue.byId(id)];
+    final value = ref.watch(equipmentCatalogueProvider);
+    final catalogue = value.value ?? EquipmentCatalogue.empty;
+    // Each model once, at most as many as Compare holds.
+    final records = [
+      for (final id in {...ids}) ?catalogue.byId(id),
+    ].take(kCatalogueCompareMax).toList();
+    final Widget body;
+    if (value.isLoading && !value.hasValue) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (records.length < 2) {
+      body = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.equipment_catalogueCompare_notEnough,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: Spacing.s12),
+              OutlinedButton(
+                onPressed: () => _leave(context),
+                child: Text(l10n.equipment_catalogueModel_browse),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      body = SingleChildScrollView(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: _Table(records: records),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.equipment_catalogueCompare_title)),
-      body: records.length < 2
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(Spacing.s24),
-                child: Text(
-                  l10n.equipment_catalogueCompare_notEnough,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(Spacing.s16),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: _Table(records: records),
-              ),
-            ),
+      body: body,
     );
   }
 }
+
+/// Back to the browser: the page under Compare when there is one.
+void _leave(BuildContext context) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(kCatalogueBrowserPath);
+  }
+}
+
+/// One row: its id (the spec key, `header` or `links`), its label, a cell
+/// per model, and its height.
+typedef _Row = ({String id, Widget label, List<Widget> cells, double height});
 
 class _Table extends ConsumerWidget {
   const _Table({required this.records});
@@ -71,11 +112,7 @@ class _Table extends ConsumerWidget {
         if (r.id != id) r.id,
     ];
     if (rest.length < 2) {
-      if (context.canPop()) {
-        context.pop();
-      } else {
-        context.go(kCatalogueBrowserPath);
-      }
+      _leave(context);
       return;
     }
     context.replace(catalogueCompareLocation(rest));
@@ -86,6 +123,7 @@ class _Table extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
+    final scale = MediaQuery.textScalerOf(context);
     final type = records.first.type;
     final keys = [
       for (final def in catalogueAttributeDefs(type))
@@ -95,39 +133,23 @@ class _Table extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final valueStyle = theme.textTheme.bodyMedium;
-    final divider = BorderSide(color: theme.colorScheme.outlineVariant);
+    Widget text(String value, TextStyle? style) =>
+        Text(value, style: style, maxLines: 2, overflow: TextOverflow.ellipsis);
+    List<(String, String?)> linksOf(EquipmentCatalogueRecord r) => [
+      (l10n.equipment_manufacturer_product, r.links.product),
+      (l10n.equipment_manufacturer_manual, r.links.manual),
+      (l10n.equipment_manufacturer_support, r.links.support),
+    ];
+    final mostLinks = records
+        .map((r) => linksOf(r).where((l) => parseWebLink(l.$2) != null).length)
+        .fold(1, (a, b) => a > b ? a : b);
 
-    // Fixed column widths, so each row lines up with the others; a row is
-    // as tall as its tallest cell.
-    Widget row(Key key, Widget label, List<Widget> cells) => DecoratedBox(
-      key: key,
-      decoration: BoxDecoration(border: Border(bottom: divider)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: kCatalogueCompareLabelWidth,
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.s8),
-              child: label,
-            ),
-          ),
-          for (final cell in cells)
-            SizedBox(
-              width: kCatalogueCompareColumnWidth,
-              child: Padding(
-                padding: const EdgeInsets.all(Spacing.s8),
-                child: cell,
-              ),
-            ),
-        ],
-      ),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        row(const ValueKey('compare-row-header'), const SizedBox.shrink(), [
+    final rows = <_Row>[
+      (
+        id: 'header',
+        label: const SizedBox.shrink(),
+        height: scale.scale(_headerHeight),
+        cells: [
           for (final record in records)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,9 +158,9 @@ class _Table extends ConsumerWidget {
                   child: InkWell(
                     onTap: () =>
                         context.push(catalogueRecordLocation(record.id)),
-                    child: Text(
+                    child: text(
                       '${record.manufacturer} ${record.model}',
-                      style: theme.textTheme.titleSmall?.copyWith(
+                      theme.textTheme.titleSmall?.copyWith(
                         color: theme.colorScheme.primary,
                       ),
                     ),
@@ -155,43 +177,85 @@ class _Table extends ConsumerWidget {
                 ),
               ],
             ),
-        ]),
-        for (final key in keys)
-          row(
-            ValueKey('compare-row-$key'),
-            Text(attributeLabel(l10n, key), style: labelStyle),
-            [
-              for (final record in records)
-                Text(
-                  catalogueValueText(l10n, units, record, key) ??
-                      l10n.equipment_catalogueCompare_notListed,
-                  style: valueStyle,
-                ),
-            ],
-          ),
-        row(
-          const ValueKey('compare-row-links'),
-          Text(l10n.equipment_catalogueModel_links, style: labelStyle),
-          [
+        ],
+      ),
+      for (final key in keys)
+        (
+          id: key,
+          label: text(attributeLabel(l10n, key), labelStyle),
+          height: scale.scale(_rowHeight),
+          cells: [
             for (final record in records)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (label, url) in [
-                    (l10n.equipment_manufacturer_product, record.links.product),
-                    (l10n.equipment_manufacturer_manual, record.links.manual),
-                    (l10n.equipment_manufacturer_support, record.links.support),
-                  ])
-                    if (parseWebLink(url) case final uri?)
-                      CatalogueLinkRow(label: label, uri: uri),
-                  if (record.links.isEmpty)
-                    Text(
-                      l10n.equipment_catalogueCompare_notListed,
-                      style: valueStyle,
-                    ),
-                ],
+              text(
+                catalogueValueText(l10n, units, record, key) ??
+                    l10n.equipment_catalogueCompare_notListed,
+                valueStyle,
               ),
           ],
+        ),
+      (
+        id: 'links',
+        label: text(l10n.equipment_catalogueModel_links, labelStyle),
+        height: scale.scale(Spacing.s16 + _linkHeight * mostLinks),
+        cells: [
+          for (final record in records)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (label, url) in linksOf(record))
+                  if (parseWebLink(url) case final uri?)
+                    CatalogueLinkRow(label: label, uri: uri),
+                if (record.links.isEmpty)
+                  text(l10n.equipment_catalogueCompare_notListed, valueStyle),
+              ],
+            ),
+        ],
+      ),
+    ];
+
+    final divider = BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+    );
+    Widget cell(double width, double height, Widget child) => Container(
+      width: width,
+      height: height,
+      decoration: divider,
+      padding: const EdgeInsets.all(Spacing.s8),
+      child: child,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Column(
+          children: [
+            for (final row in rows)
+              KeyedSubtree(
+                key: ValueKey('compare-label-${row.id}'),
+                child: cell(kCatalogueCompareLabelWidth, row.height, row.label),
+              ),
+          ],
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            key: const ValueKey('compare-values'),
+            scrollDirection: Axis.horizontal,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final row in rows)
+                  Row(
+                    key: ValueKey('compare-row-${row.id}'),
+                    children: [
+                      for (final c in row.cells)
+                        cell(kCatalogueCompareColumnWidth, row.height, c),
+                    ],
+                  ),
+              ],
+            ),
+          ),
         ),
       ],
     );

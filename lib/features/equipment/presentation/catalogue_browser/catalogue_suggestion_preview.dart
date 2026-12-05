@@ -3,6 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+/// The longest text each suggestion field takes. They keep any ordinary
+/// suggestion's link well under the 8,000 characters the URL builders trim
+/// at, so the preview is what is posted; the trimming stays as the
+/// backstop for text that is almost all non-Latin (up to nine URL
+/// characters a character) in every field at once.
+const int kSuggestionNoteMax = 400;
+const int kSuggestionSourceMax = 300;
+const int kSuggestionValueMax = 200;
+const int kSuggestionNameMax = 100;
+
 /// What a catalogue suggestion will post, shown before the diver opens it
 /// (issue #5301): the issue is public, so nothing leaves the app unseen.
 class CatalogueSuggestionPreview extends StatelessWidget {
@@ -70,6 +80,7 @@ class CatalogueSourceAndNoteFields extends StatelessWidget {
           key: const ValueKey('suggest-source'),
           controller: source,
           keyboardType: TextInputType.url,
+          maxLength: kSuggestionSourceMax,
           decoration: InputDecoration(
             labelText: l10n.equipment_catalogueSuggest_source,
             helperText: l10n.equipment_catalogueSuggest_sourceHelp,
@@ -82,6 +93,7 @@ class CatalogueSourceAndNoteFields extends StatelessWidget {
           controller: note,
           minLines: 1,
           maxLines: 4,
+          maxLength: kSuggestionNoteMax,
           decoration: InputDecoration(
             labelText: l10n.equipment_catalogueSuggest_note,
           ),

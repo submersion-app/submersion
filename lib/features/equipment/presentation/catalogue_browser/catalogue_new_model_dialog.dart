@@ -59,13 +59,18 @@ class _NewModelDialogState extends State<_NewModelDialog> {
     super.dispose();
   }
 
+  /// The item's specs belong to its own type: another type's keys differ,
+  /// so they are offered only while the type is the item's.
+  bool get _specsApply => _type == widget.initial.type;
+
   CatalogueNewModel get _current => CatalogueNewModel(
     maker: _maker.text.trim(),
     model: _model.text.trim(),
     type: _type,
     specLines: [
-      for (final (i, line) in widget.initial.specLines.indexed)
-        if (_kept.contains(i)) line,
+      if (_specsApply)
+        for (final (i, line) in widget.initial.specLines.indexed)
+          if (_kept.contains(i)) line,
     ],
     source: _source.text,
     note: _note.text,
@@ -96,6 +101,7 @@ class _NewModelDialogState extends State<_NewModelDialog> {
             TextField(
               key: const ValueKey('new-model-maker'),
               controller: _maker,
+              maxLength: kSuggestionNameMax,
               decoration: InputDecoration(
                 labelText: l10n.equipment_catalogueBrowser_makerLabel,
                 errorText: _showErrors && makerMissing
@@ -107,6 +113,7 @@ class _NewModelDialogState extends State<_NewModelDialog> {
             TextField(
               key: const ValueKey('new-model-model'),
               controller: _model,
+              maxLength: kSuggestionNameMax,
               decoration: InputDecoration(
                 labelText: l10n.equipment_edit_modelLabel,
                 errorText: _showErrors && modelMissing
@@ -133,7 +140,7 @@ class _NewModelDialogState extends State<_NewModelDialog> {
                 if (type != null) setState(() => _type = type);
               },
             ),
-            if (widget.initial.specLines.isNotEmpty) ...[
+            if (_specsApply && widget.initial.specLines.isNotEmpty) ...[
               const SizedBox(height: Spacing.s12),
               Text(
                 l10n.equipment_catalogueSuggest_specs,

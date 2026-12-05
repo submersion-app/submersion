@@ -65047,7 +65047,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => '没有匹配的型号。';
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return '$type 中没有匹配的型号。';
+  }
 
   @override
   String get equipment_catalogueBrowser_suggestModel => '建议一个型号';
@@ -65189,7 +65191,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_catalogueSuggest_suggested => '建议值';
 
   @override
-  String get equipment_catalogueSuggest_suggestedHelp => '请注明单位，例如 100 m';
+  String get equipment_catalogueSuggest_suggestedHelp => '请注明单位';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired => '请输入建议值';

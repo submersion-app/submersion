@@ -48,7 +48,9 @@ class CatalogueInYourGear extends StatelessWidget {
   });
 
   final List<EquipmentItem> items;
-  final ValueChanged<EquipmentItem> onOpen;
+
+  /// Null leaves the items as plain lines.
+  final ValueChanged<EquipmentItem>? onOpen;
 
   String _name(AppLocalizations l10n, EquipmentItem item) =>
       item.status == EquipmentStatus.active
@@ -63,7 +65,7 @@ class CatalogueInYourGear extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     Widget row(String text, EquipmentItem item, {bool bold = false}) => InkWell(
-      onTap: () => onOpen(item),
+      onTap: onOpen == null ? null : () => onOpen!(item),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
         child: Row(

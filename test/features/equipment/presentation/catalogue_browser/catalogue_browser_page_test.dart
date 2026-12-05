@@ -72,6 +72,44 @@ void main() {
     expect(find.text('2 models · catalogue of Nov 30, 2026'), findsOneWidget);
   });
 
+  testWidgets('the address carries words as q and a maker in any case '
+      '(final review)', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: '/equipment/catalogue?type=light&maker=kraken%20sports&q=hydra',
+    );
+    expect(find.text('Kraken Sports'), findsWidgets);
+    expect(_row('kraken-hydra'), findsOneWidget);
+    expect(_row('mares-eos'), findsNothing);
+  });
+
+  testWidgets('a maker the catalogue lacks is dropped', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: '/equipment/catalogue?type=light&maker=nobody',
+    );
+    expect(_row('mares-eos'), findsOneWidget);
+    expect(find.text('Any maker'), findsOneWidget);
+  });
+
+  testWidgets('the chosen row is filled on a wide window', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: _lights,
+      size: const Size(1200, 900),
+    );
+    await tester.tap(_row('mares-eos'));
+    await tester.pumpAndSettle();
+    final tile = tester.widget<ListTile>(
+      find.descendant(of: _row('mares-eos'), matching: find.byType(ListTile)),
+    );
+    expect(tile.selected, isTrue);
+    expect(tile.selectedTileColor, isNotNull);
+  });
+
   testWidgets('a row shows the maker, the model and its specs', (tester) async {
     await pumpCatalogueRoute(tester, catalogue: catalogue, location: _lights);
     expect(find.text('Bigblue AL1200NP'), findsOneWidget);
@@ -96,7 +134,7 @@ void main() {
       'zzzz',
     );
     await tester.pumpAndSettle();
-    expect(find.text('No models match.'), findsOneWidget);
+    expect(find.text('No models match in Light.'), findsOneWidget);
     expect(find.text('Suggest a model'), findsOneWidget);
   });
 

@@ -70495,7 +70495,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => 'لا توجد طرازات مطابقة.';
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'لا توجد طرازات مطابقة في $type.';
+  }
 
   @override
   String get equipment_catalogueBrowser_suggestModel => 'اقتراح طراز';
@@ -70648,8 +70650,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_catalogueSuggest_suggested => 'القيمة المقترحة';
 
   @override
-  String get equipment_catalogueSuggest_suggestedHelp =>
-      'اذكر الوحدة، مثل 100 م';
+  String get equipment_catalogueSuggest_suggestedHelp => 'اذكر الوحدة';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired => 'أدخل قيمة مقترحة';

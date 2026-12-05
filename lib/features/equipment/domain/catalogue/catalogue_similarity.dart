@@ -24,10 +24,12 @@ double _distance(String key, Object a, Object b) {
 }
 
 /// The records of [record]'s type whose specs are closest to its own, up
-/// to [limit]: the mean distance over the keys both give, so a record that
-/// shares no key with [record] is never listed. Equal distances put
-/// [record]'s maker first, then go by name. Specs decide, not makers: the
-/// value estimate's "similar model" (issue #5145) answers another question.
+/// to [limit]: the mean distance over every key [record] gives, a key the
+/// other lacks counting as fully apart, so one exact match never outranks
+/// several close ones. A record that shares no key with [record] is never
+/// listed. Equal distances put [record]'s maker first, then go by name.
+/// Specs decide, not makers: the value estimate's "similar model" (issue
+/// #5145) answers another question.
 List<EquipmentCatalogueRecord> similarCatalogueRecords(
   EquipmentCatalogue catalogue,
   EquipmentCatalogueRecord record, {
@@ -45,7 +47,12 @@ List<EquipmentCatalogueRecord> similarCatalogueRecords(
       total += _distance(key, value, theirs);
       shared++;
     }
-    if (shared > 0) scored.add((record: other, distance: total / shared));
+    if (shared == 0) continue;
+    final missing = record.attributes.length - shared;
+    scored.add((
+      record: other,
+      distance: (total + missing) / record.attributes.length,
+    ));
   }
   scored.sort((a, b) {
     final byDistance = a.distance.compareTo(b.distance);

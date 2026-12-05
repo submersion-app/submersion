@@ -9,6 +9,8 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
     // Nothing acts on an item not yet created (plan 11, call 3).
     if (_creating) return const SizedBox.shrink();
     final canDelete = _isOwner(ref);
+    // Loaded before the menu opens, which reads it for the suggestion.
+    ref.watch(equipmentCatalogueProvider);
     final canTransfer = _canTransfer(ref);
     return PopupMenuButton<String>(
       key: const ValueKey('equipment-detail-overflow'),
@@ -18,6 +20,7 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
         context,
         canDelete: canDelete,
         canTransfer: canTransfer,
+        canSuggest: _canSuggestToCatalogue(ref),
       ),
     );
   }
@@ -25,10 +28,27 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
   /// Open in Connections is for everyone who can see the item, a sharee
   /// included: shared gear sits on their own dives. So is Clone (#3184): the
   /// clone is the viewer's own item. Delete needs the owner.
+  /// A model the catalogue does not name (issue #5301): an item with a
+  /// brand and model and no live link, whether never linked, linked to a
+  /// record this copy lacks, or renamed away from its record.
+  bool _canSuggestToCatalogue(WidgetRef ref) {
+    if ((stored.brand?.trim().isEmpty ?? true) ||
+        (stored.model?.trim().isEmpty ?? true)) {
+      return false;
+    }
+    final id = stored.catalogueId;
+    if (id == null) return true;
+    final catalogue = ref.read(equipmentCatalogueProvider).value;
+    if (catalogue == null) return false;
+    return catalogue.byId(id) == null ||
+        catalogueIdAfterRename(stored, catalogue) != id;
+  }
+
   List<PopupMenuEntry<String>> _buildMenuItems(
     BuildContext context, {
     required bool canDelete,
     required bool canTransfer,
+    required bool canSuggest,
   }) {
     final operationsAvailable = recordOperationsAvailable(host.editController);
     return [
@@ -46,11 +66,8 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
           contentPadding: EdgeInsets.zero,
         ),
       ),
-      // A model the catalogue lacks (issue #5301): an item it does not
-      // name, with a brand and model to suggest.
-      if (stored.catalogueId == null &&
-          (stored.brand?.trim().isNotEmpty ?? false) &&
-          (stored.model?.trim().isNotEmpty ?? false))
+      // A model the catalogue lacks (issue #5301).
+      if (canSuggest)
         PopupMenuItem(
           value: 'suggest-catalogue',
           child: ListTile(

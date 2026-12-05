@@ -7,22 +7,9 @@ import 'package:submersion/features/equipment/presentation/catalogue_browser/cat
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_compare_page.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
 
-/// The catalogue browser's address (issue #5301).
+/// The catalogue browser's address (issue #5301): `type`, `maker` and the
+/// search words `q` open it on a type, a maker and a search.
 const String kCatalogueBrowserPath = '/equipment/catalogue';
-
-/// The browser, opened on [type], [maker] and [words] when given.
-String catalogueBrowserLocation({
-  EquipmentType? type,
-  String? maker,
-  String? words,
-}) => Uri(
-  path: kCatalogueBrowserPath,
-  queryParameters: {
-    'type': ?type?.name,
-    'maker': ?maker,
-    if (words != null && words.isNotEmpty) 'words': words,
-  },
-).toString().replaceFirst(RegExp(r'\?$'), '');
 
 /// A catalogue model's own page.
 String catalogueRecordLocation(String recordId) =>
@@ -46,7 +33,7 @@ List<RouteBase> catalogueBrowserRoutes() => [
       return CatalogueBrowserPage(
         initialType: EquipmentType.values.asNameMap()[query['type']],
         initialMaker: query['maker'],
-        initialWords: query['words'],
+        initialWords: query['q'],
       );
     },
     routes: [

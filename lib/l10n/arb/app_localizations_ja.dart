@@ -66574,7 +66574,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => '一致するモデルはありません。';
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return '$type に一致するモデルはありません。';
+  }
 
   @override
   String get equipment_catalogueBrowser_suggestModel => 'モデルを提案';
@@ -66717,7 +66719,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogueSuggest_suggested => '提案する値';
 
   @override
-  String get equipment_catalogueSuggest_suggestedHelp => '単位も入力してください（例：100 m）';
+  String get equipment_catalogueSuggest_suggestedHelp => '単位も入力してください';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired => '提案する値を入力してください';

@@ -17,6 +17,7 @@ import 'package:submersion/features/equipment/presentation/catalogue_browser/cat
 import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
 import 'package:submersion/features/equipment/presentation/providers/catalogue_gear_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
@@ -81,11 +82,15 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
       ref.read(catalogueBrowserLastTypeProvider),
       counts.keys.first,
     ].firstWhere((t) => t != null && counts.containsKey(t))!;
-    return CatalogueBrowseQuery(
-      type: type,
-      maker: widget.initialMaker,
-      words: _search.text,
-    );
+    // A maker in any spelling or alias opens on the catalogue's own; one
+    // the type has no models of is dropped rather than emptying the list.
+    final makerKey = catalogueNameKey(widget.initialMaker ?? '');
+    String? maker;
+    for (final MapEntry(key: name, value: keys)
+        in catalogue.manufacturerKeys(type).entries) {
+      if (makerKey.isNotEmpty && keys.contains(makerKey)) maker = name;
+    }
+    return CatalogueBrowseQuery(type: type, maker: maker, words: _search.text);
   }
 
   void _setQuery(CatalogueBrowseQuery query) {
@@ -295,7 +300,7 @@ class _List extends ConsumerWidget {
         ),
         Expanded(
           child: records.isEmpty
-              ? _NoMatch(onSuggest: onSuggest)
+              ? _NoMatch(type: query.type, onSuggest: onSuggest)
               : ListView.builder(
                   itemCount: records.length + 1,
                   itemBuilder: (context, index) {
@@ -329,8 +334,9 @@ class _List extends ConsumerWidget {
 }
 
 class _NoMatch extends StatelessWidget {
-  const _NoMatch({required this.onSuggest});
+  const _NoMatch({required this.type, required this.onSuggest});
 
+  final EquipmentType type;
   final VoidCallback onSuggest;
 
   @override
@@ -342,7 +348,10 @@ class _NoMatch extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l10n.equipment_catalogueBrowser_noMatch),
+            Text(
+              l10n.equipment_catalogueBrowser_noMatch(type.localizedName(l10n)),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: Spacing.s12),
             OutlinedButton.icon(
               icon: const Icon(Icons.add_comment_outlined),

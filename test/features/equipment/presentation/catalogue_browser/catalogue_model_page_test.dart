@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -192,6 +193,49 @@ void main() {
     await tester.scrollUntilVisible(find.text('Use this model'), 300);
     await tester.tap(find.text('Use this model'));
     expect(picked, al1200);
+  });
+
+  testWidgets('in pick mode an unknown model steps back, keeping the editor '
+      '(final review)', (tester) async {
+    await pumpCatalogueWidget(
+      tester,
+      catalogue: catalogue,
+      child: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    CatalogueModelPage(recordId: 'gone', onPick: (_) {}),
+              ),
+            ),
+            child: const Text('EDITOR'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('EDITOR'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Browse the catalogue'));
+    await tester.pumpAndSettle();
+    expect(find.text('EDITOR'), findsOneWidget);
+  });
+
+  testWidgets('in pick mode your own items do not open', (tester) async {
+    await pumpCatalogueWidget(
+      tester,
+      catalogue: catalogue,
+      gear: const {
+        'bigblue-al1200np': [
+          EquipmentItem(id: 'e1', name: 'Primary', type: EquipmentType.light),
+        ],
+      },
+      child: CatalogueModelPage(recordId: 'bigblue-al1200np', onPick: (_) {}),
+    );
+    await tester.tap(find.text('In your gear: Primary'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CatalogueModelPage), findsOneWidget);
   });
 
   testWidgets('a long name fits a phone', (tester) async {
