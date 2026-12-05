@@ -492,8 +492,7 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
         drainSemaphore(writeSemaphore)
         lastWriteError = nil
         NativeLogger.d("BleIoStream", category: "BLE",
-            "write \(writeType == .withResponse ? "withResponse" : "withoutResponse")"
-                + " \(characteristic.uuid.uuidString)"
+            "write withResponse \(characteristic.uuid.uuidString)"
                 + " bytes=\(size)"
                 + " data=\(Self.hexString(writeData, maxBytes: Self.maxLogBytes))"
         )
@@ -568,8 +567,11 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
         let deadline: DispatchTime =
             timeoutMs == Int.max ? .distantFuture : .now() + .milliseconds(timeoutMs)
         for chunk in chunks {
+            // Drain before checking: a ready signal that lands after the check
+            // stays in the semaphore and ends the wait at once, where draining
+            // after the check would discard it and sit out the whole deadline.
+            drainSemaphore(writeReadySemaphore)
             if !peripheral.canSendWriteWithoutResponse {
-                drainSemaphore(writeReadySemaphore)
                 if writeReadySemaphore.wait(timeout: deadline) == .timedOut {
                     NativeLogger.w("BleIoStream", category: "BLE",
                         "write blocked waiting for canSendWriteWithoutResponse")
