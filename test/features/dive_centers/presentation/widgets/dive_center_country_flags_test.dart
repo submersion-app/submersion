@@ -207,10 +207,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         await pumpDetail(tester, flags: true);
-        expect(
-          find.bySemanticsLabel(RegExp('Cozumel, Mexico')),
-          findsOneWidget,
-        );
+        expect(find.bySemanticsLabel('Cozumel, Mexico'), findsOneWidget);
       } finally {
         semantics.dispose();
       }

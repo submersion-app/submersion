@@ -124,7 +124,8 @@ void main() {
       final payload = await legacyPayload('ds1', flags: true);
       await insertRow('ds1');
       await db.customStatement(
-        "UPDATE diver_settings SET show_dive_country_flags = 0 WHERE id = 'ds1'",
+        'UPDATE diver_settings SET show_dive_country_flags = 0, '
+        "show_dive_center_country_flags = 0 WHERE id = 'ds1'",
       );
       await serializer.upsertRecord('diverSettings', payload);
       expect(await stored('ds1'), {
@@ -132,7 +133,7 @@ void main() {
         'show_dive_country_flags': 0,
         'show_buddy_country_flags': 1,
         'show_trip_country_flags': 1,
-        'show_dive_center_country_flags': 1,
+        'show_dive_center_country_flags': 0,
       });
     },
   );
