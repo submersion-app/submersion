@@ -69965,4 +69965,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get insights_spending_error =>
       'Tauchausgaben konnten nicht geladen werden';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Ein Paket umfasst höchstens $max Tauchgänge';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Höchstens $max Tauchgänge eingeben';
+  }
 }

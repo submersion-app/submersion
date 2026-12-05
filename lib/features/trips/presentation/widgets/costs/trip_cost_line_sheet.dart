@@ -1,5 +1,5 @@
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -235,6 +235,9 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
             ),
             const SizedBox(height: Spacing.s12),
             DropdownButtonFormField<String?>(
+              // The field reads its value once: built again once the
+              // centres have loaded, so a line's centre is not shown as none.
+              key: ValueKey(('cost-center', centers.isEmpty)),
               initialValue: centers.any((c) => c.id == _centerId)
                   ? _centerId
                   : null,

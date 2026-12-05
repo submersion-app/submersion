@@ -20254,5 +20254,7 @@
   "insights_spending_byCenter": "حسب مركز الغوص",
   "insights_spending_noCenter": "بلا مركز غوص",
   "insights_spending_empty": "لا توجد تكاليف مسجلة بعد. أضفها في تبويب التكاليف للرحلة أو في تفاصيل الغطسة.",
-  "insights_spending_error": "تعذّر تحميل الإنفاق على الغوص"
+  "insights_spending_error": "تعذّر تحميل الإنفاق على الغوص",
+  "diveCenters_prices_diveCountTooMany": "تغطي الباقة {max} غطسة كحد أقصى",
+  "trips_costs_estimate_divesTooMany": "أدخل {max} غطسة أو أقل"
 }

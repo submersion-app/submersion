@@ -70073,4 +70073,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insights_spending_error => 'Não foi possível carregar os gastos';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Um pacote cobre no máximo $max mergulhos';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Insira $max mergulhos ou menos';
+  }
 }

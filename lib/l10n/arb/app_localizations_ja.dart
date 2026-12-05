@@ -67232,4 +67232,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_spending_error => 'ダイビングの支出を読み込めませんでした';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'パッケージは最大$maxダイブまでです';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return '$maxダイブ以下で入力してください';
+  }
 }

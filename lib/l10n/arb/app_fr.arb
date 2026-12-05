@@ -20254,5 +20254,7 @@
   "insights_spending_byCenter": "Par centre de plongée",
   "insights_spending_noCenter": "Sans centre de plongée",
   "insights_spending_empty": "Aucun coût pour l'instant. Ajoutez-les dans l'onglet Coûts d'un voyage ou dans les Détails d'une plongée.",
-  "insights_spending_error": "Impossible de charger les dépenses de plongée"
+  "insights_spending_error": "Impossible de charger les dépenses de plongée",
+  "diveCenters_prices_diveCountTooMany": "Un forfait couvre au plus {max} plongées",
+  "trips_costs_estimate_divesTooMany": "Saisissez {max} plongées ou moins"
 }

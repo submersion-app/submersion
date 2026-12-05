@@ -185,6 +185,8 @@ String? diveFieldColumn(BulkField field) {
     return null;
   }
   final probe = switch (kind) {
+    // A cost currency is written only as a three-letter code (#5286).
+    RuleValueKind.text when field == BulkField.costCurrency => 'EUR',
     RuleValueKind.text || RuleValueKind.entityRef => 'x',
     RuleValueKind.enumName => enumValues.first,
     RuleValueKind.boolean => true,

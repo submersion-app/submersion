@@ -69054,4 +69054,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_spending_error => 'Couldn\'t load dive spending';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'A package covers at most $max dives';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Enter $max dives or fewer';
+  }
 }

@@ -65699,4 +65699,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_spending_error => '无法加载潜水支出';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return '一个套餐最多包含 $max 次潜水';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return '请输入不超过 $max 次潜水';
+  }
 }

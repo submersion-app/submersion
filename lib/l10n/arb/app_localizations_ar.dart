@@ -71221,4 +71221,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_spending_error => 'تعذّر تحميل الإنفاق على الغوص';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'تغطي الباقة $max غطسة كحد أقصى';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'أدخل $max غطسة أو أقل';
+  }
 }

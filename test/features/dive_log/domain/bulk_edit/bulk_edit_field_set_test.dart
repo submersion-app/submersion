@@ -143,4 +143,13 @@ void main() {
     expect(c.visibilityMeters, const Value<double?>(null));
     expect(c.visibility, const Value<String?>(null));
   });
+
+  test('a bulk cost writes its currency with it (#5286)', () {
+    final c = buildScalarCompanion({
+      BulkField.cost,
+    }, BulkScalarInputs(cost: 45, costCurrency: 'eur'));
+    expect(c.cost.value, 45);
+    expect(c.costCurrency.present, isTrue);
+    expect(c.costCurrency.value, 'EUR');
+  });
 }

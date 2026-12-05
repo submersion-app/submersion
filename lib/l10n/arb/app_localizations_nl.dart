@@ -69690,4 +69690,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get insights_spending_error =>
       'Duikuitgaven konden niet worden geladen';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Een pakket omvat hoogstens $max duiken';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Voer $max duiken of minder in';
+  }
 }

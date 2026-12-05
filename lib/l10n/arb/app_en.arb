@@ -40432,5 +40432,9 @@
   "insights_spending_empty": "No costs recorded yet. Add them on a trip's Costs tab or a dive's Details.",
   "@insights_spending_empty": {"description": "Insights Dive spending: shown with no costs recorded"},
   "insights_spending_error": "Couldn't load dive spending",
-  "@insights_spending_error": {"description": "Insights Dive spending: the report could not be read"}
+  "@insights_spending_error": {"description": "Insights Dive spending: the report could not be read"},
+  "diveCenters_prices_diveCountTooMany": "A package covers at most {max} dives",
+  "@diveCenters_prices_diveCountTooMany": {"description": "Dive center price sheet: error when a package's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
+  "trips_costs_estimate_divesTooMany": "Enter {max} dives or fewer",
+  "@trips_costs_estimate_divesTooMany": {"description": "Trip cost estimate sheet: error when the trip's dive count is above the limit", "placeholders": {"max": {"type": "int"}}}
 }

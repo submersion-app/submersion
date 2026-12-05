@@ -69672,4 +69672,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_spending_error => 'A merülési kiadások nem tölthetők be';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Egy csomag legfeljebb $max merülést tartalmaz';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Legfeljebb $max merülést adj meg';
+  }
 }

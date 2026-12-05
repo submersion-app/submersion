@@ -20254,5 +20254,7 @@
   "insights_spending_byCenter": "Búvárközpontonként",
   "insights_spending_noCenter": "Nincs búvárközpont",
   "insights_spending_empty": "Még nincs rögzített költség. Add meg egy út Költségek lapján vagy egy merülés Részleteinél.",
-  "insights_spending_error": "A merülési kiadások nem tölthetők be"
+  "insights_spending_error": "A merülési kiadások nem tölthetők be",
+  "diveCenters_prices_diveCountTooMany": "Egy csomag legfeljebb {max} merülést tartalmaz",
+  "trips_costs_estimate_divesTooMany": "Legfeljebb {max} merülést adj meg"
 }

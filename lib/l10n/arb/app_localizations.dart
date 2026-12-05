@@ -109301,6 +109301,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load dive spending'**
   String get insights_spending_error;
+
+  /// Dive center price sheet: error when a package's dive count is above the limit
+  ///
+  /// In en, this message translates to:
+  /// **'A package covers at most {max} dives'**
+  String diveCenters_prices_diveCountTooMany(int max);
+
+  /// Trip cost estimate sheet: error when the trip's dive count is above the limit
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {max} dives or fewer'**
+  String trips_costs_estimate_divesTooMany(int max);
 }
 
 class _AppLocalizationsDelegate

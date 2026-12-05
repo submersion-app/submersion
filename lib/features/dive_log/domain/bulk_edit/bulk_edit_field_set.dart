@@ -192,7 +192,13 @@ DivesCompanion buildScalarCompanion(
       BulkField.diveOperator => c.copyWith(diveOperator: Value(i.diveOperator)),
       BulkField.boatName => c.copyWith(boatName: Value(i.boatName)),
       BulkField.boatCaptain => c.copyWith(boatCaptain: Value(i.boatCaptain)),
-      BulkField.cost => c.copyWith(cost: Value(i.cost)),
+      // A cost is in a currency: written together, as the diluent gate
+      // writes O2 and He, so a dive cannot keep its old currency under a
+      // new amount. No currency is the diver's default.
+      BulkField.cost => c.copyWith(
+        cost: Value(i.cost),
+        costCurrency: Value(_currencyCodeOrNull(i.costCurrency)),
+      ),
       // Only a three-letter code: anything else would group as a currency
       // of its own in every total, so it leaves the diver's default.
       BulkField.costCurrency => c.copyWith(

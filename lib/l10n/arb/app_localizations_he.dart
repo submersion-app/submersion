@@ -68679,4 +68679,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_spending_error => 'לא ניתן לטעון את הוצאות הצלילה';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'חבילה כוללת לכל היותר $max צלילות';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'יש להזין $max צלילות לכל היותר';
+  }
 }

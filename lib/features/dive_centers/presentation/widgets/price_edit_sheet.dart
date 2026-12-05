@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/domain/services/dive_package_optimizer.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_prices_sitting.dart';
 import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
@@ -106,19 +107,23 @@ class _PriceEditSheetState extends State<PriceEditSheet> {
       _ => null,
     };
     final isPackage = _kind == PriceKind.divePackage;
-    final dives = !isPackage
+    final readDives = !isPackage
         ? null
         : switch (readNumber(_diveCount.text, integer: true)) {
             NumberValue(:final value) when value >= 1 => value.round(),
             _ => null,
           };
+    final tooMany = readDives != null && readDives > maxPackageDives;
+    final dives = tooMany ? null : readDives;
     setState(() {
       _amountError = amount == null
           ? l10n.diveCenters_prices_amountInvalid
           : null;
-      _diveCountError = isPackage && dives == null
-          ? l10n.diveCenters_prices_diveCountInvalid
-          : null;
+      _diveCountError = !isPackage || dives != null
+          ? null
+          : tooMany
+          ? l10n.diveCenters_prices_diveCountTooMany(maxPackageDives)
+          : l10n.diveCenters_prices_diveCountInvalid;
     });
     if (amount == null || (isPackage && dives == null)) return;
     final now = DateTime.now().toUtc();

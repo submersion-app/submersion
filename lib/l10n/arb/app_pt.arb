@@ -20254,5 +20254,7 @@
   "insights_spending_byCenter": "Por centro de mergulho",
   "insights_spending_noCenter": "Sem centro de mergulho",
   "insights_spending_empty": "Nenhum custo registrado ainda. Adicione-os na aba Custos de uma viagem ou nos Detalhes de um mergulho.",
-  "insights_spending_error": "Não foi possível carregar os gastos"
+  "insights_spending_error": "Não foi possível carregar os gastos",
+  "diveCenters_prices_diveCountTooMany": "Um pacote cobre no máximo {max} mergulhos",
+  "trips_costs_estimate_divesTooMany": "Insira {max} mergulhos ou menos"
 }

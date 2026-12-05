@@ -70237,4 +70237,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get insights_spending_error =>
       'Impossible de charger les dépenses de plongée';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Un forfait couvre au plus $max plongées';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Saisissez $max plongées ou moins';
+  }
 }

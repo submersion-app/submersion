@@ -11680,6 +11680,16 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// The ids of the centres whose clock moved past [hlcSince]: ids only, so
+  /// the centres' logos are not read to find them.
+  Future<Set<String>> _changedDiveCenterIds(String hlcSince) =>
+      (_db.selectOnly(_db.diveCenters)
+            ..addColumns([_db.diveCenters.id])
+            ..where(_db.diveCenters.hlc.isBiggerThanValue(hlcSince)))
+          .map((r) => r.read(_db.diveCenters.id)!)
+          .get()
+          .then((ids) => ids.toSet());
+
   /// A centre's prices (v414, issue #5286) ride their centre, as
   /// [_exportDiveCenterGearNotes] does; a price edited on its own reaches
   /// peers through the pending-children path.
@@ -11687,10 +11697,7 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     if (hlcSince != null) {
-      final modified = await (_db.select(
-        _db.diveCenters,
-      )..where((t) => t.hlc.isBiggerThanValue(hlcSince))).get();
-      final ids = modified.map((c) => c.id).toSet();
+      final ids = await _changedDiveCenterIds(hlcSince);
       if (ids.isEmpty) return [];
       return _childRowsOf(
         ids,
@@ -11709,10 +11716,7 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     if (hlcSince != null) {
-      final modified = await (_db.select(
-        _db.diveCenters,
-      )..where((t) => t.hlc.isBiggerThanValue(hlcSince))).get();
-      final ids = modified.map((c) => c.id).toSet();
+      final ids = await _changedDiveCenterIds(hlcSince);
       if (ids.isEmpty) return [];
       return _childRowsOf(
         ids,

@@ -96,4 +96,24 @@ void main() {
     expect(_counts(mix), {'ten': 20, 'single': 3});
     expect(mix.total, 8135);
   });
+
+  test('a count past the limit, or a package past its own, is not worked', () {
+    expect(
+      cheapestDiveMix([single], maxEstimateDives + 1, currency: 'EUR'),
+      isNull,
+    );
+    expect(
+      singlesOnlyMix([single], maxEstimateDives + 1, currency: 'EUR'),
+      isNull,
+    );
+    final huge = _price(
+      'huge',
+      PriceKind.divePackage,
+      1,
+      dives: maxPackageDives + 1,
+    );
+    expect(_counts(cheapestDiveMix([single, huge], 3, currency: 'EUR')!), {
+      'single': 3,
+    });
+  });
 }

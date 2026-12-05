@@ -20379,5 +20379,7 @@
   "insights_spending_byCenter": "Nach Tauchcenter",
   "insights_spending_noCenter": "Kein Tauchcenter",
   "insights_spending_empty": "Noch keine Kosten erfasst. Füge sie im Kosten-Tab einer Reise oder in den Details eines Tauchgangs hinzu.",
-  "insights_spending_error": "Tauchausgaben konnten nicht geladen werden"
+  "insights_spending_error": "Tauchausgaben konnten nicht geladen werden",
+  "diveCenters_prices_diveCountTooMany": "Ein Paket umfasst höchstens {max} Tauchgänge",
+  "trips_costs_estimate_divesTooMany": "Höchstens {max} Tauchgänge eingeben"
 }

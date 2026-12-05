@@ -20254,5 +20254,7 @@
   "insights_spending_byCenter": "Por centro de buceo",
   "insights_spending_noCenter": "Sin centro de buceo",
   "insights_spending_empty": "Aún no hay gastos. Añádelos en la pestaña Gastos de un viaje o en los Detalles de una inmersión.",
-  "insights_spending_error": "No se pudo cargar el gasto en buceo"
+  "insights_spending_error": "No se pudo cargar el gasto en buceo",
+  "diveCenters_prices_diveCountTooMany": "Un paquete cubre como máximo {max} inmersiones",
+  "trips_costs_estimate_divesTooMany": "Introduce {max} inmersiones o menos"
 }

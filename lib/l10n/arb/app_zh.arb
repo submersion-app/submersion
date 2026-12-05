@@ -20254,5 +20254,7 @@
   "insights_spending_byCenter": "按潜水中心",
   "insights_spending_noCenter": "无潜水中心",
   "insights_spending_empty": "尚未记录费用。请在行程的“费用”标签或潜水的“详情”中添加。",
-  "insights_spending_error": "无法加载潜水支出"
+  "insights_spending_error": "无法加载潜水支出",
+  "diveCenters_prices_diveCountTooMany": "一个套餐最多包含 {max} 次潜水",
+  "trips_costs_estimate_divesTooMany": "请输入不超过 {max} 次潜水"
 }

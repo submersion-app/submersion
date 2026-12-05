@@ -55,9 +55,11 @@ final tripCostInputsProvider = FutureProvider.family<TripCostInputs, String>((
       fills.addAll(events);
     }
   }
+  // Planned dives and open drafts are not dives logged, as the spending
+  // report also leaves them out.
   final logged = [
     for (final d in dives)
-      if (!d.isPlanned) d,
+      if (!d.isPlanned && !d.isDraft) d,
   ];
   return (
     fills: fills,

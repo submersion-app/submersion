@@ -65,6 +65,7 @@ DiveCenterPrice _price(
   PriceKind kind,
   double amount, {
   int? dives,
+  String? currency = 'EUR',
 }) => DiveCenterPrice(
   id: id,
   diveCenterId: 'c1',
@@ -72,7 +73,7 @@ DiveCenterPrice _price(
   diveCount: dives,
   unit: kind.defaultUnit,
   amount: amount,
-  currency: 'EUR',
+  currency: currency,
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
 );
@@ -84,6 +85,7 @@ void main() {
     List<TripCost> lines = const [],
     int loggedDives = 11,
     Size size = const Size(800, 1400),
+    List<DiveCenterPrice>? prices,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -106,11 +108,13 @@ void main() {
           ),
           allDiveCentersProvider.overrideWith((ref) async => [_center]),
           diveCenterPricesProvider('c1').overrideWith(
-            (ref) async => [
-              _price('single', PriceKind.singleDive, 45),
-              _price('ten', PriceKind.divePackage, 400, dives: 10),
-              _price('rental', PriceKind.gearRental, 25),
-            ],
+            (ref) async =>
+                prices ??
+                [
+                  _price('single', PriceKind.singleDive, 45),
+                  _price('ten', PriceKind.divePackage, 400, dives: 10),
+                  _price('rental', PriceKind.gearRental, 25),
+                ],
           ),
           divesForTripProvider('t1').overrideWith((ref) async => <Dive>[]),
         ].cast(),
@@ -267,5 +271,74 @@ void main() {
     final now = DateTime.now();
     expect(edit!.cost.status, TripCostStatus.paid);
     expect(edit!.cost.paidOn, DateTime.utc(now.year, now.month, now.day));
+  });
+
+  Future<void> openEstimate(WidgetTester tester) async {
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+  }
+
+  Widget estimateButton() => Builder(
+    builder: (context) => TextButton(
+      onPressed: () => showTripCostEstimateSheet(
+        context,
+        trip: _trip,
+        diverId: 'd1',
+        loggedDives: 0,
+      ),
+      child: const Text('open'),
+    ),
+  );
+
+  testWidgets('a price with no currency combines with the default one', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      estimateButton(),
+      prices: [
+        // No currency: the diver's default, USD in the test settings.
+        _price('single', PriceKind.singleDive, 45, currency: null),
+        _price('ten', PriceKind.divePackage, 400, dives: 10, currency: 'USD'),
+      ],
+    );
+    await openEstimate(tester);
+    expect(find.text(r'$490.00 for 12 dives'), findsOneWidget);
+    expect(find.byKey(const ValueKey('estimate-currency')), findsNothing);
+  });
+
+  testWidgets('a new dive count moves untouched per-fill quantities', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      estimateButton(),
+      prices: [
+        _price('single', PriceKind.singleDive, 45),
+        _price('nitrox', PriceKind.nitrox, 8),
+      ],
+    );
+    await openEstimate(tester);
+    TextField qty() => tester.widget<TextField>(
+      find.byKey(const ValueKey('estimate-extra-qty-nitrox')),
+    );
+    expect(qty().controller!.text, '12');
+    await tester.enterText(find.byKey(const ValueKey('estimate-dives')), '8');
+    await tester.pumpAndSettle();
+    expect(qty().controller!.text, '8');
+  });
+
+  testWidgets('a dive count past the limit says so and suggests nothing', (
+    tester,
+  ) async {
+    await pump(tester, estimateButton());
+    await openEstimate(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('estimate-dives')),
+      '999999999',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Enter 10000 dives or fewer'), findsOneWidget);
+    expect(find.textContaining('for 999999999 dives'), findsNothing);
   });
 }

@@ -20254,5 +20254,7 @@
   "insights_spending_byCenter": "לפי מרכז צלילה",
   "insights_spending_noCenter": "ללא מרכז צלילה",
   "insights_spending_empty": "עדיין לא תועדו עלויות. הוסיפו אותן בלשונית העלויות של טיול או בפרטי צלילה.",
-  "insights_spending_error": "לא ניתן לטעון את הוצאות הצלילה"
+  "insights_spending_error": "לא ניתן לטעון את הוצאות הצלילה",
+  "diveCenters_prices_diveCountTooMany": "חבילה כוללת לכל היותר {max} צלילות",
+  "trips_costs_estimate_divesTooMany": "יש להזין {max} צלילות לכל היותר"
 }

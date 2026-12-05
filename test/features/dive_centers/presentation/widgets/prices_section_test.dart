@@ -149,6 +149,16 @@ void main() {
     expect(find.text(l.diveCenters_prices_diveCountInvalid), findsOneWidget);
     await tester.enterText(
       find.byKey(const ValueKey('price-dive-count')),
+      '5000',
+    );
+    await tester.tap(find.byKey(const ValueKey('price-save')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(l.diveCenters_prices_diveCountTooMany(1000)),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('price-dive-count')),
       '10',
     );
     await tester.tap(find.byKey(const ValueKey('price-save')));

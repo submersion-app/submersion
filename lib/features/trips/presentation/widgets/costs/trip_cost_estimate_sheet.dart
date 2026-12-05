@@ -1,5 +1,5 @@
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -72,6 +72,12 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
   bool _currencyChosen = false;
   late final TextEditingController _dives;
   final _extras = <String, TextEditingController>{};
+
+  /// The unit of each extra's price, so its quantity can follow the dives.
+  final _extraUnits = <String, PriceUnit>{};
+
+  /// Extras whose quantity the diver typed: left alone when the dives change.
+  final _typed = <String>{};
   final _ticked = <String>{};
 
   @override
@@ -93,10 +99,37 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
     super.dispose();
   }
 
+  /// The dives typed, or 0 when blank, unreadable or over the limit.
   int get _diveCount => switch (readNumber(_dives.text, integer: true)) {
-    NumberValue(:final value) when value > 0 => value.round(),
+    NumberValue(:final value) when value > 0 && value <= maxEstimateDives =>
+      value.round(),
     _ => 0,
   };
+
+  bool get _tooManyDives => switch (readNumber(_dives.text, integer: true)) {
+    NumberValue(:final value) => value > maxEstimateDives,
+    _ => false,
+  };
+
+  /// What an extra's quantity starts at: a day's rental runs the whole
+  /// trip, a fill or a per-dive fee every dive, anything else once.
+  String _defaultQuantity(PriceUnit unit) => switch (unit) {
+    PriceUnit.perDay => '${widget.trip.durationDays}',
+    PriceUnit.perDive || PriceUnit.perFill when _diveCount > 0 => '$_diveCount',
+    _ => '1',
+  };
+
+  /// A new dive count moves every per-dive and per-fill quantity the diver
+  /// has not typed.
+  void _divesChanged() => setState(() {
+    for (final MapEntry(key: id, value: controller) in _extras.entries) {
+      final unit = _extraUnits[id];
+      if (_typed.contains(id) || unit == null) continue;
+      if (unit == PriceUnit.perDive || unit == PriceUnit.perFill) {
+        controller.text = _defaultQuantity(unit);
+      }
+    }
+  });
 
   /// The trip's own centres first (its lines' and its dives'), then the
   /// rest by name.
@@ -122,9 +155,16 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
       ref.watch(allDiveCentersProvider).value ?? const [],
     );
     final centerId = _centerId ?? (centers.isEmpty ? null : centers.first.id);
-    final prices = centerId == null
-        ? const <DiveCenterPrice>[]
-        : ref.watch(diveCenterPricesProvider(centerId)).value ?? const [];
+    // A price with no currency is in the diver's default one, so the two
+    // spellings of it combine.
+    final prices = [
+      for (final p
+          in centerId == null
+              ? const <DiveCenterPrice>[]
+              : ref.watch(diveCenterPricesProvider(centerId)).value ??
+                    const <DiveCenterPrice>[])
+        p.currency == null ? p.copyWith(currency: fallback.toUpperCase()) : p,
+    ];
     final currencies = diveMixCurrencies(prices);
     final currency = _currencyChosen && currencies.contains(_currency)
         ? _currency
@@ -157,7 +197,9 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
               Text(l10n.trips_costs_estimate_noCenters)
             else ...[
               DropdownButtonFormField<String>(
-                key: const ValueKey('estimate-center'),
+                // Keyed on the centre it shows: the field reads its value
+                // once, and the trip's dives can re-rank the centres.
+                key: ValueKey(('estimate-center', centerId)),
                 initialValue: centerId,
                 isExpanded: true,
                 decoration: InputDecoration(
@@ -186,8 +228,13 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: l10n.trips_costs_estimate_dives,
+                        errorText: _tooManyDives
+                            ? l10n.trips_costs_estimate_divesTooMany(
+                                maxEstimateDives,
+                              )
+                            : null,
                       ),
-                      onChanged: (_) => setState(() {}),
+                      onChanged: (_) => _divesChanged(),
                     ),
                   ),
                   if (currencies.length > 1) ...[
@@ -195,7 +242,13 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
                     SizedBox(
                       width: _currencyWidth,
                       child: DropdownButtonFormField<String?>(
-                        key: const ValueKey('estimate-currency'),
+                        // Keyed on the centre and the currency it shows, for
+                        // the same reason as the centre field.
+                        key: ValueKey((
+                          'estimate-currency',
+                          centerId,
+                          currency,
+                        )),
                         initialValue: currency,
                         decoration: InputDecoration(
                           labelText: l10n.trips_costs_estimate_currency,
@@ -300,18 +353,10 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
     String fallback,
   ) {
     final l10n = context.l10n;
-    // A day's rental runs the whole trip, a fill or a per-dive fee every
-    // dive; anything else is once, until the diver says otherwise.
+    _extraUnits[price.id] = price.unit;
     final controller = _extras.putIfAbsent(
       price.id,
-      () => TextEditingController(
-        text: switch (price.unit) {
-          PriceUnit.perDay => '${widget.trip.durationDays}',
-          PriceUnit.perDive ||
-          PriceUnit.perFill when _diveCount > 0 => '$_diveCount',
-          _ => '1',
-        },
-      ),
+      () => TextEditingController(text: _defaultQuantity(price.unit)),
     );
     final ticked = _ticked.contains(price.id);
     final amount = formatMoney(price.amount, price.currency ?? fallback);
@@ -343,6 +388,7 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
               key: ValueKey('estimate-extra-qty-${price.id}'),
               controller: controller,
               enabled: ticked,
+              onChanged: (_) => _typed.add(price.id),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),

@@ -70105,4 +70105,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_spending_error => 'Impossibile caricare le spese';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Un pacchetto copre al massimo $max immersioni';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Inserisci al massimo $max immersioni';
+  }
 }

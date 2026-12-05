@@ -20254,5 +20254,7 @@
   "insights_spending_byCenter": "Per centro immersioni",
   "insights_spending_noCenter": "Nessun centro immersioni",
   "insights_spending_empty": "Nessun costo registrato. Aggiungili nella scheda Costi di un viaggio o nei Dettagli di un'immersione.",
-  "insights_spending_error": "Impossibile caricare le spese"
+  "insights_spending_error": "Impossibile caricare le spese",
+  "diveCenters_prices_diveCountTooMany": "Un pacchetto copre al massimo {max} immersioni",
+  "trips_costs_estimate_divesTooMany": "Inserisci al massimo {max} immersioni"
 }

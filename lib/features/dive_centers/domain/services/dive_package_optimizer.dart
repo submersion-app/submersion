@@ -1,5 +1,12 @@
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 
+/// The most dives an estimate is worked out for. The mix is found over an
+/// array as long as the dives, so a typo must not size it.
+const int maxEstimateDives = 10000;
+
+/// The most dives one package may cover, as the agent writes allow.
+const int maxPackageDives = 1000;
+
 /// One price taken [count] times in a [DiveMix].
 class DiveMixItem {
   final DiveCenterPrice price;
@@ -62,8 +69,11 @@ DiveMix? cheapestDiveMix(
   int dives, {
   required String? currency,
 }) {
-  if (dives <= 0) return null;
-  final rows = _diveRows(prices, currency);
+  if (dives <= 0 || dives > maxEstimateDives) return null;
+  final rows = [
+    for (final r in _diveRows(prices, currency))
+      if (r.divesCovered! <= maxPackageDives) r,
+  ];
   if (rows.isEmpty) return null;
   final largest = rows
       .map((r) => r.divesCovered!)
@@ -123,7 +133,7 @@ DiveMix? singlesOnlyMix(
   int dives, {
   required String? currency,
 }) {
-  if (dives <= 0) return null;
+  if (dives <= 0 || dives > maxEstimateDives) return null;
   final singles = [
     for (final p in _diveRows(prices, currency))
       if (p.kind == PriceKind.singleDive) p,
