@@ -138,7 +138,44 @@ review is in #5404; no separate issue for this part.
 
 ### Changes
 
-To be specified after part 1 lands, following #5404: pair a missing row with
-the single active row of the same item id, carry its tags, people, gear,
-caption and species decisions over, remove it as Unlink does, and keep missing
-rows out of "Species to review" and the logbook-wide run.
+1. **Missing rows are not reviewed or looked at.** "Species to review"
+   leaves out the suggestions and app tags of a missing row
+   (`mediaIdsWithSuggestions`, `unconfirmedTags`), and neither the
+   logbook-wide run nor a dive's run looks at one. The dive page still shows
+   it, under "Missing files" as before. This holds whatever made the row
+   missing, merged or not.
+2. **Duplicates are merged on the poll.** After a poll's re-keys and missing
+   marks, `findManifestDuplicates` pairs each item with exactly one missing
+   and exactly one active row in the subscription. `ManifestDuplicateMerger`
+   carries over, never overwriting the twin:
+   - species tags; a confirmed tag confirms the twin's app tag of the same
+     species; the sighting link only when both rows are on the same dive;
+   - people, tags and gear;
+   - the caption when the twin has none, the favourite when either is;
+   - species ID decisions onto the twin's undecided identification of the
+     same animal (boxes overlapping by at least half).
+   It then removes the missing rows through Unlink's path, all as one
+   History entry "Repaired media links".
+
+### Decisions
+
+- *Trigger?* Every poll, by the device that polls the subscription. The
+  rows are already read for the poll, a pair is found in memory, and a
+  logbook whose duplicates came before the update is cleaned on its first
+  poll with no step for the diver. A migration would run on every device,
+  including those that do not poll the share.
+- *Two devices polling at once?* Each merges its own copy; the carried rows
+  are deduplicated by species, person, tag and gear, and the delete of the
+  missing row syncs as a tombstone, so the second merge finds nothing.
+- *Conflicts?* The twin wins: it is the row the share lists now. The
+  missing row only fills what the twin lacks. A decision goes only to an
+  undecided identification.
+- *Which dive?* The twin's: it follows the corrected capture time. Nobody is
+  asked, since the poll runs in the background.
+- *A pair that fails to carry?* Its missing row stays, so nothing the diver
+  gave it is lost; the next poll tries again.
+- *Undo?* The History entry restores the missing row with its tags, people,
+  tags and gear. Its identifications are not in the change log and do not
+  come back, but their decisions live on in the twin.
+- *A new History label?* No: "Repaired media links" says what happened and
+  needs no new text in every language.
