@@ -14,11 +14,15 @@ class SafetyReviewSweepProgress {
 }
 
 /// The backup a finished restore put in, as the Restore Complete screen names
-/// it (issue #5347): the file name the diver chose, and when the backup was
-/// made when that is known. A browser's picker gives no file date, so
-/// [madeAt] is null there.
+/// it (issue #5347): the file name the diver chose, and the time its restore
+/// confirmation dialog showed for it.
 class RestoredBackup {
   final String fileName;
+
+  /// The time the confirmation dialog showed: a history record's backup
+  /// time, a picked file's last-modified time, or when a database copy was
+  /// set aside. Null when none is known, as for a browser's picker, which
+  /// gives no file date.
   final DateTime? madeAt;
 
   const RestoredBackup({required this.fileName, this.madeAt});

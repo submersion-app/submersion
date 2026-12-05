@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 
 import '../../../../helpers/mock_file_picker_platform.dart';
+import '../../../../helpers/pump_until.dart';
 import '../../../../helpers/test_app.dart';
 
 class _IdleBackupOp extends StateNotifier<BackupOperationState>
@@ -39,6 +41,18 @@ class _IdleBackupOp extends StateNotifier<BackupOperationState>
     }
     restored.add((bytes, mode, encryptionSecret));
     this.restoredFrom.add(restoredFrom);
+  }
+
+  final restoredPaths = <(String, RestoredBackup?)>[];
+
+  @override
+  Future<void> restoreFromFilePath(
+    String filePath, {
+    RestoreMode mode = RestoreMode.merge,
+    String? encryptionSecret,
+    RestoredBackup? restoredFrom,
+  }) async {
+    restoredPaths.add((filePath, restoredFrom));
   }
 
   @override
@@ -142,6 +156,58 @@ void main() {
 
       expect(find.text('Unlock encrypted backup'), findsOneWidget);
     });
+  });
+
+  // A native picker can hand back a cached copy whose file name is not the
+  // one the diver chose; the Restore Complete screen names the chosen one
+  // (issue #5347).
+  testWidgets('natively the restore names the picked file, not its cache', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('restore_named_pick');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final cached = File('${dir.path}${Platform.pathSeparator}cache_4821.db')
+      ..writeAsBytesSync(List.filled(64, 3));
+    final modified = cached.lastModifiedSync();
+    final op = _IdleBackupOp();
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          cloudStorageProviderProvider.overrideWithValue(null),
+          backupOperationProvider.overrideWith((ref) => op),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) => TextButton(
+            onPressed: () => restoreFromFile(
+              context,
+              ref,
+              pick: () async =>
+                  FakePlatformFile(cached.path, name: 'My dive backup.db'),
+            ),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('go'));
+    await pumpUntilRealAsync(
+      tester,
+      () => find.text('Restore Backup').evaluate().isNotEmpty,
+      reason: 'the pick reads the file before the dialog opens',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restore'));
+    await tester.pumpAndSettle();
+
+    final (path, restoredFrom) = op.restoredPaths.single;
+    expect(path, cached.path);
+    expect(restoredFrom?.fileName, 'My dive backup.db');
+    expect(restoredFrom?.madeAt, modified);
   });
 
   group('Download a backup (#4121)', () {
