@@ -528,6 +528,31 @@ void main() {
     );
   });
 
+  test('copyWith keeps the restored file only on a finished restore', () {
+    const done = BackupOperationState(
+      status: BackupOperationStatus.restoreComplete,
+      restoredFrom: RestoredBackup(fileName: 'b.db'),
+    );
+
+    // Still finished: an unrelated field change keeps the name.
+    expect(done.copyWith(message: 'x').restoredFrom?.fileName, 'b.db');
+    // Any other status drops it, so no later operation names this file.
+    expect(
+      done.copyWith(status: BackupOperationStatus.inProgress).restoredFrom,
+      isNull,
+    );
+    expect(
+      const BackupOperationState()
+          .copyWith(
+            status: BackupOperationStatus.restoreComplete,
+            restoredFrom: const RestoredBackup(fileName: 'c.db'),
+          )
+          .restoredFrom
+          ?.fileName,
+      'c.db',
+    );
+  });
+
   test('a restore runs the post-restore safety sweep', () async {
     final sweep = _FakePostRestoreSafetyReview();
     final container = makeContainer(sweep: sweep);

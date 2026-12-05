@@ -70,6 +70,10 @@ class BackupOperationState {
     this.sweepProgress,
   });
 
+  /// [restoredFrom] is kept only while the result is still
+  /// [BackupOperationStatus.restoreComplete]: any other status drops it, so
+  /// no later operation names the file a finished restore put in.
+  ///
   /// [clearSweepProgress] separates "leave the sweep progress alone" from
   /// "clear it". Omitting [sweepProgress] means unchanged, matching every other
   /// field, so an unrelated `copyWith` cannot silently blank an in-flight
@@ -83,11 +87,14 @@ class BackupOperationState {
     SafetyReviewSweepProgress? sweepProgress,
     bool clearSweepProgress = false,
   }) {
+    final nextStatus = status ?? this.status;
     return BackupOperationState(
-      status: status ?? this.status,
+      status: nextStatus,
       message: message ?? this.message,
       lastRecord: lastRecord ?? this.lastRecord,
-      restoredFrom: restoredFrom ?? this.restoredFrom,
+      restoredFrom: nextStatus == BackupOperationStatus.restoreComplete
+          ? (restoredFrom ?? this.restoredFrom)
+          : null,
       isRestoring: isRestoring ?? this.isRestoring,
       sweepProgress: clearSweepProgress
           ? null
