@@ -12,10 +12,9 @@ Future<String?> tripPhotosDeleteLine(
   // A courtesy line: a read that fails leaves it out, and the dialog still
   // asks.
   try {
-    var count = 0;
-    for (final id in tripIds) {
-      count += await repository.countTripOnlyMedia(id);
-    }
+    // One count over every trip, so a side trip deleted with its parent
+    // counts its photos.
+    final count = await repository.countTripOnlyMedia(tripIds);
     return count == 0 ? null : l10n.trips_delete_photosNote(count);
   } catch (_) {
     return null;

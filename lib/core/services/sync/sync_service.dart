@@ -3153,9 +3153,10 @@ class SyncService {
               final media = await _serializer.fetchRecord('media', mediaId);
               final tripRow = media?['tripId'] != null;
               // A build below the trip rung reads a trip photo with a site
-              // as the site's alone, and its site cascade deletes it: the
-              // row stays, whatever else it is linked to.
-              if (tripRow && entityType == 'media') continue;
+              // as the site's alone, and its site cascade deletes it with its
+              // tags and enrichment: the row and its children stay, whatever
+              // else it is linked to.
+              if (tripRow) continue;
               if (tripRow ||
                   !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
                 if (heldMedia.contains(mediaId)) continue;

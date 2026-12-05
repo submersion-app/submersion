@@ -108,6 +108,29 @@ void main() {
     expect(groups.map(describe), ['d1:kit-up', '4-12:boat']);
   });
 
+  test('a trip photo at the exact entry time ends its run there', () {
+    final groups = buildTripGalleryGroups(
+      dives: [dive1],
+      items: [
+        item('at-entry', DateTime.utc(2026, 4, 12, 9)),
+        item('later', DateTime.utc(2026, 4, 12, 9, 30)),
+        item('r1', DateTime.utc(2026, 4, 12, 9, 10), diveId: 'd1'),
+      ],
+    );
+    expect(groups.map(describe), ['4-12:at-entry', 'd1:r1', '4-12:later']);
+  });
+
+  test('two trip photos at one instant stay in one run', () {
+    final groups = buildTripGalleryGroups(
+      dives: [dive1],
+      items: [
+        item('a', DateTime.utc(2026, 4, 12, 9)),
+        item('b', DateTime.utc(2026, 4, 12, 9)),
+      ],
+    );
+    expect(groups.map(describe), ['4-12:a,b']);
+  });
+
   test('an empty trip is no groups', () {
     expect(buildTripGalleryGroups(dives: [dive1], items: const []), isEmpty);
   });

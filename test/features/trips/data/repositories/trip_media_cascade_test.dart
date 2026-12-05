@@ -209,8 +209,10 @@ void main() {
     await photo(tripId: 't1', retain: true);
     await photo(tripId: 'c');
 
-    expect(await countTripOnlyMedia(db, 't1'), 2);
+    expect(await countTripOnlyMedia(db, ['t1']), 2);
     // A side trip's photos move to its parent: none go.
-    expect(await countTripOnlyMedia(db, 'c'), 0);
+    expect(await countTripOnlyMedia(db, ['c']), 0);
+    // Deleted with its parent, the side trip's photos go too.
+    expect(await countTripOnlyMedia(db, ['t1', 'c']), 3);
   });
 }

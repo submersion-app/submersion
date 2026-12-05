@@ -6,7 +6,6 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/repositories/media_parent_cascade.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
-import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
 /// What deleting trips does to the photos on the trips themselves (issue
 /// #1746), through the shared media cascade: a photo with no other link
@@ -77,19 +76,27 @@ Future<void> applyTripMediaCascade({
   }
 }
 
-/// How many photos deleting trip [tripId] would remove: the rows on it, or
-/// on a side trip that goes with it, with no other link and not kept in the
-/// library. A side trip's own photos move to its parent instead, so they
-/// are not counted when [tripId] is a side trip with a parent.
-Future<int> countTripOnlyMedia(AppDatabase db, String tripId) async {
+/// How many photos deleting [tripIds] together would remove: the rows on
+/// them with no other link and not kept in the library. A side trip's own
+/// photos move to its parent instead, so they count only when the parent
+/// goes too.
+Future<int> countTripOnlyMedia(AppDatabase db, List<String> tripIds) async {
+  if (tripIds.isEmpty) return 0;
+  final ids = tripIds.toSet().toList();
+  final marks = List.filled(ids.length, '?').join(', ');
   final row = await db
       .customSelect(
-        'SELECT COUNT(*) AS n FROM media '
-        'WHERE trip_id = ?1 '
-        'AND dive_id IS NULL AND site_id IS NULL AND equipment_id IS NULL '
-        'AND retain_in_library = 0 '
-        'AND NOT EXISTS (${validParentIdSql('?1')})',
-        variables: [Variable.withString(tripId)],
+        'SELECT COUNT(*) AS n FROM media m '
+        'WHERE m.trip_id IN ($marks) '
+        'AND m.dive_id IS NULL AND m.site_id IS NULL '
+        'AND m.equipment_id IS NULL AND m.retain_in_library = 0 '
+        'AND NOT EXISTS (SELECT 1 FROM trips c JOIN trips p '
+        'ON p.id = c.parent_trip_id WHERE c.id = m.trip_id '
+        'AND p.parent_trip_id IS NULL AND p.id <> c.id '
+        'AND p.id NOT IN ($marks))',
+        variables: [
+          for (final id in [...ids, ...ids]) Variable.withString(id),
+        ],
       )
       .getSingle();
   return row.read<int>('n');

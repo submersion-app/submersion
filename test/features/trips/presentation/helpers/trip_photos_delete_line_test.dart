@@ -11,12 +11,13 @@ class _Counts extends TripMediaRepository {
   final Map<String, int> byTrip;
 
   @override
-  Future<int> countTripOnlyMedia(String tripId) async => byTrip[tripId] ?? 0;
+  Future<int> countTripOnlyMedia(List<String> tripIds) async =>
+      tripIds.fold<int>(0, (sum, id) => sum + (byTrip[id] ?? 0));
 }
 
 class _Failing extends TripMediaRepository {
   @override
-  Future<int> countTripOnlyMedia(String tripId) =>
+  Future<int> countTripOnlyMedia(List<String> tripIds) =>
       Future.error(StateError('no database'));
 }
 

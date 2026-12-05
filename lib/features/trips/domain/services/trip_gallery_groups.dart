@@ -61,9 +61,11 @@ List<TripGalleryGroup> buildTripGalleryGroups({
       final previous = _wall(run.last.takenAt);
       final current = _wall(item.takenAt);
       final newDay = tripMediaDay(run.last) != tripMediaDay(item);
-      final diveBetween = starts.any(
-        (s) => s.isAfter(previous) && !s.isAfter(current),
-      );
+      // A dive starting at the earlier photo's very instant still falls
+      // between them; two photos at one instant never split.
+      final diveBetween =
+          previous.isBefore(current) &&
+          starts.any((s) => !s.isBefore(previous) && !s.isAfter(current));
       if (newDay || diveBetween) close();
     }
     run.add(item);

@@ -193,6 +193,55 @@ void main() {
     expect(await MediaRepository().getMediaById('dinner'), isNotNull);
   });
 
+  test(
+    "an older device's delete of a trip photo's tag is not applied",
+    () async {
+      final db = DatabaseService.instance.database;
+      await SiteRepository().createSite(const DiveSite(id: 's1', name: 'Pier'));
+      await addMedia('dinner', tripId: 't1', siteId: 's1');
+      await db.customStatement(
+        'INSERT INTO tags (id, name, created_at, updated_at) '
+        "VALUES ('tag', 'Food', 0, 0)",
+      );
+      await db.customStatement(
+        'INSERT INTO media_tags (id, media_id, tag_id, created_at) '
+        "VALUES ('mt1', 'dinner', 'tag', 0)",
+      );
+      await SyncRepository().clearAllSyncRecords();
+
+      final at = DateTime.now().millisecondsSinceEpoch + 60000;
+      const data = SyncData();
+      await service(FakeCloudStorageProvider()).applyNearbyPayload(
+        SyncPayload(
+          version: syncFormatVersion,
+          exportedAt: at,
+          deviceId: 'tablet',
+          checksum: sha256
+              .convert(utf8.encode(jsonEncode(data.toJson())))
+              .toString(),
+          data: data,
+          deletions: {
+            'mediaTags': [
+              SyncDeletion(
+                id: 'mt1',
+                deletedAt: at,
+                hlc: Hlc(at, 0, 'tablet').toString(),
+              ),
+            ],
+          },
+        ),
+        lastSync: null,
+        peerDeviceId: 'tablet',
+        peerSchemaVersion: heldTripMediaSchemaVersion - 1,
+      );
+
+      final tags = await db
+          .customSelect("SELECT 1 FROM media_tags WHERE id = 'mt1'")
+          .get();
+      expect(tags, hasLength(1));
+    },
+  );
+
   test('a kept row with no trip takes a delete from a v405 device', () async {
     await addMedia('clip', retain: true);
     await SyncRepository().clearAllSyncRecords();

@@ -130,10 +130,10 @@ class TripMediaRepository {
     }
   }
 
-  /// How many photos deleting trip [tripId] removes with it (issue #1746):
-  /// see [countTripOnlyMedia] in `trip_media_cascade.dart`.
-  Future<int> countTripOnlyMedia(String tripId) =>
-      trip_cascade.countTripOnlyMedia(_db, tripId);
+  /// How many photos deleting [tripIds] together removes (issue #1746): see
+  /// [countTripOnlyMedia] in `trip_media_cascade.dart`.
+  Future<int> countTripOnlyMedia(List<String> tripIds) =>
+      trip_cascade.countTripOnlyMedia(_db, tripIds);
 
   /// Every media item of the trip with its enrichment, in chronological
   /// order, for the gallery, the viewer and the scan's linked-asset check.

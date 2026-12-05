@@ -84,6 +84,24 @@ void main() {
     ]);
   });
 
+  test('a trip photo that also shows gear stays in the library', () async {
+    await db.customStatement(
+      'INSERT INTO equipment (id, name, type, created_at, updated_at) '
+      "VALUES ('reg', 'Regulator', 'regulator', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO media (id, file_path, file_type, taken_at, created_at, '
+      'updated_at, trip_id, equipment_id) VALUES '
+      "('boat-gear', 'd', 'photo', 2, 1, 1, 't1', 'reg')",
+    );
+
+    expect(await ids(MediaLibraryFilter.none), contains('boat-gear'));
+    expect(
+      await ids(const MediaLibraryFilter(tripId: 't1')),
+      contains('boat-gear'),
+    );
+  });
+
   test('a smart album naming an unknown kind loads', () {
     final filter = MediaLibraryFilter.fromJson({
       'attachedTo': ['trip', 'somethingNew'],
