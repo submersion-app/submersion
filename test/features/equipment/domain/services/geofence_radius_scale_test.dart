@@ -43,6 +43,20 @@ void main() {
       expect(GeofenceRadiusScale.snap(1e7), 500000);
     });
 
+    test('a nudge moves one slider step, snapped, within the range', () {
+      final up = GeofenceRadiusScale.nudge(30000, up: true);
+      expect(
+        up,
+        GeofenceRadiusScale.fromPosition(
+          GeofenceRadiusScale.toPosition(30000) + GeofenceRadiusScale.step,
+        ),
+      );
+      expect(up, greaterThan(30000));
+      expect(GeofenceRadiusScale.nudge(30000, up: false), lessThan(30000));
+      expect(GeofenceRadiusScale.nudge(500000, up: true), 500000);
+      expect(GeofenceRadiusScale.nudge(500, up: false), 500);
+    });
+
     test('a position round-trips through a radius', () {
       for (final meters in [500.0, 15000.0, 100000.0, 500000.0]) {
         expect(

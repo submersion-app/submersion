@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/services/geofence_radius_scale.dart';
 import 'package:submersion/features/equipment/presentation/widgets/geofence_map_layers.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
@@ -73,10 +74,7 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
     if (widget.fitGeneration != oldWidget.fitGeneration) {
       // After the frame: the map takes the new layers first, and moving
       // its camera from inside a build would rebuild it mid-build.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final fit = _fit;
-        if (mounted && fit != null) _controller.fitCamera(fit);
-      });
+      _fitAfterFrame();
     }
   }
 
@@ -93,7 +91,20 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
     widget.onRadiusChanged(GeofenceRadiusScale.snap(meters));
   }
 
-  Marker _handle(ColorScheme scheme, LatLng center) => Marker(
+  /// One screen-reader step of the radius, framed afterwards so the circle
+  /// and the handle stay in view.
+  void _nudge({required bool up}) {
+    widget.onRadiusChanged(
+      GeofenceRadiusScale.nudge(widget.radiusMeters, up: up),
+    );
+    _fitAfterFrame();
+  }
+
+  Marker _handle(
+    ColorScheme scheme,
+    UnitFormatter formatter,
+    LatLng center,
+  ) => Marker(
     key: const ValueKey('geofence-radius-handle'),
     point: geofenceEdgePoint(center, widget.radiusMeters),
     width: _handleHitSize,
@@ -104,6 +115,17 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
               // Its own node, not merged into the map's.
               container: true,
               label: context.l10n.equipment_geofenceEditor_radiusHandle,
+              // A screen reader cannot drag, so it steps the radius like the
+              // slider does, and hears the radius as the value.
+              value: formatter.formatGeoDistance(widget.radiusMeters),
+              increasedValue: formatter.formatGeoDistance(
+                GeofenceRadiusScale.nudge(widget.radiusMeters, up: true),
+              ),
+              decreasedValue: formatter.formatGeoDistance(
+                GeofenceRadiusScale.nudge(widget.radiusMeters, up: false),
+              ),
+              onIncrease: () => _nudge(up: true),
+              onDecrease: () => _nudge(up: false),
               child: MouseRegion(
                 cursor: SystemMouseCursors.resizeLeftRight,
                 // Claims the pointer on touch-down: the map's own drag
@@ -199,6 +221,11 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
   /// The fence's centre moved to the device's fix, framed like a site pick.
   void _centerOnDiver(LatLng point) {
     widget.onCenterChanged(point);
+    _fitAfterFrame();
+  }
+
+  /// Frames the fence once the parent has passed its new values in.
+  void _fitAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final fit = _fit;
       if (mounted && fit != null) _controller.fitCamera(fit);
@@ -230,7 +257,7 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
             MarkerLayer(
               markers: [
                 geofenceCenterMarker(scheme, center),
-                _handle(scheme, center),
+                _handle(scheme, ref.watch(unitFormatterProvider), center),
               ],
             ),
           ],

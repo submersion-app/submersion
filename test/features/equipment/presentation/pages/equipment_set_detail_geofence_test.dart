@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set.dart
 import 'package:submersion/features/equipment/domain/entities/equipment_set_geofence.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_detail_page.dart';
 import 'package:submersion/features/equipment/presentation/widgets/geofences_overview_map.dart';
+import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -126,6 +127,14 @@ void main() {
     ], unorderedEquals([20000, 500000]));
     expect(circles.every((c) => c.useRadiusInMeter), isTrue);
     expect(find.textContaining('Radius:'), findsNWidgets(2));
+    // A locked map in a scrolling page passes trackpad scrolls through.
+    expect(
+      find.ancestor(
+        of: find.byType(FlutterMap),
+        matching: find.byType(LockedMapScrollPassthrough),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a set with no fences shows no map', (tester) async {

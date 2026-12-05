@@ -30,6 +30,15 @@ abstract final class GeofenceRadiusScale {
     minMeters * math.exp(position.clamp(0.0, 1.0).toDouble() * _logSpan),
   );
 
+  /// One screen-reader step along the slider, as a fraction of its track: the
+  /// same 5% a Flutter slider without divisions steps by.
+  static const double step = 0.05;
+
+  /// [meters] moved one [step] up or down the slider, snapped and clamped.
+  /// The map's resize handle offers this to screen readers, which cannot drag.
+  static double nudge(double meters, {required bool up}) =>
+      fromPosition(toPosition(meters) + (up ? step : -step));
+
   /// [meters] clamped to the range and rounded to a step that grows with it
   /// (50 m under 1 km, 100 m under 10 km, 1 km under 100 km, then 10 km), so
   /// the readout shows a round number however the radius was set.

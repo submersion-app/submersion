@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/location_picker_map.dart';
+import 'package:submersion/features/equipment/domain/services/geofence_radius_scale.dart';
 import 'package:submersion/features/equipment/presentation/widgets/geofence_editor_sheet.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 
@@ -248,6 +250,38 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.bySemanticsLabel('Drag to resize the radius'), findsNothing);
+    });
+
+    testWidgets('a screen reader can step the handle up and down', (
+      tester,
+    ) async {
+      final result = await openSeeded(tester);
+
+      final handle = find.semantics.byLabel('Drag to resize the radius');
+      final node = tester.getSemantics(
+        find.bySemanticsLabel('Drag to resize the radius'),
+      );
+      expect(node.value, contains('30'));
+      tester.semantics.performAction(handle, SemanticsAction.increase);
+      await tester.pumpAndSettle();
+      final grown = tester
+          .widget<CircleLayer>(find.byType(CircleLayer))
+          .circles
+          .single
+          .radius;
+      expect(grown, GeofenceRadiusScale.nudge(30000, up: true));
+
+      tester.semantics.performAction(
+        find.semantics.byLabel('Drag to resize the radius'),
+        SemanticsAction.decrease,
+      );
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(
+        result()!.radiusMeters,
+        GeofenceRadiusScale.nudge(grown, up: false),
+      );
     });
 
     testWidgets('dragging the edge handle inward shrinks the radius', (

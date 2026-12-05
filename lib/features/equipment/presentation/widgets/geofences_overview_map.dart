@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set_geofence.dart';
 import 'package:submersion/features/equipment/presentation/widgets/geofence_map_layers.dart';
+import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 
 /// Every one of a set's [fences] drawn to scale on one map, on the set's
@@ -24,31 +25,34 @@ class GeofencesOverviewMap extends StatelessWidget {
     ];
     return ClipRRect(
       borderRadius: BorderRadius.circular(Radii.r12),
-      child: FlutterMap(
-        // A changed fence is a new map, framed afresh.
-        key: ValueKey(Object.hashAll([for (final c in circles) c])),
-        options: MapOptions(
-          initialCameraFit: geofencesCameraFit(circles),
-          interactionOptions: const InteractionOptions(
-            flags: InteractiveFlag.none,
+      // A trackpad scroll over the locked map still scrolls the page.
+      child: LockedMapScrollPassthrough(
+        child: FlutterMap(
+          // A changed fence is a new map, framed afresh.
+          key: ValueKey(Object.hashAll([for (final c in circles) c])),
+          options: MapOptions(
+            initialCameraFit: geofencesCameraFit(circles),
+            interactionOptions: const InteractionOptions(
+              flags: InteractiveFlag.none,
+            ),
           ),
+          children: [
+            const GeofenceTileLayer(),
+            CircleLayer(
+              circles: [
+                for (final (center, radius) in circles)
+                  geofenceCircle(scheme, center, radius),
+              ],
+            ),
+            MarkerLayer(
+              markers: [
+                for (final (center, _) in circles)
+                  geofenceCenterMarker(scheme, center),
+              ],
+            ),
+            const MapAttribution(),
+          ],
         ),
-        children: [
-          const GeofenceTileLayer(),
-          CircleLayer(
-            circles: [
-              for (final (center, radius) in circles)
-                geofenceCircle(scheme, center, radius),
-            ],
-          ),
-          MarkerLayer(
-            markers: [
-              for (final (center, _) in circles)
-                geofenceCenterMarker(scheme, center),
-            ],
-          ),
-          const MapAttribution(),
-        ],
       ),
     );
   }
