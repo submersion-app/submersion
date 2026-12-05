@@ -61,6 +61,8 @@ Widget _harness({
   List<int?>? ndlCurve,
   List<int?>? ttsCurve,
   List<double?>? cnsCurve,
+  List<DiveProfilePoint>? profile,
+  List<int?>? gtrCurve,
 }) => ProviderScope(
   child: MaterialApp(
     locale: const Locale('en'),
@@ -71,10 +73,10 @@ Widget _harness({
         width: 1200,
         height: 300,
         child: DiveProfileChart(
-          profile: _profile(),
+          profile: profile ?? _profile(),
           ndlCurve: ndlCurve ?? List.filled(_n, 600),
           ttsCurve: ttsCurve ?? List.filled(_n, 60),
-          gtrCurve: List.filled(_n, 900),
+          gtrCurve: gtrCurve ?? List.filled(_n, 900),
           cnsCurve: cnsCurve ?? List.filled(_n, 5.0),
           recordedComputerMetrics: activeRecorded,
           overlays: [
@@ -324,5 +326,55 @@ void main() {
     };
     // On the 60 min floor both values would clamp to the top of the band.
     expect(ys.length, greaterThan(1));
+  });
+
+  testWidgets('an overlay with a longer TTS rescales the active TTS line', (
+    tester,
+  ) async {
+    // The active source's solid lines, in drawing order.
+    List<List<double>> activeLines() => [
+      for (final bar
+          in tester
+              .widget<LineChart>(find.byType(LineChart).first)
+              .data
+              .lineBarsData)
+        if (bar.dashArray == null)
+          [
+            for (final s in bar.spots)
+              if (s != FlSpot.nullSpot) s.y,
+          ],
+    ];
+    // Only the overlay's TTS changes, as when its analysis finishes loading
+    // or is recomputed: the same sources, the same lines shown, the same
+    // active curves.
+    final profile = _profile();
+    final ndl = List<int?>.filled(_n, 600);
+    final tts = List<int?>.filled(_n, 1800);
+    final gtr = List<int?>.filled(_n, 900);
+    final cns = List<double?>.filled(_n, 5.0);
+    Widget chart(int overlayTts) => _harness(
+      onTooltipData: (_) {},
+      activeRecorded: const {ComputerMetric.tts},
+      profile: profile,
+      ndlCurve: ndl,
+      ttsCurve: tts,
+      gtrCurve: gtr,
+      cnsCurve: cns,
+      overlay: _overlayAnalysis({
+        ComputerMetric.tts,
+      }).copyWith(recordedTtsCurve: List.filled(_n, overlayTts)),
+    );
+
+    await tester.pumpWidget(chart(600));
+    await tester.pumpAndSettle();
+    await _showAll(tester);
+    final before = activeLines();
+
+    await tester.pumpWidget(chart(7200));
+    await tester.pumpAndSettle();
+
+    // A 2 h TTS beside it lifts the shared scale, so the active 30 min line
+    // moves up the band with the overlay's.
+    expect(activeLines().take(before.length).toList(), isNot(before));
   });
 }

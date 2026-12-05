@@ -329,7 +329,11 @@ class ProfileAnalysis {
 
   /// On DC, the computer's NDL, TTS and CNS with their gaps left empty; null
   /// when calculated. [ndlCurve], [ttsCurve] and [cnsCurve] fill the gaps
-  /// from the calculation for the figures (#5299).
+  /// from the calculation for the figures (#5299). A short gap holds the
+  /// reading before it, so a computer that logs every few samples still
+  /// draws one line. When the computer flagged deco but logged no NDL
+  /// numbers, [recordedNdlCurve] is the calculated NDL with those flags, as
+  /// the profile shows it whichever NDL source the diver picked.
   final List<int?>? recordedNdlCurve;
   final List<int?>? recordedTtsCurve;
   final List<double?>? recordedCnsCurve;
@@ -594,6 +598,9 @@ class ProfileAnalysis {
     List<int?>? recordedNdlCurve,
     List<int?>? recordedTtsCurve,
     List<double?>? recordedCnsCurve,
+    // Drops the recorded curves this copy is not given, so re-overlaying an
+    // analysis on Calc does not keep the DC lines of an earlier overlay.
+    bool clearRecordedCurves = false,
     List<double>? sacCurve,
     List<double>? smoothedSacCurve,
     List<SacSegment>? sacSegments,
@@ -647,9 +654,15 @@ class ProfileAnalysis {
       decoStopFallback: decoStopFallback ?? this.decoStopFallback,
       recordedComputerMetrics:
           recordedComputerMetrics ?? this.recordedComputerMetrics,
-      recordedNdlCurve: recordedNdlCurve ?? this.recordedNdlCurve,
-      recordedTtsCurve: recordedTtsCurve ?? this.recordedTtsCurve,
-      recordedCnsCurve: recordedCnsCurve ?? this.recordedCnsCurve,
+      recordedNdlCurve:
+          recordedNdlCurve ??
+          (clearRecordedCurves ? null : this.recordedNdlCurve),
+      recordedTtsCurve:
+          recordedTtsCurve ??
+          (clearRecordedCurves ? null : this.recordedTtsCurve),
+      recordedCnsCurve:
+          recordedCnsCurve ??
+          (clearRecordedCurves ? null : this.recordedCnsCurve),
       sacCurve: sacCurve ?? this.sacCurve,
       smoothedSacCurve: smoothedSacCurve ?? this.smoothedSacCurve,
       sacSegments: sacSegments ?? this.sacSegments,

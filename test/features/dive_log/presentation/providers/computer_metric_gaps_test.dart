@@ -84,7 +84,7 @@ void main() {
   });
 
   group('NDL on DC', () {
-    test('leaves the samples without a reading empty', () {
+    test('holds a reading across the samples the computer skips', () {
       final points = [
         for (final (i, p) in profile.indexed)
           i.isEven ? p.copyWith(ndl: 600) : p,
@@ -93,8 +93,22 @@ void main() {
       final result = overlay(points);
 
       expect(result.displayNdlCurve[10], 600);
-      expect(result.displayNdlCurve[11], isNull);
+      expect(result.displayNdlCurve[11], 600);
       expect(result.ndlCurve[11], base.ndlCurve[11]);
+    });
+
+    test('leaves a gap of more than a minute empty', () {
+      final points = [
+        for (final (i, p) in profile.indexed)
+          i < 30 || i > 50 ? p.copyWith(ndl: 600) : p,
+      ];
+
+      final result = overlay(points);
+
+      expect(result.displayNdlCurve[29], 600);
+      expect(result.displayNdlCurve[40], isNull);
+      expect(result.displayNdlCurve[51], 600);
+      expect(result.ndlCurve[40], base.ndlCurve[40]);
     });
 
     test('still reads in deco where the computer reported a stop', () {
@@ -127,6 +141,21 @@ void main() {
       expect(result.ndlCurve[10], base.ndlCurve[10]);
     });
 
+    test('a deco flag alone reads in deco on Calc too, as the options show '
+        'Calc either way', () {
+      final points = [
+        for (final (i, p) in profile.indexed)
+          i == 50 ? p.copyWith(ndl: 0, decoType: kDecoTypeDecoStop) : p,
+      ];
+
+      final result = overlay(points, source: MetricDataSource.calculated);
+
+      expect(result.displayNdlCurve[50], -1);
+      expect(result.displayNdlCurve[10], base.ndlCurve[10]);
+      // The figures keep following the diver's Calc.
+      expect(result.ndlCurve, same(base.ndlCurve));
+    });
+
     test('shows the calculated curve on Calc', () {
       final points = [for (final p in profile) p.copyWith(ndl: 600)];
 
@@ -143,7 +172,7 @@ void main() {
   });
 
   group('TTS on DC', () {
-    test('leaves the samples without a reading empty', () {
+    test('holds a reading across the samples the computer skips', () {
       final points = [
         for (final (i, p) in profile.indexed)
           i.isEven ? p.copyWith(tts: 120) : p,
@@ -152,8 +181,20 @@ void main() {
       final result = overlay(points);
 
       expect(result.displayTtsCurve![10], 120);
-      expect(result.displayTtsCurve![11], isNull);
+      expect(result.displayTtsCurve![11], 120);
       expect(result.ttsCurve![11], base.ttsCurve![11]);
+    });
+
+    test('leaves a gap of more than a minute empty', () {
+      final points = [
+        for (final (i, p) in profile.indexed)
+          i < 30 || i > 50 ? p.copyWith(tts: 120) : p,
+      ];
+
+      final result = overlay(points);
+
+      expect(result.displayTtsCurve![40], isNull);
+      expect(result.ttsCurve![40], base.ttsCurve![40]);
     });
 
     test('shows the calculated curve when the computer recorded none', () {
@@ -185,6 +226,20 @@ void main() {
 
       expect(result.displayCnsCurve, same(base.cnsCurve));
     });
+  });
+
+  test('re-overlaying on Calc drops the DC lines of an earlier overlay', () {
+    final points = [
+      for (final p in profile) p.copyWith(ndl: 600, tts: 120, cns: 4.0),
+    ];
+
+    final onDc = overlay(points);
+    final onCalc = overlayComputerDecoData(onDc, points).$1;
+
+    expect(onDc.recordedTtsCurve, isNotNull);
+    expect(onCalc.recordedNdlCurve, isNull);
+    expect(onCalc.recordedTtsCurve, isNull);
+    expect(onCalc.recordedCnsCurve, isNull);
   });
 
   test('GTR keeps its gaps on DC, as before', () {

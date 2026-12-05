@@ -37,6 +37,7 @@ import 'package:submersion/features/dive_log/domain/services/computer_cns_extrac
 import 'package:submersion/features/dive_log/domain/services/deco_stop_windows.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_time_remaining.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_event_mapper.dart';
+import 'package:submersion/features/dive_log/domain/services/recorded_reading_gaps.dart';
 import 'package:submersion/features/dive_log/presentation/providers/analysis_settings_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -699,6 +700,10 @@ List<T> _filled<T extends num>(
   final useNdl =
       ndlSource == MetricDataSource.computer &&
       (hasComputerNdl || hasComputerDeco);
+  // With deco flags and no NDL numbers the options grey out DC and show Calc
+  // whatever the diver saved, so the profile draws the calculated NDL with
+  // those flags either way (#5299). The figures keep following [ndlSource].
+  final flagOnlyNdl = !hasComputerNdl && hasComputerDeco;
   final useCeiling =
       ceilingSource == MetricDataSource.computer && hasComputerCeiling;
   final useTts = ttsSource == MetricDataSource.computer && hasComputerTts;
@@ -741,8 +746,20 @@ List<T> _filled<T extends num>(
     gtrActual: useGtr ? MetricDataSource.computer : MetricDataSource.calculated,
   );
 
+  final deco = [for (final p in profile) _isComputerDecoSample(p)];
+  final calculatedNdlWithFlags = flagOnlyNdl
+      ? _filled(
+          [for (final d in deco) d ? _ndlInDeco : null],
+          analysis.ndlCurve,
+          0,
+        )
+      : null;
+
   analysis = analysis.copyWith(
     hasComputerStopInfo: hasComputerStopInfo,
+    recordedNdlCurve: calculatedNdlWithFlags,
+    // An analysis overlaid before must not keep its DC lines here.
+    clearRecordedCurves: true,
     recordedComputerMetrics: {
       // A deco flag alone holds no NDL figure to draw.
       if (hasComputerNdl) ComputerMetric.ndl,
@@ -773,7 +790,6 @@ List<T> _filled<T extends num>(
     return (_withDecoStopsSplitOut(analysis, profile), sourceInfo);
   }
 
-  final deco = [for (final p in profile) _isComputerDecoSample(p)];
   final recordedNdl = useNdl && hasComputerNdl
       ? List<int?>.generate(profile.length, (i) {
           final ndl = profile[i].ndl;
@@ -785,17 +801,18 @@ List<T> _filled<T extends num>(
       : null;
   final recordedCns = useCns ? _heldComputerCns(profile) : null;
 
+  // The profile draws short gaps held, the figures fill them from the
+  // calculation as before.
+  final timestamps = [for (final p in profile) p.timestamp];
   final overlaid = analysis.copyWith(
     // Without one positive reading the stored NDLs are zero placeholders, so
     // only the deco flag is taken into the filled curve.
     ndlCurve: useNdl
-        ? _filled(
-            recordedNdl ?? [for (final d in deco) d ? _ndlInDeco : null],
-            analysis.ndlCurve,
-            0,
-          )
+        ? calculatedNdlWithFlags ?? _filled(recordedNdl!, analysis.ndlCurve, 0)
         : null,
-    recordedNdlCurve: recordedNdl,
+    recordedNdlCurve: recordedNdl == null
+        ? null
+        : holdShortReadingGaps(recordedNdl, timestamps),
     ceilingCurve: useCeiling
         ? List<double>.generate(
             profile.length,
@@ -818,7 +835,9 @@ List<T> _filled<T extends num>(
     ttsCurve: recordedTts != null
         ? _filled(recordedTts, analysis.ttsCurve, 0)
         : null,
-    recordedTtsCurve: recordedTts,
+    recordedTtsCurve: recordedTts == null
+        ? null
+        : holdShortReadingGaps(recordedTts, timestamps),
     cnsCurve: recordedCns != null
         ? _filled(recordedCns, analysis.cnsCurve, 0.0)
         : null,
