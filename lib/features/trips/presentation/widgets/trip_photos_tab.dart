@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
@@ -49,8 +50,10 @@ class TripPhotosTab extends ConsumerWidget {
             tripId: tripId,
             onScanPressed: () => run(scanTripPhotosInSitting),
             // Photos on the trip itself (issue #1746): like Scan, a tap on
-            // a locked trip unlocks it first.
-            onAddPressed: () => run(TripMediaImportHelper.addPhotosInSitting),
+            // a locked trip unlocks it first. A browser links none.
+            onAddPressed: ref.watch(deviceCapabilitiesProvider).mediaAttach
+                ? () => run(TripMediaImportHelper.addPhotosInSitting)
+                : null,
             onLightroomScanPressed: () => run(scanLightroomForTripInSitting),
             // The gallery follows the trip's lock: handed the sitting while
             // the page is unlocked, it scans into it; locked, it scans not.

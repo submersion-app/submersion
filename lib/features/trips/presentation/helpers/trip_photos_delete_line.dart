@@ -9,9 +9,15 @@ Future<String?> tripPhotosDeleteLine(
   TripMediaRepository repository,
   List<String> tripIds,
 ) async {
-  var count = 0;
-  for (final id in tripIds) {
-    count += await repository.countTripOnlyMedia(id);
+  // A courtesy line: a read that fails leaves it out, and the dialog still
+  // asks.
+  try {
+    var count = 0;
+    for (final id in tripIds) {
+      count += await repository.countTripOnlyMedia(id);
+    }
+    return count == 0 ? null : l10n.trips_delete_photosNote(count);
+  } catch (_) {
+    return null;
   }
-  return count == 0 ? null : l10n.trips_delete_photosNote(count);
 }

@@ -14,6 +14,12 @@ class _Counts extends TripMediaRepository {
   Future<int> countTripOnlyMedia(String tripId) async => byTrip[tripId] ?? 0;
 }
 
+class _Failing extends TripMediaRepository {
+  @override
+  Future<int> countTripOnlyMedia(String tripId) =>
+      Future.error(StateError('no database'));
+}
+
 void main() {
   final l10n = AppLocalizationsEn();
 
@@ -28,6 +34,10 @@ void main() {
       'b',
     ]);
     expect(line, contains('3 photos'));
+  });
+
+  test('a count that cannot be read leaves the note out', () async {
+    expect(await tripPhotosDeleteLine(l10n, _Failing(), ['t1']), isNull);
   });
 
   test('no note when the trip has no photos of its own', () async {

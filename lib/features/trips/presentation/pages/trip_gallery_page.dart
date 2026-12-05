@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -66,7 +67,9 @@ class TripGalleryPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.l10n.trips_gallery_appBar_title),
         actions: [
-          if (session != null)
+          // A browser links no media (issue #4121).
+          if (session != null &&
+              ref.watch(deviceCapabilitiesProvider).mediaAttach)
             IconButton(
               icon: const Icon(Icons.add_photo_alternate_outlined),
               tooltip: context.l10n.trips_photos_addPhotos,

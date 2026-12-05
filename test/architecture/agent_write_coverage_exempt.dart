@@ -477,6 +477,10 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_repository.dart:unlinkFromEquipment',
     'lib/features/media/data/repositories/media_repository.dart:unlinkFromSite',
     'lib/features/media/data/repositories/media_repository.dart:updateMedia',
+    // A photo's home on a trip itself (issue #1746): the Scan's move to a
+    // dive and the trip viewer's Unlink.
+    'lib/features/media/data/repositories/media_trip_links.dart:moveTripMediaToDive',
+    'lib/features/media/data/repositories/media_trip_links.dart:unlinkMediaFromTrip',
     // A gear item's cover photo is picked from its photos (issue #3355).
     'lib/features/equipment/data/repositories/gear_photo_repository.dart:clearCoversNaming',
     'lib/features/equipment/data/repositories/gear_photo_repository.dart:setCover',
@@ -489,4 +493,10 @@ final exempt = <String, String>{
   ])
     method:
         'a dive leaves its trip through the dive\'s trip link; this path does not mark the dive for sync',
+  // The photos on a deleted trip itself go with it (issue #1746), as a
+  // step of the trip delete an agent already makes.
+  for (final method in const [
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:applyTripMediaCascade',
+  ])
+    method: 'a deletion cascade step of deleteTrip, not a write of its own',
 };
