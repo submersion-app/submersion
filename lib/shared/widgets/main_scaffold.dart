@@ -17,6 +17,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/global_drop_target.dart';
 import 'package:submersion/shared/widgets/master_detail/list_memory_scope.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/nav/nav_bar_label_fit.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
 import 'package:submersion/shared/widgets/nav/nav_order_provider.dart';
@@ -109,19 +110,19 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   /// its page sits in. On phone the bar slots and the More sheet compete
   /// together, and a winner in the sheet selects More.
   ///
-  /// [railDestinations] is only read when [isWideScreen] is true, and
+  /// [railDestinations] is only read when [showRail] is true, and
   /// [primaryDestinations] and [overflowDestinations] only when it is false,
   /// so the caller may pass empty lists for the surface it is not rendering
   /// rather than subscribing to that surface's order.
   int _calculateSelectedIndex(
     BuildContext context, {
-    required bool isWideScreen,
+    required bool showRail,
     required List<NavDestination> railDestinations,
     required List<NavDestination> primaryDestinations,
     required List<NavDestination> overflowDestinations,
   }) {
     final location = GoRouterState.of(context).uri;
-    return isWideScreen
+    return showRail
         ? railSelectedIndex(railDestinations, location)
         : phoneSelectedIndex(
             primary: primaryDestinations,
@@ -289,46 +290,39 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final viewSize = MediaQuery.sizeOf(context);
-    final screenWidth = viewSize.width;
-    final isWideScreen = screenWidth >= 800;
-    final isDesktopExtended = screenWidth >= 1200;
+    final showRail = ResponsiveBreakpoints.usesNavigationRail(context);
+    final isDesktopExtended = ResponsiveBreakpoints.isDesktopExtended(context);
     final navAccent = _navAccentLookup(context);
     // Each surface reads its own setting (#3222); only one of the two is
     // ever rendered per build, matching how railDestinations below only
-    // watches its provider on wide screens.
-    final alwaysHideLabels = isWideScreen
+    // watches its provider while the rail is shown.
+    final alwaysHideLabels = showRail
         ? ref.watch(navAlwaysHideLabelsDesktopProvider).value ?? false
         : ref.watch(navAlwaysHideLabelsPhoneProvider).value ?? false;
-    // Watched only on wide screens: building this provider kicks off a
-    // settings read for the rail order, and a phone never renders a rail.
-    // Riverpod rebuilds subscriptions each build, so a resize into rail
-    // width picks it up on that build.
-    final railDestinations = isWideScreen
+    // Building this provider kicks off a settings read for the rail order.
+    // Riverpod subscribes to it when a resize first shows the rail.
+    final railDestinations = showRail
         ? ref.watch(navRailDestinationsProvider)
         : const <NavDestination>[];
-    // Only computed on narrow screens, mirroring railDestinations above: a
-    // rail never renders the primary/overflow split, so a wide build has no
-    // reason to subscribe to the phone order or the slot-count inputs.
-    final primarySlotCount = isWideScreen
+    // The primary and overflow destinations belong to the bottom bar.
+    final primarySlotCount = showRail
         ? kMinPhonePrimarySlotCount
-        : currentPhonePrimarySlotCount(ref, viewSize);
-    final primaryDestinations = isWideScreen
+        : currentPhonePrimarySlotCount(ref, MediaQuery.sizeOf(context));
+    final primaryDestinations = showRail
         ? const <NavDestination>[]
         : ref.watch(navPrimaryDestinationsProvider(primarySlotCount));
-    final overflowDestinations = isWideScreen
+    final overflowDestinations = showRail
         ? const <NavDestination>[]
         : ref.watch(navOverflowDestinationsProvider(primarySlotCount));
     final selectedIndex = _calculateSelectedIndex(
       context,
-      isWideScreen: isWideScreen,
+      showRail: showRail,
       railDestinations: railDestinations,
       primaryDestinations: primaryDestinations,
       overflowDestinations: overflowDestinations,
     );
 
-    if (isWideScreen) {
-      // Desktop/Tablet layout with NavigationRail
+    if (showRail) {
       // Only allow collapse toggle when screen is wide enough for extended mode.
       // With no manual override yet, the always-hide-labels setting decides
       // whether the rail starts extended (#1424); the arrow below can always
@@ -430,15 +424,21 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     // Mobile layout with BottomNavigationBar
     return Scaffold(
       body: GlobalDropTarget(
-        child: Column(
-          children: [
-            const UpdateBanner(),
-            Expanded(child: _pageArea(widget.child)),
-            const GpsRecordingStrip(),
-            // Find species over many dives, above the bottom navigation on
-            // every page while it runs (#5127).
-            const SpeciesBatchStrip(),
-          ],
+        // The page handles the top inset and the navigation bar handles the
+        // bottom. Keep the body clear of side cutouts and the Duo status area.
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          child: Column(
+            children: [
+              const UpdateBanner(),
+              Expanded(child: _pageArea(widget.child)),
+              const GpsRecordingStrip(),
+              // Find species over many dives, above the bottom navigation on
+              // every page while it runs (#5127).
+              const SpeciesBatchStrip(),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: _buildMobileNavBar(

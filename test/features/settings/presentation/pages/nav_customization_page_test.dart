@@ -196,6 +196,22 @@ void main() {
       );
     });
 
+    testWidgets('opens on the rail settings on the Duo inner display', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(669, 951);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(buildHarness(FakeAppSettingsRepository()));
+      await tester.pumpAndSettle();
+
+      final selector = tester.widget<SegmentedButton<NavOrderScope>>(
+        find.byKey(const ValueKey('navScopeSegments')),
+      );
+      expect(selector.selected, {NavOrderScope.desktop});
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
     group('the layout stays on this device (#4454)', () {
       const note =
           'Saved on this device only. Your other devices keep their own '

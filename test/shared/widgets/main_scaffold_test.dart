@@ -384,6 +384,42 @@ void main() {
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 
+    testWidgets('iPhone Duo switches navigation without remounting the page', (
+      tester,
+    ) async {
+      const outer = Size(466, 678);
+      const inner = Size(669, 951);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = outer;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        await _buildTestApp(dashboard: const _CounterPage()),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+      await tester.tap(find.text('count 0'));
+      await tester.pump();
+
+      for (final size in [inner, inner.flipped]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.extended, isFalse);
+        expect(rail.selectedIndex, 0);
+        expect(find.text('count 1'), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
+      }
+
+      for (final size in [outer.flipped, outer]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+        expect(find.text('count 1'), findsOneWidget);
+      }
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
     testWidgets(
       'a phone build viewing an overflow route highlights the More tab',
       (tester) async {

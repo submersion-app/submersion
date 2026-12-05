@@ -37,11 +37,12 @@ class _Page extends StatelessWidget {
 Future<void> _pumpShell(
   WidgetTester tester,
   Widget page, {
+  Size size = _screen,
   double keyboard = 0,
   FakeViewPadding padding = FakeViewPadding.zero,
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = _screen;
+  tester.view.physicalSize = size;
   tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
   tester.view.padding = padding;
   addTearDown(tester.view.reset);
@@ -168,6 +169,25 @@ void main() {
   });
 
   group('a shell page and the system padding', () {
+    testWidgets('the Duo outer display clears asymmetric side insets', (
+      tester,
+    ) async {
+      await _pumpShell(
+        tester,
+        const _Page(),
+        size: const Size(466, 678),
+        padding: const FakeViewPadding(left: 8, right: 44, top: 20),
+      );
+
+      final body = tester.getRect(find.byKey(_Page.bodyKey));
+      expect(body.left, 8);
+      expect(body.right, 422);
+      expect(_pageQuery(tester).padding.left, 0);
+      expect(_pageQuery(tester).padding.right, 0);
+      expect(_pageQuery(tester).padding.top, 20);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
     testWidgets('the bottom bar alone clears the home indicator', (
       tester,
     ) async {

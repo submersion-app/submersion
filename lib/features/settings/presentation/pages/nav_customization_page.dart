@@ -26,7 +26,7 @@ class _NavCustomizationPageState extends ConsumerState<NavCustomizationPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scope = _scope ??= ResponsiveBreakpoints.isDesktop(context)
+    final scope = _scope ??= ResponsiveBreakpoints.usesNavigationRail(context)
         ? NavOrderScope.desktop
         : NavOrderScope.phone;
 
