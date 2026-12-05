@@ -145,16 +145,14 @@ void main() {
       expect(find.byType(TripGearTab), findsOneWidget);
     });
 
-    testWidgets('the Checklist tab offers the pre-dive checklist', (
-      tester,
-    ) async {
+    testWidgets('the Checklist tab shows trip to-dos only', (tester) async {
       await pumpTrip(tester, testTrip);
       // The tab row scrolls on a phone: bring the tab into view.
       await tester.ensureVisible(find.widgetWithText(Tab, 'Checklist'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(Tab, 'Checklist'));
       await tester.pumpAndSettle();
-      expect(find.text('Pre-dive checklist'), findsOneWidget);
+      expect(find.text('Pre-dive checklist'), findsNothing);
       expect(find.byType(TripChecklistsPanel), findsOneWidget);
     });
 

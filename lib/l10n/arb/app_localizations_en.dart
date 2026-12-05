@@ -5620,9 +5620,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'Pre-dive checklist';
-
-  @override
   String get settings_manage_preDiveChecklists => 'Pre-Dive Checklists';
 
   @override

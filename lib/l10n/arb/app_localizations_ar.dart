@@ -5811,9 +5811,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'قائمة تحقق ما قبل الغوص';
-
-  @override
   String get settings_manage_preDiveChecklists => 'قوائم تحقق ما قبل الغوص';
 
   @override

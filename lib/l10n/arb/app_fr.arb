@@ -1608,7 +1608,6 @@
       }
     }
   },
-  "trips_detail_preDive_action": "Checklist pré-plongée",
   "settings_manage_preDiveChecklists": "Checklists pré-plongée",
   "settings_manage_preDiveChecklists_subtitle": "Vérifications entre binômes, listes de montage CCR, préparation du matériel",
   "common_action_back": "Retour",

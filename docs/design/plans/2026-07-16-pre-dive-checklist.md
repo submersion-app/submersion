@@ -2988,6 +2988,11 @@ With an active session: watch `preDiveSessionItemsProvider(active.id)` and rende
           const SizedBox(height: 12),
 ```
 
+> Superseded 2026-12-05: the Trips entry point in Step 4, its
+> `trips_detail_preDive_action` string and `showStartSessionSheet`'s
+> `tripId` argument were removed (see
+> `docs/design/specs/2026-12-05-pre-dive-trip-entry-removal-design.md`).
+
 - [ ] **Step 4: Trips entry.** In `trip_detail_page.dart`, directly above the `TripChecklistSection(trip: ...)` usage in the liveaboard Checklist tab (and only when `trip.isUpcoming || trip.isInProgress` if such getters exist — otherwise always), add:
 
 ```dart

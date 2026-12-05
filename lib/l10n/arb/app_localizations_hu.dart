@@ -5690,9 +5690,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'Merülés előtti ellenőrzőlista';
-
-  @override
   String get settings_manage_preDiveChecklists =>
       'Merülés előtti ellenőrzőlisták';
 

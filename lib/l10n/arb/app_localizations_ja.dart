@@ -5481,9 +5481,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'ダイブ前チェックリスト';
-
-  @override
   String get settings_manage_preDiveChecklists => 'ダイブ前チェックリスト';
 
   @override
