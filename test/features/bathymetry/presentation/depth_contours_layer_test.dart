@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/contour_label_path.dart';
 import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_image.dart';
@@ -171,6 +174,64 @@ void main() {
     };
     expect(stillInView, isNotEmpty);
     expect(drawnNow, containsAll(stillInView));
+  });
+
+  testWidgets('squares keep their picture while they render again', (
+    tester,
+  ) async {
+    // The real render path: a unit change makes every square render again.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 400);
+    addTearDown(tester.view.reset);
+    final notifier = MockSettingsNotifier(
+      const AppSettings().copyWith(
+        seascapeAppearance: const SeascapeAppearance(mapDepthOverlay: true),
+      ),
+    );
+    final grid = BathymetryGrid(
+      originLat: 24.9,
+      originLon: -80.5,
+      cellSizeLatDeg: 0.01,
+      cellSizeLonDeg: 0.01,
+      rows: 40,
+      cols: 40,
+      depthsMeters: List.filled(1600, 12.0),
+      sourceId: 'test',
+      resolutionMeters: 1000,
+      fetchedAt: DateTime.utc(2026, 12, 4),
+    );
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          settingsProvider.overrideWith((ref) => notifier),
+          mapBathymetryGridProvider.overrideWith((ref, cell) async => grid),
+        ],
+        child: FlutterMap(
+          options: const MapOptions(
+            initialCenter: LatLng(25.05, -80.37),
+            initialZoom: 13,
+          ),
+          children: const [DepthContoursLayer()],
+        ),
+      ),
+    );
+    int drawn() => tester
+        .widget<OverlayImageLayer>(find.byType(OverlayImageLayer))
+        .overlayImages
+        .length;
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
+    final before = drawn();
+    expect(before, greaterThan(0));
+
+    await notifier.setDepthUnit(DepthUnit.feet);
+    await tester.pump();
+
+    expect(drawn(), before, reason: 'no blank frame while re-rendering');
   });
 
   testWidgets('zoomed out past 12, it draws nothing', (tester) async {

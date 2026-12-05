@@ -99,7 +99,10 @@ class _DepthContoursLayerState extends ConsumerState<DepthContoursLayer> {
     var loading = 0;
     void watch(MapDepthSquare square) {
       final value = ref.watch(mapDepthSquareProvider(square));
-      final data = value.valueOrNull;
+      // `value`, not `valueOrNull`: a reload (a unit or appearance change)
+      // keeps showing the last picture until the new one is ready, so the
+      // map never flashes blank.
+      final data = value.value;
       if (data != null) {
         loaded.add(data);
       } else if (value.isLoading) {
