@@ -9709,6 +9709,7 @@
   "settings_updates_channelStableSubtitle": "テスト済みのリリースのみ",
   "settings_updates_checkForUpdates": "アップデートを確認",
   "settings_updates_checking": "確認しています…",
+  "settings_updates_checkFailed": "アップデートを確認できませんでした",
   "settings_updates_downloading": "ダウンロード中… {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -9746,6 +9747,8 @@
   "settings_updates_stableDialogConfirm": "安定版に切り替え",
   "settings_updates_stableDialogTitle": "安定版のアップデートに戻しますか？",
   "settings_updates_upToDate": "最新の状態です",
+  "settings_updates_updateAvailable": "アップデートが利用可能です",
+  "settings_updates_updateReadyToInstall": "アップデートをインストールできます",
   "settings_updates_versionAvailable": "バージョン{version}が利用可能です",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -16802,6 +16805,7 @@
   "divePlanner_semantics_altitudeGroup": "高度グループ：{group}",
   "diveSites_import_detail_maxDepth": "最大{depth}",
   "autoUpdate_banner_download": "ダウンロード",
+  "autoUpdate_banner_install": "インストール",
   "autoUpdate_banner_packageManagerHint": "更新コマンド：{command}",
   "settings_debugLog_search_hint": "ログを検索…",
   "settings_debugLog_appBar_title": "デバッグログ",

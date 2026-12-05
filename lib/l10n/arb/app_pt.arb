@@ -9474,6 +9474,7 @@
   "settings_updates_channelStableSubtitle": "Apenas versões testadas",
   "settings_updates_checkForUpdates": "Verificar atualizações",
   "settings_updates_checking": "Verificando...",
+  "settings_updates_checkFailed": "Não foi possível verificar atualizações",
   "settings_updates_downloading": "Baixando... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -9511,6 +9512,8 @@
   "settings_updates_stableDialogConfirm": "Mudar para Estável",
   "settings_updates_stableDialogTitle": "Voltar às atualizações estáveis?",
   "settings_updates_upToDate": "Atualizado",
+  "settings_updates_updateAvailable": "Atualização disponível",
+  "settings_updates_updateReadyToInstall": "Atualização pronta para instalar",
   "settings_updates_versionAvailable": "Versão {version} disponível",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -16520,6 +16523,7 @@
   "divePlanner_semantics_altitudeGroup": "Grupo de altitude: {group}",
   "diveSites_import_detail_maxDepth": "Máx {depth}",
   "autoUpdate_banner_download": "Baixar",
+  "autoUpdate_banner_install": "Instalar",
   "autoUpdate_banner_packageManagerHint": "Atualize com: {command}",
   "settings_debugLog_search_hint": "Buscar nos logs...",
   "settings_debugLog_appBar_title": "Logs de Depuração",

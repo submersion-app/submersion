@@ -31890,6 +31890,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_updates_checking => '確認しています…';
 
   @override
+  String get settings_updates_checkFailed => 'アップデートを確認できませんでした';
+
+  @override
   String settings_updates_downloading(String progress) {
     return 'ダウンロード中… $progress%';
   }
@@ -31947,6 +31950,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => '最新の状態です';
+
+  @override
+  String get settings_updates_updateAvailable => 'アップデートが利用可能です';
+
+  @override
+  String get settings_updates_updateReadyToInstall => 'アップデートをインストールできます';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -54238,6 +54247,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get autoUpdate_banner_download => 'ダウンロード';
+
+  @override
+  String get autoUpdate_banner_install => 'インストール';
 
   @override
   String autoUpdate_banner_packageManagerHint(String command) {

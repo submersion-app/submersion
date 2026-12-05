@@ -31385,6 +31385,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_updates_checking => '正在检查...';
 
   @override
+  String get settings_updates_checkFailed => '无法检查更新';
+
+  @override
   String settings_updates_downloading(String progress) {
     return '正在下载... $progress%';
   }
@@ -31442,6 +31445,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => '已是最新版本';
+
+  @override
+  String get settings_updates_updateAvailable => '有可用更新';
+
+  @override
+  String get settings_updates_updateReadyToInstall => '更新已准备好安装';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -53030,6 +53039,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoUpdate_banner_download => '下载';
+
+  @override
+  String get autoUpdate_banner_install => '安装';
 
   @override
   String autoUpdate_banner_packageManagerHint(String command) {

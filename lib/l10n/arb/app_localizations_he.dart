@@ -32528,6 +32528,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_updates_checking => 'בודק...';
 
   @override
+  String get settings_updates_checkFailed => 'לא ניתן לבדוק אם יש עדכונים';
+
+  @override
   String settings_updates_downloading(String progress) {
     return 'מוריד... $progress%';
   }
@@ -32586,6 +32589,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => 'מעודכן';
+
+  @override
+  String get settings_updates_updateAvailable => 'עדכון זמין';
+
+  @override
+  String get settings_updates_updateReadyToInstall => 'העדכון מוכן להתקנה';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -55354,6 +55363,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get autoUpdate_banner_download => 'הורדה';
+
+  @override
+  String get autoUpdate_banner_install => 'התקנה';
 
   @override
   String autoUpdate_banner_packageManagerHint(String command) {

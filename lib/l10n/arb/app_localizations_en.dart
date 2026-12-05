@@ -32812,6 +32812,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_updates_checking => 'Checking...';
 
   @override
+  String get settings_updates_checkFailed => 'Couldn\'t check for updates';
+
+  @override
   String settings_updates_downloading(String progress) {
     return 'Downloading... $progress%';
   }
@@ -32870,6 +32873,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => 'Up to date';
+
+  @override
+  String get settings_updates_updateAvailable => 'Update available';
+
+  @override
+  String get settings_updates_updateReadyToInstall => 'Update ready to install';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -55681,6 +55690,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoUpdate_banner_download => 'Download';
+
+  @override
+  String get autoUpdate_banner_install => 'Install';
 
   @override
   String autoUpdate_banner_packageManagerHint(String command) {

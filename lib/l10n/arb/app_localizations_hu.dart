@@ -33179,6 +33179,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_updates_checking => 'Keresés...';
 
   @override
+  String get settings_updates_checkFailed =>
+      'Nem sikerült frissítéseket keresni';
+
+  @override
   String settings_updates_downloading(String progress) {
     return 'Letöltés... $progress%';
   }
@@ -33239,6 +33243,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => 'Naprakész';
+
+  @override
+  String get settings_updates_updateAvailable => 'Frissítés érhető el';
+
+  @override
+  String get settings_updates_updateReadyToInstall =>
+      'A frissítés telepítésre kész';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -56198,6 +56209,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get autoUpdate_banner_download => 'Letöltés';
+
+  @override
+  String get autoUpdate_banner_install => 'Telepítés';
 
   @override
   String autoUpdate_banner_packageManagerHint(String command) {

@@ -9193,6 +9193,7 @@
   "settings_updates_channelStableSubtitle": "Versions testées uniquement",
   "settings_updates_checkForUpdates": "Rechercher les mises à jour",
   "settings_updates_checking": "Vérification...",
+  "settings_updates_checkFailed": "Impossible de rechercher les mises à jour",
   "settings_updates_downloading": "Téléchargement... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -9230,6 +9231,8 @@
   "settings_updates_stableDialogConfirm": "Passer à la version stable",
   "settings_updates_stableDialogTitle": "Revenir aux mises à jour stables ?",
   "settings_updates_upToDate": "À jour",
+  "settings_updates_updateAvailable": "Mise à jour disponible",
+  "settings_updates_updateReadyToInstall": "Mise à jour prête à installer",
   "settings_updates_versionAvailable": "Version {version} disponible",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -16520,6 +16523,7 @@
   "divePlanner_semantics_altitudeGroup": "Groupe d’altitude : {group}",
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Télécharger",
+  "autoUpdate_banner_install": "Installer",
   "autoUpdate_banner_packageManagerHint": "Mettre à jour avec : {command}",
   "settings_debugLog_search_hint": "Rechercher dans les journaux...",
   "settings_debugLog_appBar_title": "Journaux de débogage",

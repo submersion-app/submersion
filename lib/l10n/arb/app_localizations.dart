@@ -52877,6 +52877,12 @@ abstract class AppLocalizations {
   /// **'Checking...'**
   String get settings_updates_checking;
 
+  /// No description provided for @settings_updates_checkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates'**
+  String get settings_updates_checkFailed;
+
   /// No description provided for @settings_updates_downloading.
   ///
   /// In en, this message translates to:
@@ -52972,6 +52978,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up to date'**
   String get settings_updates_upToDate;
+
+  /// No description provided for @settings_updates_updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get settings_updates_updateAvailable;
+
+  /// No description provided for @settings_updates_updateReadyToInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready to install'**
+  String get settings_updates_updateReadyToInstall;
 
   /// No description provided for @settings_updates_versionAvailable.
   ///
@@ -88602,6 +88620,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download'**
   String get autoUpdate_banner_download;
+
+  /// No description provided for @autoUpdate_banner_install.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get autoUpdate_banner_install;
 
   /// Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.
   ///
