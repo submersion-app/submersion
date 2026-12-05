@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 
 import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/bathymetry/presentation/depth_contours_layer.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/domain/map_overlay_scope.dart';
 import 'package:submersion/features/maps/presentation/widgets/chart_overlay_layers.dart';
@@ -11,7 +12,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 export 'package:submersion/features/maps/domain/map_overlay_scope.dart';
 
 /// The basemap and chart overlays of every map in the app, bottom to top:
-/// basemap, its labels layer (Nautical), NOAA charts, seamarks. A map adds
+/// basemap, its labels layer (Nautical), depth contours, NOAA charts,
+/// seamarks. A map adds
 /// its own layers (markers, tracks, attribution) after this one.
 ///
 /// One widget for every map, so layer order, the native-zoom cap that keeps
@@ -64,6 +66,7 @@ class SubmersionMapLayers extends ConsumerWidget {
       children: [
         basemap(MapTileConfig.urlTemplate(style)),
         if (labels != null) basemap(labels),
+        if (overlays != MapOverlayScope.none) const DepthContoursLayer(),
         if (noaa) noaaChartTileLayer(unit: depthUnit, maxZoom: maxZoom),
         if (seamarks) seamarkTileLayer(maxZoom: maxZoom),
       ],

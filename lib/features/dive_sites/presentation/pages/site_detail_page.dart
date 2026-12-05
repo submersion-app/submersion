@@ -22,7 +22,6 @@ import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/grid_sampling.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
 import 'package:submersion/features/dive_3d/application/career_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/career_terrain_page.dart';
 import 'package:submersion/features/dive_sites/presentation/info/site_altitude_info.dart';
@@ -1152,7 +1151,6 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                   const SubmersionMapLayers(
                     overlays: MapOverlayScope.depthOnly,
                   ),
-                  BathymetryDepthOverlayLayer(location: site.location),
                   SiteFeatureMarkerLayer(
                     siteId: site.id,
                     // The page edits features only in their open card.

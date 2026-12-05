@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/bathymetry/presentation/depth_contours_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -104,5 +105,16 @@ void main() {
       feet[1].wmsOptions!.otherParameters['display_params'],
       contains('"value":2'),
     );
+  });
+
+  testWidgets('depth is drawn on maps that may show it, never on thumbnails', (
+    tester,
+  ) async {
+    await pumpLayers(tester, overlays: MapOverlayScope.all);
+    expect(find.byType(DepthContoursLayer), findsOneWidget);
+    await pumpLayers(tester, overlays: MapOverlayScope.depthOnly);
+    expect(find.byType(DepthContoursLayer), findsOneWidget);
+    await pumpLayers(tester, overlays: MapOverlayScope.none);
+    expect(find.byType(DepthContoursLayer), findsNothing);
   });
 }

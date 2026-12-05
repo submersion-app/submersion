@@ -10,7 +10,6 @@ import 'package:submersion/features/maps/presentation/widgets/submersion_map_lay
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
@@ -512,8 +511,7 @@ class _AlignPageBody extends ConsumerWidget {
                       children: [
                         tileLayer,
                         if (anchor != null)
-                          BathymetryDepthOverlayLayer(location: anchor),
-                        NavTrackPolylineLayer(route: transientRoute),
+                          NavTrackPolylineLayer(route: transientRoute),
                         NavTrackMarkerLayer(route: transientRoute),
                         if (anchor != null && hasFix)
                           NavTrackGpsFixDotsLayer(route: route, anchor: anchor),

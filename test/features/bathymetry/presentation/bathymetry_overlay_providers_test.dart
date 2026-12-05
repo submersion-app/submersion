@@ -26,6 +26,10 @@ BathymetryGrid grid() => BathymetryGrid(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const cell = (lat: 10.0, lon: 20.0);
+  final square = MapDepthSquare(
+    cell: cell,
+    clip: LatLngBounds(const LatLng(10.0, 20.0), const LatLng(10.002, 20.002)),
+  );
 
   ProviderContainer container({BathymetryGrid? g}) {
     final c = ProviderContainer(
@@ -40,8 +44,8 @@ void main() {
 
   test('renders and caches the identical bytes instance per cell', () async {
     final c = container(g: grid());
-    final first = await c.read(bathymetryOverlayProvider(cell).future);
-    final second = await c.read(bathymetryOverlayProvider(cell).future);
+    final first = await c.read(mapDepthSquareProvider(square).future);
+    final second = await c.read(mapDepthSquareProvider(square).future);
     expect(first, isNotNull);
     // Reference identity is load-bearing: MemoryImage keys the ImageCache
     // by Uint8List identity, so a fresh allocation per read never caches.
@@ -50,41 +54,41 @@ void main() {
 
   test('null grid yields null overlay', () async {
     final c = container(g: null);
-    expect(await c.read(bathymetryOverlayProvider(cell).future), isNull);
+    expect(await c.read(mapDepthSquareProvider(square).future), isNull);
   });
 
   test('irrelevant appearance changes do not re-render the overlay', () async {
     final c = container(g: grid());
-    final before = await c.read(bathymetryOverlayProvider(cell).future);
+    final before = await c.read(mapDepthSquareProvider(square).future);
     // The toggle itself and the wall threshold do not affect the image.
     await c
         .read(settingsProvider.notifier)
         .setSeascapeAppearance(
           const SeascapeAppearance(mapDepthOverlay: true, wallAngleDeg: 60),
         );
-    final after = await c.read(bathymetryOverlayProvider(cell).future);
+    final after = await c.read(mapDepthSquareProvider(square).future);
     expect(identical(before!.pngBytes, after!.pngBytes), isTrue);
   });
 
   test('surface mode changes do not re-render the 2D overlay', () async {
     final c = container(g: grid());
-    final before = await c.read(bathymetryOverlayProvider(cell).future);
+    final before = await c.read(mapDepthSquareProvider(square).future);
     await c
         .read(settingsProvider.notifier)
         .setSeascapeAppearance(
           const SeascapeAppearance(surfaceMode: SeascapeSurfaceMode.imagery),
         );
-    final after = await c.read(bathymetryOverlayProvider(cell).future);
+    final after = await c.read(mapDepthSquareProvider(square).future);
     expect(identical(before!.pngBytes, after!.pngBytes), isTrue);
   });
 
   test('ramp changes DO re-render the overlay', () async {
     final c = container(g: grid());
-    final before = await c.read(bathymetryOverlayProvider(cell).future);
+    final before = await c.read(mapDepthSquareProvider(square).future);
     await c
         .read(settingsProvider.notifier)
         .setSeascapeAppearance(const SeascapeAppearance(rampBanded: true));
-    final after = await c.read(bathymetryOverlayProvider(cell).future);
+    final after = await c.read(mapDepthSquareProvider(square).future);
     expect(identical(before!.pngBytes, after!.pngBytes), isFalse);
   });
 

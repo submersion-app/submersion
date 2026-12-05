@@ -219,7 +219,6 @@ class _FullscreenSiteScapePageState
                 ),
                 children: [
                   const SubmersionMapLayers(overlays: MapOverlayScope.all),
-                  BathymetryDepthOverlayLayer(location: site.location),
                   _markers(context, site),
                   MarkerLayer(
                     markers: [

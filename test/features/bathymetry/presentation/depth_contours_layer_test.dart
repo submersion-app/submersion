@@ -1,0 +1,146 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_image.dart';
+import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_providers.dart';
+import 'package:submersion/features/bathymetry/presentation/depth_contours_layer.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../helpers/mock_providers.dart';
+import '../../../helpers/test_app.dart';
+
+/// A 1x1 transparent PNG.
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+
+void main() {
+  late Map<MapDepthSquare, Completer<BathymetryOverlayData?>> requests;
+  late MapController controller;
+
+  int pending() => requests.values.where((c) => !c.isCompleted).length;
+
+  void completeAll() {
+    for (final entry in requests.entries) {
+      if (!entry.value.isCompleted) {
+        entry.value.complete(
+          BathymetryOverlayData(pngBytes: _png, bounds: entry.key.clip),
+        );
+      }
+    }
+  }
+
+  /// Completes every request, round after round, until none is left.
+  Future<void> loadAll(WidgetTester tester) async {
+    for (var round = 0; round < 10; round++) {
+      completeAll();
+      await tester.pump();
+      await tester.pump();
+      if (pending() == 0) return;
+    }
+  }
+
+  Future<void> pumpLayer(WidgetTester tester, {bool on = true}) async {
+    requests = {};
+    controller = MapController();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(tester.view.reset);
+    final notifier = MockSettingsNotifier(
+      const AppSettings().copyWith(
+        seascapeAppearance: SeascapeAppearance(mapDepthOverlay: on),
+      ),
+    );
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          settingsProvider.overrideWith((ref) => notifier),
+          mapDepthSquareProvider.overrideWith(
+            (ref, square) => (requests[square] = Completer()).future,
+          ),
+        ],
+        child: FlutterMap(
+          mapController: controller,
+          options: const MapOptions(
+            initialCenter: LatLng(25.05, -80.37),
+            initialZoom: 12,
+          ),
+          children: const [DepthContoursLayer()],
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('switched off, it asks for nothing and draws nothing', (
+    tester,
+  ) async {
+    await pumpLayer(tester, on: false);
+    expect(requests, isEmpty);
+    expect(find.byType(OverlayImageLayer), findsNothing);
+  });
+
+  testWidgets('never has more than four squares loading at once', (
+    tester,
+  ) async {
+    await pumpLayer(tester);
+    expect(pending(), kDepthMaxInFlight);
+
+    var rounds = 0;
+    while (pending() > 0 && rounds++ < 10) {
+      completeAll();
+      await tester.pump();
+      await tester.pump();
+      expect(pending(), lessThanOrEqualTo(kDepthMaxInFlight));
+    }
+    // A wide desktop view at zoom 12 is capped at 16 squares.
+    expect(requests, hasLength(kDepthMaxSquares));
+  });
+
+  testWidgets('draws each finished square on its own tile', (tester) async {
+    await pumpLayer(tester);
+    await loadAll(tester);
+    final layer = tester.widget<OverlayImageLayer>(
+      find.byType(OverlayImageLayer),
+    );
+    final drawn = {
+      for (final o in layer.overlayImages) (o as OverlayImage).bounds,
+    };
+    expect(drawn, {for (final s in requests.keys) s.clip});
+  });
+
+  testWidgets('asks for new squares only once the map stops moving', (
+    tester,
+  ) async {
+    await pumpLayer(tester);
+    await loadAll(tester);
+    final before = requests.length;
+
+    controller.move(const LatLng(25.30, -80.10), 13);
+    await tester.pump(); // the frame that sees the new camera
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(requests.length, before);
+
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+    expect(requests.length, greaterThan(before));
+  });
+
+  testWidgets('zoomed out past 12, it draws nothing', (tester) async {
+    await pumpLayer(tester);
+    await loadAll(tester);
+    controller.move(const LatLng(25.05, -80.37), 10);
+    await tester.pump(); // the frame that sees the new camera
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    final layers = tester.widgetList<OverlayImageLayer>(
+      find.byType(OverlayImageLayer),
+    );
+    expect(layers.every((l) => l.overlayImages.isEmpty), isTrue);
+  });
+}

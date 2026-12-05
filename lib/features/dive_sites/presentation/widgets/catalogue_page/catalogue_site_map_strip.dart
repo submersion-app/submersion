@@ -4,7 +4,6 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_kind_glyph.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
@@ -162,7 +161,6 @@ class _FullscreenCatalogueMapState
 List<Widget> _layers(WidgetRef ref, CatalogueSite site, LatLng point) {
   return [
     const SubmersionMapLayers(overlays: MapOverlayScope.all),
-    BathymetryDepthOverlayLayer(location: site.location),
     MarkerLayer(
       markers: [
         Marker(
