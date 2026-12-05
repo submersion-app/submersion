@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show QueryRow, Variable;
 
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/service_ledger_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
@@ -230,7 +231,10 @@ class CenterWrites extends WritableEntry {
           v['is_permanently_closed'] as bool? ?? center.isPermanentlyClosed,
       // Agents cannot set a logo; an edit keeps the one the diver picked.
       logo: center.logo,
-      pricesAsOf: kept('prices_as_of', center.pricesAsOf),
+      // The codec hands the day over as YYYY-MM-DD, not as a DateTime.
+      pricesAsOf: v.containsKey('prices_as_of')
+          ? utcCalendarDay(v['prices_as_of'])
+          : center.pricesAsOf,
       createdAt: center.createdAt,
       updatedAt: center.updatedAt,
     );

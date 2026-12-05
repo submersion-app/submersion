@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// v412 adds dive centre prices, trip cost lines, a dive's own cost, a
+/// v414 adds dive centre prices, trip cost lines, a dive's own cost, a
 /// centre's prices-as-of date and centre tags (issue #5286). New tables and
 /// nullable or defaulted columns; the compatibility floor does not move.
 void main() {
@@ -30,10 +30,10 @@ void main() {
               .read<String>('on_delete'),
       };
 
-  test('v412 is in the migration ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(412));
-    expect(AppDatabase.migrationVersions, contains(412));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(412));
+  test('v414 is in the migration ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(414));
+    expect(AppDatabase.migrationVersions, contains(414));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(414));
   });
 
   test('a fresh database has the price table, its columns and keys', () async {
@@ -139,7 +139,7 @@ void main() {
   });
 
   test('reopening a database heals a lost price table', () async {
-    final dir = await Directory.systemTemp.createTemp('v412');
+    final dir = await Directory.systemTemp.createTemp('v414');
     addTearDown(() => dir.delete(recursive: true));
     final file = File(p.join(dir.path, 'db.sqlite'));
     final first = open(file);

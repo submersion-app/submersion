@@ -6088,7 +6088,7 @@ class SyncDataSerializer {
         );
   }
 
-  /// Applies one incoming `dive_center_tags` row (v412, issue #5286), the
+  /// Applies one incoming `dive_center_tags` row (v414, issue #5286), the
   /// centre twin of [_applyDocumentTagRecord].
   Future<void> _applyDiveCenterTagRecord(DiveCenterTag record) async {
     if (!await _reconcileScopedTagLink(diveCenterTagScopeTable, (
@@ -11680,7 +11680,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// A centre's prices (v412, issue #5286) ride their centre, as
+  /// A centre's prices (v414, issue #5286) ride their centre, as
   /// [_exportDiveCenterGearNotes] does; a price edited on its own reaches
   /// peers through the pending-children path.
   Future<List<Map<String, dynamic>>> _exportDiveCenterPrices(
@@ -11703,7 +11703,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// A centre's tag links (v412, issue #5286), gated on the centre's clock
+  /// A centre's tag links (v414, issue #5286), gated on the centre's clock
   /// like [_exportDocumentTagRows].
   Future<List<Map<String, dynamic>>> _exportDiveCenterTags(
     String? hlcSince,
@@ -11778,7 +11778,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// Trip cost lines (v412, issue #5286) carry their own clock, like
+  /// Trip cost lines (v414, issue #5286) carry their own clock, like
   /// [_exportTripSiteWishes].
   Future<List<Map<String, dynamic>>> _exportTripCosts(String? hlcSince) async {
     final query = _db.select(_db.tripCosts);

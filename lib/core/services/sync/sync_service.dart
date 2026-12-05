@@ -2052,7 +2052,7 @@ class SyncService {
             records: data.diveCenterGearNotes,
             hasUpdatedAt: false,
           ),
-          // Child of diveCenters (v412, issue #5286), applied after it.
+          // Child of diveCenters (v414, issue #5286), applied after it.
           (
             type: 'diveCenterPrices',
             records: data.diveCenterPrices,
@@ -2083,7 +2083,7 @@ class SyncService {
             records: data.tripSiteWishes,
             hasUpdatedAt: true,
           ),
-          // After its parents: the trip, the diver and the centre (v412,
+          // After its parents: the trip, the diver and the centre (v414,
           // issue #5286).
           (type: 'tripCosts', records: data.tripCosts, hasUpdatedAt: true),
           (type: 'diveTanks', records: data.diveTanks, hasUpdatedAt: false),

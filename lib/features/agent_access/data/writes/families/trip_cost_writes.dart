@@ -104,9 +104,12 @@ class TripCostWrites extends WritableEntry {
         ? cost.status
         : TripCostStatus.values.byName(v['status']! as String);
     final now = DateTime.now().toUtc();
+    // The codec hands the day over as YYYY-MM-DD, not as a DateTime.
+    final named = v.containsKey('paid_on')
+        ? utcCalendarDay(v['paid_on'])
+        : cost.paidOn;
     final paidOn = status == TripCostStatus.paid
-        ? kept<DateTime>('paid_on', cost.paidOn) ??
-              DateTime.utc(now.year, now.month, now.day)
+        ? named ?? DateTime.utc(now.year, now.month, now.day)
         : null;
     return cost.copyWith(
       diveCenterId: kept('center_id', cost.diveCenterId),

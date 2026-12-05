@@ -168,7 +168,7 @@ class DiveCenters extends Table {
   /// Stored on the row so it syncs with the center, as a buddy's photo does.
   BlobColumn get logo => blob().nullable()();
 
-  /// v412: when the diver last checked the centre's price list, epoch ms
+  /// v414: when the diver last checked the centre's price list, epoch ms
   /// (issue #5286); null when never set.
   IntColumn get pricesAsOf => integer().nullable()();
   IntColumn get createdAt => integer()();
@@ -182,7 +182,7 @@ class DiveCenters extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Junction table for a dive centre's tags (many-to-many, v412, issue
+/// Junction table for a dive centre's tags (many-to-many, v414, issue
 /// #5286), the twin of [SiteTags]. Surrogate uuid primary key, so a
 /// re-inserted pair never collides with its predecessor's tombstone (#347);
 /// the (dive_center_id, tag_id) unique index lives in tag_uniqueness.dart.

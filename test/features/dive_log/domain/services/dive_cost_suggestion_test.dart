@@ -8,6 +8,7 @@ DiveCenterPrice _price(
   PriceKind kind,
   double amount, {
   int? dives,
+  String currency = 'EUR',
 }) => DiveCenterPrice(
   id: id,
   diveCenterId: 'c',
@@ -15,7 +16,7 @@ DiveCenterPrice _price(
   diveCount: dives,
   unit: kind.defaultUnit,
   amount: amount,
-  currency: 'EUR',
+  currency: currency,
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
 );
@@ -33,6 +34,7 @@ void main() {
         currentCost: null,
         centerPrices: prices,
         tripHasPaidPackageFromCenter: false,
+        defaultCurrency: 'EUR',
       )?.id,
       'single45',
     );
@@ -44,6 +46,7 @@ void main() {
         currentCost: null,
         centerPrices: prices,
         tripHasPaidPackageFromCenter: true,
+        defaultCurrency: 'EUR',
       ),
       isNull,
     );
@@ -55,6 +58,7 @@ void main() {
         currentCost: 30,
         centerPrices: prices,
         tripHasPaidPackageFromCenter: false,
+        defaultCurrency: 'EUR',
       ),
       isNull,
     );
@@ -66,8 +70,34 @@ void main() {
         currentCost: null,
         centerPrices: [prices.first],
         tripHasPaidPackageFromCenter: false,
+        defaultCurrency: 'EUR',
       ),
       isNull,
+    );
+  });
+
+  test('never compares amounts across currencies', () {
+    final mixed = [
+      _price('eur', PriceKind.singleDive, 45),
+      _price('usd', PriceKind.singleDive, 10, currency: 'USD'),
+    ];
+    expect(
+      suggestedDivePrice(
+        currentCost: null,
+        centerPrices: mixed,
+        tripHasPaidPackageFromCenter: false,
+        defaultCurrency: 'EUR',
+      )?.id,
+      'eur',
+    );
+    expect(
+      suggestedDivePrice(
+        currentCost: null,
+        centerPrices: mixed,
+        tripHasPaidPackageFromCenter: false,
+        defaultCurrency: 'USD',
+      )?.id,
+      'usd',
     );
   });
 }

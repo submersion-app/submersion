@@ -39,18 +39,24 @@ class DiveCostRows extends ConsumerWidget {
     final tripLines = tripId == null
         ? null
         : ref.watch(tripCostsProvider(tripId)).value;
-    final offer = suggestedDivePrice(
-      currentCost: cost,
-      centerPrices: prices,
-      tripHasPaidPackageFromCenter:
-          tripLines?.any(
-            (l) =>
-                l.isPaid &&
-                l.kind == PriceKind.divePackage &&
-                l.diveCenterId == centerId,
-          ) ??
-          false,
-    );
+    // While the trip's lines are still being read, a paid package cannot
+    // be ruled out, so nothing is offered yet.
+    final tripLinesUnknown = tripId != null && tripLines == null;
+    final offer = tripLinesUnknown
+        ? null
+        : suggestedDivePrice(
+            currentCost: cost,
+            centerPrices: prices,
+            tripHasPaidPackageFromCenter:
+                tripLines?.any(
+                  (l) =>
+                      l.isPaid &&
+                      l.kind == PriceKind.divePackage &&
+                      l.diveCenterId == centerId,
+                ) ??
+                false,
+            defaultCurrency: fallback,
+          );
     final offerCurrency = offer?.currency ?? fallback;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

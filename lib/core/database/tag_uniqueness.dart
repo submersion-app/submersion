@@ -101,7 +101,7 @@ const String kCreateDocumentTagsUniqueIndexSql =
     'CREATE UNIQUE INDEX IF NOT EXISTS $kDocumentTagsUniqueIndexName '
     'ON document_tags(document_id, tag_id)';
 
-/// Unique index over the `dive_center_tags` junction (v412, issue #5286),
+/// Unique index over the `dive_center_tags` junction (v414, issue #5286),
 /// one row per (dive centre, tag).
 const String kDiveCenterTagsUniqueIndexName =
     'idx_dive_center_tags_center_tag_unique';

@@ -250,7 +250,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
-    // Trip cost lines (v412, issue #5286)
+    // Trip cost lines (v414, issue #5286)
     TripCosts,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
@@ -301,7 +301,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     CylinderConfigItems,
     // Rental gear memory (v221, issue #2075)
     DiveCenterGearNotes,
-    // Dive centre prices and tags (v412, issue #5286)
+    // Dive centre prices and tags (v414, issue #5286)
     DiveCenterPrices,
     DiveCenterTags,
     // Cylinder fill history (v228, issue #2334)
@@ -360,7 +360,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 412;
+  static const int currentSchemaVersion = 414;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1964,11 +1964,11 @@ class AppDatabase extends _$AppDatabase {
     // no backfill; the floor rises to 411. Numbered 411: main holds up to
     // 409 and open work (#5291) claims 410.
     411,
-    // v412: dive centre prices, trip cost lines, dives.cost and
+    // v414: dive centre prices, trip cost lines, dives.cost and
     // cost_currency, dive_centers.prices_as_of, and centre tags (issue
     // #5286). New tables and nullable or defaulted columns; the floor does
-    // not move.
-    412,
+    // not move. Numbered 414: open work claims 412 (#5326) and 413 (#5342).
+    414,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

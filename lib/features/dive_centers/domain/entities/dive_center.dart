@@ -35,7 +35,7 @@ class DiveCenter extends Equatable {
   /// unchanged: avatar image caching is keyed by its identity.
   final Uint8List? logo;
 
-  /// When the diver last checked the price list (v412, issue #5286): UTC
+  /// When the diver last checked the price list (v414, issue #5286): UTC
   /// midnight of that day, or null when never set.
   final DateTime? pricesAsOf;
   final DateTime createdAt;

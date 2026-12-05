@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -40,6 +42,7 @@ void main() {
     WidgetTester tester, {
     Dive? dive,
     List<TripCost> tripLines = const [],
+    bool tripLinesPending = false,
   }) async {
     final shown =
         dive ??
@@ -57,7 +60,11 @@ void main() {
           diveCenterPricesProvider(
             'c1',
           ).overrideWith((ref) async => [_single(50), _single(45)]),
-          tripCostsProvider('t1').overrideWith((ref) async => tripLines),
+          tripCostsProvider('t1').overrideWith(
+            (ref) => tripLinesPending
+                ? Completer<List<TripCost>>().future
+                : Future.value(tripLines),
+          ),
         ].cast(),
         child: MaterialApp(
           locale: const Locale('en'),
@@ -72,7 +79,8 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
     return session;
   }
 
@@ -120,6 +128,13 @@ void main() {
         costCurrency: 'EUR',
       ),
     );
+    expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+  });
+
+  testWidgets('no offer while the trip lines are still being read', (
+    tester,
+  ) async {
+    await pump(tester, tripLinesPending: true);
     expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
   });
 }

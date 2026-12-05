@@ -8,7 +8,7 @@
 what was planned and paid, suggest the cheapest dive package mix for a trip,
 and report dive spending in Insights (#5286).
 
-**Architecture:** One schema rung (v412) adds `dive_center_prices`,
+**Architecture:** One schema rung (v414) adds `dive_center_prices`,
 `trip_costs` and `dive_center_tags` plus columns on `dives`, `dive_centers` and
 `tags`. Each new table is a synced child modelled on an existing one:
 prices on `dive_center_gear_notes`, trip costs on `trip_site_wishes` /
@@ -23,7 +23,7 @@ record editing (`EditCard`, `SittingList`), ARB l10n (12 locales).
 
 ## Global Constraints
 
-- Schema goes 411 to 412; `minimumCompatibleSchemaVersion` stays 411 (all
+- Schema goes 411 to 414; `minimumCompatibleSchemaVersion` stays 411 (all
   additions are new tables or nullable / defaulted columns).
 - Tables live in `lib/core/database/tables/`, rung helpers in
   `lib/core/database/migrations/helpers/`, the rung in
@@ -62,7 +62,7 @@ record editing (`EditCard`, `SittingList`), ARB l10n (12 locales).
 
 ---
 
-### Task 1: Schema v412
+### Task 1: Schema v414
 
 **Files:**
 - Create: `lib/core/database/tables/dive_center_price_tables.dart`
@@ -73,7 +73,7 @@ record editing (`EditCard`, `SittingList`), ARB l10n (12 locales).
 - Modify: `lib/core/database/tables/tag_tables.dart` (`appliesToCenters`)
 - Modify: `lib/core/database/database.dart` (import/export of the two new
   table files near :45/:90, `@DriftDatabase` list, `currentSchemaVersion =
-  412`, append `412` to `migrationVersions` with a comment)
+  414`, append `414` to `migrationVersions` with a comment)
 - Create: `lib/core/database/migrations/helpers/dive_center_prices_migrations.dart`
   (`_assertDiveCenterPricesTable`, `_assertTripCostsTable`,
   `_assertDiveCostColumns`, `_assertDiveCenterPricesAsOfColumn`,
@@ -82,7 +82,7 @@ record editing (`EditCard`, `SittingList`), ARB l10n (12 locales).
 - Modify: `lib/core/database/migrations/helpers/tag_migrations.dart`
   (`_assertTagScopeColumns` gains `applies_to_centers INTEGER NOT NULL
   DEFAULT 0 CHECK (applies_to_centers IN (0, 1))`)
-- Modify: `ladder/rungs_v340_onward.dart` (`if (from < 412)` calls plus
+- Modify: `ladder/rungs_v340_onward.dart` (`if (from < 414)` calls plus
   `reportProgress`), `before_open_table_backstops.dart`,
   `before_open_child_columns.dart`, `migration_strategy.dart` (unique index on
   fresh install), `lib/core/database/tag_uniqueness.dart`
@@ -112,7 +112,7 @@ record editing (`EditCard`, `SittingList`), ARB l10n (12 locales).
   int?; `Tags.appliesToCenters` bool default false.
 
 - [ ] **Step 1: Write the migration test** asserting, on a v411 database
-  migrated to 412: `PRAGMA table_info` lists each new table's columns above;
+  migrated to 414: `PRAGMA table_info` lists each new table's columns above;
   `foreign_key_list(dive_center_prices)` has `dive_centers` with
   `on_delete = CASCADE`; `trip_costs` has `trips` with `NO ACTION` and
   `dive_centers` with `SET NULL`; `dives` has `cost` and `cost_currency`;
@@ -126,7 +126,7 @@ record editing (`EditCard`, `SittingList`), ARB l10n (12 locales).
   the background) and `dart run tool/generate_sql_column_notes.dart`.
 - [ ] **Step 4: Run the migration test and
   `test/core/database/change_log/change_log_every_table_test.dart`, expect PASS.**
-- [ ] **Step 5: Commit** `feat(dive-centers): schema v412 for prices, trip costs, dive cost and centre tags`.
+- [ ] **Step 5: Commit** `feat(dive-centers): schema v414 for prices, trip costs, dive cost and centre tags`.
 
 ### Task 2: Sync registration
 

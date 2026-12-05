@@ -186,7 +186,7 @@ class Dive extends Equatable {
   // Post-dive weighting feedback (v104); magnitude in kg, direction implied.
   final WeightingFeedback? weightingFeedback;
   final double? weightingFeedbackKg;
-  // What the diver paid for this dive on its own (v412, issue #5286), in
+  // What the diver paid for this dive on its own (v414, issue #5286), in
   // [costCurrency] (null: the diver's default currency).
   final double? cost;
   final String? costCurrency;

@@ -9,7 +9,7 @@ import 'package:submersion/core/database/tables/diver_tables.dart';
 import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 
-/// One cost line on a trip (v412, issue #5286): planned (an estimate) or
+/// One cost line on a trip (v414, issue #5286): planned (an estimate) or
 /// paid. Each line belongs to the diver profile that entered it, so a trip
 /// shared between profiles keeps each one's money apart. Deleted with its
 /// trip by the trip repository, as the trip's other children are.

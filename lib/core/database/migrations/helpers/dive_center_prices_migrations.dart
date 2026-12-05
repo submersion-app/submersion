@@ -1,9 +1,9 @@
 part of '../app_database_migrations.dart';
 
-/// Dive centre prices, trip and dive costs, and centre tags (v412, issue
+/// Dive centre prices, trip and dive costs, and centre tags (v414, issue
 /// #5286).
 extension DiveCenterPricesMigrations on AppDatabase {
-  /// Idempotent DDL for everything v412 adds, safe from both the v412 rung
+  /// Idempotent DDL for everything v414 adds, safe from both the v414 rung
   /// and the beforeOpen backstop. Each piece is skipped on a partial
   /// migration-test fixture that lacks its parent table, so a fixture
   /// written for an older rung gains no table whose foreign keys point

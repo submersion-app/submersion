@@ -7,7 +7,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/tables/site_tables.dart';
 
-/// One price a dive centre charges (v412, issue #5286): a single dive, a
+/// One price a dive centre charges (v414, issue #5286): a single dive, a
 /// dive package, gear rental, a fill, a fee. Reference data for comparing
 /// centres and estimating a trip; what was actually paid lives on
 /// `trip_costs` and `dives.cost`. Cascades with its centre.

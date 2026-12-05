@@ -97,7 +97,7 @@ const documentTagScopeTable = TagScopeTable(
   sweepsOrphanLinks: true,
 );
 
-/// Dive centre tags (v412, issue #5286). The links are clockless children
+/// Dive centre tags (v414, issue #5286). The links are clockless children
 /// of the centre row (#1769), like document links, and links to a tag that
 /// no longer exists are swept by the repair.
 const diveCenterTagScopeTable = TagScopeTable(

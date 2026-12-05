@@ -19,7 +19,7 @@ extension TagMigrations on AppDatabase {
 
   /// Idempotent DDL for the tag scope flags: dives and sites (v217, issue
   /// #1765), equipment (v219, issue #1942), media and documents (v309, issue
-  /// #1970), dive centres (v412, issue #5286). Existing tags are dive tags; none applies anywhere else until
+  /// #1970), dive centres (v414, issue #5286). Existing tags are dive tags; none applies anywhere else until
   /// the diver says so.
   Future<void> _assertTagScopeColumns() async {
     final cols = await customSelect("PRAGMA table_info('tags')").get();

@@ -125,4 +125,23 @@ void main() {
     final plan = await h.preview([tag(diveOnly)]);
     expect(plan.items.single.block!.reason, BlockReason.invalidValue);
   });
+
+  test('agent dates are stored as their calendar day', () async {
+    final centerId = await made('centers', {'name': 'Blue Ocean'});
+    await h.run([
+      updateOp('centers', centerId, {'prices_as_of': '2026-03-01'}),
+    ]);
+    expect((await h.one('centers', centerId))!['prices_as_of'], '2026-03-01');
+    final tripId = await made('trips', {
+      'name': 'Red Sea',
+      'start_date': '2024-03-10',
+      'end_date': '2024-03-12',
+    });
+    final lineId = await made('trip_costs', {
+      'trip_id': tripId,
+      'unit_amount': 25,
+      'paid_on': '2024-03-11',
+    });
+    expect((await h.one('trip_costs', lineId))!['paid_on'], '2024-03-11');
+  });
 }

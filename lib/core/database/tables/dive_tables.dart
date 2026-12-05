@@ -143,11 +143,11 @@ class Dives extends Table {
   // computer, positive for one behind; 0 places media unshifted.
   IntColumn get mediaTimeOffsetSeconds =>
       integer().withDefault(const Constant(0))();
-  // v412: what the diver paid for this dive on its own (issue #5286), in
+  // v414: what the diver paid for this dive on its own (issue #5286), in
   // costCurrency; null when not recorded. A trip's packages and fills are
   // trip_costs and trip_cylinder_events, not this.
   RealColumn get cost => real().nullable()();
-  // v412: ISO 4217 code of cost; null means the diver's default currency.
+  // v414: ISO 4217 code of cost; null means the diver's default currency.
   TextColumn get costCurrency => text().nullable()();
   // Dive mode for CCR/SCR (v1.5)
   TextColumn get diveMode =>

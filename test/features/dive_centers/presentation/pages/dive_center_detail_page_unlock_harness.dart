@@ -127,6 +127,8 @@ Future<DiveCenterPageHarness> pumpDiveCenterPage(
   );
   await tester.pumpWidget(
     testApp(
+      // Pinned: the tests read English labels whatever the host's locale.
+      locale: const Locale('en'),
       overrides: [
         ...overrides,
         _storedProvider.overrideWith((ref) => shown),
@@ -193,6 +195,8 @@ Future<NewDiveCenterHarness> pumpNewDiveCenterPage(
   );
   await tester.pumpWidget(
     testApp(
+      // Pinned: the tests read English labels whatever the host's locale.
+      locale: const Locale('en'),
       overrides: [
         ...overrides,
         validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
