@@ -35,9 +35,9 @@ typedef MediaDropHandler =
 /// A dive deleted between the drop and this lookup falls back to the Media
 /// section's importer, which matches the files to dives by capture time.
 ///
-/// A dive takes files only in its open sitting, held there until Save; a
-/// drop on a locked dive, one being saved, or one the list pane shows is
-/// refused with a hint (issue #4527). So does a site whose page edits in
+/// A dive takes files only in its open sitting, held there until Save,
+/// whether its own page or the list pane shows it; a drop on a locked dive
+/// or one being saved is refused with a hint (issue #4527). So does a site whose page edits in
 /// place; on any other site's page the files are imported at once.
 Future<void> importDroppedMedia(
   BuildContext context,
