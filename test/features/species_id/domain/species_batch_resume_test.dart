@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch_resume.dart';
 
@@ -19,6 +20,44 @@ void main() {
 
   test('reads back what it wrote', () {
     expect(SpeciesBatchResume.tryParse(resume.encode()), resume);
+  });
+
+  test('reads back the videos and pass of each step (issue #5406)', () {
+    const steps = SpeciesBatchResume(
+      dives: [
+        PlannedDive(
+          diveId: 'd1',
+          items: 2,
+          toLookAt: 2,
+          videos: 1,
+          only: MediaType.photo,
+        ),
+        PlannedDive(
+          diveId: 'd1',
+          items: 1,
+          toLookAt: 1,
+          videos: 1,
+          only: MediaType.video,
+        ),
+      ],
+      onDeviceOnly: false,
+      fresh: false,
+      database: '/logbook.db',
+    );
+    expect(SpeciesBatchResume.tryParse(steps.encode()), steps);
+  });
+
+  test('a step kept before the passes reads as both kinds', () {
+    final raw = jsonEncode({
+      'v': 1,
+      'database': '/logbook.db',
+      'dives': [
+        {'id': 'd1', 'items': 2, 'toLookAt': 2},
+      ],
+    });
+    final d = SpeciesBatchResume.tryParse(raw)!.dives.single;
+    expect(d.only, isNull);
+    expect(d.videos, 0);
   });
 
   test('its plan runs the same dives with the same counts', () {

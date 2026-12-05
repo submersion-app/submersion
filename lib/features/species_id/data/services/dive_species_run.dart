@@ -117,6 +117,10 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
   /// downloaded only to look (issue #5127).
   final _discardDownloads = <String>{};
   final _operationOf = <String, Future<String> Function()>{};
+
+  /// The queued or running dives whose run looks at one kind only: a step
+  /// of a run over many dives (issue #5406).
+  final _onlyOf = <String, MediaType>{};
   final _finished = <String, Completer<void>>{};
   String? _current;
   String? _currentItem;
@@ -144,12 +148,14 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     bool onDeviceOnly = false,
     bool discardDownloads = false,
     Future<String> Function()? operationId,
+    MediaType? only,
   }) {
     final existing = _finished[diveId];
     if (existing != null && !existing.isCompleted) return existing.future;
     final done = Completer<void>();
     _finished[diveId] = done;
     _queue.add(diveId);
+    if (only != null) _onlyOf[diveId] = only;
     if (fresh) _fresh.add(diveId);
     if (onDeviceOnly) _onDeviceOnly.add(diveId);
     if (discardDownloads) _discardDownloads.add(diveId);
@@ -182,6 +188,7 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
       _onDeviceOnly.remove(diveId);
       _discardDownloads.remove(diveId);
       _operationOf.remove(diveId);
+      _onlyOf.remove(diveId);
       _set(state[diveId]!.copyWith(phase: DiveRunPhase.cancelled));
       _finished[diveId]?.complete();
       return;
@@ -259,14 +266,17 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     final onDeviceOnly = _onDeviceOnly.remove(diveId);
     final discard = _discardDownloads.remove(diveId);
     final operationId = _operationOf.remove(diveId);
+    final only = _onlyOf.remove(diveId);
     final generation = _generation();
     var where = await _diveLocation(diveId);
     final all = await _mediaForDive(diveId);
     final ordered = [
-      for (final m in all)
-        if (m.mediaType == MediaType.photo) m,
-      for (final m in all)
-        if (m.mediaType == MediaType.video) m,
+      if (only != MediaType.video)
+        for (final m in all)
+          if (m.mediaType == MediaType.photo) m,
+      if (only != MediaType.photo)
+        for (final m in all)
+          if (m.mediaType == MediaType.video) m,
     ];
     // Asked now, not when the run was planned: media added since, or an
     // original the system moved to the cloud meanwhile, follow the

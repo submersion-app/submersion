@@ -455,4 +455,93 @@ void main() {
       expect(batch.start(plan(['d3'])), isTrue);
     });
   });
+
+  group('photos of every dive first, then the videos (issue #5406)', () {
+    MediaItem video(String id, String diveId) => MediaItem(
+      id: id,
+      diveId: diveId,
+      mediaType: MediaType.video,
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+
+    PlannedDive planned(String d) => PlannedDive(
+      diveId: d,
+      items: media[d]!.length,
+      toLookAt: media[d]!.length,
+      videos: media[d]!.where((m) => m.mediaType == MediaType.video).length,
+    );
+
+    setUp(() {
+      media = {
+        'd1': [item('a1', 'd1'), video('av', 'd1')],
+        'd2': [video('bv', 'd2')],
+        'd3': [item('c1', 'd3')],
+      };
+    });
+
+    test('a video never holds back the photos of a later dive', () async {
+      batch.start(
+        SpeciesBatchPlan(dives: [planned('d1'), planned('d2'), planned('d3')]),
+      );
+      await batch.done;
+
+      expect(asked, ['a1', 'c1', 'av', 'bv']);
+      final s = batch.state!;
+      expect(s.phase, SpeciesBatchPhase.finished);
+      expect(s.itemsDone, 4);
+      expect(s.itemsPlanned, 4);
+      expect(s.summary.photos, 2);
+      expect(s.summary.videos, 2);
+      // One History entry for both passes.
+      expect(applied.map((a) => a.operationId).toSet(), {'op0'});
+    });
+
+    test('counts a step per pass a dive takes part in', () async {
+      batch.start(
+        SpeciesBatchPlan(dives: [planned('d1'), planned('d2'), planned('d3')]),
+      );
+      // d1 photos, d3 photos, then d1 and d2 videos.
+      expect(batch.state!.diveCount, 4);
+      await batch.done;
+      expect(batch.state!.divesDone, 4);
+    });
+
+    test('keeps the steps for a restart, which carries on in the same '
+        'pass', () async {
+      batch.start(
+        SpeciesBatchPlan(dives: [planned('d1'), planned('d2'), planned('d3')]),
+      );
+      await batch.done;
+
+      final first = remembered.first!;
+      expect(
+        [for (final d in first.dives) (d.diveId, d.only)],
+        [
+          ('d1', MediaType.photo),
+          ('d3', null),
+          ('d1', MediaType.video),
+          ('d2', MediaType.video),
+        ],
+      );
+
+      // Carried on from its third step: the videos only.
+      asked.clear();
+      batch.start(SpeciesBatchPlan(dives: first.dives.sublist(2)));
+      await batch.done;
+      expect(asked, ['av', 'bv']);
+    });
+
+    test('a plan without videos runs as it always did', () async {
+      media = {
+        'd1': [item('a1', 'd1')],
+        'd3': [item('c1', 'd3')],
+      };
+      final dives = [planned('d1'), planned('d3')];
+      batch.start(SpeciesBatchPlan(dives: dives));
+      await batch.done;
+      expect(remembered.first!.dives, dives);
+    });
+  });
 }

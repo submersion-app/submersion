@@ -58,7 +58,10 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
 
   /// Every dive the batch planned, kept as one list for [_remember].
   List<PlannedDive> _planned = const [];
-  final _pendingIds = <String>{};
+
+  /// How many steps each dive still waits for: two for a dive whose
+  /// photos and videos run in separate passes (issue #5406).
+  final _pendingIds = <String, int>{};
   var _onDeviceOnly = false;
   var _discardDownloads = false;
   var _fresh = false;
@@ -77,7 +80,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   Future<void> get done => _done;
 
   /// Whether [diveId] waits its turn in the batch.
-  bool isPending(String diveId) => _pendingIds.contains(diveId);
+  bool isPending(String diveId) => _pendingIds.containsKey(diveId);
 
   /// Starts a batch over [plan]'s dives, in order. [onDeviceOnly] leaves
   /// out media whose original is not on this device. Refused (false) while
@@ -98,18 +101,24 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   }) {
     if (_disposed || (state?.isActive ?? false)) return false;
     _fresh = fresh;
-    _planned = List.unmodifiable(plan.dives);
+    // Photos of every dive first, then the videos (issue #5406). The steps
+    // are what is kept for a restart, so one carries on in the same pass.
+    final steps = speciesBatchSteps(plan.dives);
+    _planned = identical(steps, plan.dives)
+        ? List.unmodifiable(plan.dives)
+        : List.unmodifiable(steps);
     _pending
       ..clear()
       ..addAll(_planned);
-    _pendingIds
-      ..clear()
-      ..addAll([for (final d in plan.dives) d.diveId]);
+    _pendingIds.clear();
+    for (final d in _planned) {
+      _pendingIds.update(d.diveId, (n) => n + 1, ifAbsent: () => 1);
+    }
     _onDeviceOnly = onDeviceOnly;
     _discardDownloads = discardDownloads;
     _cancelled = false;
     state = SpeciesBatchRunState(
-      diveCount: plan.dives.length,
+      diveCount: _planned.length,
       itemsPlanned: plan.items,
     );
     _done = _drain(_generation());
@@ -202,7 +211,13 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       if (_disposed) return;
       if (_cancelled || _pending.isEmpty) break;
       final dive = _pending.removeFirst();
-      _pendingIds.remove(dive.diveId);
+      // A dive with photos and videos waits again for its videos' step.
+      final left = (_pendingIds[dive.diveId] ?? 1) - 1;
+      if (left > 0) {
+        _pendingIds[dive.diveId] = left;
+      } else {
+        _pendingIds.remove(dive.diveId);
+      }
       _set(
         state!.copyWith(
           currentDiveId: () => dive.diveId,
@@ -220,6 +235,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
         onDeviceOnly: _onDeviceOnly,
         discardDownloads: _discardDownloads,
         operationId: _operationForApply,
+        only: dive.only,
       );
       if (_disposed) return;
       final ended = runs.stateOf(dive.diveId);
