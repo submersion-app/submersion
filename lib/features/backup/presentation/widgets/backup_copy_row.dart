@@ -47,20 +47,24 @@ class BackupCopyRow extends ConsumerWidget {
     }
     // hasAccount: whether the copy names an account (Change) or not
     // (Choose an account). place: where in that account the copies are
-    // kept (issue #5411).
+    // kept (issue #5411), from the group's location for the row, which
+    // falls back to this device's saved config when the roster has none.
     final (icon, title, detail, place, hasAccount) = switch (target) {
       CopyFollowsSync(group: final g?) => (
         accountKindIcon(g.kind),
         l10n.settings_backups_copyTo(g.label),
         l10n.settings_backups_copySameAsSync,
-        backupCopyPlaceText(l10n, g.kind, g.syncRowHere?.location),
+        backupCopyPlaceText(l10n, g.kind, switch (g.syncRowHere) {
+          final row? => g.locationOf(row.id),
+          null => null,
+        }),
         true,
       ),
       CopyToAccount(:final group, :final row) => (
         accountKindIcon(group.kind),
         l10n.settings_backups_copyTo(group.label),
         accountStateText(l10n, group.statusOf(row.id) ?? group.status),
-        backupCopyPlaceText(l10n, group.kind, row.location),
+        backupCopyPlaceText(l10n, group.kind, group.locationOf(row.id)),
         true,
       ),
       CopyAccountGone() => (

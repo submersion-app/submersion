@@ -139,11 +139,10 @@ class _ExtraCopyTile extends ConsumerWidget {
               l10n,
               group.statusOf(account.accountId) ?? group.status,
             );
-      final row = group.rows.where((r) => r.id == account.accountId);
       place = backupCopyPlaceText(
         l10n,
         account.kind,
-        row.firstOrNull?.location,
+        group.locationOf(account.accountId),
       );
     } else {
       title = loading

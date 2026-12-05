@@ -49,11 +49,6 @@ final _webDavRow = ConnectedAccount(
   label: 'diver @ webdav.example.com',
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
-  location: const WebDavAccountLocation(
-    serverUrl: 'https://webdav.example.com',
-    username: 'diver',
-    folder: 'Submersion',
-  ),
 );
 
 final _webDav = AccountGroup(
@@ -65,7 +60,15 @@ final _webDav = AccountGroup(
   status: AccountStatus.signedIn,
   usages: const [],
   usagesKnown: true,
-  locations: const {},
+  // Only this device's saved config knows the folder: the roster row has
+  // no location (PR #5414 review).
+  locations: const {
+    'dav-row': WebDavAccountLocation(
+      serverUrl: 'https://webdav.example.com',
+      username: 'diver',
+      folder: 'Submersion',
+    ),
+  },
   roles: const {},
   usageRoles: const {},
   rowStatuses: const {'dav-row': AccountStatus.signedIn},
