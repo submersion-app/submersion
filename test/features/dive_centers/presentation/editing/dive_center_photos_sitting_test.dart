@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -84,8 +85,8 @@ void main() {
     item: MediaItem(
       id: id,
       diveCenterId: 'c1',
-      filePath: '/$id.jpg',
-      localPath: '/$id.jpg',
+      filePath: p.join('photos', '$id.jpg'),
+      localPath: p.join('photos', '$id.jpg'),
       mediaType: MediaType.photo,
       takenAt: DateTime.utc(2026, 1, 1),
       createdAt: DateTime.utc(2026, 1, 1),

@@ -48,33 +48,54 @@ class DiveCenterMediaRepository {
   /// reads, so the picker can mark the photos the center already has.
   Future<List<domain.MediaItem>> getGalleryLinksForDiveCenter(
     String centerId,
-  ) async {
+  ) => _logged('gallery links', centerId, () async {
     final m = _db.media;
     final query = _db.selectOnly(m)
       ..addColumns(galleryLinkColumns(m))
       ..where(m.diveCenterId.equals(centerId) & m.platformAssetId.isNotNull());
     return [for (final row in await query.get()) galleryLinkFromRow(row, m)];
-  }
+  });
 
   /// Local file paths already linked to [centerId], the file picker's
   /// dedupe key (gallery dedupe cannot see a desktop file).
-  Future<Set<String>> getLinkedLocalPathsForDiveCenter(String centerId) async {
-    final m = _db.media;
-    final query = _db.selectOnly(m)
-      ..addColumns([m.localPath])
-      ..where(m.diveCenterId.equals(centerId) & m.localPath.isNotNull());
-    return {for (final row in await query.get()) row.read(m.localPath)!};
-  }
+  Future<Set<String>> getLinkedLocalPathsForDiveCenter(String centerId) =>
+      _logged('linked local paths', centerId, () async {
+        final m = _db.media;
+        final query = _db.selectOnly(m)
+          ..addColumns([m.localPath])
+          ..where(m.diveCenterId.equals(centerId) & m.localPath.isNotNull());
+        return {for (final row in await query.get()) row.read(m.localPath)!};
+      });
 
   /// How many media rows link to any of [centerIds]: what a delete of
   /// them unlinks, for its confirmation.
   Future<int> countForDiveCenters(List<String> centerIds) async {
     if (centerIds.isEmpty) return 0;
-    final count = _db.media.id.count();
-    final query = _db.selectOnly(_db.media)
-      ..addColumns([count])
-      ..where(_db.media.diveCenterId.isIn(centerIds));
-    return await query.map((row) => row.read(count)).getSingle() ?? 0;
+    return _logged('photo count', centerIds.join(', '), () async {
+      final count = _db.media.id.count();
+      final query = _db.selectOnly(_db.media)
+        ..addColumns([count])
+        ..where(_db.media.diveCenterId.isIn(centerIds));
+      return await query.map((row) => row.read(count)).getSingle() ?? 0;
+    });
+  }
+
+  /// [read], with a failure logged and rethrown.
+  Future<T> _logged<T>(
+    String what,
+    String centers,
+    Future<T> Function() read,
+  ) async {
+    try {
+      return await read();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to read the $what of dive center $centers',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
   }
 
   /// Splits [mediaIds] for the center unlink: rows a dive, site or piece

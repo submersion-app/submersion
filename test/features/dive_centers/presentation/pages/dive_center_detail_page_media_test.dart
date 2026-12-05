@@ -41,6 +41,7 @@ void main() {
     WidgetTester tester, {
     int diveMediaCount = 0,
     List<MediaItem> own = const [],
+    bool fullReadFails = false,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(600, 2400);
@@ -62,9 +63,11 @@ void main() {
           recentMediaFromDivesProvider(
             scope,
           ).overrideWith((_) async => photos(diveMediaCount)),
-          flatMediaFromDivesProvider(scope).overrideWith(
-            (_) async => photos(diveMediaCount + 7, prefix: 'all'),
-          ),
+          flatMediaFromDivesProvider(scope).overrideWith((_) async {
+            if (fullReadFails) throw StateError('database busy');
+            // Every item, the strip's among them.
+            return [...photos(diveMediaCount), ...photos(7, prefix: 'more')];
+          }),
           mediaForDiveCenterProvider(center.id).overrideWith((_) async => own),
         ],
         home: DiveCenterDetailPage(centerId: center.id),
@@ -119,6 +122,27 @@ void main() {
     expect(
       tester.widget<MediaViewerPage>(find.byType(MediaViewerPage)).mediaList,
       hasLength(10),
+    );
+  });
+
+  testWidgets('a tap still opens the viewer over the strip when the full '
+      'read fails', (tester) async {
+    await open(tester, diveMediaCount: 3, fullReadFails: true);
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(DivePhotosCard),
+            matching: find.byType(MediaThumbnailTile),
+          )
+          .first,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(
+      tester.widget<MediaViewerPage>(find.byType(MediaViewerPage)).mediaList,
+      hasLength(3),
     );
   });
 }

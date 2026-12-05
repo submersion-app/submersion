@@ -26,6 +26,8 @@ class DiveCenterPhotoImportHelper {
     required EditSession<DiveCenter> session,
   }) async {
     final centerId = session.stored.id;
+    // Read before the picker: the card can be rebuilt while it is open.
+    final importService = ref.read(mediaImportServiceProvider);
     final ignoring = sittingMedia(session).unlinked;
     void onHold(List<HeldMediaAdd> adds) => addMediaToSitting(session, adds);
     final alreadyLinkedIds = await ref
@@ -53,13 +55,11 @@ class DiveCenterPhotoImportHelper {
     );
     // coverage:ignore-end
     if (selectedAssets == null || selectedAssets.isEmpty) return false;
-    final prepared = await ref
-        .read(mediaImportServiceProvider)
-        .prepareForDiveCenter(
-          selectedAssets: selectedAssets,
-          diveCenterId: centerId,
-          ignoringMediaIds: ignoring,
-        );
+    final prepared = await importService.prepareForDiveCenter(
+      selectedAssets: selectedAssets,
+      diveCenterId: centerId,
+      ignoringMediaIds: ignoring,
+    );
     if (prepared.isEmpty) return false;
     onHold([for (final p in prepared) HeldMediaRow(p)]);
     return true;

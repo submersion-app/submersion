@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
@@ -18,6 +19,8 @@ import 'package:submersion/features/media/presentation/widgets/justified_media_b
 import 'package:submersion/features/media/presentation/widgets/justified_row_packer.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+final _log = LoggerService.forClass(DivePhotosCard);
 
 /// The height the card's rows aim for (issue #4741).
 const double kDivePhotoRowHeight = 100;
@@ -56,7 +59,11 @@ class _DivePhotosCardState extends ConsumerState<DivePhotosCard> {
   /// scopes name them); any other scope reads the scoped ones.
   bool get _isSite => widget.scope.isSite;
 
-  Future<void> _open(BuildContext context, MediaItem item) async {
+  Future<void> _open(
+    BuildContext context,
+    MediaItem item,
+    List<MediaItem> shown,
+  ) async {
     if (_isSite) {
       await Navigator.of(context).push(
         MaterialPageRoute(
@@ -73,18 +80,27 @@ class _DivePhotosCardState extends ConsumerState<DivePhotosCard> {
     // The viewer pages through every item, not only the strip's: read the
     // whole list now, on the tap. Held for the read, since nothing else may
     // listen to the autoDispose provider while the card is collapsed.
+    // A read that fails still opens the viewer, over what the card shows.
     final provider = flatMediaFromDivesProvider(widget.scope);
     final hold = ref.listenManual(provider, (_, _) {});
-    final List<MediaItem> all;
+    List<MediaItem> all;
     try {
       all = await ref.read(provider.future);
+    } catch (error, stackTrace) {
+      _log.error(
+        'Reading the media of dives at ${widget.scope.diveColumn} '
+        '${widget.scope.id} failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      all = shown;
     } finally {
       hold.close();
     }
     if (!context.mounted) return;
     openMediaViewer(
       context,
-      all.isEmpty ? [item] : all,
+      all.any((m) => m.id == item.id) ? all : [item],
       item.id,
       unlinkScope: ViewerUnlinkScope.dive,
     );
@@ -192,7 +208,7 @@ class _DivePhotosCardState extends ConsumerState<DivePhotosCard> {
           final item = photos[cell.index];
           return GestureDetector(
             key: ValueKey(item.id),
-            onTap: () => _open(context, item),
+            onTap: () => _open(context, item, photos),
             child: MediaThumbnailTile(
               item: item,
               settings: settings,
