@@ -82,7 +82,7 @@ depth: maximum depth of the dive. avgDepth: average depth. bottomTime: minutes o
 
 Under another subject these are its own fields, and any dive field above describes its dives. A time field takes a time phrase from the shapes below as its value; lt means before it, lte up to and including it, gte since it, gt after it.
 sites: depth (the site's deepest point), rating, difficulty: ${_oneOfFor(ParsedSubject.sites, 'difficulty')}, diveCount (times dived there), lastDived (time field).
-equipment: gearType: ${_oneOfFor(ParsedSubject.equipment, 'gearType')}. gearStatus: ${_oneOfFor(ParsedSubject.equipment, 'gearStatus')}. serviceDue: ${_oneOfFor(ParsedSubject.equipment, 'serviceDue')}. serviceDueWithin: days until service is due. diveCount (dives used on), lastDived (last used, time field).
+equipment: gearType: ${_oneOfFor(ParsedSubject.equipment, 'gearType')}. gearStatus: ${_oneOfFor(ParsedSubject.equipment, 'gearStatus')}. serviceDue: ${_oneOfFor(ParsedSubject.equipment, 'serviceDue')}. serviceDueWithin: days until service is due; overdue gear is always included. diveCount (dives used on), lastDived (last used, time field).
 buddies: favorite: true. diveCount (dives together), lastDived (time field).
 species: speciesCategory: ${_oneOfFor(ParsedSubject.species, 'speciesCategory')}. diveCount (dives it was seen on), firstSeen and lastSeen (time fields).
 trips: tripType: ${_oneOfFor(ParsedSubject.trips, 'tripType')}. diveCount. A time phrase is when the trip took place.
