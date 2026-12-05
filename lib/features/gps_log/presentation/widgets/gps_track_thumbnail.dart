@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/gps_log/data/repositories/track_geometry_cache_repository.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
@@ -9,7 +10,6 @@ import 'package:submersion/features/gps_log/presentation/providers/gps_track_map
 import 'package:submersion/features/gps_log/presentation/widgets/track_camera.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/track_shape_painter.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 
 const double kTrackThumbnailWidth = 88;
 const double kTrackThumbnailHeight = 64;
@@ -71,7 +71,10 @@ class GpsTrackThumbnail extends ConsumerWidget {
                 initialZoom: camera.zoom ?? _kThumbMaxZoom,
               ),
               children: [
-                submersionTileLayer(ref, maxZoomOverride: _kThumbMaxZoom),
+                const SubmersionMapLayers(
+                  overlays: MapOverlayScope.none,
+                  maxZoomOverride: _kThumbMaxZoom,
+                ),
                 PolylineLayer(
                   polylines: [
                     Polyline(

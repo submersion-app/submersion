@@ -25,8 +25,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 enum SiteDetailSectionId {
   description,
 
-  /// Photos from the dives logged at the site (issue #4502), right after the
-  /// description so a diver sees the site before planning it.
+  /// Media from the dives logged at the site (issues #4502, #5365), right
+  /// after the description so a diver sees the site before planning it.
   divePhotos,
   depth,
   difficulty,

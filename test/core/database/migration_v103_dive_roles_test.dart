@@ -5,7 +5,7 @@ import 'package:submersion/core/database/database.dart';
 
 void main() {
   group('v103 dive_roles migration', () {
-    test('fresh database has dive_roles with 9 built-in seeds and '
+    test('fresh database has dive_roles with 10 built-in seeds and '
         'dives.diver_role column', () async {
       final db = AppDatabase(
         NativeDatabase.memory(setup: registerAppSqlFunctions),
@@ -18,7 +18,7 @@ void main() {
             'ORDER BY sort_order',
           )
           .get();
-      expect(seeds.length, 9);
+      expect(seeds.length, 10);
       expect(seeds.map((r) => r.read<String>('id')).toList(), [
         'buddy',
         'diveGuide',
@@ -29,6 +29,7 @@ void main() {
         'rearGuard',
         'supportDiver',
         'safetyDiver',
+        'otherDiver',
       ]);
       expect(seeds.every((r) => r.read<int>('is_built_in') == 1), isTrue);
 
@@ -80,7 +81,7 @@ void main() {
       addTearDown(() => db.close());
 
       final seeds = await db.customSelect('SELECT id FROM dive_roles').get();
-      expect(seeds.length, 9);
+      expect(seeds.length, 10);
 
       final diveCols = await db
           .customSelect("PRAGMA table_info('dives')")
@@ -131,7 +132,7 @@ void main() {
       addTearDown(() => db.close());
 
       final seeds = await db.customSelect('SELECT id FROM dive_roles').get();
-      expect(seeds.length, 9);
+      expect(seeds.length, 10);
       final diveCols = await db
           .customSelect("PRAGMA table_info('dives')")
           .get();

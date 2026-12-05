@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -11,7 +12,6 @@ import 'package:submersion/features/maps/presentation/widgets/map_attribution.da
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
@@ -317,7 +317,7 @@ class _MediaMapContentState extends ConsumerState<MediaMapContent>
                 cameraConstraint: worldMapCameraConstraint,
               ),
               children: [
-                submersionTileLayer(ref),
+                const SubmersionMapLayers(overlays: MapOverlayScope.all),
                 WorldWrappedMarkerClusterLayer(
                   options: MarkerClusterLayerOptions(
                     maxClusterRadius: 80,

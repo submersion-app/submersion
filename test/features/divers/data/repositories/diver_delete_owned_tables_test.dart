@@ -1098,6 +1098,7 @@ void main() {
       'pre_dive_checklist_template_items.template_id',
       'pre_dive_checklist_template_sections.template_id',
       'trip_checklists.trip_id',
+      'trip_costs.trip_id',
       'trip_day_weather.trip_id',
       'trip_cylinders.trip_id',
       'trip_itinerary_days.trip_id',

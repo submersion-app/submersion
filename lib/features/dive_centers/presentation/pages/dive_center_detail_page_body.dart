@@ -39,6 +39,28 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
               pencil: _pencil(DiveCenterCardId.header),
             ),
           ),
+          // Tags (issue #5286): left out while there are none and the page
+          // is locked.
+          if (isSittingOpen ||
+              (ref
+                          .watch(
+                            tagsForItemProvider((
+                              scope: TagScope.centers,
+                              itemId: stored.id,
+                            )),
+                          )
+                          .value ??
+                      const [])
+                  .isNotEmpty) ...[
+            const Divider(height: 32),
+            _framed(
+              DiveCenterCardId.tags,
+              DiveCenterTagsSection(
+                centerId: stored.id,
+                shown: maybeEditController?.session,
+              ),
+            ),
+          ],
           const Divider(height: 32),
           _framed(
             DiveCenterCardId.contact,
@@ -94,6 +116,20 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
               shown: maybeEditController?.session,
             ),
           ),
+          // Prices (issue #5286): left out while there are none and the
+          // page is locked; unlocked, the card is there to add them.
+          if (isSittingOpen ||
+              (ref.watch(diveCenterPricesProvider(stored.id)).value ?? const [])
+                  .isNotEmpty) ...[
+            const Divider(height: 32),
+            _framed(
+              DiveCenterCardId.prices,
+              PricesSection(
+                center: center,
+                shown: maybeEditController?.session,
+              ),
+            ),
+          ],
           const Divider(height: 32),
           if (!isCreating) _calculated(_DivesSection(centerId: stored.id)),
           const SizedBox(height: 32),

@@ -387,6 +387,8 @@ class DiverSettingsRepository {
                 ),
                 courseListViewMode: Value(s.courseListViewMode.name),
                 mapStyle: Value(s.mapStyle.name),
+                mapSeamarks: Value(s.mapSeamarks),
+                mapNoaaCharts: Value(s.mapNoaaCharts),
                 siteMatchSensitivity: Value(s.siteMatchSensitivity.name),
                 trimTankPressureAtSurfacing: Value(
                   s.trimTankPressureAtSurfacing,
@@ -411,6 +413,7 @@ class DiverSettingsRepository {
                 showDiveCountryFlags: Value(s.showDiveCountryFlags),
                 showBuddyCountryFlags: Value(s.showBuddyCountryFlags),
                 showTripCountryFlags: Value(s.showTripCountryFlags),
+                showDiveCenterCountryFlags: Value(s.showDiveCenterCountryFlags),
                 showMaxDepthMarker: Value(s.showMaxDepthMarker),
                 pinProfileOnScroll: Value(s.pinProfileOnScroll),
                 showPressureThresholdMarkers: Value(
@@ -817,6 +820,8 @@ class DiverSettingsRepository {
       ),
       profileZoomTimeOnly: Value(settings.profileZoomTimeOnly),
       mapStyle: Value(settings.mapStyle.name),
+      mapSeamarks: Value(settings.mapSeamarks),
+      mapNoaaCharts: Value(settings.mapNoaaCharts),
       siteMatchSensitivity: Value(settings.siteMatchSensitivity.name),
       trimTankPressureAtSurfacing: Value(settings.trimTankPressureAtSurfacing),
       cardColorGradientPreset: Value(settings.cardColorGradientPreset),
@@ -839,6 +844,7 @@ class DiverSettingsRepository {
       showDiveCountryFlags: Value(settings.showDiveCountryFlags),
       showBuddyCountryFlags: Value(settings.showBuddyCountryFlags),
       showTripCountryFlags: Value(settings.showTripCountryFlags),
+      showDiveCenterCountryFlags: Value(settings.showDiveCenterCountryFlags),
       showMaxDepthMarker: Value(settings.showMaxDepthMarker),
       pinProfileOnScroll: Value(settings.pinProfileOnScroll),
       showPressureThresholdMarkers: Value(
@@ -1132,6 +1138,8 @@ class DiverSettingsRepository {
       profileZoomTimeOnly:
           row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
       mapStyle: MapStyle.fromName(row.mapStyle),
+      mapSeamarks: row.mapSeamarks,
+      mapNoaaCharts: row.mapNoaaCharts,
       siteMatchSensitivity: SiteMatchSensitivity.fromName(
         row.siteMatchSensitivity,
       ),
@@ -1150,6 +1158,7 @@ class DiverSettingsRepository {
       showDiveCountryFlags: row.showDiveCountryFlags,
       showBuddyCountryFlags: row.showBuddyCountryFlags,
       showTripCountryFlags: row.showTripCountryFlags,
+      showDiveCenterCountryFlags: row.showDiveCenterCountryFlags,
       showMaxDepthMarker: row.showMaxDepthMarker,
       pinProfileOnScroll: row.pinProfileOnScroll,
       showPressureThresholdMarkers: row.showPressureThresholdMarkers,

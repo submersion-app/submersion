@@ -1,11 +1,14 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
@@ -17,6 +20,8 @@ import 'package:submersion/features/certification_agencies/presentation/certific
 /// widgets to be in the widget tree.
 class CertificationCardRenderer {
   CertificationCardRenderer._();
+
+  static final _log = LoggerService.forClass(CertificationCardRenderer);
 
   /// Standard credit card aspect ratio (CR80: 85.6mm × 53.98mm).
   static const double _cardAspectRatio = 1.586;
@@ -33,6 +38,8 @@ class CertificationCardRenderer {
   ///
   /// Creates a credit card-style image with:
   /// - Agency-branded gradient background
+  /// - The agency's bundled logo on a white plate, or its name when it has
+  ///   no logo or the logo cannot be read
   /// - Decorative wave pattern
   /// - Certification name and level
   /// - Diver name
@@ -44,8 +51,12 @@ class CertificationCardRenderer {
     required String diverName,
     required AppLocalizations l10n,
     CertificationCatalog? catalog,
+    @visibleForTesting AssetBundle? assetBundle,
   }) async {
     final cat = catalog ?? CertificationCatalog.builtInOnly;
+    // Disposed in the finally, once the picture is rasterised or drawing
+    // failed.
+    ui.Image? logo;
     try {
       const width = 800.0;
       const height = width / _cardAspectRatio;
@@ -76,17 +87,27 @@ class CertificationCardRenderer {
       // Draw decorative circles (wave pattern)
       _drawDecorativeCircles(canvas, width, height, primaryColor);
 
-      // Draw agency name at top
-      _drawText(
-        canvas: canvas,
-        text: cat.agency(certification.agency).localizedName(l10n),
-        x: 32,
-        y: 32,
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-        color: const ui.Color(0xFFFFFFFF),
-        maxWidth: width - 64,
-      );
+      // The agency's logo on a white plate at top left, as on the e-card
+      // (issue #5349); the agency name when it has no logo.
+      final agency = cat.agency(certification.agency);
+      final logoAsset = agency.builtIn?.logoAsset;
+      logo = logoAsset == null
+          ? null
+          : await _loadLogo(logoAsset, assetBundle ?? rootBundle);
+      if (logo != null) {
+        _drawLogoPlate(canvas, logo, maxWidth: width / 2);
+      } else {
+        _drawText(
+          canvas: canvas,
+          text: agency.localizedName(l10n),
+          x: 32,
+          y: 32,
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: const ui.Color(0xFFFFFFFF),
+          maxWidth: width - 64,
+        );
+      }
 
       // Draw certification name (large, centered vertically)
       _drawText(
@@ -174,16 +195,88 @@ class CertificationCardRenderer {
       // End recording and convert to image
       final picture = recorder.endRecording();
       final image = await picture.toImage(width.toInt(), height.toInt());
+      picture.dispose();
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
 
       if (byteData == null) {
         return null;
       }
 
       return byteData.buffer.asUint8List();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.error(
+        'Could not render the certification card image',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return null;
+    } finally {
+      logo?.dispose();
+    }
+  }
+
+  /// The plate's height on the 800 px card, chosen to sit where the 24 px
+  /// agency name used to, with room for a legible logo.
+  static const double _plateHeight = 44;
+  static const double _platePadding = 8;
+
+  /// Decodes a bundled agency logo, or null when it cannot be read, so the
+  /// card falls back to the agency name rather than failing to render.
+  static Future<ui.Image?> _loadLogo(String asset, AssetBundle bundle) async {
+    try {
+      final data = await bundle.load(asset);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      try {
+        return (await codec.getNextFrame()).image;
+      } finally {
+        codec.dispose();
+      }
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not load agency logo $asset',
+        error: e,
+        stackTrace: stackTrace,
+      );
       return null;
     }
+  }
+
+  /// Draws [logo] fitted on a white rounded plate at the card's top left.
+  static void _drawLogoPlate(
+    Canvas canvas,
+    ui.Image logo, {
+    required double maxWidth,
+  }) {
+    const inner = _plateHeight - _platePadding * 2;
+    final scale = inner / logo.height;
+    final logoWidth = (logo.width * scale).clamp(
+      0.0,
+      maxWidth - _platePadding * 2,
+    );
+    final logoHeight = logo.height * (logoWidth / logo.width);
+    final plate = Rect.fromLTWH(
+      32,
+      32,
+      logoWidth + _platePadding * 2,
+      _plateHeight,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(plate, const Radius.circular(8)),
+      Paint()..color = AppColors.logoPlate,
+    );
+    final dst = Rect.fromLTWH(
+      plate.left + _platePadding,
+      plate.top + (_plateHeight - logoHeight) / 2,
+      logoWidth,
+      logoHeight,
+    );
+    canvas.drawImageRect(
+      logo,
+      Rect.fromLTWH(0, 0, logo.width.toDouble(), logo.height.toDouble()),
+      dst,
+      Paint()..filterQuality = FilterQuality.high,
+    );
   }
 
   /// Draws decorative circles for the wave pattern effect.
@@ -493,14 +586,21 @@ class CertificationCardRenderer {
       // End recording and convert to image
       final picture = recorder.endRecording();
       final image = await picture.toImage(width.toInt(), height.toInt());
+      picture.dispose();
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
 
       if (byteData == null) {
         return null;
       }
 
       return byteData.buffer.asUint8List();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.error(
+        'Could not render the certificate image',
+        error: e,
+        stackTrace: stackTrace,
+      );
       return null;
     }
   }

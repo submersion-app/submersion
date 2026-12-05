@@ -683,6 +683,47 @@ void main() {
     expect(row.defaultShowComputerRmv, isFalse);
   });
 
+  test('applies a pre-v415 diver_settings payload missing the map overlay '
+      'switches', () async {
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.diverSettings)
+        .insert(
+          DiverSettingsCompanion.insert(
+            id: 'ds-overlays',
+            diverId: 'diver-overlays',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final exported = await serializer.fetchRecord(
+      'diverSettings',
+      'ds-overlays',
+    );
+    expect(exported, isNotNull);
+
+    // A peer below v415 exports neither switch. Both columns are NOT NULL;
+    // the schema-defaults pass must fill them from their Drift defaults
+    // (#5356).
+    final legacy = Map<String, dynamic>.from(exported!)
+      ..remove('mapSeamarks')
+      ..remove('mapNoaaCharts');
+
+    await (db.delete(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-overlays'))).go();
+
+    await serializer.upsertRecord('diverSettings', legacy);
+
+    final row = await (db.select(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-overlays'))).getSingle();
+    expect(row.mapSeamarks, isFalse);
+    expect(row.mapNoaaCharts, isFalse);
+  });
+
   test('applies a pre-v410 diver_settings payload missing the deco zone '
       'default', () async {
     await db.customStatement('PRAGMA foreign_keys = OFF');

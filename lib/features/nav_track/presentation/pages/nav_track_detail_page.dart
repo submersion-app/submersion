@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/track_locations.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -15,7 +16,6 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_camera.da
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/nav_track/data/services/nav_track_edit_save_service.dart';
@@ -427,7 +427,7 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
           cameraConstraint: worldMapCameraConstraint,
         ),
         children: [
-          submersionTileLayer(ref),
+          const SubmersionMapLayers(overlays: MapOverlayScope.all),
           NavTrackPolylineLayer(route: widget.route),
           NavTrackMarkerLayer(route: widget.route),
           const MapAttribution(),

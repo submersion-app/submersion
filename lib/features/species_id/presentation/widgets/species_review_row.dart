@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
-import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/recorded_nearby_line.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -21,31 +22,44 @@ String reviewRowName(AppLocalizations l10n, ReviewRow row) {
   return candidateDisplayName(l10n, row.candidate!);
 }
 
-/// One species on one dive, with its decision buttons; expands to one line
-/// per photo or video (issue #4727).
+/// A group's id among the page's groups: its dive, else its kind.
+String reviewGroupId(ReviewGroup group) => group.diveId ?? group.kind.name;
+
+/// What a row comes to once every photo has an answer (issue #5340): Tagged,
+/// Not tagged, or on how many it is tagged; null while any is open.
+String? reviewRowResult(
+  AppLocalizations l10n,
+  ReviewRow row,
+  SpeciesReviewEdits edits,
+) {
+  if (!edits.isRowSettled(row)) return null;
+  final kept = row.items
+      .where((i) => edits.decisionFor(row.key, i.media.id)!.keeps)
+      .length;
+  if (kept == row.items.length) return l10n.speciesReview_resultTagged;
+  if (kept == 0) return l10n.speciesReview_resultNotTagged;
+  return l10n.speciesReview_resultSplit(kept, row.items.length);
+}
+
+/// One species on one dive (issue #4727): its name, Yes or No for all its
+/// photos, and every photo as a crop that opens the preview (issue #5340).
 class SpeciesReviewRowTile extends StatelessWidget {
   const SpeciesReviewRowTile({
     super.key,
     required this.row,
     required this.edits,
-    required this.expanded,
-    required this.onToggle,
     required this.onRow,
-    required this.onItem,
     required this.onOpen,
   });
 
   final ReviewRow row;
   final SpeciesReviewEdits edits;
-  final bool expanded;
-  final VoidCallback onToggle;
 
-  /// Keep or drop the whole row; null undoes it.
+  /// Yes or No for every photo not yet answered; null undoes the row.
   final void Function(bool? keep) onRow;
 
-  /// Keep or drop one item; null undoes it.
-  final void Function(ReviewItem item, bool? keep) onItem;
-  final void Function(ReviewItem item) onOpen;
+  /// Opens the preview at a photo, by its place in [reviewOrder].
+  final void Function(int index) onOpen;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -56,54 +70,33 @@ class SpeciesReviewRowTile extends StatelessWidget {
   Widget _build(BuildContext context, {required bool narrow}) {
     final l10n = context.l10n;
     final name = reviewRowName(l10n, row);
-    final settled = edits.isRowSettled(row);
-    final best = row.best;
-    final actions = settled
+    final result = reviewRowResult(l10n, row, edits);
+    final actions = result != null
         ? _Settled(
-            label: _rowLabel(l10n),
+            label: result,
             onUndo: () => onRow(null),
             undoKey: ValueKey('species_review_undo_${row.key}'),
           )
         : _Buttons(
-            keepLabel: row.isTagged
-                ? l10n.speciesReview_confirm
-                : l10n.speciesReview_add,
             keepKey: ValueKey('species_review_keep_${row.key}'),
             dropKey: ValueKey('species_review_drop_${row.key}'),
-            dropLabel: row.isTagged ? l10n.speciesReview_remove : null,
-            dropTooltip: l10n.speciesReview_dismiss(name),
+            dropTooltip: l10n.speciesReview_notSpecies(name),
             onKeep: () => onRow(true),
             onDrop: () => onRow(false),
           );
+    final best = row.best;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         ListTile(
           key: ValueKey('species_review_row_${row.key}_${best.media.id}'),
-          onTap: onToggle,
-          leading: _ReviewThumb(
-            item: best,
-            size: 56,
-            label: name,
-            onTap: () => onOpen(best),
-          ),
           title: Text(name),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                [
-                  _counts(l10n, row),
-                  if (row.isTagged && row.suggestedCount > 0)
-                    l10n.speciesReview_mixed(
-                      row.taggedCount,
-                      row.suggestedCount,
-                    ),
-                ].join(' '),
-              ),
-              // Once per row: its photos' lines below would only repeat it.
+              Text(_counts(l10n, row)),
               RecordedNearbyLine(
                 request: _nearbyRequest(best),
                 gbifKeys: row.gbifKeys,
@@ -120,64 +113,22 @@ class SpeciesReviewRowTile extends StatelessWidget {
           ),
           trailing: narrow ? null : actions,
         ),
-        if (expanded)
-          for (final item in row.items) _itemLine(context, item),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            Spacing.s16,
+            0,
+            Spacing.s16,
+            Spacing.s8,
+          ),
+          child: SpeciesReviewStrip(
+            row: row,
+            name: name,
+            edits: edits,
+            onOpen: onOpen,
+          ),
+        ),
       ],
     );
-  }
-
-  Widget _itemLine(BuildContext context, ReviewItem item) {
-    final l10n = context.l10n;
-    final decision = edits.decisionFor(row.key, item.media.id);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 32),
-      child: ListTile(
-        dense: true,
-        leading: _ReviewThumb(
-          item: item,
-          size: 40,
-          label: reviewRowName(l10n, row),
-          onTap: () => onOpen(item),
-        ),
-        title: Text(
-          item.isTagged
-              ? l10n.speciesReview_itemTagged
-              : l10n.speciesReview_itemSuggested,
-        ),
-        trailing: decision != null
-            ? _Settled(
-                label: _decisionLabel(l10n, decision),
-                onUndo: () => onItem(item, null),
-              )
-            : _Buttons(
-                keepLabel: item.isTagged
-                    ? l10n.speciesReview_confirm
-                    : l10n.speciesReview_add,
-                dropLabel: item.isTagged ? l10n.speciesReview_remove : null,
-                dropTooltip: l10n.speciesReview_dismiss(
-                  reviewRowName(l10n, row),
-                ),
-                keepKey: ValueKey(
-                  'species_review_item_keep_${row.key}_${item.media.id}',
-                ),
-                dropKey: ValueKey(
-                  'species_review_item_drop_${row.key}_${item.media.id}',
-                ),
-                onKeep: () => onItem(item, true),
-                onDrop: () => onItem(item, false),
-              ),
-      ),
-    );
-  }
-
-  /// The row's one decision, or Decided when its items differ.
-  String _rowLabel(AppLocalizations l10n) {
-    final decisions = {
-      for (final i in row.items) edits.decisionFor(row.key, i.media.id),
-    };
-    return decisions.length == 1
-        ? _decisionLabel(l10n, decisions.single!)
-        : l10n.speciesReview_decided;
   }
 
   /// Whose nearby list a row reads: its dive's, so one list serves every
@@ -196,61 +147,6 @@ class SpeciesReviewRowTile extends StatelessWidget {
     if (photos == 0) return l10n.speciesReview_onVideos(videos);
     return l10n.speciesReview_onPhotosAndVideos(row.items.length);
   }
-
-  static String _decisionLabel(AppLocalizations l10n, ReviewDecision d) =>
-      switch (d) {
-        ReviewDecision.confirm => l10n.speciesReview_confirmed,
-        ReviewDecision.remove => l10n.speciesReview_removed,
-        ReviewDecision.add => l10n.speciesReview_added,
-        ReviewDecision.dismiss => l10n.speciesReview_dismissed,
-      };
-}
-
-/// A crop when this device holds one, else the photo or video's thumbnail.
-class _ReviewThumb extends StatelessWidget {
-  const _ReviewThumb({
-    required this.item,
-    required this.size,
-    required this.label,
-    required this.onTap,
-  });
-
-  final ReviewItem item;
-  final double size;
-
-  /// The species, read out for the button that opens the photo.
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final crop = item.cropIdentificationId;
-    return Semantics(
-      button: true,
-      label: label,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: SizedBox.square(
-            dimension: size,
-            child: crop != null
-                ? IdentificationCrop(
-                    mediaId: item.media.id,
-                    identificationId: crop,
-                  )
-                : MediaItemView(
-                    item: item.media,
-                    thumbnail: true,
-                    fit: BoxFit.cover,
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Narrower than this, a row's buttons go under its text (issue #5127): on
@@ -259,8 +155,6 @@ const double kReviewRowNarrow = 520;
 
 class _Buttons extends StatelessWidget {
   const _Buttons({
-    required this.keepLabel,
-    required this.dropLabel,
     required this.dropTooltip,
     required this.keepKey,
     required this.dropKey,
@@ -268,10 +162,6 @@ class _Buttons extends StatelessWidget {
     required this.onDrop,
   });
 
-  final String keepLabel;
-
-  /// Shown as a text button (Remove); null shows a dismiss icon instead.
-  final String? dropLabel;
   final String dropTooltip;
   final Key keepKey;
   final Key dropKey;
@@ -279,24 +169,24 @@ class _Buttons extends StatelessWidget {
   final VoidCallback onDrop;
 
   @override
-  Widget build(BuildContext context) {
-    final drop = dropLabel;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TextButton(key: keepKey, onPressed: onKeep, child: Text(keepLabel)),
-        if (drop != null)
-          TextButton(key: dropKey, onPressed: onDrop, child: Text(drop))
-        else
-          IconButton(
-            key: dropKey,
-            tooltip: dropTooltip,
-            icon: const Icon(Icons.close),
-            onPressed: onDrop,
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TextButton(
+        key: keepKey,
+        onPressed: onKeep,
+        child: Text(context.l10n.speciesReview_yes),
+      ),
+      Tooltip(
+        message: dropTooltip,
+        child: TextButton(
+          key: dropKey,
+          onPressed: onDrop,
+          child: Text(context.l10n.speciesReview_no),
+        ),
+      ),
+    ],
+  );
 }
 
 class _Settled extends StatelessWidget {
@@ -310,7 +200,11 @@ class _Settled extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(label, style: Theme.of(context).textTheme.labelLarge),
+      // Flexible: "Tagged on 12 of 15" in a long language wraps rather than
+      // pushing Undo off a small phone.
+      Flexible(
+        child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+      ),
       TextButton(
         key: undoKey,
         onPressed: onUndo,

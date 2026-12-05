@@ -248,14 +248,17 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
                 TrackLabelGeometry.pillHeight * scale / 2,
           ),
           width: 1.5 * scale,
-          child: const TrackLine(),
+          child: _faded(label.opacity, const TrackLine()),
         ),
         Positioned(
           left: key.dot.dx,
           top: key.dot.dy,
           child: FractionalTranslation(
             translation: const Offset(-0.5, -0.5),
-            child: Transform.scale(scale: scale, child: const TrackDot()),
+            child: _faded(
+              label.opacity,
+              Transform.scale(scale: scale, child: const TrackDot()),
+            ),
           ),
         ),
         Positioned(
@@ -263,11 +266,14 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
           top: key.pillCentre.dy,
           child: FractionalTranslation(
             translation: const Offset(-0.5, -0.5),
-            child: Transform.scale(
-              scale: scale,
-              child: TrackPill(
-                name: exportPillName(l10n, label, sources.speciesNames),
-                kind: label.kind,
+            child: _faded(
+              label.opacity,
+              Transform.scale(
+                scale: scale,
+                child: TrackPill(
+                  name: exportPillName(l10n, label, sources.speciesNames),
+                  kind: label.kind,
+                ),
               ),
             ),
           ),
@@ -275,6 +281,11 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
       ],
     ];
   }
+
+  /// [child] at [opacity], as the viewer draws a label fading in or out
+  /// (issue #5375).
+  Widget _faded(double opacity, Widget child) =>
+      Opacity(opacity: opacity, child: child);
 
   Widget? _profile(Size frame, OverlayLayout layout, ColorScheme scheme) {
     final profile = widget.sources?.profile;

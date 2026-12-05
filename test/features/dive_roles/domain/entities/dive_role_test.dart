@@ -15,7 +15,7 @@ void main() {
   );
 
   group('DiveRole', () {
-    test('builtInIds lists the nine seeded roles in seed order', () {
+    test('builtInIds lists the ten seeded roles in seed order', () {
       expect(DiveRole.builtInIds, [
         'buddy',
         'diveGuide',
@@ -26,7 +26,12 @@ void main() {
         'rearGuard',
         'supportDiver',
         'safetyDiver',
+        'otherDiver',
       ]);
+    });
+
+    test('othersOnlyIds holds only the Other Diver role', () {
+      expect(DiveRole.othersOnlyIds, {DiveRole.otherDiverId});
     });
 
     test('synthetic exposes the raw slug as both id and name', () {

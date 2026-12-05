@@ -18,6 +18,7 @@ const _linkTables = {
   'course_requirement_dives',
   'dive_buddies',
   'dive_buddy_roles',
+  'dive_center_tags',
   'dive_courses',
   'dive_dive_types',
   'dive_diver_roles',

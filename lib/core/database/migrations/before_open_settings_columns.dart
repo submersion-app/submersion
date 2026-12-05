@@ -79,6 +79,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // diver_settings (issue #5275).
     await _assertDecoZoneColumns();
 
+    // v415 backstop: the map overlay switches on diver_settings (issue
+    // #5356).
+    await _assertMapOverlayColumns();
+
     // v387 backstop: diver_settings.ccr_setpoint_switch_depth and
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();
@@ -86,6 +90,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v396 backstop: the Dives, Buddies and Trips country flag switches
     // (issue #5001). Columns only; the copy belongs to the rung.
     await _assertCountryFlagSwitchColumns();
+
+    // v413 backstop: the Dive Centers country flag switch (issue #5333).
+    // Column only; the copy belongs to the rung.
+    await _assertDiveCenterCountryFlagsColumn();
 
     // v408 backstop: diver_settings.equipment_detail_sections (issue #4975).
     await _assertEquipmentDetailSectionsColumn();

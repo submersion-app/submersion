@@ -98,5 +98,20 @@ void main() {
         expect(sent, isEmpty);
       });
     });
+
+    test('discard drops the pending position and stays usable', () {
+      fakeAsync((async) {
+        final sent = <(String, int?)>[];
+        final coalescer = CursorCoalescer((id, s) => sent.add((id, s)));
+        coalescer.push('a', 1);
+        coalescer.discard();
+        async.elapse(const Duration(milliseconds: 20));
+        expect(sent, isEmpty);
+        coalescer.push('b', 2);
+        async.elapse(const Duration(milliseconds: 20));
+        expect(sent, [('b', 2)]);
+        coalescer.dispose();
+      });
+    });
   });
 }

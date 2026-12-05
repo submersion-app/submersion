@@ -22,6 +22,7 @@ void main() {
       'showDiveCountryFlags': 'Country flags (dives)',
       'showBuddyCountryFlags': 'Country flags (buddies)',
       'showTripCountryFlags': 'Country flags (trips)',
+      'showDiveCenterCountryFlags': 'Country flags (dive centers)',
     };
     for (final entry in labels.entries) {
       final field = diverSettingsFields[entry.key];

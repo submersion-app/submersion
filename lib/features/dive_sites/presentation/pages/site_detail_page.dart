@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
@@ -21,7 +22,6 @@ import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/grid_sampling.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
 import 'package:submersion/features/dive_3d/application/career_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/career_terrain_page.dart';
 import 'package:submersion/features/dive_sites/presentation/info/site_altitude_info.dart';
@@ -32,17 +32,17 @@ import 'package:submersion/features/site_scape/presentation/site_feature_sheet.d
 import 'package:submersion/features/site_scape/presentation/site_features_section.dart';
 import 'package:submersion/features/site_scape/presentation/site_scape_view.dart';
 import 'package:submersion/features/site_scape/presentation/site_seascape_section.dart';
-import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_contact_card.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_pin_directions_button.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_opening_hours_card.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_delete_usage.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_tags_card.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_dives/site_dives_section.dart';
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/features/dive_sites/presentation/site_difficulty_display.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
@@ -51,9 +51,7 @@ import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_
 import 'package:submersion/features/dive_sites/presentation/widgets/site_rating_stars.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_section_list.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
@@ -527,7 +525,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
       ),
       SiteDetailSectionId.description: () =>
           (context) => _buildDescriptionSection(context, site),
-      // Photos from the dives logged here (issue #4502). Decided from a
+      // Media from the dives logged here (issue #4502). Decided from a
       // count, so a site without any leaves no gap and no folded header,
       // and the photos themselves load only once the card is laid out.
       // Selected down to the number, so a media write that reloads the
@@ -1150,15 +1148,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                   ),
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
-                    ),
+                  const SubmersionMapLayers(
+                    overlays: MapOverlayScope.depthOnly,
                   ),
-                  BathymetryDepthOverlayLayer(location: site.location),
                   SiteFeatureMarkerLayer(
                     siteId: site.id,
                     // The page edits features only in their open card.
@@ -1198,7 +1190,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                       ),
                     ],
                   ),
-                  const MapAttribution(),
+                  const MapAttribution(overlays: MapOverlayScope.none),
                 ],
               ),
             ),
@@ -1699,14 +1691,14 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     final units = ref.watch(unitFormatterProvider);
     final statsAsync = ref.watch(siteDiveStatisticsProvider(site.id));
 
-    // The headline count and the footer link both describe the dive list this
-    // card opens, which is not scoped by DiveStatsScope, so they come from the
-    // unscoped provider. Sourcing them from SiteDiveStatistics.diveCount would
-    // promise fewer dives than the list then shows for any diver who has
-    // excluded a dive from statistics.
+    // The headline count describes the dives listed below it and in the Dives
+    // tab it opens, which DiveStatsScope does not narrow, so it counts the
+    // logbook (issue #5365). The site list's count applies the statistics
+    // scope and would promise fewer dives than the list shows for a diver
+    // with an excluded, planned or draft dive at the site.
     // `.value` for the same reason as the depth card: it retains the last
     // known count across a reload instead of dropping to the placeholder.
-    final countAsync = ref.watch(siteDiveCountProvider(site.id));
+    final countAsync = ref.watch(siteLogbookDiveCountProvider(site.id));
     final totalDiveCount = countAsync.value;
 
     // Null while the count is still in flight. Defaulting it to 0 would make
@@ -1744,20 +1736,6 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
         style: style,
       );
     }
-
-    Widget footer() => Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: TextButton.icon(
-        key: const ValueKey('siteViewAllDivesButton'),
-        onPressed: () {
-          openDiveList(context, ref, DiveFilterState(siteId: site.id));
-        },
-        icon: const Icon(Icons.list_alt, size: 18),
-        label: Text(
-          context.l10n.diveSites_detail_stats_viewAllDives(totalDiveCount ?? 0),
-        ),
-      ),
-    );
 
     // Unlike the statistics rows, the card itself is unconditional: it carries
     // the dive count, which a site with no dives still needs to state.
@@ -1805,10 +1783,16 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               const SizedBox(height: 8),
               countLine(),
               ...statisticsRows,
-              if ((totalDiveCount ?? 0) > 0) ...[
-                const Divider(height: 16),
-                footer(),
-              ],
+              // The dives themselves, with their profiles (issue #5365). A
+              // failed count still shows them and the way through to Dives,
+              // with no Show all, since the total is unknown.
+              if ((totalDiveCount ?? 0) > 0 ||
+                  (totalDiveCount == null && countAsync.hasError))
+                SiteDivesSection(
+                  key: ValueKey('siteDives-${site.id}'),
+                  siteId: site.id,
+                  totalCount: totalDiveCount ?? 0,
+                ),
             ],
           ),
         ),

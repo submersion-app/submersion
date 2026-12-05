@@ -124,7 +124,7 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 | **City** | Optional. |
 | **State / Province** | Optional. |
 | **Postal Code** | Optional. |
-| **Country** | Optional. |
+| **Country** | Optional. When it names a country the app recognises (in any of the app's languages), the list rows and the detail page show its flag before the location; **Settings > Appearance > Dive Centers > Country flags** turns them off. |
 | **Latitude / Longitude** | Optional coordinates, used to pin the center on the map. |
 | **Phone** | Optional. |
 | **Email** | Optional. |

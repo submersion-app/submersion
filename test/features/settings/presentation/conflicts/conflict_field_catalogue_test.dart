@@ -77,7 +77,15 @@ void main() {
     expect(conflictFieldFor('dives', 'maxDepth').kind, FieldKind.depth);
     expect(
       conflictFieldFor('dives', 'visibilityMeters').kind,
-      FieldKind.distance,
+      FieldKind.visibility,
+    );
+    expect(
+      conflictFieldFor('dives', 'visibilityMinMeters').kind,
+      FieldKind.visibility,
+    );
+    expect(
+      conflictFieldFor('dives', 'visibilityMaxMeters').kind,
+      FieldKind.visibility,
     );
     expect(conflictFieldFor('dives', 'notes').kind, FieldKind.longText);
     expect(conflictFieldFor('dives', 'diveDateTime').kind, FieldKind.wallClock);

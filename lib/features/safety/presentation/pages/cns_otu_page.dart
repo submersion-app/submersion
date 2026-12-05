@@ -14,6 +14,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_tissue_loading_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_hero_header.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/esot_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/o2_toxicity_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/otu_limit_progress_row.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
@@ -157,12 +158,23 @@ class CnsOtuStatusCard extends StatelessWidget {
     final elapsed = now.isAfter(snap.lastDiveEnd)
         ? now.difference(snap.lastDiveEnd)
         : Duration.zero;
+    final wallClockNow = NoFlyService.wallClockNowUtc();
     final otuRun = CnsOtuLiveService.currentOtuRun(
       otuRun: snap.otuRun,
       lastDay: snap.otuRunLastDay,
       computedAt: snap.computedAt,
-      now: NoFlyService.wallClockNowUtc(),
+      now: wallClockNow,
     );
+    final esot = CnsOtuLiveService.currentEsot(
+      atDiveEnd: snap.esot,
+      lastDiveEnd: snap.lastDiveEnd,
+      now: now,
+      today: wallClockNow,
+    );
+    // A dose still carried, or a run of diving days still open: a dive today
+    // would join it, so its days and day cap still bind.
+    final esotLoaded =
+        (esot?.end.dose ?? 0) >= _loadEpsilon || (esot?.run.days ?? 0) > 0;
 
     // Independent of exposure: a gauge-mode or gas-segment-less rebreather
     // dive can have a known exposure but withheld tissue data (see
@@ -224,6 +236,7 @@ class CnsOtuStatusCard extends StatelessWidget {
       // CNS% has decayed too), the unknown exposure no longer matters, but
       // "no active load" still waits for the tissues.
       if (otuRun == null &&
+          !esotLoaded &&
           (tissueState == null || tissueState == TissueLoadState.settled)) {
         return _withLastDiveHeader(snap, elapsed, l10n, theme, [
           _clearCard(l10n, theme),
@@ -236,6 +249,15 @@ class CnsOtuStatusCard extends StatelessWidget {
         if (otuRun != null) ...[
           const SizedBox(height: 8),
           _OtuTotalsCard(otuRun: otuRun),
+        ],
+        if (esot != null) ...[
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: EsotSection(status: esot, showThisDive: false),
+            ),
+          ),
         ],
         // Without a profile there is no tissue data either; the warning
         // above already says why, so no second "not available" note.
@@ -271,6 +293,7 @@ class CnsOtuStatusCard extends StatelessWidget {
         liveCns >= _loadEpsilon ||
         cnsMayBeHigher ||
         (otuRun?.otu ?? 0) >= _loadEpsilon ||
+        esotLoaded ||
         (tissueState != null && tissueState != TissueLoadState.settled);
     if (!hasActiveLoad) {
       return _withLastDiveHeader(snap, elapsed, l10n, theme, [
@@ -290,6 +313,7 @@ class CnsOtuStatusCard extends StatelessWidget {
         liveCns: liveCns,
         otuRun: otuRun,
         showCnsMinimumNote: cnsMayBeHigher,
+        esotStatus: esot,
       ),
       const SizedBox(height: 8),
       // Each card explains itself through its header info icon.

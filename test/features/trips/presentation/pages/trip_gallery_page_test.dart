@@ -10,10 +10,12 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/justified_media_scroll_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_gallery_page.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_gallery_justified_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -269,7 +271,9 @@ void main() {
       expect(find.text('Dive #1 - Unknown Site'), findsOneWidget);
     });
 
-    testWidgets('uses GridView with 4 columns for thumbnails', (tester) async {
+    testWidgets('shows the photos in the justified gallery (issue #5331)', (
+      tester,
+    ) async {
       final testDive = Dive(
         id: 'dive-1',
         dateTime: DateTime(2024, 1, 15, 10, 30),
@@ -308,15 +312,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Find the GridView and verify it uses a 4-column layout
-      final gridView = find.byType(GridView);
-      expect(gridView, findsOneWidget);
-
-      final gridViewWidget = tester.widget<GridView>(gridView);
-      final delegate =
-          gridViewWidget.gridDelegate
-              as SliverGridDelegateWithFixedCrossAxisCount;
-      expect(delegate.crossAxisCount, 4);
+      // One justified gallery for the whole trip, not a square grid per
+      // dive.
+      expect(find.byType(TripGalleryJustifiedView), findsOneWidget);
+      expect(find.byType(JustifiedMediaScrollView), findsOneWidget);
+      expect(find.byType(ExpansionTile), findsNothing);
     });
 
     testWidgets('orphaned media still renders through MediaItemView', (

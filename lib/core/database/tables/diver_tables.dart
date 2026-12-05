@@ -380,6 +380,11 @@ class DiverSettings extends Table {
   /// [showCountryFlags] on upgrade.
   BoolColumn get showTripCountryFlags =>
       boolean().withDefault(const Constant(true))();
+
+  /// A small flag beside each dive center's location (v413, issue #5333),
+  /// seeded from [showCountryFlags] on upgrade.
+  BoolColumn get showDiveCenterCountryFlags =>
+      boolean().withDefault(const Constant(true))();
   // Dive profile markers
   BoolColumn get showMaxDepthMarker =>
       boolean().withDefault(const Constant(true))();
@@ -492,6 +497,11 @@ class DiverSettings extends Table {
   // Map style (v67)
   TextColumn get mapStyle =>
       text().withDefault(const Constant('openStreetMap'))();
+  // v415: whether maps draw OpenSeaMap seamarks (issue #5356).
+  BoolColumn get mapSeamarks => boolean().withDefault(const Constant(false))();
+  // v415: whether maps draw NOAA charts, US waters only (issue #5356).
+  BoolColumn get mapNoaaCharts =>
+      boolean().withDefault(const Constant(false))();
   // Auto site matching sensitivity (v76): strict | balanced | relaxed
   TextColumn get siteMatchSensitivity =>
       text().withDefault(const Constant('balanced'))();

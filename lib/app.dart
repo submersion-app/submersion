@@ -68,6 +68,8 @@ import 'package:submersion/features/import_wizard/presentation/suunto_file_impor
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_app_notices.dart';
@@ -396,6 +398,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         _focusArbiter.mainLeft();
       case LifecycleMeaning.resumed:
         _focusArbiter.mainReturned();
+        // Scans carried on in the background stopped there (issue #5334).
+        if (marineLifeIdEnabled &&
+            ref.exists(mediaIdentificationServiceProvider)) {
+          ref.read(mediaIdentificationServiceProvider).appResumed();
+        }
       case LifecycleMeaning.none:
         break;
     }
@@ -688,7 +695,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final navContext = rootNavigatorKey.currentContext;
       if (navContext == null) return;
-      RestoreCompletePage.show(navContext);
+      RestoreCompletePage.show(navContext, restoredFrom: next.restoredFrom);
     });
   }
 

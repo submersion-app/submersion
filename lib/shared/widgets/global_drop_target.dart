@@ -33,11 +33,12 @@ import 'package:submersion/core/platform/desktop_target_platform.dart';
 /// Wraps content with a desktop drag-and-drop target that navigates to the
 /// import wizard when a supported file is dropped.
 ///
-/// Photos and videos are not dive logs. Dropped on a screen that takes them
-/// (the Media section, a dive, a site; see [mediaDropDestinationFor]) they
-/// open that screen's media importer instead; dropped anywhere else they
-/// earn a hint saying where to drop them (issue #2488). A drop mixing both
-/// kinds sends each kind its own way, the media first.
+/// Photos and videos are not dive logs. Dropped on a dive, a site or a gear
+/// item they go to that record's media importer (issue #2488); dropped
+/// anywhere else they open the Media section's library importer, which
+/// matches each file to a dive by its capture time (issue #5374; see
+/// [mediaDropDestinationFor]). A drop mixing both kinds sends each kind its
+/// own way, the media first.
 ///
 /// This is the window's only drop target on purpose: desktop_drop delivers
 /// every drop to every live target, including those hidden under a pushed
@@ -118,9 +119,7 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
     final mediaDestination = mediaDropDestinationFor(context, ref);
 
     // Split the drop into photos and videos and dive logs, expanding any
-    // dropped folders into the files of each kind they hold. A folder is
-    // searched for media even where media cannot go, so a folder of photos
-    // dropped there earns the hint rather than ending in silence.
+    // dropped folders into the files of each kind they hold.
     final mediaPaths = <String>[];
     final diveLogPaths = <String>[];
     final folderPaths = <String>{};
@@ -141,24 +140,16 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
     if (!mounted) return;
 
     if (mediaPaths.isNotEmpty) {
-      if (mediaDestination == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.dropTarget_error_mediaNeedsDestination),
-          ),
-        );
-      } else {
-        // Awaited, so dive logs in the same drop open their wizard only
-        // after the media importer closes, rather than underneath it.
-        await widget.onMediaDrop(
-          context,
-          ref,
-          mediaDestination,
-          mediaPaths,
-          folderPaths: folderPaths,
-        );
-        if (!mounted) return;
-      }
+      // Awaited, so dive logs in the same drop open their wizard only after
+      // the media importer closes, rather than underneath it.
+      await widget.onMediaDrop(
+        context,
+        ref,
+        mediaDestination,
+        mediaPaths,
+        folderPaths: folderPaths,
+      );
+      if (!mounted) return;
     }
 
     await _importDiveLogs(diveLogPaths);

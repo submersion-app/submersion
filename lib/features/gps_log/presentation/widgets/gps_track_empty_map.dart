@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 
@@ -55,8 +55,8 @@ class _GpsTrackEmptyMapState extends ConsumerState<GpsTrackEmptyMap> {
               cameraConstraint: worldMapCameraConstraint,
             ),
             children: [
-              submersionTileLayer(ref),
-              const MapAttribution(),
+              const SubmersionMapLayers(overlays: MapOverlayScope.none),
+              const MapAttribution(overlays: MapOverlayScope.none),
               // It can rotate, so it needs the compass that resets north.
               Positioned(
                 top: 8,

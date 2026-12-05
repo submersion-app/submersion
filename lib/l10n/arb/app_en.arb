@@ -1030,6 +1030,85 @@
       }
     }
   },
+  "o2Toxicity_esotTitle": "Equivalent Surface Oxygen Time",
+  "o2Toxicity_esotDose": "Since 12 h rest",
+  "o2Toxicity_esotDays": "Diving days: {days} of {allowed}",
+  "@o2Toxicity_esotDays": {
+    "placeholders": {
+      "days": {
+        "type": "Object"
+      },
+      "allowed": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotDaysBeyond": "7+ days: see a diving medical advisor",
+  "o2Toxicity_esotMinimum": "Earlier dives are missing oxygen data or reach back past 30 days, so this may be higher.",
+  "o2Toxicity_esotRebreatherNote": "DMAC 35's limits were not written for recreational rebreather diving.",
+  "o2Toxicity_esotSemantics": "{label}: {value} of {limit} ESOT, {percent} percent",
+  "@o2Toxicity_esotSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      },
+      "limit": {
+        "type": "Object"
+      },
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
+  "@o2Toxicity_esotValueSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotDaysSemantics": "{label}, {percent} percent",
+  "@o2Toxicity_esotDaysSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotStart": "Start: {value} ESOT",
+  "@o2Toxicity_esotStart": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Prior: 1 day} other{Prior: {count} days}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+1 day this dive} other{+{count} days this dive}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Prior: {value} OTU",
   "@o2Toxicity_prior": {
     "placeholders": {
@@ -3514,7 +3593,6 @@
       }
     }
   },
-  "trips_detail_preDive_action": "Pre-dive checklist",
   "settings_manage_preDiveChecklists": "Pre-Dive Checklists",
   "settings_manage_preDiveChecklists_subtitle": "Buddy checks, CCR build lists, gear packing",
   "common_action_back": "Back",
@@ -4247,6 +4325,8 @@
   "diveCenters_hint_affiliationsDescription": "Select training agencies this center is affiliated with",
   "diveCenters_hint_city": "e.g., Phuket",
   "diveCenters_hint_country": "e.g., Thailand",
+  "diveCenters_detail_locationWithCountry": "{location}, {country}",
+  "@diveCenters_detail_locationWithCountry": {"description": "Screen-reader label for the dive center page location line when its country shows only as a flag (issue #5333).", "placeholders": {"location": {"type": "String"}, "country": {"type": "String"}}},
   "diveCenters_hint_email": "info@divecenter.com",
   "diveCenters_hint_gpsDescription": "Choose a location method or enter coordinates manually",
   "diveCenters_hint_importSearch": "Search dive centers (e.g., \"PADI\", \"Thailand\")",
@@ -5686,6 +5766,7 @@
   "diveRole_builtin_diveGuide": "Dive Guide",
   "diveRole_builtin_diveMaster": "Divemaster",
   "diveRole_builtin_instructor": "Instructor",
+  "diveRole_builtin_otherDiver": "Other Diver",
   "diveRole_builtin_rearGuard": "Rear Guard",
   "diveRole_builtin_safetyDiver": "Safety Diver",
   "diveRole_builtin_solo": "Solo",
@@ -6157,6 +6238,10 @@
       }
     }
   },
+  "importSummary_conditionsMissing": "{count, plural, =1{1 dive is missing conditions} other{{count} dives are missing conditions}}",
+  "@importSummary_conditionsMissing": {"description": "Import summary row: how many imported dives a conditions fetch could fill (issue #5336)", "placeholders": {"count": {"type": "int"}}},
+  "importSummary_fetchConditions": "Fetch conditions",
+  "@importSummary_fetchConditions": {"description": "Action under the import summary's conditions row that fetches weather for the imported dives (issue #5336)"},
   "diveLog_listPage_groupingPausedBySort": "Trip grouping is off while sorted by {sortName}",
   "diveLog_listPage_groupingPausedAction": "Sort by date",
   "diveLog_listPage_menuGroupTrips": "Group trips",
@@ -6225,6 +6310,10 @@
   "diveLog_media_dropUnlockHint": "Unlock this dive to add photos.",
   "@diveLog_media_dropUnlockHint": {
     "description": "Shown when photos or videos are dropped on a dive that is locked, on its page or in the list's detail pane: a dive is changed only while unlocked."
+  },
+  "equipment_photos_dropUnlockHint": "Unlock this item to add photos.",
+  "@equipment_photos_dropUnlockHint": {
+    "description": "Shown when photos are dropped on a gear item that is locked, on its page or in the list's detail pane: an item is changed only while unlocked."
   },
   "diveLog_numbering_actions": "Actions",
   "diveLog_numbering_allCorrect": "All dives numbered correctly",
@@ -7686,7 +7775,48 @@
   "diveSites_detail_stats_maxDepth": "Deepest Dive",
   "diveSites_detail_stats_minDepth": "Shallowest Dive",
   "diveSites_detail_stats_notAvailable": "Not available",
-  "diveSites_detail_stats_viewAllDives": "{count, plural, =1{View 1 dive} other{View all {count} dives}}",
+  "diveSites_detail_dives_showAll": "{count, plural, other{Show all {count}}}",
+  "@diveSites_detail_dives_showAll": {
+    "description": "Expands the site page's list of dives at the site to show them all",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_detail_dives_showMore": "Show more",
+  "@diveSites_detail_dives_showMore": {
+    "description": "Shows the next page of dives in the site page's expanded dive list"
+  },
+  "diveSites_detail_dives_showLess": "Show less",
+  "@diveSites_detail_dives_showLess": {
+    "description": "Collapses the site page's dive list back to the newest few"
+  },
+  "diveSites_detail_dives_openInDives": "Open in Dives",
+  "@diveSites_detail_dives_openInDives": {
+    "description": "Opens the Dives tab filtered to this site, from the site page's dive list"
+  },
+  "diveSites_detail_overlay_newestOf": "Newest {shown} of {total}",
+  "@diveSites_detail_overlay_newestOf": {
+    "description": "Note under the site page's overlay of dive profiles when it draws only the newest dives of more",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{Profile of {count} dive at this site} other{Profiles of {count} dives at this site}}",
+  "@diveSites_detail_overlay_semantics": {
+    "description": "Screen reader label for the site page's chart that overlays the profiles of the dives logged at the site",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveSites_detail_semantics_openLinkedDive": "{label}, open this dive",
   "diveSites_detail_semantics_copyToClipboard": "Copy {label} to clipboard",
   "diveSites_detail_semantics_viewFullscreenMap": "View fullscreen map",
@@ -8276,13 +8406,6 @@
     "placeholders": {
       "label": {
         "type": "Object"
-      }
-    }
-  },
-  "@diveSites_detail_stats_viewAllDives": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -12237,11 +12360,11 @@
   },
   "marineLife_speciesDetail_suggestForCatalog": "Suggest for the catalog",
   "marineLife_suggest_couldNotOpen": "Could not open the browser",
-  "marineLife_editCard_photos": "Photos",
+  "marineLife_editCard_photos": "Media",
   "@marineLife_editCard_photos": {
     "description": "A card's title on a record page unlocked for editing, and in History's list of the cards an edit changed."
   },
-  "marineLife_speciesPhotos_title": "Photos ({count})",
+  "marineLife_speciesPhotos_title": "Media ({count})",
   "@marineLife_speciesPhotos_title": {
     "placeholders": {
       "count": {
@@ -12249,11 +12372,11 @@
       }
     }
   },
-  "marineLife_speciesPhotos_empty": "Photos tagged with this species appear here.",
+  "marineLife_speciesPhotos_empty": "Photos and videos tagged with this species appear here.",
   "marineLife_speciesPhotos_tagPhotos": "Tag photos",
   "marineLife_speciesPhotos_addPhotos": "Add photos",
-  "marineLife_speciesPhotos_thumbnailLabel": "Species photo",
-  "marineLife_speciesPhotos_moreLabel": "{count, plural, one{{count} more photo} other{{count} more photos}}",
+  "marineLife_speciesPhotos_thumbnailLabel": "Species photo or video",
+  "marineLife_speciesPhotos_moreLabel": "{count, plural, one{{count} more photo or video} other{{count} more photos and videos}}",
   "@marineLife_speciesPhotos_moreLabel": {
     "placeholders": {
       "count": {
@@ -12786,9 +12909,9 @@
   "media_siteAttachment_sizeTile": "Tile",
   "media_siteMediaSection_addDocument": "Add document",
   "media_siteMediaSection_emptyState": "No maps, photos, or documents attached to this site",
-  "media_siteMediaSection_divePhotoLabel": "Dive photo",
-  "media_siteDivePhotos_title": "Photos from dives",
-  "media_siteDivePhotos_titleWithCount": "Photos from dives ({count})",
+  "media_siteMediaSection_divePhotoLabel": "Dive photo or video",
+  "media_siteDivePhotos_title": "Media from dives",
+  "media_siteDivePhotos_titleWithCount": "Media from dives ({count})",
   "media_siteDivePhotos_showAll": "Show all",
   "media_siteDivePhotos_showLess": "Show less",
   "media_siteMediaSection_unlinkSelectedTitle": "Unlink {count, plural, =1{{count} item} other{{count} items}}?",
@@ -13322,7 +13445,7 @@
     }
   },
   "@media_siteDivePhotos_titleWithCount": {
-    "description": "Title of the Site Details card that shows photos from the dives logged at the site, with how many there are",
+    "description": "Title of the Site Details card that shows the photos and videos from the dives logged at the site, with how many there are",
     "placeholders": {
       "count": {
         "type": "int"
@@ -14974,6 +15097,25 @@
       }
     }
   },
+  "plannerCanvas_issue_esotHigh": "ESOT {value} over the {limit} limit for this diving day",
+  "@plannerCanvas_issue_esotHigh": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerCanvas_issue_esotRunDays": "Highest daily ESOT allows only {allowed} diving days in a run",
+  "@plannerCanvas_issue_esotRunDays": {
+    "placeholders": {
+      "allowed": {
+        "type": "String"
+      }
+    }
+  },
   "plannerCanvas_issue_gasDensityHigh": "Gas density {value} g/L over recommended limit",
   "@plannerCanvas_issue_gasDensityHigh": {
     "placeholders": {
@@ -15941,7 +16083,7 @@
   "siteDetailSection_reefHealth_description": "Satellite water conditions at the site",
   "siteDetailSection_marineLife_description": "Species seen at this site",
   "siteDetailSection_media_description": "Photos, videos and documents attached to the site",
-  "siteDetailSection_divePhotos_description": "Photos from the dives logged at this site",
+  "siteDetailSection_divePhotos_description": "Media from the dives logged at this site",
   "siteDetailSection_tags_description": "Tags on this site",
   "siteDetailSection_difficulty_description": "Difficulty level of the site",
   "siteDetailSection_rating_description": "Your rating of the site",
@@ -17166,6 +17308,8 @@
   "settings_conflict_field_linkMode": "Linked",
   "settings_conflict_field_localPath": "Local file",
   "settings_conflict_field_locale": "Language",
+  "settings_conflict_field_mapNoaaCharts": "NOAA charts",
+  "settings_conflict_field_mapSeamarks": "Seamarks",
   "settings_conflict_field_longitude": "Longitude",
   "settings_conflict_field_loopO2Avg": "Loop ppO2 average",
   "settings_conflict_field_loopO2Max": "Loop ppO2 maximum",
@@ -17403,6 +17547,7 @@
   "settings_conflict_field_showDiveCountryFlags": "Country flags (dives)",
   "settings_conflict_field_showBuddyCountryFlags": "Country flags (buddies)",
   "settings_conflict_field_showTripCountryFlags": "Country flags (trips)",
+  "settings_conflict_field_showDiveCenterCountryFlags": "Country flags (dive centers)",
   "settings_conflict_field_countryCode": "Country code",
   "settings_conflict_field_showMaxDepthMarker": "Profile shows maximum depth",
   "settings_conflict_field_pinProfileOnScroll": "Pin profile when scrolling",
@@ -19113,6 +19258,7 @@
   "settings_updates_channelStableSubtitle": "Tested releases only",
   "settings_updates_checkForUpdates": "Check for Updates",
   "settings_updates_checking": "Checking...",
+  "settings_updates_checkFailed": "Couldn't check for updates",
   "settings_updates_downloading": "Downloading... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -19164,6 +19310,8 @@
   "settings_updates_stableDialogConfirm": "Switch to Stable",
   "settings_updates_stableDialogTitle": "Return to stable updates?",
   "settings_updates_upToDate": "Up to date",
+  "settings_updates_updateAvailable": "Update available",
+  "settings_updates_updateReadyToInstall": "Update ready to install",
   "settings_updates_versionAvailable": "Version {version} available",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -21342,7 +21490,7 @@
     }
   },
   "tags_manage_narrowDialog_title": "Remove tag from existing items?",
-  "tags_manage_scopeRequired": "Choose at least one: dives, sites, equipment, media, or documents",
+  "tags_manage_scopeRequired": "Choose at least one: dives, sites, equipment, media, documents, or dive centers",
   "tags_manage_existingTagNote": "This tag already exists. Saving adds the ticked uses to it.",
   "tags_manage_scope_dives": "Dives",
   "tags_manage_scope_equipment": "Equipment",
@@ -24721,8 +24869,15 @@
   "maps_myLocation_tooltip": "Show my location",
   "maps_heatMap_hide": "Hide Heat Map",
   "maps_heatMap_overlayOff": "Heat map overlay is off",
-  "maps_depthOverlay_show": "Show depth overlay",
-  "maps_depthOverlay_hide": "Hide depth overlay",
+  "maps_layers_tooltip": "Map layers",
+  "maps_layers_basemap": "Basemap",
+  "maps_layers_chartOverlays": "Chart overlays",
+  "maps_overlay_seamarks": "Seamarks",
+  "maps_overlay_seamarks_hint": "Buoys, lights and wrecks",
+  "maps_overlay_noaa": "NOAA charts",
+  "maps_overlay_noaa_hint": "US waters only",
+  "maps_overlay_depth": "Depth contours",
+  "maps_overlay_depth_hint": "Zoom in near the coast",
   "maps_heatMap_overlayOn": "Heat map overlay is on",
   "maps_heatMap_show": "Show Heat Map",
   "maps_offline_bounds": "Bounds",
@@ -25210,8 +25365,6 @@
   "dropTarget_error_unsupportedFile": "Unsupported file type",
   "dropTarget_error_wizardActive": "Finish current import first",
   "dropTarget_error_readFailed": "Could not read file",
-  "dropTarget_error_mediaNeedsDestination": "To link photos and videos, drop them on Media, a dive or a dive site",
-  "@dropTarget_error_mediaNeedsDestination": {"description": "Snackbar when photos or videos are dropped on a screen that cannot take them"},
   "dropTarget_error_someUnreadable": "{count, plural, =1{{count} file could not be read and was skipped} other{{count} files could not be read and were skipped}}",
   "@dropTarget_error_someUnreadable": {"description": "Snackbar after a share-sheet import that skipped files it could not read, while the rest were imported", "placeholders": {"count": {"type": "int"}}},
   "enum_cloudCover_clear": "Clear",
@@ -25276,10 +25429,12 @@
   "settings_appearance_countryFlags_subtitle_dives": "Show a small flag beside each dive's site location",
   "settings_appearance_countryFlags_subtitle_buddies": "Show a small flag on each buddy's photo",
   "settings_appearance_countryFlags_subtitle_trips": "Show the flags of each trip's countries",
+  "settings_appearance_countryFlags_subtitle_diveCenters": "Show a small flag beside each dive center's location",
   "settings_appearance_mapStyle": "Map Style",
   "settings_appearance_mapStyle_openStreetMap": "Street Map",
   "settings_appearance_mapStyle_openTopoMap": "Topographic",
   "settings_appearance_mapStyle_esriSatellite": "Satellite",
+  "settings_appearance_mapStyle_nautical": "Nautical",
   "settings_appearance_bathymetryRefresh": "Update Existing Map Data",
   "settings_appearance_bathymetryRefresh_subtitle": "Check swissBATHY3D lake depth data for updates",
   "settings_appearance_bathymetryRefresh_resultUpdated": "{count, plural, =1{1 tile updated} other{{count} tiles updated}}",
@@ -33177,6 +33332,10 @@
   "maps_regionDownload_presetFull": "Full",
   "maps_regionDownload_tooManyTiles": "Over 100,000 tiles: shrink the area or lower the maximum zoom.",
   "maps_regionDownload_socks5Unsupported": "Region downloads can't use a SOCKS5 proxy: switch to an HTTP proxy or to No proxy in the network settings.",
+  "maps_regionDownload_seamarksOnline": "Seamarks stay online only",
+  "maps_regionDownload_depthSquares": "Depth: {count} squares",
+  "maps_regionDownload_depthPartial": "Depth covers only the middle of this area",
+  "maps_offline_depthProgress": "Saving depth: {done} / {total} squares",
   "diveLog_map_title": "Dive Activity",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",
@@ -33204,6 +33363,7 @@
   "divePlanner_semantics_altitudeGroup": "Altitude group: {group}",
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Download",
+  "autoUpdate_banner_install": "Install",
   "autoUpdate_banner_packageManagerHint": "Update with: {command}",
   "@autoUpdate_banner_packageManagerHint": {
     "description": "Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.",
@@ -35058,31 +35218,16 @@
   "@media_species_unconfirmedLabel": {"placeholders": {"name": {"type": "String"}}},
   "media_species_confirm": "Confirm",
   "speciesReview_title": "Species to review",
-  "speciesReview_tagged": "Tagged by the app, not yet confirmed",
-  "speciesReview_suggested": "Suggested",
-  "speciesReview_confirm": "Confirm",
-  "speciesReview_remove": "Remove",
-  "speciesReview_confirmAll": "Confirm all",
-  "speciesReview_confirmAllDives": "Confirm all dives",
+  "speciesReview_tagged": "The app tagged these",
+  "speciesReview_suggested": "The app thinks these might be",
   "speciesReview_taggedInDives": "{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}",
   "@speciesReview_taggedInDives": {"placeholders": {"species": {"type": "int"}, "dives": {"type": "int"}}},
-  "speciesReview_add": "Add",
-  "speciesReview_dismiss": "Dismiss {name}",
-  "@speciesReview_dismiss": {"placeholders": {"name": {"type": "String"}}},
   "speciesReview_onPhotos": "{count, plural, =1{on 1 photo} other{on {count} photos}}",
   "@speciesReview_onPhotos": {"placeholders": {"count": {"type": "int"}}},
   "speciesReview_onVideos": "{count, plural, =1{on 1 video} other{on {count} videos}}",
   "@speciesReview_onVideos": {"placeholders": {"count": {"type": "int"}}},
   "speciesReview_onPhotosAndVideos": "on {count} photos and videos",
   "@speciesReview_onPhotosAndVideos": {"placeholders": {"count": {"type": "int"}}},
-  "speciesReview_mixed": "({tagged} tagged, {suggested} suggested)",
-  "@speciesReview_mixed": {"placeholders": {"tagged": {"type": "int"}, "suggested": {"type": "int"}}},
-  "speciesReview_itemTagged": "Tagged by the app",
-  "speciesReview_itemSuggested": "Suggested",
-  "speciesReview_confirmed": "Confirmed",
-  "speciesReview_removed": "Removed",
-  "speciesReview_added": "Added",
-  "speciesReview_dismissed": "Dismissed",
   "speciesReview_undo": "Undo",
   "speciesReview_diveNumber": "Dive {number}",
   "@speciesReview_diveNumber": {"placeholders": {"number": {"type": "int"}}},
@@ -35111,8 +35256,32 @@
   "@speciesReview_speciesTagged": {"placeholders": {"count": {"type": "int"}}},
   "speciesReview_summary": "Checked {photos} and {videos}. Tagged {species}; {toReview} to review.",
   "@speciesReview_summary": {"placeholders": {"photos": {"type": "String"}, "videos": {"type": "String"}, "species": {"type": "String"}, "toReview": {"type": "int"}}},
-  "speciesReview_decided": "Decided",
   "speciesReview_saveFailed": "Couldn't save. Try again.",
+  "speciesReview_yes": "Yes",
+  "speciesReview_no": "No",
+  "speciesReview_resultTagged": "Tagged",
+  "speciesReview_resultNotTagged": "Not tagged",
+  "speciesReview_resultSplit": "Tagged on {tagged} of {total}",
+  "@speciesReview_resultSplit": {"description": "A species whose photos got different answers: tagged on some.", "placeholders": {"tagged": {"type": "int"}, "total": {"type": "int"}}},
+  "speciesReview_yesToAll": "Yes to all",
+  "speciesReview_yesToAllDives": "Yes to all dives",
+  "speciesReview_more": "+{count}",
+  "@speciesReview_more": {"description": "The tile at the end of a crop strip; its label reads the full count.", "placeholders": {"count": {"type": "int"}}},
+  "speciesReview_moreLabel": "{count, plural, =1{1 more photo} other{{count} more photos}}",
+  "@speciesReview_moreLabel": {"placeholders": {"count": {"type": "int"}}},
+  "speciesReview_photoOf": "{name}, photo {index} of {total}",
+  "@speciesReview_photoOf": {"placeholders": {"name": {"type": "String"}, "index": {"type": "int"}, "total": {"type": "int"}}},
+  "speciesReview_photoAnswered": "{photo}, {answer}",
+  "@speciesReview_photoAnswered": {"description": "A crop read out once answered: the photo, then Tagged or Not tagged.", "placeholders": {"photo": {"type": "String"}, "answer": {"type": "String"}}},
+  "speciesReview_previewTagged": "The app tagged this",
+  "speciesReview_previewSuggested": "The app suggests this",
+  "speciesReview_openInViewer": "Open in viewer",
+  "speciesReview_notSpecies": "Not {name}",
+  "@speciesReview_notSpecies": {"placeholders": {"name": {"type": "String"}}},
+  "speciesReview_previous": "Previous photo",
+  "speciesReview_next": "Next photo",
+  "speciesReview_position": "{index} of {total}",
+  "@speciesReview_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
   "speciesReview_summaryUnreadable": "{count, plural, =1{1 could not be opened.} other{{count} could not be opened.}}",
   "@speciesReview_summaryUnreadable": {"placeholders": {"count": {"type": "int"}}},
   "speciesBatch_findInDives": "Find species",
@@ -39566,6 +39735,8 @@
   "info_term_cnsStartAdded_body": "Start is the CNS% carried in from earlier dives, already reduced by the time since. This dive is what the dive itself added on top.",
   "info_term_otuWindows_label": "OTU over consecutive diving days",
   "info_term_otuWindows_body": "OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.",
+  "info_term_esot_label": "ESOT (Equivalent Surface Oxygen Time)",
+  "info_term_esot_body": "ESOT weighs each minute by ppO2 to the power 2.285 and carries from dive to dive, recovering between dives until a 12 h rest clears it. DMAC 35 (revision 1, written for working divers) caps it at 660 on a run's first day, 500 on days 2 to 5 and 450 after, and the run's highest day allows 7, 5 or 1 diving days before two days off.",
   "info_term_maxPpO2_label": "Max ppO2",
   "info_term_maxPpO2_body": "The highest oxygen partial pressure breathed during the dive.",
   "info_term_timeAboveLimit_label": "Time above the ppO2 limit",
@@ -40271,5 +40442,207 @@
   "equipment_typePicker_noMatches": "No type matches",
   "@equipment_typePicker_noMatches": {"description": "Shown in the equipment type picker when the search matches no type"},
   "equipment_typePicker_anyType": "Any type",
-  "@equipment_typePicker_anyType": {"description": "Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type"}
+  "@equipment_typePicker_anyType": {"description": "Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type"},
+  "settings_conflict_field_pricesAsOf": "Prices as of",
+  "@settings_conflict_field_pricesAsOf": {"description": "Sync conflict field: the date a dive center's price list was last checked"},
+  "settings_conflict_field_priceKind": "Price type",
+  "@settings_conflict_field_priceKind": {"description": "Sync conflict field: what a price or cost line is for (single dive, package, rental...)"},
+  "settings_conflict_field_priceUnit": "Charged per",
+  "@settings_conflict_field_priceUnit": {"description": "Sync conflict field: what a dive center price is charged per (dive, day, fill, each)"},
+  "settings_conflict_field_amount": "Amount",
+  "@settings_conflict_field_amount": {"description": "Sync conflict field: a price's amount"},
+  "settings_conflict_field_sourcePriceId": "From price",
+  "@settings_conflict_field_sourcePriceId": {"description": "Sync conflict field: the dive center price a trip cost line was made from"},
+  "settings_conflict_field_quantity": "Quantity",
+  "@settings_conflict_field_quantity": {"description": "Sync conflict field: how many of a trip cost line's unit price"},
+  "settings_conflict_field_unitAmount": "Unit price",
+  "@settings_conflict_field_unitAmount": {"description": "Sync conflict field: the price of one unit on a trip cost line"},
+  "settings_conflict_field_costStatus": "Planned or paid",
+  "@settings_conflict_field_costStatus": {"description": "Sync conflict field: whether a trip cost line is planned or paid"},
+  "settings_conflict_field_paidOn": "Paid on",
+  "@settings_conflict_field_paidOn": {"description": "Sync conflict field: the date a trip cost line was paid"},
+  "settings_conflict_field_appliesToCenters": "Offered on dive centers",
+  "@settings_conflict_field_appliesToCenters": {"description": "Sync conflict field: whether a tag is offered on dive centers"},
+  "settings_conflict_field_costCurrency": "Cost currency",
+  "@settings_conflict_field_costCurrency": {"description": "Sync conflict field: the currency of a dive's own cost"},
+  "diveCenters_prices_kind_singleDive": "Single dive",
+  "@diveCenters_prices_kind_singleDive": {"description": "Dive center price kind: the price of one dive"},
+  "diveCenters_prices_kind_divePackage": "Dive package",
+  "@diveCenters_prices_kind_divePackage": {"description": "Dive center price kind: a package of several dives for one price"},
+  "diveCenters_prices_kind_gearRental": "Gear rental",
+  "@diveCenters_prices_kind_gearRental": {"description": "Dive center price kind: renting gear"},
+  "diveCenters_prices_kind_nitrox": "Nitrox fill",
+  "@diveCenters_prices_kind_nitrox": {"description": "Dive center price kind: a nitrox cylinder fill"},
+  "diveCenters_prices_kind_boatFee": "Boat fee",
+  "@diveCenters_prices_kind_boatFee": {"description": "Dive center price kind: a boat fee"},
+  "diveCenters_prices_kind_parkFee": "Park fee",
+  "@diveCenters_prices_kind_parkFee": {"description": "Dive center price kind: a marine park or reserve fee"},
+  "diveCenters_prices_kind_course": "Course",
+  "@diveCenters_prices_kind_course": {"description": "Dive center price kind: a training course"},
+  "diveCenters_prices_kind_custom": "Other",
+  "@diveCenters_prices_kind_custom": {"description": "Dive center price kind: anything else, named by the diver"},
+  "diveCenters_prices_unit_perDive": "per dive",
+  "@diveCenters_prices_unit_perDive": {"description": "Dive center price unit, shown after an amount: EUR 45 per dive"},
+  "diveCenters_prices_unit_perDay": "per day",
+  "@diveCenters_prices_unit_perDay": {"description": "Dive center price unit, shown after an amount: EUR 25 per day"},
+  "diveCenters_prices_unit_perFill": "per fill",
+  "@diveCenters_prices_unit_perFill": {"description": "Dive center price unit, shown after an amount: EUR 8 per fill"},
+  "diveCenters_prices_unit_each": "each",
+  "@diveCenters_prices_unit_each": {"description": "Dive center price unit: the amount is for the whole item (a package, a course, a fee)"},
+  "trips_costs_status_planned": "Planned",
+  "@trips_costs_status_planned": {"description": "Trip cost line status: an estimate, not yet paid"},
+  "trips_costs_status_paid": "Paid",
+  "@trips_costs_status_paid": {"description": "Trip cost line status: money actually paid"},
+  "diveCenters_prices_sectionTitle": "Prices",
+  "@diveCenters_prices_sectionTitle": {"description": "Dive center page: title of the price list card"},
+  "diveCenters_prices_empty": "No prices for this center yet.",
+  "@diveCenters_prices_empty": {"description": "Dive center price card: shown while the center has no prices"},
+  "diveCenters_prices_add": "Add price",
+  "@diveCenters_prices_add": {"description": "Dive center price card: tooltip of the add button"},
+  "diveCenters_prices_asOf": "as of {date}",
+  "@diveCenters_prices_asOf": {"description": "Dive center price card: when the diver last checked the prices, e.g. 'as of Mar 2026'", "placeholders": {"date": {"type": "String"}}},
+  "diveCenters_prices_checkedToday": "Checked today",
+  "@diveCenters_prices_checkedToday": {"description": "Dive center price card editor: sets the prices' as-of date to today"},
+  "diveCenters_prices_clearAsOf": "Clear date",
+  "@diveCenters_prices_clearAsOf": {"description": "Dive center price card editor: removes the prices' as-of date"},
+  "diveCenters_prices_perDive": "{amount} a dive",
+  "@diveCenters_prices_perDive": {"description": "Dive center price card: what one dive costs in a package, e.g. '€40.00 a dive'", "placeholders": {"amount": {"type": "String"}}},
+  "diveCenters_prices_packageName": "{count, plural, =1{{count}-dive package} other{{count}-dive package}}",
+  "@diveCenters_prices_packageName": {"description": "Dive center price: the name of a dive package that has no name of its own", "placeholders": {"count": {"type": "int"}}},
+  "diveCenters_prices_sheetTitleNew": "New price",
+  "@diveCenters_prices_sheetTitleNew": {"description": "Dive center price sheet title when adding"},
+  "diveCenters_prices_sheetTitleEdit": "Edit price",
+  "@diveCenters_prices_sheetTitleEdit": {"description": "Dive center price sheet title when editing"},
+  "diveCenters_prices_kindLabel": "Type",
+  "@diveCenters_prices_kindLabel": {"description": "Dive center price sheet: the kind of price field"},
+  "diveCenters_prices_labelLabel": "Name (optional)",
+  "@diveCenters_prices_labelLabel": {"description": "Dive center price sheet: the diver's own name for the price; blank uses the type"},
+  "diveCenters_prices_diveCountLabel": "Dives in the package",
+  "@diveCenters_prices_diveCountLabel": {"description": "Dive center price sheet: how many dives a package covers"},
+  "diveCenters_prices_amountLabel": "Price",
+  "@diveCenters_prices_amountLabel": {"description": "Dive center price sheet: the amount field; for a package, the whole package's price"},
+  "diveCenters_prices_currencyLabel": "Currency",
+  "@diveCenters_prices_currencyLabel": {"description": "Dive center price sheet: the currency field"},
+  "diveCenters_prices_unitLabel": "Charged",
+  "@diveCenters_prices_unitLabel": {"description": "Dive center price sheet: what the price is charged per (per dive, per day...)"},
+  "diveCenters_prices_notesLabel": "Notes",
+  "@diveCenters_prices_notesLabel": {"description": "Dive center price sheet: notes field"},
+  "diveCenters_prices_amountInvalid": "Enter a price of zero or more",
+  "@diveCenters_prices_amountInvalid": {"description": "Dive center price sheet: error when the price is missing or negative"},
+  "diveCenters_prices_diveCountInvalid": "Enter how many dives, 1 or more",
+  "@diveCenters_prices_diveCountInvalid": {"description": "Dive center price sheet: error when a package has no valid dive count"},
+  "tags_manage_scope_centers": "Dive centers",
+  "@tags_manage_scope_centers": {"description": "Tag scope name: dive centers"},
+  "tags_manage_useForCenters": "Use for dive centers",
+  "@tags_manage_useForCenters": {"description": "Tag editor checkbox: offer the tag on dive centers"},
+  "tags_manage_centerCount": "{count, plural, =0{0 dive centers} =1{{count} dive center} other{{count} dive centers}}",
+  "@tags_manage_centerCount": {"placeholders": {"count": {"type": "int"}}},
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{This tag is on {count} dive center. Turning off \"Use for dive centers\" removes it from that dive center.} other{This tag is on {count} dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.}}",
+  "@tags_manage_narrowDialog_centers": {"placeholders": {"count": {"type": "int"}}},
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" will be removed from {count, plural, =1{{count} dive center} other{{count} dive centers}}. This cannot be undone.",
+  "@tags_manage_deleteMessage_centers": {"placeholders": {"tagName": {"type": "String"}, "count": {"type": "int"}}},
+  "tags_manage_bulkDeleteMessage_centers": "These tags will be removed from {count, plural, =1{{count} dive center} other{{count} dive centers}} total. This cannot be undone.",
+  "@tags_manage_bulkDeleteMessage_centers": {"placeholders": {"count": {"type": "int"}}},
+  "tags_manage_mergeAffected_centers": "This will affect {count, plural, =1{{count} dive center} other{{count} dive centers}} total.",
+  "@tags_manage_mergeAffected_centers": {"placeholders": {"count": {"type": "int"}}},
+  "query_centers_tags": "Tags",
+  "@query_centers_tags": {"description": "Query language: a dive center's tags relation"},
+  "diveCenters_detail_showCentersWith": "Show dive centers tagged {tag}",
+  "@diveCenters_detail_showCentersWith": {"description": "Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag", "placeholders": {"tag": {"type": "String"}}},
+  "enum_sortField_singleDivePrice": "Single-dive price",
+  "@enum_sortField_singleDivePrice": {"description": "Dive center list sort field: by the center's single-dive price"},
+  "diveLog_edit_row_cost": "Cost",
+  "@diveLog_edit_row_cost": {"description": "Dive Details card: what the diver paid for this dive on its own"},
+  "diveLog_edit_row_costCurrency": "Currency",
+  "@diveLog_edit_row_costCurrency": {"description": "Dive Details card: the currency of the dive's cost"},
+  "diveLog_edit_costFromPriceList": "From the center's price list",
+  "@diveLog_edit_costFromPriceList": {"description": "Dive Details card: tooltip of the offer to fill the cost from the dive center's single-dive price"},
+  "diveLog_detail_label_cost": "Cost",
+  "@diveLog_detail_label_cost": {"description": "Dive detail: label of the dive's own cost"},
+  "trips_detail_tab_costs": "Costs",
+  "@trips_detail_tab_costs": {"description": "Trip page tab: the trip's costs"},
+  "trips_costs_empty": "Record what this trip costs: packages, rentals, fees. Planned lines are an estimate; paid lines count as spent.",
+  "@trips_costs_empty": {"description": "Trip Costs tab: shown while the trip has no costs"},
+  "trips_costs_addLine": "Add line",
+  "@trips_costs_addLine": {"description": "Trip Costs tab: button that adds a cost line"},
+  "trips_costs_estimate": "Estimate from prices",
+  "@trips_costs_estimate": {"description": "Trip Costs tab: button that builds planned lines from a dive center's prices"},
+  "trips_costs_markPaid": "Mark paid",
+  "@trips_costs_markPaid": {"description": "Trip Costs tab: marks a planned line as paid"},
+  "trips_costs_totalPaid": "Paid {amount}",
+  "@trips_costs_totalPaid": {"description": "Trip Costs tab totals: money paid in one currency", "placeholders": {"amount": {"type": "String"}}},
+  "trips_costs_totalPlanned": "Planned {amount}",
+  "@trips_costs_totalPlanned": {"description": "Trip Costs tab totals: planned (estimated) money in one currency", "placeholders": {"amount": {"type": "String"}}},
+  "trips_costs_perDive": "{amount} a dive over {count, plural, =1{{count} dive} other{{count} dives}}",
+  "@trips_costs_perDive": {"description": "Trip Costs tab totals: money paid per logged dive", "placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}}},
+  "trips_costs_fillsRow": "{count, plural, =1{{count} fill (from cylinders)} other{{count} fills (from cylinders)}}",
+  "@trips_costs_fillsRow": {"description": "Trip Costs tab: the row summing the trip's cylinder fills with a cost", "placeholders": {"count": {"type": "int"}}},
+  "trips_costs_diveRow": "Dive {number} (own cost)",
+  "@trips_costs_diveRow": {"description": "Trip Costs tab: a dive on the trip with its own cost", "placeholders": {"number": {"type": "int"}}},
+  "trips_costs_diveRowUnnumbered": "A dive (own cost)",
+  "@trips_costs_diveRowUnnumbered": {"description": "Trip Costs tab: a dive with no number with its own cost"},
+  "trips_costs_onSideTrip": "On {name}",
+  "@trips_costs_onSideTrip": {"description": "Trip Costs tab: a line that belongs to a side trip", "placeholders": {"name": {"type": "String"}}},
+  "trips_costs_errorLoading": "Couldn't load the costs",
+  "@trips_costs_errorLoading": {"description": "Trip Costs tab: the costs could not be read"},
+  "trips_costs_sheetTitleNew": "New cost line",
+  "@trips_costs_sheetTitleNew": {"description": "Trip cost line sheet title when adding"},
+  "trips_costs_sheetTitleEdit": "Edit cost line",
+  "@trips_costs_sheetTitleEdit": {"description": "Trip cost line sheet title when editing"},
+  "trips_costs_descriptionLabel": "What it was for",
+  "@trips_costs_descriptionLabel": {"description": "Trip cost line sheet: what the money was for"},
+  "trips_costs_centerLabel": "Dive center (optional)",
+  "@trips_costs_centerLabel": {"description": "Trip cost line sheet: the dive center charged, optional"},
+  "trips_costs_noCenter": "None",
+  "@trips_costs_noCenter": {"description": "Trip cost line sheet: no dive center chosen"},
+  "trips_costs_quantityLabel": "Quantity",
+  "@trips_costs_quantityLabel": {"description": "Trip cost line sheet: how many"},
+  "trips_costs_unitAmountLabel": "Price each",
+  "@trips_costs_unitAmountLabel": {"description": "Trip cost line sheet: the price of one"},
+  "trips_costs_paidOnLabel": "Paid on",
+  "@trips_costs_paidOnLabel": {"description": "Trip cost line sheet: the date a line was paid"},
+  "trips_costs_quantityInvalid": "Enter a quantity above zero",
+  "@trips_costs_quantityInvalid": {"description": "Trip cost line sheet: error for a missing or non-positive quantity"},
+  "trips_costs_estimate_center": "Dive center",
+  "@trips_costs_estimate_center": {"description": "Estimate sheet: the dive center whose prices are used"},
+  "trips_costs_estimate_dives": "Dives on the trip",
+  "@trips_costs_estimate_dives": {"description": "Estimate sheet: how many dives the trip is expected to hold"},
+  "trips_costs_estimate_currency": "Prices in",
+  "@trips_costs_estimate_currency": {"description": "Estimate sheet: which currency's dive prices to combine"},
+  "trips_costs_estimate_suggested": "Cheapest mix of dives",
+  "@trips_costs_estimate_suggested": {"description": "Estimate sheet: heading of the cheapest mix of dive packages"},
+  "trips_costs_estimate_total": "{amount} for {count, plural, =1{{count} dive} other{{count} dives}}",
+  "@trips_costs_estimate_total": {"description": "Estimate sheet: total of the suggested mix and how many dives it buys", "placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}}},
+  "trips_costs_estimate_singles": "{count, plural, =1{{count} single dive} other{{count} single dives}}: {amount}",
+  "@trips_costs_estimate_singles": {"description": "Estimate sheet: what the same dives cost bought one at a time", "placeholders": {"amount": {"type": "String"}, "count": {"type": "int"}}},
+  "trips_costs_estimate_extras": "Also add",
+  "@trips_costs_estimate_extras": {"description": "Estimate sheet: heading of the center's other prices to add"},
+  "trips_costs_estimate_add": "Add as planned lines",
+  "@trips_costs_estimate_add": {"description": "Estimate sheet: adds the chosen prices as planned lines"},
+  "trips_costs_estimate_noDivePrices": "This center has no dive prices yet.",
+  "@trips_costs_estimate_noDivePrices": {"description": "Estimate sheet: the chosen center has no dive prices"},
+  "trips_costs_estimate_noCenters": "No dive center has prices yet. Add them on a center's page.",
+  "@trips_costs_estimate_noCenters": {"description": "Estimate sheet: no dive center has prices yet"},
+  "insights_spending_title": "Dive spending",
+  "@insights_spending_title": {"description": "Insights section title: what diving has cost"},
+  "insights_spending_subtitle": "Paid trip costs, fills and dives",
+  "@insights_spending_subtitle": {"description": "Insights Dive spending subtitle"},
+  "insights_spending_total": "Spent",
+  "@insights_spending_total": {"description": "Insights Dive spending: label under the total spent"},
+  "insights_spending_perDive": "Per dive",
+  "@insights_spending_perDive": {"description": "Insights Dive spending: label under the cost per dive"},
+  "insights_spending_byYear": "By year",
+  "@insights_spending_byYear": {"description": "Insights Dive spending: heading of the per-year chart"},
+  "insights_spending_byCenter": "By dive center",
+  "@insights_spending_byCenter": {"description": "Insights Dive spending: heading of the per-center list"},
+  "insights_spending_noCenter": "No dive center",
+  "@insights_spending_noCenter": {"description": "Insights Dive spending: money with no dive center"},
+  "insights_spending_empty": "No costs recorded yet. Add them on a trip's Costs tab or a dive's Details.",
+  "@insights_spending_empty": {"description": "Insights Dive spending: shown with no costs recorded"},
+  "insights_spending_error": "Couldn't load dive spending",
+  "@insights_spending_error": {"description": "Insights Dive spending: the report could not be read"},
+  "diveCenters_prices_diveCountTooMany": "A package covers at most {max} dives",
+  "@diveCenters_prices_diveCountTooMany": {"description": "Dive center price sheet: error when a package's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
+  "trips_costs_estimate_divesTooMany": "Enter {max} dives or fewer",
+  "@trips_costs_estimate_divesTooMany": {"description": "Trip cost estimate sheet: error when the trip's dive count is above the limit", "placeholders": {"max": {"type": "int"}}}
 }

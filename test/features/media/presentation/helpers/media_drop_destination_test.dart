@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/helpers/media_drop_destination.dart';
 
-MediaDropDestination? _destinationFor(
+MediaDropDestination _destinationFor(
   String? routeName,
   String location, {
   Map<String, String> pathParameters = const {},
@@ -56,7 +56,11 @@ void main() {
       );
     });
 
-    test('a selected item is not one while a narrow window hides it', () {
+    // Issue #5374: a drop with no dive or site on screen opens the Media
+    // section's importer rather than a hint saying where to drop.
+    const library = MediaDropDestination();
+
+    test('a selected item the narrow window hides goes to the library', () {
       // Below the master-detail breakpoint the list stands alone, so the
       // selected id left in the URL names a dive the user cannot see.
       expect(
@@ -65,7 +69,7 @@ void main() {
           '/dives?selected=dive-1',
           detailPaneVisible: false,
         ),
-        isNull,
+        library,
       );
       expect(
         _destinationFor(
@@ -73,7 +77,7 @@ void main() {
           '/sites?selected=site-1',
           detailPaneVisible: false,
         ),
-        isNull,
+        library,
       );
     });
 
@@ -89,47 +93,130 @@ void main() {
       );
     });
 
-    test('a list with nothing selected is not a media destination', () {
-      expect(_destinationFor('dives', '/dives'), isNull);
-      expect(_destinationFor('sites', '/sites'), isNull);
+    test('a list with nothing selected goes to the library', () {
+      expect(_destinationFor('dives', '/dives'), library);
+      expect(_destinationFor('sites', '/sites'), library);
     });
 
-    test('a selected item being edited is not one', () {
-      expect(_destinationFor('dives', '/dives?selected=d&mode=edit'), isNull);
+    test('a selected item being edited in the pane takes the drop', () {
+      // The pane shows the record's own page, unlocked, whose open sitting
+      // holds the files until Save, as a drop on its detail page does.
+      expect(
+        _destinationFor('dives', '/dives?selected=d&mode=edit'),
+        const MediaDropDestination(target: DiveAttachTarget('d')),
+      );
+      expect(
+        _destinationFor('sites', '/sites?selected=s&mode=edit'),
+        const MediaDropDestination(target: SiteAttachTarget('s')),
+      );
+    });
+
+    test('a site shown in the dive list pane takes the drop', () {
+      // `&site=` swaps the selected dive's detail for that site's page.
+      expect(
+        _destinationFor('dives', '/dives?selected=d&site=s'),
+        const MediaDropDestination(target: SiteAttachTarget('s')),
+      );
+      expect(
+        _destinationFor('dives', '/dives?selected=d&site=s&mode=edit'),
+        const MediaDropDestination(target: SiteAttachTarget('s')),
+      );
+      expect(
+        _destinationFor('dives', '/dives?selected=d&site='),
+        const MediaDropDestination(target: DiveAttachTarget('d')),
+      );
+      expect(
+        _destinationFor(
+          'dives',
+          '/dives?selected=d&site=s',
+          detailPaneVisible: false,
+        ),
+        library,
+      );
+    });
+
+    test('a gear item page attaches to that item', () {
+      expect(
+        _destinationFor(
+          'equipmentDetail',
+          '/equipment/g1',
+          pathParameters: {'equipmentId': 'g1'},
+          detailPaneVisible: false,
+        ),
+        const MediaDropDestination(target: EquipmentAttachTarget('g1')),
+      );
+    });
+
+    test('the equipment list attaches to the item its pane shows', () {
+      expect(
+        _destinationFor('equipment', '/equipment?selected=g1'),
+        const MediaDropDestination(target: EquipmentAttachTarget('g1')),
+      );
+      expect(
+        _destinationFor('equipment', '/equipment?selected=g1&mode=edit'),
+        const MediaDropDestination(target: EquipmentAttachTarget('g1')),
+      );
+      expect(
+        _destinationFor(
+          'equipment',
+          '/equipment?selected=g1',
+          detailPaneVisible: false,
+        ),
+        library,
+      );
+      expect(_destinationFor('equipment', '/equipment'), library);
+      expect(_destinationFor('equipment', '/equipment?mode=new'), library);
+      // The Sets tab's pane shows a set, which owns no photos.
+      expect(
+        _destinationFor('equipment', '/equipment?setSelected=s1'),
+        library,
+      );
     });
 
     test('asks about the section the route belongs to', () {
       final asked = <String>[];
-      mediaDropDestinationForRoute(
-        routeName: 'sites',
-        pathParameters: const {},
-        uri: Uri.parse('/sites?selected=s'),
-        isDetailVisible: (section) {
-          asked.add(section);
-          return true;
-        },
-      );
-      expect(asked, ['sites']);
+      for (final (route, location) in [
+        ('sites', '/sites?selected=s'),
+        ('equipment', '/equipment?selected=g'),
+      ]) {
+        mediaDropDestinationForRoute(
+          routeName: route,
+          pathParameters: const {},
+          uri: Uri.parse(location),
+          isDetailVisible: (section) {
+            asked.add(section);
+            return true;
+          },
+        );
+      }
+      expect(asked, ['sites', 'equipment']);
     });
 
-    test('a create pane is not a media destination', () {
-      expect(_destinationFor('dives', '/dives?mode=new'), isNull);
+    test('a create pane goes to the library', () {
+      // The new dive or site is not saved yet, so it cannot own the files.
+      expect(_destinationFor('dives', '/dives?mode=new'), library);
+      expect(_destinationFor('dives', '/dives?selected=d&mode=new'), library);
+      expect(_destinationFor('sites', '/sites?mode=new'), library);
+      expect(_destinationFor('newDive', '/dives/new'), library);
     });
 
-    test('pages under a dive, such as its editor, are not one', () {
-      expect(
-        _destinationFor(
-          'editDive',
-          '/dives/dive-1/edit',
-          pathParameters: {'diveId': 'dive-1'},
-        ),
-        isNull,
-      );
-    });
+    test(
+      'pages under a dive, such as its profile editor, go to the library',
+      () {
+        expect(
+          _destinationFor(
+            'editProfile',
+            '/dives/dive-1/edit-profile',
+            pathParameters: {'diveId': 'dive-1'},
+          ),
+          library,
+        );
+      },
+    );
 
-    test('other sections are not media destinations', () {
-      expect(_destinationFor('equipment', '/equipment'), isNull);
-      expect(_destinationFor(null, '/home'), isNull);
+    test('every other screen goes to the library', () {
+      expect(_destinationFor('statistics', '/statistics'), library);
+      expect(_destinationFor(null, '/home'), library);
     });
   });
 

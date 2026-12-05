@@ -3,7 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/maps/presentation/widgets/map_compass_button.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_style_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
 
 /// The standard column of on-map buttons: the map style switcher, then Show
@@ -31,7 +31,7 @@ class MapCornerControls extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const MapStyleButton(),
+        const MapLayersButton(),
         if (onLocated != null) ...[
           const SizedBox(height: 8),
           _RoundControl(
@@ -47,7 +47,7 @@ class MapCornerControls extends StatelessWidget {
   }
 }
 
-/// The round, raised face [MapStyleButton] and [MapCompassButton] wear, so a
+/// The round, raised face [MapLayersButton] and [MapCompassButton] wear, so a
 /// button set among them reads as part of the same column.
 class _RoundControl extends StatelessWidget {
   const _RoundControl({required this.child});

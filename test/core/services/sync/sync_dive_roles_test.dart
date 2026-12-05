@@ -8,6 +8,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 
 import '../../../helpers/changeset_test_helpers.dart';
 import '../../../helpers/fake_cloud_storage_provider.dart';
@@ -121,7 +122,11 @@ void main() {
       final rows = await db.customSelect('SELECT id FROM dive_roles').get();
       final ids = rows.map((r) => r.read<String>('id')).toSet();
       expect(ids, isNot(contains('role-1')));
-      expect(ids.length, 9, reason: 'built-ins survive an adopt wipe');
+      expect(
+        ids,
+        DiveRole.builtInIds.toSet(),
+        reason: 'built-ins survive an adopt wipe',
+      );
     });
 
     test('per-record plumbing: fetchRecord, recordIdsFor, deleteRecord, '

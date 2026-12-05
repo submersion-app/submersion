@@ -68,6 +68,25 @@ class _RunFailsService extends BulkConditionsService {
   }) async => throw StateError('run exploded');
 }
 
+/// Fails the two counts only the confirm dialog reads, so a flow that skips
+/// the dialog proves it never asked for them.
+class _DialogCountsFailService extends BulkConditionsService {
+  _DialogCountsFailService({
+    required super.diveRepository,
+    required super.weatherService,
+  });
+
+  @override
+  Future<int> countWithoutLocation({
+    String? diverId,
+    Set<String>? diveIds,
+  }) async => throw StateError('dialog-only count');
+
+  @override
+  Future<int> countLogged(Set<String> diveIds) async =>
+      throw StateError('dialog-only count');
+}
+
 void main() {
   late AppDatabase db;
   late DiveRepository repository;
@@ -133,6 +152,7 @@ void main() {
   Widget hostFor(
     BulkConditionsService service, {
     Set<String>? diveIds,
+    bool confirm = true,
     void Function(BulkActionOutcome)? onOutcome,
   }) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -146,6 +166,7 @@ void main() {
               context: context,
               service: service,
               diveIds: diveIds,
+              confirm: confirm,
             );
             onOutcome?.call(outcome);
           },
@@ -157,6 +178,7 @@ void main() {
 
   ({Widget widget, List<Uri> requests}) harness({
     Set<String>? diveIds,
+    bool confirm = true,
     void Function(BulkActionOutcome)? onOutcome,
   }) {
     final requests = <Uri>[];
@@ -170,7 +192,12 @@ void main() {
       requestDelay: Duration.zero,
     );
     return (
-      widget: hostFor(service, diveIds: diveIds, onOutcome: onOutcome),
+      widget: hostFor(
+        service,
+        diveIds: diveIds,
+        confirm: confirm,
+        onOutcome: onOutcome,
+      ),
       requests: requests,
     );
   }
@@ -570,6 +597,79 @@ void main() {
           (db.select(db.dives)..where((t) => t.id.equals(id))).getSingle();
       expect((await row('d1')).humidity, 70.0);
       expect((await row('other')).humidity, isNull);
+    });
+
+    // The import summary's row is itself the request (#5336), so it starts
+    // the run without asking a second time.
+    testWidgets('without confirm, fills straight away and never asks', (
+      tester,
+    ) async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('d1', 's1', DateTime.utc(2024, 6, 15, 9));
+      BulkActionOutcome? outcome;
+
+      final (:widget, :requests) = harness(
+        diveIds: {'d1'},
+        confirm: false,
+        onOutcome: (o) => outcome = o,
+      );
+      await tester.pumpWidget(widget);
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Fetch conditions?'), findsNothing);
+      expect(find.text('Conditions fetched'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(outcome, BulkActionOutcome.completed);
+      expect(requests, hasLength(1));
+      final row = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals('d1'))).getSingle();
+      expect(row.humidity, 70.0);
+    });
+
+    testWidgets('without confirm, skips the counts only the dialog reads', (
+      tester,
+    ) async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('d1', 's1', DateTime.utc(2024, 6, 15, 9));
+      BulkActionOutcome? outcome;
+      final service = _DialogCountsFailService(
+        diveRepository: repository,
+        weatherService: WeatherService(
+          client: MockClient((_) async => http.Response(_payload(), 200)),
+        ),
+      );
+
+      await tester.pumpWidget(
+        hostFor(
+          service,
+          diveIds: {'d1'},
+          confirm: false,
+          onOutcome: (o) => outcome = o,
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(outcome, BulkActionOutcome.completed);
+    });
+
+    // The import summary's row has no selection to speak of (#5336).
+    testWidgets('without confirm, nothing to fill is not worded as a '
+        'selection', (tester) async {
+      await insertSite('s1', 12.5, -68.25);
+      final (:widget, :requests) = harness(diveIds: {'gone'}, confirm: false);
+      await tester.pumpWidget(widget);
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No dives are missing conditions.'), findsOneWidget);
+      expect(requests, isEmpty);
     });
 
     testWidgets('says none of the selection is missing conditions', (

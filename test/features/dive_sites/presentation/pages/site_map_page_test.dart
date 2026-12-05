@@ -15,7 +15,7 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_style_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -271,7 +271,7 @@ void main() {
       find.descendant(of: find.byType(AppBar), matching: button),
       findsNothing,
     );
-    final style = tester.getRect(find.byType(MapStyleButton));
+    final style = tester.getRect(find.byType(MapLayersButton));
     final locate = tester.getRect(button);
     expect(locate.center.dx, closeTo(style.center.dx, 1));
     expect(locate.top, greaterThan(style.bottom));

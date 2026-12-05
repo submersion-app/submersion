@@ -13,6 +13,7 @@ import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_list_page.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_banner.dart';
+import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
@@ -147,6 +148,7 @@ void main() {
     List<Override> baseOverrides(
       List<TripWithStats> trips, {
       Map<String, ({int done, int total})> checklistProgress = const {},
+      ListViewMode mode = ListViewMode.detailed,
     }) {
       final overrides = <Override>[
         sharedPreferencesProvider.overrideWithValue(prefs),
@@ -158,7 +160,7 @@ void main() {
         sortedFilteredTripsProvider.overrideWith(
           (ref) => AsyncValue.data(trips),
         ),
-        tripListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
+        tripListViewModeProvider.overrideWith((ref) => mode),
         tripTableConfigProvider.overrideWith(
           (ref) => _TestTripTableConfigNotifier(),
         ),
@@ -311,6 +313,189 @@ void main() {
 
       expect(find.text('Upcoming'), findsNothing);
       expect(find.text('Past Trips'), findsNothing);
+    });
+
+    // Upcoming and in-progress rows carry a stripe on their leading edge in
+    // every list view, so they read apart from past trips (#5384).
+    Finder stripeInRowOf(String tripName) => find.descendant(
+      of: find.ancestor(
+        of: find.text(tripName),
+        matching: find.byType(KeyboardListItem),
+      ),
+      matching: find.byKey(upcomingTripStripeKey),
+    );
+
+    for (final mode in [
+      ListViewMode.detailed,
+      ListViewMode.compact,
+      ListViewMode.dense,
+    ]) {
+      testWidgets('${mode.name}: upcoming rows carry the stripe, past rows '
+          'do not', (tester) async {
+        await setMobileSize(tester);
+        final trips = [
+          TripWithStats(trip: upcomingTrip),
+          TripWithStats(trip: inProgressTrip),
+          TripWithStats(trip: pastTrip),
+        ];
+
+        await tester.pumpWidget(
+          _buildTestWidget(overrides: baseOverrides(trips, mode: mode)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(stripeInRowOf('Cozumel'), findsOneWidget);
+        expect(stripeInRowOf('Bonaire'), findsOneWidget);
+        expect(stripeInRowOf('Truk Lagoon'), findsNothing);
+      });
+    }
+
+    testWidgets('table: upcoming rows carry the stripe, past rows do not', (
+      tester,
+    ) async {
+      // Table view has no section headers, so the stripe is the only thing
+      // telling upcoming trips from past ones there (#5384).
+      await setMobileSize(tester);
+      await tester.pumpWidget(
+        _buildTestWidget(
+          overrides: baseOverrides([
+            TripWithStats(trip: upcomingTrip),
+            TripWithStats(trip: inProgressTrip),
+            TripWithStats(trip: pastTrip),
+          ], mode: ListViewMode.table),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder stripeInTableRowOf(String tripName) => find.descendant(
+        of: find.ancestor(
+          of: find.text(tripName),
+          matching: find.byType(UpcomingTripStripe),
+        ),
+        matching: find.byKey(upcomingTripStripeKey),
+      );
+      expect(stripeInTableRowOf('Cozumel'), findsOneWidget);
+      expect(stripeInTableRowOf('Bonaire'), findsOneWidget);
+      expect(stripeInTableRowOf('Truk Lagoon'), findsNothing);
+      expect(find.byKey(upcomingTripStripeKey), findsNWidgets(2));
+    });
+
+    testWidgets('a trip ending today keeps the stripe; one that ended '
+        'yesterday loses it', (tester) async {
+      await setMobileSize(tester);
+      // A fixed clock, so the dates built here and the list's own clock read
+      // fall on the same day even when the run straddles midnight.
+      await withClock(Clock.fixed(DateTime(2026, 3, 10, 12)), () async {
+        final now = clock.now();
+        final endsToday = Trip(
+          id: 'trip-ends-today',
+          name: 'Ends Today',
+          startDate: _dayOffset(-5),
+          endDate: _dayOffset(0),
+          createdAt: now,
+          updatedAt: now,
+        );
+        final endedYesterday = Trip(
+          id: 'trip-ended-yesterday',
+          name: 'Ended Yesterday',
+          startDate: _dayOffset(-6),
+          endDate: _dayOffset(-1),
+          createdAt: now,
+          updatedAt: now,
+        );
+
+        await tester.pumpWidget(
+          _buildTestWidget(
+            overrides: baseOverrides([
+              TripWithStats(trip: endsToday),
+              TripWithStats(trip: endedYesterday),
+            ]),
+          ),
+        );
+        await tester.pumpAndSettle();
+      });
+
+      expect(stripeInRowOf('Ends Today'), findsOneWidget);
+      expect(stripeInRowOf('Ended Yesterday'), findsNothing);
+    });
+
+    testWidgets('a row built after midnight still matches its section', (
+      tester,
+    ) async {
+      // The list splits its sections once per build, but ListView.builder
+      // builds rows lazily. A row scrolled into view after midnight must
+      // still be marked as the Upcoming section it sits in (#5384).
+      await setMobileSize(tester);
+      final day = DateTime(2026, 3, 10);
+      final created = DateTime(2026, 1, 1);
+      Trip trip(String id, String name, int start, int end) => Trip(
+        id: id,
+        name: name,
+        startDate: DateTime(day.year, day.month, day.day + start),
+        endDate: DateTime(day.year, day.month, day.day + end),
+        createdAt: created,
+        updatedAt: created,
+      );
+      // Enough longer trips, starting earlier, to push the target row well
+      // below the first screen and its cache extent.
+      final trips = [
+        for (var i = 0; i < 12; i++)
+          TripWithStats(trip: trip('long-$i', 'Long $i', -30, 5)),
+        TripWithStats(trip: trip('ends-today', 'Ends Today', -1, 0)),
+      ];
+
+      await withClock(Clock.fixed(DateTime(2026, 3, 10, 23, 59)), () async {
+        await tester.pumpWidget(
+          _buildTestWidget(overrides: baseOverrides(trips)),
+        );
+        await tester.pumpAndSettle();
+      });
+      expect(find.text('Ends Today'), findsNothing);
+
+      await withClock(Clock.fixed(DateTime(2026, 3, 11, 0, 1)), () async {
+        await tester.scrollUntilVisible(
+          find.text('Ends Today'),
+          300,
+          scrollable: find
+              .descendant(
+                of: find.byType(ListView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+      });
+
+      expect(stripeInRowOf('Ends Today'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Ends Today'),
+          matching: find.byType(KeyboardListItem),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Ends Today'),
+            matching: find.byType(KeyboardListItem),
+          ),
+          matching: find.byType(UpcomingTripBanner),
+        ),
+        findsOneWidget,
+      );
+      // The banner counts from the same date as the section, so it reads
+      // "In progress" rather than a zero-day countdown.
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Ends Today'),
+            matching: find.byType(KeyboardListItem),
+          ),
+          matching: find.text('In progress'),
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

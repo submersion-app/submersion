@@ -799,6 +799,45 @@ Each track is one `media_identifications` row with its time range, the box at
 each sample packed into `track_path`, and any species the diver gave it from
 the frame (`claimed_species_id`).
 
+### Carrying on in the background (issue #5334)
+
+The service runs three lanes, picked in this order: the viewer's requests
+(newest first), scans carried on in the background (oldest first, in
+`media_identification_carry_on.dart`), and a Find species run's media (oldest
+first). A carried-on scan stops after its chunk when a viewer request
+arrives, and goes back first in its lane.
+
+- **Leaving a video.** A viewer's video scan that had started (`_Job.started`)
+  and stops because the diver left is not finished: it moves to the head of
+  the carry-on lane and goes on from the stored stretches. A request that
+  never started is still dropped. Coming back while it waits or runs takes it
+  over as the viewer's scan, following the playhead again.
+- **No downloads.** A carried-on scan reads the video through
+  `resolveStoredVideo` (`storedVideoFileOf` in `carry_on_providers.dart`):
+  a local file, a Photos original held here or a copy already cached. A
+  video with no copy here is left unfinished until it is opened again. A
+  service given no `resolveStoredVideo` (the Identify session) never carries
+  on.
+- **Holding back.** `BackgroundHolds` (one for the app) is held while a video
+  plays in the viewer (`VideoPlayheadReporter`), while live naming lasts and
+  while an Identify session is open; carried-on scans wait while any hold is
+  open. A Find species run is not held.
+- **Background and heat.** In the background a carried-on scan stops and
+  waits for `appResumed` (called from the app's lifecycle handler). Too warm,
+  every carried-on scan is dropped for the session; the next launch carries
+  them on. Identify on opening switched off does not stop a scan already
+  started.
+- **Find species.** A run asking for a video waiting in the carry-on lane
+  takes it over with its own file rules (it may download); cancelling the
+  run hands it back. A run asking for one running joins it.
+- **After a restart.** `runIdentificationLaunchSteps`, and each logbook opened
+  later, call `resumeUnfinishedScans` (`unfinished_scan_sweep.dart`): the
+  video runs this device made whose stretches do not cover the video
+  (`unfinishedVideoMediaIds`), last worked on at or after a cutoff kept in
+  shared preferences (`species_id_carry_on_cutoff_ms`, written once on the
+  first launch of a version with this). Older unfinished scans resume only
+  when opened.
+
 On a 4K clip on an M-series Mac, pass 1 runs at about ten times real time.
 Pass 2 costs about 85 ms a moment, so a dense school (about 500 moments in 50
 seconds) takes most of the time. Neither has been measured on a phone.

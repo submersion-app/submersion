@@ -1,6 +1,10 @@
 import 'package:latlong2/latlong.dart';
+import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
 import 'package:submersion/features/maps/data/repositories/offline_map_repository.dart';
+import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/domain/entities/cached_region.dart';
 import 'package:uuid/uuid.dart';
@@ -48,6 +52,11 @@ class DownloadState {
   final int totalTiles;
   final int failedTiles;
   final double tilesPerSecond;
+
+  /// The depth squares saved so far, once the tiles are done and the region
+  /// keeps depth (issue #5356), out of [depthSquaresTotal]; zero otherwise.
+  final int depthSquaresDone;
+  final int depthSquaresTotal;
   final String? regionName;
   final String? error;
 
@@ -58,6 +67,8 @@ class DownloadState {
     this.totalTiles = 0,
     this.failedTiles = 0,
     this.tilesPerSecond = 0.0,
+    this.depthSquaresDone = 0,
+    this.depthSquaresTotal = 0,
     this.regionName,
     this.error,
   });
@@ -69,6 +80,8 @@ class DownloadState {
     int? totalTiles,
     int? failedTiles,
     double? tilesPerSecond,
+    int? depthSquaresDone,
+    int? depthSquaresTotal,
     String? regionName,
     String? error,
     bool clearError = false,
@@ -80,6 +93,8 @@ class DownloadState {
       totalTiles: totalTiles ?? this.totalTiles,
       failedTiles: failedTiles ?? this.failedTiles,
       tilesPerSecond: tilesPerSecond ?? this.tilesPerSecond,
+      depthSquaresDone: depthSquaresDone ?? this.depthSquaresDone,
+      depthSquaresTotal: depthSquaresTotal ?? this.depthSquaresTotal,
       regionName: regionName ?? this.regionName,
       error: clearError ? null : (error ?? this.error),
     );
@@ -121,7 +136,8 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
 
   /// Download tiles for a rectangular region into a store of its own.
   ///
-  /// [urlTemplate] is the tile server's URL template (e.g., OpenStreetMap).
+  /// [sources] are the tile layers to save: the basemap and any chart
+  /// overlays the region keeps offline (`regionTileSources`).
   ///
   /// The region's id is minted here, before the download, because the store
   /// that holds its tiles is named after it. Everything after that point is
@@ -136,7 +152,8 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
     required double maxLng,
     required int minZoom,
     required int maxZoom,
-    required String urlTemplate,
+    required List<RegionTileSource> sources,
+    bool includeDepth = false,
   }) async {
     final regionId = _uuid.v4();
     // A cancellation belongs to the download it was aimed at. The service
@@ -155,6 +172,8 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
         totalTiles: 0,
         failedTiles: 0,
         tilesPerSecond: 0.0,
+        depthSquaresDone: 0,
+        depthSquaresTotal: 0,
         regionName: name,
         clearError: true,
       );
@@ -165,7 +184,7 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
         northEast: LatLng(maxLat, maxLng),
         minZoom: minZoom,
         maxZoom: maxZoom,
-        urlTemplate: urlTemplate,
+        sources: sources,
       );
 
       // Cancelling during setup used to be a cancel in name only. The
@@ -208,6 +227,40 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
         await _cacheService.discardRegionDownload(regionId);
         _clearStateIfCurrent(regionId);
         return;
+      }
+
+      // Depth for the region, pinned so it stays offline (issue #5356). A
+      // cancel during it discards the region like a cancel during the tiles.
+      // A failure loses the depth alone: the tiles are already here, and
+      // throwing them away over missing depth would cost the diver far more.
+      final depth = includeDepth ? _depthStore() : null;
+      if (depth != null) {
+        try {
+          await depth.downloadRegion(
+            regionId,
+            LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng)),
+            isCancelled: () => _cancelledRegionIds.contains(regionId),
+            // The tile figures stay at their end; this line on the card is
+            // what shows the download is still working.
+            onProgress: (done, total) {
+              if (_isCurrent(regionId)) {
+                state = state.copyWith(
+                  depthSquaresDone: done,
+                  depthSquaresTotal: total,
+                  tilesPerSecond: 0.0,
+                );
+              }
+            },
+          );
+        } catch (_) {
+          await _releaseDepth(regionId);
+        }
+        if (_cancelledRegionIds.contains(regionId)) {
+          await _releaseDepth(regionId);
+          await _cacheService.discardRegionDownload(regionId);
+          _clearStateIfCurrent(regionId);
+          return;
+        }
       }
 
       // A real measurement of the region's own store, which is what per-region
@@ -282,12 +335,20 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
   /// error the diver sees: a cleanup that fails on the way out would otherwise
   /// replace the reason the download failed.
   Future<void> _discardQuietly(String regionId) async {
+    await _releaseDepth(regionId);
     try {
       await _cacheService.discardRegionDownload(regionId);
     } catch (_) {
       // Reported through the orphan sweep instead, which will find the store.
     }
   }
+
+  RegionDepthStore? _depthStore() => _ref.read(regionDepthStoreProvider);
+
+  /// Lets go of a region's pinned depth. Never throws: a failure leaves pins
+  /// that only keep some grids from eviction, not a broken region.
+  Future<void> _releaseDepth(String regionId) =>
+      releaseRegionDepth(_ref, regionId);
 
   /// Cancel an ongoing download.
   Future<void> cancelDownload() async {
@@ -345,7 +406,7 @@ final tileCountEstimateProvider =
         LatLng northEast,
         int minZoom,
         int maxZoom,
-        String urlTemplate,
+        List<RegionTileSource> sources,
       })
     >((ref, params) async {
       final service = ref.watch(tileCacheServiceProvider);
@@ -354,7 +415,7 @@ final tileCountEstimateProvider =
         northEast: params.northEast,
         minZoom: params.minZoom,
         maxZoom: params.maxZoom,
-        urlTemplate: params.urlTemplate,
+        sources: params.sources,
       );
     });
 
@@ -398,6 +459,7 @@ class CachedRegionsNotifier
   Future<void> deleteRegion(String id) async {
     try {
       await _cacheService.deleteRegionTiles(id);
+      await releaseRegionDepth(_ref, id);
 
       await _repository.deleteRegion(id);
 
@@ -428,10 +490,30 @@ class CachedRegionsNotifier
   /// its row and then drops its in-flight mark: absent from both, its store
   /// would be deleted under a region that exists.
   Future<int> pruneOrphanStores() async {
-    return _cacheService.pruneOrphanRegionStores(
+    final reclaimed = await _cacheService.pruneOrphanRegionStores(
       readKnownRegionIds: () async =>
           (await _repository.getAllRegions()).map((r) => r.id).toSet(),
     );
+    await _pruneOrphanDepth();
+    return reclaimed;
+  }
+
+  /// Lets go of depth pinned to regions that are gone (issue #5356). A
+  /// region keeps its depth while it has a row, or a store and no row yet,
+  /// which is a download still running. Quiet on failure: stray pins only
+  /// keep some grids from eviction.
+  Future<void> _pruneOrphanDepth() async {
+    try {
+      final depth = _ref.read(regionDepthStoreProvider);
+      if (depth == null) return;
+      final keep = {
+        ...(await _repository.getAllRegions()).map((r) => r.id),
+        ...await _cacheService.getRegionStoreIds(),
+      };
+      await depth.releaseRegionsExcept(keep);
+    } catch (_) {
+      // The next sweep tries again.
+    }
   }
 
   /// Update a region's last accessed timestamp.
@@ -470,6 +552,7 @@ class CachedRegionsNotifier
       for (final region in await _repository.getAllRegions()) {
         try {
           await _cacheService.deleteRegionTiles(region.id);
+          await releaseRegionDepth(_ref, region.id);
           await _repository.deleteRegion(region.id);
         } catch (e, st) {
           // Kept, not thrown: one locked store must not strand every other
@@ -516,3 +599,13 @@ final cachedRegionsNotifierProvider =
       final cacheService = ref.watch(tileCacheServiceProvider);
       return CachedRegionsNotifier(repository, cacheService, ref);
     });
+
+/// Lets go of region [regionId]'s pinned depth (issue #5356), quietly: a
+/// failure leaves pins that only keep some grids from eviction.
+Future<void> releaseRegionDepth(Ref ref, String regionId) async {
+  try {
+    await ref.read(regionDepthStoreProvider)?.releaseRegion(regionId);
+  } catch (_) {
+    // Nothing to tell the diver: the region itself is gone either way.
+  }
+}

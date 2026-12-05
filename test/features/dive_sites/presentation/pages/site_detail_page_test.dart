@@ -19,10 +19,12 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_style_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_dives/site_dives_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_scape_view.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
@@ -97,7 +99,9 @@ void main() {
                 (ref) => ListViewMode.detailed,
               ),
               siteProvider(site.id).overrideWith((ref) async => site),
-              siteDiveCountProvider(site.id).overrideWith((ref) async => 0),
+              siteLogbookDiveCountProvider(
+                site.id,
+              ).overrideWith((ref) async => 0),
             ].cast(),
             child: MaterialApp.router(
               routerConfig: router,
@@ -144,7 +148,9 @@ void main() {
             ...overrides,
             siteListViewModeProvider.overrideWith((ref) => ListViewMode.table),
             siteProvider(site.id).overrideWith((ref) async => site),
-            siteDiveCountProvider(site.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              site.id,
+            ).overrideWith((ref) async => 0),
           ].cast(),
           child: MaterialApp.router(
             routerConfig: router,
@@ -197,7 +203,9 @@ void main() {
             ...overrides,
             siteListViewModeProvider.overrideWith((ref) => ListViewMode.table),
             siteProvider(site.id).overrideWith((ref) async => site),
-            siteDiveCountProvider(site.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              site.id,
+            ).overrideWith((ref) async => 0),
           ].cast(),
           child: MaterialApp.router(
             routerConfig: router,
@@ -264,7 +272,7 @@ void main() {
               siteProvider(
                 sharedSite.id,
               ).overrideWith((ref) async => sharedSite),
-              siteDiveCountProvider(
+              siteLogbookDiveCountProvider(
                 sharedSite.id,
               ).overrideWith((ref) async => 0),
               allDiversProvider.overrideWith((_) async => twoDivers),
@@ -310,7 +318,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(gpsSite.id).overrideWith((ref) async => gpsSite),
-            siteDiveCountProvider(gpsSite.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              gpsSite.id,
+            ).overrideWith((ref) async => 0),
           ],
           child: MaterialApp(
             locale: const Locale('en'),
@@ -359,7 +369,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(gpsSite.id).overrideWith((ref) async => gpsSite),
-            siteDiveCountProvider(gpsSite.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              gpsSite.id,
+            ).overrideWith((ref) async => 0),
             bathymetryGridProvider.overrideWith((ref, cell) async => grid),
           ],
           child: MaterialApp(
@@ -394,7 +406,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(gpsSite.id).overrideWith((ref) async => gpsSite),
-            siteDiveCountProvider(gpsSite.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              gpsSite.id,
+            ).overrideWith((ref) async => 0),
             bathymetryGridProvider.overrideWith((ref, cell) async => null),
           ],
           child: MaterialApp(
@@ -424,7 +438,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(gpsSite.id).overrideWith((ref) async => gpsSite),
-            siteDiveCountProvider(gpsSite.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              gpsSite.id,
+            ).overrideWith((ref) async => 0),
             // Entering 3D must not fire the real seascape pipeline.
             siteSeascapeProvider.overrideWith(
               (ref, id) async => const SiteSeascapeNoData(),
@@ -456,7 +472,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(bareSite.id).overrideWith((ref) async => bareSite),
-            siteDiveCountProvider(bareSite.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              bareSite.id,
+            ).overrideWith((ref) async => 0),
           ],
           child: MaterialApp(
             locale: const Locale('en'),
@@ -482,7 +500,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(bareSite.id).overrideWith((ref) async => bareSite),
-            siteDiveCountProvider(bareSite.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              bareSite.id,
+            ).overrideWith((ref) async => 0),
           ],
           child: MaterialApp(
             locale: const Locale('en'),
@@ -521,7 +541,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(bareSite.id).overrideWith((ref) async => bareSite),
-            siteDiveCountProvider(bareSite.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              bareSite.id,
+            ).overrideWith((ref) async => 0),
             careerGeometryProvider((
               query: careerSiteQuery(bareSite.id),
               colorMode: CareerColorMode.recency,
@@ -720,7 +742,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(basicSite.id).overrideWith((_) async => basicSite),
-            siteDiveCountProvider(basicSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              basicSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -749,7 +773,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(basicSite.id).overrideWith((_) async => basicSite),
-            siteDiveCountProvider(basicSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              basicSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -788,7 +814,9 @@ void main() {
             overrides: [
               ...overrides,
               siteProvider(accessSite.id).overrideWith((_) async => accessSite),
-              siteDiveCountProvider(accessSite.id).overrideWith((_) async => 0),
+              siteLogbookDiveCountProvider(
+                accessSite.id,
+              ).overrideWith((_) async => 0),
             ],
             child: MaterialApp(
               // The order assertions match on the English enum names, so the
@@ -849,7 +877,9 @@ void main() {
             overrides: [
               ...overrides,
               siteProvider(accessSite.id).overrideWith((_) async => accessSite),
-              siteDiveCountProvider(accessSite.id).overrideWith((_) async => 0),
+              siteLogbookDiveCountProvider(
+                accessSite.id,
+              ).overrideWith((_) async => 0),
             ],
             child: MaterialApp(
               locale: const Locale('en'),
@@ -888,7 +918,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(basicSite.id).overrideWith((_) async => basicSite),
-            siteDiveCountProvider(basicSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              basicSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -911,7 +943,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(basicSite.id).overrideWith((_) async => basicSite),
-            siteDiveCountProvider(basicSite.id).overrideWith((_) async => 1),
+            siteLogbookDiveCountProvider(
+              basicSite.id,
+            ).overrideWith((_) async => 1),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -921,12 +955,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // The whole-card tap target became a labelled footer link when the
-      // count card merged into the statistics card.
-      expect(find.text('View 1 dive'), findsOneWidget);
+      // The card lists the dives itself and still opens them in Dives
+      // (issue #5365); one dive needs no Show all.
+      expect(find.byType(SiteDivesSection), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('siteViewAllDivesButton')),
+        find.byKey(const ValueKey('siteOpenInDivesButton')),
         findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('siteShowAllDivesButton')),
+        findsNothing,
       );
     });
 
@@ -938,7 +976,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(basicSite.id).overrideWith((_) async => basicSite),
-            siteDiveCountProvider(basicSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              basicSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -964,7 +1004,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(basicSite.id).overrideWith((_) async => basicSite),
-            siteDiveCountProvider(basicSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              basicSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -996,7 +1038,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(noHazards.id).overrideWith((_) async => noHazards),
-            siteDiveCountProvider(noHazards.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              noHazards.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1018,7 +1062,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(noAltitude.id).overrideWith((_) async => noAltitude),
-            siteDiveCountProvider(noAltitude.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              noAltitude.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1053,7 +1099,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(highSite.id).overrideWith((_) async => highSite),
-            siteDiveCountProvider(highSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              highSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1086,7 +1134,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(locatedSite.id).overrideWith((_) async => locatedSite),
-            siteDiveCountProvider(locatedSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              locatedSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1113,7 +1163,7 @@ void main() {
               siteProvider(
                 locatedSite.id,
               ).overrideWith((_) async => locatedSite),
-              siteDiveCountProvider(
+              siteLogbookDiveCountProvider(
                 locatedSite.id,
               ).overrideWith((_) async => 0),
             ],
@@ -1144,7 +1194,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(locatedSite.id).overrideWith((_) async => locatedSite),
-            siteDiveCountProvider(locatedSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              locatedSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1157,13 +1209,13 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(FlutterMap), findsWidgets);
       // The locked preview carries no map style switcher (issue #3473).
-      expect(find.byType(MapStyleButton), findsNothing);
+      expect(find.byType(MapLayersButton), findsNothing);
       await tester.tap(_previewFullscreen);
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       // The fullscreen route also renders a FlutterMap, and its switcher.
       expect(find.byType(FlutterMap), findsWidgets);
-      expect(find.byType(MapStyleButton), findsOneWidget);
+      expect(find.byType(MapLayersButton), findsOneWidget);
     });
 
     testWidgets('the inline preview carries no 2D/3D toggle', (tester) async {
@@ -1174,7 +1226,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(locatedSite.id).overrideWith((_) async => locatedSite),
-            siteDiveCountProvider(locatedSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              locatedSite.id,
+            ).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1212,7 +1266,7 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(site.id).overrideWith((_) async => site),
-            siteDiveCountProvider(site.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(site.id).overrideWith((_) async => 0),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1247,7 +1301,7 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(site.id).overrideWith((_) async => site),
-            siteDiveCountProvider(site.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(site.id).overrideWith((_) async => 0),
             allDiversProvider.overrideWith((_) async => <Diver>[]),
           ],
           child: MaterialApp(
@@ -1316,7 +1370,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(site.id).overrideWith((ref) async => site),
-            siteDiveCountProvider(site.id).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(
+              site.id,
+            ).overrideWith((ref) async => 0),
           ],
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1350,7 +1406,9 @@ void main() {
             overrides: [
               ...overrides,
               siteProvider(site.id).overrideWith((ref) async => site),
-              siteDiveCountProvider(site.id).overrideWith((ref) async => 0),
+              siteLogbookDiveCountProvider(
+                site.id,
+              ).overrideWith((ref) async => 0),
               siteTypesForSiteProvider(
                 site.id,
               ).overrideWith((ref) async => types),
@@ -1431,7 +1489,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(statsSite.id).overrideWith((_) async => statsSite),
-            siteDiveCountProvider(statsSite.id).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(
+              statsSite.id,
+            ).overrideWith((_) async => 0),
             siteDiveStatisticsProvider(
               statsSite.id,
             ).overrideWith((_) async => SiteDiveStatistics.empty),
@@ -1468,7 +1528,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(statsSite.id).overrideWith((_) async => statsSite),
-            siteDiveCountProvider(statsSite.id).overrideWith((_) async => 3),
+            siteLogbookDiveCountProvider(
+              statsSite.id,
+            ).overrideWith((_) async => 3),
             siteDiveStatisticsProvider(
               statsSite.id,
             ).overrideWith((_) async => stats),
@@ -1516,7 +1578,9 @@ void main() {
             overrides: [
               ...overrides,
               siteProvider(statsSite.id).overrideWith((_) async => statsSite),
-              siteDiveCountProvider(statsSite.id).overrideWith((_) async => 1),
+              siteLogbookDiveCountProvider(
+                statsSite.id,
+              ).overrideWith((_) async => 1),
               siteDiveStatisticsProvider(
                 statsSite.id,
               ).overrideWith((_) async => stats),
@@ -1551,7 +1615,9 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(statsSite.id).overrideWith((_) async => statsSite),
-            siteDiveCountProvider(statsSite.id).overrideWith((_) async => 1),
+            siteLogbookDiveCountProvider(
+              statsSite.id,
+            ).overrideWith((_) async => 1),
             siteDiveStatisticsProvider(statsSite.id).overrideWith(
               (_) => Future.delayed(
                 const Duration(seconds: 10),

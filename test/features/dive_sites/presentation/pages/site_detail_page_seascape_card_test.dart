@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_scape_view.dart';
 import 'package:submersion/features/site_scape/presentation/site_seascape_section.dart';
@@ -43,7 +44,7 @@ void main() {
         overrides: [
           ...overrides,
           siteProvider(site.id).overrideWith((ref) async => site),
-          siteDiveCountProvider(site.id).overrideWith((ref) async => 0),
+          siteLogbookDiveCountProvider(site.id).overrideWith((ref) async => 0),
           bathymetryGridProvider.overrideWith((ref, cell) async => null),
           siteFeaturesProvider(
             site.id,

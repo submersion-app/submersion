@@ -4,8 +4,10 @@ import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/esot_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
@@ -63,6 +65,8 @@ final seriesFollowProvider = FutureProvider.autoDispose
             endInstant: diveEndInstant(dive),
             otu: analysis?.o2Exposure.otu,
             maxDepth: dive.maxDepth,
+            esot: analysis?.o2Exposure.esot,
+            esotGas: analysis?.esotGas,
           ),
         );
       }
@@ -75,8 +79,16 @@ final seriesFollowProvider = FutureProvider.autoDispose
       } catch (_) {
         otuRun = null;
       }
+      // Without it the series carries the dose from the dives above alone.
+      EsotStatus? esotStatus;
+      try {
+        esotStatus = await ref.watch(esotStatusProvider(diveId).future);
+      } catch (_) {
+        esotStatus = null;
+      }
       return SeriesFollow(
         otuRun: otuRun,
+        esotStatus: esotStatus,
         loggedDives: logged,
         endTissues: statuses == null || statuses.isEmpty
             ? null

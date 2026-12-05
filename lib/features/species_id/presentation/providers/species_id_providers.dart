@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
@@ -33,6 +34,7 @@ import 'package:submersion/features/species_id/data/services/identification_clea
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
+import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
 import 'package:submersion/features/species_id/data/services/named_crop_backfill.dart';
 import 'package:submersion/features/species_id/data/services/network_identification_image.dart';
 import 'package:submersion/features/species_id/data/services/naming_bars_fill.dart';
@@ -303,12 +305,16 @@ Future<void> sweepIdentificationOrphansAtLaunch(
 /// media the sweep is purging into the logbook and publishes it again;
 /// then the naming bars, then the backfill. Never throws.
 Future<void> runIdentificationLaunchSteps(ProviderContainer container) async {
+  // Fixed before anything can start a scan (issue #5334): a scan begun
+  // from here on is one this version carries on.
+  await initCarryOnCutoffAtLaunch(container);
   await sweepIdentificationOrphansAtLaunch(
     container.read(identificationCleanupProvider),
   );
   await fillIdentificationNamingBarsAtLaunch(container);
   await backfillNamedCropsAtLaunch(container);
   await trimVideoCropsAtLaunch(container);
+  await resumeUnfinishedScansAtLaunch(container);
 }
 
 /// Trims every video this device analysed down to the crops it keeps
@@ -376,6 +382,10 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         crops: ref.watch(identificationCropStoreProvider),
         resolveImage: (item) => identificationImageOf(ref, item),
         resolveVideo: (item) => ref.read(videoFileReaderProvider(item).future),
+        // A scan the diver left carries on from a copy here (issue #5334).
+        resolveStoredVideo: (item) => storedVideoFileOf(ref, item),
+        holds: ref.watch(backgroundHoldsProvider),
+        isForeground: appInForeground,
         taggedSpecies: identifications.taggedSpecies,
         videoRuns: () => visionVideoRuns(defaultTargetPlatform),
         enabled: () =>

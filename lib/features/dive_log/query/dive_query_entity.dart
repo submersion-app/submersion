@@ -4,6 +4,7 @@ import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_relation.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
@@ -107,6 +108,7 @@ QueryField _num(
   String? emptySql,
   ({String low, String high})? rangeSql,
   int? displayDecimals,
+  double? finerBelow,
   List<String> tables = const [],
 }) => QueryField(
   key: key,
@@ -119,6 +121,7 @@ QueryField _num(
   sanity: sanity,
   rangeSql: rangeSql,
   displayDecimals: displayDecimals,
+  finerBelow: finerBelow,
   tables: tables,
 );
 
@@ -456,8 +459,10 @@ final QueryEntity diveQueryEntity = QueryEntity(
       'visibility',
       '{r}.visibility_meters',
       dimension: FieldDimension.depth,
-      // Listed in whole metres or feet, not a depth's tenth.
+      // Listed in whole metres or feet from 2 up, with a tenth below
+      // (issue #5214), not a depth's tenth throughout.
       displayDecimals: 0,
+      finerBelow: visibilityDecimalBelow,
       // A band pick stores a range instead (issue #3226).
       rangeSql: (
         low: '{r}.visibility_min_meters',

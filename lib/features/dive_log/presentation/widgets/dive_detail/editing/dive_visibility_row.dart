@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
@@ -88,11 +88,12 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
   }
 
   /// The measured distance in the diver's unit, or nothing when the dive
-  /// has none. No decimals, as the dive form shows it.
+  /// has none. At the precision the dive's displays use, so a stored 0.5 m
+  /// reopens as "0.5" rather than "1" (issue #5214).
   String _format(StoredVisibility value) {
     final meters = value.meters;
     if (meters == null) return '';
-    return formatFixedForInput(_units.convertDepth(meters), 0);
+    return _units.visibilityInputText(meters);
   }
 
   /// The number the row shows for a distance of [meters].

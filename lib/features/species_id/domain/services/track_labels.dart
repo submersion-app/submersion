@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
@@ -37,6 +38,9 @@ class TrackLabel extends Equatable {
     required this.box,
     this.candidate,
     this.speciesId,
+    this.opacity = 1,
+    this.fadeFromMs,
+    this.fadeToMs,
   });
 
   final String identificationId;
@@ -52,18 +56,35 @@ class TrackLabel extends Equatable {
   /// The tagged species, for [TrackLabelKind.accepted].
   final String? speciesId;
 
+  /// How strongly it is drawn, from 0 to 1: below 1 while it fades in or
+  /// out at its track's ends (issue #5375); always 1 on a photo.
+  final double opacity;
+
+  /// Where the animal's time in view around the moment begins and ends, its
+  /// detections taken together: [opacity] fades over these (issue #5375).
+  /// An edge further off than [labelFadeMs] is reported no nearer than
+  /// that, as a fade needs no more. Null on a photo.
+  final int? fadeFromMs;
+  final int? fadeToMs;
+
   TrackLabel copyWith({
     String? identificationId,
     TrackLabelKind? kind,
     IdentificationBox? box,
     NamedCandidate? Function()? candidate,
     String? Function()? speciesId,
+    double? opacity,
+    int? fadeFromMs,
+    int? fadeToMs,
   }) => TrackLabel(
     identificationId: identificationId ?? this.identificationId,
     kind: kind ?? this.kind,
     box: box ?? this.box,
     candidate: candidate == null ? this.candidate : candidate(),
     speciesId: speciesId == null ? this.speciesId : speciesId(),
+    opacity: opacity ?? this.opacity,
+    fadeFromMs: fadeFromMs ?? this.fadeFromMs,
+    fadeToMs: fadeToMs ?? this.fadeToMs,
   );
 
   @override
@@ -73,6 +94,9 @@ class TrackLabel extends Equatable {
     box,
     candidate,
     speciesId,
+    opacity,
+    fadeFromMs,
+    fadeToMs,
   ];
 }
 
@@ -283,18 +307,87 @@ IdentificationBox? smoothedBoxAt(
 /// How many moments either side of the centre [smoothedBoxAt] averages.
 const int _taps = 4;
 
+/// How long a label takes to fade in at the start of its track's stretch,
+/// and out at its end (issue #5375), in video time.
+const int labelFadeMs = 150;
+
+/// The unbroken stretch of [track]'s path that holds [ms]: from its first
+/// sample to its last, broken wherever two samples are further apart than
+/// [maxGapMs] (the steps [smoothedBoxAt] rides over). Null outside the
+/// path, and inside a longer gap.
+({int startMs, int endMs})? visibleStretchAt(
+  MediaIdentification track,
+  int ms, {
+  int maxGapMs = labelMaxGapMs,
+}) => _stretchNear(track.path, ms, maxGapMs);
+
+/// [visibleStretchAt] on [path], looking no further than [reachMs] either
+/// side of [ms] when it is given: an end further off than that is reported
+/// where the look stopped, which is all a fade [reachMs] long needs. The
+/// labels ask on every frame, so they never walk a long track end to end.
+({int startMs, int endMs})? _stretchNear(
+  List<TrackSample> path,
+  int ms,
+  int maxGapMs, {
+  int? reachMs,
+}) {
+  if (!_within(path, ms.toDouble())) return null;
+  final at = _lastAtOrBefore(path, ms.toDouble());
+  if (path[at].ms != ms &&
+      at + 1 < path.length &&
+      path[at + 1].ms - path[at].ms > maxGapMs) {
+    return null;
+  }
+  final from = reachMs == null ? null : ms - reachMs;
+  final to = reachMs == null ? null : ms + reachMs;
+  var first = at;
+  while (first > 0 &&
+      (from == null || path[first].ms > from) &&
+      path[first].ms - path[first - 1].ms <= maxGapMs) {
+    first--;
+  }
+  var last = at;
+  while (last + 1 < path.length &&
+      (to == null || path[last].ms < to) &&
+      path[last + 1].ms - path[last].ms <= maxGapMs) {
+    last++;
+  }
+  return (startMs: path[first].ms, endMs: path[last].ms);
+}
+
+/// How strongly a label is drawn at [ms] in a stretch from [startMs] to
+/// [endMs]: rising from 0 to 1 over the first [fadeMs] and falling back to
+/// 0 over the last, so it reaches 0 on the stretch's last sample. A
+/// stretch shorter than two fades peaks below 1 at its middle.
+double fadeOpacity(
+  int ms,
+  int startMs,
+  int endMs, {
+  int fadeMs = labelFadeMs,
+}) => (math.min(ms - startMs, endMs - ms) / fadeMs).clamp(0.0, 1.0);
+
 /// The labels to draw at [ms] in [mode]: one per visible animal, the
 /// largest first, however many there are (issue #4825).
 /// [unconfirmedSpeciesIds] are the video's tags the app applied and the
 /// diver has not confirmed (issue #4727).
+///
+/// Each label carries its [TrackLabel.opacity]: [fadeOpacity] over its
+/// track's stretch around [ms] (issue #5375). One at 0 is left out, and an
+/// animal followed twice fades as one, over its detections' stretches taken
+/// together. A dot shown only while paused is drawn in full.
+///
+/// [kinds], when given, are the only kinds drawn, chosen before one label
+/// an animal is: an animal's other labels lend it nothing.
 List<TrackLabel> labelsAt(
   List<MediaIdentification> shown,
   int ms, {
   required bool playing,
   LabelMode mode = LabelMode.names,
   Set<String> unconfirmedSpeciesIds = const {},
+  Set<TrackLabelKind>? kinds,
 }) {
   final labels = <TrackLabel>[];
+  final pausedOnly = <int>{};
   for (final track in shown) {
     if (!track.isTrack) continue;
     final kind = labelKind(
@@ -303,12 +396,44 @@ List<TrackLabel> labelsAt(
       mode: mode,
       unconfirmed: _unconfirmed(track, unconfirmedSpeciesIds),
     );
-    if (kind == null) continue;
+    if (kind == null || (kinds != null && !kinds.contains(kind))) continue;
     final box = smoothedBoxAt(track, ms);
     if (box == null) continue;
-    labels.add(_label(track, kind, box));
+    final stretch = _stretchNear(
+      track.path,
+      ms,
+      labelMaxGapMs,
+      reachMs: labelFadeMs,
+    );
+    if (stretch == null) continue;
+    // A dot shown only on a paused video is drawn in full: the fade is for
+    // what appears and disappears during playback.
+    final onlyPaused =
+        !playing &&
+        kind == TrackLabelKind.dot &&
+        labelKind(
+              track,
+              playing: true,
+              mode: mode,
+              unconfirmed: _unconfirmed(track, unconfirmedSpeciesIds),
+            ) !=
+            TrackLabelKind.dot;
+    final opacity = onlyPaused
+        ? 1.0
+        : fadeOpacity(ms, stretch.startMs, stretch.endMs);
+    // Drawn at 0 a label could still take a tap no one can see.
+    if (opacity <= 0) continue;
+    if (onlyPaused) pausedOnly.add(labels.length);
+    labels.add(
+      _label(
+        track,
+        kind,
+        box,
+        opacity: opacity,
+      ).copyWith(fadeFromMs: stretch.startMs, fadeToMs: stretch.endMs),
+    );
   }
-  return _oneEach(labels);
+  return _oneEach(labels, ms: ms, pausedOnly: pausedOnly);
 }
 
 /// The labels to draw on a photo in [mode]: one per animal found on it,
@@ -345,8 +470,9 @@ bool _unconfirmed(MediaIdentification found, Set<String> unconfirmed) =>
 TrackLabel _label(
   MediaIdentification found,
   TrackLabelKind kind,
-  IdentificationBox box,
-) => TrackLabel(
+  IdentificationBox box, {
+  double opacity = 1,
+}) => TrackLabel(
   identificationId: found.id,
   kind: kind,
   box: box,
@@ -355,6 +481,7 @@ TrackLabel _label(
       ? found.top
       : null,
   speciesId: kind == TrackLabelKind.accepted ? found.decidedSpeciesId : null,
+  opacity: opacity,
 );
 
 /// [labels] with one label an animal, the largest first.
@@ -362,7 +489,16 @@ TrackLabel _label(
 /// Two detections of one animal (a decided row a rescan could not carry,
 /// or the tracker splitting a fish) draw one label: the diver's tag first,
 /// then the app's surest name, a dot last.
-List<TrackLabel> _oneEach(List<TrackLabel> labels) {
+///
+/// On a video ([ms] given) the kept label fades over the animal's time in
+/// view, its labels' stretches taken together (issue #5375): handed from one
+/// detection to another, the animal neither appeared nor disappeared. The
+/// [pausedOnly] labels, drawn in full only while paused, lend nothing.
+List<TrackLabel> _oneEach(
+  List<TrackLabel> labels, {
+  int? ms,
+  Set<int> pausedOnly = const {},
+}) {
   final rank = [for (var k = 0; k < labels.length; k++) k]
     ..sort((a, b) {
       final byKind = _precedence(
@@ -371,18 +507,44 @@ List<TrackLabel> _oneEach(List<TrackLabel> labels) {
       return byKind != 0 ? byKind : a.compareTo(b);
     });
   final kept = <int>[];
+  // The animal's time in view, by kept label: the earliest start and the
+  // latest end of the stretches of the labels it stands for.
+  final span = <int, ({int from, int to})>{};
   for (final k in rank) {
-    final sameAnimal = kept.any(
+    final j = kept.firstWhereOrNull(
       (j) => labels[j].box.iou(labels[k].box) >= sameAnimalOverlap,
     );
-    if (!sameAnimal) kept.add(k);
+    if (j == null) kept.add(k);
+    final from = labels[k].fadeFromMs;
+    final to = labels[k].fadeToMs;
+    if (from == null || to == null || pausedOnly.contains(k)) continue;
+    final owner = j ?? k;
+    final was = span[owner];
+    span[owner] = was == null
+        ? (from: from, to: to)
+        : (from: math.min(was.from, from), to: math.max(was.to, to));
   }
   // Largest first; ties keep their stored order (List.sort is not stable).
   kept.sort((a, b) {
     final byArea = labels[b].box.area.compareTo(labels[a].box.area);
     return byArea != 0 ? byArea : a.compareTo(b);
   });
-  return [for (final k in kept) labels[k]];
+  return [
+    for (final k in kept)
+      _fadedOver(labels[k], ms, pausedOnly.contains(k) ? null : span[k]),
+  ];
+}
+
+/// [label] faded over the animal's time in view [over] at [ms]: as it is
+/// on a photo, or when it is a dot drawn in full only while paused.
+TrackLabel _fadedOver(TrackLabel label, int? ms, ({int from, int to})? over) {
+  if (ms == null || over == null) return label;
+  if (over.from == label.fadeFromMs && over.to == label.fadeToMs) return label;
+  return label.copyWith(
+    opacity: fadeOpacity(ms, over.from, over.to),
+    fadeFromMs: over.from,
+    fadeToMs: over.to,
+  );
 }
 
 int _precedence(TrackLabelKind kind) => switch (kind) {

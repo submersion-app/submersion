@@ -13,6 +13,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/data/services/background_holds.dart';
 import 'package:submersion/features/species_id/data/services/crop_naming.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
@@ -34,6 +35,7 @@ import 'package:submersion/features/species_id/domain/services/video_scan_order.
 import 'package:submersion/features/species_id/domain/services/video_tracker.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
+part 'media_identification_carry_on.dart';
 part 'media_identification_fresh.dart';
 part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
@@ -72,6 +74,10 @@ class MediaIdentificationService {
     required IdentificationCropStore crops,
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
+    Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
+    BackgroundHolds? holds,
+    bool Function()? isForeground,
+    Duration holdQuiet = const Duration(seconds: 3),
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
     required bool Function() enabled,
     bool Function()? runEnabled,
@@ -95,6 +101,10 @@ class MediaIdentificationService {
        _crops = crops,
        _resolveImage = resolveImage,
        _resolveVideo = resolveVideo ?? ((_) async => null),
+       _resolveStoredVideo = resolveStoredVideo,
+       _holds = holds,
+       _isForeground = isForeground ?? (() => false),
+       _holdQuiet = holdQuiet,
        _taggedSpecies = taggedSpecies,
        _enabled = enabled,
        _runEnabled = runEnabled ?? enabled,
@@ -111,7 +121,9 @@ class MediaIdentificationService {
        _chosenLevel = chosenLevel,
        _deviceId = deviceId ?? syncDeviceIdOrNull,
        _newRunId = newRunId ?? const Uuid().v4,
-       _boxLimit = boxLimit ?? (() => null);
+       _boxLimit = boxLimit ?? (() => null) {
+    _holds?.addListener(_onHoldsChanged);
+  }
 
   final VisionEngine _engine;
   final Future<LoadedPack?> Function() _loadPack;
@@ -122,6 +134,34 @@ class MediaIdentificationService {
 
   /// The file the player opened for a video, or null (issue #4675).
   final Future<VideoFileReader?> Function(MediaItem) _resolveVideo;
+
+  /// A copy of a video already on this device, never downloaded, for a scan
+  /// carried on in the background (issue #5334); null when the video has
+  /// none. Without it a left video's scan stops, as it did before.
+  final Future<VideoFileReader?> Function(MediaItem)? _resolveStoredVideo;
+
+  /// What the diver is using now that background scans wait for (issue
+  /// #5334); this service's live naming takes one while it lasts.
+  final BackgroundHolds? _holds;
+
+  /// Whether the app is in the foreground now. A background stop that
+  /// surfaces once the app is back carries straight on rather than waiting
+  /// for an [CarryOnLane.appResumed] that has already been and gone.
+  final bool Function() _isForeground;
+
+  /// How long carried-on scans wait after the last hold ends, so a diver
+  /// pausing and playing does not restart a background chunk each time.
+  final Duration _holdQuiet;
+  Timer? _holdQuietTimer;
+  void Function()? _liveRelease;
+
+  /// The app went to the background under a carried-on scan: the lane
+  /// waits for [CarryOnLane.appResumed].
+  var _carryOnAway = false;
+
+  /// The device grew too warm for a carried-on scan: none runs again for
+  /// the life of this service.
+  var _carryOnHot = false;
   final Future<List<TaggedSpecies>> Function(String) _taggedSpecies;
   final bool Function() _enabled;
 
@@ -190,6 +230,13 @@ class MediaIdentificationService {
   /// A Find species run's requests (issue #4727), oldest first: served only
   /// when no viewer request waits, and never dropped by the viewer.
   var _runWaiting = <String, _Job>{};
+
+  /// Scans carried on in the background (issue #5334), oldest first:
+  /// served after every viewer request and before a run's.
+  var _carryOnWaiting = <String, _Job>{};
+
+  /// Media being settled for good: never carried on.
+  final _settling = <String>{};
   _Job? _running;
 
   /// Completes when the running job's work is over, whether or not its
@@ -255,8 +302,18 @@ class MediaIdentificationService {
       // Asked by hand, it runs whether or not media are identified on
       // opening, revived or not.
       if (byHand) running.byHand = true;
+      // A scan carried on in the background becomes the viewer's again
+      // (issue #5334): it follows the playhead and is not held back by the
+      // diver playing this very video. Started already, it still finishes
+      // whether or not media are identified on opening.
+      if (running.carryOn) {
+        running
+          ..carryOn = false
+          ..byHand = true;
+      }
       return running.done.future;
     }
+    final carried = _takeOverCarryOn(item.id);
     final queued = _waiting.remove(item.id);
     // A later location replaces a queued one; the callers' future stays.
     final job = queued == null
@@ -273,6 +330,18 @@ class MediaIdentificationService {
             byHand: byHand || fresh,
             fresh: fresh,
           );
+    // In place of a scan carried on in the background (issue #5334): it is
+    // that scan, started already, so leaving before it runs hands it back,
+    // and it finishes whether or not media are identified on opening. It
+    // keeps that scan's place for when the viewer has none yet, and a scan
+    // asked for again from the start is still never tagged by the app.
+    if (carried != null && !fresh) {
+      job
+        ..started = true
+        ..byHand = true
+        ..wasFresh = job.wasFresh || carried.wasFresh
+        ..carriedOnLocation = carried.location;
+    }
     // Re-inserting moves it to the newest end.
     _waiting[item.id] = job;
     _changed();
@@ -289,16 +358,18 @@ class MediaIdentificationService {
   bool cancelPending(String mediaId) {
     final job = _waiting.remove(mediaId);
     if (job != null) {
-      job.done.complete();
+      // A video put back after it started carries on in the background.
+      if (!_carryOnLeft(job)) job.done.complete();
       _changed();
       return true;
     }
     final running = _running;
     // A run's scan is the run's to stop (cancelRun), not the viewer's: a
     // diver swiping past a video the run is scanning must not cut it short
-    // (issue #4727).
+    // (issue #4727). Nor is a carried-on scan (issue #5334).
     if (running != null &&
         !running.fromRun &&
+        !running.carryOn &&
         running.item.id == mediaId &&
         running.item.mediaType == MediaType.video &&
         !running.cancelled) {
@@ -345,6 +416,7 @@ class MediaIdentificationService {
   bool isBusy(String mediaId) =>
       _running?.item.id == mediaId ||
       _waiting.containsKey(mediaId) ||
+      _carryOnWaiting.containsKey(mediaId) ||
       _runWaiting.containsKey(mediaId);
 
   /// How far the scan of the video [mediaId] has got, 0 to 1, while it is
@@ -434,20 +506,30 @@ class MediaIdentificationService {
   /// written before the caller purges it rather than after.
   Future<void> settle(Iterable<String> mediaIds) async {
     final ids = mediaIds.toSet();
-    for (final id in ids) {
-      cancelPending(id);
-      cancelRun(id);
-    }
-    while (_running != null && ids.contains(_running!.item.id)) {
-      await _runningEnded;
+    _settling.addAll(ids);
+    try {
+      for (final id in ids) {
+        _dropCarryOn(id);
+        cancelPending(id);
+        cancelRun(id);
+      }
+      while (_running != null && ids.contains(_running!.item.id)) {
+        await _runningEnded;
+      }
+    } finally {
+      _settling.removeAll(ids);
     }
   }
 
   /// Before every identification is cleared: drops every queued request
   /// and waits for the one running, stopping a video's scan after its
   /// chunk, so nothing is written back after the clear.
-  Future<void> settleAll() =>
-      settle({..._waiting.keys, ..._runWaiting.keys, ?_running?.item.id});
+  Future<void> settleAll() => settle({
+    ..._waiting.keys,
+    ..._carryOnWaiting.keys,
+    ..._runWaiting.keys,
+    ?_running?.item.id,
+  });
 
   /// Runs [change] (installing, updating or removing the pack) with no
   /// analysis under way: waits for the one running, holds queued requests,
@@ -475,16 +557,42 @@ class MediaIdentificationService {
 
   Future<void> dispose() async {
     _disposed = true;
+    _holds?.removeListener(_onHoldsChanged);
+    _holdQuietTimer?.cancel();
+    _holdQuietTimer = null;
+    _liveRelease?.call();
+    _liveRelease = null;
     _idleTimer?.cancel();
-    for (final job in [..._waiting.values, ..._runWaiting.values]) {
+    for (final job in [
+      ..._waiting.values,
+      ..._carryOnWaiting.values,
+      ..._runWaiting.values,
+    ]) {
       job.outcome = RunItemOutcome.skipped;
       job.done.complete();
     }
     _waiting.clear();
+    _carryOnWaiting.clear();
     _runWaiting.clear();
     await _runningEnded;
     await _unloadModels();
     await _activity.close();
+  }
+
+  /// Background scans held back go on once nothing has held them for
+  /// [_holdQuiet].
+  void _onHoldsChanged() {
+    _holdQuietTimer?.cancel();
+    _holdQuietTimer = null;
+    if (_holds?.held ?? false) return;
+    if (_holdQuiet <= Duration.zero) {
+      _pump();
+      return;
+    }
+    _holdQuietTimer = Timer(_holdQuiet, () {
+      _holdQuietTimer = null;
+      _pump();
+    });
   }
 
   void _changed() {
@@ -511,7 +619,11 @@ class MediaIdentificationService {
         job.outcome = RunItemOutcome.skipped;
         return false;
       }
-      if (!(job.fromRun || job.byHand ? _runEnabled() : _enabled())) {
+      // A carried-on scan was started already, on opening or by hand: it
+      // finishes whether or not media are identified on opening.
+      if (!(job.fromRun || job.byHand || job.carryOn
+          ? _runEnabled()
+          : _enabled())) {
         job.outcome = RunItemOutcome.skipped;
         return false;
       }
@@ -781,7 +893,7 @@ class MediaIdentificationService {
     final pack = _pack ??= await _loadPack();
     if (pack == null) return null;
     await _ensureLoaded(pack);
-    _liveHolds++;
+    if (_liveHolds++ == 0) _liveRelease = _holds?.hold();
     _idleTimer?.cancel();
     return (
       // Through the same reload-once as a photo: the models can be unloaded
@@ -821,7 +933,10 @@ class MediaIdentificationService {
   void releaseLiveNaming() {
     if (_liveHolds == 0) return;
     _liveHolds--;
-    if (_liveHolds == 0 && !_disposed) _armIdleUnload();
+    if (_liveHolds > 0) return;
+    _liveRelease?.call();
+    _liveRelease = null;
+    if (!_disposed) _armIdleUnload();
   }
 
   Future<void> _ensureLoaded(LoadedPack pack) async {

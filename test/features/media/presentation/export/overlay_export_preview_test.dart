@@ -12,12 +12,16 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_preview.dart';
+import 'package:submersion/features/media/presentation/export/overlay_timeline_builder.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
+import '../../../species_id/data/identification_fixtures.dart';
 
 /// Records which clip each frame is read from.
 class _FakeEngine implements TranscodeEngine {
@@ -187,5 +191,80 @@ void main() {
     await settle();
 
     expect(engine.sources, ['/v/a.mp4', '/v/b.mp4']);
+  });
+
+  group('a fish\'s name fades as in the viewer (issue #5375)', () {
+    Future<void> pumpAt(WidgetTester tester, int positionMs) async {
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...overrides.cast<Override>(),
+            transcodeEngineProvider.overrideWithValue(_FakeEngine()),
+            resolvedFilePathProvider.overrideWith(
+              (ref, item) async => item.localPath,
+            ),
+            videoFileAccessProvider.overrideWithValue(
+              <R>({path, bookmarkRef, required read}) async =>
+                  path == null ? null : read(path),
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SizedBox(
+                width: 300,
+                child: OverlayExportPreview(
+                  item: _video('a'),
+                  sources: OverlaySources(
+                    // Seen from 1000 ms to 2000 ms.
+                    species: [track('a', confident: true)],
+                    units: const AppSettings(),
+                  ),
+                  choices: const OverlayExportChoices(
+                    face: false,
+                    profile: false,
+                  ),
+                  positionMs: positionMs,
+                  onFaceMoved: (_) {},
+                  onProfileMoved: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+    }
+
+    /// The opacities the pill is drawn under, nearest first.
+    List<double> pillOpacities(WidgetTester tester) => [
+      for (final o in tester.widgetList<Opacity>(
+        find.ancestor(
+          of: find.byType(TrackPill),
+          matching: find.byType(Opacity),
+        ),
+      ))
+        o.opacity,
+    ];
+
+    testWidgets('half drawn halfway through its fade in', (tester) async {
+      await pumpAt(tester, 1075);
+      expect(find.byType(TrackPill), findsOneWidget);
+      expect(pillOpacities(tester).first, closeTo(0.5, 0.01));
+    });
+
+    testWidgets('drawn in full once faded in', (tester) async {
+      await pumpAt(tester, 1500);
+      expect(find.byType(TrackPill), findsOneWidget);
+      expect(pillOpacities(tester).where((o) => o < 1), isEmpty);
+    });
   });
 }

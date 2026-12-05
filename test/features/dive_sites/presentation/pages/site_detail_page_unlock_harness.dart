@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_detail_pa
 import 'package:submersion/features/dive_sites/presentation/pages/site_edit_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_edit_save_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -204,7 +205,7 @@ Future<SiteUnlockHarness> pumpSitePage(
         ...await getBaseOverrides(settingsNotifier: notifier),
         validatedCurrentDiverIdProvider.overrideWith((_) async => 'me'),
         siteProvider(site.id).overrideWith((_) async => harness.stored),
-        siteDiveCountProvider(site.id).overrideWith((_) async => 0),
+        siteLogbookDiveCountProvider(site.id).overrideWith((_) async => 0),
         siteEditSaveServiceProvider.overrideWithValue(harness.save),
         ...extra,
       ].cast<Override>(),

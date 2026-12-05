@@ -66,6 +66,7 @@ import 'package:submersion/features/auto_update/domain/entities/release_channel.
 import 'package:submersion/features/auto_update/domain/entities/update_channel.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
+import 'package:submersion/features/auto_update/presentation/update_status_text.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/settings/presentation/pages/network_settings_page.dart';
@@ -2239,20 +2240,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
     final prefs = ref.watch(updatePreferencesProvider);
     final channel = ref.watch(releaseChannelProvider);
 
-    final statusText = switch (updateStatus) {
-      UpToDate() => context.l10n.settings_updates_upToDate,
-      Checking() => context.l10n.settings_updates_checking,
-      UpdateAvailable(:final version) =>
-        context.l10n.settings_updates_versionAvailable(version),
-      Downloading(:final progress) => context.l10n.settings_updates_downloading(
-        (progress * 100).toInt().toString(),
-      ),
-      ReadyToInstall(:final version) =>
-        context.l10n.settings_updates_readyToInstall(version),
-      UpdateError(:final message) => context.l10n.settings_updates_error(
-        message,
-      ),
-    };
+    final statusText = updateStatusText(updateStatus, context.l10n);
 
     // #1512: this stamp was hand-rolled as M/D/YYYY with a 24-hour clock, so
     // it ignored both the date and the time preference.

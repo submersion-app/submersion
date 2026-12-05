@@ -165,6 +165,13 @@ void main() {
     );
   });
 
+  // Issue #5214: two sides at 0.5 m and 1 m must not both read "1m".
+  test('a visibility keeps its decimal below 2', () {
+    expect(fmt(metric, FieldKind.visibility, 0.5), '0.5m');
+    expect(fmt(metric, FieldKind.visibility, 1.0), '1m');
+    expect(fmt(metric, FieldKind.visibility, 12.0), '12m');
+  });
+
   test('a barometric pressure renders the way the dive screen shows it', () {
     expect(
       fmt(metric, FieldKind.surfacePressure, 1.013),

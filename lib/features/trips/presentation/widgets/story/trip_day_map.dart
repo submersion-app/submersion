@@ -4,7 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
@@ -163,7 +163,9 @@ class _TripDayMapState extends ConsumerState<TripDayMap> {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final maxZoom = ref.watch(mapTileMaxZoomProvider);
-    final urlTemplate = ref.watch(mapTileUrlProvider);
+    final overlays = widget.interactive
+        ? MapOverlayScope.all
+        : MapOverlayScope.none;
 
     return Semantics(
       label: l10n.trips_story_dayMap_semantics(widget.day.dayNumber),
@@ -192,21 +194,16 @@ class _TripDayMapState extends ConsumerState<TripDayMap> {
                 ),
               ),
               children: [
-                TileLayer(
-                  urlTemplate: urlTemplate,
-                  userAgentPackageName: 'app.submersion',
-                  maxZoom: maxZoom,
-                  tileProvider: TileCacheService.instance.tileProviderFor(
-                    urlTemplate: urlTemplate,
-                  ),
-                ),
+                // Overlays only with the layers menu that switches them: the
+                // story card has none, so it shows the basemap alone.
+                SubmersionMapLayers(overlays: overlays),
                 // Its own builder, so a pan or zoom regroups the pins
                 // without rebuilding the tiles.
                 Builder(
                   builder: (context) =>
                       MarkerLayer(markers: _markers(MapCamera.of(context))),
                 ),
-                const MapAttribution(),
+                MapAttribution(overlays: overlays),
               ],
             ),
           ),

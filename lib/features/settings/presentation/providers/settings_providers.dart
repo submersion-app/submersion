@@ -603,6 +603,13 @@ class AppSettings implements UnitFormatterSettings {
   /// Which map tile style to use
   final MapStyle mapStyle;
 
+  /// Whether maps with a layers menu draw OpenSeaMap seamarks (issue #5356).
+  final bool mapSeamarks;
+
+  /// Whether maps with a layers menu draw NOAA charts, US waters only
+  /// (issue #5356).
+  final bool mapNoaaCharts;
+
   /// How aggressively downloaded dives are auto-matched to sites.
   final SiteMatchSensitivity siteMatchSensitivity;
 
@@ -657,6 +664,9 @@ class AppSettings implements UnitFormatterSettings {
 
   /// The flags of each trip's countries (issue #5001).
   final bool showTripCountryFlags;
+
+  /// A flag beside each dive center's location (issue #5333).
+  final bool showDiveCenterCountryFlags;
 
   // Dive profile marker settings
   /// Show max depth marker on dive profile chart
@@ -1053,6 +1063,8 @@ class AppSettings implements UnitFormatterSettings {
     this.certificationListViewMode = ListViewMode.detailed,
     this.courseListViewMode = ListViewMode.detailed,
     this.mapStyle = MapStyle.openStreetMap,
+    this.mapSeamarks = false,
+    this.mapNoaaCharts = false,
     this.siteMatchSensitivity = SiteMatchSensitivity.balanced,
     this.trimTankPressureAtSurfacing = true,
     this.cardColorGradientPreset = 'ocean',
@@ -1069,6 +1081,7 @@ class AppSettings implements UnitFormatterSettings {
     this.showDiveCountryFlags = true,
     this.showBuddyCountryFlags = true,
     this.showTripCountryFlags = true,
+    this.showDiveCenterCountryFlags = true,
     // Dive profile marker defaults
     this.showMaxDepthMarker = true,
     this.showPressureThresholdMarkers = false,
@@ -1309,6 +1322,8 @@ class AppSettings implements UnitFormatterSettings {
     ListViewMode? certificationListViewMode,
     ListViewMode? courseListViewMode,
     MapStyle? mapStyle,
+    bool? mapSeamarks,
+    bool? mapNoaaCharts,
     SiteMatchSensitivity? siteMatchSensitivity,
     bool? trimTankPressureAtSurfacing,
     String? cardColorGradientPreset,
@@ -1327,6 +1342,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? showDiveCountryFlags,
     bool? showBuddyCountryFlags,
     bool? showTripCountryFlags,
+    bool? showDiveCenterCountryFlags,
     bool? showMaxDepthMarker,
     bool? showPressureThresholdMarkers,
     bool? pinProfileOnScroll,
@@ -1557,6 +1573,8 @@ class AppSettings implements UnitFormatterSettings {
           certificationListViewMode ?? this.certificationListViewMode,
       courseListViewMode: courseListViewMode ?? this.courseListViewMode,
       mapStyle: mapStyle ?? this.mapStyle,
+      mapSeamarks: mapSeamarks ?? this.mapSeamarks,
+      mapNoaaCharts: mapNoaaCharts ?? this.mapNoaaCharts,
       siteMatchSensitivity: siteMatchSensitivity ?? this.siteMatchSensitivity,
       trimTankPressureAtSurfacing:
           trimTankPressureAtSurfacing ?? this.trimTankPressureAtSurfacing,
@@ -1584,6 +1602,8 @@ class AppSettings implements UnitFormatterSettings {
       showBuddyCountryFlags:
           showBuddyCountryFlags ?? this.showBuddyCountryFlags,
       showTripCountryFlags: showTripCountryFlags ?? this.showTripCountryFlags,
+      showDiveCenterCountryFlags:
+          showDiveCenterCountryFlags ?? this.showDiveCenterCountryFlags,
       showMaxDepthMarker: showMaxDepthMarker ?? this.showMaxDepthMarker,
       showPressureThresholdMarkers:
           showPressureThresholdMarkers ?? this.showPressureThresholdMarkers,
@@ -3420,6 +3440,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setMapStyle(MapStyle style) =>
       _update((s) => s.copyWith(mapStyle: style));
 
+  Future<void> setMapSeamarks(bool value) =>
+      _update((s) => s.copyWith(mapSeamarks: value));
+
+  Future<void> setMapNoaaCharts(bool value) =>
+      _update((s) => s.copyWith(mapNoaaCharts: value));
+
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) =>
       _update((s) => s.copyWith(siteMatchSensitivity: value));
 
@@ -3507,6 +3533,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setShowTripCountryFlags(bool value) =>
       _update((s) => s.copyWith(showTripCountryFlags: value));
+
+  Future<void> setShowDiveCenterCountryFlags(bool value) =>
+      _update((s) => s.copyWith(showDiveCenterCountryFlags: value));
 
   Future<void> setShowMaxDepthMarker(bool value) =>
       _update((s) => s.copyWith(showMaxDepthMarker: value));
@@ -4258,6 +4287,14 @@ final showBuddyCountryFlagsProvider = Provider<bool>((ref) {
 /// Whether flags show on trip rows and trip pages (issue #5001).
 final showTripCountryFlagsProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.showTripCountryFlags));
+});
+
+/// Whether flags show on dive center rows and the dive center page (issue
+/// #5333).
+final showDiveCenterCountryFlagsProvider = Provider<bool>((ref) {
+  return ref.watch(
+    settingsProvider.select((s) => s.showDiveCenterCountryFlags),
+  );
 });
 
 final showMaxDepthMarkerProvider = Provider<bool>((ref) {

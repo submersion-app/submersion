@@ -94,7 +94,7 @@ void main() {
   testWidgets('renders a titled section of tagged photos', (tester) async {
     await _pump(tester, entries);
 
-    expect(find.text('Photos (2)'), findsOneWidget);
+    expect(find.text('Media (2)'), findsOneWidget);
     expect(find.byType(MediaThumbnailTile), findsNWidgets(2));
     expect(find.byType(MediaEmptyState), findsNothing);
   });
@@ -104,7 +104,7 @@ void main() {
   ) async {
     await _pump(tester, const [], onTagPhotos: () {}, onAddPhotos: () {});
 
-    expect(find.text('Photos (0)'), findsOneWidget);
+    expect(find.text('Media (0)'), findsOneWidget);
     expect(find.byType(MediaEmptyState), findsOneWidget);
     expect(find.text('Tag photos'), findsOneWidget);
     expect(find.text('Add photos'), findsOneWidget);
@@ -226,11 +226,14 @@ void main() {
     },
   );
 
-  testWidgets('+N is announced as more photos', (tester) async {
+  testWidgets('+N is announced as more photos and videos', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester, _squares(20), width: 390);
 
-    expect(find.bySemanticsLabel(RegExp('11 more photos')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('11 more photos and videos')),
+      findsOneWidget,
+    );
     semantics.dispose();
   });
 
@@ -243,7 +246,7 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Species photo, ${_formatDate(tester, date)} · Blue Hole',
+        'Species photo or video, ${_formatDate(tester, date)} · Blue Hole',
       ),
       findsOneWidget,
     );
@@ -364,9 +367,11 @@ void main() {
     await _pump(tester, _squares(20), width: 390);
 
     // Nine tiles shown; the ninth is the "+N" one, announced only as that.
-    expect(find.bySemanticsLabel('Species photo'), findsNWidgets(8));
+    expect(find.bySemanticsLabel('Species photo or video'), findsNWidgets(8));
 
-    tester.semantics.tap(find.semantics.byLabel(RegExp('11 more photos')));
+    tester.semantics.tap(
+      find.semantics.byLabel(RegExp('11 more photos and videos')),
+    );
     await tester.pumpAndSettle();
 
     final viewer = tester.widget<SpeciesPhotoViewerPage>(

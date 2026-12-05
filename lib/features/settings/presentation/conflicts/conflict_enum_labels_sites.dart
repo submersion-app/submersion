@@ -1,6 +1,8 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/tide/entities/tide_extremes.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_gear_note.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/site_difficulty_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -10,6 +12,7 @@ import 'package:submersion/features/settings/presentation/conflicts/conflict_enu
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_sheet.dart';
 import 'package:submersion/features/tides/presentation/tide_state_display.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -70,6 +73,24 @@ final ConflictEnumLabeler rentalVerdictLabeler = enumLabeler(
     RentalVerdict.worked => l.diveCenters_rental_verdictWorked,
     RentalVerdict.avoid => l.diveCenters_rental_verdictAvoid,
   },
+);
+
+/// What a centre price or trip cost line is for (issue #5286).
+final ConflictEnumLabeler priceKindLabeler = enumLabeler(
+  PriceKind.values,
+  priceKindName,
+);
+
+/// What a centre price is charged per (issue #5286).
+final ConflictEnumLabeler priceUnitLabeler = enumLabeler(
+  PriceUnit.values,
+  priceUnitSuffix,
+);
+
+/// Whether a trip cost line is planned or paid (issue #5286).
+final ConflictEnumLabeler tripCostStatusLabeler = enumLabeler(
+  TripCostStatus.values,
+  tripCostStatusName,
 );
 
 final ConflictEnumLabeler tripCylinderEventKindLabeler = enumLabeler(

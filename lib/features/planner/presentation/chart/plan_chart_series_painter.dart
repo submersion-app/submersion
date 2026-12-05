@@ -11,7 +11,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
 
 /// The data layer of the plan chart: ghost contingency profile, gradient
 /// fill, the profile line itself, the mean-depth line, gas-switch flags, and
-/// collision-avoided stop tags.
+/// stop tags, laddered in depth order with leaders where stops crowd.
 class PlanChartSeriesPainter extends CustomPainter {
   final PlanChartGeometry geometry;
   final PlanChartPalette palette;
@@ -190,9 +190,9 @@ class PlanChartSeriesPainter extends CustomPainter {
         ..dispose();
     }
 
-    // Stop tags with collision avoidance. A change against the base plan
-    // rides in a second pill inside the same laid-out box, so it moves with
-    // its tag.
+    // Stop tags, laddered in depth order where stops crowd. A change against
+    // the base plan rides in a second pill inside the same laid-out box, so it
+    // moves with its tag.
     if (stopTags.isNotEmpty) {
       const changeGap = 3.0;
       final labels = [
@@ -218,14 +218,15 @@ class PlanChartSeriesPainter extends CustomPainter {
                   ),
           ),
       ];
+      final anchors = [
+        for (final tag in stopTags)
+          geometry.toPixel(
+            tag.marker.timeSeconds + tag.marker.durationSeconds,
+            tag.marker.depth,
+          ),
+      ];
       final rects = StopTagLayouter.layout(
-        anchors: [
-          for (final tag in stopTags)
-            geometry.toPixel(
-              tag.marker.timeSeconds + tag.marker.durationSeconds,
-              tag.marker.depth,
-            ),
-        ],
+        anchors: anchors,
         sizes: [
           for (final (:main, :change) in labels)
             Size(
@@ -236,7 +237,21 @@ class PlanChartSeriesPainter extends CustomPainter {
             ),
         ],
         bounds: plot,
+        // The last-resort search keeps clear of the gas-switch flags too.
+        avoid: pills,
       );
+      final boxes = [
+        for (var i = 0; i < rects.length; i++)
+          stopTagPillRects(
+            box: rects[i],
+            mainWidth: labels[i].main.width + 10,
+            changeWidth: labels[i].change == null
+                ? null
+                : labels[i].change!.width + 10,
+            gap: changeGap,
+            textDirection: textDirection,
+          ),
+      ];
       void pill(Rect rect, TextPainter text, {required bool warn}) {
         final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(4));
         canvas.drawRRect(
@@ -256,17 +271,37 @@ class PlanChartSeriesPainter extends CustomPainter {
         text.paint(canvas, Offset(rect.left + 5, rect.top + 3));
       }
 
+      // A tag that crowding moved off its spot is joined to its stop (#5292),
+      // in its pill's border colour. The leader meets the stop's own pill,
+      // not a change pill beside it, and goes under every pill, so one that
+      // passes another tag runs beneath it rather than striking it through.
+      for (var i = 0; i < rects.length; i++) {
+        if (!StopTagLayouter.needsLeader(
+          anchor: anchors[i],
+          rect: rects[i],
+          bounds: plot,
+        )) {
+          continue;
+        }
+        final color = stopTags[i].isNew
+            ? palette.stopTagChangeBorder
+            : palette.stopTagBorder;
+        canvas
+          ..drawLine(
+            anchors[i],
+            StopTagLayouter.leaderEnd(anchor: anchors[i], rect: boxes[i].main),
+            Paint()
+              ..color = color
+              ..strokeWidth = 1
+              ..style = PaintingStyle.stroke,
+          )
+          ..drawCircle(anchors[i], 1.5, Paint()..color = color);
+      }
+
       for (var i = 0; i < rects.length; i++) {
         final (:main, :change) = labels[i];
-        final pills = stopTagPillRects(
-          box: rects[i],
-          mainWidth: main.width + 10,
-          changeWidth: change == null ? null : change.width + 10,
-          gap: changeGap,
-          textDirection: textDirection,
-        );
-        pill(pills.main, main, warn: stopTags[i].isNew);
-        if (change != null) pill(pills.change!, change, warn: true);
+        pill(boxes[i].main, main, warn: stopTags[i].isNew);
+        if (change != null) pill(boxes[i].change!, change, warn: true);
         // Each holds a native paragraph; let it go now rather than at GC.
         main.dispose();
         change?.dispose();
