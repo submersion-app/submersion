@@ -4160,6 +4160,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART-opfrissing';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'Opfrissing (overige organisaties)';
+
+  @override
   String get currencyRule_first_aid_24mo_name =>
       'Verlenging eerste hulp en reanimatie';
 
@@ -4704,6 +4708,77 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String certificationAgencies_sharedBy(String name) {
     return 'Gedeeld door $name';
+  }
+
+  @override
+  String get certificationAgencies_group_all => 'Alle';
+
+  @override
+  String get certificationAgencies_group_recreational => 'Recreatief';
+
+  @override
+  String get certificationAgencies_group_technical => 'Technisch';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies =>
+      'Overige organisaties';
+
+  @override
+  String get certificationAgencies_group_legacy => 'Historisch';
+
+  @override
+  String get certificationAgencies_picker_title => 'Organisatie kiezen';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies =>
+      'Organisaties kiezen';
+
+  @override
+  String get certificationAgencies_picker_search => 'Organisaties zoeken';
+
+  @override
+  String get certificationAgencies_picker_noMatch =>
+      'Geen organisatie gevonden';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name is nu een ingebouwde organisatie.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Overstappen op $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Overstappen op $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return 'De ingebouwde $name neemt over: $usage. Deze eigen organisatie wordt verwijderd.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Niets gebruikt deze eigen organisatie. Ze wordt verwijderd en voortaan wordt $name aangeboden.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Dit omvat ook gegevens van $names.';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Overstappen';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (eigen)';
   }
 
   @override

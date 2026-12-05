@@ -6,12 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/enums.dart';
 
-/// Each built-in agency ships a logo (issue #5349), so a missing file is
-/// caught here rather than as a broken image in the app.
+/// The original built-in agencies ship a logo (issue #5349), so a missing
+/// file is caught here rather than as a broken image in the app. Agencies
+/// added in issue #1648 have none yet.
 void main() {
-  test('every built-in agency except other has a logo file', () {
-    for (final agency in CertificationAgency.values) {
-      if (agency == CertificationAgency.other) continue;
+  final withLogo = CertificationAgency.values.where((a) => a.hasLogo);
+
+  test('the fifteen original agencies have logos', () {
+    expect(withLogo.length, 15);
+    expect(withLogo, isNot(contains(CertificationAgency.other)));
+  });
+
+  test('every agency with a logo has its file', () {
+    for (final agency in withLogo) {
       final asset = agency.logoAsset;
       expect(asset, 'assets/certification_agencies/${agency.name}.png');
       final file = File(p.joinAll(asset!.split('/')));
@@ -20,8 +27,7 @@ void main() {
   });
 
   test('each logo size matches its PNG file', () {
-    for (final agency in CertificationAgency.values) {
-      if (agency == CertificationAgency.other) continue;
+    for (final agency in withLogo) {
       final bytes = File(
         p.joinAll(agency.logoAsset!.split('/')),
       ).readAsBytesSync();

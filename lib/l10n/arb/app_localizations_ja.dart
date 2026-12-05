@@ -4036,6 +4036,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IARTリフレッシュ講習';
 
   @override
+  String get currencyRule_more_agencies_refresher_name => 'リフレッシュ講習（その他の団体）';
+
+  @override
   String get currencyRule_first_aid_24mo_name => '応急手当とCPRの更新';
 
   @override
@@ -4547,6 +4550,74 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String certificationAgencies_sharedBy(String name) {
     return '$nameが共有';
+  }
+
+  @override
+  String get certificationAgencies_group_all => 'すべて';
+
+  @override
+  String get certificationAgencies_group_recreational => 'レクリエーション';
+
+  @override
+  String get certificationAgencies_group_technical => 'テクニカル';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'その他の団体';
+
+  @override
+  String get certificationAgencies_group_legacy => '旧団体';
+
+  @override
+  String get certificationAgencies_picker_title => '団体を選択';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => '団体を選択';
+
+  @override
+  String get certificationAgencies_picker_search => '団体を検索';
+
+  @override
+  String get certificationAgencies_picker_noMatch => '一致する団体はありません';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name は組み込みの団体になりました。';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return '$name に切り替え';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return '$name に切り替えますか？';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage は組み込みの $name に移動し、このカスタム団体は削除されます。';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'このカスタム団体は使用されていません。削除され、今後は $name が表示されます。';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return '$names の記録も含まれます。';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => '切り替え';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name（カスタム）';
   }
 
   @override

@@ -2521,6 +2521,7 @@
   },
   "currencyRule_tdi_refresher_name": "TDI refresher",
   "currencyRule_iart_refresher_name": "IART refresher",
+  "currencyRule_more_agencies_refresher_name": "Refresher (more agencies)",
   "@currencyRule_tdi_refresher_name": {
     "description": "Name of the built-in TDI refresher currency rule"
   },
@@ -2906,6 +2907,76 @@
   "certificationAgencies_addAgency": "Add agency",
   "certificationAgencies_sharedBy": "Shared by {name}",
   "@certificationAgencies_sharedBy": {"placeholders": {"name": {"type": "String"}}},
+  "certificationAgencies_group_all": "All",
+  "certificationAgencies_group_recreational": "Recreational",
+  "certificationAgencies_group_technical": "Technical",
+  "certificationAgencies_group_cmas": "CMAS",
+  "certificationAgencies_group_otherAgencies": "Other agencies",
+  "certificationAgencies_group_legacy": "Legacy",
+  "certificationAgencies_picker_title": "Choose agency",
+  "certificationAgencies_picker_chooseAgencies": "Choose agencies",
+  "certificationAgencies_picker_search": "Search agencies",
+  "certificationAgencies_picker_noMatch": "No agency matches",
+  "certificationAgencies_merge_banner": "{name} is now a built-in agency.",
+  "@certificationAgencies_merge_banner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_action": "Switch to {name}",
+  "@certificationAgencies_merge_action": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_title": "Switch to {name}?",
+  "@certificationAgencies_merge_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_body": "{usage} will move to the built-in {name}, and this custom agency will be removed.",
+  "@certificationAgencies_merge_body": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_bodyUnused": "Nothing uses this custom agency. It will be removed, and {name} is offered from now on.",
+  "@certificationAgencies_merge_bodyUnused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_others": "This includes records of {names}.",
+  "@certificationAgencies_merge_others": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_confirm": "Switch",
+  "certificationAgencies_customLevelLabel": "{name} (custom)",
+  "@certificationAgencies_customLevelLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "certificationAgencies_editor_addCertification": "Add certification",
   "certificationAgencies_editor_builtInHint": "Built-in certifications cannot be changed. You can add your own.",
   "certificationAgencies_delete_confirmTitle": "Delete {name}?",
