@@ -442,6 +442,14 @@ void main() {
     expect(tester.widget<Text>(find.text('Rock Beauty')).maxLines, 1);
   });
 
+  testWidgets('Escape closes the full-screen preview', (tester) async {
+    await pump(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(key('position'), findsNothing);
+    expect(find.text('open'), findsOne);
+  });
+
   testWidgets('two quick arrow presses step two photos', (tester) async {
     await pump(tester, initial: 'a', width: 1280);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

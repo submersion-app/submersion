@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/text_sort.dart';
@@ -39,16 +40,35 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
 
   bool get _dirty => !_edits.value.isEmpty;
 
+  // Kept here, since dispose cannot read a provider.
+  late final AppExitGuard _exitGuard = ref.read(appExitGuardProvider);
+
+  /// Back is asked about by the PopScope; a section switch or a quit, which
+  /// no PopScope sees, asks here.
+  late final AppExitBlocker _exitBlocker = AppExitBlocker(
+    hasUnsavedWork: () => _dirty && !_saving,
+    confirmLeaving: _confirmLeaving,
+  );
+
   @override
   void initState() {
     super.initState();
     _edits.addListener(_changed);
+    _exitGuard.hold(_exitBlocker);
   }
 
   @override
   void dispose() {
+    _exitGuard.release(_exitBlocker);
     _edits.dispose();
     super.dispose();
+  }
+
+  Future<bool> _confirmLeaving() async {
+    if (!mounted) return true;
+    final leave = await showDiscardDialog(context);
+    if (leave && mounted) _edits.value = SpeciesReviewEdits.none;
+    return leave;
   }
 
   void _changed() {

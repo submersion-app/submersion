@@ -204,6 +204,10 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
             _step(-forward, items),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
             _step(forward, items),
+        // Escape goes back, as it does from a dialog: a full-screen route
+        // does not take it on its own.
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.maybePop(context),
       },
       child: Focus(
         autofocus: true,

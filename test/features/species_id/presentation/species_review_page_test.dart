@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -507,6 +508,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SpeciesReviewPage), findsNothing);
     expect(find.text('launch'), findsOne);
+    expect(saver.saved, isEmpty);
+  });
+
+  testWidgets('switching section or quitting asks first while answers are '
+      'held', (tester) async {
+    await pump(tester, taggedRows: [tagRow]);
+    final guard = ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesReviewPage)),
+    ).read(appExitGuardProvider);
+    // Nothing held: nothing to ask.
+    expect(await guard.mayLeave(), isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+    await tester.pumpAndSettle();
+    var left = false;
+    unawaited(guard.mayLeave().then((ok) => left = ok));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard'), findsOne);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(left, isTrue);
     expect(saver.saved, isEmpty);
   });
 
