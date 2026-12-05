@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/nav_order_editor.dart';
@@ -26,9 +27,17 @@ class _NavCustomizationPageState extends ConsumerState<NavCustomizationPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scope = _scope ??= ResponsiveBreakpoints.usesNavigationRail(context)
-        ? NavOrderScope.desktop
-        : NavOrderScope.phone;
+    final scope =
+        _scope ??
+        (ResponsiveBreakpoints.usesNavigationRail(
+              context,
+              systemVertical: ref
+                  .watch(systemBarLayoutProvider)
+                  .value
+                  ?.isVertical,
+            )
+            ? NavOrderScope.desktop
+            : NavOrderScope.phone);
 
     // Each surface persists its own value (#3222): switching tabs switches
     // which provider and repository method the switch below reads/writes.

@@ -31,7 +31,8 @@ class ResponsiveBreakpoints {
   }
 
   /// Whether the shell shows a navigation rail. Also used by its settings.
-  static bool usesNavigationRail(BuildContext context) {
+  static bool usesNavigationRail(BuildContext context, {bool? systemVertical}) {
+    if (systemVertical != null) return systemVertical;
     final size = MediaQuery.sizeOf(context);
     return size.width >= desktop ||
         (!kIsWeb &&

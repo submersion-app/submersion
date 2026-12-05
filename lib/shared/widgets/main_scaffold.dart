@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/router/section_navigation.dart';
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/back_navigation.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
@@ -290,7 +291,12 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final showRail = ResponsiveBreakpoints.usesNavigationRail(context);
+    final systemBar = ref.watch(systemBarLayoutProvider).value;
+    final vertical = systemBar?.isVertical ?? false;
+    final showRail = ResponsiveBreakpoints.usesNavigationRail(
+      context,
+      systemVertical: systemBar?.isVertical,
+    );
     final isDesktopExtended = ResponsiveBreakpoints.isDesktopExtended(context);
     final navAccent = _navAccentLookup(context);
     // Each surface reads its own setting (#3222); only one of the two is
@@ -328,73 +334,110 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       // whether the rail starts extended (#1424); the arrow below can always
       // override that for the rest of this session.
       final isCollapsed = _isCollapsedOverride ?? alwaysHideLabels;
-      final showExtended = isDesktopExtended && !isCollapsed;
+      final showExtended = !vertical && isDesktopExtended && !isCollapsed;
 
       return Scaffold(
         body: GlobalDropTarget(
           child: SafeArea(
+            top: !vertical,
+            bottom: !vertical,
+            left: !vertical || systemBar!.edge != 'left',
+            right: !vertical || systemBar!.edge != 'right',
             child: Row(
+              textDirection: vertical
+                  ? (systemBar!.edge == 'right'
+                        ? TextDirection.rtl
+                        : TextDirection.ltr)
+                  : null,
               children: [
                 // Wrap in a scrollable container so the rail doesn't overflow
                 // on short screens (e.g. phone landscape with 13 destinations).
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: IntrinsicHeight(
-                          child: NavigationRail(
-                            extended: showExtended,
-                            minExtendedWidth: 190,
-                            trailing: const DemoExitRailButton(),
-                            trailingAtBottom: true,
-                            leading: isDesktopExtended
-                                ? IconButton(
-                                    icon: Icon(
-                                      isCollapsed
-                                          ? Icons.keyboard_double_arrow_right
-                                          : Icons.keyboard_double_arrow_left,
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        top: vertical ? systemBar!.top : 0,
+                      ),
+                      child: SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: math.max(
+                              0,
+                              constraints.maxHeight -
+                                  (vertical ? systemBar!.top : 0),
+                            ),
+                          ),
+                          child: IntrinsicHeight(
+                            child: MediaQuery.removePadding(
+                              context: context,
+                              removeTop: vertical,
+                              removeLeft: vertical,
+                              removeRight: vertical,
+                              child: NavigationRail(
+                                extended: showExtended,
+                                minWidth: vertical ? systemBar!.width : null,
+                                minExtendedWidth: 190,
+                                trailing: const DemoExitRailButton(),
+                                trailingAtBottom: true,
+                                leading: !vertical && isDesktopExtended
+                                    ? IconButton(
+                                        icon: Icon(
+                                          isCollapsed
+                                              ? Icons
+                                                    .keyboard_double_arrow_right
+                                              : Icons
+                                                    .keyboard_double_arrow_left,
+                                        ),
+                                        tooltip: isCollapsed
+                                            ? context
+                                                  .l10n
+                                                  .nav_tooltip_expandMenu
+                                            : context
+                                                  .l10n
+                                                  .nav_tooltip_collapseMenu,
+                                        onPressed: () {
+                                          setState(() {
+                                            _isCollapsedOverride = !isCollapsed;
+                                          });
+                                        },
+                                      )
+                                    : null,
+                                selectedIndex: selectedIndex,
+                                onDestinationSelected: (index) =>
+                                    _onDestinationSelected(
+                                      index,
+                                      destinations: railDestinations,
                                     ),
-                                    tooltip: isCollapsed
-                                        ? context.l10n.nav_tooltip_expandMenu
-                                        : context.l10n.nav_tooltip_collapseMenu,
-                                    onPressed: () {
-                                      setState(() {
-                                        _isCollapsedOverride = !isCollapsed;
-                                      });
-                                    },
-                                  )
-                                : null,
-                            selectedIndex: selectedIndex,
-                            onDestinationSelected: (index) =>
-                                _onDestinationSelected(
-                                  index,
-                                  destinations: railDestinations,
-                                ),
-                            destinations: [
-                              for (final destination in railDestinations)
-                                NavigationRailDestination(
-                                  icon: _railIcon(
-                                    Icon(
-                                      destination.icon,
-                                      color: navAccent(destination.accentId),
+                                destinations: [
+                                  for (final destination in railDestinations)
+                                    NavigationRailDestination(
+                                      icon: _railIcon(
+                                        Icon(
+                                          destination.icon,
+                                          color: navAccent(
+                                            destination.accentId,
+                                          ),
+                                        ),
+                                        label: destination.label(context.l10n),
+                                        labelsHidden: !showExtended,
+                                      ),
+                                      selectedIcon: _railIcon(
+                                        Icon(
+                                          destination.selectedIcon,
+                                          color: navAccent(
+                                            destination.accentId,
+                                          ),
+                                        ),
+                                        label: destination.label(context.l10n),
+                                        labelsHidden: !showExtended,
+                                      ),
+                                      label: Text(
+                                        destination.label(context.l10n),
+                                      ),
                                     ),
-                                    label: destination.label(context.l10n),
-                                    labelsHidden: !showExtended,
-                                  ),
-                                  selectedIcon: _railIcon(
-                                    Icon(
-                                      destination.selectedIcon,
-                                      color: navAccent(destination.accentId),
-                                    ),
-                                    label: destination.label(context.l10n),
-                                    labelsHidden: !showExtended,
-                                  ),
-                                  label: Text(destination.label(context.l10n)),
-                                ),
-                            ],
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -403,15 +446,30 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                 ),
                 const VerticalDivider(thickness: 1, width: 1),
                 Expanded(
-                  child: Column(
-                    children: [
-                      const UpdateBanner(),
-                      // Find species over many dives, above every page while
-                      // it runs, whether the rail is open or not (#5127).
-                      const SpeciesBatchStrip(),
-                      Expanded(child: _pageArea(widget.child)),
-                      const GpsRecordingStrip(),
-                    ],
+                  child: Builder(
+                    builder: (pageContext) => MediaQuery.removePadding(
+                      context: pageContext,
+                      removeLeft: vertical && systemBar!.edge == 'left',
+                      removeRight: vertical && systemBar!.edge == 'right',
+                      child: Column(
+                        children: [
+                          const UpdateBanner(),
+                          // Find species over many dives, above every page while
+                          // it runs, whether the rail is open or not (#5127).
+                          const SpeciesBatchStrip(),
+                          Expanded(
+                            child: SafeArea(
+                              top: vertical,
+                              bottom: false,
+                              left: false,
+                              right: false,
+                              child: _pageArea(widget.child),
+                            ),
+                          ),
+                          const GpsRecordingStrip(),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -462,11 +520,15 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     required bool labelsHidden,
   }) {
     if (!labelsHidden) return icon;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final systemBar = ref.read(systemBarLayoutProvider).value;
+    final towardsLeft = systemBar?.isVertical == true
+        ? systemBar!.edge == 'right'
+        : Directionality.of(context) == TextDirection.rtl;
     return Tooltip(
       message: label,
       excludeFromSemantics: true,
-      positionDelegate: (position) => _besideRail(position, towardsLeft: isRtl),
+      positionDelegate: (position) =>
+          _besideRail(position, towardsLeft: towardsLeft),
       child: icon,
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
@@ -27,7 +28,10 @@ class NavCustomizationTile extends ConsumerWidget {
     // multi-line ternary argument otherwise reports as partly uncovered even
     // when both branches run.
     final List<NavDestination> destinations;
-    if (ResponsiveBreakpoints.usesNavigationRail(context)) {
+    if (ResponsiveBreakpoints.usesNavigationRail(
+      context,
+      systemVertical: ref.watch(systemBarLayoutProvider).value?.isVertical,
+    )) {
       destinations = ref.watch(navRailDestinationsProvider);
     } else {
       final slotCount = currentPhonePrimarySlotCount(
