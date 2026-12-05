@@ -5494,6 +5494,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_action_back => '戻る';
 
   @override
+  String get common_hint_backToSummary => '概要に戻る';
+
+  @override
   String get common_action_cancel => 'キャンセル';
 
   @override

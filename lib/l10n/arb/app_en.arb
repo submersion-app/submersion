@@ -3518,6 +3518,8 @@
   "settings_manage_preDiveChecklists": "Pre-Dive Checklists",
   "settings_manage_preDiveChecklists_subtitle": "Buddy checks, CCR build lists, gear packing",
   "common_action_back": "Back",
+  "common_hint_backToSummary": "Back to the summary",
+  "@common_hint_backToSummary": {"description": "Hint and tooltip on a list's section title on a wide window: tapping it returns the details pane to the section summary."},
   "common_action_cancel": "Cancel",
   "common_action_clearRating": "Clear rating",
   "common_action_close": "Close",

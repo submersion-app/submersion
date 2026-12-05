@@ -5398,6 +5398,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_action_back => '返回';
 
   @override
+  String get common_hint_backToSummary => '返回概览';
+
+  @override
   String get common_action_cancel => '取消';
 
   @override

@@ -5730,6 +5730,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_action_back => 'Retour';
 
   @override
+  String get common_hint_backToSummary => 'Retour au résumé';
+
+  @override
   String get common_action_cancel => 'Annuler';
 
   @override

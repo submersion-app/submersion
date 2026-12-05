@@ -5683,6 +5683,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get common_action_back => 'Terug';
 
   @override
+  String get common_hint_backToSummary => 'Terug naar het overzicht';
+
+  @override
   String get common_action_cancel => 'Annuleren';
 
   @override

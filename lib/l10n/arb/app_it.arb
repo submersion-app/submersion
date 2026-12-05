@@ -1612,6 +1612,7 @@
   "settings_manage_preDiveChecklists": "Checklist pre-immersione",
   "settings_manage_preDiveChecklists_subtitle": "Buddy check, liste di montaggio CCR, preparazione attrezzatura",
   "common_action_back": "Indietro",
+  "common_hint_backToSummary": "Torna al riepilogo",
   "common_action_cancel": "Annulla",
   "common_action_clearRating": "Cancella valutazione",
   "common_action_close": "Chiudi",
