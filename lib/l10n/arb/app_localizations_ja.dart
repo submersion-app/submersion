@@ -66524,90 +66524,86 @@ class AppLocalizationsJa extends AppLocalizations {
       '値はすでにこのモデルと一致しています。リンクすると、器材ページにメーカーのリンクが表示されます。';
 
   @override
-  String get equipment_catalogueBrowser_title => 'Equipment catalogue';
+  String get equipment_catalogueBrowser_title => '器材カタログ';
 
   @override
-  String get equipment_catalogueBrowser_pickTitle => 'Choose a model';
+  String get equipment_catalogueBrowser_pickTitle => 'モデルを選択';
 
   @override
-  String get equipment_catalogueBrowser_menu => 'Browse catalogue';
+  String get equipment_catalogueBrowser_menu => 'カタログを見る';
 
   @override
-  String get equipment_catalogueBrowser_typeLabel => 'Type';
+  String get equipment_catalogueBrowser_typeLabel => '種類';
 
   @override
   String equipment_catalogueBrowser_typeOption(String type, int count) {
-    return '$type ($count)';
+    return '$type（$count）';
   }
 
   @override
-  String get equipment_catalogueBrowser_makerLabel => 'Maker';
+  String get equipment_catalogueBrowser_makerLabel => 'メーカー';
 
   @override
-  String get equipment_catalogueBrowser_makerAny => 'Any maker';
+  String get equipment_catalogueBrowser_makerAny => 'すべてのメーカー';
 
   @override
-  String get equipment_catalogueBrowser_searchHint => 'Search models';
+  String get equipment_catalogueBrowser_searchHint => 'モデルを検索';
 
   @override
-  String get equipment_catalogueBrowser_sort => 'Sort';
+  String get equipment_catalogueBrowser_sort => '並べ替え';
 
   @override
-  String get equipment_catalogueBrowser_sortByName => 'Name';
+  String get equipment_catalogueBrowser_sortByName => '名前';
 
   @override
-  String get equipment_catalogueBrowser_sortLowToHigh => 'Low to high';
+  String get equipment_catalogueBrowser_sortLowToHigh => '昇順';
 
   @override
   String equipment_catalogueBrowser_modelCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count models',
-      one: '$count model',
+      other: '$count モデル',
     );
     return '$_temp0';
   }
 
   @override
   String equipment_catalogueBrowser_header(String models, String date) {
-    return '$models · catalogue of $date';
+    return '$models · $date のカタログ';
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => 'No models match.';
+  String get equipment_catalogueBrowser_noMatch => '一致するモデルはありません。';
 
   @override
-  String get equipment_catalogueBrowser_suggestModel => 'Suggest a model';
+  String get equipment_catalogueBrowser_suggestModel => 'モデルを提案';
 
   @override
-  String get equipment_catalogueBrowser_cantFind =>
-      'Can\'t find your model? Suggest it';
+  String get equipment_catalogueBrowser_cantFind => 'モデルが見つかりませんか？提案してください';
 
   @override
   String get equipment_catalogueBrowser_unavailable =>
-      'The equipment catalogue isn\'t available on this device.';
+      'このデバイスでは器材カタログを利用できません。';
 
   @override
   String equipment_catalogueBrowser_compare(int count) {
-    return 'Compare ($count)';
+    return '比較（$count）';
   }
 
   @override
-  String get equipment_catalogueBrowser_compareLimit =>
-      'You can compare up to four models.';
+  String get equipment_catalogueBrowser_compareLimit => '比較できるのは 4 モデルまでです。';
 
   @override
   String equipment_catalogueBrowser_compareTick(String name) {
-    return 'Compare $name';
+    return '$name を比較';
   }
 
   @override
-  String get equipment_catalogueBrowser_inYourGear => 'In your gear';
+  String get equipment_catalogueBrowser_inYourGear => '所有器材にあり';
 
   @override
-  String get equipment_catalogueBrowser_choosePrompt =>
-      'Choose a model to see its details.';
+  String get equipment_catalogueBrowser_choosePrompt => 'モデルを選ぶと詳細が表示されます。';
 
   @override
   String equipment_catalogueBrowser_specPair(String label, String value) {
@@ -66621,7 +66617,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String equipment_catalogueModel_inYourGearOne(String name) {
-    return 'In your gear: $name';
+    return '所有器材にあり：$name';
   }
 
   @override
@@ -66629,8 +66625,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items in your gear',
-      one: '$count item in your gear',
+      other: '所有器材に $count 点',
     );
     return '$_temp0';
   }
@@ -66641,130 +66636,123 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueModel_specs => 'Specs';
+  String get equipment_catalogueModel_specs => '仕様';
 
   @override
-  String get equipment_catalogueModel_noSpecs =>
-      'The catalogue has no specs for this model yet.';
+  String get equipment_catalogueModel_noSpecs => 'このモデルの仕様はまだカタログにありません。';
 
   @override
-  String get equipment_catalogueModel_aliases => 'Also known as';
+  String get equipment_catalogueModel_aliases => '別名';
 
   @override
-  String get equipment_catalogueModel_links => 'Maker\'s pages';
+  String get equipment_catalogueModel_links => 'メーカーのページ';
 
   @override
-  String get equipment_catalogueModel_sources => 'Sources';
+  String get equipment_catalogueModel_sources => '出典';
 
   @override
   String equipment_catalogueModel_sourceUndated(String publisher) {
-    return 'From $publisher';
+    return '$publisher による';
   }
 
   @override
   String equipment_catalogueModel_sourceFields(String fields) {
-    return 'Gives $fields';
+    return '提供：$fields';
   }
 
   @override
-  String get equipment_catalogueModel_sourcePage => 'Source page';
+  String get equipment_catalogueModel_sourcePage => '出典ページ';
 
   @override
-  String get equipment_catalogueModel_similar => 'Similar models';
+  String get equipment_catalogueModel_similar => '類似モデル';
 
   @override
-  String get equipment_catalogueModel_addToGear => 'Add to my gear';
+  String get equipment_catalogueModel_addToGear => '所有器材に追加';
 
   @override
-  String get equipment_catalogueModel_addToWanted => 'Add to wanted';
+  String get equipment_catalogueModel_addToWanted => '欲しいものに追加';
 
   @override
-  String get equipment_catalogueModel_suggestCorrection =>
-      'Suggest a correction';
+  String get equipment_catalogueModel_suggestCorrection => '修正を提案';
 
   @override
-  String get equipment_catalogueModel_useThisModel => 'Use this model';
+  String get equipment_catalogueModel_useThisModel => 'このモデルを使用';
 
   @override
-  String get equipment_catalogueModel_notFound =>
-      'This model isn\'t in the catalogue on this device.';
+  String get equipment_catalogueModel_notFound => 'このモデルはこのデバイスのカタログにありません。';
 
   @override
-  String get equipment_catalogueModel_browse => 'Browse the catalogue';
+  String get equipment_catalogueModel_browse => 'カタログを見る';
 
   @override
-  String get equipment_catalogueCompare_title => 'Compare models';
+  String get equipment_catalogueCompare_title => 'モデルを比較';
 
   @override
-  String get equipment_catalogueCompare_notListed => 'Not listed';
+  String get equipment_catalogueCompare_notListed => '記載なし';
 
   @override
   String equipment_catalogueCompare_remove(String name) {
-    return 'Remove $name from the comparison';
+    return '$name を比較から外す';
   }
 
   @override
-  String get equipment_catalogueCompare_notEnough =>
-      'Choose at least two models to compare.';
+  String get equipment_catalogueCompare_notEnough => '比較するモデルを 2 つ以上選んでください。';
 
   @override
-  String get equipment_catalogueSuggest_correctionTitle =>
-      'Suggest a correction';
+  String get equipment_catalogueSuggest_correctionTitle => '修正を提案';
 
   @override
-  String get equipment_catalogueSuggest_newModelTitle => 'Suggest a model';
+  String get equipment_catalogueSuggest_newModelTitle => 'モデルを提案';
 
   @override
-  String get equipment_catalogueSuggest_field => 'Field';
+  String get equipment_catalogueSuggest_field => '項目';
 
   @override
-  String get equipment_catalogueSuggest_somethingElse => 'Something else';
+  String get equipment_catalogueSuggest_somethingElse => 'その他';
 
   @override
-  String get equipment_catalogueSuggest_current => 'Current value';
+  String get equipment_catalogueSuggest_current => '現在の値';
 
   @override
-  String get equipment_catalogueSuggest_suggested => 'Suggested value';
+  String get equipment_catalogueSuggest_suggested => '提案する値';
 
   @override
-  String get equipment_catalogueSuggest_suggestedHelp =>
-      'Include the unit, such as 100 m';
+  String get equipment_catalogueSuggest_suggestedHelp => '単位も入力してください（例：100 m）';
 
   @override
-  String get equipment_catalogueSuggest_suggestedRequired =>
-      'Enter a suggested value';
+  String get equipment_catalogueSuggest_suggestedRequired => '提案する値を入力してください';
 
   @override
-  String get equipment_catalogueSuggest_makerRequired => 'Enter the maker';
+  String get equipment_catalogueSuggest_makerRequired => 'メーカーを入力してください';
 
   @override
-  String get equipment_catalogueSuggest_modelRequired => 'Enter the model';
+  String get equipment_catalogueSuggest_modelRequired => 'モデルを入力してください';
 
   @override
-  String get equipment_catalogueSuggest_specs => 'Specs to include';
+  String get equipment_catalogueSuggest_specs => '含める仕様';
 
   @override
-  String get equipment_catalogueSuggest_source => 'Source link';
+  String get equipment_catalogueSuggest_source => '出典リンク';
 
   @override
   String get equipment_catalogueSuggest_sourceHelp =>
-      'Where the maker publishes it. The catalogue takes the maker\'s own pages and documents, not shops or reviews.';
+      'メーカーが公開している場所。カタログはメーカー自身のページと資料のみを採用し、販売店やレビューは対象外です。';
 
   @override
-  String get equipment_catalogueSuggest_note => 'Note';
+  String get equipment_catalogueSuggest_note => 'メモ';
 
   @override
   String get equipment_catalogueSuggest_preview =>
-      'This is posted publicly on GitHub, from your own account:';
+      'これはご自身のアカウントから GitHub に公開で投稿されます：';
 
   @override
-  String get equipment_catalogueSuggest_open => 'Open on GitHub';
+  String get equipment_catalogueSuggest_open => 'GitHub で開く';
 
   @override
-  String get equipment_catalogueSuggest_menu => 'Suggest for the catalogue';
+  String get equipment_catalogueSuggest_menu => 'カタログに提案';
 
   @override
-  String get equipment_catalogueSuggest_viewInCatalogue => 'View in catalogue';
+  String get equipment_catalogueSuggest_viewInCatalogue => 'カタログで見る';
 
   @override
   String get equipment_manufacturer_title => 'メーカー情報';

@@ -68936,13 +68936,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je waarden komen al overeen met dit model. Na koppelen toont de uitrustingspagina de links van de fabrikant.';
 
   @override
-  String get equipment_catalogueBrowser_title => 'Equipment catalogue';
+  String get equipment_catalogueBrowser_title => 'Uitrustingscatalogus';
 
   @override
-  String get equipment_catalogueBrowser_pickTitle => 'Choose a model';
+  String get equipment_catalogueBrowser_pickTitle => 'Kies een model';
 
   @override
-  String get equipment_catalogueBrowser_menu => 'Browse catalogue';
+  String get equipment_catalogueBrowser_menu => 'Catalogus bekijken';
 
   @override
   String get equipment_catalogueBrowser_typeLabel => 'Type';
@@ -68953,29 +68953,29 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_makerLabel => 'Maker';
+  String get equipment_catalogueBrowser_makerLabel => 'Fabrikant';
 
   @override
-  String get equipment_catalogueBrowser_makerAny => 'Any maker';
+  String get equipment_catalogueBrowser_makerAny => 'Elke fabrikant';
 
   @override
-  String get equipment_catalogueBrowser_searchHint => 'Search models';
+  String get equipment_catalogueBrowser_searchHint => 'Modellen zoeken';
 
   @override
-  String get equipment_catalogueBrowser_sort => 'Sort';
+  String get equipment_catalogueBrowser_sort => 'Sorteren';
 
   @override
-  String get equipment_catalogueBrowser_sortByName => 'Name';
+  String get equipment_catalogueBrowser_sortByName => 'Naam';
 
   @override
-  String get equipment_catalogueBrowser_sortLowToHigh => 'Low to high';
+  String get equipment_catalogueBrowser_sortLowToHigh => 'Laag naar hoog';
 
   @override
   String equipment_catalogueBrowser_modelCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count models',
+      other: '$count modellen',
       one: '$count model',
     );
     return '$_temp0';
@@ -68983,43 +68983,43 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String equipment_catalogueBrowser_header(String models, String date) {
-    return '$models · catalogue of $date';
+    return '$models · catalogus van $date';
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => 'No models match.';
+  String get equipment_catalogueBrowser_noMatch => 'Geen modellen gevonden.';
 
   @override
-  String get equipment_catalogueBrowser_suggestModel => 'Suggest a model';
+  String get equipment_catalogueBrowser_suggestModel => 'Een model voorstellen';
 
   @override
   String get equipment_catalogueBrowser_cantFind =>
-      'Can\'t find your model? Suggest it';
+      'Staat je model er niet bij? Stel het voor';
 
   @override
   String get equipment_catalogueBrowser_unavailable =>
-      'The equipment catalogue isn\'t available on this device.';
+      'De uitrustingscatalogus is niet beschikbaar op dit apparaat.';
 
   @override
   String equipment_catalogueBrowser_compare(int count) {
-    return 'Compare ($count)';
+    return 'Vergelijken ($count)';
   }
 
   @override
   String get equipment_catalogueBrowser_compareLimit =>
-      'You can compare up to four models.';
+      'Je kunt tot vier modellen vergelijken.';
 
   @override
   String equipment_catalogueBrowser_compareTick(String name) {
-    return 'Compare $name';
+    return '$name vergelijken';
   }
 
   @override
-  String get equipment_catalogueBrowser_inYourGear => 'In your gear';
+  String get equipment_catalogueBrowser_inYourGear => 'In je uitrusting';
 
   @override
   String get equipment_catalogueBrowser_choosePrompt =>
-      'Choose a model to see its details.';
+      'Kies een model om de details te zien.';
 
   @override
   String equipment_catalogueBrowser_specPair(String label, String value) {
@@ -69033,7 +69033,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String equipment_catalogueModel_inYourGearOne(String name) {
-    return 'In your gear: $name';
+    return 'In je uitrusting: $name';
   }
 
   @override
@@ -69041,8 +69041,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items in your gear',
-      one: '$count item in your gear',
+      other: '$count items in je uitrusting',
+      one: '$count item in je uitrusting',
     );
     return '$_temp0';
   }
@@ -69053,130 +69053,134 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueModel_specs => 'Specs';
+  String get equipment_catalogueModel_specs => 'Specificaties';
 
   @override
   String get equipment_catalogueModel_noSpecs =>
-      'The catalogue has no specs for this model yet.';
+      'De catalogus heeft nog geen specificaties voor dit model.';
 
   @override
-  String get equipment_catalogueModel_aliases => 'Also known as';
+  String get equipment_catalogueModel_aliases => 'Ook bekend als';
 
   @override
-  String get equipment_catalogueModel_links => 'Maker\'s pages';
+  String get equipment_catalogueModel_links => 'Pagina\'s van de fabrikant';
 
   @override
-  String get equipment_catalogueModel_sources => 'Sources';
+  String get equipment_catalogueModel_sources => 'Bronnen';
 
   @override
   String equipment_catalogueModel_sourceUndated(String publisher) {
-    return 'From $publisher';
+    return 'Van $publisher';
   }
 
   @override
   String equipment_catalogueModel_sourceFields(String fields) {
-    return 'Gives $fields';
+    return 'Levert $fields';
   }
 
   @override
-  String get equipment_catalogueModel_sourcePage => 'Source page';
+  String get equipment_catalogueModel_sourcePage => 'Bronpagina';
 
   @override
-  String get equipment_catalogueModel_similar => 'Similar models';
+  String get equipment_catalogueModel_similar => 'Vergelijkbare modellen';
 
   @override
-  String get equipment_catalogueModel_addToGear => 'Add to my gear';
+  String get equipment_catalogueModel_addToGear =>
+      'Aan mijn uitrusting toevoegen';
 
   @override
-  String get equipment_catalogueModel_addToWanted => 'Add to wanted';
+  String get equipment_catalogueModel_addToWanted => 'Aan gewenst toevoegen';
 
   @override
   String get equipment_catalogueModel_suggestCorrection =>
-      'Suggest a correction';
+      'Een correctie voorstellen';
 
   @override
-  String get equipment_catalogueModel_useThisModel => 'Use this model';
+  String get equipment_catalogueModel_useThisModel => 'Dit model gebruiken';
 
   @override
   String get equipment_catalogueModel_notFound =>
-      'This model isn\'t in the catalogue on this device.';
+      'Dit model staat niet in de catalogus op dit apparaat.';
 
   @override
-  String get equipment_catalogueModel_browse => 'Browse the catalogue';
+  String get equipment_catalogueModel_browse => 'Catalogus bekijken';
 
   @override
-  String get equipment_catalogueCompare_title => 'Compare models';
+  String get equipment_catalogueCompare_title => 'Modellen vergelijken';
 
   @override
-  String get equipment_catalogueCompare_notListed => 'Not listed';
+  String get equipment_catalogueCompare_notListed => 'Niet vermeld';
 
   @override
   String equipment_catalogueCompare_remove(String name) {
-    return 'Remove $name from the comparison';
+    return '$name uit de vergelijking halen';
   }
 
   @override
   String get equipment_catalogueCompare_notEnough =>
-      'Choose at least two models to compare.';
+      'Kies minstens twee modellen om te vergelijken.';
 
   @override
   String get equipment_catalogueSuggest_correctionTitle =>
-      'Suggest a correction';
+      'Een correctie voorstellen';
 
   @override
-  String get equipment_catalogueSuggest_newModelTitle => 'Suggest a model';
+  String get equipment_catalogueSuggest_newModelTitle =>
+      'Een model voorstellen';
 
   @override
-  String get equipment_catalogueSuggest_field => 'Field';
+  String get equipment_catalogueSuggest_field => 'Veld';
 
   @override
-  String get equipment_catalogueSuggest_somethingElse => 'Something else';
+  String get equipment_catalogueSuggest_somethingElse => 'Iets anders';
 
   @override
-  String get equipment_catalogueSuggest_current => 'Current value';
+  String get equipment_catalogueSuggest_current => 'Huidige waarde';
 
   @override
-  String get equipment_catalogueSuggest_suggested => 'Suggested value';
+  String get equipment_catalogueSuggest_suggested => 'Voorgestelde waarde';
 
   @override
   String get equipment_catalogueSuggest_suggestedHelp =>
-      'Include the unit, such as 100 m';
+      'Vermeld de eenheid, bijvoorbeeld 100 m';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired =>
-      'Enter a suggested value';
+      'Voer een voorgestelde waarde in';
 
   @override
-  String get equipment_catalogueSuggest_makerRequired => 'Enter the maker';
+  String get equipment_catalogueSuggest_makerRequired => 'Voer de fabrikant in';
 
   @override
-  String get equipment_catalogueSuggest_modelRequired => 'Enter the model';
+  String get equipment_catalogueSuggest_modelRequired => 'Voer het model in';
 
   @override
-  String get equipment_catalogueSuggest_specs => 'Specs to include';
+  String get equipment_catalogueSuggest_specs =>
+      'Specificaties om mee te sturen';
 
   @override
-  String get equipment_catalogueSuggest_source => 'Source link';
+  String get equipment_catalogueSuggest_source => 'Bronlink';
 
   @override
   String get equipment_catalogueSuggest_sourceHelp =>
-      'Where the maker publishes it. The catalogue takes the maker\'s own pages and documents, not shops or reviews.';
+      'Waar de fabrikant het publiceert. De catalogus neemt alleen pagina\'s en documenten van de fabrikant zelf, geen winkels of reviews.';
 
   @override
-  String get equipment_catalogueSuggest_note => 'Note';
+  String get equipment_catalogueSuggest_note => 'Notitie';
 
   @override
   String get equipment_catalogueSuggest_preview =>
-      'This is posted publicly on GitHub, from your own account:';
+      'Dit wordt openbaar op GitHub geplaatst, vanaf je eigen account:';
 
   @override
-  String get equipment_catalogueSuggest_open => 'Open on GitHub';
+  String get equipment_catalogueSuggest_open => 'Openen op GitHub';
 
   @override
-  String get equipment_catalogueSuggest_menu => 'Suggest for the catalogue';
+  String get equipment_catalogueSuggest_menu => 'Voorstellen voor de catalogus';
 
   @override
-  String get equipment_catalogueSuggest_viewInCatalogue => 'View in catalogue';
+  String get equipment_catalogueSuggest_viewInCatalogue =>
+      'In de catalogus bekijken';
 
   @override
   String get equipment_manufacturer_title => 'Van de fabrikant';

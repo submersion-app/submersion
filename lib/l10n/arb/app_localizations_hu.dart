@@ -68941,16 +68941,16 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az értékeid már egyeznek ezzel a modellel. Összekapcsolás után a felszerelés oldala mutatja a gyártói hivatkozásokat.';
 
   @override
-  String get equipment_catalogueBrowser_title => 'Equipment catalogue';
+  String get equipment_catalogueBrowser_title => 'Felszereléskatalógus';
 
   @override
-  String get equipment_catalogueBrowser_pickTitle => 'Choose a model';
+  String get equipment_catalogueBrowser_pickTitle => 'Modell kiválasztása';
 
   @override
-  String get equipment_catalogueBrowser_menu => 'Browse catalogue';
+  String get equipment_catalogueBrowser_menu => 'Katalógus böngészése';
 
   @override
-  String get equipment_catalogueBrowser_typeLabel => 'Type';
+  String get equipment_catalogueBrowser_typeLabel => 'Típus';
 
   @override
   String equipment_catalogueBrowser_typeOption(String type, int count) {
@@ -68958,73 +68958,73 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_makerLabel => 'Maker';
+  String get equipment_catalogueBrowser_makerLabel => 'Gyártó';
 
   @override
-  String get equipment_catalogueBrowser_makerAny => 'Any maker';
+  String get equipment_catalogueBrowser_makerAny => 'Bármely gyártó';
 
   @override
-  String get equipment_catalogueBrowser_searchHint => 'Search models';
+  String get equipment_catalogueBrowser_searchHint => 'Modellek keresése';
 
   @override
-  String get equipment_catalogueBrowser_sort => 'Sort';
+  String get equipment_catalogueBrowser_sort => 'Rendezés';
 
   @override
-  String get equipment_catalogueBrowser_sortByName => 'Name';
+  String get equipment_catalogueBrowser_sortByName => 'Név';
 
   @override
-  String get equipment_catalogueBrowser_sortLowToHigh => 'Low to high';
+  String get equipment_catalogueBrowser_sortLowToHigh => 'Növekvő sorrend';
 
   @override
   String equipment_catalogueBrowser_modelCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count models',
-      one: '$count model',
+      other: '$count modell',
+      one: '$count modell',
     );
     return '$_temp0';
   }
 
   @override
   String equipment_catalogueBrowser_header(String models, String date) {
-    return '$models · catalogue of $date';
+    return '$models · katalógus: $date';
   }
 
   @override
-  String get equipment_catalogueBrowser_noMatch => 'No models match.';
+  String get equipment_catalogueBrowser_noMatch => 'Nincs egyező modell.';
 
   @override
-  String get equipment_catalogueBrowser_suggestModel => 'Suggest a model';
+  String get equipment_catalogueBrowser_suggestModel => 'Modell javaslása';
 
   @override
   String get equipment_catalogueBrowser_cantFind =>
-      'Can\'t find your model? Suggest it';
+      'Nem találja a modelljét? Javasolja';
 
   @override
   String get equipment_catalogueBrowser_unavailable =>
-      'The equipment catalogue isn\'t available on this device.';
+      'A felszereléskatalógus nem érhető el ezen az eszközön.';
 
   @override
   String equipment_catalogueBrowser_compare(int count) {
-    return 'Compare ($count)';
+    return 'Összehasonlítás ($count)';
   }
 
   @override
   String get equipment_catalogueBrowser_compareLimit =>
-      'You can compare up to four models.';
+      'Legfeljebb négy modellt hasonlíthat össze.';
 
   @override
   String equipment_catalogueBrowser_compareTick(String name) {
-    return 'Compare $name';
+    return '$name összehasonlítása';
   }
 
   @override
-  String get equipment_catalogueBrowser_inYourGear => 'In your gear';
+  String get equipment_catalogueBrowser_inYourGear => 'A felszerelésében';
 
   @override
   String get equipment_catalogueBrowser_choosePrompt =>
-      'Choose a model to see its details.';
+      'Válasszon egy modellt a részletekhez.';
 
   @override
   String equipment_catalogueBrowser_specPair(String label, String value) {
@@ -69038,7 +69038,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String equipment_catalogueModel_inYourGearOne(String name) {
-    return 'In your gear: $name';
+    return 'A felszerelésében: $name';
   }
 
   @override
@@ -69046,8 +69046,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items in your gear',
-      one: '$count item in your gear',
+      other: '$count tétel a felszerelésében',
+      one: '$count tétel a felszerelésében',
     );
     return '$_temp0';
   }
@@ -69058,130 +69058,132 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueModel_specs => 'Specs';
+  String get equipment_catalogueModel_specs => 'Műszaki adatok';
 
   @override
   String get equipment_catalogueModel_noSpecs =>
-      'The catalogue has no specs for this model yet.';
+      'A katalógusban még nincsenek műszaki adatok erről a modellről.';
 
   @override
-  String get equipment_catalogueModel_aliases => 'Also known as';
+  String get equipment_catalogueModel_aliases => 'Más néven';
 
   @override
-  String get equipment_catalogueModel_links => 'Maker\'s pages';
+  String get equipment_catalogueModel_links => 'A gyártó oldalai';
 
   @override
-  String get equipment_catalogueModel_sources => 'Sources';
+  String get equipment_catalogueModel_sources => 'Források';
 
   @override
   String equipment_catalogueModel_sourceUndated(String publisher) {
-    return 'From $publisher';
+    return 'Forrás: $publisher';
   }
 
   @override
   String equipment_catalogueModel_sourceFields(String fields) {
-    return 'Gives $fields';
+    return 'Adatok: $fields';
   }
 
   @override
-  String get equipment_catalogueModel_sourcePage => 'Source page';
+  String get equipment_catalogueModel_sourcePage => 'Forrásoldal';
 
   @override
-  String get equipment_catalogueModel_similar => 'Similar models';
+  String get equipment_catalogueModel_similar => 'Hasonló modellek';
 
   @override
-  String get equipment_catalogueModel_addToGear => 'Add to my gear';
+  String get equipment_catalogueModel_addToGear =>
+      'Hozzáadás a felszerelésemhez';
 
   @override
-  String get equipment_catalogueModel_addToWanted => 'Add to wanted';
+  String get equipment_catalogueModel_addToWanted =>
+      'Hozzáadás a kívánt tételekhez';
 
   @override
-  String get equipment_catalogueModel_suggestCorrection =>
-      'Suggest a correction';
+  String get equipment_catalogueModel_suggestCorrection => 'Javítás javaslása';
 
   @override
-  String get equipment_catalogueModel_useThisModel => 'Use this model';
+  String get equipment_catalogueModel_useThisModel =>
+      'Ennek a modellnek a használata';
 
   @override
   String get equipment_catalogueModel_notFound =>
-      'This model isn\'t in the catalogue on this device.';
+      'Ez a modell nem szerepel az eszközön lévő katalógusban.';
 
   @override
-  String get equipment_catalogueModel_browse => 'Browse the catalogue';
+  String get equipment_catalogueModel_browse => 'Katalógus böngészése';
 
   @override
-  String get equipment_catalogueCompare_title => 'Compare models';
+  String get equipment_catalogueCompare_title => 'Modellek összehasonlítása';
 
   @override
-  String get equipment_catalogueCompare_notListed => 'Not listed';
+  String get equipment_catalogueCompare_notListed => 'Nincs megadva';
 
   @override
   String equipment_catalogueCompare_remove(String name) {
-    return 'Remove $name from the comparison';
+    return '$name eltávolítása az összehasonlításból';
   }
 
   @override
   String get equipment_catalogueCompare_notEnough =>
-      'Choose at least two models to compare.';
+      'Válasszon legalább két modellt az összehasonlításhoz.';
 
   @override
-  String get equipment_catalogueSuggest_correctionTitle =>
-      'Suggest a correction';
+  String get equipment_catalogueSuggest_correctionTitle => 'Javítás javaslása';
 
   @override
-  String get equipment_catalogueSuggest_newModelTitle => 'Suggest a model';
+  String get equipment_catalogueSuggest_newModelTitle => 'Modell javaslása';
 
   @override
-  String get equipment_catalogueSuggest_field => 'Field';
+  String get equipment_catalogueSuggest_field => 'Mező';
 
   @override
-  String get equipment_catalogueSuggest_somethingElse => 'Something else';
+  String get equipment_catalogueSuggest_somethingElse => 'Valami más';
 
   @override
-  String get equipment_catalogueSuggest_current => 'Current value';
+  String get equipment_catalogueSuggest_current => 'Jelenlegi érték';
 
   @override
-  String get equipment_catalogueSuggest_suggested => 'Suggested value';
+  String get equipment_catalogueSuggest_suggested => 'Javasolt érték';
 
   @override
   String get equipment_catalogueSuggest_suggestedHelp =>
-      'Include the unit, such as 100 m';
+      'Adja meg a mértékegységet is, például 100 m';
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired =>
-      'Enter a suggested value';
+      'Adjon meg egy javasolt értéket';
 
   @override
-  String get equipment_catalogueSuggest_makerRequired => 'Enter the maker';
+  String get equipment_catalogueSuggest_makerRequired => 'Adja meg a gyártót';
 
   @override
-  String get equipment_catalogueSuggest_modelRequired => 'Enter the model';
+  String get equipment_catalogueSuggest_modelRequired => 'Adja meg a modellt';
 
   @override
-  String get equipment_catalogueSuggest_specs => 'Specs to include';
+  String get equipment_catalogueSuggest_specs => 'Beküldendő adatok';
 
   @override
-  String get equipment_catalogueSuggest_source => 'Source link';
+  String get equipment_catalogueSuggest_source => 'Forrás hivatkozása';
 
   @override
   String get equipment_catalogueSuggest_sourceHelp =>
-      'Where the maker publishes it. The catalogue takes the maker\'s own pages and documents, not shops or reviews.';
+      'Ahol a gyártó közzéteszi. A katalógus csak a gyártó saját oldalait és dokumentumait fogadja el, webáruházakat és teszteket nem.';
 
   @override
-  String get equipment_catalogueSuggest_note => 'Note';
+  String get equipment_catalogueSuggest_note => 'Megjegyzés';
 
   @override
   String get equipment_catalogueSuggest_preview =>
-      'This is posted publicly on GitHub, from your own account:';
+      'Ez nyilvánosan megjelenik a GitHubon, a saját fiókjából:';
 
   @override
-  String get equipment_catalogueSuggest_open => 'Open on GitHub';
+  String get equipment_catalogueSuggest_open => 'Megnyitás a GitHubon';
 
   @override
-  String get equipment_catalogueSuggest_menu => 'Suggest for the catalogue';
+  String get equipment_catalogueSuggest_menu => 'Javaslat a katalógusba';
 
   @override
-  String get equipment_catalogueSuggest_viewInCatalogue => 'View in catalogue';
+  String get equipment_catalogueSuggest_viewInCatalogue =>
+      'Megtekintés a katalógusban';
 
   @override
   String get equipment_manufacturer_title => 'A gyártótól';
