@@ -38,7 +38,12 @@ gas mix, so #1752's gas-mix path is reached for the right reason on all of them.
   where no gas mix is tagged diluent, the gas logged on the dive's first sample
   is the diluent, or the only gas when there is one. With several gases and no
   gas on the first sample, nothing is inferred and the untagged gases keep the
-  open-circuit threshold instead of the ranking. This covers every untagged row.
+  open-circuit threshold instead of the ranking. Atomics Cobalt, Dive Rite
+  NiTek Q, DiveSystem iDive, Halcyon Symbios, Oceanic DSX and the Suunto D9
+  family name a gas on the first sample, so the fallback finds their diluent.
+  Deep Six Excursion names a gas only in a gas-change event
+  (`deepsix_excursion_parser.c:681`), so its dives get no inference and keep
+  the threshold roles.
 - **McLean Extreme** (fork PR submersion-app/libdivecomputer#8, patch
   `0013-mclean-extreme-diluent-usage.patch`): each sample's flag byte carries
   an on-the-loop bit (0x80), so a gas breathed on the loop in any sample is now

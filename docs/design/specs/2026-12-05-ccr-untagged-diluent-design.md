@@ -46,8 +46,10 @@ recorded in `docs/design/findings/2026-12-05-ccr-gas-usage-audit.md`.
 - No change for parsers that do tag a diluent: their dives must resolve exactly
   as they do today.
 - No SCR handling (tracked separately).
-- No migration or backfill. Existing dives change only when the diver
-  re-parses them, as with every resolver fix.
+- No migration or backfill. New downloads get the new roles. A re-parse
+  keeps a stored role it cannot tell from one the diver chose, and the old
+  ranking's Bailout on a diluent is one of those, so existing dives keep their
+  cylinder roles; only the dive's diluent field is recomputed.
 - Never label a gas Diluent on a guess when nothing points to it (see the
   multi-gas case below).
 

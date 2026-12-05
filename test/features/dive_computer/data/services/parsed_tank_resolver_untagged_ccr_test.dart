@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
+import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 
 /// Issue #1801: many parsers report a CCR dive but tag no gas as the diluent
 /// (Atomics Cobalt, Deep Six Excursion, Dive Rite NiTek Q, DiveSystem iDive,
@@ -56,8 +57,8 @@ void main() {
     pigeon.GasMix(index: 2, o2Percent: 50.0, hePercent: 0.0),
   ];
 
-  String roleOf(List<dynamic> tanks, double o2) =>
-      tanks.firstWhere((t) => t.o2Percent == o2).role as String;
+  String? roleOf(List<DownloadedTank> tanks, double o2) =>
+      tanks.firstWhere((t) => t.o2Percent == o2).role;
 
   test('untagged CCR: the first breathed gas is the diluent, the rest are '
       'ranked', () {
