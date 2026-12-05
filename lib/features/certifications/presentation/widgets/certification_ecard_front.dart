@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import 'package:submersion/core/theme/app_colors.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -11,15 +9,7 @@ import 'package:submersion/features/certifications/presentation/certification_ti
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
-
-/// Height of the agency logo on the e-card. With its plate padding the plate
-/// is a little taller than the 16 px agency name it replaces; the Flexible
-/// hero below gives way on a narrow card.
-const double _logoHeight = 22;
-
-/// The plate's full height: the logo plus its vertical padding. The space
-/// is held before the logo decodes so the card does not shift.
-const double _plateHeight = _logoHeight + Spacing.s4 * 2;
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_plate.dart';
 
 /// The front face of the certification card.
 ///
@@ -145,52 +135,15 @@ class CertificationEcardFront extends StatelessWidget {
               ? _buildAgencyName(name)
               : Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: _buildLogoPlate(logo, name),
+                  child: AgencyLogoPlate(
+                    asset: logo,
+                    semanticLabel: name,
+                    fallback: _buildAgencyName(name),
+                  ),
                 ),
         ),
         _buildStatusBadge(context) ?? const SizedBox.shrink(),
       ],
-    );
-  }
-
-  /// The agency's logo on a white plate, where the printed card carries it
-  /// (issue #5349). The logo is full-colour and made for white, so it never
-  /// sits straight on the agency gradient.
-  ///
-  /// The plate is drawn only once the logo has decoded, so it never shows as
-  /// an empty sliver first, and an unreadable logo falls back to the name.
-  Widget _buildLogoPlate(String asset, String agencyName) {
-    return Semantics(
-      label: agencyName,
-      child: LayoutBuilder(
-        builder: (context, constraints) => ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
-          child: Image.asset(
-            asset,
-            height: _logoHeight,
-            fit: BoxFit.contain,
-            excludeFromSemantics: true,
-            frameBuilder: (context, image, frame, wasSynchronouslyLoaded) =>
-                frame == null && !wasSynchronouslyLoaded
-                ? const SizedBox(height: _plateHeight)
-                : DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColors.logoPlate,
-                      borderRadius: BorderRadius.circular(Radii.r6),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.s8,
-                        vertical: Spacing.s4,
-                      ),
-                      child: image,
-                    ),
-                  ),
-            errorBuilder: (context, error, stackTrace) =>
-                ExcludeSemantics(child: _buildAgencyName(agencyName)),
-          ),
-        ),
-      ),
     );
   }
 

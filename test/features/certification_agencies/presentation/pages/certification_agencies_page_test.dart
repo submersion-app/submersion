@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
 import 'package:submersion/features/certification_agencies/presentation/pages/certification_agencies_page.dart';
 import 'package:submersion/features/certification_agencies/presentation/pages/certification_agency_edit_page.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_plate.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -202,6 +203,40 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a built-in agency page leads its banner with the logo; a '
+        'custom one keeps its dot (issue #5349)', (tester) async {
+      await pump(tester, const CertificationAgencyEditPage(agencyId: 'padi'));
+      await tester.runAsync(() async {
+        final element = find
+            .image(const AssetImage('assets/certification_agencies/padi.png'))
+            .evaluate()
+            .single;
+        await precacheImage((element.widget as Image).image, element);
+      });
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byType(AgencyLogoPlate),
+          matching: find.image(
+            const AssetImage('assets/certification_agencies/padi.png'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(AgencySwatch), findsNothing);
+
+      final custom = await repo.createAgency(
+        diverId: 'a',
+        name: 'Club A',
+        isShared: false,
+      );
+      await pump(tester, CertificationAgencyEditPage(agencyId: custom.id));
+
+      expect(find.byType(AgencyLogoPlate), findsNothing);
+      expect(find.byType(AgencySwatch), findsOneWidget);
     });
 
     testWidgets('TDI shows its own five course categories, not Progression/'
