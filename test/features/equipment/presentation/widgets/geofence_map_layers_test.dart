@@ -51,6 +51,17 @@ void main() {
     expect(edge.longitude, greaterThan(center.longitude));
   });
 
+  test('near the date line the handle stays beside its centre', () {
+    const center = LatLng(-17, 179.9);
+    final edge = geofenceEdgePoint(center, 50000);
+    // Past 180 rather than wrapped to about -179.6, a world away on screen.
+    expect(edge.longitude, greaterThan(180));
+    expect(
+      const Distance().as(LengthUnit.Kilometer, center, edge),
+      closeTo(50, 1),
+    );
+  });
+
   test('a fit frames nothing without fences', () {
     expect(geofencesCameraFit(const []), isNull);
     expect(geofencesCameraFit([(const LatLng(1, 2), 1000)]), isNotNull);

@@ -140,6 +140,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: overrides,
+          // The assertions read English labels.
+          locale: const Locale('en'),
           child: Builder(
             builder: (context) => ElevatedButton(
               onPressed: () async {
@@ -269,6 +271,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: overrides,
+          // The assertions read English labels.
+          locale: const Locale('en'),
           child: Builder(
             builder: (context) => ElevatedButton(
               onPressed: () async {

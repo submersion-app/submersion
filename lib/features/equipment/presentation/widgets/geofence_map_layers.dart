@@ -19,10 +19,7 @@ const double _metersPerDegree = 111320;
 /// stop short of the poles, where Web Mercator ends.
 List<LatLng> geofenceExtentPoints(LatLng center, double radiusMeters) {
   final dLat = radiusMeters / _metersPerDegree;
-  final cosLat = math.cos(center.latitude * math.pi / 180).abs();
-  final dLon = cosLat < 1e-6
-      ? 180.0
-      : math.min(180.0, radiusMeters / (_metersPerDegree * cosLat));
+  final dLon = _halfWidthDegrees(center, radiusMeters);
   return [
     LatLng(math.min(85.0, center.latitude + dLat), center.longitude),
     LatLng(center.latitude, normalizeLongitude(center.longitude + dLon)),
@@ -31,10 +28,24 @@ List<LatLng> geofenceExtentPoints(LatLng center, double radiusMeters) {
   ];
 }
 
+/// Degrees of longitude from the centre of a circle of [radiusMeters] to its
+/// eastern (or western) edge, at most half the globe.
+double _halfWidthDegrees(LatLng center, double radiusMeters) {
+  final cosLat = math.cos(center.latitude * math.pi / 180).abs();
+  return cosLat < 1e-6
+      ? 180.0
+      : math.min(180.0, radiusMeters / (_metersPerDegree * cosLat));
+}
+
 /// The point on the circle of [radiusMeters] around [center] due east of it,
-/// where the editor's resize handle sits.
-LatLng geofenceEdgePoint(LatLng center, double radiusMeters) =>
-    geofenceExtentPoints(center, radiusMeters)[1];
+/// where the editor's resize handle sits. Its longitude is left past 180
+/// rather than wrapped, so near the date line the handle stays in the same
+/// world copy as the centre: wrapped, it would project a whole world away
+/// from the circle it resizes.
+LatLng geofenceEdgePoint(LatLng center, double radiusMeters) => LatLng(
+  center.latitude,
+  center.longitude + _halfWidthDegrees(center, radiusMeters),
+);
 
 /// The camera that frames every circle in [fences], each a centre and a
 /// radius in metres. Null when there are none.

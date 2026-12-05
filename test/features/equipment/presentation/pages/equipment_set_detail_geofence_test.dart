@@ -68,6 +68,8 @@ void main() {
       overrides: overrides,
       child: MaterialApp.router(
         routerConfig: router,
+        // The assertions read English labels.
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
