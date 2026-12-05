@@ -397,7 +397,9 @@ Optional settings on a set:
 - **Apply when this set's computer is imported:** if the set includes a dive
   computer, the whole set is added to dives downloaded or imported from it.
 - **Geofences:** suggest the set for dives near chosen places. Center a
-  geofence on a dive site or a dropped pin and set its radius.
+  geofence on a dive site, a dropped pin or a tap on the editor's map, and set
+  its radius from 500 m to 500 km with the slider or by dragging the handle on
+  the circle's edge. The set's page shows every geofence on one map.
 - **Show diver figure:** draw the set's gear on a diver. This is on by default.
   Cylinders are drawn at your sides when the set has a sidemount BCD or a cylinder
   worn as sidemount. On a dive, a cylinder's role (for example Sidemount Left or
