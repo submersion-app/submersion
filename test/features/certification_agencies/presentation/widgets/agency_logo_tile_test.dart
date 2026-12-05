@@ -8,6 +8,8 @@ import 'package:submersion/features/certification_agencies/domain/entities/custo
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/failing_asset_bundle.dart';
+
 final _now = DateTime(2026, 12, 4);
 
 final _catalog = CertificationCatalog(
@@ -28,7 +30,15 @@ Future<void> _pump(
   WidgetTester tester,
   String agencyId, {
   ThemeData? theme,
+  AssetBundle? bundle,
 }) async {
+  final tile = AgencyLogoTile(
+    agency: _catalog.agency(agencyId),
+    width: 48,
+    height: 48,
+    radius: 8,
+    badgeFontSize: 12,
+  );
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? submersionLight,
@@ -37,13 +47,9 @@ Future<void> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Center(
-          child: AgencyLogoTile(
-            agency: _catalog.agency(agencyId),
-            width: 48,
-            height: 48,
-            radius: 8,
-            badgeFontSize: 12,
-          ),
+          child: bundle == null
+              ? tile
+              : DefaultAssetBundle(bundle: bundle, child: tile),
         ),
       ),
     ),
@@ -91,6 +97,21 @@ void main() {
     await _pump(tester, 'deletedAgency');
 
     expect(find.byType(Image), findsNothing);
+  });
+
+  testWidgets('a logo that cannot be read falls back to the bare badge', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      CertificationAgency.padi.name,
+      bundle: FailingAssetBundle(),
+    );
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+
+    expect(find.text('PADI'), findsOneWidget);
+    expect(_tileDecoration(tester).color, isNot(AppColors.logoPlate));
   });
 
   testWidgets('the tile stays white in dark mode', (tester) async {

@@ -13,6 +13,7 @@ import 'package:submersion/features/certifications/presentation/widgets/certific
 import 'package:submersion/features/certifications/presentation/widgets/certification_ecard.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/failing_asset_bundle.dart';
 import '../../../../helpers/test_app.dart';
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
@@ -69,7 +70,13 @@ Future<void> _pumpCard(
   bool showBack = false,
   double width = 320,
   DateFormatPreference dateFormat = DateFormatPreference.mmmDYYYY,
+  AssetBundle? bundle,
 }) async {
+  final card = CertificationEcard(
+    certification: certification,
+    diverName: diverName,
+    showBack: showBack,
+  );
   await tester.pumpWidget(
     testApp(
       locale: const Locale('en'),
@@ -81,11 +88,9 @@ Future<void> _pumpCard(
       child: Center(
         child: SizedBox(
           width: width,
-          child: CertificationEcard(
-            certification: certification,
-            diverName: diverName,
-            showBack: showBack,
-          ),
+          child: bundle == null
+              ? card
+              : DefaultAssetBundle(bundle: bundle, child: card),
         ),
       ),
     ),
@@ -229,6 +234,29 @@ void main() {
         find.descendant(of: plate(), matching: find.byType(RawImage)),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a logo that cannot be read falls back to the name', (
+      tester,
+    ) async {
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+      addTearDown(
+        () => imageCache
+          ..clear()
+          ..clearLiveImages(),
+      );
+      await _pumpCard(
+        tester,
+        certification: _makeCert(),
+        bundle: FailingAssetBundle(),
+      );
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+
+      expect(find.text('PADI'), findsOneWidget);
+      expect(plate(), findsNothing);
     });
 
     testWidgets('an agency with no logo keeps the name text', (tester) async {

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:intl/intl.dart';
@@ -49,6 +49,7 @@ class CertificationCardRenderer {
     required String diverName,
     required AppLocalizations l10n,
     CertificationCatalog? catalog,
+    @visibleForTesting AssetBundle? assetBundle,
   }) async {
     final cat = catalog ?? CertificationCatalog.builtInOnly;
     try {
@@ -85,7 +86,9 @@ class CertificationCardRenderer {
       // (issue #5349); the agency name when it has no logo.
       final agency = cat.agency(certification.agency);
       final logoAsset = agency.builtIn?.logoAsset;
-      final logo = logoAsset == null ? null : await _loadLogo(logoAsset);
+      final logo = logoAsset == null
+          ? null
+          : await _loadLogo(logoAsset, assetBundle ?? rootBundle);
       if (logo != null) {
         _drawLogoPlate(canvas, logo, maxWidth: width / 2);
       } else {
@@ -208,9 +211,9 @@ class CertificationCardRenderer {
 
   /// Decodes a bundled agency logo, or null when it cannot be read, so the
   /// card falls back to the agency name rather than failing to render.
-  static Future<ui.Image?> _loadLogo(String asset) async {
+  static Future<ui.Image?> _loadLogo(String asset, AssetBundle bundle) async {
     try {
-      final data = await rootBundle.load(asset);
+      final data = await bundle.load(asset);
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       try {
         return (await codec.getNextFrame()).image;

@@ -11,6 +11,8 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/presentation/services/certification_card_renderer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/failing_asset_bundle.dart';
+
 final _now = DateTime(2026, 8, 9);
 
 Certification _cert({DateTime? issueDate, String? agency}) => Certification(
@@ -155,6 +157,17 @@ void main() {
         diverName: 'Eric Griffin',
         l10n: l10n,
         catalog: catalog,
+      ))!;
+
+      expect(await pixelAt(png, 40, 72), isNot([255, 255, 255, 255]));
+    });
+
+    test('a logo that cannot be read falls back to the name', () async {
+      final png = (await CertificationCardRenderer.generateCardImage(
+        certification: _cert(),
+        diverName: 'Eric Griffin',
+        l10n: l10n,
+        assetBundle: FailingAssetBundle(),
       ))!;
 
       expect(await pixelAt(png, 40, 72), isNot([255, 255, 255, 255]));
