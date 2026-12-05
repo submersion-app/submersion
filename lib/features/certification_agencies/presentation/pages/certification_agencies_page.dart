@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/certification_agencies/domain/agency_picker_filter.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_filter_bar.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_delete_dialogs.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/custom_agency_dialog.dart';
@@ -21,12 +24,23 @@ const double _logoSize = 40;
 /// Settings > Manage > Certification Agencies (issue #690): the diver's own
 /// and shared custom agencies, then the built-in ones. Built-ins and other
 /// divers' agencies are read-only; every row opens the agency's editor,
-/// where certifications can be added.
-class CertificationAgenciesPage extends ConsumerWidget {
+/// where certifications can be added. A search field and group chips sit
+/// above the list (issue #1648), since the built-ins run to about 80.
+class CertificationAgenciesPage extends ConsumerStatefulWidget {
   const CertificationAgenciesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CertificationAgenciesPage> createState() =>
+      _CertificationAgenciesPageState();
+}
+
+class _CertificationAgenciesPageState
+    extends ConsumerState<CertificationAgenciesPage> {
+  String _query = '';
+  AgencyGroup? _group;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final catalogAsync = ref.watch(certificationCatalogProvider);
     final diverNames = {
@@ -53,9 +67,14 @@ class CertificationAgenciesPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) => Center(child: Text('${l10n.common_label_error}: $e')),
         data: (catalog) {
-          final custom = catalog.agencies.where((a) => !a.isBuiltIn).toList();
-          final builtIn = catalog.agencies.where((a) => a.isBuiltIn).toList();
-          return ListView(
+          final shown = filterAgencies(
+            catalog.agencies,
+            query: _query,
+            group: _group,
+          );
+          final custom = shown.yours;
+          final builtIn = [...shown.builtIn, ?shown.other];
+          final list = ListView(
             padding: kFabListPadding,
             children: [
               if (custom.isNotEmpty) ...[
@@ -71,9 +90,26 @@ class CertificationAgenciesPage extends ConsumerWidget {
                   ),
                 const Divider(),
               ],
-              _SectionHeader(l10n.certificationAgencies_section_builtIn),
+              if (builtIn.isNotEmpty)
+                _SectionHeader(l10n.certificationAgencies_section_builtIn),
               for (final a in builtIn)
                 _AgencyRow(entry: a, canEdit: false, catalog: catalog),
+              if (custom.isEmpty && builtIn.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(Spacing.s16),
+                  child: Text(l10n.certificationAgencies_picker_noMatch),
+                ),
+            ],
+          );
+          return Column(
+            children: [
+              const SizedBox(height: Spacing.s8),
+              AgencyFilterBar(
+                group: _group,
+                onQuery: (q) => setState(() => _query = q),
+                onGroup: (g) => setState(() => _group = g),
+              ),
+              Expanded(child: list),
             ],
           );
         },
@@ -152,9 +188,10 @@ class _AgencyRow extends ConsumerWidget {
     final l10n = context.l10n;
     final owner = sharedBy;
     return ListTile(
-      // A built-in with a bundled logo shows it (issue #5349); custom
-      // agencies keep the colour swatch they are given in the editor.
-      leading: entry.builtIn?.logoAsset == null
+      // A built-in shows its logo (issue #5349), or its monogram while it
+      // has none (issue #1648); custom agencies keep the colour swatch they
+      // are given in the editor.
+      leading: !entry.isBuiltIn
           ? AgencySwatch(
               primary: entry.primaryColor,
               secondary: entry.secondaryColor,

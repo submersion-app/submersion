@@ -7,6 +7,7 @@ import 'package:submersion/features/certification_agencies/data/repositories/cus
 import 'package:submersion/features/certification_agencies/presentation/pages/certification_agencies_page.dart';
 import 'package:submersion/features/certification_agencies/presentation/pages/certification_agency_edit_page.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_plate.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -58,6 +59,43 @@ void main() {
       find.ancestor(of: find.text(name), matching: find.byType(ListTile));
 
   group('manage page', () {
+    testWidgets('search and group chips narrow the built-ins (issue #1648)', (
+      tester,
+    ) async {
+      await repo.createAgency(
+        diverId: 'a',
+        name: 'Club Zurich',
+        isShared: false,
+      );
+      await pump(tester, const CertificationAgenciesPage());
+
+      await tester.enterText(
+        find.byKey(const ValueKey('agency-picker-search')),
+        'vdst',
+      );
+      await tester.pumpAndSettle();
+      // The monogram repeats the acronym, so the row holds it twice.
+      expect(find.text('VDST'), findsWidgets);
+      expect(find.text('PADI'), findsNothing);
+      expect(find.text('Club Zurich'), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('agency-picker-search')),
+        'zurich',
+      );
+      await tester.pumpAndSettle();
+      expect(rowOf('Club Zurich'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('agency-picker-search')),
+        '',
+      );
+      await tester.tap(find.byKey(const ValueKey('agency-picker-group-cmas')));
+      await tester.pumpAndSettle();
+      expect(find.text('AUF'), findsWidgets);
+      expect(find.text('PADI'), findsNothing);
+    });
+
     testWidgets('lists own, shared and built-in agencies', (tester) async {
       await repo.createAgency(diverId: 'a', name: 'Club A', isShared: false);
       await repo.createAgency(diverId: 'b', name: 'Club B', isShared: true);
@@ -98,15 +136,6 @@ void main() {
 
       expect(
         find.descendant(
-          of: rowOf('PADI'),
-          matching: find.image(
-            const AssetImage('assets/certification_agencies/padi.png'),
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
           of: rowOf('Club A'),
           matching: find.byType(AgencySwatch),
         ),
@@ -115,6 +144,36 @@ void main() {
       expect(
         find.descendant(of: rowOf('Club A'), matching: find.byType(Image)),
         findsNothing,
+      );
+
+      // The built-ins run A to Z past the fold (issue #1648); search to
+      // bring PADI and VDST, which has no logo yet, into view.
+      await tester.enterText(
+        find.byKey(const ValueKey('agency-picker-search')),
+        'padi',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: rowOf('PADI'),
+          matching: find.image(
+            const AssetImage('assets/certification_agencies/padi.png'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('agency-picker-search')),
+        'vdst',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: rowOf('VDST'),
+          matching: find.byType(AgencyLogoTile),
+        ),
+        findsOneWidget,
+        reason: 'a built-in without a logo shows its monogram, not a swatch',
       );
     });
 
