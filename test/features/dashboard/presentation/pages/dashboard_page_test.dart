@@ -181,7 +181,7 @@ Future<void> pumpHome(
         homeComingDueProvider.overrideWith(
           (ref) async => _count('comingDue', <ComingDueItem>[]),
         ),
-        homeLatestProfileProvider.overrideWith(
+        homeLatestDiveProvider.overrideWith(
           (ref) async => _count('profile', null),
         ),
         recentMediaProvider.overrideWith(

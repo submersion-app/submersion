@@ -202,13 +202,6 @@ List<ComingDueItem> comingDueItems({
   return unique.length <= max ? unique : unique.sublist(0, max);
 }
 
-/// At most [max] values, evenly spaced through [values], keeping both ends.
-List<double> downsample(List<double> values, int max) {
-  if (values.length <= max || max < 2) return values;
-  final step = (values.length - 1) / (max - 1);
-  return [for (var i = 0; i < max; i++) values[(i * step).round()]];
-}
-
 double? averageOf(List<double> values) =>
     values.isEmpty ? null : values.reduce((a, b) => a + b) / values.length;
 
