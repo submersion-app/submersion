@@ -69807,7 +69807,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equipment_catalogueSuggest_preview =>
-      'Esto se publica en GitHub de forma pública, desde tu propia cuenta:';
+      'Esto se publica en GitHub, a la vista de todos, desde tu propia cuenta:';
 
   @override
   String get equipment_catalogueSuggest_open => 'Abrir en GitHub';

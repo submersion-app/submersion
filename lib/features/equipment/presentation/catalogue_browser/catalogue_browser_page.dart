@@ -19,6 +19,7 @@ import 'package:submersion/features/equipment/presentation/providers/catalogue_g
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
 /// How wide a wide window lays the list out beside the chosen model: the
@@ -201,12 +202,10 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
         title: title,
         actions: [
           if (!widget.isPicking && _ticked.length >= 2)
-            TextButton(
+            AppBarTextAction(
               key: const ValueKey('catalogue-compare'),
+              label: l10n.equipment_catalogueBrowser_compare(_ticked.length),
               onPressed: () => context.push(catalogueCompareLocation(_ticked)),
-              child: Text(
-                l10n.equipment_catalogueBrowser_compare(_ticked.length),
-              ),
             ),
         ],
       ),

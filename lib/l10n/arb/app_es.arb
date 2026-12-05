@@ -20168,7 +20168,7 @@
   "equipment_catalogueSuggest_source": "Enlace a la fuente",
   "equipment_catalogueSuggest_sourceHelp": "Dónde lo publica el fabricante. El catálogo solo acepta páginas y documentos del propio fabricante, no tiendas ni reseñas.",
   "equipment_catalogueSuggest_note": "Nota",
-  "equipment_catalogueSuggest_preview": "Esto se publica en GitHub de forma pública, desde tu propia cuenta:",
+  "equipment_catalogueSuggest_preview": "Esto se publica en GitHub, a la vista de todos, desde tu propia cuenta:",
   "equipment_catalogueSuggest_open": "Abrir en GitHub",
   "equipment_catalogueSuggest_menu": "Sugerir para el catálogo",
   "equipment_catalogueSuggest_viewInCatalogue": "Ver en el catálogo",

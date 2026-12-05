@@ -69455,7 +69455,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_catalogueBrowser_cantFind =>
-      'Ihr Modell fehlt? Schlagen Sie es vor';
+      'Dein Modell fehlt? Schlag es vor';
 
   @override
   String get equipment_catalogueBrowser_unavailable =>
@@ -69468,7 +69468,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_catalogueBrowser_compareLimit =>
-      'Sie können bis zu vier Modelle vergleichen.';
+      'Du kannst bis zu vier Modelle vergleichen.';
 
   @override
   String equipment_catalogueBrowser_compareTick(String name) {
@@ -69476,11 +69476,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get equipment_catalogueBrowser_inYourGear => 'In Ihrer Ausrüstung';
+  String get equipment_catalogueBrowser_inYourGear => 'In deiner Ausrüstung';
 
   @override
   String get equipment_catalogueBrowser_choosePrompt =>
-      'Wählen Sie ein Modell, um die Details zu sehen.';
+      'Wähle ein Modell, um die Details zu sehen.';
 
   @override
   String equipment_catalogueBrowser_specPair(String label, String value) {
@@ -69494,7 +69494,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String equipment_catalogueModel_inYourGearOne(String name) {
-    return 'In Ihrer Ausrüstung: $name';
+    return 'In deiner Ausrüstung: $name';
   }
 
   @override
@@ -69502,8 +69502,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Teile in Ihrer Ausrüstung',
-      one: '$count Teil in Ihrer Ausrüstung',
+      other: '$count Teile in deiner Ausrüstung',
+      one: '$count Teil in deiner Ausrüstung',
     );
     return '$_temp0';
   }
@@ -69580,7 +69580,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_catalogueCompare_notEnough =>
-      'Wählen Sie mindestens zwei Modelle zum Vergleichen.';
+      'Wähle mindestens zwei Modelle zum Vergleichen.';
 
   @override
   String get equipment_catalogueSuggest_correctionTitle =>
@@ -69606,15 +69606,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_catalogueSuggest_suggestedRequired =>
-      'Geben Sie einen vorgeschlagenen Wert ein';
+      'Gib einen vorgeschlagenen Wert ein';
 
   @override
   String get equipment_catalogueSuggest_makerRequired =>
-      'Geben Sie den Hersteller ein';
+      'Gib den Hersteller ein';
 
   @override
-  String get equipment_catalogueSuggest_modelRequired =>
-      'Geben Sie das Modell ein';
+  String get equipment_catalogueSuggest_modelRequired => 'Gib das Modell ein';
 
   @override
   String get equipment_catalogueSuggest_specs => 'Mitzusendende Daten';
@@ -69631,7 +69630,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_catalogueSuggest_preview =>
-      'Dies wird öffentlich auf GitHub veröffentlicht, über Ihr eigenes Konto:';
+      'Dies wird öffentlich auf GitHub veröffentlicht, über dein eigenes Konto:';
 
   @override
   String get equipment_catalogueSuggest_open => 'Auf GitHub öffnen';
