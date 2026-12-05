@@ -47,11 +47,13 @@ void main() {
     );
   }
 
+  // The hold lasts until every device knows dive center photos too (issue
+  // #1744), so an update releases the row only at that build.
   Future<void> updateOlderDevice(FakeCloudStorageProvider cloud) =>
       restampPeerWriterSchemaVersion(
         cloud,
         'old',
-        writerSchemaVersion: heldMediaSchemaVersion,
+        writerSchemaVersion: centerMediaSchemaVersion,
       );
 
   Future<void> keep(String id, {String? siteId, bool retain = true}) async {

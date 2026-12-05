@@ -3133,9 +3133,11 @@ class SyncService {
           // Held here, or kept with no place and not held yet (it lost its
           // place since the last publish): an older device's sweep or
           // cascade could send this delete.
-          if ((entityType == 'media' ||
-                  heldMediaChildEntities.contains(entityType)) &&
-              !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+          // A row linked only to a dive center needs a build that knows
+          // the link (issue #1744); any other held row, one that keeps media
+          // with no place.
+          if (entityType == 'media' ||
+              heldMediaChildEntities.contains(entityType)) {
             final mediaId = entityType == 'media'
                 ? recordId
                 : (await _serializer.fetchRecord(
@@ -3144,9 +3146,18 @@ class SyncService {
                       ))?['mediaId']
                       as String?;
             if (mediaId != null) {
-              if (heldMedia.contains(mediaId)) continue;
               final media = await _serializer.fetchRecord('media', mediaId);
-              if (media != null && isUnplacedKeptMediaRow(media)) continue;
+              final minimumSchema = media != null && isCenterOnlyMediaRow(media)
+                  ? centerMediaSchemaVersion
+                  : heldMediaSchemaVersion;
+              if (!isDeliberateHeldMediaDelete(
+                deletion.hlc,
+                _writerSchemas,
+                minimumSchema: minimumSchema,
+              )) {
+                if (heldMedia.contains(mediaId)) continue;
+                if (media != null && isHeldCandidateMediaRow(media)) continue;
+              }
             }
           }
           if (pendingByEntity[entityType]?.contains(recordId) == true) {
