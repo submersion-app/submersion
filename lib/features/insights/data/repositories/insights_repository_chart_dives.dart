@@ -37,8 +37,11 @@ const _suitAttributeJoinsSql = '''
 ''';
 
 /// What `_focusBuddyKey` reads from a dive. Binds [DiveRole.soloId] first.
-const _soloBuddyColumnsSql = '''
-  EXISTS (SELECT 1 FROM dive_buddies db WHERE db.dive_id = d.id)
+/// An Other Diver is not a linked buddy (issue #5361).
+final _soloBuddyColumnsSql =
+    '''
+  EXISTS (SELECT 1 FROM dive_buddies db
+    WHERE db.dive_id = d.id AND ${buddyLinkCountsSql('db')})
     AS has_linked,
   NULLIF(TRIM(d.buddy), '') AS buddy_text,
   COALESCE(d.diver_role = ?, 0) AS is_solo

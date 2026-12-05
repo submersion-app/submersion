@@ -3067,6 +3067,7 @@
   "diveRole_builtin_diveGuide": "Guide de plongée",
   "diveRole_builtin_diveMaster": "Directeur de plongée",
   "diveRole_builtin_instructor": "Moniteur",
+  "diveRole_builtin_otherDiver": "Autre plongeur",
   "diveRole_builtin_rearGuard": "Serre-file",
   "diveRole_builtin_safetyDiver": "Plongeur de sécurité",
   "diveRole_builtin_solo": "Solo",

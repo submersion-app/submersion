@@ -3348,6 +3348,7 @@
   "diveRole_builtin_diveGuide": "Guía de buceo",
   "diveRole_builtin_diveMaster": "Divemaster",
   "diveRole_builtin_instructor": "Instructor",
+  "diveRole_builtin_otherDiver": "Otro buzo",
   "diveRole_builtin_rearGuard": "Guía de cola",
   "diveRole_builtin_safetyDiver": "Buzo de seguridad",
   "diveRole_builtin_solo": "Solo",

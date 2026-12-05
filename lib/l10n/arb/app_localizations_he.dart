@@ -9463,6 +9463,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveRole_builtin_instructor => 'מדריך';
 
   @override
+  String get diveRole_builtin_otherDiver => 'צולל אחר';
+
+  @override
   String get diveRole_builtin_rearGuard => 'מאסף';
 
   @override

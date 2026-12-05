@@ -594,6 +594,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
         hiddenBuiltInIdsProvider(BuiltInCatalog.diveRoles),
       ),
       allowEmpty: true,
+      omitRoleIds: DiveRole.othersOnlyIds,
       selectedRoleIds: _diverRoleIds,
     );
     if (selection == null || !mounted) return;

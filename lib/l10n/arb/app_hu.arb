@@ -3067,6 +3067,7 @@
   "diveRole_builtin_diveGuide": "Merülésvezető",
   "diveRole_builtin_diveMaster": "Divemaster",
   "diveRole_builtin_instructor": "Oktató",
+  "diveRole_builtin_otherDiver": "Másik búvár",
   "diveRole_builtin_rearGuard": "Sereghajtó",
   "diveRole_builtin_safetyDiver": "Biztosító búvár",
   "diveRole_builtin_solo": "Szóló",

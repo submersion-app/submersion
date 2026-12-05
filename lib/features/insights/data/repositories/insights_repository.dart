@@ -36,6 +36,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
 import 'package:submersion/features/dive_log/domain/services/ccr_cylinder_use.dart';
 import 'package:submersion/features/dive_log/data/sql/analysis_inputs_stamp_sql.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
+import 'package:submersion/features/dive_roles/data/buddy_link_counts_sql.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
@@ -1787,7 +1788,8 @@ class InsightsRepository with InsightsChartDives {
   ///
   /// A buddy excluded from the rankings is left out here rather than dropped
   /// by the caller, so the [limit] is filled by buddies who rank (issue
-  /// #3624).
+  /// #3624). A dive where the person was an Other Diver is not a buddy dive
+  /// (issue #5361).
   ///
   /// A null [limit] returns every row.
   Future<List<RankingItem>> getTopBuddies({
@@ -1809,7 +1811,8 @@ class InsightsRepository with InsightsChartDives {
         FROM buddies b
         JOIN dive_buddies db ON db.buddy_id = b.id
         JOIN dives d ON d.id = db.dive_id
-        WHERE b.excluded_from_rankings = 0 $diverFilter ${df.clause}
+        WHERE b.excluded_from_rankings = 0
+          AND ${buddyLinkCountsSql('db')} $diverFilter ${df.clause}
         GROUP BY b.id
         ORDER BY dive_count DESC
         ${limit == null ? '' : 'LIMIT ?'}

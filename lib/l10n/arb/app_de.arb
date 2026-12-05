@@ -3374,6 +3374,7 @@
   "diveRole_builtin_diveGuide": "Tauchguide",
   "diveRole_builtin_diveMaster": "Divemaster",
   "diveRole_builtin_instructor": "Tauchlehrer",
+  "diveRole_builtin_otherDiver": "Anderer Taucher",
   "diveRole_builtin_rearGuard": "Schlusstaucher",
   "diveRole_builtin_safetyDiver": "Sicherungstaucher",
   "diveRole_builtin_solo": "Solo",

@@ -15132,6 +15132,12 @@ abstract class AppLocalizations {
   /// **'Instructor'**
   String get diveRole_builtin_instructor;
 
+  /// No description provided for @diveRole_builtin_otherDiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Diver'**
+  String get diveRole_builtin_otherDiver;
+
   /// No description provided for @diveRole_builtin_rearGuard.
   ///
   /// In en, this message translates to:

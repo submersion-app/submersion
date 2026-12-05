@@ -9653,6 +9653,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveRole_builtin_instructor => 'Oktató';
 
   @override
+  String get diveRole_builtin_otherDiver => 'Másik búvár';
+
+  @override
   String get diveRole_builtin_rearGuard => 'Sereghajtó';
 
   @override
