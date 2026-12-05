@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_parent_cascade.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
@@ -381,25 +382,40 @@ class DiveCenterRepository {
             _deleteDiveCenterInner(id, holdRemoteMedia: holdRemoteMedia),
       );
 
-  /// A center's own photos (issue #1744): rows only this center linked die
-  /// with it, tombstoned, their uploaded copies queued for removal; rows a
-  /// dive, site or piece of gear still needs (or the diver kept) survive
-  /// with the center link cleared and stamped, which a silent FK SET NULL
-  /// never does. The original files are never touched.
-  Future<void> _cascadeMediaForDiveCenterDeletion(
-    String id, {
+  /// A center's own photos (issue #1744), once the center's delete has
+  /// committed: rows only this center linked die, tombstoned, their uploaded
+  /// copies queued for removal; rows a dive, site or piece of gear still
+  /// needs (or the diver kept) survive with the center link cleared and
+  /// stamped, which a silent FK SET NULL never does. The original files are
+  /// never touched.
+  ///
+  /// After the commit, never before it: the coordinator's queue lives in
+  /// another database, and a failed center delete must leave the photos as
+  /// they were. The center is gone by now, so a failure here is logged, not
+  /// rethrown; a missed row is the orphan sweep's. Survivors go first, as
+  /// the diver delete does, and each doomed row is judged again inside the
+  /// delete's own transaction.
+  Future<void> _applyMediaCascade(
+    String id,
+    MediaCascadePlan plan, {
     required bool holdRemoteMedia,
   }) async {
-    final split = await DiveCenterMediaRepository()
-        .partitionMediaForDiveCenterDeletion([id]);
-    if (split.doomed.isNotEmpty) {
-      await _mediaDeletionCoordinator.deleteMediaItems(
-        split.doomed,
-        holdRemoteDelete: holdRemoteMedia,
+    try {
+      await unlinkMediaFromDeletedParents(_db, _syncRepository, plan.survivors);
+      final doomed = await recheckDoomed(_db, plan);
+      if (doomed.isNotEmpty) {
+        await _mediaDeletionCoordinator.deleteMediaItems(
+          doomed,
+          keepIf: (row) => mediaRowLivesOn(row, plan.parents),
+          holdRemoteDelete: holdRemoteMedia,
+        );
+      }
+    } catch (e, stackTrace) {
+      _log.error(
+        'Deleted dive center $id, but could not finish with its photos',
+        error: e,
+        stackTrace: stackTrace,
       );
-    }
-    if (split.unlinkIds.isNotEmpty) {
-      await _mediaRepository.unlinkFromDiveCenter(split.unlinkIds);
     }
   }
 
@@ -409,13 +425,11 @@ class DiveCenterRepository {
   }) async {
     try {
       _log.info('Deleting dive center: $id');
-      // Photos first, outside the transaction: the coordinator's queue
-      // lives in another database, so no cross-database transaction exists,
-      // and every step is idempotent and tombstoned. The same shape as the
-      // equipment and site deletes.
-      await _cascadeMediaForDiveCenterDeletion(
-        id,
-        holdRemoteMedia: holdRemoteMedia,
+      // What the delete does to the center's photos, read before it: the
+      // delete's SET NULL clears the link this classifies by.
+      final mediaPlan = await planMediaCascade(
+        _db,
+        DyingMediaParents(diveCenterIds: {id}),
       );
       await _db.transaction(() async {
         final notes = await (_db.select(
@@ -461,6 +475,7 @@ class DiveCenterRepository {
           );
         }
       });
+      await _applyMediaCascade(id, mediaPlan, holdRemoteMedia: holdRemoteMedia);
       SyncEventBus.notifyLocalChange();
       _log.info('Deleted dive center: $id');
     } catch (e, stackTrace) {

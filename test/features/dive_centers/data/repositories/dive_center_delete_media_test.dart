@@ -124,6 +124,19 @@ void main() {
     );
   });
 
+  test('a center delete that fails leaves its photos as they were', () async {
+    final only = await photo();
+    final shared = await photo(dive: 'd1');
+    // A child table the delete reads is gone, so its transaction fails.
+    await db.customStatement('DROP TABLE dive_center_prices');
+
+    await expectLater(repository.deleteDiveCenter('c1'), throwsA(anything));
+
+    expect((await row(only))?.diveCenterId, 'c1');
+    expect((await row(shared))?.diveCenterId, 'c1');
+    expect(await tombstones(only), 0);
+  });
+
   test('getLinkedPhotoCount counts the photos linked to the centers', () async {
     await photo();
     await photo(dive: 'd1');
