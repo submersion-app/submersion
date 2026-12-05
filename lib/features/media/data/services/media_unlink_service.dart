@@ -2,6 +2,7 @@ import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
+import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 
 /// What an unlink actually did, so the caller can report it.
@@ -58,6 +59,23 @@ class EquipmentUnlinkOutcome {
   int get total => deleted + keptLinked;
 }
 
+/// What a dive center unlink did (issue #1744). The carve-out names what
+/// still needs the row: a dive, a site or a piece of gear.
+class DiveCenterUnlinkOutcome {
+  const DiveCenterUnlinkOutcome({
+    required this.deleted,
+    required this.keptLinked,
+  });
+
+  final int deleted;
+
+  /// Rows a dive, site or piece of gear still needed, kept with only the
+  /// center link cleared.
+  final int keptLinked;
+
+  int get total => deleted + keptLinked;
+}
+
 /// The single implementation of "unlink media from a dive or a site",
 /// shared by the Media section's selection bar and the dive and site detail
 /// pages, so they can never drift apart on what unlinking means.
@@ -82,12 +100,17 @@ class MediaUnlinkService {
     this.deleteMediaHeld,
     this.drainDeletes,
     GearPhotoRepository? gearPhotos,
-  }) : _gearPhotos = gearPhotos;
+    DiveCenterMediaRepository? diveCenterMedia,
+  }) : _gearPhotos = gearPhotos,
+       _diveCenterMedia = diveCenterMedia;
 
   final MediaRepository repository;
 
   /// Clears a gear item's cover when its photo leaves (issue #3355).
   final GearPhotoRepository? _gearPhotos;
+
+  /// The center partition (issue #1744); defaults to the app's.
+  final DiveCenterMediaRepository? _diveCenterMedia;
 
   /// The destructive half, injected rather than called directly: the real
   /// wiring is MediaDeletionCoordinator, which enqueues the remote blob
@@ -162,6 +185,30 @@ class MediaUnlinkService {
       await deleteMedia(split.deletable);
     }
     return SiteUnlinkOutcome(
+      deleted: split.deletable.length,
+      keptLinked: split.keptIds.length,
+    );
+  }
+
+  /// The dive center twin of [unlinkFromSite] (issue #1744): rows a dive,
+  /// site or piece of gear still references keep their row with the center
+  /// link cleared, everything else leaves the library through the same
+  /// destructive path. The original file is never touched.
+  Future<DiveCenterUnlinkOutcome> unlinkFromDiveCenter(
+    List<String> mediaIds,
+  ) async {
+    if (mediaIds.isEmpty) {
+      return const DiveCenterUnlinkOutcome(deleted: 0, keptLinked: 0);
+    }
+    final split = await (_diveCenterMedia ?? DiveCenterMediaRepository())
+        .partitionForDiveCenterUnlink(mediaIds);
+    if (split.keptIds.isNotEmpty) {
+      await repository.unlinkFromDiveCenter(split.keptIds);
+    }
+    if (split.deletable.isNotEmpty) {
+      await deleteMedia(split.deletable);
+    }
+    return DiveCenterUnlinkOutcome(
       deleted: split.deletable.length,
       keptLinked: split.keptIds.length,
     );
@@ -262,6 +309,19 @@ class MediaUnlinkService {
   ) async {
     if (mediaIds.isEmpty) return {};
     final split = await repository.partitionForSiteUnlink(mediaIds);
+    if (split.deletable.isEmpty) return {};
+    return repository.idsWithUserMetadata(split.deletable);
+  }
+
+  /// [idsWithUserMetadataAtRisk] for the dive center path (issue #1744):
+  /// only rows the center unlink would delete can lose the details saved
+  /// only in Submersion.
+  Future<Set<String>> idsWithUserMetadataAtRiskForDiveCenter(
+    List<String> mediaIds,
+  ) async {
+    if (mediaIds.isEmpty) return {};
+    final split = await (_diveCenterMedia ?? DiveCenterMediaRepository())
+        .partitionForDiveCenterUnlink(mediaIds);
     if (split.deletable.isEmpty) return {};
     return repository.idsWithUserMetadata(split.deletable);
   }

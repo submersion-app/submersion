@@ -1,10 +1,19 @@
-/// Holding media kept with no place back from older devices (issue #5122).
+/// Holding media kept with no place back from older devices (issue #5122),
+/// and dive center photos from devices before the center link (issue
+/// #1744).
 ///
 /// A build before [heldMediaSchemaVersion] deletes a media row
 /// with no dive, site or gear (its orphan sweep, and its dive and site
-/// delete cascades) and syncs the delete back. While such a device is in
-/// the library, those rows and their children are left out of every export;
+/// delete cascades) and syncs the delete back. A build before
+/// [centerMediaSchemaVersion] does the same to a row whose only link is a
+/// dive center, a column it does not know. While such a device is in the
+/// library, those rows and their children are left out of every export;
 /// [HeldMediaStore] remembers which, so the release can stamp them again.
+///
+/// One hold covers both: it switches on while any device is below
+/// [centerMediaSchemaVersion]. A device on 401 to 416 keeps media with no
+/// place, so holding those rows from it only delays them until it updates;
+/// nothing is lost, and the export keeps a single hold flag.
 library;
 
 import 'package:drift/drift.dart';
@@ -22,6 +31,11 @@ import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
 /// `writerSchemaVersion` would delete such a row and sync the delete.
 const int heldMediaSchemaVersion = 401;
 
+/// The first schema whose builds know `media.dive_center_id` (issue
+/// #1744): their orphan sweep spares a row linked only to a dive center.
+/// The hold switches on while any device is below it.
+const int centerMediaSchemaVersion = 417;
+
 /// The sync entities that belong to one media row, keyed by `mediaId`. Held
 /// with their row: a build before v1.8.5 drops a child whose row is missing,
 /// and never takes it back once the row arrives.
@@ -35,18 +49,26 @@ const Set<String> heldMediaChildEntities = {
   'mediaIdentificationCrops',
 };
 
-/// Whether a device that published [manifest] would delete media kept with
-/// no place.
+/// Whether a device that published [manifest] would delete media the hold
+/// covers: kept with no place, or linked only to a dive center.
 bool isOlderThanHeldMedia(SyncManifest manifest) =>
     (manifest.writerSchemaVersion ?? manifest.schemaVersion ?? 0) <
-    heldMediaSchemaVersion;
+    centerMediaSchemaVersion;
 
 /// Whether a delete stamped [hlc] of a row held here is one the diver made:
 /// its clock names the device that deleted, and [writerSchemas] (each
 /// device's schema, by id) says that device's build keeps media with no
 /// place. A delete from an older build is its orphan sweep or a delete
 /// cascade, and one from a device not known may be: the row stays.
-bool isDeliberateHeldMediaDelete(String? hlc, Map<String, int> writerSchemas) {
+///
+/// [minimumSchema] is the first build that keeps the row: the default for
+/// media kept with no place, [centerMediaSchemaVersion] for a row linked
+/// only to a dive center.
+bool isDeliberateHeldMediaDelete(
+  String? hlc,
+  Map<String, int> writerSchemas, {
+  int minimumSchema = heldMediaSchemaVersion,
+}) {
   if (hlc == null || hlc.isEmpty) return false;
   final String deviceId;
   try {
@@ -55,7 +77,7 @@ bool isDeliberateHeldMediaDelete(String? hlc, Map<String, int> writerSchemas) {
     return false;
   }
   final schema = writerSchemas[deviceId];
-  return schema != null && schema >= heldMediaSchemaVersion;
+  return schema != null && schema >= minimumSchema;
 }
 
 /// Whether any of [peers] other than [fencedPeerIds] would delete media kept
@@ -68,8 +90,9 @@ bool olderPeersPresent(
 );
 
 /// The media rows an export must leave out: none unless [holding]. When
-/// holding, every row kept with no dive, site or gear, each recorded in
-/// [HeldMediaStore] so the release finds it.
+/// holding, every row kept with no dive, site or gear and every row linked
+/// only to a dive center, each recorded in [HeldMediaStore] so the release
+/// finds it.
 Future<Set<String>> heldMediaIdsForExport(
   AppDatabase db, {
   required bool holding,
@@ -81,7 +104,7 @@ Future<Set<String>> heldMediaIdsForExport(
       await (db.selectOnly(m)
             ..addColumns([m.id])
             ..where(
-              m.retainInLibrary.equals(true) &
+              (m.retainInLibrary.equals(true) | m.diveCenterId.isNotNull()) &
                   m.diveId.isNull() &
                   m.siteId.isNull() &
                   m.equipmentId.isNull(),
@@ -101,10 +124,23 @@ bool isUnplacedKeptMediaRow(Map<String, dynamic> row) =>
     row['siteId'] == null &&
     row['equipmentId'] == null;
 
-/// The ids of the media rows in [data] kept with no place.
+/// Whether a media [row], as an export reads it, is linked only to a dive
+/// center: a build before [centerMediaSchemaVersion] sees no link on it.
+bool isCenterOnlyMediaRow(Map<String, dynamic> row) =>
+    row['diveCenterId'] != null &&
+    row['diveId'] == null &&
+    row['siteId'] == null &&
+    row['equipmentId'] == null;
+
+/// Whether the hold covers a media [row]: kept with no place, or linked
+/// only to a dive center.
+bool isHeldCandidateMediaRow(Map<String, dynamic> row) =>
+    isUnplacedKeptMediaRow(row) || isCenterOnlyMediaRow(row);
+
+/// The ids of the media rows in [data] the hold covers.
 Set<String> unplacedKeptMediaIn(SyncData data) => {
   for (final row in data.media)
-    if (isUnplacedKeptMediaRow(row)) ?row['id'] as String?,
+    if (isHeldCandidateMediaRow(row)) ?row['id'] as String?,
 };
 
 /// Whether [row] of [entityKey] belongs to a media row in [held].

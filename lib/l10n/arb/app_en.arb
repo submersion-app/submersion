@@ -4300,7 +4300,12 @@
   "diveCenters_detail_noDivesLogged": "No dives logged yet",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1 dive will be left without a dive center.} other{{count} dives will be left without a dive center.}}",
   "diveCenters_dialog_deleteMessage": "Are you sure you want to delete \"{name}\"?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 photo will be unlinked from it. The original stays where it is.} other{{count} photos will be unlinked from it. The originals stay where they are.}}",
   "diveCenters_dialog_deleteTitle": "Delete Dive Center",
+  "diveCenters_photos_photoLabel": "Dive center photo",
+  "diveCenters_photos_empty": "Add photos of this dive center: the shop, the boats, the team.",
+  "diveCenters_photos_add": "Add photos",
+  "diveCenters_photos_title": "Photos",
   "diveCenters_empty_button": "Add Your First Dive Center",
   "diveCenters_empty_subtitle": "Add your favorite dive shops and operators",
   "diveCenters_empty_title": "No dive centers yet",
@@ -4472,6 +4477,13 @@
     "placeholders": {
       "name": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveCenters_dialog_deletePhotosUnlinked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -14374,6 +14386,7 @@
   "media_library_sectionSitePictures": "Site pictures",
   "@media_library_sectionSitePictures": {"description": "By-dive view section heading above the groups of media attached to a site but to no dive"},
   "media_library_sectionEquipmentPictures": "Equipment pictures",
+  "media_library_sectionDiveCenterPictures": "Dive center pictures",
   "@media_library_sectionEquipmentPictures": {"description": "By-dive view section heading above the groups of media attached to an equipment item but to no dive or site"},
   "media_library_diveHeaderHint": "Open this dive",
   "@media_library_diveHeaderHint": {
@@ -14394,6 +14407,7 @@
     }
   },
   "media_library_equipmentHeader": "Equipment: {name}",
+  "media_library_diveCenterHeader": "Dive center: {name}",
   "@media_library_equipmentHeader": {
     "description": "By-dive view header for media attached to an equipment item but to no dive or site",
     "placeholders": {
@@ -14403,15 +14417,26 @@
       }
     }
   },
+  "@media_library_diveCenterHeader": {
+    "description": "By-dive view header for media attached to a dive center but to no dive, site or gear",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The dive center's name"
+      }
+    }
+  },
   "media_library_siteHeaderHint": "Open this site",
   "@media_library_siteHeaderHint": {
     "description": "Accessibility hint for the by-dive view's site group header, which opens the site"
   },
   "media_library_equipmentHeaderHint": "Open this equipment",
+  "media_library_diveCenterHeaderHint": "Open this dive center",
   "@media_library_equipmentHeaderHint": {
     "description": "Accessibility hint for the by-dive view's equipment group header, which opens the equipment item"
   },
   "media_library_untitledEquipment": "Untitled equipment",
+  "media_library_untitledDiveCenter": "Untitled dive center",
   "@media_library_untitledEquipment": {
     "description": "Name used in the by-dive view's equipment header when the item has no name"
   },
@@ -14527,6 +14552,9 @@
     "description": "Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save."
   },
   "media_viewer_unlinkFromSite": "Unlink from site",
+  "media_viewer_unlinkConfirmDiveCenterBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.",
+  "media_viewer_unlinkHeldDiveCenter": "Will be unlinked from this dive center when you save",
+  "media_viewer_unlinkFromDiveCenter": "Unlink from dive center",
   "@media_viewer_unlinkFromSite": {
     "description": "Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save."
   },
@@ -38858,6 +38886,7 @@
   "media_library_filter_attachedSite": "Site",
   "@media_library_filter_attachedSite": {"description": "Attached to filter choice: media attached to a dive site and to no dive, such as a site map"},
   "media_library_filter_attachedEquipment": "Equipment",
+  "media_library_filter_attachedDiveCenter": "Dive center",
   "@media_library_filter_attachedEquipment": {"description": "Attached to filter choice: media attached to an equipment item and to no dive or site"},
   "media_library_filter_attachedUnlinked": "Unlinked",
   "@media_library_filter_attachedUnlinked": {"description": "Attached to filter choice: media attached to nothing"},
@@ -39522,6 +39551,7 @@
   "settings_conflict_field_twinPassportId": "Twin set partner passport",
   "equipment_photos_deleteCheckInWithPhotos": "Delete this check-in? Its {count, plural, =1{photo} other{{count} photos}} will be removed from Submersion. The files themselves are not touched.",
   "@equipment_photos_deleteCheckInWithPhotos": {"placeholders": {"count": {"type": "int"}}},
+  "media_import_review_linkToDiveCenter": "Link to dive center",
   "media_import_review_linkToGear": "Link to equipment",
   "equipment_photos_title": "Photos",
   "equipment_divePhotos_title": "In dive photos",

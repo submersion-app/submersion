@@ -3133,9 +3133,18 @@ class SyncService {
           // Held here, or kept with no place and not held yet (it lost its
           // place since the last publish): an older device's sweep or
           // cascade could send this delete.
+          // A row with a dive center link needs a build that knows the
+          // link (issue #1744): an older one's sweep or cascade does not see
+          // it, whatever else the row is linked to. Any other held row needs
+          // one that keeps media with no place. A delete from a build that
+          // knows both is the diver's, with no row to read.
           if ((entityType == 'media' ||
                   heldMediaChildEntities.contains(entityType)) &&
-              !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+              !isDeliberateHeldMediaDelete(
+                deletion.hlc,
+                _writerSchemas,
+                minimumSchema: centerMediaSchemaVersion,
+              )) {
             final mediaId = entityType == 'media'
                 ? recordId
                 : (await _serializer.fetchRecord(
@@ -3144,9 +3153,15 @@ class SyncService {
                       ))?['mediaId']
                       as String?;
             if (mediaId != null) {
-              if (heldMedia.contains(mediaId)) continue;
               final media = await _serializer.fetchRecord('media', mediaId);
-              if (media != null && isUnplacedKeptMediaRow(media)) continue;
+              final centerLinked =
+                  media != null && media['diveCenterId'] != null;
+              if (centerLinked ||
+                  !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+                if (heldMedia.contains(mediaId)) continue;
+                if (centerLinked) continue;
+                if (media != null && isHeldCandidateMediaRow(media)) continue;
+              }
             }
           }
           if (pendingByEntity[entityType]?.contains(recordId) == true) {
@@ -3850,6 +3865,8 @@ class SyncService {
       (field: 'diveId', parent: 'dives', nullable: true),
       (field: 'siteId', parent: 'diveSites', nullable: true),
       (field: 'equipmentId', parent: 'equipment', nullable: true),
+      // A dive center's own photo (issue #1744).
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
       (field: 'signerId', parent: 'buddies', nullable: true),
     ],
     // All three nullable (onDelete: KeyAction.setNull): the recording

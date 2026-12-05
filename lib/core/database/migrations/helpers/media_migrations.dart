@@ -270,6 +270,24 @@ extension MediaMigrations on AppDatabase {
     );
   }
 
+  /// v417: `media.dive_center_id` plus its index (issue #1744), the link
+  /// that makes a media row a photo of a dive center. Same shape and
+  /// dual-call contract as [_assertMediaEquipmentIdColumn]: self-guards on
+  /// the media table existing, and a migrated database enforces the link at
+  /// the repository layer because ALTER TABLE cannot add a foreign key.
+  Future<void> _assertMediaDiveCenterIdColumn() async {
+    final cols = await customSelect("PRAGMA table_info('media')").get();
+    if (cols.isEmpty) return;
+    final names = cols.map((c) => c.read<String>('name')).toSet();
+    if (!names.contains('dive_center_id')) {
+      await customStatement('ALTER TABLE media ADD COLUMN dive_center_id TEXT');
+    }
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_media_dive_center_id '
+      'ON media(dive_center_id)',
+    );
+  }
+
   Future<void> _assertMediaFactClockColumns() async {
     final cols = await customSelect("PRAGMA table_info('media')").get();
     if (cols.isEmpty) return;

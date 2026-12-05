@@ -769,6 +769,31 @@ void main() {
       },
     );
 
+    test('a file linked for a dive center target is a link', () async {
+      // A dive center's own photo (issue #1744): owned outright, and a link
+      // to the picked file, never a copy in the app's storage.
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      final a = _ef('/a.jpg');
+      notifier.setFiles([
+        a,
+      ], match: MatchedSelection(matched: const {}, unmatched: [a]));
+      final captured = <MediaItem>[];
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        return _saved('saved-1');
+      });
+
+      await notifier.commit(target: const DiveCenterAttachTarget('c1'));
+
+      final row = captured.single;
+      expect(row.diveCenterId, 'c1');
+      expect(row.diveId, isNull);
+      expect(row.siteId, isNull);
+      expect(row.equipmentId, isNull);
+      expect(row.sourceType, MediaSourceType.localFile);
+      expect(row.localPath, '/a.jpg');
+    });
+
     test('persists files the dive matcher rejected', () async {
       // The exact state from the issue: auto-match ran, matched no dive, and
       // parked everything in `unmatched`. Under the dive-keyed commit this

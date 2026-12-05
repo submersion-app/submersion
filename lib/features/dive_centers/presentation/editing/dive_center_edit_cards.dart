@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_header_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_map_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_fill_hours_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_photos_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/prices_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_section.dart';
@@ -92,6 +93,16 @@ final Map<DiveCenterCardId, EditCard<DiveCenter>> diveCenterEditCards = {
     isEmpty: (_) => false,
     editorBuilder: (context, session) =>
         PricesSection(center: session.working, editing: session),
+  ),
+  // The center's own photos (issue #1744).
+  DiveCenterCardId.photos: EditCard<DiveCenter>(
+    id: DiveCenterCardId.photos.name,
+    title: (context) =>
+        DiveCenterCardId.photos.localizedDisplayName(context.l10n),
+    // On the page whenever it is unlocked: with none, it says so.
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) =>
+        DiveCenterPhotosSection(center: session.working, editing: session),
   ),
   DiveCenterCardId.documents: EditCard<DiveCenter>(
     id: DiveCenterCardId.documents.name,

@@ -6928,7 +6928,32 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Fotos werden davon gelöst. Die Originale bleiben, wo sie sind.',
+      one: '1 Foto wird davon gelöst. Das Original bleibt, wo es ist.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Tauchcenter löschen';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Foto des Tauchcenters';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Füge Fotos dieses Tauchcenters hinzu: Laden, Boote, Team.';
+
+  @override
+  String get diveCenters_photos_add => 'Fotos hinzufügen';
+
+  @override
+  String get diveCenters_photos_title => 'Fotos';
 
   @override
   String get diveCenters_empty_button => 'Erstes Tauchcenter hinzufügen';
@@ -22825,6 +22850,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Ausrüstungsbilder';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'Tauchcenter-Bilder';
+
+  @override
   String get media_library_diveHeaderHint => 'Diesen Tauchgang öffnen';
 
   @override
@@ -22841,13 +22869,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Tauchcenter: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Diesen Tauchplatz öffnen';
 
   @override
   String get media_library_equipmentHeaderHint => 'Diese Ausrüstung öffnen';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Dieses Tauchcenter öffnen';
+
+  @override
   String get media_library_untitledEquipment => 'Unbenannte Ausrüstung';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Unbenanntes Tauchcenter';
 
   @override
   String get media_library_viewMode_byDive => 'Nach Tauchgang';
@@ -22948,6 +22987,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Vom Tauchplatz trennen';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Entfernt dieses Element aus deiner Bibliothek, samt Cloud-Kopien und Vorschaubildern, sofern es kein Tauchgang, Tauchplatz oder Ausrüstungsteil noch verwendet. Deine Originaldatei bleibt unberührt.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Wird beim Speichern von diesem Tauchcenter gelöst';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Vom Tauchcenter lösen';
 
   @override
   String get media_viewer_unlinkFromGear => 'Von der Ausrüstung trennen';
@@ -65454,6 +65504,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_library_filter_attachedEquipment => 'Ausrüstung';
 
   @override
+  String get media_library_filter_attachedDiveCenter => 'Tauchcenter';
+
+  @override
   String get media_library_filter_attachedUnlinked => 'Nicht verknüpft';
 
   @override
@@ -67090,6 +67143,10 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return 'Diesen Check-in löschen? $_temp0 aus Submersion entfernt. Die Dateien selbst bleiben unberührt.';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter =>
+      'Mit Tauchcenter verknüpfen';
 
   @override
   String get media_import_review_linkToGear => 'Mit Ausrüstung verknüpfen';

@@ -1978,7 +1978,7 @@ class SyncDataSerializer {
           // the children that stream after it.
           if (holdUnplacedMedia &&
               spec.key == 'media' &&
-              isUnplacedKeptMediaRow(row)) {
+              isHeldCandidateMediaRow(row)) {
             final id = row['id'];
             if (id is String) keptSince.add(id);
             return;

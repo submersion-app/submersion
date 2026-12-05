@@ -7064,7 +7064,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُلغى ربط $count صورة به. تبقى الأصول في مكانها.',
+      many: 'سيُلغى ربط $count صورة به. تبقى الأصول في مكانها.',
+      few: 'سيُلغى ربط $count صور به. تبقى الأصول في مكانها.',
+      two: 'سيُلغى ربط صورتين به. يبقى الأصلان في مكانهما.',
+      one: 'سيُلغى ربط صورة واحدة به. يبقى الأصل في مكانه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'حذف مركز الغوص';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'صورة مركز الغوص';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'أضف صورًا لمركز الغوص هذا: المتجر والقوارب والفريق.';
+
+  @override
+  String get diveCenters_photos_add => 'إضافة صور';
+
+  @override
+  String get diveCenters_photos_title => 'الصور';
 
   @override
   String get diveCenters_empty_button => 'أضف أول مركز غوص';
@@ -23272,6 +23299,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'صور المعدات';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'صور مركز الغوص';
+
+  @override
   String get media_library_diveHeaderHint => 'فتح هذه الغطسة';
 
   @override
@@ -23288,13 +23318,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'مركز الغوص: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'فتح هذا الموقع';
 
   @override
   String get media_library_equipmentHeaderHint => 'فتح هذه المعدات';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'فتح مركز الغوص هذا';
+
+  @override
   String get media_library_untitledEquipment => 'معدات بدون اسم';
+
+  @override
+  String get media_library_untitledDiveCenter => 'مركز غوص بدون اسم';
 
   @override
   String get media_library_viewMode_byDive => 'حسب الغطسة';
@@ -23404,6 +23445,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'إلغاء الربط بالموقع';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'يزيل هذا العنصر من مكتبتك مع نسخه السحابية وصوره المصغرة، ما لم تستخدمه غطسة أو موقع غوص أو قطعة معدات. لا يتأثر ملفك الأصلي.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'سيُلغى ربطه بمركز الغوص هذا عند الحفظ';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'إلغاء الربط بمركز الغوص';
 
   @override
   String get media_viewer_unlinkFromGear => 'إلغاء الربط بالمعدات';
@@ -66649,6 +66701,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_library_filter_attachedEquipment => 'المعدات';
 
   @override
+  String get media_library_filter_attachedDiveCenter => 'مركز الغوص';
+
+  @override
   String get media_library_filter_attachedUnlinked => 'غير مرتبطة';
 
   @override
@@ -68319,6 +68374,9 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return 'هل تريد حذف هذا الفحص؟ $_temp0 من Submersion. لن تُمس الملفات نفسها.';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter => 'ربط بمركز غوص';
 
   @override
   String get media_import_review_linkToGear => 'ربط بمعدات';

@@ -13,5 +13,7 @@ String mediaAttachmentKindLabel(
   MediaAttachmentKind.dive => l10n.media_library_filter_attachedDive,
   MediaAttachmentKind.site => l10n.media_library_filter_attachedSite,
   MediaAttachmentKind.equipment => l10n.media_library_filter_attachedEquipment,
+  MediaAttachmentKind.diveCenter =>
+    l10n.media_library_filter_attachedDiveCenter,
   MediaAttachmentKind.unlinked => l10n.media_library_filter_attachedUnlinked,
 };

@@ -6884,7 +6884,32 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count foto\'s worden ervan losgekoppeld. De originelen blijven waar ze zijn.',
+      one: '1 foto wordt ervan losgekoppeld. Het origineel blijft waar het is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Duikcentrum verwijderen';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Foto van duikcentrum';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Voeg foto\'s van dit duikcentrum toe: de winkel, de boten, het team.';
+
+  @override
+  String get diveCenters_photos_add => 'Foto\'s toevoegen';
+
+  @override
+  String get diveCenters_photos_title => 'Foto\'s';
 
   @override
   String get diveCenters_empty_button => 'Voeg je eerste duikcentrum toe';
@@ -22712,6 +22737,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Afbeeldingen van uitrusting';
 
   @override
+  String get media_library_sectionDiveCenterPictures =>
+      'Afbeeldingen van duikcentrum';
+
+  @override
   String get media_library_diveHeaderHint => 'Deze duik openen';
 
   @override
@@ -22728,13 +22757,24 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Duikcentrum: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Deze duikstek openen';
 
   @override
   String get media_library_equipmentHeaderHint => 'Deze uitrusting openen';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Dit duikcentrum openen';
+
+  @override
   String get media_library_untitledEquipment => 'Naamloze uitrusting';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Naamloos duikcentrum';
 
   @override
   String get media_library_viewMode_byDive => 'Per duik';
@@ -22835,6 +22875,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Ontkoppelen van duikstek';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Verwijdert dit item uit je bibliotheek, met de cloudkopieën en miniaturen, tenzij een duik, duikstek of uitrustingsstuk het nog gebruikt. Je originele bestand blijft ongemoeid.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Wordt bij opslaan losgekoppeld van dit duikcentrum';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Loskoppelen van duikcentrum';
 
   @override
   String get media_viewer_unlinkFromGear => 'Ontkoppelen van uitrusting';
@@ -65194,6 +65245,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_library_filter_attachedEquipment => 'Uitrusting';
 
   @override
+  String get media_library_filter_attachedDiveCenter => 'Duikcentrum';
+
+  @override
   String get media_library_filter_attachedUnlinked => 'Niet gekoppeld';
 
   @override
@@ -66820,6 +66874,9 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return 'Deze check-in verwijderen? $_temp0 uit Submersion verwijderd. De bestanden zelf blijven onaangeroerd.';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter => 'Aan duikcentrum koppelen';
 
   @override
   String get media_import_review_linkToGear => 'Aan uitrusting koppelen';

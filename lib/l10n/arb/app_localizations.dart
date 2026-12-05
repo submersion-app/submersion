@@ -10728,11 +10728,41 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete \"{name}\"?'**
   String diveCenters_dialog_deleteMessage(Object name);
 
+  /// No description provided for @diveCenters_dialog_deletePhotosUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo will be unlinked from it. The original stays where it is.} other{{count} photos will be unlinked from it. The originals stay where they are.}}'**
+  String diveCenters_dialog_deletePhotosUnlinked(int count);
+
   /// No description provided for @diveCenters_dialog_deleteTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete Dive Center'**
   String get diveCenters_dialog_deleteTitle;
+
+  /// No description provided for @diveCenters_photos_photoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center photo'**
+  String get diveCenters_photos_photoLabel;
+
+  /// No description provided for @diveCenters_photos_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos of this dive center: the shop, the boats, the team.'**
+  String get diveCenters_photos_empty;
+
+  /// No description provided for @diveCenters_photos_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get diveCenters_photos_add;
+
+  /// No description provided for @diveCenters_photos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get diveCenters_photos_title;
 
   /// No description provided for @diveCenters_empty_button.
   ///
@@ -35799,6 +35829,12 @@ abstract class AppLocalizations {
   /// **'Equipment pictures'**
   String get media_library_sectionEquipmentPictures;
 
+  /// No description provided for @media_library_sectionDiveCenterPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center pictures'**
+  String get media_library_sectionDiveCenterPictures;
+
   /// Accessibility hint for the by-dive group header, which opens the dive
   ///
   /// In en, this message translates to:
@@ -35823,6 +35859,12 @@ abstract class AppLocalizations {
   /// **'Equipment: {name}'**
   String media_library_equipmentHeader(String name);
 
+  /// By-dive view header for media attached to a dive center but to no dive, site or gear
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center: {name}'**
+  String media_library_diveCenterHeader(String name);
+
   /// Accessibility hint for the by-dive view's site group header, which opens the site
   ///
   /// In en, this message translates to:
@@ -35835,11 +35877,23 @@ abstract class AppLocalizations {
   /// **'Open this equipment'**
   String get media_library_equipmentHeaderHint;
 
+  /// No description provided for @media_library_diveCenterHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this dive center'**
+  String get media_library_diveCenterHeaderHint;
+
   /// Name used in the by-dive view's equipment header when the item has no name
   ///
   /// In en, this message translates to:
   /// **'Untitled equipment'**
   String get media_library_untitledEquipment;
+
+  /// No description provided for @media_library_untitledDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled dive center'**
+  String get media_library_untitledDiveCenter;
 
   /// Library view mode: grouped by dive
   ///
@@ -35978,6 +36032,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink from site'**
   String get media_viewer_unlinkFromSite;
+
+  /// No description provided for @media_viewer_unlinkConfirmDiveCenterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmDiveCenterBody;
+
+  /// No description provided for @media_viewer_unlinkHeldDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this dive center when you save'**
+  String get media_viewer_unlinkHeldDiveCenter;
+
+  /// No description provided for @media_viewer_unlinkFromDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from dive center'**
+  String get media_viewer_unlinkFromDiveCenter;
 
   /// Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save.
   ///
@@ -102383,6 +102455,12 @@ abstract class AppLocalizations {
   /// **'Equipment'**
   String get media_library_filter_attachedEquipment;
 
+  /// No description provided for @media_library_filter_attachedDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center'**
+  String get media_library_filter_attachedDiveCenter;
+
   /// Attached to filter choice: media attached to nothing
   ///
   /// In en, this message translates to:
@@ -104733,6 +104811,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this check-in? Its {count, plural, =1{photo} other{{count} photos}} will be removed from Submersion. The files themselves are not touched.'**
   String equipment_photos_deleteCheckInWithPhotos(int count);
+
+  /// No description provided for @media_import_review_linkToDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to dive center'**
+  String get media_import_review_linkToDiveCenter;
 
   /// No description provided for @media_import_review_linkToGear.
   ///

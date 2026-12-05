@@ -527,5 +527,13 @@ extension RungsFromV340 on AppDatabase {
     // Re-asserted in beforeOpen. The floor does not move.
     if (from < 416) await _assertServiceStatusSoonestColumn();
     if (from < 416) await reportProgress();
+
+    // v417: media.dive_center_id, a dive center's own photos (issue #1744).
+    // Nullable column and index, re-asserted in beforeOpen. The floor does
+    // not move; older builds hold center-only rows out of their sweep
+    // through the held-media export (held_media_export.dart). Numbered 417:
+    // main holds 416.
+    if (from < 417) await _assertMediaDiveCenterIdColumn();
+    if (from < 417) await reportProgress();
   }
 }
