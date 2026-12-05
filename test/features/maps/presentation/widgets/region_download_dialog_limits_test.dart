@@ -11,6 +11,7 @@ import 'package:submersion/core/network/proxy/proxy_settings.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/domain/entities/cached_region.dart';
@@ -62,6 +63,7 @@ void main() {
     EffectiveProxy proxy = const EffectiveProxy.direct(),
     AppSettings settings = const AppSettings(),
     _FakeTileCache? cache,
+    LatLng northEast = const LatLng(1, 1),
   }) async {
     final base = await getBaseOverrides(
       settingsNotifier: MockSettingsNotifier(settings),
@@ -86,16 +88,16 @@ void main() {
             ),
           ),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           // Pinned: the assertions read English labels, and the host locale
           // would otherwise reach the app.
-          locale: Locale('en'),
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: RegionDownloadDialog(
-              southWest: LatLng(0, 0),
-              northEast: LatLng(1, 1),
+              southWest: const LatLng(0, 0),
+              northEast: northEast,
             ),
           ),
         ),
@@ -277,5 +279,45 @@ void main() {
   testWidgets('says nothing about seamarks when they are off', (tester) async {
     await pumpDialog(tester, (_) async => 5000);
     expect(find.text('Seamarks stay online only'), findsNothing);
+  });
+
+  testWidgets('says how many depth squares it saves when depth is on', (
+    tester,
+  ) async {
+    await pumpDialog(
+      tester,
+      (_) async => 5000,
+      settings: const AppSettings().copyWith(
+        seascapeAppearance: const SeascapeAppearance(mapDepthOverlay: true),
+      ),
+    );
+    expect(find.textContaining('Depth: '), findsOneWidget);
+    expect(
+      find.text('Depth covers only the middle of this area'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('says depth covers only the middle of a large area', (
+    tester,
+  ) async {
+    await pumpDialog(
+      tester,
+      (_) async => 5000,
+      northEast: const LatLng(3, 3),
+      settings: const AppSettings().copyWith(
+        seascapeAppearance: const SeascapeAppearance(mapDepthOverlay: true),
+      ),
+    );
+    expect(find.text('Depth: 400 squares'), findsOneWidget);
+    expect(
+      find.text('Depth covers only the middle of this area'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('says nothing about depth when it is off', (tester) async {
+    await pumpDialog(tester, (_) async => 5000);
+    expect(find.textContaining('Depth: '), findsNothing);
   });
 }

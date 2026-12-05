@@ -1,5 +1,8 @@
 import 'package:latlong2/latlong.dart';
+import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
 import 'package:submersion/features/maps/data/repositories/offline_map_repository.dart';
 import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
@@ -139,6 +142,7 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
     required int minZoom,
     required int maxZoom,
     required List<RegionTileSource> sources,
+    bool includeDepth = false,
   }) async {
     final regionId = _uuid.v4();
     // A cancellation belongs to the download it was aimed at. The service
@@ -210,6 +214,23 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
         await _cacheService.discardRegionDownload(regionId);
         _clearStateIfCurrent(regionId);
         return;
+      }
+
+      // Depth for the region, pinned so it stays offline (issue #5356). A
+      // cancel during it discards the region like a cancel during the tiles.
+      final depth = includeDepth ? _depthStore() : null;
+      if (depth != null) {
+        await depth.downloadRegion(
+          regionId,
+          LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng)),
+          isCancelled: () => _cancelledRegionIds.contains(regionId),
+        );
+        if (_cancelledRegionIds.contains(regionId)) {
+          await _releaseDepth(regionId);
+          await _cacheService.discardRegionDownload(regionId);
+          _clearStateIfCurrent(regionId);
+          return;
+        }
       }
 
       // A real measurement of the region's own store, which is what per-region
@@ -284,12 +305,20 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
   /// error the diver sees: a cleanup that fails on the way out would otherwise
   /// replace the reason the download failed.
   Future<void> _discardQuietly(String regionId) async {
+    await _releaseDepth(regionId);
     try {
       await _cacheService.discardRegionDownload(regionId);
     } catch (_) {
       // Reported through the orphan sweep instead, which will find the store.
     }
   }
+
+  RegionDepthStore? _depthStore() => _ref.read(regionDepthStoreProvider);
+
+  /// Lets go of a region's pinned depth. Never throws: a failure leaves pins
+  /// that only keep some grids from eviction, not a broken region.
+  Future<void> _releaseDepth(String regionId) =>
+      releaseRegionDepth(_ref, regionId);
 
   /// Cancel an ongoing download.
   Future<void> cancelDownload() async {
@@ -400,6 +429,7 @@ class CachedRegionsNotifier
   Future<void> deleteRegion(String id) async {
     try {
       await _cacheService.deleteRegionTiles(id);
+      await releaseRegionDepth(_ref, id);
 
       await _repository.deleteRegion(id);
 
@@ -472,6 +502,7 @@ class CachedRegionsNotifier
       for (final region in await _repository.getAllRegions()) {
         try {
           await _cacheService.deleteRegionTiles(region.id);
+          await releaseRegionDepth(_ref, region.id);
           await _repository.deleteRegion(region.id);
         } catch (e, st) {
           // Kept, not thrown: one locked store must not strand every other
@@ -518,3 +549,13 @@ final cachedRegionsNotifierProvider =
       final cacheService = ref.watch(tileCacheServiceProvider);
       return CachedRegionsNotifier(repository, cacheService, ref);
     });
+
+/// Lets go of region [regionId]'s pinned depth (issue #5356), quietly: a
+/// failure leaves pins that only keep some grids from eviction.
+Future<void> releaseRegionDepth(Ref ref, String regionId) async {
+  try {
+    await ref.read(regionDepthStoreProvider)?.releaseRegion(regionId);
+  } catch (_) {
+    // Nothing to tell the diver: the region itself is gone either way.
+  }
+}

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
+import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
@@ -152,6 +154,24 @@ final swissBathyManualRefreshProvider =
       };
     });
 
+/// Saves and releases downloaded map regions' depth (issue #5356), or null
+/// until the local cache and the repository are ready: a region download
+/// then saves its tiles alone.
+final regionDepthStoreProvider = Provider<RegionDepthStore?>((ref) {
+  try {
+    final repository = ref.watch(bathymetryRepositoryProvider);
+    if (repository == null) return null;
+    return RegionDepthStore(
+      repository: repository,
+      pins: BathymetryRegionPinStore(
+        LocalCacheDatabaseService.instance.database,
+      ),
+    );
+  } catch (_) {
+    return null;
+  }
+});
+
 /// The cached/fetched grid for a QUANTIZED coordinate cell. Callers must
 /// key the family with [BathymetryRepository.quantize] so every coordinate
 /// in a cell shares one entry. Never errors: null means no real terrain —
@@ -183,7 +203,7 @@ final bathymetryGridProvider =
         retryLater(); // cache DB may simply not be ready yet
         return null;
       }
-      final center = GeoPoint(cell.lat, cell.lon);
+      final center = BathymetryRepository.cellPoint(cell);
       final grid = await repo.getGrid(center);
       if (grid == null && !await repo.hasCachedAnswer(center)) {
         retryLater(); // transient failure, not a real "no water here"

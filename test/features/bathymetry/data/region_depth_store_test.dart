@@ -1,0 +1,96 @@
+import 'package:drift/native.dart';
+import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
+import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
+import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
+import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
+import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+
+/// Answers every fetch with a wet grid around the asked-for point.
+class _WetEverywhere implements BathymetrySource {
+  int calls = 0;
+
+  @override
+  String get id => 'gmrt';
+  @override
+  bool get global => true;
+  @override
+  double get minKnownFraction => 0.60;
+  @override
+  Future<SourceCapability?> probe(GeoPoint center) async =>
+      const SourceCapability(cellSizeMeters: 100, detail: 'fake');
+  @override
+  Future<BathymetryGrid> fetch(GeoPoint c, {required double spanMeters}) async {
+    calls++;
+    return BathymetryGrid(
+      originLat: c.latitude - 0.04,
+      originLon: c.longitude - 0.04,
+      cellSizeLatDeg: 0.01,
+      cellSizeLonDeg: 0.01,
+      rows: 9,
+      cols: 9,
+      depthsMeters: List.filled(81, 12.0),
+      sourceId: 'gmrt',
+      resolutionMeters: 100,
+      fetchedAt: DateTime.utc(2026, 12, 4),
+    );
+  }
+}
+
+void main() {
+  late LocalCacheDatabase db;
+  late _WetEverywhere source;
+  late RegionDepthStore store;
+  setUp(() {
+    db = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    source = _WetEverywhere();
+    store = RegionDepthStore(
+      repository: BathymetryRepository(
+        db: db,
+        resolver: BathymetryResolver(sources: [source]),
+      ),
+      pins: BathymetryRegionPinStore(db),
+    );
+  });
+  tearDown(() => db.close());
+
+  final region = LatLngBounds(
+    const LatLng(25.0, -80.4),
+    const LatLng(25.12, -80.28),
+  );
+
+  test('pins every square of the region to it', () async {
+    final pinned = await store.downloadRegion('region-a', region);
+    final squares = depthSquaresForRegion(region);
+    expect(pinned, squares.length);
+    expect(await BathymetryRegionPinStore(db).pinnedKeys(), {
+      for (final s in squares)
+        BathymetryRepository.keyFor(BathymetryRepository.cellPoint(s.cell)),
+    });
+  });
+
+  test('stops between batches once cancelled', () async {
+    var batches = 0;
+    final pinned = await store.downloadRegion(
+      'region-a',
+      region,
+      isCancelled: () => batches++ >= 1,
+    );
+    expect(pinned, kDepthMaxInFlight);
+  });
+
+  test('releasing the region lets go of its squares', () async {
+    await store.downloadRegion('region-a', region);
+    await store.releaseRegion('region-a');
+    expect(await BathymetryRegionPinStore(db).pinnedKeys(), isEmpty);
+  });
+}

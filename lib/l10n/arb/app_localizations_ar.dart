@@ -57258,6 +57258,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'تبقى العلامات البحرية متاحة عبر الإنترنت فقط';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'العمق: $count مربع';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'يغطي العمق وسط هذه المنطقة فقط';
+
+  @override
   String get diveLog_map_title => 'نشاط الغوص';
 
   @override

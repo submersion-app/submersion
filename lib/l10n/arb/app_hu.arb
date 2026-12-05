@@ -16503,6 +16503,8 @@
   "maps_regionDownload_tooManyTiles": "100 000-nél több csempe: csökkentse a területet vagy a maximális nagyítást.",
   "maps_regionDownload_socks5Unsupported": "A régióletöltések nem használhatnak SOCKS5 proxyt: váltson HTTP proxyra vagy a „Nincs proxy” lehetőségre a hálózati beállításokban.",
   "maps_regionDownload_seamarksOnline": "A hajózási jelek csak online érhetők el",
+  "maps_regionDownload_depthSquares": "Mélység: {count} négyzet",
+  "maps_regionDownload_depthPartial": "A mélység csak a terület közepét fedi le",
   "diveLog_map_title": "Merülési tevékenység",
   "diveLog_map_infoCard_minutes": "{minutes} perc",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

@@ -16503,6 +16503,8 @@
   "maps_regionDownload_tooManyTiles": "Plus de 100 000 tuiles : réduisez la zone ou baissez le zoom maximal.",
   "maps_regionDownload_socks5Unsupported": "Les téléchargements de régions ne peuvent pas utiliser de proxy SOCKS5 : passez à un proxy HTTP ou à « Aucun proxy » dans les réglages réseau.",
   "maps_regionDownload_seamarksOnline": "Le balisage reste disponible en ligne uniquement",
+  "maps_regionDownload_depthSquares": "Profondeur : {count} carrés",
+  "maps_regionDownload_depthPartial": "La profondeur ne couvre que le centre de cette zone",
   "diveLog_map_title": "Activité de plongée",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

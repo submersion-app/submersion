@@ -56092,6 +56092,15 @@ class AppLocalizationsHu extends AppLocalizations {
       'A hajózási jelek csak online érhetők el';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Mélység: $count négyzet';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'A mélység csak a terület közepét fedi le';
+
+  @override
   String get diveLog_map_title => 'Merülési tevékenység';
 
   @override

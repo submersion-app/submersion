@@ -56458,6 +56458,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las señales marítimas solo están disponibles en línea';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Profundidad: $count cuadros';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'La profundidad solo cubre el centro de esta zona';
+
+  @override
   String get diveLog_map_title => 'Actividad de buceo';
 
   @override

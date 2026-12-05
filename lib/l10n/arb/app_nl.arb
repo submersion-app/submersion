@@ -16503,6 +16503,8 @@
   "maps_regionDownload_tooManyTiles": "Meer dan 100.000 tegels: verklein het gebied of verlaag de maximale zoom.",
   "maps_regionDownload_socks5Unsupported": "Regiodownloads kunnen geen SOCKS5-proxy gebruiken: kies in de netwerkinstellingen een HTTP-proxy of 'Geen proxy'.",
   "maps_regionDownload_seamarksOnline": "Betonning blijft alleen online beschikbaar",
+  "maps_regionDownload_depthSquares": "Diepte: {count} vakken",
+  "maps_regionDownload_depthPartial": "Diepte dekt alleen het midden van dit gebied",
   "diveLog_map_title": "Duikactiviteit",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

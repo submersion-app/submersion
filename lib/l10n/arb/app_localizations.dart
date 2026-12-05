@@ -88485,6 +88485,18 @@ abstract class AppLocalizations {
   /// **'Seamarks stay online only'**
   String get maps_regionDownload_seamarksOnline;
 
+  /// No description provided for @maps_regionDownload_depthSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth: {count} squares'**
+  String maps_regionDownload_depthSquares(Object count);
+
+  /// No description provided for @maps_regionDownload_depthPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth covers only the middle of this area'**
+  String get maps_regionDownload_depthPartial;
+
   /// No description provided for @diveLog_map_title.
   ///
   /// In en, this message translates to:

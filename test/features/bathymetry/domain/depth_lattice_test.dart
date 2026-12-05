@@ -179,4 +179,30 @@ void main() {
       expect(s.cell.lon, lessThan(180));
     }
   });
+
+  group('region downloads', () {
+    test('a small region keeps every square under it', () {
+      final region = box(25.0, -80.4, 25.2, -80.2);
+      final squares = depthSquaresForRegion(region);
+      expect(squares.length, lessThan(kRegionDepthMaxSquares));
+      expect(regionDepthIsPartial(region), isFalse);
+      for (var lat = 25.0; lat <= 25.2; lat += 0.02) {
+        for (var lon = -80.4; lon <= -80.2; lon += 0.02) {
+          expect(
+            covered(LatLng(lat, lon), [for (final s in squares) s.clip]),
+            isTrue,
+          );
+        }
+      }
+    });
+
+    test('a region past 400 squares keeps the central 400', () {
+      // About 300 by 300 km off Florida.
+      final region = box(24.0, -82.0, 26.7, -79.0);
+      final squares = depthSquaresForRegion(region);
+      expect(squares, hasLength(kRegionDepthMaxSquares));
+      expect(regionDepthIsPartial(region), isTrue);
+      expect(covered(region.center, [for (final s in squares) s.clip]), isTrue);
+    });
+  });
 }

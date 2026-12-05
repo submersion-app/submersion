@@ -55248,6 +55248,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'סימוני הים זמינים רק במצב מקוון';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'עומק: $count ריבועים';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'העומק מכסה רק את מרכז האזור הזה';
+
+  @override
   String get diveLog_map_title => 'פעילות צלילה';
 
   @override

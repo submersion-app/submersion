@@ -56521,6 +56521,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le balisage reste disponible en ligne uniquement';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Profondeur : $count carrés';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'La profondeur ne couvre que le centre de cette zone';
+
+  @override
   String get diveLog_map_title => 'Activité de plongée';
 
   @override

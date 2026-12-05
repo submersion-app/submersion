@@ -56292,6 +56292,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Seezeichen bleiben nur online verfügbar';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Tiefe: $count Quadrate';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'Die Tiefe deckt nur die Mitte dieses Gebiets ab';
+
+  @override
   String get diveLog_map_title => 'Tauchaktivität';
 
   @override

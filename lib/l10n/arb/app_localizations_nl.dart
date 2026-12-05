@@ -56071,6 +56071,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Betonning blijft alleen online beschikbaar';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Diepte: $count vakken';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'Diepte dekt alleen het midden van dit gebied';
+
+  @override
   String get diveLog_map_title => 'Duikactiviteit';
 
   @override

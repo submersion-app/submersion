@@ -56418,6 +56418,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'I segnalamenti marittimi restano solo online';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Profondità: $count quadrati';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'La profondità copre solo il centro di quest\'area';
+
+  @override
   String get diveLog_map_title => 'Attività di immersione';
 
   @override

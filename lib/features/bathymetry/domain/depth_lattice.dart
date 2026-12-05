@@ -46,21 +46,59 @@ List<MapDepthSquare> depthSquaresForView({
   int maxSquares = kDepthMaxSquares,
 }) {
   if (zoom < kDepthMinZoom || maxSquares <= 0) return const [];
-  final squares = <MapDepthSquare>[];
+  return _nearestFirst(_latticeSquares(visible), center, maxSquares);
+}
+
+/// The most depth squares one downloaded region keeps offline, about
+/// 160 by 160 km.
+const int kRegionDepthMaxSquares = 400;
+
+/// The depth squares a region download saves: every lattice square under
+/// [region], nearest its centre first, at most [kRegionDepthMaxSquares].
+List<MapDepthSquare> depthSquaresForRegion(LatLngBounds region) =>
+    _nearestFirst(
+      _latticeSquares(region),
+      region.center,
+      kRegionDepthMaxSquares,
+    );
+
+/// How many depth squares a download of [region] keeps. Stops counting at
+/// the cap.
+int regionDepthSquareCount(LatLngBounds region) =>
+    _latticeSquares(region).take(kRegionDepthMaxSquares).length;
+
+/// Whether [region] has more squares than a download keeps, so its depth
+/// covers only the middle. Stops counting at the cap.
+bool regionDepthIsPartial(LatLngBounds region) =>
+    _latticeSquares(region).skip(kRegionDepthMaxSquares).isNotEmpty;
+
+List<MapDepthSquare> _nearestFirst(
+  Iterable<MapDepthSquare> squares,
+  LatLng center,
+  int limit,
+) {
+  const distance = Distance();
+  final byDistance = [
+    for (final s in squares) (square: s, d: distance(center, s.clip.center)),
+  ]..sort((a, b) => a.d.compareTo(b.d));
+  return [for (final e in byDistance.take(limit)) e.square];
+}
+
+/// Every lattice square whose tile meets [bounds], row by row.
+Iterable<MapDepthSquare> _latticeSquares(LatLngBounds bounds) sync* {
   const latStep = _latQuanta * _quantum;
 
   // Row r's tiles span [r * latStep - 0.02, r * latStep + 0.04]: centred on
   // the cell centre r * latStep + 0.01.
-  final firstRow = ((visible.south + _quantum) / latStep).floor();
-  final lastRow = ((visible.north + _quantum) / latStep).floor();
+  final firstRow = ((bounds.south + _quantum) / latStep).floor();
+  final lastRow = ((bounds.north + _quantum) / latStep).floor();
   for (var row = firstRow; row <= lastRow; row++) {
     final centerLat = row * latStep + _quantum / 2;
     final south = math.max(centerLat - latStep / 2, -85.0);
     final north = math.min(centerLat + latStep / 2, 85.0);
     if (north <= south) continue;
-    final lonQuanta = _lonQuantaAt(centerLat);
-    final lonStep = lonQuanta * _quantum;
-    for (final range in _longitudeRanges(visible)) {
+    final lonStep = _lonQuantaAt(centerLat) * _quantum;
+    for (final range in _longitudeRanges(bounds)) {
       final first = ((range.west + 180 - _quantum / 2 + lonStep / 2) / lonStep)
           .floor();
       final last = ((range.east + 180 - _quantum / 2 + lonStep / 2) / lonStep)
@@ -70,25 +108,18 @@ List<MapDepthSquare> depthSquaresForView({
         final west = math.max(centerLon - lonStep / 2, -180.0);
         final east = math.min(centerLon + lonStep / 2, 180.0);
         if (east <= west || centerLon >= 180) continue;
-        squares.add(
-          MapDepthSquare(
-            cell: BathymetryRepository.quantize(GeoPoint(centerLat, centerLon)),
-            clip: LatLngBounds.unsafe(
-              north: north,
-              south: south,
-              east: east,
-              west: west,
-            ),
+        yield MapDepthSquare(
+          cell: BathymetryRepository.quantize(GeoPoint(centerLat, centerLon)),
+          clip: LatLngBounds.unsafe(
+            north: north,
+            south: south,
+            east: east,
+            west: west,
           ),
         );
       }
     }
   }
-  const distance = Distance();
-  final byDistance = [
-    for (final s in squares) (square: s, d: distance(center, s.clip.center)),
-  ]..sort((a, b) => a.d.compareTo(b.d));
-  return [for (final e in byDistance.take(maxSquares)) e.square];
 }
 
 /// How many quanta wide a tile is at [lat]: the most that fit inside the

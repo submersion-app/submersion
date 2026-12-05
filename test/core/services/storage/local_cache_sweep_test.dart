@@ -10,6 +10,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/storage/local_cache_sweep.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_cache_budget.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
@@ -199,6 +200,18 @@ void main() {
 
       expect(report.bathymetryRows, superseded.length);
       expect(await gridKeys(), unorderedEquals(current));
+    });
+
+    test('keeps a superseded grid a downloaded region still holds', () async {
+      await putGrid('12.16,-68.30@8000v4');
+      await putGrid('12.18,-68.30@8000v4');
+      await BathymetryRegionPinStore(
+        local,
+      ).pin('region-a', ['12.16,-68.30@8000v4']);
+
+      await sweep().run(now: now);
+
+      expect(await gridKeys(), ['12.16,-68.30@8000v4']);
     });
 
     test('evicts current grids past the byte budget, oldest read first '

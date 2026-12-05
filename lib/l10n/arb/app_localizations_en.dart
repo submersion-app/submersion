@@ -55575,6 +55575,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maps_regionDownload_seamarksOnline => 'Seamarks stay online only';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Depth: $count squares';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'Depth covers only the middle of this area';
+
+  @override
   String get diveLog_map_title => 'Dive Activity';
 
   @override

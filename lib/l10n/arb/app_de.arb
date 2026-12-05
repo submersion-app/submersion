@@ -16655,6 +16655,8 @@
   "maps_regionDownload_tooManyTiles": "Über 100.000 Kacheln: Verkleinere den Bereich oder senke den maximalen Zoom.",
   "maps_regionDownload_socks5Unsupported": "Regionsdownloads können keinen SOCKS5-Proxy verwenden: Wechsle in den Netzwerkeinstellungen zu einem HTTP-Proxy oder zu „Kein Proxy“.",
   "maps_regionDownload_seamarksOnline": "Seezeichen bleiben nur online verfügbar",
+  "maps_regionDownload_depthSquares": "Tiefe: {count} Quadrate",
+  "maps_regionDownload_depthPartial": "Die Tiefe deckt nur die Mitte dieses Gebiets ab",
   "diveLog_map_title": "Tauchaktivität",
   "diveLog_map_infoCard_minutes": "{minutes} Min.",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

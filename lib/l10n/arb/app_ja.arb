@@ -16785,6 +16785,8 @@
   "maps_regionDownload_tooManyTiles": "タイルが100,000件を超えています。範囲を狭めるか、最大ズームを下げてください。",
   "maps_regionDownload_socks5Unsupported": "地域のダウンロードではSOCKS5プロキシを使用できません。ネットワーク設定でHTTPプロキシまたは「プロキシなし」に切り替えてください。",
   "maps_regionDownload_seamarksOnline": "航路標識はオンラインでのみ表示されます",
+  "maps_regionDownload_depthSquares": "水深: {count}区画",
+  "maps_regionDownload_depthPartial": "水深はこの範囲の中央部のみです",
   "diveLog_map_title": "ダイブ活動",
   "diveLog_map_infoCard_minutes": "{minutes}分",
   "trips_gallery_diveSection_subtitle": "{date}（{count} {photoLabel}）",

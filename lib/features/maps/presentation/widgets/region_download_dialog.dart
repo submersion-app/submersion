@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/network/proxy/effective_proxy.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/core/services/location_service.dart';
+import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/maps/data/services/region_download_layer.dart';
 import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/domain/region_size_estimate.dart';
@@ -216,6 +218,11 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
           minZoom: _minZoom,
           maxZoom: _maxZoom,
           sources: _sources,
+          includeDepth: ref.read(
+            settingsProvider.select(
+              (s) => s.seascapeAppearance.mapDepthOverlay,
+            ),
+          ),
         );
   }
 
@@ -228,6 +235,10 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
     ref.watch(settingsProvider.select((s) => s.mapStyle));
     ref.watch(settingsProvider.select((s) => s.mapNoaaCharts));
     final seamarksOn = ref.watch(settingsProvider.select((s) => s.mapSeamarks));
+    final depthOn = ref.watch(
+      settingsProvider.select((s) => s.seascapeAppearance.mapDepthOverlay),
+    );
+    final region = LatLngBounds(widget.southWest, widget.northEast);
 
     return AlertDialog(
       title: Text(l10n.maps_regionDownload_title),
@@ -434,6 +445,29 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
                   ),
                 ),
               ),
+            if (depthOn) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.s12),
+                child: Text(
+                  l10n.maps_regionDownload_depthSquares(
+                    regionDepthSquareCount(region),
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (regionDepthIsPartial(region))
+                Padding(
+                  padding: const EdgeInsets.only(top: Spacing.s4),
+                  child: Text(
+                    l10n.maps_regionDownload_depthPartial,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+            ],
             if (seamarksOn)
               Padding(
                 padding: const EdgeInsets.only(top: Spacing.s12),

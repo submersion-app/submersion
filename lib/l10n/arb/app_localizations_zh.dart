@@ -52930,6 +52930,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps_regionDownload_seamarksOnline => '航标仅在联网时显示';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return '深度：$count 个区块';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial => '深度仅覆盖该区域的中部';
+
+  @override
   String get diveLog_map_title => '潜水活动';
 
   @override

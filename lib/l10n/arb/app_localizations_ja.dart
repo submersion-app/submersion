@@ -54137,6 +54137,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maps_regionDownload_seamarksOnline => '航路標識はオンラインでのみ表示されます';
 
   @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return '水深: $count区画';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial => '水深はこの範囲の中央部のみです';
+
+  @override
   String get diveLog_map_title => 'ダイブ活動';
 
   @override

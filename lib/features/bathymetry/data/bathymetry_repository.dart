@@ -102,6 +102,19 @@ class BathymetryRepository {
   static double quantumDegFor(GeoPoint c) =>
       findSwissLake(c) != null ? 0 : quantumDeg;
 
+  /// A point inside [cell] that [quantize] maps back to [cell] itself.
+  ///
+  /// A cell's corner does not always do that: 0.06 / 0.02 is 2.9999999999999996
+  /// in floating point, so flooring a corner again can land on the cell below
+  /// and fetch a square centred 2.2 km away. The cell's centre floors back
+  /// cleanly. A Swiss lake coordinate is not quantized and is returned as is.
+  static GeoPoint cellPoint(({double lat, double lon}) cell) {
+    final corner = GeoPoint(cell.lat, cell.lon);
+    final quantum = quantumDegFor(corner);
+    if (quantum <= 0) return corner;
+    return GeoPoint(cell.lat + quantum / 2, cell.lon + quantum / 2);
+  }
+
   static ({double lat, double lon}) quantize(GeoPoint c) {
     final quantum = quantumDegFor(c);
     if (quantum <= 0) return (lat: c.latitude, lon: c.longitude);
@@ -297,15 +310,56 @@ class BathymetryRepository {
     int maxDim,
   ) async {
     try {
-      return await _load(key, center, spanMeters, maxDim);
+      final grid = await _load(key, center, spanMeters, maxDim);
+      if (grid != null) return grid;
+      // No grid and no definitive answer cached: a transient failure, which
+      // offline is every fetch.
+      if (await hasCachedAnswer(center, spanMeters: spanMeters)) return null;
+      return await _pinnedFallback(key);
     } catch (e, stackTrace) {
       _log.warning(
         'getGrid($key) degraded to null',
         error: e,
         stackTrace: stackTrace,
       );
-      return null;
+      try {
+        return await _pinnedFallback(key);
+      } catch (_) {
+        return null;
+      }
     }
+  }
+
+  /// The newest grid a downloaded region holds for the same cell and span
+  /// under an earlier selection generation (issue #5356).
+  ///
+  /// A release that bumps [selectionGeneration] changes every key, and the
+  /// fresh fetch it calls for cannot happen offline. A region downloaded to
+  /// be used offline keeps its older grids pinned, and this serves them
+  /// until a fetch succeeds again.
+  Future<BathymetryGrid?> _pinnedFallback(String key) async {
+    if (!key.endsWith(selectionGeneration)) return null;
+    final prefix = key.substring(0, key.length - selectionGeneration.length);
+    final pins = _db.bathymetryRegionPins;
+    final cache = _db.bathymetryCache;
+    final row =
+        await (_db.select(cache)
+              ..where(
+                (c) =>
+                    c.cacheKey.like('$prefix%') &
+                    c.status.equals('ok') &
+                    c.cacheKey.isInQuery(
+                      _db.selectOnly(pins)..addColumns([pins.cacheKey]),
+                    ),
+              )
+              ..orderBy([(c) => OrderingTerm.desc(c.fetchedAt)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (row == null) return null;
+    return BathymetryGridCodec.decodeStored(
+      blob: row.gridBlob,
+      json: row.gridJson,
+    );
   }
 
   Future<BathymetryGrid?> _load(
