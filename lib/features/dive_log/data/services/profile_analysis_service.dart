@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/ascent_rate_calculator.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
@@ -322,6 +323,22 @@ class ProfileAnalysis {
   List<double> get decoStopCurveWithFallback =>
       decoStopFallback ?? decoStopCurve;
 
+  /// The lines the computer recorded; null when no computer data was looked
+  /// at.
+  final Set<ComputerMetric>? recordedComputerMetrics;
+
+  /// On DC, the computer's NDL, TTS and CNS with their gaps left empty; null
+  /// when calculated. [ndlCurve], [ttsCurve] and [cnsCurve] fill the gaps
+  /// from the calculation for the figures (#5299).
+  final List<int?>? recordedNdlCurve;
+  final List<int?>? recordedTtsCurve;
+  final List<double?>? recordedCnsCurve;
+
+  /// The NDL, TTS and CNS lines as the profile draws them.
+  List<int?> get displayNdlCurve => recordedNdlCurve ?? ndlCurve;
+  List<int?>? get displayTtsCurve => recordedTtsCurve ?? ttsCurve;
+  List<double?>? get displayCnsCurve => recordedCnsCurve ?? cnsCurve;
+
   /// SAC rate at each point (bar/min at surface) - null if no pressure data
   final List<double>? sacCurve;
 
@@ -457,6 +474,10 @@ class ProfileAnalysis {
     this.computerStopsWithCalculatedCeiling = false,
     this.hasComputerStopInfo,
     this.decoStopFallback,
+    this.recordedComputerMetrics,
+    this.recordedNdlCurve,
+    this.recordedTtsCurve,
+    this.recordedCnsCurve,
     this.sacCurve,
     this.smoothedSacCurve,
     this.sacSegments,
@@ -569,6 +590,10 @@ class ProfileAnalysis {
     bool? computerStopsWithCalculatedCeiling,
     bool? hasComputerStopInfo,
     List<double>? decoStopFallback,
+    Set<ComputerMetric>? recordedComputerMetrics,
+    List<int?>? recordedNdlCurve,
+    List<int?>? recordedTtsCurve,
+    List<double?>? recordedCnsCurve,
     List<double>? sacCurve,
     List<double>? smoothedSacCurve,
     List<SacSegment>? sacSegments,
@@ -620,6 +645,11 @@ class ProfileAnalysis {
           this.computerStopsWithCalculatedCeiling,
       hasComputerStopInfo: hasComputerStopInfo ?? this.hasComputerStopInfo,
       decoStopFallback: decoStopFallback ?? this.decoStopFallback,
+      recordedComputerMetrics:
+          recordedComputerMetrics ?? this.recordedComputerMetrics,
+      recordedNdlCurve: recordedNdlCurve ?? this.recordedNdlCurve,
+      recordedTtsCurve: recordedTtsCurve ?? this.recordedTtsCurve,
+      recordedCnsCurve: recordedCnsCurve ?? this.recordedCnsCurve,
       sacCurve: sacCurve ?? this.sacCurve,
       smoothedSacCurve: smoothedSacCurve ?? this.smoothedSacCurve,
       sacSegments: sacSegments ?? this.sacSegments,
