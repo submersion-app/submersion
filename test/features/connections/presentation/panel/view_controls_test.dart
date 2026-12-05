@@ -115,7 +115,7 @@ Future<(ProviderContainer, _FakeMaps)> _pump(
 void main() {
   testWidgets('the mode switch changes the view mode', (tester) async {
     final (c, _) = await _pump(tester, const ModeSwitch());
-    await tester.tap(find.text('Around one entity'));
+    await tester.tap(find.text('Around one'));
     await tester.pumpAndSettle();
     expect(c.read(connectionsViewProvider).mode, ConnectionsMode.around);
   });
@@ -162,8 +162,10 @@ void main() {
         .read(connectionsViewProvider.notifier)
         .update((s) => s.applyPreset(ConnectionPresets.byId('circle')!));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Custom map'));
+    await tester.tap(find.text('Build your own'));
     await tester.pumpAndSettle();
+    expect(find.text('Show'), findsOneWidget);
+    expect(find.text('Connect'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('kind-chip-site')));
     await tester.pumpAndSettle();
     var spec = c.read(connectionsViewProvider).mapSpec;
@@ -188,7 +190,7 @@ void main() {
     slider.onChangeEnd!(4);
     await tester.pumpAndSettle();
     expect(c.read(connectionsViewProvider).mapSpec.minSharedDives, 4);
-    expect(find.text('At least 4 shared dives'), findsOneWidget);
+    expect(find.text('Only where they share at least 4 dives'), findsOneWidget);
   });
 
   testWidgets('Save as map stores the edited spec and selects it', (

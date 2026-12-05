@@ -17,12 +17,12 @@ class ModeSwitch extends ConsumerWidget {
         showSelectedIcon: false,
         segments: [
           ButtonSegment(
-            value: ConnectionsMode.around,
-            label: Text(l10n.connections_mode_around, softWrap: true),
-          ),
-          ButtonSegment(
             value: ConnectionsMode.map,
             label: Text(l10n.connections_mode_map, softWrap: true),
+          ),
+          ButtonSegment(
+            value: ConnectionsMode.around,
+            label: Text(l10n.connections_mode_around, softWrap: true),
           ),
         ],
         selected: {mode},

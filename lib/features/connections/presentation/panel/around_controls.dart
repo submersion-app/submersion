@@ -56,10 +56,13 @@ class AroundControls extends ConsumerWidget {
         SegmentedButton<int>(
           key: const ValueKey('hops'),
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 1, label: Text('1')),
-            ButtonSegment(value: 2, label: Text('2')),
-            ButtonSegment(value: 3, label: Text('3')),
+          segments: [
+            ButtonSegment(value: 1, label: Text(l10n.connections_reach_direct)),
+            for (final steps in const [2, 3])
+              ButtonSegment(
+                value: steps,
+                label: Text(l10n.connections_reach_steps(steps)),
+              ),
           ],
           selected: {view.hops},
           onSelectionChanged: (s) =>

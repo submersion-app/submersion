@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/entities/saved_connection_map.dart';
 import 'package:submersion/features/connections/domain/views/connection_presets.dart';
@@ -9,6 +10,21 @@ import 'package:submersion/features/connections/presentation/providers/connectio
 import 'package:submersion/features/connections/presentation/providers/saved_connection_maps_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// One line saying what a built-in map shows; null for an unknown or null
+/// id (a saved, edited or custom map has none).
+String? presetDescription(AppLocalizations l10n, String? id) => switch (id) {
+  'circle' => l10n.connections_presetInfo_circle,
+  'where' => l10n.connections_presetInfo_where,
+  'trips' => l10n.connections_presetInfo_trips,
+  'life' => l10n.connections_presetInfo_life,
+  'gear' => l10n.connections_presetInfo_gear,
+  'centers' => l10n.connections_presetInfo_centers,
+  'travel' => l10n.connections_presetInfo_travel,
+  'reef' => l10n.connections_presetInfo_reef,
+  'gearRoad' => l10n.connections_presetInfo_gearRoad,
+  _ => null,
+};
 
 String presetLabel(AppLocalizations l10n, String id) => switch (id) {
   'circle' => l10n.connections_preset_circle,
@@ -54,14 +70,11 @@ class PresetGrid extends ConsumerWidget {
           menu: _SavedMapMenu(map: m),
         ),
     ];
+    final theme = Theme.of(context);
+    final description = presetDescription(l10n, view.presetId);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.connections_presets_title,
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        const SizedBox(height: 6),
         LayoutBuilder(
           builder: (context, constraints) {
             final width = (constraints.maxWidth - 6) / 2;
@@ -74,6 +87,16 @@ class PresetGrid extends ConsumerWidget {
             );
           },
         ),
+        if (description != null) ...[
+          const SizedBox(height: Spacing.s6),
+          Text(
+            description,
+            key: const ValueKey('preset-description'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ],
     );
   }

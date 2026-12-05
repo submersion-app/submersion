@@ -123,7 +123,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('connections-panel')), findsOneWidget);
-    expect(find.text('Whole map'), findsOneWidget);
+    expect(find.text('Everything'), findsOneWidget);
     expect(find.byKey(const ValueKey('connections-sheet')), findsNothing);
   });
 
