@@ -35769,6 +35769,12 @@ abstract class AppLocalizations {
   /// **'Equipment pictures'**
   String get media_library_sectionEquipmentPictures;
 
+  /// No description provided for @media_library_sectionDiveCenterPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center pictures'**
+  String get media_library_sectionDiveCenterPictures;
+
   /// Accessibility hint for the by-dive group header, which opens the dive
   ///
   /// In en, this message translates to:
@@ -35793,6 +35799,12 @@ abstract class AppLocalizations {
   /// **'Equipment: {name}'**
   String media_library_equipmentHeader(String name);
 
+  /// By-dive view header for media attached to a dive center but to no dive, site or gear
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center: {name}'**
+  String media_library_diveCenterHeader(String name);
+
   /// Accessibility hint for the by-dive view's site group header, which opens the site
   ///
   /// In en, this message translates to:
@@ -35805,11 +35817,23 @@ abstract class AppLocalizations {
   /// **'Open this equipment'**
   String get media_library_equipmentHeaderHint;
 
+  /// No description provided for @media_library_diveCenterHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this dive center'**
+  String get media_library_diveCenterHeaderHint;
+
   /// Name used in the by-dive view's equipment header when the item has no name
   ///
   /// In en, this message translates to:
   /// **'Untitled equipment'**
   String get media_library_untitledEquipment;
+
+  /// No description provided for @media_library_untitledDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled dive center'**
+  String get media_library_untitledDiveCenter;
 
   /// Library view mode: grouped by dive
   ///
@@ -102364,6 +102388,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equipment'**
   String get media_library_filter_attachedEquipment;
+
+  /// No description provided for @media_library_filter_attachedDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center'**
+  String get media_library_filter_attachedDiveCenter;
 
   /// Attached to filter choice: media attached to nothing
   ///

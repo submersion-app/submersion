@@ -22699,6 +22699,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Felszerelés képei';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'Búvárközpont képei';
+
+  @override
   String get media_library_diveHeaderHint => 'Merülés megnyitása';
 
   @override
@@ -22715,13 +22718,24 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Búvárközpont: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Merülőhely megnyitása';
 
   @override
   String get media_library_equipmentHeaderHint => 'Felszerelés megnyitása';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Búvárközpont megnyitása';
+
+  @override
   String get media_library_untitledEquipment => 'Névtelen felszerelés';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Névtelen búvárközpont';
 
   @override
   String get media_library_viewMode_byDive => 'Merülés szerint';
@@ -65162,6 +65176,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'Felszerelés';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Búvárközpont';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Nem csatolt';

@@ -21966,6 +21966,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => '器材の写真';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'ダイブセンターの写真';
+
+  @override
   String get media_library_diveHeaderHint => 'このダイブを開く';
 
   @override
@@ -21982,13 +21985,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'ダイブセンター：$name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'このサイトを開く';
 
   @override
   String get media_library_equipmentHeaderHint => 'この器材を開く';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'このダイブセンターを開く';
+
+  @override
   String get media_library_untitledEquipment => '無題の器材';
+
+  @override
+  String get media_library_untitledDiveCenter => '無題のダイブセンター';
 
   @override
   String get media_library_viewMode_byDive => 'ダイブ別';
@@ -62863,6 +62877,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => '器材';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'ダイブセンター';
 
   @override
   String get media_library_filter_attachedUnlinked => '未リンク';

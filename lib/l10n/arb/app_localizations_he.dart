@@ -22306,6 +22306,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'תמונות ציוד';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'תמונות מרכז צלילה';
+
+  @override
   String get media_library_diveHeaderHint => 'פתיחת צלילה זו';
 
   @override
@@ -22322,13 +22325,24 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'מרכז צלילה: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'פתיחת אתר זה';
 
   @override
   String get media_library_equipmentHeaderHint => 'פתיחת ציוד זה';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'פתיחת מרכז צלילה זה';
+
+  @override
   String get media_library_untitledEquipment => 'ציוד ללא שם';
+
+  @override
+  String get media_library_untitledDiveCenter => 'מרכז צלילה ללא שם';
 
   @override
   String get media_library_viewMode_byDive => 'לפי צלילה';
@@ -64195,6 +64209,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'ציוד';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'מרכז צלילה';
 
   @override
   String get media_library_filter_attachedUnlinked => 'לא מקושרים';

@@ -22662,6 +22662,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Afbeeldingen van uitrusting';
 
   @override
+  String get media_library_sectionDiveCenterPictures =>
+      'Afbeeldingen van duikcentrum';
+
+  @override
   String get media_library_diveHeaderHint => 'Deze duik openen';
 
   @override
@@ -22678,13 +22682,24 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Duikcentrum: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Deze duikstek openen';
 
   @override
   String get media_library_equipmentHeaderHint => 'Deze uitrusting openen';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Dit duikcentrum openen';
+
+  @override
   String get media_library_untitledEquipment => 'Naamloze uitrusting';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Naamloos duikcentrum';
 
   @override
   String get media_library_viewMode_byDive => 'Per duik';
@@ -65150,6 +65165,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'Uitrusting';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Duikcentrum';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Niet gekoppeld';

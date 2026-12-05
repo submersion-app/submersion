@@ -52,6 +52,7 @@ List<LibraryGroupKey> libraryGroupKeys(
   required $DivesTable dives,
   required $DiveSitesTable attachedSites,
   required $EquipmentTable equipment,
+  required $DiveCentersTable diveCenters,
 }) {
   final m = db.media;
   switch (grouping) {
@@ -72,10 +73,12 @@ List<LibraryGroupKey> libraryGroupKeys(
       ];
     case MediaLibraryGrouping.dive:
       // groupByDive's precedence: a row goes under its dive, else its site,
-      // else its equipment item, else Unlinked, which it renders last.
+      // else its equipment item, else its dive center (issue #1744), else
+      // Unlinked, which it renders last.
       final isDive = m.diveId.isNotNull();
       final isSite = m.siteId.isNotNull();
       final isEquipment = m.equipmentId.isNotNull();
+      final isDiveCenter = m.diveCenterId.isNotNull();
       return [
         LibraryGroupKey<int>(
           CaseWhenExpression<int>(
@@ -83,8 +86,9 @@ List<LibraryGroupKey> libraryGroupKeys(
               CaseWhen(isDive, then: const Constant(0)),
               CaseWhen(isSite, then: const Constant(1)),
               CaseWhen(isEquipment, then: const Constant(2)),
+              CaseWhen(isDiveCenter, then: const Constant(3)),
             ],
-            orElse: const Constant(3),
+            orElse: const Constant(4),
           ),
           descending: false,
         ),
@@ -112,6 +116,10 @@ List<LibraryGroupKey> libraryGroupKeys(
                 isEquipment,
                 then: coalesce<String>([equipment.name, const Constant('')]),
               ),
+              CaseWhen(
+                isDiveCenter,
+                then: coalesce<String>([diveCenters.name, const Constant('')]),
+              ),
             ],
             orElse: const Constant(''),
           ).collate(Collate.noCase),
@@ -123,6 +131,7 @@ List<LibraryGroupKey> libraryGroupKeys(
             m.diveId,
             m.siteId,
             m.equipmentId,
+            m.diveCenterId,
             const Constant(''),
           ]),
           descending: false,

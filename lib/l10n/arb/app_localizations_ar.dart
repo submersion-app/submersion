@@ -23209,6 +23209,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'صور المعدات';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'صور مركز الغوص';
+
+  @override
   String get media_library_diveHeaderHint => 'فتح هذه الغطسة';
 
   @override
@@ -23225,13 +23228,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'مركز الغوص: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'فتح هذا الموقع';
 
   @override
   String get media_library_equipmentHeaderHint => 'فتح هذه المعدات';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'فتح مركز الغوص هذا';
+
+  @override
   String get media_library_untitledEquipment => 'معدات بدون اسم';
+
+  @override
+  String get media_library_untitledDiveCenter => 'مركز غوص بدون اسم';
 
   @override
   String get media_library_viewMode_byDive => 'حسب الغطسة';
@@ -66592,6 +66606,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'المعدات';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'مركز الغوص';
 
   @override
   String get media_library_filter_attachedUnlinked => 'غير مرتبطة';

@@ -22465,6 +22465,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Equipment pictures';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'Dive center pictures';
+
+  @override
   String get media_library_diveHeaderHint => 'Open this dive';
 
   @override
@@ -22481,13 +22484,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Dive center: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Open this site';
 
   @override
   String get media_library_equipmentHeaderHint => 'Open this equipment';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Open this dive center';
+
+  @override
   String get media_library_untitledEquipment => 'Untitled equipment';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Untitled dive center';
 
   @override
   String get media_library_viewMode_byDive => 'By dive';
@@ -64542,6 +64556,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'Equipment';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Dive center';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Unlinked';

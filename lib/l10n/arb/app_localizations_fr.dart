@@ -22845,6 +22845,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Images d\'équipement';
 
   @override
+  String get media_library_sectionDiveCenterPictures =>
+      'Images de centre de plongée';
+
+  @override
   String get media_library_diveHeaderHint => 'Ouvrir cette plongée';
 
   @override
@@ -22861,13 +22865,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Centre de plongée : $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Ouvrir ce site';
 
   @override
   String get media_library_equipmentHeaderHint => 'Ouvrir cet équipement';
 
   @override
+  String get media_library_diveCenterHeaderHint =>
+      'Ouvrir ce centre de plongée';
+
+  @override
   String get media_library_untitledEquipment => 'Équipement sans nom';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Centre de plongée sans nom';
 
   @override
   String get media_library_viewMode_byDive => 'Par plongée';
@@ -65668,6 +65684,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'Équipement';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Centre de plongée';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Non liés';

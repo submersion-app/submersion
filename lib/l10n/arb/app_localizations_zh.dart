@@ -21653,6 +21653,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => '装备图片';
 
   @override
+  String get media_library_sectionDiveCenterPictures => '潜水中心图片';
+
+  @override
   String get media_library_diveHeaderHint => '打开此潜水';
 
   @override
@@ -21669,13 +21672,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return '潜水中心：$name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => '打开此潜点';
 
   @override
   String get media_library_equipmentHeaderHint => '打开此装备';
 
   @override
+  String get media_library_diveCenterHeaderHint => '打开此潜水中心';
+
+  @override
   String get media_library_untitledEquipment => '未命名装备';
+
+  @override
+  String get media_library_untitledDiveCenter => '未命名潜水中心';
 
   @override
   String get media_library_viewMode_byDive => '按潜水';
@@ -61522,6 +61536,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => '装备';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => '潜水中心';
 
   @override
   String get media_library_filter_attachedUnlinked => '未关联';
