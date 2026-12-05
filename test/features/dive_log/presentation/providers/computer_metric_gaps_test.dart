@@ -57,13 +57,13 @@ void main() {
       });
     });
 
-    test('counts a deco flag as an NDL reading', () {
+    test('does not count a deco flag alone as an NDL reading', () {
       final points = [
         for (final (i, p) in profile.indexed)
           i == 50 ? p.copyWith(decoType: kDecoTypeDecoStop) : p,
       ];
 
-      expect(overlay(points).recordedComputerMetrics, {ComputerMetric.ndl});
+      expect(overlay(points).recordedComputerMetrics, isEmpty);
     });
 
     test('is the same whichever source is chosen', () {
@@ -114,7 +114,7 @@ void main() {
       expect(result.displayNdlCurve[70], isNull);
     });
 
-    test('a deco flag alone shows only the deco samples', () {
+    test('a deco flag alone keeps the calculated NDL around it', () {
       final points = [
         for (final (i, p) in profile.indexed)
           i == 50 ? p.copyWith(ndl: 0, decoType: kDecoTypeDecoStop) : p,
@@ -123,7 +123,7 @@ void main() {
       final result = overlay(points);
 
       expect(result.displayNdlCurve[50], -1);
-      expect(result.displayNdlCurve[10], isNull);
+      expect(result.displayNdlCurve[10], base.ndlCurve[10]);
       expect(result.ndlCurve[10], base.ndlCurve[10]);
     });
 

@@ -744,7 +744,8 @@ List<T> _filled<T extends num>(
   analysis = analysis.copyWith(
     hasComputerStopInfo: hasComputerStopInfo,
     recordedComputerMetrics: {
-      if (hasComputerNdl || hasComputerDeco) ComputerMetric.ndl,
+      // A deco flag alone holds no NDL figure to draw.
+      if (hasComputerNdl) ComputerMetric.ndl,
       if (hasComputerTts) ComputerMetric.tts,
       if (hasComputerCnsData) ComputerMetric.cns,
       if (hasComputerGtr) ComputerMetric.gtr,
@@ -772,15 +773,11 @@ List<T> _filled<T extends num>(
     return (_withDecoStopsSplitOut(analysis, profile), sourceInfo);
   }
 
-  final recordedNdl = useNdl
+  final deco = [for (final p in profile) _isComputerDecoSample(p)];
+  final recordedNdl = useNdl && hasComputerNdl
       ? List<int?>.generate(profile.length, (i) {
           final ndl = profile[i].ndl;
-          if (_isComputerDecoSample(profile[i]) && (ndl == null || ndl <= 0)) {
-            return _ndlInDeco;
-          }
-          // Without one positive reading the stored NDLs are zero
-          // placeholders, not readings, so only the deco flag is taken.
-          return hasComputerNdl ? ndl : null;
+          return deco[i] && (ndl == null || ndl <= 0) ? _ndlInDeco : ndl;
         })
       : null;
   final recordedTts = useTts
@@ -789,8 +786,14 @@ List<T> _filled<T extends num>(
   final recordedCns = useCns ? _heldComputerCns(profile) : null;
 
   final overlaid = analysis.copyWith(
-    ndlCurve: recordedNdl != null
-        ? _filled(recordedNdl, analysis.ndlCurve, 0)
+    // Without one positive reading the stored NDLs are zero placeholders, so
+    // only the deco flag is taken into the filled curve.
+    ndlCurve: useNdl
+        ? _filled(
+            recordedNdl ?? [for (final d in deco) d ? _ndlInDeco : null],
+            analysis.ndlCurve,
+            0,
+          )
         : null,
     recordedNdlCurve: recordedNdl,
     ceilingCurve: useCeiling

@@ -220,6 +220,7 @@ PinnedStripLayerData buildStripLayerData(
             ],
       min: ProfileMetricBands.tts.min,
       maxFloor: ProfileMetricBands.tts.fixedMax,
+      breakAtNull: true,
     ),
     indexed(StripLayer.heartRate, ProfileMetric.heartRate, [
       for (final p in profile) p.heartRate?.toDouble(),

@@ -6659,10 +6659,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       }
 
       // CNS%, from this source's own computed analysis, on the SAME dynamic
-      // scale as the active CNS% line (_getCnsMaxScale reads the active
-      // widget.cnsCurve, not this overlay's own values) -- otherwise the two
-      // curves would be scaled independently and not be visually comparable
-      // (see _buildCnsLine).
+      // scale as the active CNS% line (_getCnsMaxScale spans every drawn CNS
+      // line) -- otherwise the curves would be scaled independently and not
+      // be visually comparable (see _buildCnsLine).
       if (_showCns) {
         _addOverlayBandLine(
           lines,
@@ -7645,11 +7644,22 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   /// [_getGfMaxScale] -- a long/deep technical dive's TTS can genuinely
   /// exceed the usual 60-minute floor.
   double _getTtsMaxScale() {
-    final curve = _shownTts?.nonNulls;
-    if (curve == null || curve.isEmpty) return ProfileMetricBands.tts.fixedMax;
+    final curve = _drawnValues(_shownTts, _overlayTts);
+    if (curve.isEmpty) return ProfileMetricBands.tts.fixedMax;
     final actualMax = curve.reduce(math.max).toDouble();
     return math.max(actualMax, ProfileMetricBands.tts.fixedMax);
   }
+
+  /// Every value of a metric's lines as drawn, the active source's and the
+  /// overlaid ones', so a hidden active line does not reset the shared scale.
+  List<num> _drawnValues<T extends num>(
+    List<T?>? active,
+    List<T?>? Function(ChartSourceOverlay) overlayCurve,
+  ) => [
+    ...?active?.nonNulls,
+    for (final o in widget.overlays ?? const <ChartSourceOverlay>[])
+      ...?overlayCurve(o)?.nonNulls,
+  ];
 
   /// Build TTS (Time To Surface) line
   /// Shows total time including deco stops to reach surface
@@ -7726,9 +7736,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
 
   /// Compute dynamic max scale for CNS curve based on actual data.
   double _getCnsMaxScale() {
-    final curve = _shownCns?.nonNulls;
-    if (curve == null || curve.isEmpty) return 100.0;
-    final actualMax = curve.reduce(math.max);
+    final curve = _drawnValues(_shownCns, _overlayCns);
+    if (curve.isEmpty) return 100.0;
+    final actualMax = curve.reduce(math.max).toDouble();
     return math.max(actualMax * 1.25, 10.0); // 25% headroom, min 10%
   }
 

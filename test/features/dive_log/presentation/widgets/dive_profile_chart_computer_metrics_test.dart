@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/data/services/profile_analysis_serv
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_bands.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// On DC the profile draws what each computer recorded: a computer without a
@@ -224,5 +225,40 @@ void main() {
     // Broken at the gap, not bridged across it.
     expect(ndl.spots, contains(FlSpot.nullSpot));
     expect(xs.any((x) => listEquals(x, cnsXs)), isTrue);
+  });
+
+  testWidgets('a hidden active TTS line leaves the scale to the overlay', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        onTooltipData: (_) {},
+        activeRecorded: const {},
+        overlay: _overlayAnalysis({ComputerMetric.tts}).copyWith(
+          ttsCurve: [for (var i = 0; i < _n; i++) i < _n / 2 ? 3600 : 7200],
+          recordedTtsCurve: [
+            for (var i = 0; i < _n; i++) i < _n / 2 ? 3600 : 7200,
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _showAll(tester);
+
+    final tts = tester
+        .widget<LineChart>(find.byType(LineChart).first)
+        .data
+        .lineBarsData
+        .singleWhere(
+          (bar) =>
+              listEquals(bar.dashArray, ProfileMetricBands.tts.dashArray) &&
+              bar.spots.length >= _n,
+        );
+    final ys = {
+      for (final s in tts.spots)
+        if (s != FlSpot.nullSpot) s.y,
+    };
+    // On the 60 min floor both values would clamp to the top of the band.
+    expect(ys.length, greaterThan(1));
   });
 }
