@@ -22787,6 +22787,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Imagens do ponto';
 
   @override
+  String get media_library_sectionTripPictures => 'Trip pictures';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Imagens do equipamento';
 
   @override
@@ -22807,6 +22810,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Abrir este ponto';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Trip: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Open this trip';
 
   @override
   String get media_library_equipmentHeaderHint => 'Abrir este equipamento';
@@ -65506,6 +65517,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Ponto';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Trip';
 
   @override
   String get media_library_filter_attachedEquipment => 'Equipamento';

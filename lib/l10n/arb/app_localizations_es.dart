@@ -22781,6 +22781,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Imágenes del sitio';
 
   @override
+  String get media_library_sectionTripPictures => 'Trip pictures';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Imágenes del equipo';
 
   @override
@@ -22801,6 +22804,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Abrir este sitio';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Trip: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Open this trip';
 
   @override
   String get media_library_equipmentHeaderHint => 'Abrir este equipo';
@@ -65580,6 +65591,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Sitio';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Trip';
 
   @override
   String get media_library_filter_attachedEquipment => 'Equipo';

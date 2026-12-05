@@ -35751,6 +35751,12 @@ abstract class AppLocalizations {
   /// **'Site pictures'**
   String get media_library_sectionSitePictures;
 
+  /// No description provided for @media_library_sectionTripPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip pictures'**
+  String get media_library_sectionTripPictures;
+
   /// By-dive view section heading above the groups of media attached to an equipment item but to no dive or site
   ///
   /// In en, this message translates to:
@@ -35786,6 +35792,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open this site'**
   String get media_library_siteHeaderHint;
+
+  /// By-dive view header for media on a trip itself, with no dive
+  ///
+  /// In en, this message translates to:
+  /// **'Trip: {name}'**
+  String media_library_tripHeader(String name);
+
+  /// No description provided for @media_library_tripHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this trip'**
+  String get media_library_tripHeaderHint;
 
   /// Accessibility hint for the by-dive view's equipment group header, which opens the equipment item
   ///
@@ -102346,6 +102364,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Site'**
   String get media_library_filter_attachedSite;
+
+  /// No description provided for @media_library_filter_attachedTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get media_library_filter_attachedTrip;
 
   /// Attached to filter choice: media attached to an equipment item and to no dive or site
   ///

@@ -22765,6 +22765,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Tauchplatz-Bilder';
 
   @override
+  String get media_library_sectionTripPictures => 'Trip pictures';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Ausrüstungsbilder';
 
   @override
@@ -22785,6 +22788,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Diesen Tauchplatz öffnen';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Trip: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Open this trip';
 
   @override
   String get media_library_equipmentHeaderHint => 'Diese Ausrüstung öffnen';
@@ -65400,6 +65411,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Tauchplatz';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Trip';
 
   @override
   String get media_library_filter_attachedEquipment => 'Ausrüstung';

@@ -21644,6 +21644,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_sectionSitePictures => '潜点图片';
 
   @override
+  String get media_library_sectionTripPictures => 'Trip pictures';
+
+  @override
   String get media_library_sectionEquipmentPictures => '装备图片';
 
   @override
@@ -21664,6 +21667,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => '打开此潜点';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Trip: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Open this trip';
 
   @override
   String get media_library_equipmentHeaderHint => '打开此装备';
@@ -61514,6 +61525,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => '潜点';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Trip';
 
   @override
   String get media_library_filter_attachedEquipment => '装备';

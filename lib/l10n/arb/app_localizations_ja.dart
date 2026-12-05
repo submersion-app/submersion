@@ -21956,6 +21956,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionSitePictures => 'サイトの写真';
 
   @override
+  String get media_library_sectionTripPictures => 'Trip pictures';
+
+  @override
   String get media_library_sectionEquipmentPictures => '器材の写真';
 
   @override
@@ -21976,6 +21979,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'このサイトを開く';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Trip: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Open this trip';
 
   @override
   String get media_library_equipmentHeaderHint => 'この器材を開く';
@@ -62854,6 +62865,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'サイト';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Trip';
 
   @override
   String get media_library_filter_attachedEquipment => '器材';

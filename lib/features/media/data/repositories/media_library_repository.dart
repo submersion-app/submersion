@@ -69,8 +69,8 @@ class MediaLibraryRepository {
   /// photo.
   Expression<bool> get _galleryRow => _rows.galleryRow;
 
-  /// Dive-linked rows belong to their dive's diver; unlinked and site-only
-  /// rows are diver-global. Needs `dives` joined on `media.dive_id`.
+  /// Dive-linked rows belong to their dive's diver; unlinked, site-only and
+  /// trip rows (issue #1746) are diver-global. Needs `dives` joined on `media.dive_id`.
   Expression<bool> _diverScope(String? diverId) => diverId == null
       ? const Constant(true)
       : _db.media.diveId.isNull() | _db.dives.diverId.equals(diverId);
@@ -81,16 +81,18 @@ class MediaLibraryRepository {
   Expression<bool> _attachedToFacet(Set<MediaAttachmentKind> kinds) {
     final m = _db.media;
     final noDive = m.diveId.isNull();
+    final noTrip = m.tripId.isNull();
     final noSite = m.siteId.isNull();
     return [
       for (final kind in kinds)
         switch (kind) {
           MediaAttachmentKind.dive => m.diveId.isNotNull(),
-          MediaAttachmentKind.site => noDive & m.siteId.isNotNull(),
+          MediaAttachmentKind.trip => noDive & m.tripId.isNotNull(),
+          MediaAttachmentKind.site => noDive & noTrip & m.siteId.isNotNull(),
           MediaAttachmentKind.equipment =>
-            noDive & noSite & m.equipmentId.isNotNull(),
+            noDive & noTrip & noSite & m.equipmentId.isNotNull(),
           MediaAttachmentKind.unlinked =>
-            noDive & noSite & m.equipmentId.isNull(),
+            noDive & noTrip & noSite & m.equipmentId.isNull(),
         },
     ].reduce((a, b) => a | b);
   }
@@ -202,9 +204,14 @@ class MediaLibraryRepository {
     }
     final tripId = filter.tripId;
     if (tripId != null) {
+      // The trip's dives' photos and the photos on the trip itself (issue
+      // #1746), for the trip and its side trips.
       where =
           where &
-          (d.tripId.equals(tripId) | d.tripId.isInQuery(_sideTripIds(tripId)));
+          (d.tripId.equals(tripId) |
+              d.tripId.isInQuery(_sideTripIds(tripId)) |
+              m.tripId.equals(tripId) |
+              m.tripId.isInQuery(_sideTripIds(tripId)));
     }
     final speciesId = filter.speciesId;
     if (speciesId != null) {
@@ -389,6 +396,8 @@ class MediaLibraryRepository {
       // groups of media attached to no dive (issue #4149).
       final attached = _db.alias(_db.diveSites, 'attached_site');
       final e = _db.equipment;
+      // The row's own trip (issue #1746), for its By dive group.
+      final t = _db.trips;
 
       final groupKeys = libraryGroupKeys(
         grouping.forSort(sort.field),
@@ -398,6 +407,7 @@ class MediaLibraryRepository {
         dives: d,
         attachedSites: attached,
         equipment: e,
+        trips: t,
       );
 
       Expression<bool> where = _baseWhere(diverId, filter);
@@ -435,6 +445,7 @@ class MediaLibraryRepository {
               leftOuterJoin(s, s.id.equalsExp(d.siteId)),
               leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
               leftOuterJoin(e, e.id.equalsExp(m.equipmentId)),
+              leftOuterJoin(t, t.id.equalsExp(m.tripId)),
             ])
             ..addColumns([
               for (final key in groupKeys) key.expression,
@@ -471,6 +482,7 @@ class MediaLibraryRepository {
           siteName: siteRow?.name,
           attachedSiteName: row.readTableOrNull(attached)?.name,
           attachedEquipmentName: row.readTableOrNull(e)?.name,
+          attachedTripName: row.readTableOrNull(t)?.name,
           hasPeople: row.read(LibraryTileMarkers.hasPeople) ?? false,
           hasSpecies: row.read(LibraryTileMarkers.hasSpecies) ?? false,
           hasTimeInDive: row.read(LibraryTileMarkers.hasTimeInDive) ?? false,

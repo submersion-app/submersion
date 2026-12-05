@@ -22650,6 +22650,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Afbeeldingen van duikstekken';
 
   @override
+  String get media_library_sectionTripPictures => 'Trip pictures';
+
+  @override
   String get media_library_sectionEquipmentPictures =>
       'Afbeeldingen van uitrusting';
 
@@ -22671,6 +22674,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Deze duikstek openen';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Trip: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Open this trip';
 
   @override
   String get media_library_equipmentHeaderHint => 'Deze uitrusting openen';
@@ -65139,6 +65150,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Duikstek';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Trip';
 
   @override
   String get media_library_filter_attachedEquipment => 'Uitrusting';
