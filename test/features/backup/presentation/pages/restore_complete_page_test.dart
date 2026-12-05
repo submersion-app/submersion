@@ -83,6 +83,23 @@ void main() {
     expect(find.text('Restore Complete'), findsOneWidget);
   });
 
+  // The scroll view that keeps a long name from overflowing a short screen
+  // must not pin the content to the top of a tall one.
+  testWidgets('the content stays vertically centred on a tall screen', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      size: const Size(400, 1200),
+      restoredFrom: const RestoredBackup(fileName: 'backup.db'),
+    );
+
+    final top = tester.getTopLeft(find.byIcon(Icons.check_circle_outline)).dy;
+    final bottom = tester.getBottomLeft(find.text('Continue')).dy;
+    final contentCentre = (top + bottom) / 2;
+    expect(contentCentre, closeTo(600, 24));
+  });
+
   testWidgets('a very long file name wraps inside a phone-width chip', (
     tester,
   ) async {
