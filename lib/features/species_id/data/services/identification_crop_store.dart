@@ -358,17 +358,31 @@ class IdentificationCropStore {
   }
 
   static final _portableSegment = RegExp(r'^[A-Za-z0-9._-]+$');
+  static final _tildeSegment = RegExp(r'^~[A-Za-z0-9._-]+$');
   static final _hexSegment = RegExp(r'^~(?:[0-9a-f]{2})+$');
 
   /// The file or folder name of [id]: the id itself when it is a portable
-  /// name everywhere, else `~` and its UTF-8 bytes in lowercase hex. A
-  /// scratch media id (`scratch:<uuid>`) holds a colon, which Windows
-  /// refuses in a name, and Windows refuses device names such as `NUL` or
-  /// `COM1` with any extension. Hex, not base64, because the Windows and
-  /// macOS file systems ignore case, and two base64 names can differ only
-  /// in case. An id is never stored as a `~` name itself: `~` is not
-  /// portable here, so such an id is encoded too and cannot meet another.
+  /// name everywhere, else `~` and its UTF-8 bytes in lowercase hex (see
+  /// [_encoded]). A `~` id that no other id encodes to, in any case, such
+  /// as a stray folder named `~61`, keeps its own name too, so every name
+  /// [_idFromSegment] reads leads back to the same file or folder.
   static String _segmentForId(String id) {
+    if (_tildeSegment.hasMatch(id) &&
+        !id.endsWith('.') &&
+        _decodedName(id.toLowerCase()) == null) {
+      return id;
+    }
+    return _encoded(id);
+  }
+
+  /// [id] itself when it is a portable name everywhere, else `~` and its
+  /// UTF-8 bytes in lowercase hex. A scratch media id (`scratch:<uuid>`)
+  /// holds a colon, which Windows refuses in a name, and Windows refuses
+  /// device names such as `NUL` or `COM1` with any extension. Hex, not
+  /// base64, because the Windows and macOS file systems ignore case, and
+  /// two base64 names can differ only in case. `~` is not portable here,
+  /// so a `~` name is only ever an encoding or a name kept as it is.
+  static String _encoded(String id) {
     if (_portableSegment.hasMatch(id) &&
         !id.endsWith('.') &&
         !isWindowsReservedName(id.split('.').first)) {
@@ -381,10 +395,17 @@ class IdentificationCropStore {
     return hex.toString();
   }
 
-  /// The id a [_segmentForId] name stands for. A name it could not have
-  /// written is passed through as it is.
-  static String _idFromSegment(String segment) {
-    if (!_hexSegment.hasMatch(segment)) return segment;
+  /// The id a [_segmentForId] name stands for. Any other name is the id
+  /// itself.
+  static String _idFromSegment(String segment) =>
+      _decodedName(segment) ?? segment;
+
+  /// The id whose [_segmentForId] name is the encoded [segment], or null
+  /// when there is none: `~61` decodes to `a`, which is stored as `a`, so
+  /// `~61` is no encoding. Each call decodes a name half as long, so the
+  /// two functions calling each other always end.
+  static String? _decodedName(String segment) {
+    if (!_hexSegment.hasMatch(segment)) return null;
     final bytes = [
       for (var i = 1; i < segment.length; i += 2)
         int.parse(segment.substring(i, i + 2), radix: 16),
@@ -393,11 +414,9 @@ class IdentificationCropStore {
     try {
       id = utf8.decode(bytes);
     } on FormatException {
-      return segment;
+      return null;
     }
-    // Only a name this store writes: `~61` decodes to `a`, which is stored
-    // as `a`, so `~61` is some other folder and keeps its own name.
-    return _segmentForId(id) == segment ? id : segment;
+    return _segmentForId(id) == segment ? id : null;
   }
 }
 

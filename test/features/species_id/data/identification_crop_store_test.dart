@@ -219,6 +219,24 @@ void main() {
     await File(p.join(stray.path, 'i1.jpg')).writeAsBytes(jpeg);
 
     expect(await store.mediaWithFiles(), ['~61']);
+    // The listed id leads back to the same folder, so its crops are found
+    // and cleaned up rather than skipped.
+    expect(await store.fileIds(), {
+      '~61': ['i1'],
+    });
+    expect(await store.presentAmong('~61', ['i1']), {'i1'});
+    await store.deleteFiles('~61', ['i1']);
+    expect(File(p.join(stray.path, 'i1.jpg')).existsSync(), isFalse);
+    await store.deleteMedia(['~61'], publish: false);
+    expect(stray.existsSync(), isFalse);
+  });
+
+  test('a kept name never meets an encoding in another case', () async {
+    // ':' is stored as `~3a`, so `~3A` cannot keep its own name on a file
+    // system that ignores case.
+    final colon = await store.fileFor(':', 'i1');
+    final upper = await store.fileFor('~3A', 'i1');
+    expect(upper.path.toLowerCase(), isNot(colon.path.toLowerCase()));
   });
 
   test('a malformed encoded file name is passed through unchanged', () async {
@@ -227,6 +245,11 @@ void main() {
     await File(p.join(mediaDir.path, '~not-hex.jpg')).writeAsBytes(jpeg);
 
     expect(await IdentificationCropStore.cropIdsIn(mediaDir), ['~not-hex']);
+    expect(await store.presentAmong('m1', ['~not-hex']), {'~not-hex'});
+    expect(
+      (await store.fileFor('m1', '~not-hex')).path,
+      p.join(mediaDir.path, '~not-hex.jpg'),
+    );
   });
 }
 
