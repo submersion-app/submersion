@@ -217,4 +217,11 @@ void main() {
       isFalse,
     );
   });
+
+  test('a center photo arriving before its center is repaired, not lost', () {
+    expect(
+      SyncService.parentRefs['media'],
+      contains((field: 'diveCenterId', parent: 'diveCenters', nullable: true)),
+    );
+  });
 }

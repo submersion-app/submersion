@@ -3861,6 +3861,8 @@ class SyncService {
       (field: 'diveId', parent: 'dives', nullable: true),
       (field: 'siteId', parent: 'diveSites', nullable: true),
       (field: 'equipmentId', parent: 'equipment', nullable: true),
+      // A dive center's own photo (issue #1744).
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
       (field: 'signerId', parent: 'buddies', nullable: true),
     ],
     // All three nullable (onDelete: KeyAction.setNull): the recording
