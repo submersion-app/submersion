@@ -22218,18 +22218,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get media_scanResults_offDiveTitle => 'Not during a dive';
+  String get media_scanResults_offDiveTitle => 'Hors plongée';
 
   @override
-  String get media_scanResults_offDiveSubtitle => 'Kept on the trip itself';
+  String get media_scanResults_offDiveSubtitle =>
+      'Gardées sur le voyage lui-même';
 
   @override
   String media_scanResults_moveSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Move $count trip photos to this dive',
-      one: 'Move $count trip photo to this dive',
+      other: 'Déplacer $count photos du voyage vers cette plongée',
+      one: 'Déplacer $count photo du voyage vers cette plongée',
     );
     return '$_temp0';
   }
@@ -22242,11 +22243,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Site inconnu';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count photos n\'ont pu être associées à aucune plongée (prises en dehors des horaires de plongée)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'Fichier introuvable';
@@ -22834,7 +22830,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Images de site';
 
   @override
-  String get media_library_sectionTripPictures => 'Trip pictures';
+  String get media_library_sectionTripPictures => 'Images de voyage';
 
   @override
   String get media_library_sectionEquipmentPictures => 'Images d\'équipement';
@@ -22860,11 +22856,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String media_library_tripHeader(String name) {
-    return 'Trip: $name';
+    return 'Voyage : $name';
   }
 
   @override
-  String get media_library_tripHeaderHint => 'Open this trip';
+  String get media_library_tripHeaderHint => 'Ouvrir ce voyage';
 
   @override
   String get media_library_equipmentHeaderHint => 'Ouvrir cet équipement';
@@ -22973,7 +22969,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Dissocier du site';
 
   @override
-  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+  String get media_viewer_unlinkFromTrip => 'Dissocier du voyage';
 
   @override
   String get media_viewer_unlinkFromGear => 'Dissocier de l\'équipement';
@@ -22991,7 +22987,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkHeldTrip =>
-      'Will be unlinked from this trip when you save';
+      'Sera dissocié de ce voyage à l\'enregistrement';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -37695,9 +37691,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Also removes $count photos kept on the trip itself. The original files are not touched.',
+          'Supprime aussi $count photos gardées sur le voyage lui-même. Les fichiers originaux ne sont pas modifiés.',
       one:
-          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+          'Supprime aussi $count photo gardée sur le voyage lui-même. Le fichier original n\'est pas modifié.',
     );
     return '$_temp0';
   }
@@ -38131,10 +38127,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_photos_tooltip_scan => 'Scanner la galerie de l\'appareil';
 
   @override
-  String get trips_photos_addPhotos => 'Add photos';
+  String get trips_photos_addPhotos => 'Ajouter des photos';
 
   @override
-  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+  String get trips_photos_dropUnlockHint =>
+      'Déverrouillez ce voyage pour y ajouter des photos.';
 
   @override
   String get trips_photos_viewAll => 'Voir tout';
@@ -56757,7 +56754,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
-    return 'Not during a dive ($count $photoLabel)';
+    return 'Hors plongée ($count $photoLabel)';
   }
 
   @override
@@ -65689,7 +65686,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_library_filter_attachedSite => 'Site';
 
   @override
-  String get media_library_filter_attachedTrip => 'Trip';
+  String get media_library_filter_attachedTrip => 'Voyage';
 
   @override
   String get media_library_filter_attachedEquipment => 'Équipement';

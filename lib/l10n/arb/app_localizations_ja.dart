@@ -21366,18 +21366,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get media_scanResults_offDiveTitle => 'Not during a dive';
+  String get media_scanResults_offDiveTitle => 'ダイビング以外';
 
   @override
-  String get media_scanResults_offDiveSubtitle => 'Kept on the trip itself';
+  String get media_scanResults_offDiveSubtitle => 'トリップそのものに保存';
 
   @override
   String media_scanResults_moveSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Move $count trip photos to this dive',
-      one: 'Move $count trip photo to this dive',
+      other: 'トリップの写真$count枚をこのダイビングに移動',
+      one: 'トリップの写真$count枚をこのダイビングに移動',
     );
     return '$_temp0';
   }
@@ -21390,11 +21390,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => '不明なサイト';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count枚の写真はどのダイブにも照合できませんでした（ダイブ時間外に撮影）';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'ファイルが見つかりません';
@@ -21956,7 +21951,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionSitePictures => 'サイトの写真';
 
   @override
-  String get media_library_sectionTripPictures => 'Trip pictures';
+  String get media_library_sectionTripPictures => 'トリップの写真';
 
   @override
   String get media_library_sectionEquipmentPictures => '器材の写真';
@@ -21982,11 +21977,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String media_library_tripHeader(String name) {
-    return 'Trip: $name';
+    return 'トリップ：$name';
   }
 
   @override
-  String get media_library_tripHeaderHint => 'Open this trip';
+  String get media_library_tripHeaderHint => 'このトリップを開く';
 
   @override
   String get media_library_equipmentHeaderHint => 'この器材を開く';
@@ -22093,7 +22088,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'ポイントとのリンクを解除';
 
   @override
-  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+  String get media_viewer_unlinkFromTrip => 'トリップとのリンクを解除';
 
   @override
   String get media_viewer_unlinkFromGear => '器材とのリンクを解除';
@@ -22108,8 +22103,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_viewer_unlinkHeldSite => '保存するとこのポイントとのリンクが解除されます';
 
   @override
-  String get media_viewer_unlinkHeldTrip =>
-      'Will be unlinked from this trip when you save';
+  String get media_viewer_unlinkHeldTrip => '保存するとこのトリップとのリンクが解除されます';
 
   @override
   String get media_viewer_unlinkHeldGear => '保存するとこの器材とのリンクが解除されます';
@@ -35930,10 +35924,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Also removes $count photos kept on the trip itself. The original files are not touched.',
-      one:
-          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+      other: 'トリップそのものに保存された写真$count枚も削除されます。元のファイルは変更されません。',
+      one: 'トリップそのものに保存された写真$count枚も削除されます。元のファイルは変更されません。',
     );
     return '$_temp0';
   }
@@ -36347,10 +36339,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_photos_tooltip_scan => '端末のギャラリーをスキャン';
 
   @override
-  String get trips_photos_addPhotos => 'Add photos';
+  String get trips_photos_addPhotos => '写真を追加';
 
   @override
-  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+  String get trips_photos_dropUnlockHint => '写真を追加するには、このトリップのロックを解除してください。';
 
   @override
   String get trips_photos_viewAll => 'すべて表示';
@@ -54365,7 +54357,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
-    return 'Not during a dive ($count $photoLabel)';
+    return 'ダイビング以外（$count $photoLabel）';
   }
 
   @override
@@ -62887,7 +62879,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_filter_attachedSite => 'サイト';
 
   @override
-  String get media_library_filter_attachedTrip => 'Trip';
+  String get media_library_filter_attachedTrip => 'トリップ';
 
   @override
   String get media_library_filter_attachedEquipment => '器材';

@@ -21058,18 +21058,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get media_scanResults_offDiveTitle => 'Not during a dive';
+  String get media_scanResults_offDiveTitle => '非潜水期间';
 
   @override
-  String get media_scanResults_offDiveSubtitle => 'Kept on the trip itself';
+  String get media_scanResults_offDiveSubtitle => '保留在行程本身';
 
   @override
   String media_scanResults_moveSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Move $count trip photos to this dive',
-      one: 'Move $count trip photo to this dive',
+      other: '将 $count 张行程照片移到此潜水',
+      one: '将 $count 张行程照片移到此潜水',
     );
     return '$_temp0';
   }
@@ -21082,11 +21082,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => '未知潜水点';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count 张照片无法匹配到任何潜水记录（拍摄时间在潜水时间之外）';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => '未找到文件';
@@ -21644,7 +21639,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_sectionSitePictures => '潜点图片';
 
   @override
-  String get media_library_sectionTripPictures => 'Trip pictures';
+  String get media_library_sectionTripPictures => '行程图片';
 
   @override
   String get media_library_sectionEquipmentPictures => '装备图片';
@@ -21670,11 +21665,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String media_library_tripHeader(String name) {
-    return 'Trip: $name';
+    return '行程：$name';
   }
 
   @override
-  String get media_library_tripHeaderHint => 'Open this trip';
+  String get media_library_tripHeaderHint => '打开此行程';
 
   @override
   String get media_library_equipmentHeaderHint => '打开此装备';
@@ -21775,7 +21770,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_viewer_unlinkFromSite => '取消与潜点的关联';
 
   @override
-  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+  String get media_viewer_unlinkFromTrip => '取消与行程的关联';
 
   @override
   String get media_viewer_unlinkFromGear => '取消与装备的关联';
@@ -21790,8 +21785,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_viewer_unlinkHeldSite => '保存时将取消与此潜点的关联';
 
   @override
-  String get media_viewer_unlinkHeldTrip =>
-      'Will be unlinked from this trip when you save';
+  String get media_viewer_unlinkHeldTrip => '保存时将取消与此行程的关联';
 
   @override
   String get media_viewer_unlinkHeldGear => '保存时将取消与此装备的关联';
@@ -35366,10 +35360,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'Also removes $count photos kept on the trip itself. The original files are not touched.',
-      one:
-          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+      other: '同时移除保存在行程本身的 $count 张照片。原始文件不受影响。',
+      one: '同时移除保存在行程本身的 $count 张照片。原始文件不受影响。',
     );
     return '$_temp0';
   }
@@ -35767,10 +35759,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_photos_tooltip_scan => '扫描设备图库';
 
   @override
-  String get trips_photos_addPhotos => 'Add photos';
+  String get trips_photos_addPhotos => '添加照片';
 
   @override
-  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+  String get trips_photos_dropUnlockHint => '请先解锁此行程，再添加照片。';
 
   @override
   String get trips_photos_viewAll => '查看全部';
@@ -53155,7 +53147,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
-    return 'Not during a dive ($count $photoLabel)';
+    return '非潜水期间（$count $photoLabel）';
   }
 
   @override
@@ -61547,7 +61539,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_filter_attachedSite => '潜点';
 
   @override
-  String get media_library_filter_attachedTrip => 'Trip';
+  String get media_library_filter_attachedTrip => '行程';
 
   @override
   String get media_library_filter_attachedEquipment => '装备';

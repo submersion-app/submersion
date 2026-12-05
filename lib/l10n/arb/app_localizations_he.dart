@@ -21698,18 +21698,18 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get media_scanResults_offDiveTitle => 'Not during a dive';
+  String get media_scanResults_offDiveTitle => 'לא במהלך צלילה';
 
   @override
-  String get media_scanResults_offDiveSubtitle => 'Kept on the trip itself';
+  String get media_scanResults_offDiveSubtitle => 'נשמרות בטיול עצמו';
 
   @override
   String media_scanResults_moveSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Move $count trip photos to this dive',
-      one: 'Move $count trip photo to this dive',
+      other: 'העבר $count תמונות טיול לצלילה זו',
+      one: 'העבר $count תמונת טיול לצלילה זו',
     );
     return '$_temp0';
   }
@@ -21722,11 +21722,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'אתר לא ידוע';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return 'לא ניתן היה להתאים $count תמונות לאף צלילה (צולמו מחוץ לזמני צלילה)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'הקובץ לא נמצא';
@@ -22296,7 +22291,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_sectionSitePictures => 'תמונות אתר';
 
   @override
-  String get media_library_sectionTripPictures => 'Trip pictures';
+  String get media_library_sectionTripPictures => 'תמונות טיול';
 
   @override
   String get media_library_sectionEquipmentPictures => 'תמונות ציוד';
@@ -22322,11 +22317,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String media_library_tripHeader(String name) {
-    return 'Trip: $name';
+    return 'טיול: $name';
   }
 
   @override
-  String get media_library_tripHeaderHint => 'Open this trip';
+  String get media_library_tripHeaderHint => 'פתיחת טיול זה';
 
   @override
   String get media_library_equipmentHeaderHint => 'פתיחת ציוד זה';
@@ -22435,7 +22430,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'בטל קישור לאתר';
 
   @override
-  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+  String get media_viewer_unlinkFromTrip => 'בטל קישור לטיול';
 
   @override
   String get media_viewer_unlinkFromGear => 'בטל קישור לציוד';
@@ -22450,8 +22445,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_viewer_unlinkHeldSite => 'הקישור לאתר זה יבוטל בשמירה';
 
   @override
-  String get media_viewer_unlinkHeldTrip =>
-      'Will be unlinked from this trip when you save';
+  String get media_viewer_unlinkHeldTrip => 'הקישור לטיול זה יבוטל בשמירה';
 
   @override
   String get media_viewer_unlinkHeldGear => 'הקישור לפריט ציוד זה יבוטל בשמירה';
@@ -36681,9 +36675,8 @@ class AppLocalizationsHe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Also removes $count photos kept on the trip itself. The original files are not touched.',
-      one:
-          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+          'מסיר גם $count תמונות השמורות בטיול עצמו. הקבצים המקוריים לא משתנים.',
+      one: 'מסיר גם $count תמונה השמורה בטיול עצמו. הקובץ המקורי לא משתנה.',
     );
     return '$_temp0';
   }
@@ -37105,10 +37098,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_photos_tooltip_scan => 'סרוק גלריית מכשיר';
 
   @override
-  String get trips_photos_addPhotos => 'Add photos';
+  String get trips_photos_addPhotos => 'הוסף תמונות';
 
   @override
-  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+  String get trips_photos_dropUnlockHint =>
+      'בטל את נעילת הטיול כדי להוסיף לו תמונות.';
 
   @override
   String get trips_photos_viewAll => 'הצג הכל';
@@ -55480,7 +55474,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
-    return 'Not during a dive ($count $photoLabel)';
+    return 'לא במהלך צלילה ($count $photoLabel)';
   }
 
   @override
@@ -64218,7 +64212,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_filter_attachedSite => 'אתר';
 
   @override
-  String get media_library_filter_attachedTrip => 'Trip';
+  String get media_library_filter_attachedTrip => 'טיול';
 
   @override
   String get media_library_filter_attachedEquipment => 'ציוד';

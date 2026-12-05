@@ -21879,11 +21879,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_scanResults_unknownSite => 'Unknown site';
 
   @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count photos could not be matched to any dive (taken outside dive times)';
-  }
-
-  @override
   String get media_unavailablePlaceholder_fileNotFound => 'File not found';
 
   @override

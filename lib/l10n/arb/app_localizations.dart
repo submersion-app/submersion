@@ -34761,12 +34761,6 @@ abstract class AppLocalizations {
   /// **'Unknown site'**
   String get media_scanResults_unknownSite;
 
-  /// No description provided for @media_scanResults_unmatchedWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} photos could not be matched to any dive (taken outside dive times)'**
-  String media_scanResults_unmatchedWarning(Object count);
-
   /// No description provided for @media_unavailablePlaceholder_fileNotFound.
   ///
   /// In en, this message translates to:

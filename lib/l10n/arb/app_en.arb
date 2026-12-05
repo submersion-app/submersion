@@ -13414,7 +13414,6 @@
   "media_scanResults_noPhotosFound": "No photos found",
   "media_scanResults_okButton": "OK",
   "media_scanResults_unknownSite": "Unknown site",
-  "media_scanResults_unmatchedWarning": "{count} photos could not be matched to any dive (taken outside dive times)",
   "media_unavailablePlaceholder_fileNotFound": "File not found",
   "media_unavailablePlaceholder_fromOtherDevice": "From another device",
   "media_unavailablePlaceholder_fromOtherDeviceLabel": "From {device}",
@@ -13652,13 +13651,6 @@
     }
   },
   "@media_scanResults_linkCountButton": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "@media_scanResults_unmatchedWarning": {
     "placeholders": {
       "count": {
         "type": "Object"
