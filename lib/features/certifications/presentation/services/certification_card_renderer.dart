@@ -1,11 +1,13 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
@@ -76,17 +78,25 @@ class CertificationCardRenderer {
       // Draw decorative circles (wave pattern)
       _drawDecorativeCircles(canvas, width, height, primaryColor);
 
-      // Draw agency name at top
-      _drawText(
-        canvas: canvas,
-        text: cat.agency(certification.agency).localizedName(l10n),
-        x: 32,
-        y: 32,
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-        color: const ui.Color(0xFFFFFFFF),
-        maxWidth: width - 64,
-      );
+      // The agency's logo on a white plate at top left, as on the e-card
+      // (issue #5349); the agency name when it has no logo.
+      final agency = cat.agency(certification.agency);
+      final logoAsset = agency.builtIn?.logoAsset;
+      final logo = logoAsset == null ? null : await _loadLogo(logoAsset);
+      if (logo != null) {
+        _drawLogoPlate(canvas, logo, maxWidth: width / 2);
+      } else {
+        _drawText(
+          canvas: canvas,
+          text: agency.localizedName(l10n),
+          x: 32,
+          y: 32,
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: const ui.Color(0xFFFFFFFF),
+          maxWidth: width - 64,
+        );
+      }
 
       // Draw certification name (large, centered vertically)
       _drawText(
@@ -187,6 +197,60 @@ class CertificationCardRenderer {
   }
 
   /// Draws decorative circles for the wave pattern effect.
+  /// The plate's height on the 800 px card: the e-card's 22 px logo plus
+  /// its padding, at the card image's scale.
+  static const double _plateHeight = 44;
+  static const double _platePadding = 8;
+
+  /// Decodes a bundled agency logo, or null when it cannot be read, so the
+  /// card falls back to the agency name rather than failing to render.
+  static Future<ui.Image?> _loadLogo(String asset) async {
+    try {
+      final data = await rootBundle.load(asset);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      return (await codec.getNextFrame()).image;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Draws [logo] fitted on a white rounded plate at the card's top left.
+  static void _drawLogoPlate(
+    Canvas canvas,
+    ui.Image logo, {
+    required double maxWidth,
+  }) {
+    const inner = _plateHeight - _platePadding * 2;
+    final scale = inner / logo.height;
+    final logoWidth = (logo.width * scale).clamp(
+      0.0,
+      maxWidth - _platePadding * 2,
+    );
+    final logoHeight = logo.height * (logoWidth / logo.width);
+    final plate = Rect.fromLTWH(
+      32,
+      32,
+      logoWidth + _platePadding * 2,
+      _plateHeight,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(plate, const Radius.circular(8)),
+      Paint()..color = AppColors.logoPlate,
+    );
+    final dst = Rect.fromLTWH(
+      plate.left + _platePadding,
+      plate.top + (_plateHeight - logoHeight) / 2,
+      logoWidth,
+      logoHeight,
+    );
+    canvas.drawImageRect(
+      logo,
+      Rect.fromLTWH(0, 0, logo.width.toDouble(), logo.height.toDouble()),
+      dst,
+      Paint()..filterQuality = FilterQuality.high,
+    );
+  }
+
   static void _drawDecorativeCircles(
     Canvas canvas,
     double width,
