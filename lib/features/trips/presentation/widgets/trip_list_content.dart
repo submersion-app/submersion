@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trips/presentation/helpers/side_trip_delete_lines.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
@@ -58,7 +60,6 @@ import 'package:submersion/features/trips/presentation/widgets/side_trip_indent.
 import 'package:submersion/features/trips/presentation/widgets/trip_country_flags.dart';
 import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
-import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 
 /// Content widget for the trip list, used in master-detail layout.
 final _log = LoggerService.forClass(TripListContent);
@@ -822,12 +823,16 @@ class _TripListContentState extends ConsumerState<TripListContent> {
         t.id: t,
     };
     final groups = tripRowGroups(nestTripRows(trips, allTripsById));
-    final upcoming = groups.where((g) => g.first.item.trip.isUpcoming).toList()
+    // One clock read decides the sections, the banners and the stripes, so a
+    // row built lazily after midnight still matches the section it sits in.
+    final today = clock.now();
+    bool isUpcoming(Trip trip) => !trip.endsBefore(today);
+    final upcoming = groups.where((g) => isUpcoming(g.first.item.trip)).toList()
       ..sort(
         (a, b) =>
             a.first.item.trip.startDate.compareTo(b.first.item.trip.startDate),
       );
-    final past = groups.where((g) => !g.first.item.trip.isUpcoming).toList();
+    final past = groups.where((g) => !isUpcoming(g.first.item.trip)).toList();
     // Flatten into one item list: header sentinels + trips, so the
     // existing ListView.builder/itemBuilder structure is preserved.
     final rows = <Object>[
@@ -917,7 +922,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                       isSelectionMode: _isSelectionMode,
                       isChecked: isChecked,
                       onCheckChanged: onCheckChanged,
-                      isUpcoming: tripWithStats.trip.isUpcoming,
+                      isUpcoming: isUpcoming(tripWithStats.trip),
                     ),
                     ListViewMode.compact => CompactTripListTile(
                       tripWithStats: tripWithStats,
@@ -928,7 +933,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                       isSelectionMode: _isSelectionMode,
                       isChecked: isChecked,
                       onCheckChanged: onCheckChanged,
-                      isUpcoming: tripWithStats.trip.isUpcoming,
+                      isUpcoming: isUpcoming(tripWithStats.trip),
                     ),
                     ListViewMode.dense ||
                     ListViewMode.table => DenseTripListTile(
@@ -940,14 +945,14 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                       isSelectionMode: _isSelectionMode,
                       isChecked: isChecked,
                       onCheckChanged: onCheckChanged,
-                      isUpcoming: tripWithStats.trip.isUpcoming,
+                      isUpcoming: isUpcoming(tripWithStats.trip),
                     ),
                   };
                   // The banner is the row's header: a click on it moves the
                   // keyboard cursor to the trip (#3224).
                   return KeyboardListItem(
                     navigationKey: tripWithStats.trip.id,
-                    header: tripWithStats.trip.isUpcoming
+                    header: isUpcoming(tripWithStats.trip)
                         ? Padding(
                             // Indented with a side trip's card (#3658).
                             padding: EdgeInsetsDirectional.fromSTEB(
@@ -1135,8 +1140,9 @@ class TripListTile extends ConsumerWidget {
         color: isSelected
             ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
             : null,
-        // Clips the upcoming stripe to the card's rounded corners.
-        clipBehavior: Clip.antiAlias,
+        // Clips the upcoming stripe to the card's rounded corners; past
+        // cards keep the theme's default.
+        clipBehavior: isUpcoming ? Clip.antiAlias : null,
         child: UpcomingTripStripe(
           show: isUpcoming,
           child: RecordListChevronOverlay(

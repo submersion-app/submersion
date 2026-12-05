@@ -43,7 +43,9 @@ class UpcomingTripStripe extends ConsumerWidget {
           featureId: 'trips',
         ) ??
         Theme.of(context).colorScheme.primary;
+    // passthrough: the child keeps exactly the constraints it had unwrapped.
     return Stack(
+      fit: StackFit.passthrough,
       children: [
         child,
         PositionedDirectional(

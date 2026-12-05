@@ -4,10 +4,10 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_country_flags.dart';
+import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
-import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 
 /// Single-row flat tile for the trip list (maximum density).
 ///

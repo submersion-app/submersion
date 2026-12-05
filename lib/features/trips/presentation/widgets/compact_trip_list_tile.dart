@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_country_flags.dart';
+import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
-import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 
 /// Two-line compact card tile for the trip list.
 ///
@@ -61,8 +61,9 @@ class CompactTripListTile extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       color: cardColor,
-      // Clips the upcoming stripe to the card's rounded corners.
-      clipBehavior: Clip.antiAlias,
+      // Clips the upcoming stripe to the card's rounded corners; past
+      // cards keep the theme's default.
+      clipBehavior: isUpcoming ? Clip.antiAlias : null,
       child: UpcomingTripStripe(
         show: isUpcoming,
         child: Semantics(
