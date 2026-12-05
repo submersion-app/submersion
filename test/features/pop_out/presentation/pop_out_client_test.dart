@@ -135,11 +135,41 @@ void main() {
     });
   });
 
-  test('cursor for another dive is ignored', () async {
-    final c = await build(launchOn('a'));
-    channel.deliver(const CursorMessage('z', 120));
-    expect(c.read(profileReviewProvider('a')), isNull);
-    expect(c.read(profileReviewProvider('z')), isNull);
+  test('cursor for another dive is kept for when that dive is shown', () {
+    fakeAsync((async) {
+      late ProviderContainer c;
+      build(launchOn('a')).then((value) => c = value);
+      async.flushMicrotasks();
+      client(c).pin();
+      channel.deliver(const ShowDiveMessage('z'));
+      channel.deliver(const CursorMessage('z', 120));
+      expect(c.read(profileReviewProvider('a')), isNull);
+      // Pinned to 'a' meanwhile; unpinning shows 'z' where the main window
+      // put it (#5339), and a clear for it lands too.
+      expect(c.read(profileReviewProvider('z')), 120);
+      channel.deliver(const CursorMessage('z', null));
+      expect(c.read(profileReviewProvider('z')), isNull);
+      channel.deliver(const CursorMessage('z', 300));
+      client(c).unpin();
+      expect(c.read(profileReviewProvider('z')), 300);
+      async.elapse(const Duration(milliseconds: 50));
+      expect(channel.sentOf<CursorMessage>(), isEmpty);
+    });
+  });
+
+  test("another dive's cursor leaves the shown dive's echo expected", () {
+    fakeAsync((async) {
+      late ProviderContainer c;
+      build(launchOn('a')).then((value) => c = value);
+      async.flushMicrotasks();
+      channel
+        ..deliver(const CursorMessage('a', 120))
+        ..deliver(const CursorMessage('z', 5));
+      // The shown dive's page lands the first one and reports it: an echo.
+      client(c).sendCursor('a', 120);
+      async.elapse(const Duration(milliseconds: 50));
+      expect(channel.sentOf<CursorMessage>(), isEmpty);
+    });
   });
 
   test('review position changes are sent, coalesced', () {
