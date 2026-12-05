@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/presentation/widgets/gear_value_es
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/data/services/gear_item_edit_save_service.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_start.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_new_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_clone_providers.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
