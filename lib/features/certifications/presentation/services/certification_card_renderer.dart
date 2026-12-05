@@ -195,14 +195,21 @@ class CertificationCardRenderer {
       // End recording and convert to image
       final picture = recorder.endRecording();
       final image = await picture.toImage(width.toInt(), height.toInt());
+      picture.dispose();
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
 
       if (byteData == null) {
         return null;
       }
 
       return byteData.buffer.asUint8List();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.error(
+        'Could not render the certification card image',
+        error: e,
+        stackTrace: stackTrace,
+      );
       return null;
     } finally {
       logo?.dispose();
@@ -579,14 +586,21 @@ class CertificationCardRenderer {
       // End recording and convert to image
       final picture = recorder.endRecording();
       final image = await picture.toImage(width.toInt(), height.toInt());
+      picture.dispose();
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
 
       if (byteData == null) {
         return null;
       }
 
       return byteData.buffer.asUint8List();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.error(
+        'Could not render the certificate image',
+        error: e,
+        stackTrace: stackTrace,
+      );
       return null;
     }
   }

@@ -15,8 +15,10 @@ should be recognisable at a glance in lists.
   IANTD, PSAI, FFESSM, ACUC, DAN, IART) show their logo, with no setup by the
   diver.
 - The logo appears on: the e-card front, the exported e-card image, the
-  certification list tile, the certification detail header, the course card
-  thumbnail, and the agencies list in Settings.
+  certification list tile, the certification detail header (full and the
+  master-detail embedded header), the certifications summary pane's recent
+  list, the course card thumbnail, the agencies list in Settings, and a
+  built-in agency's page banner.
 
 ## Non-goals
 
@@ -44,10 +46,13 @@ should be recognisable at a glance in lists.
 - **E-card front:** the full-colour logo on a small white rounded plate at the
   top left, in place of the white agency-name text. The status badge stays on
   the right. The exported e-card image draws the same plate.
-- **List tile, detail header, course thumbnail, agencies list:** the
-  full-colour logo on a white tile, fitted inside (never cropped), in place of
-  the four-letter badge or colour swatch. The white tile keeps a hairline
-  outline so it holds its shape on a white surface.
+- **Agency page banner (built-in):** the same white plate as the e-card, in
+  place of the white dot beside the name (added after review, approved by
+  the maintainer). Custom agencies keep the dot.
+- **List tile, detail headers, summary pane, course thumbnail, agencies
+  list:** the full-colour logo on a white tile, fitted inside (never cropped),
+  in place of the four-letter badge or colour swatch. The white tile keeps a
+  hairline outline so it holds its shape on a white surface.
 - **Fallback:** custom agencies and "Other" keep today's four-letter badge
   (tile) and white name text (e-card).
 - **Assets:** one PNG per agency in `assets/certification_agencies/`, named by

@@ -214,7 +214,8 @@ List<Widget> _levelSectionsByCategory<C>({
 }
 
 /// The agency's card gradient with its name: the live preview of a custom
-/// agency's colour.
+/// agency's colour, or a built-in agency's logo on a white plate
+/// (issue #5349).
 class _AgencyHeader extends StatelessWidget {
   const _AgencyHeader({required this.entry});
 
