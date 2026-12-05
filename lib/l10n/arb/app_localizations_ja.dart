@@ -4547,6 +4547,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'すべて';
+
+  @override
+  String get certificationAgencies_group_recreational => 'レクリエーション';
+
+  @override
+  String get certificationAgencies_group_technical => 'テクニカル';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'その他の団体';
+
+  @override
+  String get certificationAgencies_group_legacy => '旧団体';
+
+  @override
   String get certificationAgencies_editor_addCertification => '認定を追加';
 
   @override

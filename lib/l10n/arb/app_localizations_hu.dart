@@ -4712,6 +4712,24 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'Mind';
+
+  @override
+  String get certificationAgencies_group_recreational => 'Szabadidős';
+
+  @override
+  String get certificationAgencies_group_technical => 'Technikai';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'Egyéb szervezetek';
+
+  @override
+  String get certificationAgencies_group_legacy => 'Megszűnt';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Képesítés hozzáadása';
 

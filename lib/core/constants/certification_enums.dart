@@ -1,5 +1,7 @@
 import 'dart:ui' show Color, Size;
 
+import 'package:submersion/core/constants/certification_agency_directory.dart';
+
 // The certification enums, split out of enums.dart (which re-exports them)
 // to keep that file under the 800-line limit (issue #690).
 
@@ -23,6 +25,73 @@ enum CertificationAgency {
   dan('DAN'),
   // IART, International Association of Rebreather Trainers (issue #3357).
   iart('IART'),
+  // Issue #1648: the expanded list. Full names and groups live in
+  // certification_agency_directory.dart. Recreational:
+  idea('IDEA'),
+  sei('SEI'),
+  snsi('SNSI'),
+  pss('PSS'),
+  nase('NASE'),
+  // Technical and cave:
+  andi('ANDI'),
+  ise('ISE'),
+  protec('ProTec'),
+  utd('UTD'),
+  itda('ITDA'),
+  diwa('DIWA'),
+  tsa('TSA'),
+  nacd('NACD'),
+  nssCds('NSS-CDS'),
+  cdaa('CDAA'),
+  cdg('CDG'),
+  scd('SCD'),
+  vdht('VDHT'),
+  // CMAS member federations:
+  auf('AUF'),
+  befosFebras('BEFOS-FEBRAS'),
+  bnaua('BNAUA'),
+  cbpds('CBPDS'),
+  cdp('CDP'),
+  dsf('DSF'),
+  faas('FAAS'),
+  fadas('FADAS'),
+  fassas('FASSAS'),
+  fcas('FCAS'),
+  fedas('FEDAS'),
+  fedasub('FEDASUB'),
+  fedecas('FEDECAS'),
+  fedepasa('FEDEPASA'),
+  fedesub('FEDESUB'),
+  fipsas('FIPSAS'),
+  fmas('FMAS'),
+  fmpas('FMPAS'),
+  fpas('FPAS'),
+  fshzh('FSHZH'),
+  kdpCmas('KDP/CMAS'),
+  nob('NOB'),
+  saa('SAA'),
+  susv('SUSV'),
+  tssf('TSSF'),
+  tsvo('TSVÖ'),
+  vdst('VDST'),
+  // Other agencies, adaptive diving included:
+  acdci('ACDCI'),
+  adip('ADIP'),
+  anmp('ANMP'),
+  ausi('AUSI'),
+  ddi('DDI'),
+  esa('ESA'),
+  fias('FIAS'),
+  hsa('HSA'),
+  iac('IAC'),
+  iahd('IAHD'),
+  idda('IDDA'),
+  ssac('SSAC'),
+  // Legacy:
+  nasds('NASDS'),
+  ymcaScuba('YMCA SCUBA'),
+  dsat('DSAT'),
+  pdic('PDIC'),
   other('Other');
 
   final String displayName;
@@ -38,13 +107,16 @@ enum CertificationAgency {
     return null;
   }
 
-  /// The bundled logo for this agency, or null for [other] (issue #5349).
-  /// Every file is a full-colour mark made to sit on white.
-  String? get logoAsset => this == CertificationAgency.other
-      ? null
-      : 'assets/certification_agencies/$name.png';
+  /// The bundled logo for this agency (issue #5349), or null for [other]
+  /// and the agencies added in issue #1648, which have none yet. Every file
+  /// is a full-colour mark made to sit on white.
+  String? get logoAsset =>
+      hasLogo ? 'assets/certification_agencies/$name.png' : null;
 
-  /// The pixel size of [logoAsset], or null for [other]. Known before the
+  /// True when a logo file ships for this agency.
+  bool get hasLogo => logoSize != null;
+
+  /// The pixel size of [logoAsset], or null when there is none. Known before the
   /// image decodes, so a logo's slot can hold its final shape and nothing
   /// beside it shifts when it arrives. A test checks each against its file.
   Size? get logoSize => switch (this) {
@@ -63,7 +135,7 @@ enum CertificationAgency {
     CertificationAgency.acuc => const Size(397, 171),
     CertificationAgency.dan => const Size(512, 107),
     CertificationAgency.iart => const Size(302, 216),
-    CertificationAgency.other => null,
+    _ => null,
   };
 
   /// Primary brand color for this agency
@@ -84,6 +156,7 @@ enum CertificationAgency {
     CertificationAgency.dan => const Color(0xFF9E1B32),
     CertificationAgency.iart => const Color(0xFF006064),
     CertificationAgency.other => const Color(0xFF00838f),
+    _ => agencyGroupColors(groups).primary,
   };
 
   /// Secondary brand color for gradient effects
@@ -104,6 +177,7 @@ enum CertificationAgency {
     CertificationAgency.dan => const Color(0xFFD23C52),
     CertificationAgency.iart => const Color(0xFF00ACC1),
     CertificationAgency.other => const Color(0xFF26c6da),
+    _ => agencyGroupColors(groups).secondary,
   };
 }
 

@@ -4841,6 +4841,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'الكل';
+
+  @override
+  String get certificationAgencies_group_recreational => 'ترفيهي';
+
+  @override
+  String get certificationAgencies_group_technical => 'تقني';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'وكالات أخرى';
+
+  @override
+  String get certificationAgencies_group_legacy => 'قديمة';
+
+  @override
   String get certificationAgencies_editor_addCertification => 'إضافة شهادة';
 
   @override

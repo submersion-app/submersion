@@ -4460,6 +4460,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => '全部';
+
+  @override
+  String get certificationAgencies_group_recreational => '休闲';
+
+  @override
+  String get certificationAgencies_group_technical => '技术';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => '其他机构';
+
+  @override
+  String get certificationAgencies_group_legacy => '已停用';
+
+  @override
   String get certificationAgencies_editor_addCertification => '添加证书';
 
   @override

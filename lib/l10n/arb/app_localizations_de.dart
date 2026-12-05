@@ -4729,6 +4729,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'Alle';
+
+  @override
+  String get certificationAgencies_group_recreational => 'Freizeit';
+
+  @override
+  String get certificationAgencies_group_technical => 'Technisch';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'Weitere Verbände';
+
+  @override
+  String get certificationAgencies_group_legacy => 'Historisch';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Zertifizierung hinzufügen';
 

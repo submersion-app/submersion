@@ -7212,6 +7212,42 @@ abstract class AppLocalizations {
   /// **'Shared by {name}'**
   String certificationAgencies_sharedBy(String name);
 
+  /// No description provided for @certificationAgencies_group_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get certificationAgencies_group_all;
+
+  /// No description provided for @certificationAgencies_group_recreational.
+  ///
+  /// In en, this message translates to:
+  /// **'Recreational'**
+  String get certificationAgencies_group_recreational;
+
+  /// No description provided for @certificationAgencies_group_technical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical'**
+  String get certificationAgencies_group_technical;
+
+  /// No description provided for @certificationAgencies_group_cmas.
+  ///
+  /// In en, this message translates to:
+  /// **'CMAS'**
+  String get certificationAgencies_group_cmas;
+
+  /// No description provided for @certificationAgencies_group_otherAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Other agencies'**
+  String get certificationAgencies_group_otherAgencies;
+
+  /// No description provided for @certificationAgencies_group_legacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Legacy'**
+  String get certificationAgencies_group_legacy;
+
   /// No description provided for @certificationAgencies_editor_addCertification.
   ///
   /// In en, this message translates to:

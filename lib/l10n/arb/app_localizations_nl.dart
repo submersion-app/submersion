@@ -4703,6 +4703,25 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'Alle';
+
+  @override
+  String get certificationAgencies_group_recreational => 'Recreatief';
+
+  @override
+  String get certificationAgencies_group_technical => 'Technisch';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies =>
+      'Overige organisaties';
+
+  @override
+  String get certificationAgencies_group_legacy => 'Historisch';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Certificering toevoegen';
 
