@@ -317,6 +317,7 @@
   "equipment_geofenceEditor_labelLabel": "Címke",
   "equipment_geofenceEditor_noCenter": "Válasszon középpontot",
   "equipment_geofenceEditor_save": "Geokerítés mentése",
+  "equipment_geofenceEditor_radiusHandle": "Húzza a sugár módosításához",
   "equipment_sets_defaultBadge": "Alapértelmezett",
   "equipment_setDetail_geofencesTitle": "Geokerítések",
   "equipment_setDetail_noGeofences": "Nincsenek geokerítések",

@@ -317,6 +317,7 @@
   "equipment_geofenceEditor_labelLabel": "标签",
   "equipment_geofenceEditor_noCenter": "选择一个中心点",
   "equipment_geofenceEditor_save": "保存地理围栏",
+  "equipment_geofenceEditor_radiusHandle": "拖动以更改半径",
   "equipment_sets_defaultBadge": "默认",
   "equipment_setDetail_geofencesTitle": "地理围栏",
   "equipment_setDetail_noGeofences": "无地理围栏",

@@ -1574,6 +1574,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Guardar geocerca';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Arrastra para cambiar el radio';
+
+  @override
   String get equipment_sets_defaultBadge => 'Predeterminado';
 
   @override

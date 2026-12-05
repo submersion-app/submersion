@@ -317,6 +317,7 @@
   "equipment_geofenceEditor_labelLabel": "Étiquette",
   "equipment_geofenceEditor_noCenter": "Choisir un point central",
   "equipment_geofenceEditor_save": "Enregistrer le géorepère",
+  "equipment_geofenceEditor_radiusHandle": "Faites glisser pour modifier le rayon",
   "equipment_sets_defaultBadge": "Par défaut",
   "equipment_setDetail_geofencesTitle": "Géorepères",
   "equipment_setDetail_noGeofences": "Aucun géorepère",

@@ -1577,6 +1577,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Enregistrer le géorepère';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Faites glisser pour modifier le rayon';
+
+  @override
   String get equipment_sets_defaultBadge => 'Par défaut';
 
   @override

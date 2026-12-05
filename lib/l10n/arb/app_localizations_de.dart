@@ -1575,6 +1575,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Geofence speichern';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Ziehen, um den Radius zu ändern';
+
+  @override
   String get equipment_sets_defaultBadge => 'Standard';
 
   @override

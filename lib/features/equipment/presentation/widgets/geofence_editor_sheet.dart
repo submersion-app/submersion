@@ -5,6 +5,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/location_picker_map.dart';
+import 'package:submersion/features/equipment/domain/services/geofence_radius_scale.dart';
+import 'package:submersion/features/equipment/presentation/widgets/geofence_edit_map.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Result of the geofence editor: a center + radius (+ optional label).
@@ -45,9 +47,16 @@ class _GeofenceEditorSheet extends ConsumerStatefulWidget {
 }
 
 class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
+  /// The map's height: room to see the circle and grab its handle, with the
+  /// fields below still in reach on a phone.
+  static const double _mapHeight = 220;
+
   double? _latitude;
   double? _longitude;
-  double _radiusMeters = 15000;
+  double _radiusMeters = GeofenceRadiusScale.defaultMeters;
+
+  /// Bumped to have the map frame the circle again (see [GeofenceEditMap]).
+  int _fitGeneration = 0;
   String? _selectedSiteId;
   final _labelController = TextEditingController();
 
@@ -56,7 +65,8 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
     super.initState();
     _latitude = widget.initial?.latitude;
     _longitude = widget.initial?.longitude;
-    _radiusMeters = widget.initial?.radiusMeters ?? 15000;
+    _radiusMeters =
+        widget.initial?.radiusMeters ?? GeofenceRadiusScale.defaultMeters;
     _labelController.text = widget.initial?.label ?? '';
   }
 
@@ -81,6 +91,7 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
         _selectedSiteId = null;
         _latitude = result.latitude;
         _longitude = result.longitude;
+        _fitGeneration++;
         if (_labelController.text.isEmpty) {
           _labelController.text =
               result.place.locality ?? result.place.region ?? '';
@@ -118,6 +129,9 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
               final withCoords = sites.where((s) => s.hasCoordinates).toList();
               if (withCoords.isEmpty) return const SizedBox.shrink();
               return DropdownButtonFormField<String>(
+                // Keyed by the choice so a centre set on the map or by a
+                // dropped pin clears the site shown here.
+                key: ValueKey(_selectedSiteId),
                 initialValue: _selectedSiteId,
                 decoration: InputDecoration(
                   labelText: context.l10n.equipment_geofenceEditor_fromSite,
@@ -133,6 +147,7 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
                     _selectedSiteId = id;
                     _latitude = site.location!.latitude;
                     _longitude = site.location!.longitude;
+                    _fitGeneration++;
                     if (_labelController.text.isEmpty) {
                       _labelController.text = site.name;
                     }
@@ -147,6 +162,22 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
             onPressed: _dropPin,
             icon: const Icon(Icons.map_outlined),
             label: Text(context.l10n.equipment_geofenceEditor_dropPin),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: _mapHeight,
+            child: GeofenceEditMap(
+              center: hasCenter ? LatLng(_latitude!, _longitude!) : null,
+              radiusMeters: _radiusMeters,
+              fitGeneration: _fitGeneration,
+              onCenterChanged: (point) => setState(() {
+                _selectedSiteId = null;
+                _latitude = point.latitude;
+                _longitude = point.longitude;
+              }),
+              onRadiusChanged: (meters) =>
+                  setState(() => _radiusMeters = meters),
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -168,11 +199,14 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
               formatter.formatGeoDistance(_radiusMeters),
             ),
           ),
+          // Logarithmic: 500 m to 500 km, with the small radii most fences
+          // use spread over most of the track (issue #5380).
           Slider(
-            min: 500,
-            max: 100000,
-            value: _radiusMeters,
-            onChanged: (v) => setState(() => _radiusMeters = v),
+            value: GeofenceRadiusScale.toPosition(_radiusMeters),
+            onChanged: (v) => setState(
+              () => _radiusMeters = GeofenceRadiusScale.fromPosition(v),
+            ),
+            onChangeEnd: (_) => setState(() => _fitGeneration++),
           ),
           const SizedBox(height: 8),
           Align(

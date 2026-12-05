@@ -1575,6 +1575,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Salvar geocerca';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Arraste para alterar o raio';
+
+  @override
   String get equipment_sets_defaultBadge => 'Padrão';
 
   @override

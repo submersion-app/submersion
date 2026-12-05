@@ -317,6 +317,7 @@
   "equipment_geofenceEditor_labelLabel": "التسمية",
   "equipment_geofenceEditor_noCenter": "اختر نقطة مركزية",
   "equipment_geofenceEditor_save": "حفظ السياج الجغرافي",
+  "equipment_geofenceEditor_radiusHandle": "اسحب لتغيير نصف القطر",
   "equipment_sets_defaultBadge": "افتراضي",
   "equipment_setDetail_geofencesTitle": "الأسوار الجغرافية",
   "equipment_setDetail_noGeofences": "لا توجد أسوار جغرافية",

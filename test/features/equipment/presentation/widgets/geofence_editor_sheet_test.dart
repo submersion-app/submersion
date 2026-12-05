@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/geofence_editor_sheet.dart';
@@ -75,8 +78,12 @@ void main() {
     expect(saveButton.onPressed, isNotNull);
 
     // Adjust the radius slider, then save and capture the returned draft.
+    await tester.ensureVisible(find.byType(Slider));
     await tester.drag(find.byType(Slider), const Offset(40, 0));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.widgetWithText(FilledButton, 'Save geofence'),
+    );
     await tester.tap(find.widgetWithText(FilledButton, 'Save geofence'));
     await tester.pumpAndSettle();
 
@@ -120,5 +127,158 @@ void main() {
       find.widgetWithText(FilledButton, 'Save geofence'),
     );
     expect(saveButton.onPressed, isNotNull);
+  });
+
+  group('the map and the larger radius (issue #5380)', () {
+    Future<GeofenceDraft? Function()> openSeeded(
+      WidgetTester tester, {
+      double radiusMeters = 30000,
+    }) async {
+      final overrides = await getBaseOverrides();
+      overrides.add(sitesProvider.overrideWith((ref) async => <DiveSite>[]));
+      GeofenceDraft? result;
+      await tester.pumpWidget(
+        testApp(
+          overrides: overrides,
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result = await showGeofenceEditor(
+                  context,
+                  initial: GeofenceDraft(
+                    latitude: 10.0,
+                    longitude: 20.0,
+                    radiusMeters: radiusMeters,
+                  ),
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return () => result;
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      final button = find.widgetWithText(FilledButton, 'Save geofence');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the slider reaches 500 km', (tester) async {
+      final result = await openSeeded(tester);
+
+      final slider = find.byType(Slider);
+      await tester.ensureVisible(slider);
+      await tester.drag(slider, const Offset(2000, 0));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('500'), findsWidgets);
+      await save(tester);
+
+      expect(result()!.radiusMeters, 500000);
+    });
+
+    testWidgets('the slider is logarithmic: its middle is about 16 km', (
+      tester,
+    ) async {
+      final result = await openSeeded(tester);
+
+      final slider = find.byType(Slider);
+      await tester.ensureVisible(slider);
+      await tester.tap(slider);
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(result()!.radiusMeters, 16000);
+    });
+
+    testWidgets('the map draws the fence circle to scale', (tester) async {
+      await openSeeded(tester);
+
+      final circles = tester
+          .widget<CircleLayer>(find.byType(CircleLayer))
+          .circles;
+      expect(circles, hasLength(1));
+      expect(circles.single.point, const LatLng(10.0, 20.0));
+      expect(circles.single.radius, 30000);
+      expect(circles.single.useRadiusInMeter, isTrue);
+    });
+
+    testWidgets('dragging the edge handle outward grows the radius', (
+      tester,
+    ) async {
+      final result = await openSeeded(tester);
+
+      final handle = find.bySemanticsLabel('Drag to resize the radius');
+      expect(handle, findsOneWidget);
+      await tester.drag(handle, const Offset(60, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<CircleLayer>(find.byType(CircleLayer))
+            .circles
+            .single
+            .radius,
+        greaterThan(30000),
+      );
+      await save(tester);
+
+      expect(result()!.radiusMeters, greaterThan(30000));
+      // Snapped to a round step.
+      expect(result()!.radiusMeters % 1000, 0);
+    });
+
+    testWidgets('dragging the edge handle inward shrinks the radius', (
+      tester,
+    ) async {
+      final result = await openSeeded(tester);
+
+      await tester.drag(
+        find.bySemanticsLabel('Drag to resize the radius'),
+        const Offset(-20, 0),
+      );
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(result()!.radiusMeters, lessThan(30000));
+    });
+
+    testWidgets('tapping the map sets the centre and enables save', (
+      tester,
+    ) async {
+      final overrides = await getBaseOverrides();
+      overrides.add(sitesProvider.overrideWith((ref) async => <DiveSite>[]));
+      GeofenceDraft? result;
+      await tester.pumpWidget(
+        testApp(
+          overrides: overrides,
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result = await showGeofenceEditor(context);
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CircleLayer), findsNothing);
+
+      await tester.tap(find.byType(FlutterMap));
+      // A map tap waits out the double-tap window before it lands.
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircleLayer), findsOneWidget);
+      await save(tester);
+      expect(result, isNotNull);
+      expect(result!.radiusMeters, 15000);
+    });
   });
 }

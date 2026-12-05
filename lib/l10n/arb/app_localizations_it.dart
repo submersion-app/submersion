@@ -1578,6 +1578,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Salva geofence';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Trascina per modificare il raggio';
+
+  @override
   String get equipment_sets_defaultBadge => 'Predefinito';
 
   @override

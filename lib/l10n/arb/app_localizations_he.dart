@@ -1554,6 +1554,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'שמור גדר גאוגרפית';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'גרור כדי לשנות את הרדיוס';
+
+  @override
   String get equipment_sets_defaultBadge => 'ברירת מחדל';
 
   @override
