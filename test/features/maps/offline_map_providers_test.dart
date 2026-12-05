@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
 import 'package:submersion/features/maps/data/repositories/offline_map_repository.dart';
 import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
@@ -156,6 +159,27 @@ class _FakeTileCache implements TileCacheService {
       throw UnimplementedError('${invocation.memberName} should not be called');
 }
 
+/// A depth store whose download fails partway, as a database error would.
+class _FailingDepthStore extends Fake implements RegionDepthStore {
+  final List<String> released = [];
+
+  @override
+  Future<int> downloadRegion(
+    String regionId,
+    LatLngBounds region, {
+    bool Function()? isCancelled,
+  }) async => throw StateError('pin write failed');
+
+  @override
+  Future<void> releaseRegion(String regionId) async => released.add(regionId);
+
+  Set<String>? keptOnSweep;
+
+  @override
+  Future<void> releaseRegionsExcept(Set<String> keep) async =>
+      keptOnSweep = keep;
+}
+
 void main() {
   late _FakeTileCache cache;
   late OfflineMapRepository repository;
@@ -180,7 +204,10 @@ void main() {
 
   const tileUrl = 'https://tile.example/{z}/{x}/{y}.png';
 
-  Future<void> downloadOneRegion({int tiles = 40}) async {
+  Future<void> downloadOneRegion({
+    int tiles = 40,
+    bool includeDepth = false,
+  }) async {
     final notifier = container.read(downloadProgressProvider.notifier);
     final done = notifier.downloadRegion(
       name: 'Cozumel',
@@ -191,6 +218,7 @@ void main() {
       minZoom: 8,
       maxZoom: 12,
       sources: const [RegionTileSource.template(tileUrl)],
+      includeDepth: includeDepth,
     );
     await Future<void>.delayed(Duration.zero);
     cache.progress.add(
@@ -207,6 +235,29 @@ void main() {
   }
 
   group('download', () {
+    test('a depth failure keeps the region and its tiles', () async {
+      final depth = _FailingDepthStore();
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          tileCacheServiceProvider.overrideWithValue(cache),
+          regionDepthStoreProvider.overrideWithValue(depth),
+        ],
+      );
+
+      await downloadOneRegion(includeDepth: true);
+
+      final regions = await repository.getAllRegions();
+      expect(regions, hasLength(1));
+      expect(cache.calls.where((c) => c.startsWith('discard')), isEmpty);
+      expect(depth.released, [regions.single.id]);
+      expect(
+        container.read(downloadProgressProvider).error,
+        isNull,
+        reason: 'the tiles are fine; depth is simply missing',
+      );
+    });
+
     test('records the measured size, not a per-tile constant', () async {
       cache.measuredBytes = 3 * 1024 * 1024;
 
@@ -661,6 +712,38 @@ void main() {
           .pruneOrphanStores();
 
       expect(cache.calls, contains('prune:kept'));
+    });
+
+    test('the sweep releases depth pinned to regions that are gone', () async {
+      final depth = _FailingDepthStore();
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          tileCacheServiceProvider.overrideWithValue(cache),
+          regionDepthStoreProvider.overrideWithValue(depth),
+        ],
+      );
+      cache.regionStoreIds = {'downloading'};
+      await repository.createRegion(
+        id: 'kept',
+        name: 'Kept',
+        minLat: 20,
+        maxLat: 21,
+        minLng: -87,
+        maxLng: -86,
+        minZoom: 8,
+        maxZoom: 12,
+        tileCount: 10,
+        sizeBytes: 1024,
+      );
+
+      await container
+          .read(cachedRegionsNotifierProvider.notifier)
+          .pruneOrphanStores();
+
+      // A region with a row, and one still downloading (a store, no row
+      // yet), keep their depth.
+      expect(depth.keptOnSweep, {'kept', 'downloading'});
     });
 
     test('the sweep reports what it reclaimed', () async {

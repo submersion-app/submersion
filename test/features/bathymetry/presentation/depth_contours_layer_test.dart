@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/bathymetry/domain/contour_label_path.dart';
+import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_image.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_providers.dart';
 import 'package:submersion/features/bathymetry/presentation/depth_contours_layer.dart';
@@ -130,6 +131,46 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump();
     expect(requests.length, greaterThan(before));
+  });
+
+  testWidgets('squares already drawn stay drawn while new ones load', (
+    tester,
+  ) async {
+    await pumpLayer(tester);
+    await loadAll(tester);
+    final drawnBefore = {
+      for (final o
+          in tester
+              .widget<OverlayImageLayer>(find.byType(OverlayImageLayer))
+              .overlayImages)
+        (o as OverlayImage).bounds,
+    };
+
+    // A small pan east: most squares stay in view, a new column enters.
+    controller.move(const LatLng(25.05, -80.30), 12);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(pending(), greaterThan(0), reason: 'new squares are loading');
+
+    final view = depthSquaresForView(
+      visible: controller.camera.visibleBounds,
+      center: controller.camera.center,
+      zoom: controller.camera.zoom,
+    );
+    final stillInView = {
+      for (final s in view)
+        if (drawnBefore.contains(s.clip)) s.clip,
+    };
+    final drawnNow = {
+      for (final o
+          in tester
+              .widget<OverlayImageLayer>(find.byType(OverlayImageLayer))
+              .overlayImages)
+        (o as OverlayImage).bounds,
+    };
+    expect(stillInView, isNotEmpty);
+    expect(drawnNow, containsAll(stillInView));
   });
 
   testWidgets('zoomed out past 12, it draws nothing', (tester) async {

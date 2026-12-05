@@ -36,6 +36,9 @@ class DepthContoursLayer extends ConsumerStatefulWidget {
 
 class _DepthContoursLayerState extends ConsumerState<DepthContoursLayer> {
   List<MapDepthSquare>? _squares;
+
+  /// The squares this layer has asked for and still shows; see build.
+  final Set<MapDepthSquare> _admitted = {};
   MapCamera? _shownFor;
   Timer? _settle;
 
@@ -85,13 +88,16 @@ class _DepthContoursLayerState extends ConsumerState<DepthContoursLayer> {
     if (!on) return const SizedBox.shrink();
     _follow(MapCamera.of(context));
 
-    // Watch squares nearest first and stop at the fourth one still loading:
-    // the rest are asked for as those finish, since each finish rebuilds
-    // this layer.
+    // Squares are auto-disposed, so every square admitted earlier and still
+    // in view keeps being watched; otherwise a drawn square would vanish
+    // and render again whenever new ones load. New squares are admitted
+    // nearest first while fewer than four are loading, and each finish
+    // rebuilds this layer to admit the next.
+    final squares = _squares ?? const <MapDepthSquare>[];
+    _admitted.retainAll(squares);
     final loaded = <BathymetryOverlayData>[];
     var loading = 0;
-    for (final square in _squares ?? const <MapDepthSquare>[]) {
-      if (loading >= kDepthMaxInFlight) break;
+    void watch(MapDepthSquare square) {
       final value = ref.watch(mapDepthSquareProvider(square));
       final data = value.valueOrNull;
       if (data != null) {
@@ -99,6 +105,14 @@ class _DepthContoursLayerState extends ConsumerState<DepthContoursLayer> {
       } else if (value.isLoading) {
         loading++;
       }
+    }
+
+    for (final square in squares) {
+      if (_admitted.contains(square)) watch(square);
+    }
+    for (final square in squares) {
+      if (loading >= kDepthMaxInFlight) break;
+      if (_admitted.add(square)) watch(square);
     }
 
     return Stack(

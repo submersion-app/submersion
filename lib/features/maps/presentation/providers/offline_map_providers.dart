@@ -218,13 +218,19 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
 
       // Depth for the region, pinned so it stays offline (issue #5356). A
       // cancel during it discards the region like a cancel during the tiles.
+      // A failure loses the depth alone: the tiles are already here, and
+      // throwing them away over missing depth would cost the diver far more.
       final depth = includeDepth ? _depthStore() : null;
       if (depth != null) {
-        await depth.downloadRegion(
-          regionId,
-          LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng)),
-          isCancelled: () => _cancelledRegionIds.contains(regionId),
-        );
+        try {
+          await depth.downloadRegion(
+            regionId,
+            LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng)),
+            isCancelled: () => _cancelledRegionIds.contains(regionId),
+          );
+        } catch (_) {
+          await _releaseDepth(regionId);
+        }
         if (_cancelledRegionIds.contains(regionId)) {
           await _releaseDepth(regionId);
           await _cacheService.discardRegionDownload(regionId);
@@ -460,10 +466,30 @@ class CachedRegionsNotifier
   /// its row and then drops its in-flight mark: absent from both, its store
   /// would be deleted under a region that exists.
   Future<int> pruneOrphanStores() async {
-    return _cacheService.pruneOrphanRegionStores(
+    final reclaimed = await _cacheService.pruneOrphanRegionStores(
       readKnownRegionIds: () async =>
           (await _repository.getAllRegions()).map((r) => r.id).toSet(),
     );
+    await _pruneOrphanDepth();
+    return reclaimed;
+  }
+
+  /// Lets go of depth pinned to regions that are gone (issue #5356). A
+  /// region keeps its depth while it has a row, or a store and no row yet,
+  /// which is a download still running. Quiet on failure: stray pins only
+  /// keep some grids from eviction.
+  Future<void> _pruneOrphanDepth() async {
+    try {
+      final depth = _ref.read(regionDepthStoreProvider);
+      if (depth == null) return;
+      final keep = {
+        ...(await _repository.getAllRegions()).map((r) => r.id),
+        ...await _cacheService.getRegionStoreIds(),
+      };
+      await depth.releaseRegionsExcept(keep);
+    } catch (_) {
+      // The next sweep tries again.
+    }
   }
 
   /// Update a region's last accessed timestamp.

@@ -42,4 +42,8 @@ class RegionDepthStore {
 
   /// Lets go of [regionId]'s depth (see [BathymetryRegionPinStore]).
   Future<void> releaseRegion(String regionId) => pins.releaseRegion(regionId);
+
+  /// Lets go of the depth of every region not in [keep].
+  Future<void> releaseRegionsExcept(Set<String> keep) =>
+      pins.releaseRegionsExcept(keep);
 }

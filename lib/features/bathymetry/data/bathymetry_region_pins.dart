@@ -43,6 +43,28 @@ class BathymetryRegionPinStore {
     )..where((c) => c.cacheKey.isIn(orphaned))).go();
   });
 
+  /// Lets go of every region not in [keep] (see [releaseRegion]).
+  ///
+  /// For pins whose region vanished without being deleted through the app:
+  /// a backup restore that replaced the main database, or an app that died
+  /// mid-download. Left alone they would keep grids out of the byte budget
+  /// for good.
+  Future<void> releaseRegionsExcept(Set<String> keep) async {
+    for (final regionId in await pinnedRegionIds()) {
+      if (!keep.contains(regionId)) await releaseRegion(regionId);
+    }
+  }
+
+  /// Every region that holds a key.
+  Future<Set<String>> pinnedRegionIds() async {
+    final t = _db.bathymetryRegionPins;
+    final ids = await (_db.selectOnly(
+      t,
+      distinct: true,
+    )..addColumns([t.regionId])).map((r) => r.read(t.regionId)!).get();
+    return ids.toSet();
+  }
+
   /// Every key some region holds.
   Future<Set<String>> pinnedKeys() async {
     final t = _db.bathymetryRegionPins;

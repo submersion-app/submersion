@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -524,9 +523,8 @@ class TileCacheService {
     return total;
   }
 
-  /// One downloadable region per source, each stopped at that source's
-  /// native zoom; a source whose native zoom is below [minZoom] has nothing
-  /// to fetch and is left out.
+  /// One downloadable region per source, each cut to the zooms that source
+  /// has real tiles for ([sourceZoomRange]).
   ///
   /// Each layer is built here, never taken from the caller: FMTC copies it to
   /// its download isolate, and only a layer with a client-free provider can
@@ -541,13 +539,13 @@ class TileCacheService {
     final region = RectangleRegion(LatLngBounds(southWest, northEast));
     return [
       for (final source in sources)
-        if (minZoom <= source.maxNativeZoom)
+        if (sourceZoomRange(source, minZoom, maxZoom) case final zooms)
           region.toDownloadable(
-            minZoom: minZoom,
-            maxZoom: math.min(maxZoom, source.maxNativeZoom),
+            minZoom: zooms.min,
+            maxZoom: zooms.max,
             options: regionDownloadTileLayer(
               source: source,
-              maxZoom: math.min(maxZoom, source.maxNativeZoom).toDouble(),
+              maxZoom: zooms.max.toDouble(),
             ),
           ),
     ];
@@ -632,11 +630,9 @@ class TileCacheService {
       // One source at a time, each its own FMTC download instance: the
       // service's cancel and pause act on whichever instance is running, and
       // a cancelled one closes [controller], which stops the sequence.
-      void start(int index) {
-        if (index >= downloadables.length) {
-          finish();
-          return;
-        }
+      late final void Function(int index) start;
+
+      void launch(int index) {
         _activeDownloadId = DateTime.now().microsecondsSinceEpoch;
         final streams = regionStore.download.startForeground(
           region: downloadables[index],
@@ -669,6 +665,22 @@ class TileCacheService {
           },
         );
       }
+
+      start = (int index) {
+        if (index >= downloadables.length) {
+          finish();
+          return;
+        }
+        // A later source starts from the previous one's onDone, outside the
+        // try below: a failure to start it has to end the stream here, or the
+        // caller's `await for` would wait on it forever.
+        try {
+          launch(index);
+        } catch (e, st) {
+          controller.addError(e, st);
+          finish();
+        }
+      };
 
       start(0);
 

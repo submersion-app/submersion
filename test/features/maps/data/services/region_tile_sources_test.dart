@@ -48,6 +48,23 @@ void main() {
     });
   });
 
+  group('sourceZoomRange', () {
+    const ocean = RegionTileSource.template('o', maxNativeZoom: 13);
+
+    test('keeps a range the source has tiles for', () {
+      expect(sourceZoomRange(ocean, 8, 12), (min: 8, max: 12));
+    });
+
+    test('stops at the source\'s native zoom', () {
+      expect(sourceZoomRange(ocean, 8, 16), (min: 8, max: 13));
+    });
+
+    test('a range wholly above the cap saves the cap level, which the map '
+        'stretches to show those zooms', () {
+      expect(sourceZoomRange(ocean, 14, 16), (min: 13, max: 13));
+    });
+  });
+
   group('RegionDownloadTally', () {
     test('adds each finished source to the next one\'s progress', () {
       final tally = RegionDownloadTally([100, 40]);

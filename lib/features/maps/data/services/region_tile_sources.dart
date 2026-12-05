@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_map/flutter_map.dart';
 
 import 'package:submersion/core/constants/map_style.dart';
@@ -57,6 +59,21 @@ List<RegionTileSource> regionTileSources({
         maxNativeZoom: kNoaaChartMaxNativeZoom,
       ),
   ];
+}
+
+/// The zooms a region download fetches for [source] when the diver picked
+/// [minZoom] to [maxZoom]: that range cut at the source's native zoom.
+///
+/// A range wholly above the cap still saves the cap level, since the map
+/// shows those zooms by stretching it; dropping the source would leave the
+/// region with no tiles of it at all.
+({int min, int max}) sourceZoomRange(
+  RegionTileSource source,
+  int minZoom,
+  int maxZoom,
+) {
+  final cap = source.maxNativeZoom;
+  return (min: math.min(minZoom, cap), max: math.min(maxZoom, cap));
 }
 
 /// One progress figure across a region's sources, which download one after

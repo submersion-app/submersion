@@ -87,6 +87,18 @@ void main() {
       expect(await pins.pinnedKeys(), isEmpty);
     });
 
+    test('regions outside the keep set are released', () async {
+      const old = '25.04,-80.36@8000v5';
+      await putRow(old);
+      await pins.pin('gone', [old]);
+      await pins.pin('kept', ['25.06,-80.36@8000v5']);
+
+      await pins.releaseRegionsExcept({'kept'});
+
+      expect(await pins.pinnedRegionIds(), {'kept'});
+      expect(await keys(), isEmpty, reason: 'the gone region held the row');
+    });
+
     test('releasing leaves a current row to the ordinary cache', () async {
       final current = BathymetryRepository.keyFor(
         const GeoPoint(25.05, -80.35),
