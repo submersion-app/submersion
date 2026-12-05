@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(BackupCalendarView), findsOneWidget);
-    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('Dec 2026'), findsOneWidget);
     // Only the selected day's row.
     expect(find.byType(BackupHistoryTile), findsOneWidget);
     expect(shared.getString('backup_history_view'), 'calendar');

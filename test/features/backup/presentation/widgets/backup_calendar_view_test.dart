@@ -60,7 +60,7 @@ void main() {
       _rec('nov30', DateTime(2026, 11, 30, 2)),
     ]);
 
-    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('Dec 2026'), findsOneWidget);
     expect(find.textContaining('1 backup'), findsOneWidget);
     expect(find.text('row dec5'), findsOneWidget);
     expect(find.text('row nov30'), findsNothing);
@@ -97,7 +97,7 @@ void main() {
 
     await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_left));
     await tester.pumpAndSettle();
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('Nov 2026'), findsOneWidget);
     expect(find.textContaining('row '), findsNothing);
 
     for (var i = 0; i < 27; i++) {
@@ -105,7 +105,7 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(find.text('August 2024'), findsOneWidget);
+    expect(find.text('Aug 2024'), findsOneWidget);
     expect(_arrow(tester, Icons.chevron_left).onPressed, isNull);
     expect(_arrow(tester, Icons.chevron_right).onPressed, isNotNull);
   });
@@ -132,13 +132,13 @@ void main() {
     // Its only backup deleted: the newest backup day left in November.
     await tester.pumpWidget(_app([dec5, nov30]));
     await tester.pumpAndSettle();
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('Nov 2026'), findsOneWidget);
     expect(find.text('row nov30'), findsOneWidget);
 
     // November emptied: the newest backup overall.
     await tester.pumpWidget(_app([dec5]));
     await tester.pumpAndSettle();
-    expect(find.text('December 2026'), findsOneWidget);
+    expect(find.text('Dec 2026'), findsOneWidget);
     expect(find.text('row dec5'), findsOneWidget);
   });
 

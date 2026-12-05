@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/presentation/localizations/week_start_material_localizations.dart';
 import 'package:submersion/features/backup/domain/backup_calendar_days.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_calendar_month.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart';
 
 BackupRecord _rec(DateTime t, {bool pinned = false}) => BackupRecord(
   id: '${t.microsecondsSinceEpoch}',
@@ -40,21 +44,26 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: [
-        WeekStartMaterialLocalizationsDelegate(firstWeekday),
-        ...AppLocalizations.localizationsDelegates,
+    ProviderScope(
+      overrides: [
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: BackupCalendarMonth(
-          month: DateTime(2026, 11),
-          days: _days(),
-          selected: selected,
-          onSelect: onSelect ?? (_) {},
-          onPrevious: onPrevious,
-          onNext: onNext,
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: [
+          WeekStartMaterialLocalizationsDelegate(firstWeekday),
+          ...AppLocalizations.localizationsDelegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: BackupCalendarMonth(
+            month: DateTime(2026, 11),
+            days: _days(),
+            selected: selected,
+            onSelect: onSelect ?? (_) {},
+            onPrevious: onPrevious,
+            onNext: onNext,
+          ),
         ),
       ),
     ),
@@ -65,7 +74,7 @@ Future<void> _pump(
 void main() {
   testWidgets('header names the month', (tester) async {
     await _pump(tester);
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('Nov 2026'), findsOneWidget);
   });
 
   testWidgets('weekday headers follow the week start', (tester) async {

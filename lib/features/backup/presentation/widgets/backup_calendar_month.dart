@@ -3,15 +3,17 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/presentation/localizations/week_start_material_localizations.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/foreground_on.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/backup/domain/backup_calendar_days.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// One month of the backup calendar (issue #5398): a day with a backup is
 /// filled, shows how many when there are 2 or more, and a pin when it holds
 /// a pinned backup. Only backup days can be tapped.
-class BackupCalendarMonth extends StatelessWidget {
+class BackupCalendarMonth extends ConsumerWidget {
   /// The first of the month shown.
   final DateTime month;
 
@@ -48,9 +50,11 @@ class BackupCalendarMonth extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    // Dates follow the diver's date format preference (#1512).
+    final units = ref.watch(unitFormatterProvider);
     final locale = Localizations.localeOf(context).toString();
     final firstWeekday = firstWeekdayOf(context);
     final weekdays = weekdaysFrom(firstWeekday);
@@ -66,6 +70,7 @@ class BackupCalendarMonth extends StatelessWidget {
       return _DayCell(
         key: dayKey(date),
         date: date,
+        dateLabel: units.formatDate(date),
         day: days[date],
         selected: date == selected,
         onTap: () => onSelect(date),
@@ -86,7 +91,7 @@ class BackupCalendarMonth extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  DateFormat.yMMMM(locale).format(firstOfMonth),
+                  units.formatMonthYear(firstOfMonth),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium,
                 ),
@@ -143,6 +148,9 @@ class BackupCalendarMonth extends StatelessWidget {
 
 class _DayCell extends StatelessWidget {
   final DateTime date;
+
+  /// [date] in the diver's date format, for the screen reader label.
+  final String dateLabel;
   final BackupDay? day;
   final bool selected;
   final VoidCallback onTap;
@@ -150,6 +158,7 @@ class _DayCell extends StatelessWidget {
   const _DayCell({
     super.key,
     required this.date,
+    required this.dateLabel,
     required this.day,
     required this.selected,
     required this.onTap,
@@ -176,12 +185,8 @@ class _DayCell extends StatelessWidget {
     final ink = foregroundOn(scheme, fill);
     final small = theme.textTheme.labelSmall?.copyWith(color: ink);
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toString();
     final label = [
-      l10n.backup_calendar_dayLabel(
-        DateFormat.yMMMMEEEEd(locale).format(date),
-        day.count,
-      ),
+      l10n.backup_calendar_dayLabel(dateLabel, day.count),
       if (day.hasPinned) l10n.backup_calendar_pinned,
     ].join(', ');
 
