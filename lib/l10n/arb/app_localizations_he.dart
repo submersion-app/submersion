@@ -10461,6 +10461,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'בטל את נעילת הצלילה כדי להוסיף לה תמונות.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'בטל את נעילת הפריט כדי להוסיף לו תמונות.';
+
+  @override
   String get diveLog_numbering_actions => 'פעולות';
 
   @override
@@ -40827,10 +40831,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'לא ניתן לקרוא את הקובץ';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'כדי לקשר תמונות וסרטונים, שחרר אותם במסך מדיה, בצלילה או באתר צלילה';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

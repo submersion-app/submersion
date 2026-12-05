@@ -16754,6 +16754,12 @@ abstract class AppLocalizations {
   /// **'Unlock this dive to add photos.'**
   String get diveLog_media_dropUnlockHint;
 
+  /// Shown when photos are dropped on a gear item that is locked, on its page or in the list's detail pane: an item is changed only while unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this item to add photos.'**
+  String get equipment_photos_dropUnlockHint;
+
   /// No description provided for @diveLog_numbering_actions.
   ///
   /// In en, this message translates to:
@@ -65310,12 +65316,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not read file'**
   String get dropTarget_error_readFailed;
-
-  /// Snackbar when photos or videos are dropped on a screen that cannot take them
-  ///
-  /// In en, this message translates to:
-  /// **'To link photos and videos, drop them on Media, a dive or a dive site'**
-  String get dropTarget_error_mediaNeedsDestination;
 
   /// Snackbar after a share-sheet import that skipped files it could not read, while the rest were imported
   ///

@@ -10145,6 +10145,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_media_dropUnlockHint => '请先解锁此潜水，再添加照片。';
 
   @override
+  String get equipment_photos_dropUnlockHint => '请先解锁此装备，再添加照片。';
+
+  @override
   String get diveLog_numbering_actions => '操作';
 
   @override
@@ -39323,10 +39326,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => '无法读取文件';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      '要关联照片和视频，请将它们拖放到媒体、潜水或潜点上';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

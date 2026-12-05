@@ -10294,6 +10294,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_media_dropUnlockHint => '写真を追加するには、このダイブのロックを解除してください。';
 
   @override
+  String get equipment_photos_dropUnlockHint => '写真を追加するには、この器材のロックを解除してください。';
+
+  @override
   String get diveLog_numbering_actions => '操作';
 
   @override
@@ -40030,10 +40033,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'ファイルを読み込めませんでした';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      '写真や動画をリンクするには、メディア、ダイブ、ダイブサイトのいずれかにドロップしてください';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

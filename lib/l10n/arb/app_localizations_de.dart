@@ -10683,6 +10683,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Entsperre diesen Tauchgang, um Fotos hinzuzufügen.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Entsperre dieses Ausrüstungsteil, um Fotos hinzuzufügen.';
+
+  @override
   String get diveLog_numbering_actions => 'Aktionen';
 
   @override
@@ -41747,10 +41751,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'Datei konnte nicht gelesen werden';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'Um Fotos und Videos zu verknüpfen, lege sie unter Medien, auf einem Tauchgang oder auf einem Tauchplatz ab';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

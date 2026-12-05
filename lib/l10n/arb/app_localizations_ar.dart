@@ -10869,6 +10869,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'افتح قفل هذه الغطسة لإضافة صور إليها.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'افتح قفل هذه المعدة لإضافة صور إليها.';
+
+  @override
   String get diveLog_numbering_actions => 'الإجراءات';
 
   @override
@@ -42404,10 +42408,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'تعذرت قراءة الملف';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'لربط الصور ومقاطع الفيديو، أفلتها على شاشة الوسائط أو على غطسة أو موقع غطس';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

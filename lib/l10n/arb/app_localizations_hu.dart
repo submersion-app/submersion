@@ -10666,6 +10666,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Oldd fel a merülés zárolását, hogy fotókat adhass hozzá.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Oldd fel a felszerelés zárolását, hogy fotókat adhass hozzá.';
+
+  @override
   String get diveLog_numbering_actions => 'Műveletek';
 
   @override
@@ -41599,10 +41603,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'A fájl nem olvasható';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'A fotók és videók csatolásához ejtsd őket a Média képernyőre, egy merülésre vagy egy merülőhelyre';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

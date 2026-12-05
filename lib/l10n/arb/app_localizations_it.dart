@@ -10694,6 +10694,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sblocca questa immersione per aggiungervi foto.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Sblocca questa attrezzatura per aggiungervi foto.';
+
+  @override
   String get diveLog_numbering_actions => 'Azioni';
 
   @override
@@ -41843,10 +41847,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'Impossibile leggere il file';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'Per collegare foto e video, rilasciali su Media, su un\'immersione o su un sito';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

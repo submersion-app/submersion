@@ -10622,6 +10622,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Ontgrendel deze duik om er foto\'s aan toe te voegen.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Ontgrendel dit uitrustingsstuk om er foto\'s aan toe te voegen.';
+
+  @override
   String get diveLog_numbering_actions => 'Acties';
 
   @override
@@ -41554,10 +41558,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'Kan bestand niet lezen';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'Sleep foto\'s en video\'s naar Media, een duik of een duikstek om ze te koppelen';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

@@ -10719,6 +10719,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Déverrouillez cette plongée pour y ajouter des photos.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Déverrouillez cet équipement pour y ajouter des photos.';
+
+  @override
   String get diveLog_numbering_actions => 'Actions';
 
   @override
@@ -41933,10 +41937,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'Impossible de lire le fichier';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'Pour lier des photos et des vidéos, déposez-les sur Médias, une plongée ou un site';
 
   @override
   String dropTarget_error_someUnreadable(int count) {

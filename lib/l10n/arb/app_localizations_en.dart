@@ -10529,6 +10529,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_media_dropUnlockHint => 'Unlock this dive to add photos.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Unlock this item to add photos.';
+
+  @override
   String get diveLog_numbering_actions => 'Actions';
 
   @override
@@ -41155,10 +41159,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'Could not read file';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'To link photos and videos, drop them on Media, a dive or a dive site';
 
   @override
   String dropTarget_error_someUnreadable(int count) {
