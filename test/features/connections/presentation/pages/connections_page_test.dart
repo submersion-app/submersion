@@ -1199,6 +1199,49 @@ void main() {
       });
     }
 
+    testWidgets('opening in Around, then Everything still fits the cards', (
+      tester,
+    ) async {
+      const size = Size(390, 844);
+      await _pump(
+        tester,
+        size: size,
+        locale: const Locale('de'),
+        location: '/insights/connections?mode=around',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alles'));
+      await tester.pumpAndSettle();
+      for (final id in const ['circle', 'where']) {
+        expect(
+          tester.getBottomLeft(find.byKey(ValueKey('preset-$id'))).dy,
+          lessThanOrEqualTo(size.height),
+        );
+      }
+    });
+
+    testWidgets('a sheet the diver moved is not raised on Everything', (
+      tester,
+    ) async {
+      const size = Size(390, 844);
+      await _pump(
+        tester,
+        size: size,
+        locale: const Locale('de'),
+        location: '/insights/connections?mode=around',
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const ValueKey('connections-tab-view')),
+        const Offset(0, 120),
+      );
+      await tester.pumpAndSettle();
+      final moved = panelTop(tester);
+      await tester.tap(find.text('Alles'));
+      await tester.pumpAndSettle();
+      expect(panelTop(tester), closeTo(moved, 2));
+    });
+
     for (final locale in const ['de', 'fr']) {
       testWidgets('a longer $locale hint still shows the first map cards', (
         tester,

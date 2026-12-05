@@ -136,12 +136,19 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
   bool _sheetFitScheduled = false;
 
   /// Raises the sheet, once and never past [_sheetHalf], until the first
-  /// row of maps is on screen. Does nothing when the cards are not showing
-  /// (Around mode, another tab) or already fit.
+  /// row of maps is on screen. When the cards are not showing yet (the page
+  /// opened in Around mode or on another tab), a later build tries again,
+  /// but only while the sheet still sits where it opened: a diver who has
+  /// moved it keeps the size they chose.
   void _fitSheetToFirstMaps(double bodyHeight) {
     if (!mounted || !_sheet.isAttached || bodyHeight <= 0) return;
+    void retryLater() {
+      final opening = _sheetOpening ?? _sheetInitial;
+      if ((_sheet.size - opening).abs() < 0.005) _sheetFitScheduled = false;
+    }
+
     final body = _sheetBodyKey.currentContext?.findRenderObject();
-    if (body is! RenderBox || !body.hasSize) return;
+    if (body is! RenderBox || !body.hasSize) return retryLater();
     // Cards in a row keep their own heights, so the row ends at the lowest.
     double? cardBottom;
     for (final key in _firstMapsKeys) {
@@ -150,7 +157,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
       final bottom = card.localToGlobal(Offset(0, card.size.height)).dy;
       if (cardBottom == null || bottom > cardBottom) cardBottom = bottom;
     }
-    if (cardBottom == null) return;
+    if (cardBottom == null) return retryLater();
     final needed = cardBottom - body.localToGlobal(Offset.zero).dy + Spacing.s8;
     final fit = (needed / bodyHeight)
         .clamp(_sheetInitial, _sheetHalf)
