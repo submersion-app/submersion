@@ -389,11 +389,15 @@ class IdentificationCropStore {
       for (var i = 1; i < segment.length; i += 2)
         int.parse(segment.substring(i, i + 2), radix: 16),
     ];
+    final String id;
     try {
-      return utf8.decode(bytes);
+      id = utf8.decode(bytes);
     } on FormatException {
       return segment;
     }
+    // Only a name this store writes: `~61` decodes to `a`, which is stored
+    // as `a`, so `~61` is some other folder and keeps its own name.
+    return _segmentForId(id) == segment ? id : segment;
   }
 }
 

@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_mirror_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
@@ -261,6 +263,11 @@ void main() {
     tester,
   ) async {
     final import = _MissingCopyImport(dir);
+    final warnings = <LogEntry>[];
+    final sub = LoggerService.logStream.listen((entry) {
+      if (entry.message.contains('copied scan')) warnings.add(entry);
+    });
+    addTearDown(sub.cancel);
     final page = await pumpNewDivePage(
       tester,
       request: NewDiveRequest(prefill: DivePrefill(photoPath: scan.path)),
@@ -280,7 +287,13 @@ void main() {
       () => location(page.router) == '/home',
       reason: 'cancelled new dive pops back to home',
     );
+    // The delete is real IO started fire and forget: give it real time,
+    // longer than every retry together, to finish or to report.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
 
+    expect(warnings, isEmpty, reason: 'a copy already gone is not a failure');
     expect(scan.existsSync(), isTrue);
   });
 

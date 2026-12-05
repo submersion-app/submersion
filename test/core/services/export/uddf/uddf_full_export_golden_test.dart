@@ -44,9 +44,6 @@ void main() {
     '<datetime>GENERATED</datetime>',
   );
 
-  String normalizeLineEndings(String text) =>
-      text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-
   Future<String> export() async => stable(
     await UddfFullExportService().generateAllDataXmlForTest(
       dives: UddfFullExportFixture.dives,
@@ -78,20 +75,14 @@ void main() {
       await golden.parent.create(recursive: true);
       await golden.writeAsString(xml);
     }
-    expect(
-      normalizeLineEndings(xml),
-      normalizeLineEndings(await golden.readAsString()),
-    );
+    expect(xml, await golden.readAsString());
   });
 
   for (final chunkSize in [1, 2, 3, 50]) {
     test('a backup read $chunkSize dives at a time is the same '
         'document', () async {
       final reads = <List<String>>[];
-      expect(
-        normalizeLineEndings(await streamed(chunkSize, reads)),
-        normalizeLineEndings(await golden.readAsString()),
-      );
+      expect(await streamed(chunkSize, reads), await golden.readAsString());
     });
   }
 
@@ -114,10 +105,7 @@ void main() {
           ],
         ),
       );
-      expect(
-        normalizeLineEndings(xml),
-        normalizeLineEndings(await golden.readAsString()),
-      );
+      expect(xml, await golden.readAsString());
     },
   );
 

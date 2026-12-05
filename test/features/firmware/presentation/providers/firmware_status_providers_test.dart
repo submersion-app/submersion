@@ -203,13 +203,26 @@ void main() {
 String _withOlderSealRelease(String json) {
   final doc = jsonDecode(json) as Map<String, dynamic>;
   final models = (doc['models'] as List).cast<Map<String, dynamic>>();
-  final seal = models.firstWhere((m) => m['id'] == 'example-dpv');
-  final releases = (seal['releases'] as List).cast<Map<String, dynamic>>();
-  releases.add({
-    'version': '2.3.0',
-    'source': 'https://example.com/seal-2/firmware',
+  expect(models.where((m) => m['id'] == 'example-dpv'), hasLength(1));
+  return const JsonEncoder.withIndent('  ').convert({
+    ...doc,
+    'models': [
+      for (final model in models)
+        if (model['id'] == 'example-dpv')
+          {
+            ...model,
+            'releases': [
+              ...(model['releases'] as List),
+              {
+                'version': '2.3.0',
+                'source': 'https://example.com/seal-2/firmware',
+              },
+            ],
+          }
+        else
+          model,
+    ],
   });
-  return const JsonEncoder.withIndent('  ').convert(doc);
 }
 
 class _FixedCatalogue extends FirmwareCatalogueNotifier {

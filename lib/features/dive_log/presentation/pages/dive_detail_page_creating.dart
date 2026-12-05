@@ -129,6 +129,9 @@ mixin _DiveDetailPageCreating
       try {
         await File(path).delete();
         return;
+      } on PathNotFoundException {
+        // Already gone, which is what this was for.
+        return;
       } on FileSystemException catch (error, stackTrace) {
         if (attempt == _photoDeleteAttempts) {
           _log.warning(

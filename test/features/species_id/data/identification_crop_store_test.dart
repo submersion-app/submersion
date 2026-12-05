@@ -212,6 +212,15 @@ void main() {
     });
   });
 
+  test('a hex name the store would not write keeps its own name', () async {
+    // `a` is stored as `a`, so a folder `~61` is not media `a`.
+    final stray = Directory(p.join((await store.root()).path, '~61'));
+    await stray.create(recursive: true);
+    await File(p.join(stray.path, 'i1.jpg')).writeAsBytes(jpeg);
+
+    expect(await store.mediaWithFiles(), ['~61']);
+  });
+
   test('a malformed encoded file name is passed through unchanged', () async {
     final mediaDir = Directory(p.join((await store.root()).path, 'm1'));
     await mediaDir.create(recursive: true);
