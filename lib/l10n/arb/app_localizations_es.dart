@@ -1804,6 +1804,33 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String o2Toxicity_esotStart(Object value) {
+    return 'Inicio: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Previo: $count días',
+      one: 'Previo: 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count días esta inmersión',
+      one: '+1 día esta inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Previo: $value OTU';
   }

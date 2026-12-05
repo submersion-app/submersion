@@ -372,6 +372,23 @@
   "o2Toxicity_esotSemantics": "{label}: {value} מתוך {limit} ESOT, {percent} אחוזים",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
   "o2Toxicity_esotDaysSemantics": "{label}, {percent} אחוזים",
+  "o2Toxicity_esotStart": "התחלה: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{קודם: יום אחד} other{קודם: {count} ימים}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+יום אחד בצלילה זו} other{+{count} ימים בצלילה זו}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "קודם: {value} OTU",
   "o2Toxicity_start": "התחלה: {value} OTU",
   "o2Toxicity_thisDive": "צלילה זו",

@@ -2804,6 +2804,24 @@ abstract class AppLocalizations {
   /// **'{label}, {percent} percent'**
   String o2Toxicity_esotDaysSemantics(Object label, Object percent);
 
+  /// No description provided for @o2Toxicity_esotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: {value} ESOT'**
+  String o2Toxicity_esotStart(Object value);
+
+  /// No description provided for @o2Toxicity_esotPriorDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Prior: 1 day} other{Prior: {count} days}}'**
+  String o2Toxicity_esotPriorDays(int count);
+
+  /// No description provided for @o2Toxicity_esotAddedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 day this dive} other{+{count} days this dive}}'**
+  String o2Toxicity_esotAddedDays(int count);
+
   /// No description provided for @o2Toxicity_prior.
   ///
   /// In en, this message translates to:

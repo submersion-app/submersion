@@ -56,11 +56,13 @@ class OtuLimitProgressRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     // Nothing left for the day (a 0 limit) reads as full.
     final percent = limit > 0 ? (value / limit) * 100 : 100.0;
-    final color = advisory
-        ? StatusColors.of(context).warn.accent
-        : limitIsAllowed && limit > 0 && value <= limit && percent >= 100
-        ? _limitColor(80, colorScheme)
-        : _limitColor(percent, colorScheme);
+    final color = colorFor(
+      context,
+      value: value,
+      limit: limit,
+      advisory: advisory,
+      limitIsAllowed: limitIsAllowed,
+    );
     final percentText = '${percent.toStringAsFixed(0)}%';
 
     return Semantics(
@@ -115,6 +117,26 @@ class OtuLimitProgressRow extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// The colour of [value] against [limit]: green, amber, orange, then the
+  /// error colour at the limit. An [advisory] row is the theme's warning
+  /// colour, and with [limitIsAllowed] reaching the limit exactly reads
+  /// orange, not red.
+  static Color colorFor(
+    BuildContext context, {
+    required double value,
+    required double limit,
+    bool advisory = false,
+    bool limitIsAllowed = false,
+  }) {
+    if (advisory) return StatusColors.of(context).warn.accent;
+    final colorScheme = Theme.of(context).colorScheme;
+    final percent = limit > 0 ? (value / limit) * 100 : 100.0;
+    if (limitIsAllowed && limit > 0 && value <= limit && percent >= 100) {
+      return _limitColor(80, colorScheme);
+    }
+    return _limitColor(percent, colorScheme);
   }
 
   static Color _limitColor(double percent, ColorScheme colorScheme) {

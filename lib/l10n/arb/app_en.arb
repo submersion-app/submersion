@@ -1085,6 +1085,30 @@
       }
     }
   },
+  "o2Toxicity_esotStart": "Start: {value} ESOT",
+  "@o2Toxicity_esotStart": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Prior: 1 day} other{Prior: {count} days}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+1 day this dive} other{+{count} days this dive}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Prior: {value} OTU",
   "@o2Toxicity_prior": {
     "placeholders": {

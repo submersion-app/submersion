@@ -372,6 +372,23 @@
   "o2Toxicity_esotSemantics": "{label}: {value} van {limit} ESOT, {percent} procent",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
   "o2Toxicity_esotDaysSemantics": "{label}, {percent} procent",
+  "o2Toxicity_esotStart": "Start: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Eerder: 1 dag} other{Eerder: {count} dagen}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+1 dag deze duik} other{+{count} dagen deze duik}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Eerder: {value} OTU",
   "o2Toxicity_start": "Start: {value} OTU",
   "o2Toxicity_thisDive": "Deze duik",

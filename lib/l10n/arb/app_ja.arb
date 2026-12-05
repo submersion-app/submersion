@@ -508,6 +508,23 @@
   "o2Toxicity_esotSemantics": "{label}：{limit} ESOT中{value} ESOT、{percent}パーセント",
   "o2Toxicity_esotValueSemantics": "{label}：{value} ESOT",
   "o2Toxicity_esotDaysSemantics": "{label}、{percent}パーセント",
+  "o2Toxicity_esotStart": "開始時：{value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{それまで：1日} other{それまで：{count}日}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{このダイブで+1日} other{このダイブで+{count}日}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "それまで：{value} OTU",
   "o2Toxicity_start": "開始時：{value} OTU",
   "o2Toxicity_thisDive": "このダイブ",

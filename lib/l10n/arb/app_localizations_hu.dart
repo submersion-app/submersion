@@ -1802,6 +1802,33 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String o2Toxicity_esotStart(Object value) {
+    return 'Kezdet: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Korábbi: $count nap',
+      one: 'Korábbi: 1 nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count nap ezen a merülésen',
+      one: '+1 nap ezen a merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Korábbi: $value OTU';
   }

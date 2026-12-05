@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/o2_stacked_limit_bar.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/otu_limit_progress_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -24,12 +25,24 @@ class EsotSection extends StatelessWidget {
   /// with another source). The dose row is then the carried start plus it.
   final double? ownEsot;
 
+  /// Whether to draw the rows as the profile panel's OTU bars are drawn:
+  /// what came before the dive in grey, what the dive added up to the
+  /// cursor growing over it, and footers naming both. The dive's own row is
+  /// then left out, since the footers give it.
+  final bool stacked;
+
+  /// How far through the dive the profile cursor is, 0 to 1. In [stacked]
+  /// rows the diving days the dive added fill by it.
+  final double? selectedProgress;
+
   const EsotSection({
     super.key,
     required this.status,
     this.showThisDive = true,
     this.selectedEsot,
     this.ownEsot,
+    this.stacked = false,
+    this.selectedProgress,
   });
 
   @override
@@ -43,14 +56,22 @@ class EsotSection extends StatelessWidget {
     );
 
     final cursor = selectedEsot;
+    // Stacked rows read the dive's end and draw the cursor over it, as the
+    // OTU bars do; plain rows read the cursor's dose in place of the end.
+    final own = stacked ? ownEsot : cursor ?? ownEsot;
     // Rounded up against its cap, so a dose a fraction over never reads as
     // exactly at it.
-    final own = cursor ?? ownEsot;
     final dose = (own == null ? status.end.dose : status.start.dose + own)
         .ceilToDouble();
     final shownOwn = own ?? status.esot;
     final cap = run.dayCap;
     final dosePercent = cap > 0 ? dose / cap * 100 : 100.0;
+    final doseSemantics = l10n.o2Toxicity_esotSemantics(
+      l10n.o2Toxicity_esotDose,
+      dose.toStringAsFixed(0),
+      cap.toStringAsFixed(0),
+      dosePercent.toStringAsFixed(0),
+    );
 
     // Past Table 2 is advice, not a limit, unless the run is also over the
     // days its highest dose allows.
@@ -63,13 +84,87 @@ class EsotSection extends StatelessWidget {
     final daysPercent = run.allowedDays > 0
         ? run.days / run.allowedDays * 100
         : 100.0;
+    final daysSemantics = l10n.o2Toxicity_esotDaysSemantics(
+      daysLabel,
+      daysPercent.toStringAsFixed(0),
+    );
+    final daysColor = OtuLimitProgressRow.colorFor(
+      context,
+      value: run.days.toDouble(),
+      limit: run.allowedDays.toDouble(),
+      advisory: advisory,
+      limitIsAllowed: true,
+    );
+
+    final List<Widget> rows;
+    if (stacked) {
+      final start = status.start.dose;
+      final atCursor = cursor == null ? '' : '${cursor.toStringAsFixed(0)} / ';
+      final added = status.addedDays.clamp(0, run.days);
+      final priorDays = run.days - added;
+      final progress = selectedProgress?.clamp(0.0, 1.0);
+      // A run past its allowance is drawn against its own days, so the days
+      // it is over by still show past the grey.
+      final dayScale = run.days > run.allowedDays ? run.days : run.allowedDays;
+      rows = [
+        O2StackedLimitSection(
+          label: l10n.o2Toxicity_esotDose,
+          headerValue:
+              '$atCursor${dose.toStringAsFixed(0)} / '
+              '${cap.toStringAsFixed(0)} ESOT',
+          color: OtuLimitProgressRow.colorFor(context, value: dose, limit: cap),
+          semanticsLabel: doseSemantics,
+          totalFraction: cap > 0 ? dose / cap : 1.0,
+          priorFraction: cap > 0 ? start / cap : 1.0,
+          cursorFraction: cursor != null && cap > 0 ? cursor / cap : null,
+          priorLabel: l10n.o2Toxicity_esotStart(start.toStringAsFixed(0)),
+          addedLabel: l10n.o2Toxicity_addedThisDive(
+            shownOwn.toStringAsFixed(0),
+          ),
+        ),
+        const SizedBox(height: Spacing.s8),
+        O2StackedLimitSection(
+          label: daysLabel,
+          headerValue: '${daysPercent.toStringAsFixed(0)}%',
+          color: daysColor,
+          semanticsLabel: daysSemantics,
+          totalFraction: dayScale > 0 ? run.days / dayScale : 1.0,
+          priorFraction: dayScale > 0 ? priorDays / dayScale : 1.0,
+          cursorFraction: progress != null && added > 0 && dayScale > 0
+              ? added * progress / dayScale
+              : null,
+          priorLabel: l10n.o2Toxicity_esotPriorDays(priorDays),
+          addedLabel: l10n.o2Toxicity_esotAddedDays(added),
+        ),
+      ];
+    } else {
+      rows = [
+        OtuLimitProgressRow(
+          label: l10n.o2Toxicity_esotDose,
+          value: dose,
+          limit: cap,
+          unit: 'ESOT',
+          semanticsLabel: doseSemantics,
+        ),
+        const SizedBox(height: Spacing.s6),
+        OtuLimitProgressRow(
+          label: daysLabel,
+          value: run.days.toDouble(),
+          limit: run.allowedDays.toDouble(),
+          advisory: advisory,
+          limitIsAllowed: true,
+          showValues: false,
+          semanticsLabel: daysSemantics,
+        ),
+      ];
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.o2Toxicity_esotTitle, style: textTheme.bodyMedium),
         const SizedBox(height: Spacing.s8),
-        if (showThisDive) ...[
+        if (showThisDive && !stacked) ...[
           Semantics(
             label: l10n.o2Toxicity_esotValueSemantics(
               l10n.o2Toxicity_thisDive,
@@ -98,31 +193,7 @@ class EsotSection extends StatelessWidget {
           ),
           const SizedBox(height: Spacing.s6),
         ],
-        OtuLimitProgressRow(
-          label: l10n.o2Toxicity_esotDose,
-          value: dose,
-          limit: cap,
-          unit: 'ESOT',
-          semanticsLabel: l10n.o2Toxicity_esotSemantics(
-            l10n.o2Toxicity_esotDose,
-            dose.toStringAsFixed(0),
-            cap.toStringAsFixed(0),
-            dosePercent.toStringAsFixed(0),
-          ),
-        ),
-        const SizedBox(height: Spacing.s6),
-        OtuLimitProgressRow(
-          label: daysLabel,
-          value: run.days.toDouble(),
-          limit: run.allowedDays.toDouble(),
-          advisory: advisory,
-          limitIsAllowed: true,
-          showValues: false,
-          semanticsLabel: l10n.o2Toxicity_esotDaysSemantics(
-            daysLabel,
-            daysPercent.toStringAsFixed(0),
-          ),
-        ),
+        ...rows,
         if (status.end.isMinimum) ...[
           const SizedBox(height: Spacing.s4),
           Text(l10n.o2Toxicity_esotMinimum, style: noteStyle),

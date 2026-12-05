@@ -372,6 +372,23 @@
   "o2Toxicity_esotSemantics": "{label}：{limit} ESOT 中的 {value}，{percent} 百分比",
   "o2Toxicity_esotValueSemantics": "{label}：{value} ESOT",
   "o2Toxicity_esotDaysSemantics": "{label}，{percent} 百分比",
+  "o2Toxicity_esotStart": "起始：{value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{此前：1天} other{此前：{count}天}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{本次潜水 +1天} other{本次潜水 +{count}天}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "此前：{value} OTU",
   "o2Toxicity_start": "起始：{value} OTU",
   "o2Toxicity_thisDive": "本次潜水",

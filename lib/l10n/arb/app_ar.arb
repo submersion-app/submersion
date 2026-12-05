@@ -372,6 +372,23 @@
   "o2Toxicity_esotSemantics": "{label}: {value} من {limit} ESOT، {percent} بالمئة",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
   "o2Toxicity_esotDaysSemantics": "{label}، {percent} بالمئة",
+  "o2Toxicity_esotStart": "البداية: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{سابق: يوم واحد} two{سابق: يومان} few{سابق: {count} أيام} many{سابق: {count} يومًا} other{سابق: {count} يوم}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+يوم واحد في هذه الغطسة} two{+يومان في هذه الغطسة} few{+{count} أيام في هذه الغطسة} many{+{count} يومًا في هذه الغطسة} other{+{count} يوم في هذه الغطسة}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "سابق: {value} OTU",
   "o2Toxicity_start": "البداية: {value} OTU",
   "o2Toxicity_thisDive": "هذه الغطسة",

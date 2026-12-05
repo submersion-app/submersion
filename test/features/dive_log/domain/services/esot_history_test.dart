@@ -273,6 +273,50 @@ void main() {
     });
   });
 
+  group('days a dive adds to the run', () {
+    int added(List<EsotDive> dives, String id) => esotStatusFor(
+      dives: dives,
+      diveId: id,
+      windowStart: _windowStart,
+    )!.addedDays;
+
+    test('the first counted dive of a day adds that day', () {
+      final dives = [_dive('a', _at(1, 9)), _dive('b', _at(2, 9))];
+      expect(added(dives, 'a'), 1);
+      expect(added(dives, 'b'), 1);
+    });
+
+    test('a second dive on a counted day adds none', () {
+      final dives = [_dive('a', _at(1, 9)), _dive('b', _at(1, 14))];
+      expect(added(dives, 'b'), 0);
+    });
+
+    test('an air dive adds none', () {
+      final dives = [_dive('a', _at(1, 9), gas: EsotGas.air)];
+      expect(added(dives, 'a'), 0);
+    });
+
+    test('a dive across midnight adds both days', () {
+      final dives = [_dive('a', _at(1, 23, 30), minutes: 60)];
+      expect(added(dives, 'a'), 2);
+    });
+
+    test('the first day of a new run adds one', () {
+      final dives = [
+        _dive('a', _at(1, 9)),
+        _dive('b', _at(2, 9)),
+        _dive('c', _at(6, 9)),
+      ];
+      final status = esotStatusFor(
+        dives: dives,
+        diveId: 'c',
+        windowStart: _windowStart,
+      )!;
+      expect(status.run.days, 1);
+      expect(status.addedDays, 1);
+    });
+  });
+
   test('the fold grows linearly with the number of dives', () {
     // Four dives a day over a long trip, read for its last dive. A fold that
     // re-read earlier dives per dive would take ~100x as long for 10x the

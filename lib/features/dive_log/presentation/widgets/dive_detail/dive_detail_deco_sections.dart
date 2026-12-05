@@ -3,6 +3,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/dive_3d_page.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_progress.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/esot_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -170,6 +171,7 @@ _decoPanelCards(
             selectedPointIndex < esotCurve.length
         ? esotCurve[selectedPointIndex]
         : null,
+    selectedProgress: profileProgressAt(chartProfile, selectedPointIndex),
   );
 
   // A rebreather loop the analysis could not model (#2593): say why in place

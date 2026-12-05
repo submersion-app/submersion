@@ -372,6 +372,23 @@
   "o2Toxicity_esotSemantics": "{label}: {value} / {limit} ESOT, {percent} százalék",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
   "o2Toxicity_esotDaysSemantics": "{label}, {percent} százalék",
+  "o2Toxicity_esotStart": "Kezdet: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Korábbi: 1 nap} other{Korábbi: {count} nap}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+1 nap ezen a merülésen} other{+{count} nap ezen a merülésen}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Korábbi: {value} OTU",
   "o2Toxicity_start": "Kezdet: {value} OTU",
   "o2Toxicity_thisDive": "Ez a merülés",

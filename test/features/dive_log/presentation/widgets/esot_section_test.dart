@@ -7,6 +7,7 @@ import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/esot_section.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/o2_stacked_limit_bar.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/o2_toxicity_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -23,8 +24,10 @@ EsotStatus _status({
   double highest = 267,
   bool isMinimum = false,
   bool rebreather = false,
+  int addedDays = 1,
 }) => EsotStatus(
   esot: esot,
+  addedDays: addedDays,
   start: EsotDose(dose: start, exposureHours: 1, isMinimum: isMinimum),
   end: EsotDose(
     dose: start + esot,
@@ -63,19 +66,34 @@ void main() {
       "DMAC 35's limits were not written for recreational rebreather diving.";
   const advisor = '7+ days: see a diving medical advisor';
 
-  Widget section(EsotStatus status, {bool showThisDive = true, double? at}) =>
-      localizedMaterialApp(
-        locale: const Locale('en'),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: EsotSection(
-              status: status,
-              showThisDive: showThisDive,
-              selectedEsot: at,
-            ),
-          ),
+  Widget section(
+    EsotStatus status, {
+    bool showThisDive = true,
+    double? at,
+    bool stacked = false,
+    double? progress,
+  }) => localizedMaterialApp(
+    locale: const Locale('en'),
+    home: Scaffold(
+      body: SingleChildScrollView(
+        child: EsotSection(
+          status: status,
+          showThisDive: showThisDive,
+          selectedEsot: at,
+          stacked: stacked,
+          selectedProgress: progress,
         ),
-      );
+      ),
+    ),
+  );
+
+  // The bar's segment under the section row labelled [label].
+  Finder segment(String label, Key key) => find.descendant(
+    of: find
+        .ancestor(of: find.text(label), matching: find.byType(Column))
+        .first,
+    matching: find.byKey(key),
+  );
 
   testWidgets('day 3 reads the dose against the 500 cap and the days', (
     tester,
@@ -170,6 +188,98 @@ void main() {
     expect(find.text('150 / 500 ESOT (30%)'), findsOneWidget);
   });
 
+  group('stacked, as the OTU bars in the profile panel', () {
+    // The test surface is 800 wide, so the bars are too.
+    const width = 800.0;
+    const days = 'Diving days: 3 of 7';
+
+    testWidgets('reads the carried dose and this dive apart', (tester) async {
+      await tester.pumpWidget(
+        section(_status(start: 100, esot: 150), stacked: true),
+      );
+
+      expect(find.text('250 / 500 ESOT'), findsOneWidget);
+      expect(find.text('Start: 100 ESOT'), findsOneWidget);
+      expect(find.text('+150 this dive'), findsOneWidget);
+      expect(find.text(days), findsOneWidget);
+      expect(find.text('Prior: 2 days'), findsOneWidget);
+      expect(find.text('+1 day this dive'), findsOneWidget);
+      // The footers say what the dive added, so the dive row is not repeated.
+      expect(find.text('This Dive'), findsNothing);
+      expect(
+        tester.getSize(segment('Since 12 h rest', O2StackedLimitBar.priorKey)),
+        const Size(width * 100 / 500, 16),
+      );
+      expect(
+        tester.getSize(segment(days, O2StackedLimitBar.priorKey)).width,
+        closeTo(width * 2 / 7, 0.01),
+      );
+      expect(find.byKey(O2StackedLimitBar.cursorKey), findsNothing);
+    });
+
+    testWidgets('the dose grows with the dive\'s ESOT at the cursor', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        section(_status(start: 100, esot: 150), stacked: true, at: 50),
+      );
+
+      expect(find.text('50 / 250 / 500 ESOT'), findsOneWidget);
+      final cursor = segment('Since 12 h rest', O2StackedLimitBar.cursorKey);
+      expect(tester.getSize(cursor).width, width * 50 / 500);
+      // It starts where the carried dose ends.
+      expect(tester.getTopLeft(cursor).dx, width * 100 / 500);
+    });
+
+    testWidgets('this dive\'s day fills with the scrub position', (
+      tester,
+    ) async {
+      Future<double> dayWidth(double progress) async {
+        await tester.pumpWidget(
+          section(_status(), stacked: true, at: 10, progress: progress),
+        );
+        final cursor = segment(days, O2StackedLimitBar.cursorKey);
+        expect(tester.getTopLeft(cursor).dx, closeTo(width * 2 / 7, 0.01));
+        return tester.getSize(cursor).width;
+      }
+
+      expect(await dayWidth(0.5), closeTo(width / 7 * 0.5, 0.01));
+      expect(await dayWidth(1), closeTo(width / 7, 0.01));
+    });
+
+    testWidgets('a dive across midnight fills both its days', (tester) async {
+      await tester.pumpWidget(
+        section(_status(addedDays: 2), stacked: true, at: 10, progress: 0.75),
+      );
+      expect(find.text('+2 days this dive'), findsOneWidget);
+      expect(find.text('Prior: 1 day'), findsOneWidget);
+      expect(
+        tester.getSize(segment(days, O2StackedLimitBar.cursorKey)).width,
+        closeTo(width * 2 / 7 * 0.75, 0.01),
+      );
+    });
+
+    testWidgets('a dive that added no day has nothing to fill', (tester) async {
+      await tester.pumpWidget(
+        section(_status(addedDays: 0), stacked: true, at: 10, progress: 0.5),
+      );
+      expect(find.text('Prior: 3 days'), findsOneWidget);
+      expect(find.text('+0 days this dive'), findsOneWidget);
+      expect(segment(days, O2StackedLimitBar.cursorKey), findsNothing);
+    });
+
+    testWidgets('past 7 days it stays the amber advisory', (tester) async {
+      await tester.pumpWidget(
+        section(_status(days: 8, highest: 400), stacked: true),
+      );
+      final context = tester.element(find.text(advisor));
+      final total = tester.widget<Container>(
+        segment(advisor, O2StackedLimitBar.totalKey),
+      );
+      expect(total.color, StatusColors.of(context).warn.accent);
+    });
+  });
+
   group('the card', () {
     const units = UnitFormatter(AppSettings());
     const exposure = O2Exposure(cnsStart: 10, cnsEnd: 20, otu: 120);
@@ -230,8 +340,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('190 ESOT'), findsOneWidget);
-      expect(find.text('290 / 500 ESOT (58%)'), findsOneWidget);
+      expect(find.text('+190 this dive'), findsOneWidget);
+      expect(find.text('290 / 500 ESOT'), findsOneWidget);
     });
 
     testWidgets('the compact panel scrubs the dose too', (tester) async {
@@ -241,18 +351,19 @@ void main() {
           home: Scaffold(
             body: SingleChildScrollView(
               child: CompactO2ToxicityPanel(
-                exposure: exposure,
+                exposure: const O2Exposure(cnsEnd: 20, otu: 120, esot: 150),
                 esotStatus: _status(start: 100, esot: 150),
                 selectedEsot: 50,
+                selectedProgress: 0.5,
               ),
             ),
           ),
         ),
       );
-      expect(find.text('150 / 500 ESOT (30%)'), findsOneWidget);
-      // The dive's own ESOT, at the cursor.
-      expect(find.text('This Dive'), findsOneWidget);
-      expect(find.text('50 ESOT'), findsOneWidget);
+      expect(find.text('50 / 250 / 500 ESOT'), findsOneWidget);
+      // The dose and this dive's day both follow the cursor (no OTU cursor
+      // is set here).
+      expect(find.byKey(O2StackedLimitBar.cursorKey), findsNWidgets(2));
     });
   });
 }

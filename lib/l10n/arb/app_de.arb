@@ -384,6 +384,23 @@
   "o2Toxicity_esotSemantics": "{label}: {value} von {limit} ESOT, {percent} Prozent",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
   "o2Toxicity_esotDaysSemantics": "{label}, {percent} Prozent",
+  "o2Toxicity_esotStart": "Start: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Vorher: 1 Tag} other{Vorher: {count} Tage}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+1 Tag dieser Tauchgang} other{+{count} Tage dieser Tauchgang}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Vorher: {value} OTU",
   "o2Toxicity_start": "Start: {value} OTU",
   "o2Toxicity_thisDive": "Dieser Tauchgang",
