@@ -206,6 +206,55 @@ void main() {
       expect(v.deco, isA<NoStopDecoSlot>());
     });
 
+    test('a stop held only to switch gas is not the stop shown', () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(
+          decoStatuses: [
+            for (var i = 0; i < 5; i++)
+              _status(
+                ndl: -1,
+                stops: const [
+                  DecoStop(
+                    depthMeters: 21,
+                    durationSeconds: 60,
+                    isGasSwitchOnly: true,
+                  ),
+                  DecoStop(depthMeters: 9, durationSeconds: 120),
+                ],
+              ),
+          ],
+        ),
+        cursorIndex: 2,
+      )!;
+      final stop = v.deco as StopSlot;
+      expect(stop.depthMeters, 9);
+      expect(stop.durationSeconds, 120);
+    });
+
+    test('in deco with only a gas switch planned there is no stop', () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(
+          decoStatuses: [
+            for (var i = 0; i < 5; i++)
+              _status(
+                ndl: -1,
+                stops: const [
+                  DecoStop(
+                    depthMeters: 21,
+                    durationSeconds: 60,
+                    isGasSwitchOnly: true,
+                  ),
+                ],
+              ),
+          ],
+        ),
+        cursorIndex: 2,
+      )!;
+      expect(v.deco, isA<NoStopDecoSlot>());
+    });
+
     test('no analysis: time and depth only, ppO2 null, deco unknown', () {
       final v = pinnedStripValuesAt(
         chartProfile: profile,

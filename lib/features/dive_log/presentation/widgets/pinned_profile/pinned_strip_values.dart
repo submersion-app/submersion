@@ -122,8 +122,11 @@ DecoSlot _decoSlotAt(
     if (ndl == null) return NdlSlot(status.ndlSeconds);
     return ndl >= 0 ? NdlSlot(ndl) : const UnknownDecoSlot();
   }
-  if (status.decoStops.isEmpty) return const NoStopDecoSlot();
-  final stop = status.decoStops.first;
+  // A stop held only to switch gas is not one, as the band reads it.
+  final stop = status.decoStops
+      .where((stop) => !stop.isGasSwitchOnly)
+      .firstOrNull;
+  if (stop == null) return const NoStopDecoSlot();
   return StopSlot(
     depthMeters: stop.depthMeters,
     durationSeconds: stop.durationSeconds,
