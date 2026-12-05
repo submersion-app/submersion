@@ -147,6 +147,26 @@ void main() {
       expect(grid!.sourceId, 'gmrt');
     });
 
+    test('an older pinned grid of a Swiss lake is served', () async {
+      // A lake key carries the lake's level after the generation
+      // (`...@8000v6@419.07`), so the generation is not its last part.
+      const walensee = GeoPoint(47.135503, 9.144546);
+      final current = BathymetryRepository.keyFor(walensee);
+      expect(current.split('@'), hasLength(3));
+      final older = current.replaceFirst(
+        BathymetryRepository.selectionGeneration,
+        'v1',
+      );
+      await putRow(older);
+      await pins.pin('region-a', [older]);
+
+      final repo = BathymetryRepository(
+        db: db,
+        resolver: BathymetryResolver(sources: [_Offline()]),
+      );
+      expect(await repo.getGrid(walensee), isNotNull);
+    });
+
     test('an unpinned older grid is not served', () async {
       const site = GeoPoint(25.05, -80.35);
       final older = BathymetryRepository.keyFor(

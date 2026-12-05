@@ -337,9 +337,21 @@ class BathymetryRepository {
   /// fresh fetch it calls for cannot happen offline. A region downloaded to
   /// be used offline keeps its older grids pinned, and this serves them
   /// until a fetch succeeds again.
+  ///
+  /// The generation ends the key's span part, not the key: a Swiss lake's
+  /// key carries the lake's level after it (`...@8000v6@419.07`). The
+  /// prefix stops before the generation, so an older grid of any
+  /// generation, and of the lake at any level, can stand in.
   Future<BathymetryGrid?> _pinnedFallback(String key) async {
-    if (!key.endsWith(selectionGeneration)) return null;
-    final prefix = key.substring(0, key.length - selectionGeneration.length);
+    final parts = key.split('@');
+    if (parts.length < 2 || !parts[1].endsWith(selectionGeneration)) {
+      return null;
+    }
+    final span = parts[1].substring(
+      0,
+      parts[1].length - selectionGeneration.length,
+    );
+    final prefix = '${parts[0]}@$span';
     final pins = _db.bathymetryRegionPins;
     final cache = _db.bathymetryCache;
     final row =
