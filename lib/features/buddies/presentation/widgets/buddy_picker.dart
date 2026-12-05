@@ -353,6 +353,7 @@ class _MeChip extends ConsumerWidget {
           ),
           keepRoleIds: keepRoleIds,
           allowEmpty: true,
+          omitRoleIds: DiveRole.othersOnlyIds,
           selectedRoleIds: diverRoleIds,
         );
         if (selection != null) {
