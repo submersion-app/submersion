@@ -6,6 +6,7 @@ import 'package:submersion/features/data_quality/domain/entities/dive_quality_co
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 
 class SourceConflictDetector extends QualityDetector {
   const SourceConflictDetector();
@@ -13,16 +14,16 @@ class SourceConflictDetector extends QualityDetector {
   @override
   String get id => 'source_conflict';
   @override
-  int get version => 1;
+  int get version => 2;
   @override
   QualityCategory get category => QualityCategory.source;
 
   @override
   List<QualityFinding> detect(DiveQualityContext ctx) {
-    final sources = ctx.sources;
+    final sources = ctx.sources.where((s) => !_isFragment(s)).toList();
     if (sources.length < 2) return const [];
     final primary =
-        sources.firstWhereOrNull((s) => s.isPrimary) ?? sources.first;
+        sources.firstWhereOrNull((s) => s.isPrimary) ?? _longest(sources);
     final out = <QualityFinding>[];
 
     for (final s in sources) {
@@ -97,5 +98,23 @@ class SourceConflictDetector extends QualityDetector {
       }
     }
     return out;
+  }
+
+  /// A recording of known length shorter than a minute, such as a computer
+  /// logging a surface dip before the real descent. A recording of unknown
+  /// length is still compared.
+  static bool _isFragment(DiveDataSource s) {
+    final d = s.duration;
+    return d != null && d < QualityThresholds.sourceFragmentMaxSeconds;
+  }
+
+  /// With no source marked primary, the longest recording is the reference,
+  /// and the deeper one when two are equally long.
+  static DiveDataSource _longest(List<DiveDataSource> sources) {
+    return sources.reduce((best, s) {
+      final byLength = (s.duration ?? 0).compareTo(best.duration ?? 0);
+      if (byLength != 0) return byLength > 0 ? s : best;
+      return (s.maxDepth ?? 0) > (best.maxDepth ?? 0) ? s : best;
+    });
   }
 }
