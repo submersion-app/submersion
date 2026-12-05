@@ -806,6 +806,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_showTripCountryFlags,
     FieldKind.boolean,
   ),
+  'showDiveCenterCountryFlags': ConflictField(
+    (l) => l.settings_conflict_field_showDiveCenterCountryFlags,
+    FieldKind.boolean,
+  ),
   'showMaxDepthMarker': ConflictField(
     (l) => l.settings_conflict_field_showMaxDepthMarker,
     FieldKind.boolean,

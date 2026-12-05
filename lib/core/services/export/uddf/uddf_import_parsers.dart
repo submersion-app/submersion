@@ -742,6 +742,10 @@ class UddfImportParsers {
     tag['appliesToDocuments'] = _parseBool(
       getElementText(tagElement, 'appliestodocuments'),
     );
+    // Dive centre scope (issue #5286), the same way.
+    tag['appliesToCenters'] = _parseBool(
+      getElementText(tagElement, 'appliestocenters'),
+    );
 
     return tag;
   }

@@ -1,0 +1,53 @@
+import 'package:submersion/core/utils/currency.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+// The words each price kind, unit and cost status brings to the screens
+// (issue #5286). One exhaustive switch per phrase, so a new member does not
+// compile until it has its wording.
+
+/// The kind's name: "Single dive", "Dive package".
+String priceKindName(AppLocalizations l10n, PriceKind kind) => switch (kind) {
+  PriceKind.singleDive => l10n.diveCenters_prices_kind_singleDive,
+  PriceKind.divePackage => l10n.diveCenters_prices_kind_divePackage,
+  PriceKind.gearRental => l10n.diveCenters_prices_kind_gearRental,
+  PriceKind.nitrox => l10n.diveCenters_prices_kind_nitrox,
+  PriceKind.boatFee => l10n.diveCenters_prices_kind_boatFee,
+  PriceKind.parkFee => l10n.diveCenters_prices_kind_parkFee,
+  PriceKind.course => l10n.diveCenters_prices_kind_course,
+  PriceKind.custom => l10n.diveCenters_prices_kind_custom,
+};
+
+/// What follows an amount: "per dive", "per day".
+String priceUnitSuffix(AppLocalizations l10n, PriceUnit unit) => switch (unit) {
+  PriceUnit.perDive => l10n.diveCenters_prices_unit_perDive,
+  PriceUnit.perDay => l10n.diveCenters_prices_unit_perDay,
+  PriceUnit.perFill => l10n.diveCenters_prices_unit_perFill,
+  PriceUnit.each => l10n.diveCenters_prices_unit_each,
+};
+
+/// A cost line's status: "Planned", "Paid".
+String tripCostStatusName(AppLocalizations l10n, TripCostStatus status) =>
+    switch (status) {
+      TripCostStatus.planned => l10n.trips_costs_status_planned,
+      TripCostStatus.paid => l10n.trips_costs_status_paid,
+    };
+
+/// The name a price shows: the diver's own label, else the kind's name.
+String priceDisplayName(AppLocalizations l10n, DiveCenterPrice price) {
+  final label = price.label?.trim();
+  if (label != null && label.isNotEmpty) return label;
+  final dives = price.divesCovered;
+  if (price.kind == PriceKind.divePackage && dives != null) {
+    return l10n.diveCenters_prices_packageName(dives);
+  }
+  return priceKindName(l10n, price.kind);
+}
+
+/// A centre's single-dive price as the list shows it, in its own currency
+/// or [defaultCurrency]; null when the centre has none.
+String? singleDivePriceLabel(DiveCenterPrice? price, String defaultCurrency) =>
+    price == null
+    ? null
+    : formatMoney(price.amount, price.currency ?? defaultCurrency);

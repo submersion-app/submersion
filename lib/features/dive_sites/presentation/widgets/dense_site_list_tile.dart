@@ -116,6 +116,9 @@ class DenseSiteListTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.right,
+                          // A truncated location is as wide as its glyphs, so
+                          // it keeps the flag's gap and the column's edge.
+                          textWidthBasis: TextWidthBasis.longestLine,
                         ),
                       ),
                     ),

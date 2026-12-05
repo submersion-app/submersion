@@ -128,6 +128,8 @@ void main() {
       'dive_operator': 'Blue Ops',
       'boat_name': 'Marlin',
       'boat_captain': 'Rui',
+      'cost': 45.0,
+      'cost_currency': 'EUR',
       'dive_master': 'Noa',
       'buddy': 'Ana',
       'current_direction': 'north',

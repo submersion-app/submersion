@@ -84,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
 
     const required =
-        'Choose at least one: dives, sites, equipment, media, or documents';
+        'Choose at least one: dives, sites, equipment, media, documents, or dive centers';
     expect(find.text(required), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Save'));
     await tester.pumpAndSettle();

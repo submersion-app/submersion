@@ -67,6 +67,8 @@ const Set<String> kUnmirroredDiveFields = {
   'weights',
   'weightingFeedback',
   'weightingFeedbackKg',
+  'cost',
+  'costCurrency',
   'isFavorite',
   'excludedFromStats',
   'excludedFromGasStats',

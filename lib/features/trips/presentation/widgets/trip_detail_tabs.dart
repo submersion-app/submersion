@@ -10,6 +10,7 @@ import 'package:submersion/features/trips/presentation/editing/trip_card_slots.d
 import 'package:submersion/features/trips/presentation/providers/trip_day_picker_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/gear/trip_gear_tab.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_view.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_costs_tab.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_dives_tab.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_itinerary_tab.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_overview_tab.dart';
@@ -21,7 +22,7 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_tabs.dart';
 
 export 'package:submersion/features/trips/presentation/widgets/trip_detail_tab.dart';
 
-/// The trip page's body (#2845): one scrolling tab row and six views, the
+/// The trip page's body (#2845): one scrolling tab row and seven views, the
 /// same for every trip type and width.
 class TripDetailTabs extends ConsumerStatefulWidget {
   final TripWithStats tripWithStats;
@@ -119,6 +120,7 @@ class _TripDetailTabsState extends ConsumerState<TripDetailTabs> {
               Tab(text: l10n.trips_detail_tab_gear),
               Tab(text: l10n.trips_detail_tab_checklist),
               Tab(text: l10n.trips_detail_tab_dives),
+              Tab(text: l10n.trips_detail_tab_costs),
               Tab(text: l10n.trips_detail_tab_photos),
             ],
           ),
@@ -143,6 +145,7 @@ class _TripDetailTabsState extends ConsumerState<TripDetailTabs> {
               kept(TripGearTab(trip: trip, editing: editing)),
               kept(_ChecklistTab(trip: trip, editing: editing)),
               kept(TripDivesTab(trip: trip)),
+              kept(TripCostsTab(trip: trip)),
               kept(TripPhotosTab(tripId: trip.id)),
             ],
           ),

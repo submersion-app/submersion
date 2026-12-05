@@ -669,7 +669,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final navContext = rootNavigatorKey.currentContext;
       if (navContext == null) return;
-      RestoreCompletePage.show(navContext);
+      RestoreCompletePage.show(navContext, restoredFrom: next.restoredFrom);
     });
   }
 

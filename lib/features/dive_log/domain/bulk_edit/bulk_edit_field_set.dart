@@ -14,6 +14,11 @@ enum BulkField {
   diveOperator,
   boatName,
   boatCaptain,
+
+  /// A dive's own cost and its currency (issue #5286), set apart so a rule
+  /// can set either.
+  cost,
+  costCurrency,
   trip,
   rating,
   isFavorite,
@@ -75,6 +80,8 @@ class BulkScalarInputs {
     this.diveOperator,
     this.boatName,
     this.boatCaptain,
+    this.cost,
+    this.costCurrency,
     this.tripId,
     this.rating,
     this.isFavorite,
@@ -119,6 +126,8 @@ class BulkScalarInputs {
   final String? diveOperator;
   final String? boatName;
   final String? boatCaptain;
+  final double? cost;
+  final String? costCurrency;
   final String? tripId;
   final int? rating;
   final bool? isFavorite;
@@ -183,6 +192,18 @@ DivesCompanion buildScalarCompanion(
       BulkField.diveOperator => c.copyWith(diveOperator: Value(i.diveOperator)),
       BulkField.boatName => c.copyWith(boatName: Value(i.boatName)),
       BulkField.boatCaptain => c.copyWith(boatCaptain: Value(i.boatCaptain)),
+      // A cost is in a currency: written together, as the diluent gate
+      // writes O2 and He, so a dive cannot keep its old currency under a
+      // new amount. No currency is the diver's default.
+      BulkField.cost => c.copyWith(
+        cost: Value(i.cost),
+        costCurrency: Value(_currencyCodeOrNull(i.costCurrency)),
+      ),
+      // Only a three-letter code: anything else would group as a currency
+      // of its own in every total, so it leaves the diver's default.
+      BulkField.costCurrency => c.copyWith(
+        costCurrency: Value(_currencyCodeOrNull(i.costCurrency)),
+      ),
       BulkField.trip => c.copyWith(tripId: Value(i.tripId)),
       BulkField.rating => c.copyWith(rating: Value(i.rating)),
       BulkField.excludedFromStats => c.copyWith(
@@ -273,4 +294,12 @@ DivesCompanion buildScalarCompanion(
     };
   }
   return c;
+}
+
+final RegExp _currencyCode = RegExp(r'^[A-Z]{3}$');
+
+/// [code] trimmed and upper-cased when it is an ISO 4217 shape, else null.
+String? _currencyCodeOrNull(String? code) {
+  final c = code?.trim().toUpperCase();
+  return c != null && _currencyCode.hasMatch(c) ? c : null;
 }

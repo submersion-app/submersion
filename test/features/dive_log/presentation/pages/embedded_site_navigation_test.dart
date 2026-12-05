@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_locations
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart'
     as marine;
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
@@ -169,7 +170,9 @@ void main() {
                 );
             }),
             siteProvider(site.id).overrideWith((ref) async => site),
-            siteDiveCountProvider(site.id).overrideWith((ref) async => 1),
+            siteLogbookDiveCountProvider(
+              site.id,
+            ).overrideWith((ref) async => 1),
           ],
           child: MaterialApp.router(
             routerConfig: router,

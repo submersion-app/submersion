@@ -5633,6 +5633,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_action_back => 'Back';
 
   @override
+  String get common_hint_backToSummary => 'Back to the summary';
+
+  @override
   String get common_action_cancel => 'Cancel';
 
   @override
@@ -6837,6 +6840,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_hint_country => 'e.g., Thailand';
+
+  @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location, $country';
+  }
 
   @override
   String get diveCenters_hint_email => 'info@divecenter.com';
@@ -9522,6 +9533,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveRole_builtin_instructor => 'Instructor';
 
   @override
+  String get diveRole_builtin_otherDiver => 'Other Diver';
+
+  @override
   String get diveRole_builtin_rearGuard => 'Rear Guard';
 
   @override
@@ -10207,6 +10221,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String importSummary_matchSitesButton(int count) {
     return 'Match $count dives to sites';
   }
+
+  @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives are missing conditions',
+      one: '1 dive is missing conditions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'Fetch conditions';
 
   @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
@@ -12209,12 +12237,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Not available';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'View all $count dives',
-      one: 'View 1 dive',
+      other: 'Show all $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Show more';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Show less';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Open in Dives';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Newest $shown of $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profiles of $count dives at this site',
+      one: 'Profile of $count dive at this site',
     );
     return '$_temp0';
   }
@@ -20692,14 +20744,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'No maps, photos, or documents attached to this site';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Dive photo';
+  String get media_siteMediaSection_divePhotoLabel => 'Dive photo or video';
 
   @override
-  String get media_siteDivePhotos_title => 'Photos from dives';
+  String get media_siteDivePhotos_title => 'Media from dives';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Photos from dives ($count)';
+    return 'Media from dives ($count)';
   }
 
   @override
@@ -24733,7 +24785,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Photos from the dives logged at this site';
+      'Media from the dives logged at this site';
 
   @override
   String get siteDetailSection_tags_description => 'Tags on this site';
@@ -28665,6 +28717,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Country flags (trips)';
+
+  @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Country flags (dive centers)';
 
   @override
   String get settings_conflict_field_countryCode => 'Country code';
@@ -32815,6 +32871,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_updates_checking => 'Checking...';
 
   @override
+  String get settings_updates_checkFailed => 'Couldn\'t check for updates';
+
+  @override
   String settings_updates_downloading(String progress) {
     return 'Downloading... $progress%';
   }
@@ -32873,6 +32932,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => 'Up to date';
+
+  @override
+  String get settings_updates_updateAvailable => 'Update available';
+
+  @override
+  String get settings_updates_updateReadyToInstall => 'Update ready to install';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -35907,7 +35972,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Choose at least one: dives, sites, equipment, media, or documents';
+      'Choose at least one: dives, sites, equipment, media, documents, or dive centers';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -41254,6 +41319,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'Show the flags of each trip\'s countries';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Show a small flag beside each dive center\'s location';
 
   @override
   String get settings_appearance_mapStyle => 'Map Style';
@@ -55727,6 +55796,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoUpdate_banner_download => 'Download';
 
   @override
+  String get autoUpdate_banner_install => 'Install';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Update with: $command';
   }
@@ -57812,22 +57884,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speciesReview_title => 'Species to review';
 
   @override
-  String get speciesReview_tagged => 'Tagged by the app, not yet confirmed';
+  String get speciesReview_tagged => 'The app tagged these';
 
   @override
-  String get speciesReview_suggested => 'Suggested';
-
-  @override
-  String get speciesReview_confirm => 'Confirm';
-
-  @override
-  String get speciesReview_remove => 'Remove';
-
-  @override
-  String get speciesReview_confirmAll => 'Confirm all';
-
-  @override
-  String get speciesReview_confirmAllDives => 'Confirm all dives';
+  String get speciesReview_suggested => 'The app thinks these might be';
 
   @override
   String speciesReview_taggedInDives(int species, int dives) {
@@ -57844,14 +57904,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 dive',
     );
     return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String get speciesReview_add => 'Add';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return 'Dismiss $name';
   }
 
   @override
@@ -57880,29 +57932,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return 'on $count photos and videos';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged tagged, $suggested suggested)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'Tagged by the app';
-
-  @override
-  String get speciesReview_itemSuggested => 'Suggested';
-
-  @override
-  String get speciesReview_confirmed => 'Confirmed';
-
-  @override
-  String get speciesReview_removed => 'Removed';
-
-  @override
-  String get speciesReview_added => 'Added';
-
-  @override
-  String get speciesReview_dismissed => 'Dismissed';
 
   @override
   String get speciesReview_undo => 'Undo';
@@ -58019,10 +58048,81 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_decided => 'Decided';
+  String get speciesReview_saveFailed => 'Couldn\'t save. Try again.';
 
   @override
-  String get speciesReview_saveFailed => 'Couldn\'t save. Try again.';
+  String get speciesReview_yes => 'Yes';
+
+  @override
+  String get speciesReview_no => 'No';
+
+  @override
+  String get speciesReview_resultTagged => 'Tagged';
+
+  @override
+  String get speciesReview_resultNotTagged => 'Not tagged';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'Tagged on $tagged of $total';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'Yes to all';
+
+  @override
+  String get speciesReview_yesToAllDives => 'Yes to all dives';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more photos',
+      one: '1 more photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name, photo $index of $total';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo, $answer';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'The app tagged this';
+
+  @override
+  String get speciesReview_previewSuggested => 'The app suggests this';
+
+  @override
+  String get speciesReview_openInViewer => 'Open in viewer';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'Not $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'Previous photo';
+
+  @override
+  String get speciesReview_next => 'Next photo';
+
+  @override
+  String speciesReview_position(int index, int total) {
+    return '$index of $total';
+  }
 
   @override
   String speciesReview_summaryUnreadable(int count) {
@@ -68697,4 +68797,415 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Any type';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Prices as of';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Price type';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Charged per';
+
+  @override
+  String get settings_conflict_field_amount => 'Amount';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'From price';
+
+  @override
+  String get settings_conflict_field_quantity => 'Quantity';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Unit price';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Planned or paid';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Paid on';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Offered on dive centers';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Cost currency';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Single dive';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Dive package';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Gear rental';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Nitrox fill';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Boat fee';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Park fee';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Course';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Other';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'per dive';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'per day';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'per fill';
+
+  @override
+  String get diveCenters_prices_unit_each => 'each';
+
+  @override
+  String get trips_costs_status_planned => 'Planned';
+
+  @override
+  String get trips_costs_status_paid => 'Paid';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Prices';
+
+  @override
+  String get diveCenters_prices_empty => 'No prices for this center yet.';
+
+  @override
+  String get diveCenters_prices_add => 'Add price';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'as of $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Checked today';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Clear date';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount a dive';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-dive package',
+      one: '$count-dive package',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'New price';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Edit price';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Type';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Name (optional)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Dives in the package';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Price';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Currency';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Charged';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Notes';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Enter a price of zero or more';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Enter how many dives, 1 or more';
+
+  @override
+  String get tags_manage_scope_centers => 'Dive centers';
+
+  @override
+  String get tags_manage_useForCenters => 'Use for dive centers';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+      zero: '0 dive centers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This tag is on $count dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.',
+      one:
+          'This tag is on $count dive center. Turning off \"Use for dive centers\" removes it from that dive center.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+    );
+    return '\"$tagName\" will be removed from $_temp0. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+    );
+    return 'These tags will be removed from $_temp0 total. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+    );
+    return 'This will affect $_temp0 total.';
+  }
+
+  @override
+  String get query_centers_tags => 'Tags';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'Show dive centers tagged $tag';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Single-dive price';
+
+  @override
+  String get diveLog_edit_row_cost => 'Cost';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Currency';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'From the center\'s price list';
+
+  @override
+  String get diveLog_detail_label_cost => 'Cost';
+
+  @override
+  String get trips_detail_tab_costs => 'Costs';
+
+  @override
+  String get trips_costs_empty =>
+      'Record what this trip costs: packages, rentals, fees. Planned lines are an estimate; paid lines count as spent.';
+
+  @override
+  String get trips_costs_addLine => 'Add line';
+
+  @override
+  String get trips_costs_estimate => 'Estimate from prices';
+
+  @override
+  String get trips_costs_markPaid => 'Mark paid';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'Planned $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$amount a dive over $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fills (from cylinders)',
+      one: '$count fill (from cylinders)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'Dive $number (own cost)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'A dive (own cost)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'On $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'Couldn\'t load the costs';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'New cost line';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'Edit cost line';
+
+  @override
+  String get trips_costs_descriptionLabel => 'What it was for';
+
+  @override
+  String get trips_costs_centerLabel => 'Dive center (optional)';
+
+  @override
+  String get trips_costs_noCenter => 'None';
+
+  @override
+  String get trips_costs_quantityLabel => 'Quantity';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'Price each';
+
+  @override
+  String get trips_costs_paidOnLabel => 'Paid on';
+
+  @override
+  String get trips_costs_quantityInvalid => 'Enter a quantity above zero';
+
+  @override
+  String get trips_costs_estimate_center => 'Dive center';
+
+  @override
+  String get trips_costs_estimate_dives => 'Dives on the trip';
+
+  @override
+  String get trips_costs_estimate_currency => 'Prices in';
+
+  @override
+  String get trips_costs_estimate_suggested => 'Cheapest mix of dives';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$amount for $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count single dives',
+      one: '$count single dive',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'Also add';
+
+  @override
+  String get trips_costs_estimate_add => 'Add as planned lines';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'This center has no dive prices yet.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'No dive center has prices yet. Add them on a center\'s page.';
+
+  @override
+  String get insights_spending_title => 'Dive spending';
+
+  @override
+  String get insights_spending_subtitle => 'Paid trip costs, fills and dives';
+
+  @override
+  String get insights_spending_total => 'Spent';
+
+  @override
+  String get insights_spending_perDive => 'Per dive';
+
+  @override
+  String get insights_spending_byYear => 'By year';
+
+  @override
+  String get insights_spending_byCenter => 'By dive center';
+
+  @override
+  String get insights_spending_noCenter => 'No dive center';
+
+  @override
+  String get insights_spending_empty =>
+      'No costs recorded yet. Add them on a trip\'s Costs tab or a dive\'s Details.';
+
+  @override
+  String get insights_spending_error => 'Couldn\'t load dive spending';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'A package covers at most $max dives';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Enter $max dives or fewer';
+  }
 }

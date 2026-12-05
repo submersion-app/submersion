@@ -658,6 +658,9 @@ class AppSettings implements UnitFormatterSettings {
   /// The flags of each trip's countries (issue #5001).
   final bool showTripCountryFlags;
 
+  /// A flag beside each dive center's location (issue #5333).
+  final bool showDiveCenterCountryFlags;
+
   // Dive profile marker settings
   /// Show max depth marker on dive profile chart
   final bool showMaxDepthMarker;
@@ -1071,6 +1074,7 @@ class AppSettings implements UnitFormatterSettings {
     this.showDiveCountryFlags = true,
     this.showBuddyCountryFlags = true,
     this.showTripCountryFlags = true,
+    this.showDiveCenterCountryFlags = true,
     // Dive profile marker defaults
     this.showMaxDepthMarker = true,
     this.showPressureThresholdMarkers = false,
@@ -1331,6 +1335,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? showDiveCountryFlags,
     bool? showBuddyCountryFlags,
     bool? showTripCountryFlags,
+    bool? showDiveCenterCountryFlags,
     bool? showMaxDepthMarker,
     bool? showPressureThresholdMarkers,
     bool? pinProfileOnScroll,
@@ -1590,6 +1595,8 @@ class AppSettings implements UnitFormatterSettings {
       showBuddyCountryFlags:
           showBuddyCountryFlags ?? this.showBuddyCountryFlags,
       showTripCountryFlags: showTripCountryFlags ?? this.showTripCountryFlags,
+      showDiveCenterCountryFlags:
+          showDiveCenterCountryFlags ?? this.showDiveCenterCountryFlags,
       showMaxDepthMarker: showMaxDepthMarker ?? this.showMaxDepthMarker,
       showPressureThresholdMarkers:
           showPressureThresholdMarkers ?? this.showPressureThresholdMarkers,
@@ -3520,6 +3527,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setShowTripCountryFlags(bool value) =>
       _update((s) => s.copyWith(showTripCountryFlags: value));
 
+  Future<void> setShowDiveCenterCountryFlags(bool value) =>
+      _update((s) => s.copyWith(showDiveCenterCountryFlags: value));
+
   Future<void> setShowMaxDepthMarker(bool value) =>
       _update((s) => s.copyWith(showMaxDepthMarker: value));
 
@@ -4270,6 +4280,14 @@ final showBuddyCountryFlagsProvider = Provider<bool>((ref) {
 /// Whether flags show on trip rows and trip pages (issue #5001).
 final showTripCountryFlagsProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.showTripCountryFlags));
+});
+
+/// Whether flags show on dive center rows and the dive center page (issue
+/// #5333).
+final showDiveCenterCountryFlagsProvider = Provider<bool>((ref) {
+  return ref.watch(
+    settingsProvider.select((s) => s.showDiveCenterCountryFlags),
+  );
 });
 
 final showMaxDepthMarkerProvider = Provider<bool>((ref) {

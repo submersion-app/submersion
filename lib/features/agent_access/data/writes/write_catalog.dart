@@ -5,6 +5,7 @@ import 'package:submersion/features/agent_access/data/records/record_repositorie
 import 'package:submersion/features/agent_access/data/writes/families/annotation_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/buddy_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/center_gear_note_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/center_price_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/center_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/certification_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/checklist_template_writes.dart';
@@ -52,6 +53,7 @@ import 'package:submersion/features/agent_access/data/writes/families/tag_writes
 import 'package:submersion/features/agent_access/data/writes/families/tank_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/track_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/transmitter_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/trip_cost_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_site_wish_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_checklist_part_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_checklist_writes.dart';
@@ -122,6 +124,7 @@ class WriteCatalog {
       SpeciesWrites(repositories),
       CenterWrites(repositories),
       CenterGearNoteWrites(repositories),
+      CenterPriceWrites(repositories),
       CustomAgencyWrites(repositories),
       CustomLevelWrites(repositories),
       TankPresetWrites(repositories),
@@ -146,6 +149,7 @@ class WriteCatalog {
       LiveaboardDetailsWrites(repositories),
       ItineraryDayWrites(repositories),
       TripSiteWishWrites(repositories),
+      TripCostWrites(repositories),
       TripCylinderWrites(repositories),
       TripCylinderEventWrites(repositories),
       TripChecklistWrites(repositories),

@@ -138,9 +138,13 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
         ref.watch(allDiveRolesProvider).value ?? const <DiveRole>[];
     final knownRoleIds = {for (final r in allRoles) r.id};
     // A picked role the list no longer holds keeps a chip, so it can be
-    // turned off.
+    // turned off. A role that describes someone else (Other Diver, #5361)
+    // is no choice for the diver's own role unless already picked.
     final roles = [
-      ...allRoles,
+      for (final r in allRoles)
+        if (!DiveRole.othersOnlyIds.contains(r.id) ||
+            d.diverRoleIds.contains(r.id))
+          r,
       for (final id in d.diverRoleIds)
         if (!knownRoleIds.contains(id)) DiveRole.synthetic(id),
     ];

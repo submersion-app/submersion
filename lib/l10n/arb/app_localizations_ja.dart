@@ -5494,6 +5494,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_action_back => '戻る';
 
   @override
+  String get common_hint_backToSummary => '概要に戻る';
+
+  @override
   String get common_action_cancel => 'キャンセル';
 
   @override
@@ -6677,6 +6680,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_hint_country => '例：タイ';
+
+  @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location、$country';
+  }
 
   @override
   String get diveCenters_hint_email => 'info@divecenter.com';
@@ -9306,6 +9317,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveRole_builtin_instructor => 'インストラクター';
 
   @override
+  String get diveRole_builtin_otherDiver => '他のダイバー';
+
+  @override
   String get diveRole_builtin_rearGuard => 'リアガード';
 
   @override
@@ -9975,6 +9989,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String importSummary_matchSitesButton(int count) {
     return '$count本のダイブをサイトと照合';
   }
+
+  @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブにコンディションがありません',
+      one: '1本のダイブにコンディションがありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'コンディションを取得';
 
   @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
@@ -11946,12 +11974,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'データなし';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count本のダイブをすべて表示',
-      one: '1本のダイブを表示',
+      other: 'すべて表示（$count本）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'さらに表示';
+
+  @override
+  String get diveSites_detail_dives_showLess => '表示を減らす';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'ダイブで開く';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return '最新$shown本（全$total本中）';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このサイトの$count本のダイブのプロファイル',
     );
     return '$_temp0';
   }
@@ -20237,14 +20288,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'このサイトに添付された地図、写真、ドキュメントはありません';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真';
+  String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真または動画';
 
   @override
-  String get media_siteDivePhotos_title => 'ダイブの写真';
+  String get media_siteDivePhotos_title => 'ダイブのメディア';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'ダイブの写真（$count）';
+    return 'ダイブのメディア（$count）';
   }
 
   @override
@@ -24168,7 +24219,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_media_description => 'サイトに添付された写真、動画、ドキュメント';
 
   @override
-  String get siteDetailSection_divePhotos_description => 'このサイトで記録したダイブの写真';
+  String get siteDetailSection_divePhotos_description => 'このサイトで記録したダイブのメディア';
 
   @override
   String get siteDetailSection_tags_description => 'このサイトのタグ';
@@ -27881,6 +27932,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_showTripCountryFlags => '国旗（トリップ）';
+
+  @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      '国旗（ダイブセンター）';
 
   @override
   String get settings_conflict_field_countryCode => '国コード';
@@ -31893,6 +31948,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_updates_checking => '確認しています…';
 
   @override
+  String get settings_updates_checkFailed => 'アップデートを確認できませんでした';
+
+  @override
   String settings_updates_downloading(String progress) {
     return 'ダウンロード中… $progress%';
   }
@@ -31950,6 +32008,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => '最新の状態です';
+
+  @override
+  String get settings_updates_updateAvailable => 'アップデートが利用可能です';
+
+  @override
+  String get settings_updates_updateReadyToInstall => 'アップデートをインストールできます';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -34874,7 +34938,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'ダイブ、サイト、器材、メディア、ドキュメントのいずれか1つ以上を選んでください';
+      'ダイブ、サイト、器材、メディア、ドキュメント、ダイブセンターのいずれか1つ以上を選んでください';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -40125,6 +40189,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_countryFlags_subtitle_trips => '各トリップの国の国旗を表示';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      '各ダイブセンターの場所の横に小さな国旗を表示';
 
   @override
   String get settings_appearance_mapStyle => '地図のスタイル';
@@ -54283,6 +54351,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoUpdate_banner_download => 'ダウンロード';
 
   @override
+  String get autoUpdate_banner_install => 'インストール';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return '更新コマンド：$command';
   }
@@ -56293,22 +56364,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_title => '確認待ちの種';
 
   @override
-  String get speciesReview_tagged => 'アプリがタグ付け、未確認';
+  String get speciesReview_tagged => 'アプリがタグ付けした種';
 
   @override
-  String get speciesReview_suggested => '候補';
-
-  @override
-  String get speciesReview_confirm => '確定';
-
-  @override
-  String get speciesReview_remove => '削除';
-
-  @override
-  String get speciesReview_confirmAll => 'すべて確定';
-
-  @override
-  String get speciesReview_confirmAllDives => 'すべてのダイブを確定';
+  String get speciesReview_suggested => 'アプリが候補と考える種';
 
   @override
   String speciesReview_taggedInDives(int species, int dives) {
@@ -56323,14 +56382,6 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$species種がタグ付け済み',
     );
     return '$_temp0で$_temp1';
-  }
-
-  @override
-  String get speciesReview_add => '追加';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '$nameを却下';
   }
 
   @override
@@ -56359,29 +56410,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return '写真・動画$count件';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '（タグ付け$tagged件、候補$suggested件）';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'アプリがタグ付け';
-
-  @override
-  String get speciesReview_itemSuggested => '候補';
-
-  @override
-  String get speciesReview_confirmed => '確定済み';
-
-  @override
-  String get speciesReview_removed => '削除済み';
-
-  @override
-  String get speciesReview_added => '追加済み';
-
-  @override
-  String get speciesReview_dismissed => '却下済み';
 
   @override
   String get speciesReview_undo => '元に戻す';
@@ -56496,10 +56524,81 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_decided => '判定済み';
+  String get speciesReview_saveFailed => '保存できませんでした。再度お試しください。';
 
   @override
-  String get speciesReview_saveFailed => '保存できませんでした。再度お試しください。';
+  String get speciesReview_yes => 'はい';
+
+  @override
+  String get speciesReview_no => 'いいえ';
+
+  @override
+  String get speciesReview_resultTagged => 'タグ付け済み';
+
+  @override
+  String get speciesReview_resultNotTagged => 'タグなし';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return '$total枚中$tagged枚にタグ付け';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'すべてはい';
+
+  @override
+  String get speciesReview_yesToAllDives => 'すべてのダイブではい';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '他$count枚',
+      one: '他1枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name、$total枚中$index枚目';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo、$answer';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'アプリがタグ付け';
+
+  @override
+  String get speciesReview_previewSuggested => 'アプリの候補';
+
+  @override
+  String get speciesReview_openInViewer => 'ビューアで開く';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return '$nameではない';
+  }
+
+  @override
+  String get speciesReview_previous => '前の写真';
+
+  @override
+  String get speciesReview_next => '次の写真';
+
+  @override
+  String speciesReview_position(int index, int total) {
+    return '$index / $total';
+  }
 
   @override
   String speciesReview_summaryUnreadable(int count) {
@@ -66904,4 +67003,385 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'すべての種類';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => '価格の基準日';
+
+  @override
+  String get settings_conflict_field_priceKind => '料金の種類';
+
+  @override
+  String get settings_conflict_field_priceUnit => '課金単位';
+
+  @override
+  String get settings_conflict_field_amount => '金額';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => '元の料金';
+
+  @override
+  String get settings_conflict_field_quantity => '数量';
+
+  @override
+  String get settings_conflict_field_unitAmount => '単価';
+
+  @override
+  String get settings_conflict_field_costStatus => '予定か支払済みか';
+
+  @override
+  String get settings_conflict_field_paidOn => '支払日';
+
+  @override
+  String get settings_conflict_field_appliesToCenters => 'ダイビングセンターで使用';
+
+  @override
+  String get settings_conflict_field_costCurrency => '費用の通貨';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => '1ダイブ';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'ダイブパッケージ';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => '器材レンタル';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'ナイトロックス充填';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'ボート代';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => '公園利用料';
+
+  @override
+  String get diveCenters_prices_kind_course => 'コース';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'その他';
+
+  @override
+  String get diveCenters_prices_unit_perDive => '1ダイブあたり';
+
+  @override
+  String get diveCenters_prices_unit_perDay => '1日あたり';
+
+  @override
+  String get diveCenters_prices_unit_perFill => '1回充填あたり';
+
+  @override
+  String get diveCenters_prices_unit_each => '1件あたり';
+
+  @override
+  String get trips_costs_status_planned => '予定';
+
+  @override
+  String get trips_costs_status_paid => '支払済み';
+
+  @override
+  String get diveCenters_prices_sectionTitle => '料金';
+
+  @override
+  String get diveCenters_prices_empty => 'このセンターの料金はまだありません。';
+
+  @override
+  String get diveCenters_prices_add => '料金を追加';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return '$date時点';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => '今日確認';
+
+  @override
+  String get diveCenters_prices_clearAsOf => '日付を消去';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '1ダイブ $amount';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countダイブパッケージ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => '新しい料金';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => '料金を編集';
+
+  @override
+  String get diveCenters_prices_kindLabel => '種類';
+
+  @override
+  String get diveCenters_prices_labelLabel => '名前（任意）';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'パッケージのダイブ数';
+
+  @override
+  String get diveCenters_prices_amountLabel => '料金';
+
+  @override
+  String get diveCenters_prices_currencyLabel => '通貨';
+
+  @override
+  String get diveCenters_prices_unitLabel => '課金';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'メモ';
+
+  @override
+  String get diveCenters_prices_amountInvalid => '0以上の料金を入力してください';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid => 'ダイブ数を1以上で入力してください';
+
+  @override
+  String get tags_manage_scope_centers => 'ダイブセンター';
+
+  @override
+  String get tags_manage_useForCenters => 'ダイブセンターに使用';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+      zero: '0件のダイブセンター',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'このタグは$count件のダイブセンターに付いています。「ダイブセンターに使用」をオフにすると、それらのダイブセンターからタグが削除されます。',
+      one: 'このタグは1件のダイブセンターに付いています。「ダイブセンターに使用」をオフにすると、そのダイブセンターからタグが削除されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return '「$tagName」は$_temp0から削除されます。この操作は元に戻せません。';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return 'これらのタグは合計$_temp0から削除されます。この操作は元に戻せません。';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return '合計$_temp0に影響します。';
+  }
+
+  @override
+  String get query_centers_tags => 'タグ';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return '$tagタグのダイブセンターを表示';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => '1ダイブの料金';
+
+  @override
+  String get diveLog_edit_row_cost => '費用';
+
+  @override
+  String get diveLog_edit_row_costCurrency => '通貨';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'センターの料金表から';
+
+  @override
+  String get diveLog_detail_label_cost => '費用';
+
+  @override
+  String get trips_detail_tab_costs => '費用';
+
+  @override
+  String get trips_costs_empty =>
+      'この旅行の費用を記録します：パッケージ、レンタル、料金。予定の項目は見積もりで、支払済みの項目が支出として数えられます。';
+
+  @override
+  String get trips_costs_addLine => '項目を追加';
+
+  @override
+  String get trips_costs_estimate => '料金から見積もる';
+
+  @override
+  String get trips_costs_markPaid => '支払済みにする';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return '支払済み $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return '予定 $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    return '$countダイブで1ダイブあたり $amount';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    return '$count回の充填（シリンダーから）';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'ダイブ $number（個別費用）';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'ダイブ（個別費用）';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return '$nameで';
+  }
+
+  @override
+  String get trips_costs_errorLoading => '費用を読み込めませんでした';
+
+  @override
+  String get trips_costs_sheetTitleNew => '新しい費用項目';
+
+  @override
+  String get trips_costs_sheetTitleEdit => '費用項目を編集';
+
+  @override
+  String get trips_costs_descriptionLabel => '内容';
+
+  @override
+  String get trips_costs_centerLabel => 'ダイビングセンター（任意）';
+
+  @override
+  String get trips_costs_noCenter => 'なし';
+
+  @override
+  String get trips_costs_quantityLabel => '数量';
+
+  @override
+  String get trips_costs_unitAmountLabel => '単価';
+
+  @override
+  String get trips_costs_paidOnLabel => '支払日';
+
+  @override
+  String get trips_costs_quantityInvalid => '0より大きい数量を入力してください';
+
+  @override
+  String get trips_costs_estimate_center => 'ダイビングセンター';
+
+  @override
+  String get trips_costs_estimate_dives => '旅行のダイブ数';
+
+  @override
+  String get trips_costs_estimate_currency => '通貨';
+
+  @override
+  String get trips_costs_estimate_suggested => '最安の組み合わせ';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    return '$countダイブで $amount';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    return '単発$countダイブ：$amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'その他に追加';
+
+  @override
+  String get trips_costs_estimate_add => '予定項目として追加';
+
+  @override
+  String get trips_costs_estimate_noDivePrices => 'このセンターにはまだダイブ料金がありません。';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'まだ料金のあるセンターはありません。センターのページで追加してください。';
+
+  @override
+  String get insights_spending_title => 'ダイビングの支出';
+
+  @override
+  String get insights_spending_subtitle => '支払済みの旅行費用、充填、ダイブ';
+
+  @override
+  String get insights_spending_total => '支出';
+
+  @override
+  String get insights_spending_perDive => '1ダイブあたり';
+
+  @override
+  String get insights_spending_byYear => '年別';
+
+  @override
+  String get insights_spending_byCenter => 'ダイビングセンター別';
+
+  @override
+  String get insights_spending_noCenter => 'センターなし';
+
+  @override
+  String get insights_spending_empty =>
+      'まだ費用は記録されていません。旅行の費用タブやダイブの詳細で追加してください。';
+
+  @override
+  String get insights_spending_error => 'ダイビングの支出を読み込めませんでした';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'パッケージは最大$maxダイブまでです';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return '$maxダイブ以下で入力してください';
+  }
 }

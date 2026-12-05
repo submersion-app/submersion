@@ -115,6 +115,9 @@ abstract final class QualityThresholds {
   static const double sourceDepthDiffMinMeters = 2.0;
   static const double sourceDurationDiffFraction = 0.10;
   static const double sourceTempDiffC = 3.0;
+  // A recording shorter than this is a fragment (a computer waking at the
+  // surface before the real descent): never the reference and never judged.
+  static const int sourceFragmentMaxSeconds = 60;
   static const double salinityRatioLow = 1.02;
   static const double salinityRatioHigh = 1.035;
 

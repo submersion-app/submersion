@@ -528,6 +528,31 @@ void main() {
     );
   });
 
+  test('copyWith keeps the restored file only on a finished restore', () {
+    const done = BackupOperationState(
+      status: BackupOperationStatus.restoreComplete,
+      restoredFrom: RestoredBackup(fileName: 'b.db'),
+    );
+
+    // Still finished: an unrelated field change keeps the name.
+    expect(done.copyWith(message: 'x').restoredFrom?.fileName, 'b.db');
+    // Any other status drops it, so no later operation names this file.
+    expect(
+      done.copyWith(status: BackupOperationStatus.inProgress).restoredFrom,
+      isNull,
+    );
+    expect(
+      const BackupOperationState()
+          .copyWith(
+            status: BackupOperationStatus.restoreComplete,
+            restoredFrom: const RestoredBackup(fileName: 'c.db'),
+          )
+          .restoredFrom
+          ?.fileName,
+      'c.db',
+    );
+  });
+
   test('a restore runs the post-restore safety sweep', () async {
     final sweep = _FakePostRestoreSafetyReview();
     final container = makeContainer(sweep: sweep);
@@ -718,6 +743,92 @@ void main() {
       expect(state.status, BackupOperationStatus.error);
       expect(state.isRestoring, isFalse, reason: 'the barrier must come down');
       expect(state.message, startsWith('Nothing was restored'));
+    });
+  });
+
+  // Issue #5347: the Restore Complete screen names the file that went in, so
+  // the finished state carries it from every restore entry point.
+  group('the finished state names the restored file', () {
+    test('a history restore names the record and its time', () async {
+      final container = makeContainer();
+      final made = DateTime(2026, 12, 3, 9, 30);
+      final record = BackupRecord(
+        id: 'r-name',
+        filename: 'submersion_backup_2026-12-03.db',
+        timestamp: made,
+        sizeBytes: 1,
+        location: BackupLocation.local,
+      );
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromBackup(record);
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, 'submersion_backup_2026-12-03.db');
+      expect(restored?.madeAt, made);
+    });
+
+    test('a file restore names what the caller says it picked', () async {
+      final container = makeContainer();
+      final path = await tempBackupPath('named');
+      final modified = DateTime(2026, 11, 30, 18);
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(
+            path,
+            restoredFrom: RestoredBackup(
+              fileName: 'Picked backup.db',
+              madeAt: modified,
+            ),
+          );
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, 'Picked backup.db');
+      expect(restored?.madeAt, modified);
+    });
+
+    test('a file restore with no name given names the path', () async {
+      final container = makeContainer();
+      final path = await tempBackupPath('unnamed');
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(path);
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, p.basename(path));
+      expect(restored?.madeAt, isNull);
+    });
+
+    test('a set-aside copy restore names the copy', () async {
+      final container = makeContainer();
+      final copyPath = p.join(
+        Directory.systemTemp.path,
+        'submersion.db.replaced-1.db',
+      );
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromDatabaseCopy(copyPath);
+
+      expect(
+        container.read(backupOperationProvider).restoredFrom?.fileName,
+        'submersion.db.replaced-1.db',
+      );
+    });
+
+    test('a failed restore names nothing', () async {
+      final container = makeContainer();
+      service.sourceMissing = true;
+      final path = await tempBackupPath('failed');
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(path);
+
+      expect(container.read(backupOperationProvider).restoredFrom, isNull);
     });
   });
 

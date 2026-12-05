@@ -1451,33 +1451,36 @@ void main() {
     });
   });
 
-  group('SectionAppearancePage - Country flags switch (issue #5001)', () {
-    for (final key in ['sites', 'dives', 'buddies', 'trips']) {
-      testWidgets('the $key page has its own switch under List View', (
-        tester,
-      ) async {
+  group(
+    'SectionAppearancePage - Country flags switch (issues #5001, #5333)',
+    () {
+      for (final key in ['sites', 'dives', 'buddies', 'trips', 'diveCenters']) {
+        testWidgets('the $key page has its own switch under List View', (
+          tester,
+        ) async {
+          await tester.binding.setSurfaceSize(const Size(400, 4000));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          await tester.pumpWidget(_buildTestWidget(key));
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(ValueKey('section-country-flags-$key')),
+            findsOneWidget,
+          );
+          expect(find.byType(SectionCountryFlagsTile), findsOneWidget);
+          expect(
+            tester.getTopLeft(find.byType(SectionCountryFlagsTile)).dy,
+            lessThan(tester.getTopLeft(find.text('Table Mode')).dy),
+          );
+        });
+      }
+
+      testWidgets('the equipment page has none', (tester) async {
         await tester.binding.setSurfaceSize(const Size(400, 4000));
         addTearDown(() => tester.binding.setSurfaceSize(null));
-        await tester.pumpWidget(_buildTestWidget(key));
+        await tester.pumpWidget(_buildTestWidget('equipment'));
         await tester.pumpAndSettle();
-        expect(
-          find.byKey(ValueKey('section-country-flags-$key')),
-          findsOneWidget,
-        );
-        expect(find.byType(SectionCountryFlagsTile), findsOneWidget);
-        expect(
-          tester.getTopLeft(find.byType(SectionCountryFlagsTile)).dy,
-          lessThan(tester.getTopLeft(find.text('Table Mode')).dy),
-        );
+        expect(find.byType(SectionCountryFlagsTile), findsNothing);
       });
-    }
-
-    testWidgets('the equipment page has none', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(400, 4000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(_buildTestWidget('equipment'));
-      await tester.pumpAndSettle();
-      expect(find.byType(SectionCountryFlagsTile), findsNothing);
-    });
-  });
+    },
+  );
 }
