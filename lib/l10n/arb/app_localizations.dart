@@ -6303,6 +6303,12 @@ abstract class AppLocalizations {
   /// **'IART refresher'**
   String get currencyRule_iart_refresher_name;
 
+  /// No description provided for @currencyRule_more_agencies_refresher_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresher (more agencies)'**
+  String get currencyRule_more_agencies_refresher_name;
+
   /// Name of the built-in first aid and CPR renewal currency rule
   ///
   /// In en, this message translates to:

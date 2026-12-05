@@ -4310,6 +4310,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'دورة تنشيطية IART';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'دورة تنشيطية (وكالات أخرى)';
+
+  @override
   String get currencyRule_first_aid_24mo_name =>
       'تجديد الإسعافات الأولية والإنعاش القلبي الرئوي';
 

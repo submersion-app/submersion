@@ -2520,6 +2520,7 @@
   },
   "currencyRule_tdi_refresher_name": "TDI refresher",
   "currencyRule_iart_refresher_name": "IART refresher",
+  "currencyRule_more_agencies_refresher_name": "Refresher (more agencies)",
   "@currencyRule_tdi_refresher_name": {
     "description": "Name of the built-in TDI refresher currency rule"
   },

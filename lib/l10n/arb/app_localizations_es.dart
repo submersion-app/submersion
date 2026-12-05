@@ -4183,6 +4183,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'Repaso IART';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'Repaso (más agencias)';
+
+  @override
   String get currencyRule_first_aid_24mo_name =>
       'Renovación de primeros auxilios y RCP';
 

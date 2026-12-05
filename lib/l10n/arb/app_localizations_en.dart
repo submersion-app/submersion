@@ -4128,6 +4128,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART refresher';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'Refresher (more agencies)';
+
+  @override
   String get currencyRule_first_aid_24mo_name => 'First aid and CPR renewal';
 
   @override

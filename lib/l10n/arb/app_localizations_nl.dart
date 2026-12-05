@@ -4156,6 +4156,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART-opfrissing';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'Opfrissing (overige organisaties)';
+
+  @override
   String get currencyRule_first_aid_24mo_name =>
       'Verlenging eerste hulp en reanimatie';
 

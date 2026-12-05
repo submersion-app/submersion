@@ -1138,6 +1138,7 @@
   "currencyRule_generic_refresher_name": "Auffrischung",
   "currencyRule_tdi_refresher_name": "TDI-Auffrischung",
   "currencyRule_iart_refresher_name": "IART-Auffrischung",
+  "currencyRule_more_agencies_refresher_name": "Auffrischung (weitere Verbände)",
   "currencyRule_first_aid_24mo_name": "Erneuerung Erste Hilfe und HLW",
   "currencyRule_pro_membership_annual_name": "Verlängerung der Profi-Mitgliedschaft",
   "currencyRule_gue_revalidation_name": "GUE-Revalidierung",

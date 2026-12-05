@@ -1112,6 +1112,7 @@
   "currencyRule_generic_refresher_name": "Opfrissing",
   "currencyRule_tdi_refresher_name": "TDI-opfrissing",
   "currencyRule_iart_refresher_name": "IART-opfrissing",
+  "currencyRule_more_agencies_refresher_name": "Opfrissing (overige organisaties)",
   "currencyRule_first_aid_24mo_name": "Verlenging eerste hulp en reanimatie",
   "currencyRule_pro_membership_annual_name": "Verlenging professioneel lidmaatschap",
   "currencyRule_gue_revalidation_name": "GUE-hervalidatie",

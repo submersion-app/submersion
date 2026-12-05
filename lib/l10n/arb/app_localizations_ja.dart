@@ -4033,6 +4033,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IARTリフレッシュ講習';
 
   @override
+  String get currencyRule_more_agencies_refresher_name => 'リフレッシュ講習（その他の団体）';
+
+  @override
   String get currencyRule_first_aid_24mo_name => '応急手当とCPRの更新';
 
   @override
