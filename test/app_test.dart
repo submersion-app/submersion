@@ -55,6 +55,9 @@ class _DrivableSyncNotifier extends StateNotifier<SyncState>
   void emit(SyncState next) => state = next;
 
   @override
+  void requestAutoSync() {}
+
+  @override
   Future<void> performSync({bool auto = false}) async {}
 
   @override
