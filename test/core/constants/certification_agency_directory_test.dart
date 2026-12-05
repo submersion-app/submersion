@@ -93,4 +93,11 @@ void main() {
       isNot(CertificationAgency.vdst.primaryColor),
     );
   });
+
+  test('an agency with no group takes the Other agencies colours', () {
+    expect(
+      agencyGroupColors(const {}),
+      agencyGroupColors(const {AgencyGroup.otherAgencies}),
+    );
+  });
 }

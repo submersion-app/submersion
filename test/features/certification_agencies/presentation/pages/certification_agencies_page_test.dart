@@ -94,6 +94,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('AUF'), findsWidgets);
       expect(find.text('PADI'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('agency-picker-group-all')));
+      await tester.enterText(
+        find.byKey(const ValueKey('agency-picker-search')),
+        'zzzz',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No agency matches'), findsOneWidget);
     });
 
     testWidgets('lists own, shared and built-in agencies', (tester) async {

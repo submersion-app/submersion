@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
+import 'package:submersion/features/certification_agencies/data/services/custom_agency_merger.dart';
+import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/pages/certification_agency_edit_page.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -48,6 +51,7 @@ void main() {
     WidgetTester tester,
     String agencyId, {
     String viewer = 'a',
+    CustomAgencyMerger? merger,
   }) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -58,6 +62,8 @@ void main() {
         overrides: [
           ...overrides,
           validatedCurrentDiverIdProvider.overrideWith((ref) async => viewer),
+          if (merger != null)
+            customAgencyMergerProvider.overrideWithValue(merger),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -144,4 +150,48 @@ void main() {
       isNotNull,
     );
   });
+
+  testWidgets('an unused agency says nothing moves', (tester) async {
+    await pump(tester, 'u-idda');
+    await tester.tap(switchAction);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Nothing uses this custom agency. It will be removed, and IDDA is '
+        'offered from now on.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('certifications and courses are both counted', (tester) async {
+    await insertCert('c1', 'a', 'u-idda');
+    await db.customStatement(
+      'INSERT INTO courses (id, diver_id, name, agency, start_date, '
+      "created_at, updated_at) VALUES ('k1', 'a', 'Course', 'u-idda', 0, 0, 0)",
+    );
+    await pump(tester, 'u-idda');
+    await tester.tap(switchAction);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 certification and 1 course'), findsOneWidget);
+  });
+
+  testWidgets('a failed merge says so and stays on the page', (tester) async {
+    await pump(tester, 'u-idda', merger: _FailingMerger());
+    await tester.tap(switchAction);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Switch'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(switchAction, findsOneWidget, reason: 'still on the page');
+  });
+}
+
+class _FailingMerger extends CustomAgencyMerger {
+  @override
+  Future<void> merge(
+    String customId,
+    CertificationAgency target, {
+    required String actingDiverId,
+  }) => Future.error(StateError('disk full'));
 }
