@@ -520,5 +520,12 @@ extension RungsFromV340 on AppDatabase {
     // open work (#5326) claims 412.
     if (from < 415) await _assertMapOverlayColumns();
     if (from < 415) await reportProgress();
+
+    // v416 (issue #1713): equipment_service_status.soonest_due_date, the
+    // earliest dated clock the "due within N days" filter reads. A local
+    // cache column, nullable, no backfill: the engine rewrites the cache.
+    // Re-asserted in beforeOpen. The floor does not move.
+    if (from < 416) await _assertServiceStatusSoonestColumn();
+    if (from < 416) await reportProgress();
   }
 }
