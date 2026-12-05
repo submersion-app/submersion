@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_image.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_providers.dart';
+import 'package:submersion/features/bathymetry/presentation/depth_contour_labels_layer.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 export 'package:submersion/features/bathymetry/domain/depth_lattice.dart'
@@ -19,7 +20,8 @@ const Duration kDepthSettleDelay = Duration(milliseconds: 250);
 
 /// The map's depth contours, following the view (issue #5356): the depth
 /// ramp and contour lines of every bathymetry square under the camera from
-/// zoom 12 in, each cut to its lattice tile so neighbours never double-tint.
+/// zoom 12 in, each cut to its lattice tile so neighbours never double-tint,
+/// with the depths written along the lines.
 ///
 /// Squares load nearest the centre first and at most [kDepthMaxInFlight] at
 /// a time; a square with no water or no data draws nothing. Placed inside
@@ -99,13 +101,21 @@ class _DepthContoursLayerState extends ConsumerState<DepthContoursLayer> {
       }
     }
 
-    return OverlayImageLayer(
-      overlayImages: [
-        for (final data in loaded)
-          OverlayImage(
-            bounds: data.bounds,
-            imageProvider: MemoryImage(data.pngBytes),
-          ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        OverlayImageLayer(
+          overlayImages: [
+            for (final data in loaded)
+              OverlayImage(
+                bounds: data.bounds,
+                imageProvider: MemoryImage(data.pngBytes),
+              ),
+          ],
+        ),
+        DepthContourLabelsLayer(
+          paths: [for (final data in loaded) ...data.labelPaths],
+        ),
       ],
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/features/bathymetry/domain/contour_label_path.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_image.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_providers.dart';
 import 'package:submersion/features/bathymetry/presentation/depth_contours_layer.dart';
@@ -142,5 +143,30 @@ void main() {
       find.byType(OverlayImageLayer),
     );
     expect(layers.every((l) => l.overlayImages.isEmpty), isTrue);
+  });
+
+  testWidgets('writes the depths of the squares it shows', (tester) async {
+    await pumpLayer(tester);
+    for (var round = 0; round < 10 && pending() > 0; round++) {
+      for (final entry in requests.entries) {
+        if (entry.value.isCompleted) continue;
+        entry.value.complete(
+          BathymetryOverlayData(
+            pngBytes: _png,
+            bounds: entry.key.clip,
+            labelPaths: const [
+              ContourLabelPath(
+                points: [LatLng(25.05, -80.45), LatLng(25.05, -80.29)],
+                label: '15 m',
+                isMajor: false,
+              ),
+            ],
+          ),
+        );
+      }
+      await tester.pump();
+      await tester.pump();
+    }
+    expect(find.text('15 m'), findsWidgets);
   });
 }
