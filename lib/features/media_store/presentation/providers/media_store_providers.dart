@@ -228,6 +228,7 @@ final mediaDeletionCoordinatorProvider = Provider<MediaDeletionCoordinator>((
       await purgeMediaCaches(
         items,
         thumbnails: ref.read(localThumbnailCacheProvider),
+        galleryThumbnails: ref.read(galleryDiskThumbnailsProvider),
         memo: ref.read(mediaTileImageMemoProvider),
         store: undoable
             ? null

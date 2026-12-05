@@ -89,6 +89,54 @@ void main() {
     expect(notifications, 1);
   });
 
+  // Every grid tile's provenance badge listens, and a tile scrolled back
+  // into view resolves again to the answer it had (issue #5332). Notifying
+  // for that ran every built badge's listener per tile, hundreds of them at
+  // the smallest thumbnail size, while the answer changed for none.
+  test('does not notify when an item resolves to the answer it had', () {
+    var now = DateTime.utc(2026, 12, 4);
+    final r = MediaServingRecorder(now: () => now);
+    var notifications = 0;
+    r.addListener(() => notifications++);
+
+    r.record('m1', thumbnail: true, servedFrom: ServedFrom.platformGallery);
+    now = now.add(const Duration(minutes: 1));
+    r.record('m1', thumbnail: true, servedFrom: ServedFrom.platformGallery);
+
+    expect(notifications, 1);
+    // The observation itself is still the newest one.
+    expect(r.lastFor('m1', thumbnail: true)!.observedAt, now);
+  });
+
+  test('notifies when an item resolves to a different answer', () {
+    final r = MediaServingRecorder();
+    var notifications = 0;
+    r.addListener(() => notifications++);
+
+    r.record('m1', thumbnail: true, servedFrom: ServedFrom.platformGallery);
+    r.record('m1', thumbnail: true, servedFrom: ServedFrom.storeCache);
+    r.record(
+      'm1',
+      thumbnail: true,
+      servedFrom: ServedFrom.storeCache,
+      storeFallbackUsed: true,
+    );
+    r.record(
+      'm1',
+      thumbnail: true,
+      failure: UnavailableKind.notFound,
+      storeFallbackUsed: true,
+    );
+
+    expect(notifications, 4);
+  });
+
+  test('holds as many observations as the smallest thumbnails build', () {
+    // About 800 tiles are built at the smallest stop on a desktop pane; a
+    // badge whose entry was evicted falls back to a guess.
+    expect(MediaServingRecorder().maxEntries, greaterThanOrEqualTo(2000));
+  });
+
   // A resolution can outlive the container that owns the recorder: a
   // FutureProvider still in flight when a ProviderContainer is disposed runs
   // its continuation afterwards and records into a notifier that is already
