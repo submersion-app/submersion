@@ -23,6 +23,7 @@ import 'package:submersion/features/media/data/services/local_bookmark_storage.d
 import 'package:submersion/features/media/data/services/local_files_diagnostics_service.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
 import 'package:submersion/features/media/data/services/local_thumbnail_cache.dart';
+import 'package:submersion/features/media/data/services/manifest_duplicate_merger.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
@@ -397,6 +398,12 @@ final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
     // cycles, and matching against another diver's dives would hand the
     // photo to the wrong logbook.
     activeDiverId: () => ref.read(currentDiverIdProvider),
+    // Rows earlier polls duplicated are merged by the device that polls,
+    // removed as Unlink removes them (issue #5404).
+    mergeDuplicates: (pairs) => ManifestDuplicateMerger(
+      unlink: (ids) =>
+          ref.read(mediaUnlinkServiceProvider).unlinkEverywhere(ids),
+    ).merge(pairs),
   );
 });
 

@@ -54,6 +54,18 @@ void main() {
       expect(media['d1']!.single.id, 'a');
     });
 
+    test('leaves out media whose file is missing (issue #5404)', () async {
+      await insertTestMedia(id: 'a', diveId: 'd1');
+      await insertTestMedia(id: 'gone', diveId: 'd1');
+      await DatabaseService.instance.database.customStatement(
+        "UPDATE media SET is_orphaned = 1 WHERE id = 'gone'",
+      );
+
+      final media = await repository.mediaForDives(['d1']);
+
+      expect(media['d1']!.map((m) => m.id), ['a']);
+    });
+
     test('no dives, no query', () async {
       expect(await repository.mediaForDives(const []), isEmpty);
     });
@@ -72,6 +84,16 @@ void main() {
       await insertTestMedia(id: 'x', diveId: 'x1');
 
       expect(await repository.diveIdsWithMedia(diverId: 'me'), ['d2', 'd1']);
+    });
+
+    test('a dive with only missing media is left out (issue #5404)', () async {
+      await insertTestMedia(id: 'a', diveId: 'd1');
+      await insertTestMedia(id: 'gone', diveId: 'd2');
+      await DatabaseService.instance.database.customStatement(
+        "UPDATE media SET is_orphaned = 1 WHERE id = 'gone'",
+      );
+
+      expect(await repository.diveIdsWithMedia(diverId: 'me'), ['d1']);
     });
 
     test('without a diver, every dive with media', () async {

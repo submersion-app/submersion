@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -161,8 +162,15 @@ final diveSpeciesRunProvider =
     ) {
       final service = ref.watch(mediaIdentificationServiceProvider);
       final run = DiveSpeciesRun(
-        mediaForDive: (diveId) =>
-            ref.read(mediaRepositoryProvider).getMediaForDive(diveId),
+        // A missing file is not looked at: its photo, listed again under a
+        // new row, is (issue #5404). The dive page still shows it.
+        mediaForDive: (diveId) async => [
+          for (final m
+              in await ref
+                  .read(mediaRepositoryProvider)
+                  .getMediaForDive(diveId))
+            if (!m.isOrphaned) m,
+        ],
         // Asked after every item: read lean, not the whole dive.
         diveLocation: ref.read(divePlaceRepositoryProvider).placeOf,
         request: (item, location) => service.requestFromRun(
@@ -216,7 +224,16 @@ final diveSpeciesRunProvider =
       );
       final lifecycle = RunLifecycle(run);
       WidgetsBinding.instance.addObserver(lifecycle);
-      ref.onDispose(() => WidgetsBinding.instance.removeObserver(lifecycle));
+      // Auto sync waits while any dive's run is going (issue #5406).
+      final hold = AutoSyncHoldSwitch(ref.read(autoSyncHoldsProvider));
+      final removeListener = run.addListener(
+        (runs) => hold.set(runs.values.any((r) => r.isActive)),
+      );
+      ref.onDispose(() {
+        WidgetsBinding.instance.removeObserver(lifecycle);
+        removeListener();
+        hold.dispose();
+      });
       return run;
     });
 

@@ -1,0 +1,257 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
+import 'package:submersion/features/media/data/services/manifest_duplicate_merger.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+
+import '../../../../helpers/test_database.dart';
+import '../../../species_id/data/identification_fixtures.dart';
+import '../repositories/species_photo_fixtures.dart';
+
+/// Merging a row an earlier poll duplicated into its active twin (issue
+/// #5404).
+void main() {
+  late AppDatabase db;
+  late MediaRepository media;
+  late MediaSpeciesRepository species;
+  late MediaIdentificationRepository identifications;
+  late ManifestDuplicateMerger merger;
+  final changeLog = ChangeLogRepository();
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    media = MediaRepository();
+    species = MediaSpeciesRepository();
+    identifications = MediaIdentificationRepository();
+    merger = ManifestDuplicateMerger(
+      unlink: (ids) => MediaRepository().deleteMultipleMedia(ids),
+    );
+    await insertTestDive(id: 'd1', at: DateTime(2024, 1, 10));
+    await insertTestDive(id: 'd2', at: DateTime(2024, 1, 11));
+    await insertTestSpecies(id: 'sp_tang', name: 'Blue Tang');
+    await insertTestSpecies(id: 'sp_grouper', name: 'Grouper');
+  });
+  tearDown(tearDownTestDatabase);
+
+  MediaItem row(
+    String id, {
+    required String diveId,
+    bool missing = false,
+    String? caption,
+    bool favourite = false,
+  }) => MediaItem(
+    id: id,
+    diveId: diveId,
+    mediaType: MediaType.photo,
+    sourceType: MediaSourceType.manifestEntry,
+    url: 'https://nas.example.com/$id.jpg',
+    entryKey: 'k-$id',
+    isOrphaned: missing,
+    caption: caption,
+    isFavorite: favourite,
+    takenAt: DateTime.utc(2024, 1, 10, 10),
+    createdAt: DateTime.utc(2024),
+    updatedAt: DateTime.utc(2024),
+  );
+
+  Future<({MediaItem missing, MediaItem twin})> pair({
+    String missingDive = 'd1',
+    String twinDive = 'd2',
+    String? missingCaption,
+    String? twinCaption,
+    bool missingFavourite = false,
+  }) async {
+    final missing = row(
+      'old',
+      diveId: missingDive,
+      missing: true,
+      caption: missingCaption,
+      favourite: missingFavourite,
+    );
+    final twin = row('new', diveId: twinDive, caption: twinCaption);
+    await media.createMedia(missing);
+    await media.createMedia(twin);
+    return (
+      missing: (await media.getMediaById('old'))!,
+      twin: (await media.getMediaById('new'))!,
+    );
+  }
+
+  Future<List<String?>> operationLabels() async {
+    await changeLog.settleAll();
+    final rows = await db
+        .customSelect('SELECT label FROM change_log_operations')
+        .get();
+    return [for (final r in rows) r.read<String?>('label')];
+  }
+
+  test('carries the species tags over and removes the missing row, as one '
+      'History entry', () async {
+    final p = await pair();
+    await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+    await species.addTag(
+      mediaId: 'old',
+      speciesId: 'sp_grouper',
+      unconfirmed: true,
+    );
+    await changeLog.settleAll();
+    await db.customStatement('DELETE FROM change_log_operations');
+
+    expect(await merger.merge([p]), 1);
+
+    expect(await media.getMediaById('old'), isNull);
+    final tags = {
+      for (final t in await species.getTagsForMedia('new'))
+        t.speciesId: t.unconfirmed,
+    };
+    expect(tags, {'sp_tang': false, 'sp_grouper': true});
+    expect(await operationLabels(), [ChangeLogLabels.mediaRepair]);
+    // The twin keeps its own dive.
+    expect((await media.getMediaById('new'))!.diveId, 'd2');
+  });
+
+  test(
+    'a confirmed tag confirms the twin\'s app tag of that species',
+    () async {
+      final p = await pair();
+      await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+      await species.addTag(
+        mediaId: 'new',
+        speciesId: 'sp_tang',
+        unconfirmed: true,
+      );
+
+      await merger.merge([p]);
+
+      final tag = (await species.getTagsForMedia('new')).single;
+      expect(tag.unconfirmed, isFalse);
+    },
+  );
+
+  test('two app tags of a species: the missing row\'s created mark goes to '
+      'the twin\'s, so rejecting it there takes what the app made', () async {
+    final p = await pair();
+    await species.addTag(
+      mediaId: 'old',
+      speciesId: 'sp_tang',
+      unconfirmed: true,
+      createdSpecies: true,
+    );
+    await species.addTag(
+      mediaId: 'new',
+      speciesId: 'sp_tang',
+      unconfirmed: true,
+    );
+
+    await merger.merge([p]);
+
+    final tag = (await species.getTagsForMedia('new')).single;
+    expect(tag.unconfirmed, isTrue);
+    expect(tag.createdSpecies, isTrue);
+  });
+
+  test('a caption fills an empty one, never replaces one', () async {
+    final filled = await pair(
+      missingCaption: 'From the old row',
+      missingFavourite: true,
+    );
+    await merger.merge([filled]);
+    final twin = (await media.getMediaById('new'))!;
+    expect(twin.caption, 'From the old row');
+    expect(twin.isFavorite, isTrue);
+  });
+
+  test('the twin\'s own caption stays', () async {
+    final kept = await pair(missingCaption: 'Old', twinCaption: 'Mine');
+    await merger.merge([kept]);
+    expect((await media.getMediaById('new'))!.caption, 'Mine');
+  });
+
+  test('a decision goes to the twin\'s identification of the same animal, '
+      'so it is not asked again', () async {
+    final p = await pair();
+    await identifications.storeRun(
+      run(mediaId: 'old'),
+      insert: [
+        identification(
+          'i-old',
+          mediaId: 'old',
+          decision: IdentificationDecision.rejected,
+        ),
+      ],
+      deleteIds: const [],
+    );
+    await identifications.storeRun(
+      run(mediaId: 'new'),
+      insert: [identification('i-new', mediaId: 'new')],
+      deleteIds: const [],
+    );
+
+    await merger.merge([p]);
+
+    final twin = (await identifications.forMedia('new')).single;
+    expect(twin.decision, IdentificationDecision.rejected);
+  });
+
+  test('a carried species tag gets the same id on every device', () async {
+    final p = await pair();
+    await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+
+    await merger.merge([p]);
+
+    final tag = (await species.getTagsForMedia('new')).single;
+    expect(tag.id, mergedSpeciesTagId('new', 'sp_tang'));
+    expect(
+      mergedSpeciesTagId('new', 'sp_tang'),
+      isNot(mergedSpeciesTagId('new', 'sp_grouper')),
+    );
+  });
+
+  test(
+    'the moment set on the profile goes with a twin on the same dive',
+    () async {
+      final p = await pair(twinDive: 'd1');
+      await media.updateMedia(p.missing.copyWith(manualElapsedSeconds: 600));
+
+      await merger.merge([
+        (missing: (await media.getMediaById('old'))!, twin: p.twin),
+      ]);
+
+      expect((await media.getMediaById('new'))!.manualElapsedSeconds, 600);
+    },
+  );
+
+  test('the moment stays behind for a twin on another dive', () async {
+    final p = await pair();
+    await media.updateMedia(p.missing.copyWith(manualElapsedSeconds: 600));
+
+    await merger.merge([
+      (missing: (await media.getMediaById('old'))!, twin: p.twin),
+    ]);
+
+    expect((await media.getMediaById('new'))!.manualElapsedSeconds, isNull);
+  });
+
+  test('a caption the twin got after the poll read it stays', () async {
+    final p = await pair(missingCaption: 'Old');
+    // Written between the poll's read and the merge.
+    await media.updateMedia(p.twin.copyWith(caption: 'Typed meanwhile'));
+
+    await merger.merge([p]);
+
+    expect((await media.getMediaById('new'))!.caption, 'Typed meanwhile');
+  });
+
+  test('nothing to merge writes nothing', () async {
+    await changeLog.settleAll();
+    await db.customStatement('DELETE FROM change_log_operations');
+    expect(await merger.merge(const []), 0);
+    expect(await operationLabels(), isEmpty);
+  });
+}

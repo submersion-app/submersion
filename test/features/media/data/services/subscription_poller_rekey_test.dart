@@ -278,6 +278,40 @@ void main() {
     expect(row.isFavorite, isTrue);
   });
 
+  test('a missing row an earlier poll left next to the active row of the '
+      'same item is handed to the merge (issue #5404)', () async {
+    final active = await importAndEdit();
+    // What a poll before #5208 left: the old row, missing, under the key
+    // and cache key of the time before it was corrected.
+    final earlier = original.subtract(const Duration(hours: 1));
+    final seconds = earlier.millisecondsSinceEpoch ~/ 1000;
+    await mediaRepo.createMedia(
+      active.copyWith(
+        id: 'old-row',
+        entryKey: 't$seconds-s5000',
+        url: _link.originalUri(id: 42, cacheKey: '42_$seconds').toString(),
+        isOrphaned: true,
+      ),
+    );
+    final handed = <(String, String)>[];
+    final merging = SubscriptionPoller(
+      subscriptions: subscriptions,
+      mediaRepo: mediaRepo,
+      fetchService: fetcher,
+      pipeline: NetworkFetchPipeline(db: db, extractor: _NoExtractExtractor()),
+      diveLinkMatcher: DiveLinkMatcher(diveRepository: diveRepo),
+      mergeDuplicates: (pairs) async {
+        handed.addAll([for (final p in pairs) (p.missing.id, p.twin.id)]);
+        return pairs.length;
+      },
+    );
+
+    fetcher.entries = [_synology(42, original)];
+    await merging.pollNow(subId, now);
+
+    expect(handed, [('old-row', active.id)]);
+  });
+
   test('a time that now falls in another dive moves the photo there', () async {
     final before = await importAndEdit();
 

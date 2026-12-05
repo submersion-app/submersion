@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -81,7 +82,7 @@ final speciesBatchResumeStoreProvider = Provider<SpeciesBatchResumeStore>(
 /// like the dives' own run, so leaving the page does not stop it.
 final speciesBatchRunProvider =
     StateNotifierProvider<SpeciesBatchRun, SpeciesBatchRunState?>((ref) {
-      return SpeciesBatchRun(
+      final batch = SpeciesBatchRun(
         runs: () => ref.read(diveSpeciesRunProvider.notifier),
         databaseGeneration: () => DatabaseService.instance.generation,
         isReverted: (operationId) async {
@@ -102,6 +103,18 @@ final speciesBatchRunProvider =
               diverId: ref.read(speciesBatchDiverProvider),
             ),
       );
+      // Auto sync waits while the batch runs (issue #5406): it writes rows
+      // for every photo, and a sync after each of them kept the device
+      // syncing for the whole run. Held across its dives, not only per dive.
+      final hold = AutoSyncHoldSwitch(ref.read(autoSyncHoldsProvider));
+      final removeListener = batch.addListener(
+        (state) => hold.set(state?.isActive ?? false),
+      );
+      ref.onDispose(() {
+        removeListener();
+        hold.dispose();
+      });
+      return batch;
     });
 
 /// Carries on a batch the app was closed in, at its start (issue #5127):
