@@ -6,18 +6,10 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/pushed_route.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-
-/// The narrowest prompt, at the normal text size, that holds Set up beside
-/// the close button and still leaves the title room; narrower, Set up goes
-/// below the text. It grows as the button's label does with larger text.
-const double _inlineActionMinWidth = 480;
-
-/// Material's button label size, for a theme that leaves labelLarge unset.
-const double _labelSize = 14;
+import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
 /// Offers the identification model to a diver who has none (issue #4773):
 /// its Set up button (or a tap anywhere on it) opens Species identification
@@ -39,75 +31,48 @@ class SpeciesDownloadPrompt extends ConsumerWidget {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final color = banner ? scheme.onSecondaryContainer : null;
-    // A visible way in, so the offer does not read as text with only a way
-    // out (issue #5393). The rest of the tile still opens the same page.
-    final setUp = OutlinedButton(
-      key: const ValueKey('species_download_prompt_set_up'),
-      style: color == null
-          ? null
-          : OutlinedButton.styleFrom(
-              foregroundColor: color,
-              side: BorderSide(color: color),
-            ),
-      onPressed: () => _open(context),
-      child: Text(l10n.speciesId_downloadPrompt_setUp),
-    );
-    final dismiss = IconButton(
-      key: const ValueKey('species_download_prompt_dismiss'),
-      icon: Icon(Icons.close, color: color),
-      tooltip: l10n.speciesId_downloadPrompt_dismiss,
-      onPressed: () => ref
-          .read(speciesDownloadPromptDismissedNotifierProvider.notifier)
-          .setEnabled(true),
-    );
-    final subtitle = Text(l10n.speciesId_downloadPrompt_subtitle);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Beside the close button where there is room; on a phone, below
-        // the text, so the title keeps the width to read in a line or two.
-        // Larger text widens the button, so it needs more room to fit. The
-        // growth is read at the label's own size: a nonlinear scaler (as on
-        // Android 14) barely grows a size as large as the breakpoint.
-        final labelSize =
-            Theme.of(context).textTheme.labelLarge?.fontSize ?? _labelSize;
-        final growth =
-            MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
-        final inline = constraints.maxWidth >= _inlineActionMinWidth * growth;
-        final tile = ListTile(
-          key: const ValueKey('species_download_prompt'),
-          contentPadding: banner ? null : EdgeInsets.zero,
-          // Colours the leading icon and both lines. The buttons take their
-          // colours from their own styles: the banner colour on the banner,
-          // the theme's in the plain row.
-          iconColor: color,
-          textColor: color,
-          leading: Icon(iconForSpeciesCategory(SpeciesCategory.fish)),
-          title: Text(
-            visionVideoRuns(defaultTargetPlatform)
-                ? l10n.speciesId_downloadPrompt_title
-                : l10n.speciesId_downloadPrompt_titlePhotos,
+    final tile = ListTile(
+      key: const ValueKey('species_download_prompt'),
+      contentPadding: banner ? null : EdgeInsets.zero,
+      // Colours the leading icon and both lines; the close button's icon
+      // takes its colour from the button, so it is given its own. Set up
+      // keeps the theme's action colour, so it reads as the way in.
+      iconColor: color,
+      textColor: color,
+      leading: Icon(iconForSpeciesCategory(SpeciesCategory.fish)),
+      title: Text(
+        visionVideoRuns(defaultTargetPlatform)
+            ? l10n.speciesId_downloadPrompt_title
+            : l10n.speciesId_downloadPrompt_titlePhotos,
+      ),
+      // A visible way in, so the offer does not read as text with only a
+      // way out (issue #5393). It goes under the subtitle, not in trailing,
+      // where a translated label would squeeze the title (#2717). The rest
+      // of the tile still opens the same page.
+      subtitle: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.speciesId_downloadPrompt_subtitle),
+          TileSubtitleAction(
+            actionKey: const ValueKey('species_download_prompt_set_up'),
+            label: l10n.speciesId_downloadPrompt_setUp,
+            onPressed: () => _open(context),
           ),
-          subtitle: inline
-              ? subtitle
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    subtitle,
-                    Padding(
-                      padding: const EdgeInsets.only(top: Spacing.s8),
-                      child: setUp,
-                    ),
-                  ],
-                ),
-          trailing: inline
-              ? Row(mainAxisSize: MainAxisSize.min, children: [setUp, dismiss])
-              : dismiss,
-          onTap: () => _open(context),
-        );
-        if (!banner) return tile;
-        return Material(color: scheme.secondaryContainer, child: tile);
-      },
+        ],
+      ),
+      trailing: IconButton(
+        key: const ValueKey('species_download_prompt_dismiss'),
+        icon: Icon(Icons.close, color: color),
+        tooltip: l10n.speciesId_downloadPrompt_dismiss,
+        onPressed: () => ref
+            .read(speciesDownloadPromptDismissedNotifierProvider.notifier)
+            .setEnabled(true),
+      ),
+      onTap: () => _open(context),
     );
+    if (!banner) return tile;
+    return Material(color: scheme.secondaryContainer, child: tile);
   }
 
   /// Opens Species identification. From the photo viewer's species sheet,

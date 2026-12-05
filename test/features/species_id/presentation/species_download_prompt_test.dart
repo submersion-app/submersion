@@ -192,7 +192,6 @@ void main() {
       WidgetTester tester, {
       required List<Override> overrides,
       bool banner = false,
-      TextScaler? textScaler,
     }) async {
       final router = GoRouter(
         routes: [
@@ -223,14 +222,6 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
-            builder: textScaler == null
-                ? null
-                : (context, child) => MediaQuery(
-                    data: MediaQuery.of(
-                      context,
-                    ).copyWith(textScaler: textScaler),
-                    child: child!,
-                  ),
           ),
         ),
       );
@@ -279,7 +270,9 @@ void main() {
         scheme.onSecondaryContainer,
       );
       expect(glyphColor(Icons.close), scheme.onSecondaryContainer);
-      expect(textColor('Set up'), scheme.onSecondaryContainer);
+      // The action keeps the theme's action colour, so it stands apart
+      // from the banner's text.
+      expect(textColor('Set up'), scheme.primary);
     });
 
     // The banner read as text with only a close button on it, so nothing
@@ -289,7 +282,7 @@ void main() {
         await pumpPrompt(tester, overrides: promptOverrides(), banner: banner);
         final setUp = find.descendant(
           of: prompt,
-          matching: find.widgetWithText(OutlinedButton, 'Set up'),
+          matching: find.widgetWithText(TextButton, 'Set up'),
         );
         expect(setUp, findsOneWidget);
         await tester.tap(setUp);
@@ -298,8 +291,8 @@ void main() {
       });
     }
 
-    // Beside the close button on a wide page; on a phone, below the text,
-    // where the title keeps its width.
+    // Under the text at every width, never in trailing, where a longer
+    // translation would squeeze the title (#2717).
     final setUpButton = find.byKey(
       const ValueKey('species_download_prompt_set_up'),
     );
@@ -308,17 +301,9 @@ void main() {
     );
     final title = find.text('Identify species in your photos and videos');
 
-    testWidgets('on a wide page, sits beside the close button', (tester) async {
-      await pumpPrompt(tester, overrides: promptOverrides(), banner: true);
-      final button = tester.getRect(setUpButton);
-      final close = tester.getRect(dismissButton);
-      expect(button.right, lessThanOrEqualTo(close.left));
-      expect(button.center.dy, moreOrLessEquals(close.center.dy, epsilon: 1));
-    });
-
     for (final banner in [true, false]) {
-      for (final width in [320.0, 390.0]) {
-        testWidgets('on a ${width.toInt()} px phone, sits below the text '
+      for (final width in [320.0, 390.0, 1200.0]) {
+        testWidgets('at ${width.toInt()} px, sits below the text '
             '(banner: $banner)', (tester) async {
           tester.view.physicalSize = Size(width, 640);
           tester.view.devicePixelRatio = 1;
@@ -334,14 +319,19 @@ void main() {
               'Download the species identification model to get suggestions',
             ),
           );
-          expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
-          // The title keeps most of the width rather than a sliver beside
-          // two buttons.
+          expect(
+            tester.getRect(setUpButton).top,
+            greaterThanOrEqualTo(subtitle.bottom),
+          );
+          // The title keeps the width beside the close button alone.
           expect(
             tester.getRect(title).width,
             greaterThan(tester.getRect(prompt).width / 2),
           );
-          expect(dismissButton, findsOneWidget);
+          expect(
+            tester.getRect(title).right,
+            lessThanOrEqualTo(tester.getRect(dismissButton).left),
+          );
 
           await tester.tap(setUpButton);
           await tester.pumpAndSettle();
@@ -349,45 +339,6 @@ void main() {
         });
       }
     }
-
-    // At twice the text size the button is twice as wide, so a page wide
-    // enough at the normal size stacks it below the text instead.
-    testWidgets('with large text, moves below the text sooner', (tester) async {
-      tester.view.physicalSize = const Size(600, 640);
-      tester.view.devicePixelRatio = 1;
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await pumpPrompt(tester, overrides: promptOverrides(), banner: true);
-      final subtitle = tester.getRect(
-        find.text(
-          'Download the species identification model to get suggestions',
-        ),
-      );
-      expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
-    });
-
-    // As Android 14 scales text: small sizes double, large ones barely
-    // grow, so the breakpoint must follow the label, not scale itself.
-    testWidgets('with large nonlinear text, moves below the text sooner', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(600, 640);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await pumpPrompt(
-        tester,
-        overrides: promptOverrides(),
-        banner: true,
-        textScaler: const _NonlinearTextScaler(),
-      );
-      final subtitle = tester.getRect(
-        find.text(
-          'Download the species identification model to get suggestions',
-        ),
-      );
-      expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
-    });
 
     testWidgets('draws nothing where it is not wanted', (tester) async {
       await pumpPrompt(tester, overrides: promptOverrides(installed: pack));
@@ -461,24 +412,6 @@ void main() {
       expect(find.text('identification'), findsNothing);
     });
   });
-}
-
-/// Doubles text up to 20 px and leaves larger sizes as they are, the shape
-/// of Android 14's nonlinear font scaling.
-class _NonlinearTextScaler extends TextScaler {
-  const _NonlinearTextScaler();
-
-  @override
-  double scale(double fontSize) => fontSize <= 20 ? fontSize * 2 : fontSize;
-
-  @override
-  double get textScaleFactor => 2;
-
-  @override
-  bool operator ==(Object other) => other is _NonlinearTextScaler;
-
-  @override
-  int get hashCode => (_NonlinearTextScaler).hashCode;
 }
 
 /// Pushes a page above the router's, as the photo viewer is, and a sheet
