@@ -53,6 +53,48 @@ void main() {
       expect(field.controller!.text.length, 400);
     });
 
+    testWidgets('a figure takes the diver unit as a suffix, and keeps it '
+        '(Copilot)', (tester) async {
+      final harness = await open(tester);
+      await tester.tap(find.byKey(const ValueKey('correction-field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Depth rating').last);
+      await tester.pumpAndSettle();
+      expect(find.text('m'), findsWidgets);
+      await tester.enterText(
+        find.byKey(const ValueKey('correction-suggested')),
+        '120',
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Suggested value: 120 m'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('suggest-open')));
+      await tester.pumpAndSettle();
+      expect(harness.launched.single.queryParameters['suggested'], '120 m');
+    });
+
+    testWidgets('the preview shows text shortened to fit the link (Copilot)', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('correction-suggested')),
+        '漢' * 200,
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('suggest-source')),
+        '漢' * 300,
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('suggest-note')),
+        '漢' * 400,
+      );
+      await tester.pumpAndSettle();
+      final preview = tester.widget<Text>(
+        find.byKey(const ValueKey('suggest-preview-text')),
+      );
+      expect(preview.data, isNot(contains('漢' * 400)));
+    });
+
     testWidgets('refuses an empty suggested value', (tester) async {
       final harness = await open(tester);
       await tester.tap(find.byKey(const ValueKey('suggest-open')));

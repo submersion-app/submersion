@@ -6,6 +6,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_attribute_keys.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_suggestion.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_units.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_suggestion_preview.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_value_text.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
@@ -95,22 +97,39 @@ List<_CorrectableField> _fieldsOf(
 
 /// Asks what to correct in [record] (issue #5301): the field, the value
 /// suggested in its place, a source and a note, and shows what will be
-/// public before Open. Null when the diver cancels.
+/// public before Open: the correction as [fit] shortens it to fit its link.
+/// Null when the diver cancels.
 Future<CatalogueCorrection?> showCatalogueCorrectionDialog(
   BuildContext context, {
   required EquipmentCatalogueRecord record,
   DateTime? catalogueDate,
+  CatalogueCorrection Function(CatalogueCorrection correction)? fit,
 }) => showDialog<CatalogueCorrection>(
   context: context,
   builder: (_) =>
-      _CorrectionDialog(record: record, catalogueDate: catalogueDate),
+      _CorrectionDialog(record: record, catalogueDate: catalogueDate, fit: fit),
 );
 
+/// The unit a figure for [key] is typed in, in the diver's settings: empty
+/// for a key with no unit, and for one always read in metric.
+String _unitFor(String key, UnitFormatter units) {
+  final def = EquipmentAttributeCatalog.defFor(key);
+  if (def == null ||
+      def.metricOnly ||
+      def.dimension == AttributeDimension.none ||
+      (def.kind != AttributeKind.number &&
+          def.kind != AttributeKind.thickness)) {
+    return '';
+  }
+  return attributeUnitSymbol(def.dimension, units);
+}
+
 class _CorrectionDialog extends ConsumerStatefulWidget {
-  const _CorrectionDialog({required this.record, this.catalogueDate});
+  const _CorrectionDialog({required this.record, this.catalogueDate, this.fit});
 
   final EquipmentCatalogueRecord record;
   final DateTime? catalogueDate;
+  final CatalogueCorrection Function(CatalogueCorrection correction)? fit;
 
   @override
   ConsumerState<_CorrectionDialog> createState() => _CorrectionDialogState();
@@ -155,28 +174,37 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
         )
         .key;
     final field = fields.firstWhere((f) => f.key == fieldKey);
-    final suggestedMissing = _suggested.text.trim().isEmpty;
+    final typed = _suggested.text.trim();
+    final suggestedMissing = typed.isEmpty;
+    // A figure is typed in the diver's unit, shown beside the field and
+    // kept with the value, so a curator knows what to convert from.
+    final unit = _unitFor(field.key, units);
+    final suggested =
+        unit.isEmpty || typed.isEmpty || typed.toLowerCase().endsWith(unit)
+        ? typed
+        : '$typed $unit';
+    final draft = CatalogueCorrection(
+      recordId: record.id,
+      maker: record.manufacturer,
+      model: record.model,
+      type: record.type,
+      fieldLabel: field.englishLabel,
+      fieldKey: field.key,
+      current: field.current,
+      suggested: suggested,
+      source: _source.text,
+      note: _note.text,
+      catalogueDate: widget.catalogueDate,
+    );
+    // What the link will carry, shortened to fit when it is very long.
+    final shown = widget.fit?.call(draft) ?? draft;
 
     void open() {
       if (suggestedMissing) {
         setState(() => _showErrors = true);
         return;
       }
-      Navigator.of(context).pop(
-        CatalogueCorrection(
-          recordId: record.id,
-          maker: record.manufacturer,
-          model: record.model,
-          type: record.type,
-          fieldLabel: field.englishLabel,
-          fieldKey: field.key,
-          current: field.current,
-          suggested: _suggested.text.trim(),
-          source: _source.text,
-          note: _note.text,
-          catalogueDate: widget.catalogueDate,
-        ),
-      );
+      Navigator.of(context).pop(draft);
     }
 
     return AlertDialog(
@@ -223,7 +251,10 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
               maxLength: kSuggestionValueMax,
               decoration: InputDecoration(
                 labelText: l10n.equipment_catalogueSuggest_suggested,
-                helperText: l10n.equipment_catalogueSuggest_suggestedHelp,
+                suffixText: unit.isEmpty ? null : unit,
+                helperText: unit.isEmpty
+                    ? l10n.equipment_catalogueSuggest_suggestedHelp
+                    : null,
                 errorText: _showErrors && suggestedMissing
                     ? l10n.equipment_catalogueSuggest_suggestedRequired
                     : null,
@@ -237,15 +268,15 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
               lines: [
                 '${record.manufacturer} ${record.model}',
                 '${l10n.equipment_catalogueSuggest_field}: ${field.label}',
-                if (field.key != 'other')
+                if (shown.current.isNotEmpty)
                   '${l10n.equipment_catalogueSuggest_current}: '
-                      '${field.current}',
+                      '${shown.current}',
                 '${l10n.equipment_catalogueSuggest_suggested}: '
-                    '${_suggested.text.trim()}',
-                if (_source.text.trim().isNotEmpty)
+                    '${shown.suggested}',
+                if (shown.source?.trim().isNotEmpty ?? false)
                   '${l10n.equipment_catalogueSuggest_source}: '
-                      '${_source.text.trim()}',
-                if (_note.text.trim().isNotEmpty) _note.text.trim(),
+                      '${shown.source!.trim()}',
+                if (shown.note?.trim().isNotEmpty ?? false) shown.note!.trim(),
               ],
             ),
           ],

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+
 import 'catalogue_browser_test_kit.dart';
 
 void main() {
@@ -132,6 +135,30 @@ void main() {
       location: compare('a'),
     );
     expect(find.text('Browse the catalogue'), findsOneWidget);
+  });
+
+  testWidgets('compares only models of the first model type (Copilot)', (
+    tester,
+  ) async {
+    final mixed = catalogueOf([
+      a,
+      b,
+      const EquipmentCatalogueRecord(
+        id: 'suit',
+        manufacturer: 'BARE',
+        model: 'Velocity',
+        type: EquipmentType.wetsuit,
+      ),
+    ]);
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: mixed,
+      location: compare('a,suit,b'),
+      size: const Size(1200, 900),
+    );
+    expect(find.text('Bigblue AL1200NP'), findsOneWidget);
+    expect(find.text('Kraken Sports Hydra 1500'), findsOneWidget);
+    expect(find.text('BARE Velocity'), findsNothing);
   });
 
   testWidgets('drops ids this device lacks', (tester) async {

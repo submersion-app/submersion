@@ -47,15 +47,17 @@ Future<void> suggestCatalogueCorrection(
   EquipmentCatalogueRecord record,
 ) async {
   final catalogueDate = ref.read(equipmentCatalogueProvider).value?.generatedAt;
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  // Read first: the preview fits the text to the link it will be posted in.
+  final version = await _appVersion(ref);
+  if (!context.mounted) return;
   final correction = await showCatalogueCorrectionDialog(
     context,
     record: record,
     catalogueDate: catalogueDate,
+    fit: (c) => fitCatalogueCorrection(c, locale: locale, appVersion: version),
   );
   if (correction == null || !context.mounted) return;
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final version = await _appVersion(ref);
-  if (!context.mounted) return;
   await _open(
     context,
     ref,
@@ -107,14 +109,16 @@ Future<void> suggestCatalogueModel(
             shown: (attr) => _englishValue(attr, units),
           ),
   );
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  // Read first: the preview fits the text to the link it will be posted in.
+  final version = await _appVersion(ref);
+  if (!context.mounted) return;
   final suggestion = await showCatalogueNewModelDialog(
     context,
     initial: initial,
+    fit: (m) => fitCatalogueNewModel(m, locale: locale, appVersion: version),
   );
   if (suggestion == null || !context.mounted) return;
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  final version = await _appVersion(ref);
-  if (!context.mounted) return;
   await _open(
     context,
     ref,

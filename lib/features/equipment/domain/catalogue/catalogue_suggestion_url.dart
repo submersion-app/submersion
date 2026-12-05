@@ -37,8 +37,8 @@ bool _fits(Uri uri) => uri.toString().length <= speciesSuggestionMaxUrlLength;
 
 /// Trims each text field of [fields], in order, to the longest prefix with
 /// which [build] still fits; a field listed with a floor of 1 is cut only
-/// as a last resort and never to nothing.
-Uri _fitted(
+/// as a last resort and never to nothing. Returns the fields as they fit.
+Map<String, String> _fitted(
   Map<String, String> fields,
   List<(String, int)> trimOrder,
   Uri Function(Map<String, String> fields) build,
@@ -52,83 +52,141 @@ Uri _fitted(
       return _fits(build(trial));
     }, floor: floor);
   }
-  return build(current);
+  return current;
 }
 
-/// The prefilled correction issue for [correction]. The free text gives
-/// way when the URL would pass [speciesSuggestionMaxUrlLength]: the note
-/// first, then the source, then the suggested value, and the record's
-/// maker and model never, since they are short and name the record.
+Map<String, String> _correctionFields(CatalogueCorrection c) => {
+  'suggested': c.suggested,
+  // "Something else" has no current value to quote.
+  'current': ?_filled(c.current),
+  'source': ?_filled(c.source),
+  'note': ?_filled(c.note),
+};
+
+Uri _correctionUri(
+  CatalogueCorrection c,
+  Map<String, String> f,
+  String locale,
+  String appVersion,
+) => _issue({
+  'template': catalogueCorrectionTemplate,
+  'title': 'Correction: ${c.maker} ${c.model}',
+  'record_id': c.recordId,
+  'record': '${c.maker} ${c.model} (${c.type.name})',
+  'field': '${c.fieldLabel} (${c.fieldKey})',
+  'current': ?f['current'],
+  'suggested': f['suggested']!,
+  'source': ?f['source'],
+  'note': ?f['note'],
+  if (c.catalogueDate case final date?) 'catalogue_date': _isoDate(date),
+  'app_version': appVersion,
+  'locale': locale,
+});
+
+/// [correction] as its issue link will carry it. The free text gives way
+/// when the link would pass [speciesSuggestionMaxUrlLength]: the note
+/// first, then the source, then the current and suggested values; the
+/// record's maker and model never, since they are short and name the
+/// record. The dialog previews this, so the diver sees what is posted.
+CatalogueCorrection fitCatalogueCorrection(
+  CatalogueCorrection correction, {
+  required String locale,
+  required String appVersion,
+}) {
+  final f = _fitted(_correctionFields(correction), const [
+    ('note', 0),
+    ('source', 0),
+    ('current', 1),
+    ('suggested', 1),
+  ], (f) => _correctionUri(correction, f, locale, appVersion));
+  return correction.copyWith(
+    suggested: f['suggested'],
+    current: f['current'] ?? '',
+    source: f['source'] ?? '',
+    note: f['note'] ?? '',
+  );
+}
+
+/// The prefilled correction issue for [correction], fitted as
+/// [fitCatalogueCorrection] fits it.
 Uri buildCatalogueCorrectionUrl({
   required CatalogueCorrection correction,
   required String locale,
   required String appVersion,
 }) {
-  final c = correction;
-  final fields = <String, String>{
-    'suggested': c.suggested,
-    // "Something else" has no current value to quote.
-    'current': ?_filled(c.current),
-    'source': ?_filled(c.source),
-    'note': ?_filled(c.note),
-  };
-  Uri build(Map<String, String> f) => _issue({
-    'template': catalogueCorrectionTemplate,
-    'title': 'Correction: ${c.maker} ${c.model}',
-    'record_id': c.recordId,
-    'record': '${c.maker} ${c.model} (${c.type.name})',
-    'field': '${c.fieldLabel} (${c.fieldKey})',
-    'current': ?f['current'],
-    'suggested': f['suggested']!,
-    'source': ?f['source'],
-    'note': ?f['note'],
-    if (c.catalogueDate case final date?) 'catalogue_date': _isoDate(date),
-    'app_version': appVersion,
-    'locale': locale,
-  });
-  return _fitted(fields, const [
-    ('note', 0),
-    ('source', 0),
-    ('current', 1),
-    ('suggested', 1),
-  ], build);
+  final fitted = fitCatalogueCorrection(
+    correction,
+    locale: locale,
+    appVersion: appVersion,
+  );
+  return _correctionUri(fitted, _correctionFields(fitted), locale, appVersion);
 }
 
-/// The prefilled new-model issue for [model]. The note gives way first,
-/// then the specs, then the source, and the maker and model only as a last
-/// resort, because they are what a curator acts on.
-Uri buildCatalogueNewModelUrl({
-  required CatalogueNewModel model,
+Map<String, String> _newModelFields(CatalogueNewModel m) => {
+  'maker': m.maker,
+  'model': m.model,
+  if (m.specLines.isNotEmpty) 'specs': m.specLines.join('\n'),
+  'source': ?_filled(m.source),
+  'note': ?_filled(m.note),
+};
+
+Uri _newModelUri(
+  CatalogueNewModel m,
+  Map<String, String> f,
+  String locale,
+  String appVersion,
+) => _issue({
+  'template': catalogueNewModelTemplate,
+  'title': 'New model: ${f['maker']} ${f['model']}',
+  'maker': f['maker']!,
+  'model': f['model']!,
+  'type': '${m.type.displayName} (${m.type.name})',
+  'specs': ?f['specs'],
+  'source': ?f['source'],
+  'note': ?f['note'],
+  'app_version': appVersion,
+  'locale': locale,
+});
+
+/// [model] as its issue link will carry it. The note gives way first, then
+/// the specs, then the source, and the maker and model only as a last
+/// resort, because they are what a curator acts on. The dialog previews
+/// this, so the diver sees what is posted.
+CatalogueNewModel fitCatalogueNewModel(
+  CatalogueNewModel model, {
   required String locale,
   required String appVersion,
 }) {
-  final m = model;
-  final fields = <String, String>{
-    'maker': m.maker,
-    'model': m.model,
-    if (m.specLines.isNotEmpty) 'specs': m.specLines.join('\n'),
-    'source': ?_filled(m.source),
-    'note': ?_filled(m.note),
-  };
-  Uri build(Map<String, String> f) => _issue({
-    'template': catalogueNewModelTemplate,
-    'title': 'New model: ${f['maker']} ${f['model']}',
-    'maker': f['maker']!,
-    'model': f['model']!,
-    'type': '${m.type.displayName} (${m.type.name})',
-    'specs': ?f['specs'],
-    'source': ?f['source'],
-    'note': ?f['note'],
-    'app_version': appVersion,
-    'locale': locale,
-  });
-  return _fitted(fields, const [
+  final f = _fitted(_newModelFields(model), const [
     ('note', 0),
     ('specs', 0),
     ('source', 0),
     ('model', 1),
     ('maker', 1),
-  ], build);
+  ], (f) => _newModelUri(model, f, locale, appVersion));
+  final specs = f['specs'] ?? '';
+  return model.copyWith(
+    maker: f['maker'],
+    model: f['model'],
+    specLines: specs.isEmpty ? const [] : specs.split('\n'),
+    source: f['source'] ?? '',
+    note: f['note'] ?? '',
+  );
+}
+
+/// The prefilled new-model issue for [model], fitted as
+/// [fitCatalogueNewModel] fits it.
+Uri buildCatalogueNewModelUrl({
+  required CatalogueNewModel model,
+  required String locale,
+  required String appVersion,
+}) {
+  final fitted = fitCatalogueNewModel(
+    model,
+    locale: locale,
+    appVersion: appVersion,
+  );
+  return _newModelUri(fitted, _newModelFields(fitted), locale, appVersion);
 }
 
 /// One "Label: value" line per value [item] holds for a key a catalogue

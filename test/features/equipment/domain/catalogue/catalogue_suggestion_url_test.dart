@@ -67,6 +67,30 @@ void main() {
       expect(uri.queryParameters.containsKey('note'), isFalse);
     });
 
+    test('fits a correction to the link, and the link is the fitted one '
+        '(Copilot)', () {
+      final long = correction.copyWith(note: '漢' * 2000);
+      final fitted = fitCatalogueCorrection(
+        long,
+        locale: 'en',
+        appVersion: '1',
+      );
+      expect(fitted.note!.length, lessThan(2000));
+      expect(fitted.note, startsWith('漢'));
+      expect(
+        buildCatalogueCorrectionUrl(
+          correction: fitted,
+          locale: 'en',
+          appVersion: '1',
+        ),
+        buildCatalogueCorrectionUrl(
+          correction: long,
+          locale: 'en',
+          appVersion: '1',
+        ),
+      );
+    });
+
     test('leaves out a blank current value (code review)', () {
       final uri = buildCatalogueCorrectionUrl(
         correction: correction.copyWith(
@@ -134,6 +158,20 @@ void main() {
       expect(uri.toString().length, lessThanOrEqualTo(8000));
       expect(uri.queryParameters['maker'], 'Kraken Sports');
       expect(uri.queryParameters['model'], 'Hydra 3000');
+    });
+
+    test('fits a new model, specs back as lines (Copilot)', () {
+      final long = newModel.copyWith(
+        specLines: ['Lumens: 3000', 'Material: ${'漢' * 1500}'],
+      );
+      final fitted = fitCatalogueNewModel(long, locale: 'en', appVersion: '1');
+      expect(fitted.specLines.first, 'Lumens: 3000');
+      expect(fitted.specLines.join('\n').length, lessThan(1520));
+      expect(fitted.maker, 'Kraken Sports');
+      expect(
+        buildCatalogueNewModelUrl(model: fitted, locale: 'en', appVersion: '1'),
+        buildCatalogueNewModelUrl(model: long, locale: 'en', appVersion: '1'),
+      );
     });
 
     test('stays within the shared limit constant', () {

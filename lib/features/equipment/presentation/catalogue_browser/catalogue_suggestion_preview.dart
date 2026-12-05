@@ -53,7 +53,11 @@ class CatalogueSuggestionPreview extends StatelessWidget {
             color: theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(Radii.r8),
           ),
-          child: Text(lines.join('\n'), style: theme.textTheme.bodySmall),
+          child: Text(
+            lines.join('\n'),
+            key: const ValueKey('suggest-preview-text'),
+            style: theme.textTheme.bodySmall,
+          ),
         ),
       ],
     );

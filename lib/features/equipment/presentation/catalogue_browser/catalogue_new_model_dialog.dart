@@ -11,18 +11,22 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// type, started from [initial], the specs from [initial.specLines] each
 /// with a tick, a source and a note, and shows what will be public before
 /// Open. Null when the diver cancels.
+///
+/// The preview shows the suggestion as [fit] shortens it to fit its link.
 Future<CatalogueNewModel?> showCatalogueNewModelDialog(
   BuildContext context, {
   required CatalogueNewModel initial,
+  CatalogueNewModel Function(CatalogueNewModel model)? fit,
 }) => showDialog<CatalogueNewModel>(
   context: context,
-  builder: (_) => _NewModelDialog(initial: initial),
+  builder: (_) => _NewModelDialog(initial: initial, fit: fit),
 );
 
 class _NewModelDialog extends StatefulWidget {
-  const _NewModelDialog({required this.initial});
+  const _NewModelDialog({required this.initial, this.fit});
 
   final CatalogueNewModel initial;
+  final CatalogueNewModel Function(CatalogueNewModel model)? fit;
 
   @override
   State<_NewModelDialog> createState() => _NewModelDialogState();
@@ -80,6 +84,8 @@ class _NewModelDialogState extends State<_NewModelDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final current = _current;
+    // What the link will carry, shortened to fit when it is very long.
+    final shown = widget.fit?.call(current) ?? current;
     final makerMissing = current.maker.isEmpty;
     final modelMissing = current.model.isEmpty;
 
@@ -166,15 +172,14 @@ class _NewModelDialogState extends State<_NewModelDialog> {
             const SizedBox(height: Spacing.s16),
             CatalogueSuggestionPreview(
               lines: [
-                '${current.maker} ${current.model}',
+                '${shown.maker} ${shown.model}',
                 '${l10n.equipment_catalogueBrowser_typeLabel}: '
-                    '${current.type.localizedName(l10n)}',
-                ...current.specLines,
-                if (current.source?.trim().isNotEmpty ?? false)
+                    '${shown.type.localizedName(l10n)}',
+                ...shown.specLines,
+                if (shown.source?.trim().isNotEmpty ?? false)
                   '${l10n.equipment_catalogueSuggest_source}: '
-                      '${current.source!.trim()}',
-                if (current.note?.trim().isNotEmpty ?? false)
-                  current.note!.trim(),
+                      '${shown.source!.trim()}',
+                if (shown.note?.trim().isNotEmpty ?? false) shown.note!.trim(),
               ],
             ),
           ],

@@ -48,9 +48,14 @@ class CatalogueComparePage extends ConsumerWidget {
     final l10n = context.l10n;
     final value = ref.watch(equipmentCatalogueProvider);
     final catalogue = value.value ?? EquipmentCatalogue.empty;
-    // Each model once, at most as many as Compare holds.
-    final records = [
+    // Each model once, all of the first one's type (an address can name
+    // any mix), at most as many as Compare holds.
+    final known = [
       for (final id in {...ids}) ?catalogue.byId(id),
+    ];
+    final records = [
+      for (final r in known)
+        if (r.type == known.first.type) r,
     ].take(kCatalogueCompareMax).toList();
     final Widget body;
     if (value.isLoading && !value.hasValue) {

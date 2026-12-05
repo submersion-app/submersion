@@ -11,7 +11,8 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// The gear editor's Browse (issue #5301): opens the catalogue browser on
-/// the item's type, narrowed by the brand and model typed so far, and
+/// the item's type, narrowed by the brand (when it names a maker of that
+/// type) and the model typed so far, and
 /// reviews the model the diver picks. An existing item stays its own type
 /// (its header retypes it); a new item takes the picked model's type when
 /// the diver applies the review. Nothing changes until then.
@@ -40,7 +41,7 @@ Future<void> pickGearFromCatalogue(
     type: working.type,
     typeLocked: !isNew,
     maker: maker,
-    words: maker == null ? null : working.model,
+    words: working.model,
   );
   if (record == null || !context.mounted || session.isDisposed) return;
   await reviewPickedCatalogueRecord(

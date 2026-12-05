@@ -84,6 +84,9 @@ void main() {
   Future<void> pickQuad(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('gear-catalogue-browse')));
     await tester.pumpAndSettle();
+    // The model typed so far seeds the search; clear it to see every model.
+    await tester.enterText(find.byKey(const ValueKey('catalogue-search')), '');
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('catalogue-row-lumo-quad')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('catalogue-use-model')));
@@ -172,6 +175,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(session.valueOf(gearTypeField), EquipmentType.light);
     expect(session.valueOf(gearParentField), isNull);
+  });
+
+  testWidgets('the typed model seeds the search even for an unknown brand '
+      '(Copilot)', (tester) async {
+    await pump(
+      tester,
+      const EquipmentItem(
+        id: 'e1',
+        name: 'Torch',
+        type: EquipmentType.light,
+        brand: 'Unknown Maker',
+        model: 'Quad',
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('gear-catalogue-browse')));
+    await tester.pumpAndSettle();
+    final search = tester.widget<TextField>(
+      find.byKey(const ValueKey('catalogue-search')),
+    );
+    expect(search.controller!.text, 'Quad');
+    expect(
+      find.byKey(const ValueKey('catalogue-row-lumo-quad')),
+      findsOneWidget,
+    );
   });
 
   testWidgets("an existing item's browser keeps its own type", (tester) async {
