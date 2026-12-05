@@ -170,7 +170,7 @@ void main() {
       expect((v.deco as StopSlot).depthMeters, 6);
     });
 
-    test('in deco with no stops listed gives unknown', () {
+    test('in deco with no stop in the ascent plan says so (#5296)', () {
       final inDeco = analysis.copyWith(
         decoStatuses: [for (var i = 0; i < 5; i++) _status(ndl: -1)],
       );
@@ -179,7 +179,56 @@ void main() {
         analysis: inDeco,
         cursorIndex: 2,
       )!;
-      expect(v.deco, isA<UnknownDecoSlot>());
+      expect(v.deco, isA<NoStopDecoSlot>());
+    });
+
+    test('a stop held only to switch gas is not the stop shown', () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(
+          decoStatuses: [
+            for (var i = 0; i < 5; i++)
+              _status(
+                ndl: -1,
+                stops: const [
+                  DecoStop(
+                    depthMeters: 21,
+                    durationSeconds: 60,
+                    isGasSwitchOnly: true,
+                  ),
+                  DecoStop(depthMeters: 9, durationSeconds: 120),
+                ],
+              ),
+          ],
+        ),
+        cursorIndex: 2,
+      )!;
+      final stop = v.deco as StopSlot;
+      expect(stop.depthMeters, 9);
+      expect(stop.durationSeconds, 120);
+    });
+
+    test('in deco with only a gas switch planned there is no stop', () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(
+          decoStatuses: [
+            for (var i = 0; i < 5; i++)
+              _status(
+                ndl: -1,
+                stops: const [
+                  DecoStop(
+                    depthMeters: 21,
+                    durationSeconds: 60,
+                    isGasSwitchOnly: true,
+                  ),
+                ],
+              ),
+          ],
+        ),
+        cursorIndex: 2,
+      )!;
+      expect(v.deco, isA<NoStopDecoSlot>());
     });
 
     test('no analysis: time and depth only, ppO2 null, deco unknown', () {
@@ -332,6 +381,20 @@ void main() {
         deco: NdlSlot(99 * 60),
       );
       expect(values(pinnedStripTooltipRows(v, metric, l10n)).last, '99 min');
+    });
+
+    test('in deco with no stop: an NDL row that says so (#5296)', () {
+      const v = PinnedStripValues(
+        runtimeSeconds: 1500,
+        depthMeters: 12,
+        ppO2Bar: 0.53,
+        deco: NoStopDecoSlot(),
+        ceilingMeters: 1.4,
+      );
+      final rows = pinnedStripTooltipRows(v, metric, l10n);
+      expect(labels(rows), ['Time', 'Depth', 'ppO2', 'NDL']);
+      expect(rows.last.value, 'Deco, no stop');
+      expect(rows.last.bulletColor, ProfileMetricColors.ndl);
     });
 
     test('in deco: Deco stop and Ceiling rows, no NDL row', () {

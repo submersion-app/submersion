@@ -16831,6 +16831,7 @@
   "universalImport_compare_importAsNewSubtitle": "Enregistrer comme plongée distincte",
   "universalImport_compare_consolidateSubtitle": "Ajouter comme 2e relevé d’ordinateur",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "Déco, sans palier",
   "diveLog_tooltip_interpolated": "{value} (interpolé)",
   "enum_profileMetric_ascentRate_short": "Vitesse",
   "enum_profileMetric_cns_short": "CNS",

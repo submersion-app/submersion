@@ -263,8 +263,9 @@ class ProfileAnalysis {
 
   /// Decompression stop level at each profile point (meters).
   ///
-  /// For calculated data this is [ceilingCurve] rounded up to the diver's stop
-  /// increment, which is what the chart draws as a stepped band. For
+  /// For calculated data this is the deepest stop of the ascent plan from each
+  /// point, 0 where the plan holds none even under a ceiling (#5296). The
+  /// chart draws it as a stepped band. For
   /// computer-sourced data the overlay in profile_analysis_provider.dart
   /// replaces it with the raw stop depths the computer reported.
   final List<double> decoStopCurve;
@@ -917,10 +918,7 @@ class ProfileAnalysisService {
             fHe: heFraction,
           );
     final ceilingCurve = decoStatuses.map((s) => s.ceilingMeters).toList();
-    final decoStopCurve = quantizeCeilingToStops(
-      ceilingCurve,
-      stopIncrement: _buhlmannAlgorithm.stopIncrement,
-    );
+    final decoStopCurve = decoStopCurveFromStatuses(decoStatuses);
     final ndlCurve = decoStatuses.map((s) => s.ndlSeconds).toList();
     final decoZoneCurve = ndlCurve.any((ndl) => ndl < 0)
         ? [

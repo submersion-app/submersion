@@ -55403,6 +55403,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60分';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => '減圧、停止不要';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value（補間）';
   }

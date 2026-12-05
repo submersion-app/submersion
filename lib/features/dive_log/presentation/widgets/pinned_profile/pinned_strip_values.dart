@@ -36,6 +36,11 @@ class StopSlot extends DecoSlot {
   final int durationSeconds;
 }
 
+/// Past the no-deco limit, but the ascent plan holds no stop (#5296).
+class NoStopDecoSlot extends DecoSlot {
+  const NoStopDecoSlot();
+}
+
 class UnknownDecoSlot extends DecoSlot {
   const UnknownDecoSlot();
 }
@@ -107,8 +112,11 @@ DecoSlot _decoSlotAt(ProfileAnalysis? analysis, int index) {
     if (ndl == null) return NdlSlot(status.ndlSeconds);
     return ndl >= 0 ? NdlSlot(ndl) : const UnknownDecoSlot();
   }
-  if (status.decoStops.isEmpty) return const UnknownDecoSlot();
-  final stop = status.decoStops.first;
+  // A stop held only to switch gas is not one, as the band reads it.
+  final stop = status.decoStops
+      .where((stop) => !stop.isGasSwitchOnly)
+      .firstOrNull;
+  if (stop == null) return const NoStopDecoSlot();
   return StopSlot(
     depthMeters: stop.depthMeters,
     durationSeconds: stop.durationSeconds,
@@ -188,6 +196,13 @@ List<TooltipRow> pinnedStripTooltipRows(
               ? _missing
               : units.formatDepth(ceiling),
           bulletColor: colorOf(ProfileMetric.ceiling),
+        ),
+      ],
+      NoStopDecoSlot() => [
+        TooltipRow(
+          label: l10n.diveLog_tooltip_ndl,
+          value: l10n.diveLog_tooltip_ndlDecoNoStop,
+          bulletColor: colorOf(ProfileMetric.ndl),
         ),
       ],
       UnknownDecoSlot() => [
