@@ -46,7 +46,7 @@ class ViewTab extends ConsumerWidget {
           AppearanceSection(groupCount: groupCount),
         ],
         if (!view.isAroundWithoutFocus && !graph.isEmpty) ...[
-          const Divider(height: 24),
+          const Divider(height: Spacing.s24),
           SummaryBlock(graph: graph, focus: around ? view.focus : null),
         ],
       ],

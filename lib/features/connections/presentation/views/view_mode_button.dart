@@ -41,19 +41,25 @@ class ViewModeButton extends ConsumerWidget {
           .update((d) => d.copyWith(view: v)),
       borderRadius: BorderRadius.circular(Radii.r8),
       // Named, not just an icon, so it reads as the way to switch views; at
-      // least as tall as the icon button it replaced.
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(iconFor(view)),
-              const SizedBox(width: Spacing.s6),
-              Text(labelFor(l10n, view), maxLines: 1),
-              const Icon(Icons.arrow_drop_down),
-            ],
+      // least as tall as the icon button it replaced. Given a child, the
+      // menu button is a bare InkWell, so the button role is added here.
+      child: Semantics(
+        button: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.s8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(iconFor(view)),
+                const SizedBox(width: Spacing.s6),
+                Text(labelFor(l10n, view), maxLines: 1),
+                const Icon(Icons.arrow_drop_down),
+              ],
+            ),
           ),
         ),
       ),

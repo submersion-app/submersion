@@ -1132,6 +1132,23 @@ void main() {
       expect(panelTop(tester), closeTo(top + body * 0.5, 2));
     });
 
+    testWidgets('a slow drag moves the sheet the whole way', (tester) async {
+      await _pump(tester, size: _phone);
+      await tester.pumpAndSettle();
+      final start = panelTop(tester);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('connections-tab-view'))),
+      );
+      // One frame per step, as a finger drags: each move rebuilds the page.
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(const Offset(0, -10));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(panelTop(tester), lessThan(start - 90));
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('Around mode has no show-whole-web button', (tester) async {
       await _pump(
         tester,
@@ -1198,6 +1215,23 @@ void main() {
         }
       });
     }
+
+    testWidgets('a short phone opens the sheet no taller than the cards need', (
+      tester,
+    ) async {
+      const size = Size(375, 667);
+      await _pump(tester, size: size);
+      await tester.pumpAndSettle();
+      final body = size.height - appBarBottom(tester);
+      final opening = (size.height - panelTop(tester)) / body;
+      // Above the 38% floor, the sheet ends a small margin under the cards.
+      expect(opening, greaterThan(0.38));
+      final cardsBottom = [
+        for (final id in const ['circle', 'where'])
+          tester.getBottomLeft(find.byKey(ValueKey('preset-$id'))).dy,
+      ].reduce((a, b) => a > b ? a : b);
+      expect(size.height - cardsBottom, lessThanOrEqualTo(12));
+    });
 
     testWidgets('opening in Around, then Everything still fits the cards', (
       tester,

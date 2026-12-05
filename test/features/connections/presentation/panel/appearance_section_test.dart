@@ -63,6 +63,17 @@ void main() {
     expect(c.read(connectionsDisplayProvider).appearanceOpen, isFalse);
   });
 
+  testWidgets('two taps before a frame open and close it again', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    // No frame between the taps, so both reach the same build of the row.
+    await tester.tap(find.byKey(const ValueKey('appearance-toggle')));
+    await tester.tap(find.byKey(const ValueKey('appearance-toggle')));
+    await tester.pumpAndSettle();
+    expect(c.read(connectionsDisplayProvider).appearanceOpen, isFalse);
+  });
+
   testWidgets('the group key stays visible while closed', (tester) async {
     final c = await _pump(tester);
     expect(find.byType(HighlightKey), findsNothing);
@@ -79,6 +90,25 @@ void main() {
     await tester.tap(find.byType(InfoButton));
     await tester.pumpAndSettle();
     expect(find.textContaining('Weighted links'), findsOneWidget);
+  });
+
+  testWidgets('a screen reader hears one expandable Appearance button', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('appearance-toggle'))),
+      matchesSemantics(
+        label: 'Appearance\nColor, layout, labels, lines',
+        isButton: true,
+        hasExpandedState: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
+    handle.dispose();
   });
 
   testWidgets('the toggle stays a full tap target while open', (tester) async {

@@ -50,7 +50,9 @@ class AppearanceSection extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(Radii.r8),
                 onTap: () => ref
                     .read(connectionsDisplayProvider.notifier)
-                    .update((d) => d.copyWith(appearanceOpen: !open)),
+                    .update(
+                      (d) => d.copyWith(appearanceOpen: !d.appearanceOpen),
+                    ),
                 child: Semantics(
                   button: true,
                   expanded: open,

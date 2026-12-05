@@ -99,4 +99,27 @@ void main() {
       greaterThanOrEqualTo(kMinInteractiveDimension),
     );
   });
+
+  testWidgets('a screen reader hears the view name on a button', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(appBar: AppBar(actions: const [ViewModeButton()])),
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Graph')),
+      isSemantics(label: 'Graph', isButton: true, hasTapAction: true),
+    );
+    handle.dispose();
+  });
 }

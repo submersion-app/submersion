@@ -135,17 +135,18 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
   final GlobalKey _sheetBodyKey = GlobalKey();
   bool _sheetFitScheduled = false;
 
-  /// Raises the sheet, once and never past [_sheetHalf], until the first
-  /// row of maps is on screen. When the cards are not showing yet (the page
-  /// opened in Around mode or on another tab), a later build tries again,
-  /// but only while the sheet still sits where it opened: a diver who has
-  /// moved it keeps the size they chose.
+  /// Fits the sheet, once, to just show the first row of maps: never below
+  /// [_sheetInitial] or past [_sheetHalf]. The measure replaces the opening
+  /// estimate either way, since a large text size can make the estimate
+  /// overshoot. When the cards are not showing yet (the page opened in
+  /// Around mode or on another tab), a later build tries again. Only a sheet
+  /// still where it opened is fitted: a diver who has moved it keeps the
+  /// size they chose.
   void _fitSheetToFirstMaps(double bodyHeight) {
     if (!mounted || !_sheet.isAttached || bodyHeight <= 0) return;
-    void retryLater() {
-      final opening = _sheetOpening ?? _sheetInitial;
-      if ((_sheet.size - opening).abs() < 0.005) _sheetFitScheduled = false;
-    }
+    final opening = _sheetOpening ?? _sheetInitial;
+    if ((_sheet.size - opening).abs() >= 0.005) return;
+    void retryLater() => _sheetFitScheduled = false;
 
     final body = _sheetBodyKey.currentContext?.findRenderObject();
     if (body is! RenderBox || !body.hasSize) return retryLater();
@@ -162,9 +163,28 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
     final fit = (needed / bodyHeight)
         .clamp(_sheetInitial, _sheetHalf)
         .toDouble();
-    if (fit <= _sheet.size + 0.005) return;
+    if ((fit - opening).abs() < 0.005) return;
     setState(() => _sheetOpening = fit);
     _sheet.jumpTo(fit);
+  }
+
+  /// The sheet's snap sizes, built once per opening size. The sheet compares
+  /// the list by identity and snaps again whenever it changes, which cancels
+  /// a drag in progress; the page rebuilds on every frame of a drag, so each
+  /// build must hand it the same list.
+  List<double> _snapSizes = const [];
+  double? _snapSizesFor;
+
+  List<double> _snapSizesAt(double opening) {
+    if (opening != _snapSizesFor) {
+      _snapSizesFor = opening;
+      _snapSizes = List.unmodifiable([
+        _sheetLow,
+        if (opening < _sheetHalf) opening,
+        _sheetHalf,
+      ]);
+    }
+    return _snapSizes;
   }
 
   static double _openingFor(double bodyHeight, TextScaler scaler) =>
@@ -683,11 +703,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
                     minChildSize: 0.12,
                     maxChildSize: 0.85,
                     snap: true,
-                    snapSizes: [
-                      _sheetLow,
-                      if (opening < _sheetHalf) opening,
-                      _sheetHalf,
-                    ],
+                    snapSizes: _snapSizesAt(opening),
                     builder: (context, scrollController) => ClipRRect(
                       key: _sheetBodyKey,
                       borderRadius: const BorderRadius.vertical(
