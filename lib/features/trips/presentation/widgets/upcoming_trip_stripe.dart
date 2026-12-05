@@ -53,8 +53,12 @@ class UpcomingTripStripe extends ConsumerWidget {
           top: 0,
           bottom: 0,
           width: Spacing.s4,
-          child: ExcludeSemantics(
-            child: ColoredBox(key: upcomingTripStripeKey, color: color),
+          // Decoration only: taps pass through to the row beneath, and
+          // assistive tech hears nothing extra.
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: ColoredBox(key: upcomingTripStripeKey, color: color),
+            ),
           ),
         ),
       ],

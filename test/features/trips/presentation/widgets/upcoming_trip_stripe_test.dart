@@ -130,4 +130,36 @@ void main() {
 
     expect(tester.getSize(find.byKey(_childKey)), const Size(300, 72));
   });
+
+  testWidgets('lets a tap on the stripe reach the row', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [accentListIconsProvider.overrideWithValue(true)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                height: 72,
+                child: UpcomingTripStripe(
+                  show: true,
+                  child: InkWell(
+                    key: _childKey,
+                    onTap: () => taps++,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final stripe = tester.getRect(find.byKey(upcomingTripStripeKey));
+    await tester.tapAt(stripe.center);
+    expect(taps, 1);
+  });
 }

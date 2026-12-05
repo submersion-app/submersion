@@ -963,7 +963,10 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                               20,
                               0,
                             ),
-                            child: UpcomingTripBanner(trip: tripWithStats.trip),
+                            child: UpcomingTripBanner(
+                              trip: tripWithStats.trip,
+                              today: today,
+                            ),
                           )
                         : null,
                     child: listRow.isSideTrip

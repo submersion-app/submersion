@@ -450,6 +450,18 @@ void main() {
         ),
         findsOneWidget,
       );
+      // The banner counts from the same date as the section, so it reads
+      // "In progress" rather than a zero-day countdown.
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Ends Today'),
+            matching: find.byType(KeyboardListItem),
+          ),
+          matching: find.text('In progress'),
+        ),
+        findsOneWidget,
+      );
     });
   });
 }
