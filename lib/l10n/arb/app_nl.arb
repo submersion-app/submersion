@@ -5373,7 +5373,7 @@
   "equipment_filter_serviceDueWithin_presetDays": "{count, plural, =1{1 dag} other{{count} dagen}}",
   "equipment_filter_serviceDueWithin_fieldLabel": "Dagen",
   "equipment_filter_serviceDueWithin_hint": "{count, plural, =1{Achterstallige uitrusting, plus alles met een datum binnen de volgende dag.} other{Achterstallige uitrusting, plus alles met een datum binnen de volgende {count} dagen.}}",
-  "equipment_filter_serviceDueWithin_error": "Voer een geheel getal van 1 tot 3650 in",
+  "equipment_filter_serviceDueWithin_error": "Voer een geheel getal van {min} tot {max} in",
   "equipment_list_filterServiceOverdue": "Achterstallig",
   "equipment_list_typeFilterAll": "Alle types",
   "equipment_list_filterTooltip": "Uitrusting filteren",

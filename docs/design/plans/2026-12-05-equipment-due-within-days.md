@@ -40,8 +40,9 @@ at query time; the filter state and Explore both lower to
 4. Saving the filter and reopening it the next day still means "from now", not
    a frozen date: the saved tree holds a number, never a `DateValue` (Task 4
    pins it).
-5. Typing 0, 4000 or letters into the days field keeps the last valid window
-   and shows an inline error (Task 5 pins it).
+5. Typing 0, 4000 or letters into the days field restores the window from
+   before the edit and shows an inline error (Task 5 pins it); the last
+   valid value is not kept, since 4000 typed key by key passes through 400.
 
 ---
 

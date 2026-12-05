@@ -70,4 +70,43 @@ void main() {
     expect(kDefaultServiceDueWithinDays, 30);
     expect(kServiceDueWithinPresets, [7, 14, 30, 90]);
   });
+
+  group('serviceDueWithinDaysOf', () {
+    final overdue = ConditionNode(
+      FieldPath(['serviceDue']),
+      QueryOp.eq,
+      const EnumValue('overdue'),
+    );
+    ConditionNode inDays(double n) => ConditionNode(
+      FieldPath(['serviceDueInDays']),
+      QueryOp.lte,
+      NumberValue(n, null),
+    );
+
+    test('reads back the window serviceDueWithinNode built', () {
+      expect(serviceDueWithinDaysOf(serviceDueWithinNode(14)), 14);
+      expect(serviceDueWithinDaysOf(serviceDueWithinNode(0)), 0);
+    });
+
+    test('any other shape is not the windowed condition', () {
+      expect(serviceDueWithinDaysOf(overdue), isNull);
+      expect(serviceDueWithinDaysOf(inDays(14)), isNull);
+      expect(serviceDueWithinDaysOf(OrNode([inDays(14), overdue])), isNull);
+      expect(serviceDueWithinDaysOf(OrNode([overdue, inDays(14.5)])), isNull);
+      expect(
+        serviceDueWithinDaysOf(
+          OrNode([
+            ConditionNode(
+              FieldPath(['serviceDue']),
+              QueryOp.eq,
+              const EnumValue('dueSoon'),
+            ),
+            inDays(14),
+          ]),
+        ),
+        isNull,
+      );
+      expect(serviceDueWithinDaysOf(AndNode([overdue, inDays(14)])), isNull);
+    });
+  });
 }

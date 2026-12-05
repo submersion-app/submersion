@@ -5373,7 +5373,7 @@
   "equipment_filter_serviceDueWithin_presetDays": "{count, plural, =1{يوم واحد} two{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
   "equipment_filter_serviceDueWithin_fieldLabel": "أيام",
   "equipment_filter_serviceDueWithin_hint": "{count, plural, =1{المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال اليوم القادم.} two{المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال اليومين القادمين.} few{المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال الأيام الـ {count} القادمة.} many{المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال الـ {count} يومًا القادمة.} other{المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال الـ {count} يوم القادمة.}}",
-  "equipment_filter_serviceDueWithin_error": "أدخل عددًا صحيحًا من 1 إلى 3650",
+  "equipment_filter_serviceDueWithin_error": "أدخل عددًا صحيحًا من {min} إلى {max}",
   "equipment_list_filterServiceOverdue": "متأخرة",
   "equipment_list_typeFilterAll": "جميع الأنواع",
   "equipment_list_filterTooltip": "تصفية المعدات",

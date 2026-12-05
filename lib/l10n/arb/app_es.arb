@@ -5373,7 +5373,7 @@
   "equipment_filter_serviceDueWithin_presetDays": "{count, plural, =1{1 día} other{{count} días}}",
   "equipment_filter_serviceDueWithin_fieldLabel": "Días",
   "equipment_filter_serviceDueWithin_hint": "{count, plural, =1{Equipo vencido y todo lo que tenga fecha en el próximo día.} other{Equipo vencido y todo lo que tenga fecha en los próximos {count} días.}}",
-  "equipment_filter_serviceDueWithin_error": "Introduce un número entero del 1 al 3650",
+  "equipment_filter_serviceDueWithin_error": "Introduce un número entero del {min} al {max}",
   "equipment_list_filterServiceOverdue": "Vencido",
   "equipment_list_typeFilterAll": "Todos los tipos",
   "equipment_list_filterTooltip": "Filtrar equipo",

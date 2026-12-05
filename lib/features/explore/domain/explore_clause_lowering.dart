@@ -86,7 +86,7 @@ LoweredClause _date(QueryClause c, ExploreField field, DateTime now) {
 LoweredClause _days(QueryClause c, ExploreField field) {
   final raw = c.value;
   if (raw is! num) return _fail('invalid');
-  if (raw < 0 || raw > 3650) return _fail('outOfRange');
+  if (raw < 0 || raw > kServiceDueWithinMaxDays) return _fail('outOfRange');
   // "Fewer than 30 days" stops before the thirtieth, as a strict count does.
   final days = c.op == ClauseOp.lt ? raw.ceil() - 1 : raw.round();
   if (days < 0) return _fail('outOfRange');

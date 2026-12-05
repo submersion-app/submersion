@@ -17397,8 +17397,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get equipment_filter_serviceDueWithin_error =>
-      'הזן מספר שלם בין 1 ל-3650';
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'הזן מספר שלם בין $min ל-$max';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'באיחור';

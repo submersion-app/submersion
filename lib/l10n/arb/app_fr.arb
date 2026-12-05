@@ -5092,7 +5092,7 @@
   "equipment_filter_serviceDueWithin_presetDays": "{count, plural, =1{{count} jour} other{{count} jours}}",
   "equipment_filter_serviceDueWithin_fieldLabel": "Jours",
   "equipment_filter_serviceDueWithin_hint": "{count, plural, =1{L'équipement en retard, plus tout ce qui a une date le jour suivant.} other{L'équipement en retard, plus tout ce qui a une date dans les {count} prochains jours.}}",
-  "equipment_filter_serviceDueWithin_error": "Saisissez un nombre entier de 1 à 3650",
+  "equipment_filter_serviceDueWithin_error": "Saisissez un nombre entier de {min} à {max}",
   "equipment_list_filterServiceOverdue": "En retard",
   "equipment_list_typeFilterAll": "Tous les types",
   "equipment_list_filterTooltip": "Filtrer l'équipement",

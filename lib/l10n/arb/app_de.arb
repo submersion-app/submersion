@@ -5498,7 +5498,7 @@
   "equipment_filter_serviceDueWithin_presetDays": "{count, plural, =1{1 Tag} other{{count} Tage}}",
   "equipment_filter_serviceDueWithin_fieldLabel": "Tage",
   "equipment_filter_serviceDueWithin_hint": "{count, plural, =1{Überfällige Ausrüstung und alles mit einem Datum am nächsten Tag.} other{Überfällige Ausrüstung und alles mit einem Datum in den nächsten {count} Tagen.}}",
-  "equipment_filter_serviceDueWithin_error": "Gib eine ganze Zahl von 1 bis 3650 ein",
+  "equipment_filter_serviceDueWithin_error": "Gib eine ganze Zahl von {min} bis {max} ein",
   "equipment_list_filterServiceOverdue": "Überfällig",
   "equipment_list_typeFilterAll": "Alle Typen",
   "equipment_list_filterTooltip": "Ausrüstung filtern",

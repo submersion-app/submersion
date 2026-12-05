@@ -139,10 +139,18 @@ class _ServiceDueWithinPickerState extends State<ServiceDueWithinPicker> {
         if (_invalid)
           Padding(
             padding: const EdgeInsets.only(top: Spacing.s4),
-            child: Text(
-              l10n.equipment_filter_serviceDueWithin_error,
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.error,
+            // A live region, so a screen reader announces it: the field
+            // quietly keeps the earlier window.
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.equipment_filter_serviceDueWithin_error(
+                  kServiceDueWithinMinDays,
+                  kServiceDueWithinMaxDays,
+                ),
+                style: textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
             ),
           ),

@@ -17758,8 +17758,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get equipment_filter_serviceDueWithin_error =>
-      'Inserisci un numero intero da 1 a 3650';
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Inserisci un numero intero da $min a $max';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'Scaduta';

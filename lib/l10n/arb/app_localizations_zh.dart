@@ -16910,7 +16910,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get equipment_filter_serviceDueWithin_error => '请输入 1 到 3650 之间的整数';
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return '请输入 $min 到 $max 之间的整数';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => '已逾期';

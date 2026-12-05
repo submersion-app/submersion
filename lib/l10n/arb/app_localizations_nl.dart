@@ -17649,8 +17649,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get equipment_filter_serviceDueWithin_error =>
-      'Voer een geheel getal van 1 tot 3650 in';
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Voer een geheel getal van $min tot $max in';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'Achterstallig';

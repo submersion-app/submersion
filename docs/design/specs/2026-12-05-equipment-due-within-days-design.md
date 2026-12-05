@@ -120,7 +120,10 @@ In `equipment_query_entity.dart`, a `FieldType.number` field
   value used in this sheet, else 30.
 - The Due within block shows only while the chip is selected: preset chips
   7, 14, 30, 90 days and a whole-number field (1 to 3650, Explore's range). An invalid entry shows
-  an inline error and keeps the last valid value.
+  an inline error and restores the window the diver had when the edit began,
+  not the last valid value: typed one key at a time, 4000 passes through a
+  valid 400, which must not stick (found in the whole-branch review). Leaving
+  the field with invalid text puts that window's number back.
 - Units are days, not affected by the diver's unit settings.
 
 ### Explore (decided with Eric: one meaning everywhere)

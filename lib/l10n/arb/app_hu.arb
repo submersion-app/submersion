@@ -5092,7 +5092,7 @@
   "equipment_filter_serviceDueWithin_presetDays": "{count, plural, other{{count} nap}}",
   "equipment_filter_serviceDueWithin_fieldLabel": "Nap",
   "equipment_filter_serviceDueWithin_hint": "{count, plural, =1{Késésben lévő felszerelés, és minden, aminek dátuma a következő napra esik.} other{Késésben lévő felszerelés, és minden, aminek dátuma a következő {count} napra esik.}}",
-  "equipment_filter_serviceDueWithin_error": "Adj meg egy egész számot 1 és 3650 között",
+  "equipment_filter_serviceDueWithin_error": "Adj meg egy egész számot {min} és {max} között",
   "equipment_list_filterServiceOverdue": "Lejárt",
   "equipment_list_typeFilterAll": "Összes típus",
   "equipment_list_filterTooltip": "Felszerelés szűrése",

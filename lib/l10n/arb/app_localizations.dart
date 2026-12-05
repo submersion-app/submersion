@@ -28075,11 +28075,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Overdue gear, plus anything with a date due in the next day.} other{Overdue gear, plus anything with a date due in the next {count} days.}}'**
   String equipment_filter_serviceDueWithin_hint(int count);
 
-  /// Equipment filter sheet: error under an invalid due-within window
+  /// Equipment filter sheet: error under an invalid due-within window, naming the smallest and largest window in days
   ///
   /// In en, this message translates to:
-  /// **'Enter a whole number from 1 to 3650'**
-  String get equipment_filter_serviceDueWithin_error;
+  /// **'Enter a whole number from {min} to {max}'**
+  String equipment_filter_serviceDueWithin_error(int min, int max);
 
   /// No description provided for @equipment_list_filterServiceOverdue.
   ///

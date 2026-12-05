@@ -33,4 +33,13 @@ void main() {
       ServiceDueFilter.dueSoon.localizedName(l10n),
     );
   });
+
+  test('the window error names the bounds it is given', () {
+    // The picker passes kServiceDueWithinMinDays and kServiceDueWithinMaxDays,
+    // so the message cannot drift from the range the field enforces.
+    expect(
+      l10n.equipment_filter_serviceDueWithin_error(2, 99),
+      'Enter a whole number from 2 to 99',
+    );
+  });
 }

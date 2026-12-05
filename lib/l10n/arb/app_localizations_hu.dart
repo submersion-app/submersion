@@ -17699,8 +17699,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get equipment_filter_serviceDueWithin_error =>
-      'Adj meg egy egész számot 1 és 3650 között';
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Adj meg egy egész számot $min és $max között';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'Lejárt';

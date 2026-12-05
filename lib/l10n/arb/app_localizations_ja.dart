@@ -17136,7 +17136,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get equipment_filter_serviceDueWithin_error => '1から3650までの整数を入力してください';
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return '$minから$maxまでの整数を入力してください';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => '期限切れ';

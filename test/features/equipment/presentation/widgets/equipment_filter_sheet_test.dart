@@ -621,6 +621,16 @@ void main() {
           find.text('Enter a whole number from 1 to 3650'),
           findsOneWidget,
         );
+        // Announced as it appears: the field quietly keeps the old window.
+        expect(
+          find.ancestor(
+            of: find.text('Enter a whole number from 1 to 3650'),
+            matching: find.byWidgetPredicate(
+              (w) => w is Semantics && (w.properties.liveRegion ?? false),
+            ),
+          ),
+          findsOneWidget,
+        );
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pumpAndSettle();
         expect(tester.widget<TextField>(field).controller!.text, '30');

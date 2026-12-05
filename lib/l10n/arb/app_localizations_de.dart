@@ -17738,8 +17738,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get equipment_filter_serviceDueWithin_error =>
-      'Gib eine ganze Zahl von 1 bis 3650 ein';
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Gib eine ganze Zahl von $min bis $max ein';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'Überfällig';

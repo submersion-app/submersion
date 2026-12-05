@@ -5226,7 +5226,7 @@
   "equipment_filter_serviceDueWithin_presetDays": "{count, plural, other{{count}日}}",
   "equipment_filter_serviceDueWithin_fieldLabel": "日数",
   "equipment_filter_serviceDueWithin_hint": "{count, plural, other{期限切れの器材と、今後{count}日以内に期限日がある器材。}}",
-  "equipment_filter_serviceDueWithin_error": "1から3650までの整数を入力してください",
+  "equipment_filter_serviceDueWithin_error": "{min}から{max}までの整数を入力してください",
   "equipment_list_filterServiceOverdue": "期限切れ",
   "equipment_list_typeFilterAll": "すべての種類",
   "equipment_list_filterTooltip": "器材をフィルター",
