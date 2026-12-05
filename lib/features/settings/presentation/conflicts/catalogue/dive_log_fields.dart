@@ -720,15 +720,15 @@ final Map<String, ConflictField> diveLogFields = {
   ),
   'visibilityMaxMeters': ConflictField(
     (l) => DiveField.visibility.localizedDisplayName(l),
-    FieldKind.distance,
+    FieldKind.visibility,
   ),
   'visibilityMinMeters': ConflictField(
     (l) => DiveField.visibility.localizedDisplayName(l),
-    FieldKind.distance,
+    FieldKind.visibility,
   ),
   'visibilityMeters': ConflictField(
     (l) => DiveField.visibility.localizedDisplayName(l),
-    FieldKind.distance,
+    FieldKind.visibility,
   ),
   'volume': ConflictField(
     (l) => l.settings_conflict_field_volume,

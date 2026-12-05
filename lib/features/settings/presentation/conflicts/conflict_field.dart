@@ -7,8 +7,12 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 enum FieldKind {
   depth,
 
-  /// Short horizontal metres in the depth unit (visibility, surface drift).
+  /// Short horizontal metres in the depth unit (surface drift).
   distance,
+
+  /// A dive's visibility in metres, in the depth unit with a decimal below 2
+  /// (issue #5214), so 0.5 m and 1 m never read alike.
+  visibility,
 
   /// Metres that may run to kilometres (track totals), auto-scaled.
   geoDistance,
