@@ -54134,6 +54134,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '地域のダウンロードではSOCKS5プロキシを使用できません。ネットワーク設定でHTTPプロキシまたは「プロキシなし」に切り替えてください。';
 
   @override
+  String get maps_regionDownload_seamarksOnline => '航路標識はオンラインでのみ表示されます';
+
+  @override
   String get diveLog_map_title => 'ダイブ活動';
 
   @override

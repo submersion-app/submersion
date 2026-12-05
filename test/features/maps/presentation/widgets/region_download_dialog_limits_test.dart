@@ -10,11 +10,14 @@ import 'package:submersion/core/network/proxy/proxy_controller.dart';
 import 'package:submersion/core/network/proxy/proxy_settings.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/location_service.dart';
+import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/domain/entities/cached_region.dart';
 import 'package:submersion/features/maps/presentation/providers/offline_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/region_download_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/network_proxy_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/fake_hosts.dart';
@@ -28,14 +31,20 @@ class _FakeTileCache extends Fake implements TileCacheService {
   final Future<int> Function(int call) onEstimate;
   var _calls = 0;
 
+  /// The sources the last estimate was asked to count.
+  List<RegionTileSource> lastSources = const [];
+
   @override
   Future<int> estimateTileCount({
     required LatLng southWest,
     required LatLng northEast,
     required int minZoom,
     required int maxZoom,
-    required String urlTemplate,
-  }) => onEstimate(_calls++);
+    required List<RegionTileSource> sources,
+  }) {
+    lastSources = sources;
+    return onEstimate(_calls++);
+  }
 }
 
 void main() {
@@ -51,15 +60,19 @@ void main() {
     WidgetTester tester,
     Future<int> Function(int call) onEstimate, {
     EffectiveProxy proxy = const EffectiveProxy.direct(),
+    AppSettings settings = const AppSettings(),
+    _FakeTileCache? cache,
   }) async {
-    final base = await getBaseOverrides();
+    final base = await getBaseOverrides(
+      settingsNotifier: MockSettingsNotifier(settings),
+    );
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...base,
           tileCacheServiceProvider.overrideWithValue(
-            _FakeTileCache(onEstimate),
+            cache ?? _FakeTileCache(onEstimate),
           ),
           cachedRegionsProvider.overrideWith((ref) async => <CachedRegion>[]),
           proxyStateProvider.overrideWith(
@@ -230,5 +243,39 @@ void main() {
 
     expect(downloadButton(tester).onPressed, isNull);
     expect(find.textContaining('Over 100,000 tiles'), findsOneWidget);
+  });
+
+  testWidgets('counts NOAA chart tiles when that overlay is on', (
+    tester,
+  ) async {
+    final cache = _FakeTileCache((_) async => 5000);
+    await pumpDialog(
+      tester,
+      (_) async => 5000,
+      cache: cache,
+      settings: const AppSettings().copyWith(
+        mapStyle: MapStyle.nautical,
+        mapNoaaCharts: true,
+      ),
+    );
+
+    expect(cache.lastSources, hasLength(3));
+    expect(cache.lastSources.last.wms, isNotNull);
+  });
+
+  testWidgets('says seamarks stay online only when they are on', (
+    tester,
+  ) async {
+    await pumpDialog(
+      tester,
+      (_) async => 5000,
+      settings: const AppSettings().copyWith(mapSeamarks: true),
+    );
+    expect(find.text('Seamarks stay online only'), findsOneWidget);
+  });
+
+  testWidgets('says nothing about seamarks when they are off', (tester) async {
+    await pumpDialog(tester, (_) async => 5000);
+    expect(find.text('Seamarks stay online only'), findsNothing);
   });
 }

@@ -56088,6 +56088,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A régióletöltések nem használhatnak SOCKS5 proxyt: váltson HTTP proxyra vagy a „Nincs proxy” lehetőségre a hálózati beállításokban.';
 
   @override
+  String get maps_regionDownload_seamarksOnline =>
+      'A hajózási jelek csak online érhetők el';
+
+  @override
   String get diveLog_map_title => 'Merülési tevékenység';
 
   @override

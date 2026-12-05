@@ -55572,6 +55572,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Region downloads can\'t use a SOCKS5 proxy: switch to an HTTP proxy or to No proxy in the network settings.';
 
   @override
+  String get maps_regionDownload_seamarksOnline => 'Seamarks stay online only';
+
+  @override
   String get diveLog_map_title => 'Dive Activity';
 
   @override

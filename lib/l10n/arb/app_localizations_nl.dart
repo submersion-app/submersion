@@ -56067,6 +56067,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Regiodownloads kunnen geen SOCKS5-proxy gebruiken: kies in de netwerkinstellingen een HTTP-proxy of \'Geen proxy\'.';
 
   @override
+  String get maps_regionDownload_seamarksOnline =>
+      'Betonning blijft alleen online beschikbaar';
+
+  @override
   String get diveLog_map_title => 'Duikactiviteit';
 
   @override

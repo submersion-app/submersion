@@ -56394,6 +56394,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'As transferências de regiões não podem usar um proxy SOCKS5: mude para um proxy HTTP ou para \"Sem proxy\" nas definições de rede.';
 
   @override
+  String get maps_regionDownload_seamarksOnline =>
+      'A sinalização marítima fica disponível apenas online';
+
+  @override
   String get diveLog_map_title => 'Atividade de Mergulho';
 
   @override

@@ -57254,6 +57254,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن لتنزيلات المناطق استخدام وكيل SOCKS5: انتقل إلى وكيل HTTP أو إلى «بدون وكيل» في إعدادات الشبكة.';
 
   @override
+  String get maps_regionDownload_seamarksOnline =>
+      'تبقى العلامات البحرية متاحة عبر الإنترنت فقط';
+
+  @override
   String get diveLog_map_title => 'نشاط الغوص';
 
   @override

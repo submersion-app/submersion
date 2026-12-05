@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/maps/data/repositories/offline_map_repository.dart';
+import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/domain/entities/cached_region.dart';
 import 'package:uuid/uuid.dart';
@@ -121,7 +122,8 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
 
   /// Download tiles for a rectangular region into a store of its own.
   ///
-  /// [urlTemplate] is the tile server's URL template (e.g., OpenStreetMap).
+  /// [sources] are the tile layers to save: the basemap and any chart
+  /// overlays the region keeps offline (`regionTileSources`).
   ///
   /// The region's id is minted here, before the download, because the store
   /// that holds its tiles is named after it. Everything after that point is
@@ -136,7 +138,7 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
     required double maxLng,
     required int minZoom,
     required int maxZoom,
-    required String urlTemplate,
+    required List<RegionTileSource> sources,
   }) async {
     final regionId = _uuid.v4();
     // A cancellation belongs to the download it was aimed at. The service
@@ -165,7 +167,7 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
         northEast: LatLng(maxLat, maxLng),
         minZoom: minZoom,
         maxZoom: maxZoom,
-        urlTemplate: urlTemplate,
+        sources: sources,
       );
 
       // Cancelling during setup used to be a cancel in name only. The
@@ -345,7 +347,7 @@ final tileCountEstimateProvider =
         LatLng northEast,
         int minZoom,
         int maxZoom,
-        String urlTemplate,
+        List<RegionTileSource> sources,
       })
     >((ref, params) async {
       final service = ref.watch(tileCacheServiceProvider);
@@ -354,7 +356,7 @@ final tileCountEstimateProvider =
         northEast: params.northEast,
         minZoom: params.minZoom,
         maxZoom: params.maxZoom,
-        urlTemplate: params.urlTemplate,
+        sources: params.sources,
       );
     });
 

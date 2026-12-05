@@ -55244,6 +55244,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'הורדות אזורים אינן יכולות להשתמש בפרוקסי SOCKS5: עבור לפרוקסי HTTP או ל\"ללא פרוקסי\" בהגדרות הרשת.';
 
   @override
+  String get maps_regionDownload_seamarksOnline =>
+      'סימוני הים זמינים רק במצב מקוון';
+
+  @override
   String get diveLog_map_title => 'פעילות צלילה';
 
   @override

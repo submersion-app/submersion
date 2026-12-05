@@ -18,7 +18,6 @@ const int _seamarkMaxNativeZoom = 18;
 
 /// NOAA charts are unreadable further out than this.
 const double kNoaaChartMinZoom = 8;
-const int kNoaaChartMaxNativeZoom = 17;
 
 TileLayer seamarkTileLayer({required double maxZoom}) => TileLayer(
   urlTemplate: kSeamarkUrlTemplate,

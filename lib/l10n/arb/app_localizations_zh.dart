@@ -52927,6 +52927,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '区域下载无法使用 SOCKS5 代理：请在网络设置中切换到 HTTP 代理或“不使用代理”。';
 
   @override
+  String get maps_regionDownload_seamarksOnline => '航标仅在联网时显示';
+
+  @override
   String get diveLog_map_title => '潜水活动';
 
   @override

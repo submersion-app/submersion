@@ -56414,6 +56414,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'I download delle regioni non possono usare un proxy SOCKS5: passa a un proxy HTTP o a «Nessun proxy» nelle impostazioni di rete.';
 
   @override
+  String get maps_regionDownload_seamarksOnline =>
+      'I segnalamenti marittimi restano solo online';
+
+  @override
   String get diveLog_map_title => 'Attività di immersione';
 
   @override

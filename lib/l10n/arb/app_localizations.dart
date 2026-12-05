@@ -88479,6 +88479,12 @@ abstract class AppLocalizations {
   /// **'Region downloads can\'t use a SOCKS5 proxy: switch to an HTTP proxy or to No proxy in the network settings.'**
   String get maps_regionDownload_socks5Unsupported;
 
+  /// No description provided for @maps_regionDownload_seamarksOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Seamarks stay online only'**
+  String get maps_regionDownload_seamarksOnline;
+
   /// No description provided for @diveLog_map_title.
   ///
   /// In en, this message translates to:

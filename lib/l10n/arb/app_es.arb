@@ -16502,6 +16502,7 @@
   "maps_regionDownload_presetFull": "Completo",
   "maps_regionDownload_tooManyTiles": "Más de 100 000 teselas: reduce el área o baja el zoom máximo.",
   "maps_regionDownload_socks5Unsupported": "Las descargas de regiones no pueden usar un proxy SOCKS5: cambia a un proxy HTTP o a «Sin proxy» en los ajustes de red.",
+  "maps_regionDownload_seamarksOnline": "Las señales marítimas solo están disponibles en línea",
   "diveLog_map_title": "Actividad de buceo",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

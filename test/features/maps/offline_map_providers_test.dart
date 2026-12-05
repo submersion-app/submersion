@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/maps/data/repositories/offline_map_repository.dart';
+import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/providers/offline_map_providers.dart';
 
@@ -48,7 +49,7 @@ class _FakeTileCache implements TileCacheService {
     required LatLng northEast,
     required int minZoom,
     required int maxZoom,
-    required String urlTemplate,
+    required List<RegionTileSource> sources,
     int parallelThreads = 5,
     bool skipExistingTiles = true,
   }) async {
@@ -189,7 +190,7 @@ void main() {
       maxLng: -86,
       minZoom: 8,
       maxZoom: 12,
-      urlTemplate: tileUrl,
+      sources: const [RegionTileSource.template(tileUrl)],
     );
     await Future<void>.delayed(Duration.zero);
     cache.progress.add(
@@ -241,7 +242,7 @@ void main() {
         maxLng: -86,
         minZoom: 8,
         maxZoom: 12,
-        urlTemplate: tileUrl,
+        sources: const [RegionTileSource.template(tileUrl)],
       );
       await Future<void>.delayed(Duration.zero);
       cache.progress.add(
@@ -278,7 +279,7 @@ void main() {
         maxLng: -86,
         minZoom: 8,
         maxZoom: 12,
-        urlTemplate: tileUrl,
+        sources: const [RegionTileSource.template(tileUrl)],
       );
       await Future<void>.delayed(Duration.zero);
       await notifier.cancelDownload();
@@ -316,7 +317,7 @@ void main() {
           maxLng: -86,
           minZoom: 8,
           maxZoom: 12,
-          urlTemplate: tileUrl,
+          sources: const [RegionTileSource.template(tileUrl)],
         );
         await Future<void>.delayed(Duration.zero);
 
@@ -365,7 +366,7 @@ void main() {
         maxLng: -86,
         minZoom: 8,
         maxZoom: 12,
-        urlTemplate: tileUrl,
+        sources: const [RegionTileSource.template(tileUrl)],
       );
       await Future<void>.delayed(Duration.zero);
       cache.progress.add(
@@ -409,7 +410,7 @@ void main() {
           maxLng: -86,
           minZoom: 8,
           maxZoom: 12,
-          urlTemplate: tileUrl,
+          sources: const [RegionTileSource.template(tileUrl)],
         );
         await Future<void>.delayed(Duration.zero);
 
@@ -421,7 +422,7 @@ void main() {
           maxLng: -68,
           minZoom: 8,
           maxZoom: 12,
-          urlTemplate: tileUrl,
+          sources: const [RegionTileSource.template(tileUrl)],
         );
         await first;
         await Future<void>.delayed(Duration.zero);
@@ -456,7 +457,7 @@ void main() {
         maxLng: -86,
         minZoom: 8,
         maxZoom: 12,
-        urlTemplate: tileUrl,
+        sources: const [RegionTileSource.template(tileUrl)],
       );
 
       expect(await repository.getAllRegions(), isEmpty);
@@ -544,7 +545,7 @@ void main() {
         maxLng: -86,
         minZoom: 8,
         maxZoom: 12,
-        urlTemplate: tileUrl,
+        sources: const [RegionTileSource.template(tileUrl)],
       );
       await Future<void>.delayed(Duration.zero);
 
@@ -712,7 +713,7 @@ void main() {
           maxLng: -86,
           minZoom: 8,
           maxZoom: 12,
-          urlTemplate: tileUrl,
+          sources: const [RegionTileSource.template(tileUrl)],
         );
 
     test('leaves the download that replaced it on screen', () async {

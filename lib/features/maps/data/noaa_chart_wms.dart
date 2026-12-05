@@ -11,6 +11,10 @@ const String kNoaaChartExportUrl =
     'https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/'
     'NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer/export';
 
+/// NOAA renders any zoom; past this the chart only grows blurrier, so the
+/// map stretches zoom 17 and downloads stop there.
+const int kNoaaChartMaxNativeZoom = 17;
+
 const String kNoaaChartCredit =
     'NOAA Office of Coast Survey. Not for navigation.';
 
