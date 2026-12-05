@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/exceptions/backup_encrypted_exception.dart';
@@ -112,9 +113,13 @@ class BackupHistorySection extends ConsumerWidget {
                       ],
                       selected: {view},
                       showSelectedIcon: false,
-                      onSelectionChanged: (picked) => ref
-                          .read(backupHistoryViewProvider.notifier)
-                          .select(picked.single),
+                      onSelectionChanged: (picked) => logFailure(
+                        ref
+                            .read(backupHistoryViewProvider.notifier)
+                            .select(picked.single),
+                        BackupHistorySection,
+                        'save history view',
+                      ),
                     ),
                   ),
                 ),

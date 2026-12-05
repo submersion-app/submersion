@@ -31,6 +31,11 @@ class BackupCalendarMonth extends ConsumerWidget {
   /// a cell, not a gap, and keeps the month compact on a desktop window.
   static const double maxCellExtent = 56;
 
+  /// The most a day cell's text grows with the diver's text size. A cell is
+  /// a fixed square holding the day number, a count and a pin, which overlap
+  /// past this.
+  static const double maxCellTextScale = 1.3;
+
   /// Identifies a day's cell, for tests.
   static Key dayKey(DateTime day) =>
       ValueKey('backup-calendar-day-${day.year}-${day.month}-${day.day}');
@@ -67,13 +72,16 @@ class BackupCalendarMonth extends ConsumerWidget {
       final dayNumber = index - leading + 1;
       if (dayNumber < 1 || dayNumber > daysInMonth) return const SizedBox();
       final date = DateTime(month.year, month.month, dayNumber);
-      return _DayCell(
-        key: dayKey(date),
-        date: date,
-        dateLabel: units.formatDate(date),
-        day: days[date],
-        selected: date == selected,
-        onTap: () => onSelect(date),
+      return MediaQuery.withClampedTextScaling(
+        maxScaleFactor: maxCellTextScale,
+        child: _DayCell(
+          key: dayKey(date),
+          date: date,
+          dateLabel: units.formatDate(date),
+          day: days[date],
+          selected: date == selected,
+          onTap: () => onSelect(date),
+        ),
       );
     }
 

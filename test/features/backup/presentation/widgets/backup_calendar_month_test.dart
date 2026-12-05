@@ -172,4 +172,19 @@ void main() {
     await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_right));
     expect(next, 1);
   });
+
+  testWidgets('day cells cap the text scale so marks never collide', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester);
+    final number = tester.element(
+      find.descendant(of: _cell(25), matching: find.text('25')),
+    );
+    expect(
+      MediaQuery.textScalerOf(number).scale(10),
+      lessThanOrEqualTo(10 * BackupCalendarMonth.maxCellTextScale),
+    );
+  });
 }
