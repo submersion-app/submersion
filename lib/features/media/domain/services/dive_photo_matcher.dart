@@ -231,6 +231,8 @@ class TimestampMatch {
   /// The matched dive when [kind] is confident.
   final String? diveId;
 
-  /// Candidate dives when [kind] is ambiguous, closest entry first.
+  /// Candidate dives when [kind] is ambiguous, best match first: the dive
+  /// whose `[entry, exit]` range is nearest the timestamp, then, between
+  /// dives equally near, the one whose entry is closest.
   final List<String> candidateDiveIds;
 }
