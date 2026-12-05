@@ -102,5 +102,9 @@ void main() {
   test('abbreviate keeps at most four characters', () {
     expect(AgencyLogoTile.abbreviate('FFESSM'), 'FFES');
     expect(AgencyLogoTile.abbreviate('DAN'), 'DAN');
+    expect(
+      AgencyLogoTile.abbreviate('\u{1F420}\u{1F420}\u{1F420} Reef'),
+      '\u{1F420}\u{1F420}\u{1F420} ',
+    );
   });
 }

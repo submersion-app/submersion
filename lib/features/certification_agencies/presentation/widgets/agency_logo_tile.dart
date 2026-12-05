@@ -32,8 +32,8 @@ class AgencyLogoTile extends StatelessWidget {
   final double badgeFontSize;
 
   /// The badge text: at most the first four characters of [name].
-  static String abbreviate(String name) =>
-      name.length > 4 ? name.substring(0, 4) : name;
+  /// Counts user-perceived characters, so an emoji is never split.
+  static String abbreviate(String name) => name.characters.take(4).toString();
 
   @override
   Widget build(BuildContext context) {
@@ -45,23 +45,28 @@ class AgencyLogoTile extends StatelessWidget {
     );
   }
 
+  /// The white tile is drawn in the image's frame builder, so an unreadable
+  /// logo short-circuits to the bare badge rather than a badge framed in
+  /// white.
   Widget _buildLogo(BuildContext context, String asset) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.logoPlate,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.s4),
-        child: Image.asset(
-          asset,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-          // An unreadable logo falls back to the badge, never the error box.
-          errorBuilder: (context, error, stackTrace) => _buildBadge(context),
-        ),
-      ),
+    final outline = Theme.of(context).colorScheme.outlineVariant;
+    return Image.asset(
+      asset,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+      frameBuilder: (context, image, frame, wasSynchronouslyLoaded) =>
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.logoPlate,
+              borderRadius: BorderRadius.circular(radius),
+              border: Border.all(color: outline),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.s4),
+              child: image,
+            ),
+          ),
+      errorBuilder: (context, error, stackTrace) => _buildBadge(context),
     );
   }
 
