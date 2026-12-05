@@ -21070,7 +21070,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune carte, photo ou document attaché à ce site';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Photo de plongée';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Photo ou vidéo de plongée';
 
   @override
   String get media_siteDivePhotos_title => 'Médias des plongées';

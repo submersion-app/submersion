@@ -20942,7 +20942,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ehhez a merülőhelyhez nincs csatolva térkép, fotó vagy dokumentum';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Merülésfotó';
+  String get media_siteMediaSection_divePhotoLabel => 'Merülésfotó vagy -videó';
 
   @override
   String get media_siteDivePhotos_title => 'Médiafájlok a merülésekről';

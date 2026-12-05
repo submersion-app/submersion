@@ -6254,7 +6254,7 @@
   "media_siteAttachment_sizeTile": "Miniatura",
   "media_siteMediaSection_addDocument": "Añadir documento",
   "media_siteMediaSection_emptyState": "No hay mapas, fotos ni documentos adjuntos a este punto de buceo",
-  "media_siteMediaSection_divePhotoLabel": "Foto de inmersión",
+  "media_siteMediaSection_divePhotoLabel": "Foto o vídeo de inmersión",
   "media_siteDivePhotos_title": "Medios de inmersiones",
   "media_siteDivePhotos_titleWithCount": "Medios de inmersiones ({count})",
   "media_siteDivePhotos_showAll": "Mostrar todo",

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_profile_batcher.dart';
@@ -57,9 +59,12 @@ void main() {
     ValueChanged<String>? onHighlight,
     ValueChanged<String>? onOpen,
     Map<String, List<DiveProfilePoint>>? fullProfiles,
+    Locale locale = const Locale('en'),
+    double width = 500,
+    double textScale = 1,
   }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(500, 600);
+    tester.view.physicalSize = Size(width, 600);
     addTearDown(tester.view.reset);
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
@@ -75,7 +80,13 @@ void main() {
           ),
         ].cast(),
         child: MaterialApp(
-          locale: const Locale('en'),
+          locale: locale,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -223,5 +234,73 @@ void main() {
     );
 
     expect(find.text('31m'), findsOneWidget);
+  });
+
+  testWidgets('in a right-to-left language the axis labels stay by their '
+      'axes', (tester) async {
+    await pump(
+      tester,
+      candidates: [_summary('d1', 1)],
+      cache: {'d1': _flat(10)},
+      locale: const Locale('he'),
+    );
+
+    final plot = tester.getRect(_plot);
+    final timeEnd = find.byKey(const ValueKey('siteProfileOverlayTimeEnd'));
+    final depthTop = find.byKey(const ValueKey('siteProfileOverlayDepthTop'));
+    // Time runs left to right in the painted plot, so its end sits right.
+    expect(tester.getCenter(timeEnd).dx, greaterThan(plot.center.dx));
+    expect(tester.getRect(depthTop).right, lessThanOrEqualTo(plot.left));
+  });
+
+  testWidgets('the label wraps instead of losing its end on a narrow '
+      'phone with large text', (tester) async {
+    await pump(
+      tester,
+      candidates: [_summary('d1', 1)],
+      cache: {'d1': _flat(10)},
+      width: 280,
+      textScale: 1.5,
+    );
+
+    final text = find.descendant(
+      of: find.byKey(const ValueKey('siteProfileOverlayLabel')),
+      matching: find.textContaining('#1'),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(text);
+    // A one-line label fades whatever does not fit without ever exceeding
+    // its line limit, so it must also be free to wrap.
+    expect(paragraph.softWrap, isTrue);
+    expect(paragraph.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('the plot is inset so strokes on its edges draw whole', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      candidates: [_summary('d1', 1)],
+      cache: {'d1': _flat(10)},
+    );
+
+    final band = tester.getRect(find.byWidgetPredicate(_isBand));
+    expect(band, tester.getRect(_plot).deflate(Spacing.s2));
+  });
+
+  testWidgets('a site of sub-minute dives shows no missing-value time', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      candidates: [_summary('d1', 1)],
+      cache: {
+        'd1': const [
+          DiveProfilePoint(timestamp: 0, depth: 0),
+          DiveProfilePoint(timestamp: 30, depth: 2),
+        ],
+      },
+    );
+
+    expect(find.text('--'), findsNothing);
   });
 }

@@ -5973,7 +5973,7 @@
   "media_siteAttachment_sizeTile": "Csempe",
   "media_siteMediaSection_addDocument": "Dokumentum hozzáadása",
   "media_siteMediaSection_emptyState": "Ehhez a merülőhelyhez nincs csatolva térkép, fotó vagy dokumentum",
-  "media_siteMediaSection_divePhotoLabel": "Merülésfotó",
+  "media_siteMediaSection_divePhotoLabel": "Merülésfotó vagy -videó",
   "media_siteDivePhotos_title": "Médiafájlok a merülésekről",
   "media_siteDivePhotos_titleWithCount": "Médiafájlok a merülésekről ({count})",
   "media_siteDivePhotos_showAll": "Összes megjelenítése",

@@ -20719,7 +20719,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No maps, photos, or documents attached to this site';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Dive photo';
+  String get media_siteMediaSection_divePhotoLabel => 'Dive photo or video';
 
   @override
   String get media_siteDivePhotos_title => 'Media from dives';

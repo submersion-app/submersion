@@ -20263,7 +20263,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'このサイトに添付された地図、写真、ドキュメントはありません';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真';
+  String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真または動画';
 
   @override
   String get media_siteDivePhotos_title => 'ダイブのメディア';

@@ -227,6 +227,13 @@ void main() {
     await hover(tester, find.byType(DiveListItem).at(2));
 
     expect(labelText('#997'), findsOneWidget);
+    // The chart's label names the dive; rows keep the Dives list's stripe
+    // for the dive open in a pane, not for this.
+    for (final row in tester.widgetList<DiveListItem>(
+      find.byType(DiveListItem),
+    )) {
+      expect(row.isHighlighted, isFalse);
+    }
   });
 
   testWidgets('hovering a dive the chart does not draw changes nothing', (

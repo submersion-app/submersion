@@ -6380,7 +6380,7 @@
   "media_siteAttachment_sizeTile": "Kachel",
   "media_siteMediaSection_addDocument": "Dokument hinzufügen",
   "media_siteMediaSection_emptyState": "Keine Karten, Fotos oder Dokumente an diesem Tauchplatz angehängt",
-  "media_siteMediaSection_divePhotoLabel": "Tauchgangsfoto",
+  "media_siteMediaSection_divePhotoLabel": "Tauchgangsfoto oder -video",
   "media_siteDivePhotos_title": "Medien von Tauchgängen",
   "media_siteDivePhotos_titleWithCount": "Medien von Tauchgängen ({count})",
   "media_siteDivePhotos_showAll": "Alle anzeigen",

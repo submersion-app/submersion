@@ -6254,7 +6254,7 @@
   "media_siteAttachment_sizeTile": "مصغّر",
   "media_siteMediaSection_addDocument": "إضافة مستند",
   "media_siteMediaSection_emptyState": "لا توجد خرائط أو صور أو مستندات مرفقة بهذا الموقع",
-  "media_siteMediaSection_divePhotoLabel": "صورة غوص",
+  "media_siteMediaSection_divePhotoLabel": "صورة أو فيديو غوص",
   "media_siteDivePhotos_title": "وسائط من الغوصات",
   "media_siteDivePhotos_titleWithCount": "وسائط من الغوصات ({count})",
   "media_siteDivePhotos_showAll": "إظهار الكل",

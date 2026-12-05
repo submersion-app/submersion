@@ -161,63 +161,91 @@ class _SiteProfileOverlayState extends ConsumerState<SiteProfileOverlay> {
         widget.candidates.length >= kSiteOverlayMaxDives &&
         widget.eligibleCount > widget.candidates.length;
 
+    // The plot paints time left to right in every language, so its labels
+    // are laid out left to right too, or a right-to-left locale would put
+    // the end time under the entry and the depths beside the surfacing.
+    // The label is read in the app's own direction, not the plot's.
+    final readingDirection = Directionality.of(context);
+    final axes = Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label: context.l10n.diveSites_detail_overlay_semantics(
+              drawn.length,
+            ),
+            textDirection: readingDirection,
+            child: Row(
+              children: [
+                SizedBox(
+                  height: kSiteOverlayPlotHeight,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        units.formatDepth(0, decimals: 0),
+                        key: const ValueKey('siteProfileOverlayDepthTop'),
+                        style: axisStyle,
+                      ),
+                      Text(
+                        units.formatDepth(geometry.maxDepth, decimals: 0),
+                        style: axisStyle,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Spacing.s8),
+                Expanded(
+                  child: _Plot(
+                    key: const ValueKey('siteProfileOverlayPlot'),
+                    geometry: geometry,
+                    highlightLine: highlightLine,
+                    bandColor: colorScheme.onSurfaceVariant,
+                    highlightColor: colorScheme.primary,
+                    onTapDive: widget.onHighlight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Spacing.s4),
+          // The time axis's end only: its start is the entry at the top
+          // left. The runtime formatter reads under a minute as no value,
+          // so a site of sub-minute dives shows no end time either.
+          if (geometry.maxSeconds >= Duration.secondsPerMinute)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                DiveField.runtime.formatValue(
+                  Duration(seconds: geometry.maxSeconds),
+                  units,
+                ),
+                key: const ValueKey('siteProfileOverlayTimeEnd'),
+                style: axisStyle,
+              ),
+            ),
+        ],
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          label: context.l10n.diveSites_detail_overlay_semantics(drawn.length),
-          child: Row(
-            children: [
-              SizedBox(
-                height: kSiteOverlayPlotHeight,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(units.formatDepth(0, decimals: 0), style: axisStyle),
-                    Text(
-                      units.formatDepth(geometry.maxDepth, decimals: 0),
-                      style: axisStyle,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: Spacing.s8),
-              Expanded(
-                child: _Plot(
-                  key: const ValueKey('siteProfileOverlayPlot'),
-                  geometry: geometry,
-                  highlightLine: highlightLine,
-                  bandColor: colorScheme.onSurfaceVariant,
-                  highlightColor: colorScheme.primary,
-                  onTapDive: widget.onHighlight,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: Spacing.s4),
-        // The time axis's end only: its start is the entry at the top left,
-        // and the runtime formatter reads a zero duration as no value.
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Text(
-            DiveField.runtime.formatValue(
-              Duration(seconds: geometry.maxSeconds),
-              units,
-            ),
-            style: axisStyle,
-          ),
-        ),
+        axes,
         const SizedBox(height: Spacing.s8),
         Wrap(
           spacing: Spacing.s8,
           runSpacing: Spacing.s4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            ActionChip(
+            // A button rather than a chip: a chip draws its label on one
+            // line and fades the rest, losing the depth and time on a
+            // narrow phone or with large text.
+            OutlinedButton.icon(
               key: const ValueKey('siteProfileOverlayLabel'),
-              avatar: Icon(Icons.show_chart, color: colorScheme.primary),
+              icon: const Icon(Icons.show_chart),
               label: Text(_labelFor(highlighted, units)),
               onPressed: () => widget.onOpen(highlighted.id),
             ),
@@ -265,41 +293,50 @@ class _Plot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Inset inside the clip, so a line along an edge (a surface interval,
+    // the deepest dive's bottom, the longest dive's end) draws its whole
+    // stroke rather than half of it.
     return SizedBox(
       height: kSiteOverlayPlotHeight,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final size = constraints.biggest;
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (details) {
-              final id = geometry.nearestDiveId(details.localPosition, size);
-              if (id != null) onTapDive(id);
-            },
-            child: ClipRect(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  RepaintBoundary(
-                    child: CustomPaint(
-                      painter: SiteProfileBandPainter(
-                        geometry: geometry,
-                        color: bandColor,
+      child: ClipRect(
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.s2),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final size = constraints.biggest;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (details) {
+                  final id = geometry.nearestDiveId(
+                    details.localPosition,
+                    size,
+                  );
+                  if (id != null) onTapDive(id);
+                },
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        painter: SiteProfileBandPainter(
+                          geometry: geometry,
+                          color: bandColor,
+                        ),
                       ),
                     ),
-                  ),
-                  CustomPaint(
-                    painter: SiteProfileHighlightPainter(
-                      geometry: geometry,
-                      line: highlightLine,
-                      color: highlightColor,
+                    CustomPaint(
+                      painter: SiteProfileHighlightPainter(
+                        geometry: geometry,
+                        line: highlightLine,
+                        color: highlightColor,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }

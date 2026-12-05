@@ -6392,7 +6392,7 @@
   "media_siteAttachment_sizeTile": "缩略图",
   "media_siteMediaSection_addDocument": "添加文档",
   "media_siteMediaSection_emptyState": "此潜水点尚未附加地图、照片或文档",
-  "media_siteMediaSection_divePhotoLabel": "潜水照片",
+  "media_siteMediaSection_divePhotoLabel": "潜水照片或视频",
   "media_siteDivePhotos_title": "潜水媒体",
   "media_siteDivePhotos_titleWithCount": "潜水媒体（{count}）",
   "media_siteDivePhotos_showAll": "显示全部",

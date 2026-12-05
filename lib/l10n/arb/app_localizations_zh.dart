@@ -19981,7 +19981,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_siteMediaSection_emptyState => '此潜水点尚未附加地图、照片或文档';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => '潜水照片';
+  String get media_siteMediaSection_divePhotoLabel => '潜水照片或视频';
 
   @override
   String get media_siteDivePhotos_title => '潜水媒体';

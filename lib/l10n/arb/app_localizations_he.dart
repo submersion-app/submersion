@@ -20578,7 +20578,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'אין מפות, תמונות או מסמכים המצורפים לאתר זה';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'תמונת צלילה';
+  String get media_siteMediaSection_divePhotoLabel => 'תמונה או סרטון מצלילה';
 
   @override
   String get media_siteDivePhotos_title => 'מדיה מצלילות';

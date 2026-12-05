@@ -21023,7 +21023,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum mapa, foto ou documento anexado a este ponto de mergulho';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Foto de mergulho';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Foto ou vídeo de mergulho';
 
   @override
   String get media_siteDivePhotos_title => 'Mídia de mergulhos';

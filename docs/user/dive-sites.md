@@ -82,8 +82,10 @@ Open the site and tap the lock (in the top bar on a phone, in the pane's header 
 
 Besides everything you entered, the site's detail page shows:
 
-- **Dive Statistics** for the site, from the dives you logged there.
-- **Dives at this Site**, each opening its dive.
+- **Dives at this Site**: how many dives your logbook holds there, statistics from the dives that count toward them, and the dives themselves:
+  - **A profile chart** draws every dive's depth over time as a faint line, so the lines build into a band that shows your usual dive at the site, and unusual dives stand apart. One dive is highlighted over the band: the newest when the page opens, or one you tap (on desktop, hovering its row in the list also highlights it). Its button under the chart opens it. The chart leaves out dives excluded from statistics, planned dives, drafts and dives with no recorded samples, and draws at most the newest 200 ("Newest 200 of 412" says how many there are).
+  - **The dives**, newest first, as the Dives list's cards with their mini profiles. **Show all** lists 50 at a time, **Show more** adds 50, **Show less** goes back to five, and **Open in Dives** opens the Dives tab filtered to the site, for sorting and bulk changes.
+- **Media from dives**: the photos and videos from the dives logged at the site, with **Show all** for the rest.
 - **Tides**, with no API key needed: from the nearest NOAA tide station when one is close, otherwise an ocean-model estimate (shown with its grid resolution and a caveat for complex coastlines). Times are in the site's local time.
 - **Attachments**: photos, site maps, PDFs and other files for the site. Give each one a category (**Access and entry**, **Anchorage and mooring**, **Parking**, **Site map**, **Underwater**, or **General**) and they are grouped under those headings. An attachment shown Large (by default, everything but Underwater and uncategorized attachments) takes two rows' height at the start of its group, with the other attachments beside it; on a narrow screen where nothing fits beside it, it fills the width. An attachment's details change its category and display size; its file name stays as it is, because that is how your other devices find the file.
 

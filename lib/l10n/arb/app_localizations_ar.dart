@@ -21378,7 +21378,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد خرائط أو صور أو مستندات مرفقة بهذا الموقع';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'صورة غوص';
+  String get media_siteMediaSection_divePhotoLabel => 'صورة أو فيديو غوص';
 
   @override
   String get media_siteDivePhotos_title => 'وسائط من الغوصات';

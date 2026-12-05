@@ -5973,7 +5973,7 @@
   "media_siteAttachment_sizeTile": "Vignette",
   "media_siteMediaSection_addDocument": "Ajouter un document",
   "media_siteMediaSection_emptyState": "Aucune carte, photo ou document attaché à ce site",
-  "media_siteMediaSection_divePhotoLabel": "Photo de plongée",
+  "media_siteMediaSection_divePhotoLabel": "Photo ou vidéo de plongée",
   "media_siteDivePhotos_title": "Médias des plongées",
   "media_siteDivePhotos_titleWithCount": "Médias des plongées ({count})",
   "media_siteDivePhotos_showAll": "Tout afficher",

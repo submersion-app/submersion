@@ -5973,7 +5973,7 @@
   "media_siteAttachment_sizeTile": "אריח",
   "media_siteMediaSection_addDocument": "הוספת מסמך",
   "media_siteMediaSection_emptyState": "אין מפות, תמונות או מסמכים המצורפים לאתר זה",
-  "media_siteMediaSection_divePhotoLabel": "תמונת צלילה",
+  "media_siteMediaSection_divePhotoLabel": "תמונה או סרטון מצלילה",
   "media_siteDivePhotos_title": "מדיה מצלילות",
   "media_siteDivePhotos_titleWithCount": "מדיה מצלילות ({count})",
   "media_siteDivePhotos_showAll": "הצג הכול",

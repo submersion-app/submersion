@@ -6254,7 +6254,7 @@
   "media_siteAttachment_sizeTile": "Tegel",
   "media_siteMediaSection_addDocument": "Document toevoegen",
   "media_siteMediaSection_emptyState": "Geen kaarten, foto's of documenten aan deze duikstek gekoppeld",
-  "media_siteMediaSection_divePhotoLabel": "Duikfoto",
+  "media_siteMediaSection_divePhotoLabel": "Duikfoto of -video",
   "media_siteDivePhotos_title": "Media van duiken",
   "media_siteDivePhotos_titleWithCount": "Media van duiken ({count})",
   "media_siteDivePhotos_showAll": "Alles tonen",

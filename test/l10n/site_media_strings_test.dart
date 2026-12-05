@@ -102,6 +102,8 @@ void main() {
     expect(en.media_siteMediaSection_title, 'Site Media');
     expect(en.media_siteMediaSection_addDocument, 'Add document');
     expect(en.media_siteDivePhotos_titleWithCount(4), 'Media from dives (4)');
+    // A tile in Media from dives may be a video, so it is not called a photo.
+    expect(en.media_siteMediaSection_divePhotoLabel, 'Dive photo or video');
     expect(en.media_documentViewer_title, 'Document');
   });
 

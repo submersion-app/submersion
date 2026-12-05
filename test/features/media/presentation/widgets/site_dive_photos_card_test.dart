@@ -288,14 +288,14 @@ void main() {
     expect(shapes.written, ['p0']);
   });
 
-  testWidgets('tiles are read-only dive photos', (tester) async {
+  testWidgets('tiles are read-only dive media', (tester) async {
     await tester.pumpWidget(await host(count: 1, recent: photos(1)));
     await tester.pumpAndSettle();
     final tile = tester.widget<MediaThumbnailTile>(
       find.byType(MediaThumbnailTile),
     );
     expect(tile.isSelectionMode, isFalse);
-    expect(tile.semanticsLabel, 'Dive photo');
+    expect(tile.semanticsLabel, 'Dive photo or video');
   });
 
   testWidgets('tapping a photo opens the viewer in divePhotos scope', (

@@ -20997,7 +20997,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Karten, Fotos oder Dokumente an diesem Tauchplatz angehängt';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Tauchgangsfoto';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Tauchgangsfoto oder -video';
 
   @override
   String get media_siteDivePhotos_title => 'Medien von Tauchgängen';

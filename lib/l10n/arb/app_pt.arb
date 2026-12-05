@@ -6254,7 +6254,7 @@
   "media_siteAttachment_sizeTile": "Miniatura",
   "media_siteMediaSection_addDocument": "Adicionar documento",
   "media_siteMediaSection_emptyState": "Nenhum mapa, foto ou documento anexado a este ponto de mergulho",
-  "media_siteMediaSection_divePhotoLabel": "Foto de mergulho",
+  "media_siteMediaSection_divePhotoLabel": "Foto ou vídeo de mergulho",
   "media_siteDivePhotos_title": "Mídia de mergulhos",
   "media_siteDivePhotos_titleWithCount": "Mídia de mergulhos ({count})",
   "media_siteDivePhotos_showAll": "Mostrar tudo",

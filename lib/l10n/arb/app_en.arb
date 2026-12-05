@@ -12820,7 +12820,7 @@
   "media_siteAttachment_sizeTile": "Tile",
   "media_siteMediaSection_addDocument": "Add document",
   "media_siteMediaSection_emptyState": "No maps, photos, or documents attached to this site",
-  "media_siteMediaSection_divePhotoLabel": "Dive photo",
+  "media_siteMediaSection_divePhotoLabel": "Dive photo or video",
   "media_siteDivePhotos_title": "Media from dives",
   "media_siteDivePhotos_titleWithCount": "Media from dives ({count})",
   "media_siteDivePhotos_showAll": "Show all",

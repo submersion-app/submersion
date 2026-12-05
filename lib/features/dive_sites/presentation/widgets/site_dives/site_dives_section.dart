@@ -29,6 +29,9 @@ const int kSiteDivesPageRows = 50;
 /// Built by the page only when the site has dives. Every visit opens
 /// collapsed. The rows are always the detailed card, whatever the Dives
 /// list's view mode, because the mini profile is why the list is here.
+/// Hovering a row highlights its dive on the chart, whose label names it;
+/// the rows keep the Dives list's leading stripe for the dive open in a
+/// pane, so they carry no mark of their own for this.
 class SiteDivesSection extends ConsumerStatefulWidget {
   const SiteDivesSection({
     super.key,
@@ -125,7 +128,6 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
               diveNumber: summary.diveNumber ?? index + 1,
               viewMode: ListViewMode.detailed,
               margin: const EdgeInsets.symmetric(vertical: Spacing.s4),
-              isHighlighted: summary.id == _highlighted,
               diveTypeLabelResolver: labelResolver,
               diveTypeShortLabelResolver: shortLabelResolver,
               diveTypeListVisibilityPredicate: visibility,

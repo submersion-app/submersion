@@ -33207,7 +33207,7 @@ abstract class AppLocalizations {
   /// No description provided for @media_siteMediaSection_divePhotoLabel.
   ///
   /// In en, this message translates to:
-  /// **'Dive photo'**
+  /// **'Dive photo or video'**
   String get media_siteMediaSection_divePhotoLabel;
 
   /// No description provided for @media_siteDivePhotos_title.

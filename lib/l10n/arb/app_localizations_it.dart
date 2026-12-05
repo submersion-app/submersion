@@ -21028,7 +21028,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna mappa, foto o documento allegato a questo sito';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Foto dell\'immersione';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Foto o video dell\'immersione';
 
   @override
   String get media_siteDivePhotos_title => 'Media dalle immersioni';
