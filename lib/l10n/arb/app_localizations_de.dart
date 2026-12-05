@@ -4779,7 +4779,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String certificationAgencies_merge_body(String usage, String name) {
-    return '$usage werden zum integrierten Verband $name verschoben, und dieser eigene Verband wird entfernt.';
+    return 'Der integrierte Verband $name übernimmt: $usage. Dieser eigene Verband wird entfernt.';
   }
 
   @override

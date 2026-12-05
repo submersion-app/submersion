@@ -51,17 +51,22 @@ class _CertificationAgencyDropdownState
     // A stored agency the picker does not offer (unknown, or another
     // diver's private one) still renders through the catalog's fallback.
     final name = catalog.agency(widget.value).localizedName(context.l10n);
-    return InkWell(
-      onTap: _pick,
-      child: InputDecorator(
-        isEmpty: false,
-        decoration: InputDecoration(
-          labelText: widget.labelText,
-          prefixIcon: const Icon(Icons.business),
-          suffixIcon: const Icon(Icons.arrow_drop_down),
-          isDense: widget.isDense,
+    // A button to screen readers, as the dropdown it replaced was: a tap
+    // opens the picker.
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: _pick,
+        child: InputDecorator(
+          isEmpty: false,
+          decoration: InputDecoration(
+            labelText: widget.labelText,
+            prefixIcon: const Icon(Icons.business),
+            suffixIcon: const Icon(Icons.arrow_drop_down),
+            isDense: widget.isDense,
+          ),
+          child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
-        child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }

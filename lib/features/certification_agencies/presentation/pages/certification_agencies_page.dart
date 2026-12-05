@@ -43,7 +43,7 @@ class _CertificationAgenciesPageState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final catalogAsync = ref.watch(certificationCatalogProvider);
-    final diverNames = {
+    final diverNames = <String, String>{
       for (final d in ref.watch(allDiversProvider).value ?? const [])
         d.id: d.name,
     };
@@ -63,57 +63,67 @@ class _CertificationAgenciesPageState
         icon: const Icon(Icons.add),
         label: Text(l10n.certificationAgencies_addAgency),
       ),
-      body: catalogAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(child: Text('${l10n.common_label_error}: $e')),
-        data: (catalog) {
-          final shown = filterAgencies(
-            catalog.agencies,
-            query: _query,
+      // The filter bar stays outside the catalog's loading and error states,
+      // so its text and the query filtering the list never part ways.
+      body: Column(
+        children: [
+          const SizedBox(height: Spacing.s8),
+          AgencyFilterBar(
             group: _group,
-          );
-          final custom = shown.yours;
-          final builtIn = [...shown.builtIn, ?shown.other];
-          final list = ListView(
-            padding: kFabListPadding,
-            children: [
-              if (custom.isNotEmpty) ...[
-                _SectionHeader(l10n.certificationAgencies_section_yours),
-                for (final a in custom)
-                  _AgencyRow(
-                    entry: a,
-                    canEdit: catalog.canEditAgency(a.id),
-                    sharedBy: catalog.canEditAgency(a.id)
-                        ? null
-                        : diverNames[a.custom?.diverId],
-                    catalog: catalog,
-                  ),
-                const Divider(),
-              ],
-              if (builtIn.isNotEmpty)
-                _SectionHeader(l10n.certificationAgencies_section_builtIn),
-              for (final a in builtIn)
-                _AgencyRow(entry: a, canEdit: false, catalog: catalog),
-              if (custom.isEmpty && builtIn.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(Spacing.s16),
-                  child: Text(l10n.certificationAgencies_picker_noMatch),
-                ),
-            ],
-          );
-          return Column(
-            children: [
-              const SizedBox(height: Spacing.s8),
-              AgencyFilterBar(
-                group: _group,
-                onQuery: (q) => setState(() => _query = q),
-                onGroup: (g) => setState(() => _group = g),
-              ),
-              Expanded(child: list),
-            ],
-          );
-        },
+            onQuery: (q) => setState(() => _query = q),
+            onGroup: (g) => setState(() => _group = g),
+          ),
+          Expanded(child: _list(context, catalogAsync, diverNames)),
+        ],
       ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    AsyncValue<CertificationCatalog> catalogAsync,
+    Map<String, String> diverNames,
+  ) {
+    final l10n = context.l10n;
+    return catalogAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, st) => Center(child: Text('${l10n.common_label_error}: $e')),
+      data: (catalog) {
+        final shown = filterAgencies(
+          catalog.agencies,
+          query: _query,
+          group: _group,
+        );
+        final custom = shown.yours;
+        final builtIn = [...shown.builtIn, ?shown.other];
+        return ListView(
+          padding: kFabListPadding,
+          children: [
+            if (custom.isNotEmpty) ...[
+              _SectionHeader(l10n.certificationAgencies_section_yours),
+              for (final a in custom)
+                _AgencyRow(
+                  entry: a,
+                  canEdit: catalog.canEditAgency(a.id),
+                  sharedBy: catalog.canEditAgency(a.id)
+                      ? null
+                      : diverNames[a.custom?.diverId],
+                  catalog: catalog,
+                ),
+              const Divider(),
+            ],
+            if (builtIn.isNotEmpty)
+              _SectionHeader(l10n.certificationAgencies_section_builtIn),
+            for (final a in builtIn)
+              _AgencyRow(entry: a, canEdit: false, catalog: catalog),
+            if (custom.isEmpty && builtIn.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(Spacing.s16),
+                child: Text(l10n.certificationAgencies_picker_noMatch),
+              ),
+          ],
+        );
+      },
     );
   }
 }

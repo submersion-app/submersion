@@ -4756,7 +4756,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String certificationAgencies_merge_body(String usage, String name) {
-    return '$usage gaan over naar de ingebouwde $name en deze eigen organisatie wordt verwijderd.';
+    return 'De ingebouwde $name neemt over: $usage. Deze eigen organisatie wordt verwijderd.';
   }
 
   @override

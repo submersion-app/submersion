@@ -4683,7 +4683,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String certificationAgencies_merge_body(String usage, String name) {
-    return '$usage יועברו אל $name המובנה, והארגון המותאם הזה יוסר.';
+    return '$name המובנה יקבל: $usage. הארגון המותאם הזה יוסר.';
   }
 
   @override

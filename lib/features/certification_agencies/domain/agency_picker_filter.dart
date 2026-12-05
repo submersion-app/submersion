@@ -29,12 +29,12 @@ AgencyPickerSections filterAgencies(
   String query = '',
   AgencyGroup? group,
 }) {
-  final needle = textSortKey(query.trim());
+  final needle = _searchKey(query);
   bool matches(AgencyEntry e) {
     if (needle.isEmpty) return true;
-    if (textSortKey(e.name).contains(needle)) return true;
+    if (_searchKey(e.name).contains(needle)) return true;
     final full = e.builtIn?.fullName ?? '';
-    return full.isNotEmpty && textSortKey(full).contains(needle);
+    return full.isNotEmpty && _searchKey(full).contains(needle);
   }
 
   final yours = <AgencyEntry>[];
@@ -54,3 +54,9 @@ AgencyPickerSections filterAgencies(
   builtIn.sort((a, b) => compareTextForSort(a.name, b.name));
   return AgencyPickerSections(yours: yours, builtIn: builtIn, other: other);
 }
+
+final _separators = RegExp(r'[^\p{L}\p{N}]', unicode: true);
+
+/// Case- and accent-folded text without spaces or punctuation, so 'nss cds'
+/// and 'nsscds' both find NSS-CDS, and 'kdp cmas' finds KDP/CMAS.
+String _searchKey(String text) => textSortKey(text).replaceAll(_separators, '');

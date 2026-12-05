@@ -1284,7 +1284,7 @@
   "certificationAgencies_merge_banner": "{name} est désormais un organisme intégré.",
   "certificationAgencies_merge_action": "Passer à {name}",
   "certificationAgencies_merge_title": "Passer à {name} ?",
-  "certificationAgencies_merge_body": "{usage} passeront à l'organisme intégré {name}, et cet organisme personnalisé sera supprimé.",
+  "certificationAgencies_merge_body": "L'organisme intégré {name} reprendra : {usage}. Cet organisme personnalisé sera supprimé.",
   "certificationAgencies_merge_bodyUnused": "Rien n'utilise cet organisme personnalisé. Il sera supprimé et {name} sera proposé désormais.",
   "certificationAgencies_merge_others": "Cela inclut des fiches de {names}.",
   "certificationAgencies_merge_confirm": "Passer",

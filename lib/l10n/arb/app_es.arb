@@ -1284,7 +1284,7 @@
   "certificationAgencies_merge_banner": "{name} ya es una agencia integrada.",
   "certificationAgencies_merge_action": "Cambiar a {name}",
   "certificationAgencies_merge_title": "¿Cambiar a {name}?",
-  "certificationAgencies_merge_body": "{usage} pasarán a la agencia integrada {name} y esta agencia personalizada se eliminará.",
+  "certificationAgencies_merge_body": "La agencia integrada {name} recibirá lo siguiente: {usage}. Esta agencia personalizada se eliminará.",
   "certificationAgencies_merge_bodyUnused": "Nada usa esta agencia personalizada. Se eliminará y a partir de ahora se ofrecerá {name}.",
   "certificationAgencies_merge_others": "Esto incluye registros de {names}.",
   "certificationAgencies_merge_confirm": "Cambiar",

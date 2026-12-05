@@ -1284,7 +1284,7 @@
   "certificationAgencies_merge_banner": "{name} הוא עכשיו ארגון מובנה.",
   "certificationAgencies_merge_action": "מעבר אל {name}",
   "certificationAgencies_merge_title": "לעבור אל {name}?",
-  "certificationAgencies_merge_body": "{usage} יועברו אל {name} המובנה, והארגון המותאם הזה יוסר.",
+  "certificationAgencies_merge_body": "{name} המובנה יקבל: {usage}. הארגון המותאם הזה יוסר.",
   "certificationAgencies_merge_bodyUnused": "שום דבר לא משתמש בארגון המותאם הזה. הוא יוסר, ומעכשיו יוצע {name}.",
   "certificationAgencies_merge_others": "זה כולל רשומות של {names}.",
   "certificationAgencies_merge_confirm": "מעבר",

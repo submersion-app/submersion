@@ -1310,7 +1310,7 @@
   "certificationAgencies_merge_banner": "{name} ist jetzt ein integrierter Verband.",
   "certificationAgencies_merge_action": "Zu {name} wechseln",
   "certificationAgencies_merge_title": "Zu {name} wechseln?",
-  "certificationAgencies_merge_body": "{usage} werden zum integrierten Verband {name} verschoben, und dieser eigene Verband wird entfernt.",
+  "certificationAgencies_merge_body": "Der integrierte Verband {name} übernimmt: {usage}. Dieser eigene Verband wird entfernt.",
   "certificationAgencies_merge_bodyUnused": "Dieser eigene Verband wird nirgends verwendet. Er wird entfernt, und ab jetzt wird {name} angeboten.",
   "certificationAgencies_merge_others": "Das betrifft auch Einträge von {names}.",
   "certificationAgencies_merge_confirm": "Wechseln",

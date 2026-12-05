@@ -4783,7 +4783,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String certificationAgencies_merge_body(String usage, String name) {
-    return '$usage passarão para a agência integrada $name e esta agência personalizada será removida.';
+    return 'A agência integrada $name receberá: $usage. Esta agência personalizada será removida.';
   }
 
   @override

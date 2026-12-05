@@ -1284,7 +1284,7 @@
   "certificationAgencies_merge_banner": "{name} ora è un'agenzia integrata.",
   "certificationAgencies_merge_action": "Passa a {name}",
   "certificationAgencies_merge_title": "Passare a {name}?",
-  "certificationAgencies_merge_body": "{usage} passeranno all'agenzia integrata {name} e questa agenzia personalizzata verrà rimossa.",
+  "certificationAgencies_merge_body": "L'agenzia integrata {name} riceverà: {usage}. Questa agenzia personalizzata verrà rimossa.",
   "certificationAgencies_merge_bodyUnused": "Nulla usa questa agenzia personalizzata. Verrà rimossa e d'ora in poi verrà proposta {name}.",
   "certificationAgencies_merge_others": "Sono inclusi i dati di {names}.",
   "certificationAgencies_merge_confirm": "Passa",

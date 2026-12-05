@@ -4793,7 +4793,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String certificationAgencies_merge_body(String usage, String name) {
-    return '$usage passeront à l\'organisme intégré $name, et cet organisme personnalisé sera supprimé.';
+    return 'L\'organisme intégré $name reprendra : $usage. Cet organisme personnalisé sera supprimé.';
   }
 
   @override

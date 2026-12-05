@@ -44,6 +44,8 @@ void main() {
     expect(builtInIds(filterAgencies(all, query: 'hohlentaucher')), ['vdht']);
     expect(builtInIds(filterAgencies(all, query: 'TSVO')), ['tsvo']);
     expect(builtInIds(filterAgencies(all, query: 'nss')), ['nssCds']);
+    expect(builtInIds(filterAgencies(all, query: 'nss cds')), ['nssCds']);
+    expect(builtInIds(filterAgencies(all, query: 'kdpcmas')), ['kdpCmas']);
     expect(filterAgencies(all, query: 'zurich').yours.single.id, 'c1');
   });
 
