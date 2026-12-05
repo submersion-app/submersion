@@ -40,7 +40,11 @@ String presetLabel(AppLocalizations l10n, String id) => switch (id) {
 };
 
 class PresetGrid extends ConsumerWidget {
-  const PresetGrid({super.key});
+  const PresetGrid({super.key, this.firstCardKey});
+
+  /// Put on the first card, so the page can measure where the first row
+  /// of maps ends and open the phone sheet far enough to show it.
+  final GlobalKey? firstCardKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,7 +52,7 @@ class PresetGrid extends ConsumerWidget {
     final view = ref.watch(connectionsViewProvider);
     final saved = ref.watch(savedConnectionMapsProvider).value ?? const [];
     final notifier = ref.read(connectionsViewProvider.notifier);
-    final cards = <Widget>[
+    final builtIn = <Widget>[
       for (final p in ConnectionPresets.all)
         _MapCard(
           key: ValueKey('preset-${p.id}'),
@@ -58,6 +62,8 @@ class PresetGrid extends ConsumerWidget {
           edited: view.editedFromPresetId == p.id,
           onTap: () => notifier.update((s) => s.applyPreset(p)),
         ),
+    ];
+    final savedCards = <Widget>[
       for (final m in saved)
         _MapCard(
           key: ValueKey('saved-map-${m.id}'),
@@ -75,18 +81,9 @@ class PresetGrid extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = (constraints.maxWidth - 6) / 2;
-            return Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final c in cards) SizedBox(width: width, child: c),
-              ],
-            );
-          },
-        ),
+        _CardGrid(cards: builtIn, firstCardKey: firstCardKey),
+        // Right under the built-in maps it describes, so saved maps never
+        // come between a card and its line.
         if (description != null) ...[
           const SizedBox(height: Spacing.s6),
           Text(
@@ -97,7 +94,40 @@ class PresetGrid extends ConsumerWidget {
             ),
           ),
         ],
+        if (savedCards.isNotEmpty) ...[
+          const SizedBox(height: Spacing.s6),
+          _CardGrid(cards: savedCards),
+        ],
       ],
+    );
+  }
+}
+
+/// Two cards to a row.
+class _CardGrid extends StatelessWidget {
+  const _CardGrid({required this.cards, this.firstCardKey});
+
+  final List<Widget> cards;
+  final GlobalKey? firstCardKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = (constraints.maxWidth - Spacing.s6) / 2;
+        return Wrap(
+          spacing: Spacing.s6,
+          runSpacing: Spacing.s6,
+          children: [
+            for (final (i, c) in cards.indexed)
+              SizedBox(
+                key: i == 0 ? firstCardKey : null,
+                width: width,
+                child: c,
+              ),
+          ],
+        );
+      },
     );
   }
 }

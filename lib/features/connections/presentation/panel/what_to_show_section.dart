@@ -14,9 +14,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// instead. The mode switch, a line saying what the mode is for, then the
 /// map cards and editor (Everything) or the search and reach (Around one).
 class WhatToShowSection extends ConsumerWidget {
-  const WhatToShowSection({super.key, required this.graph});
+  const WhatToShowSection({super.key, required this.graph, this.firstMapsKey});
 
   final ConnectionGraph graph;
+
+  /// Passed to the first map card; see `PresetGrid.firstCardKey`.
+  final GlobalKey? firstMapsKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,7 +50,11 @@ class WhatToShowSection extends ConsumerWidget {
         const SizedBox(height: Spacing.s8),
         if (around)
           AroundControls(graph: graph)
-        else ...const [PresetGrid(), SizedBox(height: Spacing.s8), MapEditor()],
+        else ...[
+          PresetGrid(firstCardKey: firstMapsKey),
+          const SizedBox(height: Spacing.s8),
+          const MapEditor(),
+        ],
       ],
     );
   }

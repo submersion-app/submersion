@@ -17,6 +17,7 @@ import 'package:submersion/features/connections/domain/views/connections_view_st
 import 'package:submersion/features/connections/domain/views/highlight_mode.dart';
 import 'package:submersion/features/connections/presentation/canvas/connections_painter.dart';
 import 'package:submersion/features/connections/presentation/connections_links.dart';
+import 'package:submersion/features/connections/presentation/pages/connections_graph_stack.dart';
 import 'package:submersion/features/connections/presentation/pages/connections_page.dart';
 import 'package:submersion/features/connections/domain/views/connections_display.dart';
 import 'package:submersion/features/connections/presentation/providers/connections_display_provider.dart';
@@ -1195,5 +1196,31 @@ void main() {
         expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
       });
     }
+
+    for (final locale in const ['de', 'fr']) {
+      testWidgets('a longer $locale hint still shows the first map cards', (
+        tester,
+      ) async {
+        const size = Size(390, 844);
+        await _pump(tester, size: size, locale: Locale(locale));
+        await tester.pumpAndSettle();
+        final card = find.byKey(const ValueKey('preset-circle'));
+        expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
+      });
+    }
+  });
+
+  testWidgets('opening Appearance leaves the canvas alone', (tester) async {
+    final c = await _pump(tester);
+    await tester.pumpAndSettle();
+    final before = tester.widget(find.byType(ConnectionsGraphStack));
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(appearanceOpen: true));
+    await tester.pumpAndSettle();
+    expect(
+      identical(tester.widget(find.byType(ConnectionsGraphStack)), before),
+      isTrue,
+    );
   });
 }

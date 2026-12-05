@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/connections/domain/entities/connection_graph.dart';
 import 'package:submersion/features/connections/domain/views/connections_display.dart';
 import 'package:submersion/features/connections/domain/views/connections_view_state.dart';
@@ -10,9 +11,18 @@ import 'package:submersion/features/connections/presentation/providers/connectio
 import 'package:submersion/features/connections/presentation/providers/connections_view_provider.dart';
 
 class ViewTab extends ConsumerWidget {
-  const ViewTab({super.key, required this.graph, this.groupCount = 0});
+  const ViewTab({
+    super.key,
+    required this.graph,
+    this.groupCount = 0,
+    this.firstMapsKey,
+  });
 
   final ConnectionGraph graph;
+
+  /// Passed to the first map card, so the page can open the phone sheet
+  /// far enough to show the first row of maps.
+  final GlobalKey? firstMapsKey;
 
   /// Groups label propagation found in [graph], for the highlight key.
   final int groupCount;
@@ -29,10 +39,10 @@ class ViewTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WhatToShowSection(graph: graph),
+        WhatToShowSection(graph: graph, firstMapsKey: firstMapsKey),
         // No table view reads the colours, so Appearance is Graph only.
         if (graphView) ...[
-          const Divider(height: 24),
+          const Divider(height: Spacing.s24),
           AppearanceSection(groupCount: groupCount),
         ],
         if (!view.isAroundWithoutFocus && !graph.isEmpty) ...[

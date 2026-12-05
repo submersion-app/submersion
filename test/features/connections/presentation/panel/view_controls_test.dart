@@ -268,4 +268,18 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the description sits with the built-in maps, above saved ones', (
+    tester,
+  ) async {
+    await _pump(tester, const PresetGrid());
+    final description = find.byKey(const ValueKey('preset-description'));
+    expect(description, findsOneWidget);
+    expect(
+      tester.getBottomLeft(description).dy,
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.byKey(const ValueKey('saved-map-bon'))).dy,
+      ),
+    );
+  });
 }

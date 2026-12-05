@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/connections/presentation/connection_labels.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/connections/data/repositories/connections_repository.dart';
 import 'package:submersion/features/connections/domain/entities/connection_graph.dart';
@@ -126,6 +127,32 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
   /// a typical phone, taller on a short one so the first map cards still
   /// show without a drag, never past [_sheetHalf].
   double? _sheetOpening;
+
+  /// The first map card and the sheet's body, measured once after the
+  /// first phone layout: [_sheetToFirstCards] is only a guess, and a longer
+  /// translated hint or a larger text size pushes the cards further down.
+  final GlobalKey _firstMapsKey = GlobalKey();
+  final GlobalKey _sheetBodyKey = GlobalKey();
+  bool _sheetFitScheduled = false;
+
+  /// Raises the sheet, once and never past [_sheetHalf], until the first
+  /// row of maps is on screen. Does nothing when the cards are not showing
+  /// (Around mode, another tab) or already fit.
+  void _fitSheetToFirstMaps(double bodyHeight) {
+    if (!mounted || !_sheet.isAttached || bodyHeight <= 0) return;
+    final card = _firstMapsKey.currentContext?.findRenderObject();
+    final body = _sheetBodyKey.currentContext?.findRenderObject();
+    if (card is! RenderBox || body is! RenderBox) return;
+    if (!card.hasSize || !body.hasSize) return;
+    final cardBottom = card.localToGlobal(Offset(0, card.size.height)).dy;
+    final needed = cardBottom - body.localToGlobal(Offset.zero).dy + Spacing.s8;
+    final fit = (needed / bodyHeight)
+        .clamp(_sheetInitial, _sheetHalf)
+        .toDouble();
+    if (fit <= _sheet.size + 0.005) return;
+    setState(() => _sheetOpening = fit);
+    _sheet.jumpTo(fit);
+  }
 
   static double _openingFor(double bodyHeight, TextScaler scaler) =>
       (scaler.scale(_sheetToFirstCards) / bodyHeight)
@@ -360,7 +387,13 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
         .hasActiveFilters;
     final colors = ConnectionKindColors.of(context);
     final focus = view.mode == ConnectionsMode.around ? view.focus : null;
-    final display = ref.watch(connectionsDisplayProvider);
+    // Whether Appearance is open is the panel's business; leaving it out
+    // keeps a tap on that row from rebuilding the page and the canvas.
+    final display = ref.watch(
+      connectionsDisplayProvider.select(
+        (d) => d.copyWith(appearanceOpen: false),
+      ),
+    );
     final layoutChoice = display.layoutFor(
       around: view.mode == ConnectionsMode.around,
     );
@@ -592,7 +625,11 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
 
     Widget panel({ScrollController? scrollController, bool compact = false}) =>
         ConnectionsPanel(
-          viewTab: ViewTab(graph: graph, groupCount: _groups.count),
+          viewTab: ViewTab(
+            graph: graph,
+            groupCount: _groups.count,
+            firstMapsKey: _firstMapsKey,
+          ),
           graph: graph,
           scrollController: scrollController,
           compact: compact,
@@ -614,6 +651,13 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
               // Until the sheet reports its size, the canvas makes room for
               // the size it opens at.
               if (!_sheet.isAttached) _sheetExtent = opening;
+              if (!_sheetFitScheduled) {
+                _sheetFitScheduled = true;
+                final bodyHeight = constraints.maxHeight;
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _fitSheetToFirstMaps(bodyHeight),
+                );
+              }
               return Stack(
                 children: [
                   Positioned.fill(
@@ -632,6 +676,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
                       _sheetHalf,
                     ],
                     builder: (context, scrollController) => ClipRRect(
+                      key: _sheetBodyKey,
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(16),
                       ),
