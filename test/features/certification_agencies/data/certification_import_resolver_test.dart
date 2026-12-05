@@ -35,12 +35,15 @@ void main() {
     expect(await r.levelId('padi', 'advancedopenwater'), 'advancedOpenWater');
   });
 
-  test('an agency added in issue #1648 matches without a custom agency', () async {
-    final r = resolver();
-    expect(await r.agencyId('VDST'), 'vdst');
-    expect(await r.agencyId('nss-cds'), 'nssCds');
-    expect(await repo.getAllAgencies(), isEmpty);
-  });
+  test(
+    'an agency added in issue #1648 matches without a custom agency',
+    () async {
+      final r = resolver();
+      expect(await r.agencyId('VDST'), 'vdst');
+      expect(await r.agencyId('nss-cds'), 'nssCds');
+      expect(await repo.getAllAgencies(), isEmpty);
+    },
+  );
 
   test('a blank agency keeps the existing PADI default', () async {
     expect(await resolver().agencyId(''), 'padi');
