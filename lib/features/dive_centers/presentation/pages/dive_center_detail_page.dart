@@ -48,6 +48,12 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_rental_sitting.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_photos_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_photos_section.dart';
+import 'package:submersion/features/media/domain/value_objects/dive_media_scope.dart';
+import 'package:submersion/features/media/presentation/providers/dive_center_media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/dive_scoped_media_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/dive_photos_card.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_header_location.dart';
 import 'package:submersion/features/documents/presentation/editing/record_document_links_sitting.dart';
