@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_new_sitting.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/certifications/presentation/certification_ti
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
@@ -44,8 +46,6 @@ import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart
 import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
-import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
-import 'package:submersion/core/theme/spacing.dart';
 
 part 'certification_detail_page_creating.dart';
 part 'certification_detail_page_editing.dart';

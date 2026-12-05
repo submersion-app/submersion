@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
+import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_agency.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/services/certification_card_renderer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -132,6 +134,30 @@ void main() {
       final png = await render(CertificationAgency.padi.name);
 
       expect(await pixelAt(png, 40, 72), [255, 255, 255, 255]);
+    });
+
+    test('a custom agency card draws no plate', () async {
+      final catalog = CertificationCatalog(
+        agencies: [
+          CustomCertificationAgency(
+            id: 'blueReef',
+            diverId: 'diver-1',
+            name: 'Blue Reef Academy',
+            colorArgb: 0xFF00838F,
+            isShared: true,
+            createdAt: _now,
+            updatedAt: _now,
+          ),
+        ],
+      );
+      final png = (await CertificationCardRenderer.generateCardImage(
+        certification: _cert(agency: 'blueReef'),
+        diverName: 'Eric Griffin',
+        l10n: l10n,
+        catalog: catalog,
+      ))!;
+
+      expect(await pixelAt(png, 40, 72), isNot([255, 255, 255, 255]));
     });
 
     test('an agency with no logo draws no plate', () async {

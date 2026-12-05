@@ -7,6 +7,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
@@ -19,6 +20,8 @@ import 'package:submersion/features/certification_agencies/presentation/certific
 /// widgets to be in the widget tree.
 class CertificationCardRenderer {
   CertificationCardRenderer._();
+
+  static final _log = LoggerService.forClass(CertificationCardRenderer);
 
   /// Standard credit card aspect ratio (CR80: 85.6mm × 53.98mm).
   static const double _cardAspectRatio = 1.586;
@@ -85,6 +88,7 @@ class CertificationCardRenderer {
       final logo = logoAsset == null ? null : await _loadLogo(logoAsset);
       if (logo != null) {
         _drawLogoPlate(canvas, logo, maxWidth: width / 2);
+        logo.dispose();
       } else {
         _drawText(
           canvas: canvas,
@@ -196,7 +200,6 @@ class CertificationCardRenderer {
     }
   }
 
-  /// Draws decorative circles for the wave pattern effect.
   /// The plate's height on the 800 px card: the e-card's 22 px logo plus
   /// its padding, at the card image's scale.
   static const double _plateHeight = 44;
@@ -208,8 +211,17 @@ class CertificationCardRenderer {
     try {
       final data = await rootBundle.load(asset);
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-      return (await codec.getNextFrame()).image;
-    } catch (_) {
+      try {
+        return (await codec.getNextFrame()).image;
+      } finally {
+        codec.dispose();
+      }
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not load agency logo $asset',
+        error: e,
+        stackTrace: stackTrace,
+      );
       return null;
     }
   }
@@ -251,6 +263,7 @@ class CertificationCardRenderer {
     );
   }
 
+  /// Draws decorative circles for the wave pattern effect.
   static void _drawDecorativeCircles(
     Canvas canvas,
     double width,

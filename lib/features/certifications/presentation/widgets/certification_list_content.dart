@@ -36,6 +36,7 @@ import 'package:submersion/features/certifications/presentation/certification_ti
 import 'package:submersion/features/certifications/presentation/widgets/certification_attention_filter_bar.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_query_providers.dart';
 import 'package:submersion/features/certifications/query/certification_query_entity.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
@@ -46,10 +47,9 @@ import 'package:submersion/features/certifications/presentation/providers/certif
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/shared/widgets/section_title_toggle.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
-import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
-import 'package:submersion/core/theme/spacing.dart';
 
 /// Content widget for the certification list, used in master-detail layout.
 class CertificationListContent extends ConsumerStatefulWidget {

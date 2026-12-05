@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_delete_dialogs.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/custom_agency_dialog.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
-import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
-import 'package:submersion/core/theme/spacing.dart';
 
 /// Side of a built-in agency's logo tile: a ListTile's leading slot, wider
 /// than the 28 px colour swatch so a wordmark stays legible.

@@ -12,15 +12,15 @@ import 'package:submersion/features/certification_agencies/presentation/certific
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 
-/// The front face of the certification card.
-///
-/// Shows the uploaded front photo when the diver captured one, otherwise a
-/// generated card in the issuing agency's colours.
 /// Height of the agency logo on the e-card: about the cap height of the
 /// 16 px agency name it replaces plus its line spacing, so the header keeps
 /// its height.
 const double _logoHeight = 22;
 
+/// The front face of the certification card.
+///
+/// Shows the uploaded front photo when the diver captured one, otherwise a
+/// generated card in the issuing agency's colours.
 class CertificationEcardFront extends StatelessWidget {
   /// The certification to display.
   final Certification certification;
