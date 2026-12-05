@@ -57668,7 +57668,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_calendar_nextMonth => '下个月';
 
   @override
-  String get backup_calendar_pinned => '已固定';
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label，已固定';
+  }
 
   @override
   String get backup_calendar_previousMonth => '上个月';

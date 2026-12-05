@@ -58949,7 +58949,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_calendar_nextMonth => '次の月';
 
   @override
-  String get backup_calendar_pinned => '固定中';
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label、固定中';
+  }
 
   @override
   String get backup_calendar_previousMonth => '前の月';

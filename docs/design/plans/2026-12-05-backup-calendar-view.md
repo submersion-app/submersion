@@ -16,7 +16,7 @@
 - Days group by the LOCAL date of `BackupRecord.timestamp` (`DateTime(t.year, t.month, t.day)` after `toLocal()`).
 - Colours from `Theme.of(context).colorScheme` roles, text on fills from `foregroundOn`; spacing and radii from `Spacing` / `Radii` (`lib/core/theme/spacing.dart`). No literals (docs/developer/ui-conventions.md).
 - Weekday columns start at `firstWeekdayOf(context)` (`lib/core/presentation/localizations/week_start_material_localizations.dart`).
-- Every new string goes in `app_en.arb` and all 10 other ARBs (ar needs two/few/many plural branches); run `flutter gen-l10n` last, after every ARB has its translation.
+- Every new string goes in `app_en.arb` and all 11 other ARBs (ar, de, es, fr, he, hu, it, ja, nl, pt, zh; ar needs two/few/many plural branches); run `flutter gen-l10n` last, after every ARB has its translation.
 - Files stay under 400 lines; `backup_history_section.dart` must not grow past it.
 
 ## Review Focus

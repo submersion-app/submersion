@@ -60210,7 +60210,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get backup_calendar_nextMonth => 'החודש הבא';
 
   @override
-  String get backup_calendar_pinned => 'מוצמד';
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, מוצמד';
+  }
 
   @override
   String get backup_calendar_previousMonth => 'החודש הקודם';

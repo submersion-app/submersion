@@ -61483,7 +61483,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get backup_calendar_nextMonth => 'Próximo mês';
 
   @override
-  String get backup_calendar_pinned => 'fixado';
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, fixado';
+  }
 
   @override
   String get backup_calendar_previousMonth => 'Mês anterior';

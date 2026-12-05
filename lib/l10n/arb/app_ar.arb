@@ -17910,7 +17910,7 @@
   "backup_calendar_dayHeading": "{date} · {count, plural, =1{نسخة احتياطية واحدة} two{نسختان احتياطيتان} few{{count} نسخ احتياطية} many{{count} نسخة احتياطية} other{{count} نسخة احتياطية}}",
   "backup_calendar_dayLabel": "{date}، {count, plural, =1{نسخة احتياطية واحدة} two{نسختان احتياطيتان} few{{count} نسخ احتياطية} many{{count} نسخة احتياطية} other{{count} نسخة احتياطية}}",
   "backup_calendar_nextMonth": "الشهر التالي",
-  "backup_calendar_pinned": "مثبّتة",
+  "backup_calendar_dayLabelPinned": "{label}، مثبّتة",
   "backup_calendar_previousMonth": "الشهر السابق",
   "backup_history_view_calendar": "التقويم",
   "backup_history_view_list": "قائمة",

@@ -17910,7 +17910,7 @@
   "backup_calendar_dayHeading": "{date} · {count, plural, =1{1 mentés} other{{count} mentés}}",
   "backup_calendar_dayLabel": "{date}, {count, plural, =1{1 mentés} other{{count} mentés}}",
   "backup_calendar_nextMonth": "Következő hónap",
-  "backup_calendar_pinned": "rögzítve",
+  "backup_calendar_dayLabelPinned": "{label}, rögzítve",
   "backup_calendar_previousMonth": "Előző hónap",
   "backup_history_view_calendar": "Naptár",
   "backup_history_view_list": "Lista",

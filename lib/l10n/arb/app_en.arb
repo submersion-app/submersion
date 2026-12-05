@@ -36664,9 +36664,14 @@
   "@backup_calendar_nextMonth": {
     "description": "Tooltip of the arrow that shows the next month in the backup calendar."
   },
-  "backup_calendar_pinned": "pinned",
-  "@backup_calendar_pinned": {
-    "description": "Added to a backup calendar day's screen reader label when that day holds a pinned backup."
+  "backup_calendar_dayLabelPinned": "{label}, pinned",
+  "@backup_calendar_dayLabelPinned": {
+    "description": "Screen reader label of a backup calendar day that holds a pinned backup: the day's label (date and backup count), then that it is pinned.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   },
   "backup_calendar_previousMonth": "Previous month",
   "@backup_calendar_previousMonth": {

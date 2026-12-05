@@ -17910,7 +17910,7 @@
   "backup_calendar_dayHeading": "{date} · {count, plural, =1{גיבוי אחד} other{{count} גיבויים}}",
   "backup_calendar_dayLabel": "{date}, {count, plural, =1{גיבוי אחד} other{{count} גיבויים}}",
   "backup_calendar_nextMonth": "החודש הבא",
-  "backup_calendar_pinned": "מוצמד",
+  "backup_calendar_dayLabelPinned": "{label}, מוצמד",
   "backup_calendar_previousMonth": "החודש הקודם",
   "backup_history_view_calendar": "לוח שנה",
   "backup_history_view_list": "רשימה",

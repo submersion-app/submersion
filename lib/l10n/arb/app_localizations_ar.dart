@@ -62416,7 +62416,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backup_calendar_nextMonth => 'الشهر التالي';
 
   @override
-  String get backup_calendar_pinned => 'مثبّتة';
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label، مثبّتة';
+  }
 
   @override
   String get backup_calendar_previousMonth => 'الشهر السابق';

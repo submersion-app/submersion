@@ -17910,7 +17910,7 @@
   "backup_calendar_dayHeading": "{date} · {count, plural, =1{1 backup} other{{count} backup}}",
   "backup_calendar_dayLabel": "{date}, {count, plural, =1{1 backup} other{{count} backup}}",
   "backup_calendar_nextMonth": "Mese successivo",
-  "backup_calendar_pinned": "fissato",
+  "backup_calendar_dayLabelPinned": "{label}, fissato",
   "backup_calendar_previousMonth": "Mese precedente",
   "backup_history_view_calendar": "Calendario",
   "backup_history_view_list": "Elenco",

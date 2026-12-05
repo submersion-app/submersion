@@ -60561,7 +60561,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backup_calendar_nextMonth => 'Next month';
 
   @override
-  String get backup_calendar_pinned => 'pinned';
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, pinned';
+  }
 
   @override
   String get backup_calendar_previousMonth => 'Previous month';

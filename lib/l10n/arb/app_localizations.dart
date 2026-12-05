@@ -96058,11 +96058,11 @@ abstract class AppLocalizations {
   /// **'Next month'**
   String get backup_calendar_nextMonth;
 
-  /// Added to a backup calendar day's screen reader label when that day holds a pinned backup.
+  /// Screen reader label of a backup calendar day that holds a pinned backup: the day's label (date and backup count), then that it is pinned.
   ///
   /// In en, this message translates to:
-  /// **'pinned'**
-  String get backup_calendar_pinned;
+  /// **'{label}, pinned'**
+  String backup_calendar_dayLabelPinned(String label);
 
   /// Tooltip of the arrow that shows the previous month in the backup calendar.
   ///

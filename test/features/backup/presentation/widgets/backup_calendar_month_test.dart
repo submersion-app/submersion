@@ -39,6 +39,7 @@ Future<void> _pump(
   ValueChanged<DateTime>? onSelect,
   VoidCallback? onPrevious,
   VoidCallback? onNext,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = const Size(800, 1200);
   tester.view.devicePixelRatio = 2;
@@ -49,7 +50,7 @@ Future<void> _pump(
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       ],
       child: MaterialApp(
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: [
           WeekStartMaterialLocalizationsDelegate(firstWeekday),
           ...AppLocalizations.localizationsDelegates,
@@ -186,5 +187,18 @@ void main() {
       MediaQuery.textScalerOf(number).scale(10),
       lessThanOrEqualTo(10 * BackupCalendarMonth.maxCellTextScale),
     );
+  });
+
+  testWidgets('a pinned label keeps the locale separator', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, locale: const Locale('ja'));
+    final label = tester
+        .getSemantics(find.bySemanticsLabel(RegExp('\u56fa\u5b9a\u4e2d')))
+        .label;
+    // The date itself may hold a comma; the separator before "pinned" must
+    // be the locale's own.
+    expect(label, isNot(contains(', \u56fa\u5b9a\u4e2d')));
+    expect(label, contains('\u3001\u56fa\u5b9a\u4e2d'));
+    handle.dispose();
   });
 }

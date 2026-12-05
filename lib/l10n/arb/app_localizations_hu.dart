@@ -61155,7 +61155,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backup_calendar_nextMonth => 'Következő hónap';
 
   @override
-  String get backup_calendar_pinned => 'rögzítve';
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, rögzítve';
+  }
 
   @override
   String get backup_calendar_previousMonth => 'Előző hónap';

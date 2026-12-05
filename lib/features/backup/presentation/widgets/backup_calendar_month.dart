@@ -193,10 +193,11 @@ class _DayCell extends StatelessWidget {
     final ink = foregroundOn(scheme, fill);
     final small = theme.textTheme.labelSmall?.copyWith(color: ink);
     final l10n = context.l10n;
-    final label = [
-      l10n.backup_calendar_dayLabel(dateLabel, day.count),
-      if (day.hasPinned) l10n.backup_calendar_pinned,
-    ].join(', ');
+    final dayLabel = l10n.backup_calendar_dayLabel(dateLabel, day.count);
+    // A whole template, so each locale keeps its own separator.
+    final label = day.hasPinned
+        ? l10n.backup_calendar_dayLabelPinned(dayLabel)
+        : dayLabel;
 
     return Semantics(
       button: true,
