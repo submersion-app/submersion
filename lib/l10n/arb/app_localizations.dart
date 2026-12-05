@@ -72176,30 +72176,6 @@ abstract class AppLocalizations {
   /// **'Add heart rate from Apple Health'**
   String get diveLog_detail_menu_addHeartRate;
 
-  /// No description provided for @diveLog_detail_menu_saveToAppleHealth.
-  ///
-  /// In en, this message translates to:
-  /// **'Save to Apple Health'**
-  String get diveLog_detail_menu_saveToAppleHealth;
-
-  /// No description provided for @diveLog_detail_menu_savedToAppleHealth.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved to Apple Health'**
-  String get diveLog_detail_menu_savedToAppleHealth;
-
-  /// No description provided for @diveLog_appleHealth_saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Dive saved to Apple Health'**
-  String get diveLog_appleHealth_saved;
-
-  /// No description provided for @diveLog_appleHealth_notExportable.
-  ///
-  /// In en, this message translates to:
-  /// **'Dives that were planned, are drafts, or came from Apple Health are not saved to it'**
-  String get diveLog_appleHealth_notExportable;
-
   /// No description provided for @diveLog_appleHealth_denied.
   ///
   /// In en, this message translates to:
@@ -72211,12 +72187,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving dives to Apple Health needs iOS or iPadOS 17 or later'**
   String get diveLog_appleHealth_unavailable;
-
-  /// No description provided for @diveLog_appleHealth_failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save the dive to Apple Health'**
-  String get diveLog_appleHealth_failed;
 
   /// No description provided for @diveLog_detail_linkedIncidents.
   ///

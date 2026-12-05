@@ -46136,32 +46136,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajouter la fréquence cardiaque depuis Apple Health';
 
   @override
-  String get diveLog_detail_menu_saveToAppleHealth =>
-      'Enregistrer dans Apple Health';
-
-  @override
-  String get diveLog_detail_menu_savedToAppleHealth =>
-      'Enregistrée dans Apple Health';
-
-  @override
-  String get diveLog_appleHealth_saved =>
-      'Plongée enregistrée dans Apple Health';
-
-  @override
-  String get diveLog_appleHealth_notExportable =>
-      'Les plongées planifiées, les brouillons et les plongées issues d\'Apple Health n\'y sont pas enregistrés';
-
-  @override
   String get diveLog_appleHealth_denied =>
       'Autorisez Submersion à enregistrer des entraînements dans Réglages > Confidentialité et sécurité > Santé';
 
   @override
   String get diveLog_appleHealth_unavailable =>
       'L\'enregistrement des plongées dans Apple Health nécessite iOS ou iPadOS 17 ou version ultérieure';
-
-  @override
-  String get diveLog_appleHealth_failed =>
-      'Impossible d\'enregistrer la plongée dans Apple Health';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

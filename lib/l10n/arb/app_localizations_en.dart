@@ -45286,29 +45286,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add heart rate from Apple Health';
 
   @override
-  String get diveLog_detail_menu_saveToAppleHealth => 'Save to Apple Health';
-
-  @override
-  String get diveLog_detail_menu_savedToAppleHealth => 'Saved to Apple Health';
-
-  @override
-  String get diveLog_appleHealth_saved => 'Dive saved to Apple Health';
-
-  @override
-  String get diveLog_appleHealth_notExportable =>
-      'Dives that were planned, are drafts, or came from Apple Health are not saved to it';
-
-  @override
   String get diveLog_appleHealth_denied =>
       'Allow Submersion to save workouts in Settings > Privacy & Security > Health';
 
   @override
   String get diveLog_appleHealth_unavailable =>
       'Saving dives to Apple Health needs iOS or iPadOS 17 or later';
-
-  @override
-  String get diveLog_appleHealth_failed =>
-      'Could not save the dive to Apple Health';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

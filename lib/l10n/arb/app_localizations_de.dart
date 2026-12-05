@@ -45937,30 +45937,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Herzfrequenz aus Apple Health hinzufügen';
 
   @override
-  String get diveLog_detail_menu_saveToAppleHealth => 'In Apple Health sichern';
-
-  @override
-  String get diveLog_detail_menu_savedToAppleHealth =>
-      'In Apple Health gesichert';
-
-  @override
-  String get diveLog_appleHealth_saved => 'Tauchgang in Apple Health gesichert';
-
-  @override
-  String get diveLog_appleHealth_notExportable =>
-      'Geplante Tauchgänge, Entwürfe und Tauchgänge aus Apple Health werden dort nicht gesichert';
-
-  @override
   String get diveLog_appleHealth_denied =>
       'Erlaube Submersion unter Einstellungen > Datenschutz & Sicherheit > Health, Trainings zu sichern';
 
   @override
   String get diveLog_appleHealth_unavailable =>
       'Zum Sichern von Tauchgängen in Apple Health ist iOS oder iPadOS 17 oder neuer nötig';
-
-  @override
-  String get diveLog_appleHealth_failed =>
-      'Der Tauchgang konnte nicht in Apple Health gesichert werden';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

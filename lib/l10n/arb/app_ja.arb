@@ -13690,13 +13690,8 @@
   "diveLog_detail_loggedWith": "一緒に記録",
   "diveLog_detail_loggedWithPlanned": "本人のダイブコンピューター待ち",
   "diveLog_detail_menu_addHeartRate": "Apple Healthから心拍数を追加",
-  "diveLog_detail_menu_saveToAppleHealth": "Apple Healthに保存",
-  "diveLog_detail_menu_savedToAppleHealth": "Apple Healthに保存済み",
-  "diveLog_appleHealth_saved": "ダイビングをApple Healthに保存しました",
-  "diveLog_appleHealth_notExportable": "計画中のダイビング、下書き、Apple Healthから取り込んだダイビングは保存されません",
   "diveLog_appleHealth_denied": "設定 > プライバシーとセキュリティ > ヘルスケアで Submersion にワークアウトの保存を許可してください",
   "diveLog_appleHealth_unavailable": "Apple Healthにダイビングを保存するにはiOSまたはiPadOS 17以降が必要です",
-  "diveLog_appleHealth_failed": "ダイビングをApple Healthに保存できませんでした",
   "diveLog_detail_linkedIncidents": "{count, plural, =1{このダイブにリンクされたヒヤリハット1件} other{このダイブにリンクされたヒヤリハット{count}件}}",
   "@diveLog_detail_linkedIncidents": {
     "placeholders": {

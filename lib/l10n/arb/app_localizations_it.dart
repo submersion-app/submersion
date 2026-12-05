@@ -46033,30 +46033,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiungi frequenza cardiaca da Apple Health';
 
   @override
-  String get diveLog_detail_menu_saveToAppleHealth => 'Salva in Apple Health';
-
-  @override
-  String get diveLog_detail_menu_savedToAppleHealth =>
-      'Salvata in Apple Health';
-
-  @override
-  String get diveLog_appleHealth_saved => 'Immersione salvata in Apple Health';
-
-  @override
-  String get diveLog_appleHealth_notExportable =>
-      'Le immersioni pianificate, le bozze e quelle provenienti da Apple Health non vengono salvate lì';
-
-  @override
   String get diveLog_appleHealth_denied =>
       'Consenti a Submersion di salvare gli allenamenti in Impostazioni > Privacy e sicurezza > Salute';
 
   @override
   String get diveLog_appleHealth_unavailable =>
       'Per salvare le immersioni in Apple Health serve iOS o iPadOS 17 o successivo';
-
-  @override
-  String get diveLog_appleHealth_failed =>
-      'Impossibile salvare l\'immersione in Apple Health';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

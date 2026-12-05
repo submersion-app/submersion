@@ -336,29 +336,27 @@ in the Health app. See [Dive Computers](dive-computer.md).
 
 ### Saving dives to Apple Health
 
-On iPhone and iPad with iOS or iPadOS 17 or later, **Save to Apple Health** in a
-dive's menu saves it to Apple Health as an Underwater Diving workout, with its
-depth, water temperature and heart rate, so it shows in Fitness alongside dives
-an Apple Watch recorded. The first save asks for permission to save workouts.
-The menu says **Saved to Apple Health** once the dive is there; saving it again
-after an edit replaces the workout rather than adding a second.
+On iPhone and iPad with iOS or iPadOS 17 or later, turn on **Save dives to
+Apple Health** in this section to save your dives to Apple Health as Underwater
+Diving workouts, with their depth, water temperature and heart rate, so they
+show in Fitness alongside dives an Apple Watch recorded. Turning it on asks for
+permission to save workouts, then saves your dives from that day on, a little
+after you save or edit one, when you come back to the app, and after a sync
+brings dives in from another device. Saving a dive again after an edit replaces
+its workout rather than adding a second. Like the other switches it belongs to
+the diver who turned it on. **Also save earlier dives** saves the dives from a
+date you choose, with progress and a count of what was saved and skipped.
 
 Planned dives, drafts, and dives that came from Apple Health (or that an Apple
 Watch also recorded) are not saved, since Health has them already or they did
 not happen yet. Submersion never imports the workouts it saved itself. No energy
 burned is written, so a saved dive adds little to the Move ring.
 
-Turn on **Save dives to Apple Health** in this section to save dives without
-asking each time. It asks for permission to save workouts and then saves your
-dives from that day on, a little after you save or edit one, when you come back
-to the app, and after a sync brings dives in from another device. Like the other
-switches it belongs to the diver who turned it on. **Also save earlier dives**
-saves the dives from a date you choose, with progress and a count of what was
-saved and skipped.
-
 When you delete a dive that was saved to Apple Health, here or on another
-device, its workout is deleted from Health too. Only workouts Submersion saved
-are ever deleted; a dive your Apple Watch recorded stays in Health.
+device, its workout is deleted from Health too, even after the switch is turned
+off. Only workouts Submersion saved are ever deleted; a dive your Apple Watch
+recorded stays in Health. To remove one saved dive and keep it in your log,
+delete its workout in the Health app; editing the dive later saves it again.
 
 ## About
 

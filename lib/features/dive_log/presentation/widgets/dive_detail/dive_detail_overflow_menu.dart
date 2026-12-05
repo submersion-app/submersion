@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_health_metrics_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
-import 'package:submersion/features/dive_import/domain/services/dive_workout_mapper.dart';
-import 'package:submersion/features/dive_import/presentation/providers/health_export_providers.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/reparse_providers.dart';
@@ -82,11 +80,6 @@ class DiveDetailOverflowMenu extends ConsumerWidget {
         dive.diverId != null &&
         !(dive.isPlanned && !dive.isDraft) &&
         !(dive.isDraft && dive.exitTime == null);
-    // Saving to Apple Health (issue #2931): iOS only, and never a dive
-    // Health must not hold.
-    final canSaveToHealth =
-        ref.watch(healthExportRunnerProvider) != null &&
-        DiveWorkoutMapper.isExportable(dive);
 
     return DiveDetailPropertiesMenu(
       isGauge: dive.isGauge,
@@ -169,25 +162,6 @@ class DiveDetailOverflowMenu extends ConsumerWidget {
             l10n.diveLog_detail_menu_addHeartRate,
             operation: true,
           );
-          // Read as the menu opens, so a save made since shows.
-          final savedToHealth =
-              canSaveToHealth &&
-              ref.read(healthExportRecordStoreProvider).recordFor(dive.id) !=
-                  null;
-          // Saves what is stored, so it waits only for unsaved changes; it
-          // does not change the dive, so a locked page offers it.
-          final saveToHealth = PopupMenuItem<String>(
-            value: 'saveToHealth',
-            enabled: operations != RecordOperationBlock.unsaved,
-            child: ListTile(
-              leading: const Icon(Icons.favorite_border),
-              title: Text(l10n.diveLog_detail_menu_saveToAppleHealth),
-              subtitle: savedToHealth
-                  ? Text(l10n.diveLog_detail_menu_savedToAppleHealth)
-                  : null,
-              contentPadding: EdgeInsets.zero,
-            ),
-          );
           final forBuddy = item(
             'logForBuddy',
             Icons.people_outline,
@@ -243,7 +217,6 @@ class DiveDetailOverflowMenu extends ConsumerWidget {
             if (embedded) open,
             displayOptionsMenuItem(context, 'displayOptions'),
             export,
-            if (canSaveToHealth) saveToHealth,
             nearMiss,
             if (canLogForBuddy) forBuddy,
             if (dive.profile.isNotEmpty) whatIf,

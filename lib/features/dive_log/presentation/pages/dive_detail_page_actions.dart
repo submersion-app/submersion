@@ -51,30 +51,6 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
     return true;
   }
 
-  /// Saves [dive] to Apple Health as a workout (issue #2931), replacing the
-  /// one saved before, which the diver may have deleted in Health since.
-  Future<void> _saveToAppleHealth(Dive dive) async {
-    final runner = ref.read(healthExportRunnerProvider);
-    if (runner == null) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    final outcome = await runner.exportDive(dive.id, force: true);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(switch (outcome) {
-          HealthExportOutcome.saved ||
-          HealthExportOutcome.upToDate => l10n.diveLog_appleHealth_saved,
-          HealthExportOutcome.notExportable =>
-            l10n.diveLog_appleHealth_notExportable,
-          HealthExportOutcome.denied => l10n.diveLog_appleHealth_denied,
-          HealthExportOutcome.unavailable =>
-            l10n.diveLog_appleHealth_unavailable,
-          HealthExportOutcome.failed => l10n.diveLog_appleHealth_failed,
-        }),
-      ),
-    );
-  }
-
   Future<bool> _linkPreDiveChecklist(Dive dive) async {
     final messenger = ScaffoldMessenger.of(context);
     final confirmation = context.l10n.preDive_link_linked;

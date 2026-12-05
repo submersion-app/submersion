@@ -43284,28 +43284,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_menu_addHeartRate => '从 Apple Health 添加心率';
 
   @override
-  String get diveLog_detail_menu_saveToAppleHealth => '保存到 Apple Health';
-
-  @override
-  String get diveLog_detail_menu_savedToAppleHealth => '已保存到 Apple Health';
-
-  @override
-  String get diveLog_appleHealth_saved => '潜水已保存到 Apple Health';
-
-  @override
-  String get diveLog_appleHealth_notExportable =>
-      '计划中的潜水、草稿以及来自 Apple Health的潜水不会保存到其中';
-
-  @override
   String get diveLog_appleHealth_denied =>
       '请在“设置 > 隐私与安全性 > 健康”中允许 Submersion 保存体能训练';
 
   @override
   String get diveLog_appleHealth_unavailable =>
       '将潜水保存到 Apple Health 需要 iOS 或 iPadOS 17 或更高版本';
-
-  @override
-  String get diveLog_appleHealth_failed => '无法将潜水保存到 Apple Health';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

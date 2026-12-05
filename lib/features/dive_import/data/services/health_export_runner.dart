@@ -55,13 +55,10 @@ class HealthExportRunner {
   final DateTime Function() _clock;
 
   /// Saves the dive [diveId]. A dive already saved at its current version is
-  /// left alone unless [force]: the diver asking again may have deleted the
-  /// workout in Health, and only a save puts it back. Without [prompt] the
-  /// permission is checked, never asked for: a background save must not
-  /// put a sheet in front of the diver.
+  /// left alone. Without [prompt] the permission is checked, never asked for:
+  /// a background save must not put a sheet in front of the diver.
   Future<HealthExportOutcome> exportDive(
     String diveId, {
-    bool force = false,
     bool prompt = true,
   }) async {
     try {
@@ -69,7 +66,7 @@ class HealthExportRunner {
       final facts = await _loadFacts(diveId);
       if (facts == null) return HealthExportOutcome.failed;
       final record = _records.recordFor(diveId);
-      if (!force && record != null && record.syncVersion >= facts.syncVersion) {
+      if (record != null && record.syncVersion >= facts.syncVersion) {
         return HealthExportOutcome.upToDate;
       }
       final dive = await _loadDive(diveId);

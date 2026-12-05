@@ -69,16 +69,6 @@ void main() {
     expect(health.saveCalls, ['d1']);
   });
 
-  test('saves again when asked to, whatever the record says', () async {
-    await runner.exportDive('d1');
-
-    expect(
-      await runner.exportDive('d1', force: true),
-      HealthExportOutcome.saved,
-    );
-    expect(health.saveCalls, ['d1', 'd1']);
-  });
-
   test('saves an edited dive with its new version', () async {
     await runner.exportDive('d1');
     facts['d1'] = const DiveExportFacts(

@@ -45759,31 +45759,12 @@ class AppLocalizationsHu extends AppLocalizations {
       'Szívfrekvencia hozzáadása az Apple Healthből';
 
   @override
-  String get diveLog_detail_menu_saveToAppleHealth =>
-      'Mentés az Apple Healthbe';
-
-  @override
-  String get diveLog_detail_menu_savedToAppleHealth =>
-      'Mentve az Apple Healthbe';
-
-  @override
-  String get diveLog_appleHealth_saved => 'Merülés mentve az Apple Healthbe';
-
-  @override
-  String get diveLog_appleHealth_notExportable =>
-      'A tervezett merülések, a vázlatok és az Apple Healthből származó merülések nem kerülnek oda';
-
-  @override
   String get diveLog_appleHealth_denied =>
       'Engedélyezd a Submersionnek az edzések mentését: Beállítások > Adatvédelem és biztonság > Egészség';
 
   @override
   String get diveLog_appleHealth_unavailable =>
       'A merülések Apple Healthbe mentéséhez iOS vagy iPadOS 17 vagy újabb szükséges';
-
-  @override
-  String get diveLog_appleHealth_failed =>
-      'A merülést nem sikerült menteni az Apple Healthbe';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {
