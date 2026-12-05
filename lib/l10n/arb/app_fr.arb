@@ -19923,6 +19923,7 @@
   "settings_appleHealth_backfill_subtitle": "Choisissez la première date à partir de laquelle enregistrer",
   "settings_appleHealth_backfill_progress": "Enregistrement dans Apple Health : {done} sur {total}",
   "settings_appleHealth_backfill_done": "Enregistrées : {saved}. Ignorées : {skipped}.",
+  "settings_appleHealth_backfill_failed": "Échecs : {count}.",
   "settings_appleHealth_boundDiver": "Pour : {name}",
   "diveLog_draft_chip": "En attente de téléchargement",
   "diveLog_draft_inWaterChip": "Dans l'eau",

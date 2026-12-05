@@ -78,7 +78,19 @@ void main() {
       expect(payload.end, DateTime.utc(2024, 6, 1, 8, 40));
     });
 
-    test('ends at the exit time when there is one', () {
+    test('ends at an exit time that agrees with the runtime', () {
+      final payload = _map(
+        _dive(
+          siteLocation: _bonaire,
+          exit: DateTime.utc(2024, 6, 1, 10, 41),
+          runtime: const Duration(minutes: 40),
+        ),
+      );
+
+      expect(payload.end, DateTime.utc(2024, 6, 1, 14, 41));
+    });
+
+    test('prefers the runtime over an exit time that disagrees', () {
       final payload = _map(
         _dive(
           siteLocation: _bonaire,
@@ -87,7 +99,36 @@ void main() {
         ),
       );
 
+      expect(payload.end, DateTime.utc(2024, 6, 1, 14, 40));
+    });
+
+    test('ends at the exit time when there is no runtime', () {
+      final payload = _map(
+        _dive(
+          siteLocation: _bonaire,
+          exit: DateTime.utc(2024, 6, 1, 10, 52),
+          runtime: null,
+        ),
+      );
+
       expect(payload.end, DateTime.utc(2024, 6, 1, 14, 52));
+    });
+
+    test('keeps the runtime when the exit falls in the repeated hour', () {
+      // Entry 01:10 daylight time, exit 01:50 standard time after the
+      // clocks fell back: 100 minutes. Read alone, the exit's 01:50 resolves
+      // to the daylight one, only 40 minutes after the entry.
+      final payload = _map(
+        _dive(
+          entry: DateTime.utc(2024, 11, 3, 1, 10),
+          exit: DateTime.utc(2024, 11, 3, 1, 50),
+          runtime: const Duration(minutes: 100),
+          siteLocation: _newYork,
+        ),
+      );
+
+      expect(payload.start, DateTime.utc(2024, 11, 3, 5, 10));
+      expect(payload.end, DateTime.utc(2024, 11, 3, 6, 50));
     });
 
     test('runs the runtime across a daylight change', () {

@@ -14,16 +14,20 @@ class HealthExportSweepResult {
     this.notAllowed = false,
   });
 
-  /// Dives saved to Apple Health.
+  /// Dives saved to Apple Health. Dives already saved at their current
+  /// version are not counted.
   final int saved;
 
-  /// Dives Health must not hold (an Apple Watch also recorded them).
+  /// Dives found to be ones Health must not hold, such as a dive with no
+  /// length. Each is counted once per version.
   final int skipped;
 
-  /// Dives Health refused, left for the next sweep.
+  /// Dives Health refused, or that could not be read, left for the next
+  /// sweep.
   final int failed;
 
-  /// Workouts deleted because their dive was.
+  /// Workouts deleted because their dive was deleted, or became one Health
+  /// must not hold.
   final int removed;
 
   /// Saving stopped because Submersion may not save workouts.
@@ -33,7 +37,9 @@ class HealthExportSweepResult {
 /// Keeps Apple Health in step with the log (issue #2931): saves the bound
 /// diver's dives that are new or changed since they were saved, from the
 /// date the switch was turned on (or a backfill's start), and deletes the
-/// workouts of dives that were deleted, here or on another device.
+/// workouts of dives that were deleted, here or on another device, or that
+/// became dives Health must not hold (planned, a draft, merged with the
+/// diver's Apple Watch recording).
 ///
 /// Never prompts for permission: a sweep runs in the background, so one
 /// without it stops and says so. Never throws.
@@ -74,44 +80,8 @@ class HealthExportSweep {
   }) async {
     try {
       if (!await _service.isAvailable()) return const HealthExportSweepResult();
-      final removed = await _removeDeleted();
-      if (diverId == null || since == null) {
-        return HealthExportSweepResult(removed: removed);
-      }
-      if (!await _service.canSave()) {
-        return HealthExportSweepResult(removed: removed, notAllowed: true);
-      }
-      final records = _records.all();
-      final due = [
-        for (final c in await _loadCandidates(diverId, since))
-          if ((records[c.id]?.syncVersion ?? -1) < c.syncVersion) c.id,
-      ];
-      var saved = 0, skipped = 0, failed = 0;
-      onProgress?.call(0, due.length);
-      for (final (index, id) in due.indexed) {
-        switch (await _runner.exportDive(id, prompt: false)) {
-          case HealthExportOutcome.saved || HealthExportOutcome.upToDate:
-            saved++;
-          case HealthExportOutcome.notExportable:
-            skipped++;
-          case HealthExportOutcome.denied:
-            return HealthExportSweepResult(
-              saved: saved,
-              skipped: skipped,
-              failed: failed,
-              removed: removed,
-              notAllowed: true,
-            );
-          case HealthExportOutcome.unavailable || HealthExportOutcome.failed:
-            failed++;
-        }
-        onProgress?.call(index + 1, due.length);
-      }
-      return HealthExportSweepResult(
-        saved: saved,
-        skipped: skipped,
-        failed: failed,
-        removed: removed,
+      return await _records.deferWrites(
+        () => _sweep(diverId: diverId, since: since, onProgress: onProgress),
       );
     } catch (e, stackTrace) {
       _log.error('Apple Health sweep failed', error: e, stackTrace: stackTrace);
@@ -119,14 +89,75 @@ class HealthExportSweep {
     }
   }
 
-  /// Deletes the workouts of saved dives that are no longer in the log. A
-  /// delete Health refuses keeps its record, so the next sweep tries again.
-  Future<int> _removeDeleted() async {
-    final saved = _records.all().keys;
-    if (saved.isEmpty) return 0;
+  Future<HealthExportSweepResult> _sweep({
+    required String? diverId,
+    required DateTime? since,
+    required void Function(int done, int total)? onProgress,
+  }) async {
+    final (:removed, :existing) = await _removeDeleted();
+    if (diverId == null || since == null) {
+      return HealthExportSweepResult(removed: removed);
+    }
+    if (!await _service.canSave()) {
+      return HealthExportSweepResult(removed: removed, notAllowed: true);
+    }
+    final candidates = await _loadCandidates(diverId, since);
+    final candidateIds = {for (final c in candidates) c.id};
+    final due = [
+      for (final c in candidates)
+        if (_isDue(c)) c.id,
+      // Saved dives no longer listed: each is checked, and its workout
+      // deleted if Health must no longer hold it.
+      for (final id in _records.all().keys)
+        if (existing.contains(id) && !candidateIds.contains(id)) id,
+    ];
+    var saved = 0, skipped = 0, failed = 0, dropped = 0;
+    HealthExportSweepResult result({bool notAllowed = false}) =>
+        HealthExportSweepResult(
+          saved: saved,
+          skipped: skipped,
+          failed: failed,
+          removed: removed + dropped,
+          notAllowed: notAllowed,
+        );
+    onProgress?.call(0, due.length);
+    for (final (index, id) in due.indexed) {
+      switch (await _runner.exportDive(id, prompt: false)) {
+        case HealthExportOutcome.saved:
+          saved++;
+        case HealthExportOutcome.upToDate:
+          break;
+        case HealthExportOutcome.notExportable:
+          skipped++;
+        case HealthExportOutcome.removed:
+          dropped++;
+        case HealthExportOutcome.denied:
+          return result(notAllowed: true);
+        case HealthExportOutcome.unavailable || HealthExportOutcome.failed:
+          failed++;
+      }
+      onProgress?.call(index + 1, due.length);
+    }
+    return result();
+  }
+
+  /// Whether [candidate] changed since it was saved, or since it was found
+  /// to be a dive Health must not hold.
+  bool _isDue(HealthExportCandidate candidate) {
+    final version = candidate.syncVersion;
+    return (_records.recordFor(candidate.id)?.syncVersion ?? -1) < version &&
+        (_records.skippedVersion(candidate.id) ?? -1) < version;
+  }
+
+  /// Deletes the workouts of saved dives that are no longer in the log, and
+  /// says which saved dives still are. A delete Health refuses keeps its
+  /// record, so the next sweep tries again.
+  Future<({int removed, Set<String> existing})> _removeDeleted() async {
+    final saved = _records.all().keys.toList();
+    if (saved.isEmpty) return (removed: 0, existing: const <String>{});
     final existing = await _existingDiveIds(saved);
     var removed = 0;
-    for (final id in saved.where((id) => !existing.contains(id)).toList()) {
+    for (final id in saved.where((id) => !existing.contains(id))) {
       try {
         await _service.deleteWorkout(id);
         await _records.remove(id);
@@ -135,6 +166,6 @@ class HealthExportSweep {
         _log.warning('Apple Health kept the workout of deleted dive $id: $e');
       }
     }
-    return removed;
+    return (removed: removed, existing: existing);
   }
 }

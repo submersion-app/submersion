@@ -16,7 +16,11 @@ void main() {
 
     setUp(() {
       mockHealth = MockHealth();
-      service = HealthKitService(health: mockHealth, isPlatformSupported: true);
+      service = HealthKitService(
+        health: mockHealth,
+        isPlatformSupported: true,
+        ownHealthSourceId: () async => 'app.submersion',
+      );
     });
 
     group('source', () {
@@ -584,6 +588,118 @@ void main() {
         );
 
         expect(result.map((d) => d.sourceId), equals(['other-uuid']));
+      });
+
+      test('ignores its own workouts under another bundle id', () async {
+        // A build signed with another bundle identifier (a contributor's
+        // team, a fork, a flavour) saves to Health under that identifier.
+        final forked = HealthKitService(
+          health: mockHealth,
+          isPlatformSupported: true,
+          ownHealthSourceId: () async => 'org.example.submersion',
+        );
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'own-uuid',
+              startTime: DateTime(2024, 1, 15, 9, 0),
+              endTime: DateTime(2024, 1, 15, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              sourceId: 'org.example.submersion',
+            ),
+            _workoutPoint(
+              uuid: 'release-uuid',
+              startTime: DateTime(2024, 1, 16, 9, 0),
+              endTime: DateTime(2024, 1, 16, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              sourceId: 'app.submersion',
+            ),
+            _workoutPoint(
+              uuid: 'watch-uuid',
+              startTime: DateTime(2024, 1, 17, 9, 0),
+              endTime: DateTime(2024, 1, 17, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+            ),
+          ],
+        );
+
+        final result = await forked.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+
+        expect(
+          result.map((d) => d.sourceId),
+          equals(['watch-uuid', 'release-uuid']),
+        );
+      });
+
+      test('resolves its own bundle id once per service', () async {
+        var lookups = 0;
+        final counted = HealthKitService(
+          health: mockHealth,
+          isPlatformSupported: true,
+          ownHealthSourceId: () async {
+            lookups++;
+            return 'app.submersion';
+          },
+        );
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'watch-uuid',
+              startTime: DateTime(2024, 1, 15, 9, 0),
+              endTime: DateTime(2024, 1, 15, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+            ),
+          ],
+        );
+
+        await counted.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+        await counted.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+
+        expect(lookups, equals(1));
+      });
+
+      test('falls back to the release bundle id when lookup fails', () async {
+        final failing = HealthKitService(
+          health: mockHealth,
+          isPlatformSupported: true,
+          ownHealthSourceId: () async => throw StateError('no plugin'),
+        );
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'own-uuid',
+              startTime: DateTime(2024, 1, 15, 9, 0),
+              endTime: DateTime(2024, 1, 15, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              sourceId: 'app.submersion',
+            ),
+            _workoutPoint(
+              uuid: 'watch-uuid',
+              startTime: DateTime(2024, 1, 16, 9, 0),
+              endTime: DateTime(2024, 1, 16, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+            ),
+          ],
+        );
+
+        final result = await failing.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+
+        expect(result.map((d) => d.sourceId), equals(['watch-uuid']));
       });
 
       test('leaves samples this app saved out of a watch dive', () async {

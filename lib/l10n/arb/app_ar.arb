@@ -19923,6 +19923,7 @@
   "settings_appleHealth_backfill_subtitle": "اختر أول تاريخ تُحفظ منه الغطسات",
   "settings_appleHealth_backfill_progress": "جارٍ الحفظ في Apple Health: {done} من {total}",
   "settings_appleHealth_backfill_done": "المحفوظة: {saved}. المتخطاة: {skipped}.",
+  "settings_appleHealth_backfill_failed": "الفاشلة: {count}.",
   "settings_appleHealth_boundDiver": "لـ: {name}",
   "diveLog_draft_chip": "في انتظار التنزيل",
   "diveLog_draft_inWaterChip": "في الماء",

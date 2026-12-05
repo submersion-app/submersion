@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_candidates.dart';
@@ -27,13 +29,22 @@ final healthExportSweepProvider = Provider<HealthExportSweep?>((ref) {
 
 /// One automatic sweep for the diver the switch is bound to, or only the
 /// deletes while it is off. Quiet: what it does shows in Health.
+///
+/// Runs at once: every caller but a test goes through
+/// `healthExportSchedulerProvider`, which keeps sweeps from overlapping.
 Future<HealthExportSweepResult?> runHealthAutoExport(
   ProviderContainer container, {
   void Function(int done, int total)? onProgress,
+}) => sweepHealthExport(container.read, onProgress: onProgress);
+
+/// [runHealthAutoExport] for any reader of providers, a `Ref`'s included.
+Future<HealthExportSweepResult?> sweepHealthExport(
+  T Function<T>(ProviderListenable<T> provider) read, {
+  void Function(int done, int total)? onProgress,
 }) async {
-  final sweep = container.read(healthExportSweepProvider);
+  final sweep = read(healthExportSweepProvider);
   if (sweep == null) return null;
-  final settings = container.read(healthSettingsProvider);
+  final settings = read(healthSettingsProvider);
   return sweep.run(
     diverId: settings.exportDiverId,
     since: settings.exportSince,

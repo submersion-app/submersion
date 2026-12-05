@@ -18,9 +18,21 @@ class HealthExportRecord extends Equatable {
   final String diveId;
   final String workoutUuid;
 
-  /// The dive's last-modified epoch milliseconds when it was saved.
+  /// The dive's version when it was saved (see `healthExportRowVersion`).
   final int syncVersion;
   final DateTime exportedAt;
+
+  HealthExportRecord copyWith({
+    String? diveId,
+    String? workoutUuid,
+    int? syncVersion,
+    DateTime? exportedAt,
+  }) => HealthExportRecord(
+    diveId: diveId ?? this.diveId,
+    workoutUuid: workoutUuid ?? this.workoutUuid,
+    syncVersion: syncVersion ?? this.syncVersion,
+    exportedAt: exportedAt ?? this.exportedAt,
+  );
 
   Map<String, Object> toJson() => {
     'workoutUuid': workoutUuid,

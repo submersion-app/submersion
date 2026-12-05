@@ -14,8 +14,8 @@ import 'package:submersion/features/pop_out/presentation/providers/pop_out_provi
 import 'package:submersion/features/data_quality/presentation/providers/launch_gas_mix_repair_provider.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_scheduler.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
+import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
@@ -181,6 +181,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// (issue #2931). Null off iOS.
   HealthExportScheduler? _healthExports;
 
+  /// Keeps [_healthExports] on the database open now (see
+  /// [followHealthExportChanges]).
+  StreamSubscription<int>? _healthExportDatabase;
+
   /// Find species over many dives, told whatever screen is up (#5127).
   late final _speciesBatchNotices = SpeciesBatchAppNotices(
     ref: ref,
@@ -303,11 +307,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
 
   void _startHealthExports() {
     if (ref.read(healthExportSweepProvider) == null) return;
-    final container = ref.container;
-    _healthExports = HealthExportScheduler(
-      run: () async => runHealthAutoExport(container),
-    )..follow(ref.read(diveRepositoryProvider).watchDivesChanges());
-    unawaited(_healthExports!.poke());
+    final scheduler = ref.read(healthExportSchedulerProvider);
+    _healthExports = scheduler;
+    _healthExportDatabase = followHealthExportChanges(
+      scheduler,
+      DatabaseService.instance,
+    );
+    unawaited(scheduler.poke());
   }
 
   /// Apple Watch dives imported without the wizard (issue #637).
@@ -323,7 +329,8 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _focusArbiter.dispose();
     unawaited(_diveMarks.cancel());
     _firmwareTimer?.cancel();
-    _healthExports?.dispose();
+    unawaited(_healthExportDatabase?.cancel());
+    _healthExports?.unfollow();
     ChangeLogSettleScheduler.instance.stop();
     _linkRouter.routeInformationProvider.removeListener(_updateNavigationReady);
     _shares.release();

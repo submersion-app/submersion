@@ -65245,6 +65245,12 @@ abstract class AppLocalizations {
   /// **'Saved: {saved}. Skipped: {skipped}.'**
   String settings_appleHealth_backfill_done(int saved, int skipped);
 
+  /// Added after the saved and skipped counts when saving earlier dives to Apple Health, when Health refused some of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {count}.'**
+  String settings_appleHealth_backfill_failed(int count);
+
   /// Under an Apple Health switch: the diver whose dives it writes to
   ///
   /// In en, this message translates to:

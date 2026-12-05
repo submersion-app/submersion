@@ -19923,6 +19923,7 @@
   "settings_appleHealth_backfill_subtitle": "Scegli la prima data da cui salvare le immersioni",
   "settings_appleHealth_backfill_progress": "Salvataggio in Apple Health: {done} di {total}",
   "settings_appleHealth_backfill_done": "Salvate: {saved}. Saltate: {skipped}.",
+  "settings_appleHealth_backfill_failed": "Non riuscite: {count}.",
   "settings_appleHealth_boundDiver": "Per: {name}",
   "diveLog_draft_chip": "In attesa di download",
   "diveLog_draft_inWaterChip": "In acqua",

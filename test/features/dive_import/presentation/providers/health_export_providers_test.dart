@@ -66,10 +66,10 @@ void main() {
     final outcome = await c.read(healthExportRunnerProvider)!.exportDive('d1');
 
     expect(outcome, HealthExportOutcome.saved);
-    expect(service.workouts['d1']?.syncVersion, 4242);
+    expect(service.workouts['d1']?.syncVersion, 4242000000);
     expect(
       c.read(healthExportRecordStoreProvider).recordFor('d1')?.syncVersion,
-      4242,
+      4242000000,
     );
   });
 

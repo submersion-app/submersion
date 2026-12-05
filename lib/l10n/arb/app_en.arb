@@ -25329,6 +25329,15 @@
       }
     }
   },
+  "settings_appleHealth_backfill_failed": "Failed: {count}.",
+  "@settings_appleHealth_backfill_failed": {
+    "description": "Added after the saved and skipped counts when saving earlier dives to Apple Health, when Health refused some of them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settings_appleHealth_boundDiver": "For: {name}",
   "@settings_appleHealth_boundDiver": {
     "description": "Under an Apple Health switch: the diver whose dives it writes to",

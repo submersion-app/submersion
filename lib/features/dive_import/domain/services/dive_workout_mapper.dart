@@ -20,7 +20,8 @@ class DiveWorkoutMapper {
   /// The instant for a wall clock when the dive has no position.
   final DateTime Function(DateTime wallClockUtc) deviceInstant;
 
-  /// [syncVersion] is when the dive last changed, in epoch milliseconds.
+  /// [syncVersion] is the dive's version, which Health compares to keep the
+  /// latest workout.
   /// [recordedByAppleWatch] is true when the diver's Apple Watch is one of
   /// the dive's sources: the watch's own workout is in Health already.
   WorkoutPayload? map(
@@ -79,21 +80,42 @@ class DiveWorkoutMapper {
         SiteTimeZone.instantFromWallClock(wallClock, at.latitude, at.longitude);
   }
 
-  /// The exit when it reads after the entry, else the start plus the dive's
-  /// length. An exit can read before the entry when the clocks fell back
-  /// during the dive; the length is the honest figure then.
+  /// How far an exit wall clock may sit from the start plus the measured
+  /// runtime and still be taken as the end.
+  static const exitTolerance = Duration(minutes: 2);
+
+  /// The start plus the dive's measured runtime, or the exit when it agrees
+  /// with that within [exitTolerance]. Without a measured runtime, the exit
+  /// when it reads after the entry, else the start plus the dive's estimated
+  /// length.
+  ///
+  /// The runtime comes first because an exit wall clock can be ambiguous:
+  /// when the clocks fall back during the dive, an exit in the repeated hour
+  /// resolves to its first occurrence, which reads too early and can even
+  /// read before the entry.
   DateTime? _end(
     Dive dive,
     DateTime start,
     DateTime Function(DateTime) toInstant,
   ) {
-    final exit = dive.exitTime;
-    if (exit != null) {
-      final end = toInstant(exit);
-      if (end.isAfter(start)) return end;
+    final exitTime = dive.exitTime;
+    final exit = exitTime == null ? null : toInstant(exitTime);
+    final runtime = _measuredRuntime(dive);
+    if (runtime != null && runtime > Duration.zero) {
+      final end = start.add(runtime);
+      if (exit != null && exit.difference(end).abs() <= exitTolerance) {
+        return exit;
+      }
+      return end;
     }
+    if (exit != null && exit.isAfter(start)) return exit;
     final length = dive.effectiveRuntime;
     if (length == null || length <= Duration.zero) return null;
     return start.add(length);
   }
+
+  /// The runtime the dive measured, independent of its exit wall clock: the
+  /// recorded runtime, else the profile's length.
+  static Duration? _measuredRuntime(Dive dive) =>
+      dive.runtime ?? dive.calculateRuntimeFromProfile() ?? dive.profileSpan;
 }

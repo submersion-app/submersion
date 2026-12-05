@@ -42377,6 +42377,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'الفاشلة: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'لـ: $name';
   }

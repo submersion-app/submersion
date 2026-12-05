@@ -19923,6 +19923,7 @@
   "settings_appleHealth_backfill_subtitle": "יש לבחור את התאריך הראשון שממנו יישמרו צלילות",
   "settings_appleHealth_backfill_progress": "שמירה ב-Apple Health: {done} מתוך {total}",
   "settings_appleHealth_backfill_done": "נשמרו: {saved}. דולגו: {skipped}.",
+  "settings_appleHealth_backfill_failed": "נכשלו: {count}.",
   "settings_appleHealth_boundDiver": "עבור: {name}",
   "diveLog_draft_chip": "ממתין להורדה",
   "diveLog_draft_inWaterChip": "במים",

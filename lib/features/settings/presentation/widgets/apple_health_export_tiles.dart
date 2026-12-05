@@ -3,14 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_sweep.dart';
-import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_export_providers.dart';
+import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/app_date_picker.dart';
+
+/// The earliest date the backfill reaches back to.
+final _firstBackfillDay = DateTime(1950);
 
 /// "Save dives to Apple Health" and its backfill (issue #2931), in the Apple
 /// Health card. Turning it on asks Health for permission to save workouts
@@ -59,6 +65,8 @@ class AppleHealthExportTiles extends ConsumerWidget {
             leading: const Icon(Icons.history),
             title: Text(l10n.settings_appleHealth_backfill_title),
             subtitle: Text(l10n.settings_appleHealth_backfill_subtitle),
+            // Nothing earlier to reach once the start is the first day.
+            enabled: fromWallClockUtc(since).isAfter(_firstBackfillDay),
             onTap: () => _backfill(context, ref, since),
           ),
       ],
@@ -76,7 +84,7 @@ class AppleHealthExportTiles extends ConsumerWidget {
     if (diverId == null || service == null) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
-    final container = ProviderScope.containerOf(context);
+    final scheduler = ref.read(healthExportSchedulerProvider);
     if (!await service.isAvailable()) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.diveLog_appleHealth_unavailable)),
@@ -96,7 +104,7 @@ class AppleHealthExportTiles extends ConsumerWidget {
       diverId,
       since: DateTime.utc(now.year, now.month, now.day),
     );
-    unawaited(runHealthAutoExport(container));
+    unawaited(scheduler.poke());
   }
 
   Future<void> _backfill(
@@ -107,10 +115,13 @@ class AppleHealthExportTiles extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final container = ProviderScope.containerOf(context);
-    final picked = await showDatePicker(
+    final yearEarlier = DateTime(since.year - 1, since.month, since.day);
+    final picked = await showAppDatePicker(
       context: context,
-      initialDate: DateTime(since.year - 1, since.month, since.day),
-      firstDate: DateTime(1950),
+      initialDate: yearEarlier.isBefore(_firstBackfillDay)
+          ? _firstBackfillDay
+          : yearEarlier,
+      firstDate: _firstBackfillDay,
       lastDate: fromWallClockUtc(since),
       helpText: l10n.settings_appleHealth_backfill_subtitle,
     );
@@ -120,53 +131,70 @@ class AppleHealthExportTiles extends ConsumerWidget {
         .setExportSince(DateTime.utc(picked.year, picked.month, picked.day));
     if (!context.mounted) return;
     final progress = ValueNotifier<(int, int)>((0, 0));
+    // Its own route, to close: another dialog (a stale draft prompt on
+    // resume) can open over it meanwhile.
+    final route = Completer<Route<void>>();
     final dialog = showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        content: ValueListenableBuilder<(int, int)>(
-          valueListenable: progress,
-          builder: (context, value, _) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              LinearProgressIndicator(
-                value: value.$2 == 0 ? null : value.$1 / value.$2,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.settings_appleHealth_backfill_progress(
-                  value.$1,
-                  value.$2,
+      builder: (context) {
+        final own = ModalRoute.of(context);
+        if (own != null && !route.isCompleted) route.complete(own);
+        return AlertDialog(
+          content: ValueListenableBuilder<(int, int)>(
+            valueListenable: progress,
+            builder: (context, value, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LinearProgressIndicator(
+                  value: value.$2 == 0 ? null : value.$1 / value.$2,
                 ),
-              ),
-            ],
+                const SizedBox(height: Spacing.s16),
+                Text(
+                  context.l10n.settings_appleHealth_backfill_progress(
+                    value.$1,
+                    value.$2,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
     final HealthExportSweepResult? result;
     try {
-      result = await runHealthAutoExport(
+      result = await runHealthExportNow(
         container,
         onProgress: (done, total) => progress.value = (done, total),
       );
     } finally {
-      if (context.mounted) Navigator.of(context, rootNavigator: true).pop();
+      _close(await route.future);
       await dialog;
       progress.dispose();
     }
     if (result == null) return;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          result.notAllowed
-              ? l10n.diveLog_appleHealth_denied
-              : l10n.settings_appleHealth_backfill_done(
-                  result.saved,
-                  result.skipped,
-                ),
-        ),
-      ),
+    messenger.showSnackBar(SnackBar(content: Text(_summary(l10n, result))));
+  }
+
+  /// Closes [route] wherever it is in its navigator's stack.
+  void _close(Route<void> route) {
+    final navigator = route.navigator;
+    if (navigator == null || !route.isActive) return;
+    if (route.isCurrent) {
+      navigator.pop();
+    } else {
+      navigator.removeRoute(route);
+    }
+  }
+
+  String _summary(AppLocalizations l10n, HealthExportSweepResult result) {
+    if (result.notAllowed) return l10n.diveLog_appleHealth_denied;
+    final done = l10n.settings_appleHealth_backfill_done(
+      result.saved,
+      result.skipped,
     );
+    if (result.failed == 0) return done;
+    return '$done ${l10n.settings_appleHealth_backfill_failed(result.failed)}';
   }
 }

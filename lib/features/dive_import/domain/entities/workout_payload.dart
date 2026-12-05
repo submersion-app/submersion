@@ -9,6 +9,9 @@ class WorkoutSample extends Equatable {
   final int offsetSeconds;
   final double value;
 
+  WorkoutSample copyWith({int? offsetSeconds, double? value}) =>
+      WorkoutSample(offsetSeconds ?? this.offsetSeconds, value ?? this.value);
+
   @override
   List<Object?> get props => [offsetSeconds, value];
 }
@@ -38,13 +41,31 @@ class WorkoutPayload extends Equatable {
   final DateTime start;
   final DateTime end;
 
-  /// When the dive last changed, in epoch milliseconds. A workout saved with
-  /// a lower version is the one that gets replaced.
+  /// The dive's version (see `healthExportRowVersion`). A workout saved
+  /// with a lower version is the one that gets replaced.
   final int syncVersion;
 
   final List<WorkoutSample> depth;
   final List<WorkoutSample> temperature;
   final List<WorkoutSample> heartRate;
+
+  WorkoutPayload copyWith({
+    String? diveId,
+    DateTime? start,
+    DateTime? end,
+    int? syncVersion,
+    List<WorkoutSample>? depth,
+    List<WorkoutSample>? temperature,
+    List<WorkoutSample>? heartRate,
+  }) => WorkoutPayload(
+    diveId: diveId ?? this.diveId,
+    start: start ?? this.start,
+    end: end ?? this.end,
+    syncVersion: syncVersion ?? this.syncVersion,
+    depth: depth ?? this.depth,
+    temperature: temperature ?? this.temperature,
+    heartRate: heartRate ?? this.heartRate,
+  );
 
   /// The `saveDive` arguments of the `app.submersion/health_export` channel.
   /// Series travel as typed columns, so a long profile crosses in one

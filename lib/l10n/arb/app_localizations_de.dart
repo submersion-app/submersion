@@ -41719,6 +41719,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'Fehlgeschlagen: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Für: $name';
   }

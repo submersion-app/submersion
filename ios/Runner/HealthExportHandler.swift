@@ -25,9 +25,13 @@ import UIKit
 /// it and Fitness draws them, and it carries the dive id as its sync
 /// identifier.
 ///
-/// A dive saved again replaces its earlier workout, series included. When
-/// Health already holds a newer version of the dive (saved from another of
-/// the diver's devices), that one is kept.
+/// A dive saved again replaces its earlier workout, series included: the new
+/// workout is built first, and the earlier ones are deleted only once it is
+/// saved, so a failed save leaves the dive's last workout in place. A builder
+/// that fails is discarded, so the samples it took do not linger in Health
+/// unassociated. When Health already holds a newer version of the dive
+/// (saved from another of the diver's devices), that one is kept and nothing
+/// is written.
 ///
 /// The Underwater Diving activity type is iOS 17's, so below that there is
 /// nothing to save to and the channel reports Health unavailable. If
@@ -109,7 +113,7 @@ class HealthExportHandler: NSObject {
 
     /// Always shareable by any app with the HealthKit entitlement.
     private static var coreShareTypes: Set<HKSampleType> {
-        var types: Set<HKSampleType> = [workoutType, HKSeriesType.workoutRoute()]
+        var types: Set<HKSampleType> = [workoutType]
         if let heartRate = heartRateType { types.insert(heartRate) }
         return types
     }
@@ -136,16 +140,34 @@ class HealthExportHandler: NSObject {
                 == .sharingAuthorized
             DispatchQueue.main.async { result(granted) }
         }
-        // HealthKit raises an Objective-C exception, which Swift cannot
-        // catch, when asked to share a type the app may not share. The dive
-        // series go in one guarded request; if refused, the rest go alone.
+        // HealthKit refuses a type the app may not share in one of two ways:
+        // it raises an Objective-C exception, which Swift cannot catch, or it
+        // fails the request with an error before asking the diver anything.
+        // The dive series go in one guarded request; if it is refused either
+        // way, the core types are asked for alone.
+        let askCore: () -> Void = { [weak self] in
+            guard let self = self else {
+                finish(false, nil)
+                return
+            }
+            self.store.requestAuthorization(
+                toShare: Self.coreShareTypes, read: nil, completion: finish)
+        }
+        let afterAll: (Bool, Error?) -> Void = { [weak self] success, error in
+            let refused = error != nil || !success
+            if refused,
+               self?.store.authorizationStatus(for: Self.workoutType) == .notDetermined {
+                askCore()
+            } else {
+                finish(success, error)
+            }
+        }
         let all = Self.coreShareTypes.union(Self.diveSeriesTypes)
         let raised = SMCatchException {
-            self.store.requestAuthorization(toShare: all, read: nil, completion: finish)
+            self.store.requestAuthorization(toShare: all, read: nil, completion: afterAll)
         }
         if raised != nil {
-            store.requestAuthorization(
-                toShare: Self.coreShareTypes, read: nil, completion: finish)
+            askCore()
         }
     }
 
@@ -191,14 +213,33 @@ class HealthExportHandler: NSObject {
                 reply(result, newer.uuid.uuidString)
                 return
             }
-            try await delete(existing)
 
-            let configuration = HKWorkoutConfiguration()
-            configuration.activityType = .underwaterDiving
-            configuration.locationType = .outdoor
-            let builder = HKWorkoutBuilder(
-                healthStore: store, configuration: configuration, device: .local())
+            let workout = try await build(
+                diveId: diveId, syncVersion: syncVersion, start: start, end: end, args: args)
 
+            // Saved: only now do the earlier workouts go. If deleting them
+            // fails, the new workout still stands, and the dive's next save
+            // deletes what is left, so the save is reported as done.
+            try? await delete(existing.filter { $0.uuid != workout.uuid })
+            reply(result, workout.uuid.uuidString)
+        } catch {
+            reply(result, Self.error(Self.code(for: error), error.localizedDescription))
+        }
+    }
+
+    /// Builds and saves the dive's workout with its series. On any failure
+    /// the builder is discarded, which removes the samples it already saved.
+    @available(iOS 17.0, *)
+    private func build(
+        diveId: String, syncVersion: Int64, start: Date, end: Date, args: [String: Any]
+    ) async throws -> HKWorkout {
+        let configuration = HKWorkoutConfiguration()
+        configuration.activityType = .underwaterDiving
+        configuration.locationType = .outdoor
+        let builder = HKWorkoutBuilder(
+            healthStore: store, configuration: configuration, device: .local())
+
+        do {
             try await call { builder.beginCollection(withStart: start, completion: $0) }
             for (type, unit, key) in seriesSpecs() {
                 let samples = Self.samples(
@@ -227,13 +268,11 @@ class HealthExportHandler: NSObject {
                     }
                 }
             }
-            guard let workout = workout else {
-                reply(result, Self.error("saveFailed", "No workout was saved"))
-                return
-            }
-            reply(result, workout.uuid.uuidString)
+            guard let workout = workout else { throw Self.noWorkout }
+            return workout
         } catch {
-            reply(result, Self.error(Self.code(for: error), error.localizedDescription))
+            builder.discardWorkout()
+            throw error
         }
     }
 
@@ -360,6 +399,10 @@ class HealthExportHandler: NSObject {
     private static let failure = NSError(
         domain: "app.submersion.health_export", code: 1,
         userInfo: [NSLocalizedDescriptionKey: "HealthKit reported failure"])
+
+    private static let noWorkout = NSError(
+        domain: "app.submersion.health_export", code: 2,
+        userInfo: [NSLocalizedDescriptionKey: "No workout was saved"])
 
     private static func code(for error: Error) -> String {
         let nsError = error as NSError

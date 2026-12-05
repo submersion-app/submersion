@@ -40800,6 +40800,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'נכשלו: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'עבור: $name';
   }

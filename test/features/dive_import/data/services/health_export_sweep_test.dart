@@ -13,22 +13,39 @@ import '../../fakes/fake_health_export_service.dart';
 
 /// A log of dives for one diver, with their versions and start dates.
 class _Log {
-  final dives = <String, ({String diverId, DateTime at, int version})>{};
+  final dives =
+      <
+        String,
+        ({String diverId, DateTime at, int version, bool planned, bool short})
+      >{};
   final watchRecorded = <String>{};
+  final factsCalls = <String>[];
 
-  void add(String id, {String diverId = 'a', DateTime? at, int version = 1}) =>
-      dives[id] = (
-        diverId: diverId,
-        at: at ?? DateTime.utc(2024, 6, 2),
-        version: version,
-      );
+  void add(
+    String id, {
+    String diverId = 'a',
+    DateTime? at,
+    int version = 1,
+    bool planned = false,
+    bool short = false,
+  }) => dives[id] = (
+    diverId: diverId,
+    at: at ?? DateTime.utc(2024, 6, 2),
+    version: version,
+    planned: planned,
+    short: short,
+  );
 
+  /// Like the SQL: no planned dives, none an Apple Watch also recorded.
   Future<List<HealthExportCandidate>> candidates(
     String diverId,
     DateTime since,
   ) async => [
     for (final e in dives.entries)
-      if (e.value.diverId == diverId && !e.value.at.isBefore(since))
+      if (e.value.diverId == diverId &&
+          !e.value.at.isBefore(since) &&
+          !e.value.planned &&
+          !watchRecorded.contains(e.key))
         (id: e.key, syncVersion: e.value.version),
   ];
 
@@ -39,11 +56,13 @@ class _Log {
       id: id,
       diverId: d.diverId,
       dateTime: d.at,
-      runtime: const Duration(minutes: 40),
+      isPlanned: d.planned,
+      runtime: d.short ? null : const Duration(minutes: 40),
     );
   }
 
   Future<DiveExportFacts?> facts(String id) async {
+    factsCalls.add(id);
     final d = dives[id];
     if (d == null) return null;
     return DiveExportFacts(
@@ -130,14 +149,60 @@ void main() {
     expect(records.recordFor('bad'), isNull);
   });
 
-  test('counts dives an Apple Watch also recorded as skipped', () async {
-    log.add('watched');
-    log.watchRecorded.add('watched');
+  test('skips a dive Health must not hold, once per version', () async {
+    log.add('short', short: true);
+
+    final first = await sweep.run(diverId: 'a', since: since);
+    final second = await sweep.run(diverId: 'a', since: since);
+
+    expect(first.skipped, 1);
+    expect(second.skipped, 0);
+    expect(log.factsCalls, ['short']);
+    expect(health.saveCalls, isEmpty);
+
+    log.add('short', version: 2);
+    final third = await sweep.run(diverId: 'a', since: since);
+    expect(third.saved, 1);
+  });
+
+  test('deletes the workout of a saved dive that became planned', () async {
+    log.add('d1');
+    await sweep.run(diverId: 'a', since: since);
+    log.add('d1', version: 2, planned: true);
 
     final result = await sweep.run(diverId: 'a', since: since);
 
-    expect(result.skipped, 1);
-    expect(health.saveCalls, isEmpty);
+    expect(result.removed, 1);
+    expect(result.saved, 0);
+    expect(health.workouts, isEmpty);
+    expect(records.recordFor('d1'), isNull);
+  });
+
+  test('deletes the workout of a saved dive merged with its Apple Watch '
+      'recording', () async {
+    log.add('d1');
+    await sweep.run(diverId: 'a', since: since);
+    log
+      ..add('d1', version: 2)
+      ..watchRecorded.add('d1');
+
+    final result = await sweep.run(diverId: 'a', since: since);
+
+    expect(result.removed, 1);
+    expect(health.deleteCalls, ['d1']);
+    expect(records.recordFor('d1'), isNull);
+  });
+
+  test('leaves the workout of an unchanged dive before a later start date, '
+      'without counting it saved', () async {
+    log.add('old', at: DateTime.utc(2024, 6, 2));
+    await sweep.run(diverId: 'a', since: since);
+
+    final result = await sweep.run(diverId: 'a', since: DateTime.utc(2024, 7));
+
+    expect(result.saved, 0);
+    expect(result.removed, 0);
+    expect(health.workouts.keys, ['old']);
   });
 
   test('never asks for permission, and stops without it', () async {
@@ -240,6 +305,10 @@ void main() {
     expect(result.notAllowed, isTrue);
     expect(result.saved, 1);
     expect(health.saveCalls, ['a1', 'a2']);
+    final reread = HealthExportRecordStore(
+      await SharedPreferences.getInstance(),
+    );
+    expect(reread.recordFor('a1'), isNotNull);
   });
 
   test('reports nothing done when reading the log fails', () async {

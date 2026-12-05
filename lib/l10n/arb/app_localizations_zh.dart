@@ -39295,6 +39295,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return '失败：$count。';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return '用于：$name';
   }

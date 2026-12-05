@@ -40003,6 +40003,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return '失敗: $count。';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return '対象：$name';
   }

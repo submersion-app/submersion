@@ -1,17 +1,17 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_version.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 
-/// A dive the automatic export may save, with its sync version.
+/// A dive the automatic export may save, with its version (see
+/// [readHealthExportVersion]).
 typedef HealthExportCandidate = ({String id, int syncVersion});
 
 /// The dives of [diverId] that started at or after [since] (a
 /// wall-clock-UTC value, as dives store it) and that Apple Health may hold:
-/// not planned, not drafts, not from Apple Health. Oldest first.
-///
-/// A dive the diver's Apple Watch also recorded is still listed; the runner
-/// leaves it out when it reads the dive's sources.
+/// not planned, not drafts, not from Apple Health, and not also recorded by
+/// the diver's Apple Watch. Oldest first.
 Future<List<HealthExportCandidate>> readHealthExportCandidates(
   AppDatabase db, {
   required String diverId,
@@ -19,21 +19,29 @@ Future<List<HealthExportCandidate>> readHealthExportCandidates(
 }) async {
   final rows = await db
       .customSelect(
-        'SELECT id, updated_at FROM dives '
-        'WHERE diver_id = ? AND is_planned = 0 AND is_draft = 0 '
-        "AND COALESCE(import_source, '') != 'appleWatch' "
-        'AND COALESCE(entry_time, dive_date_time) >= ? '
-        'ORDER BY COALESCE(entry_time, dive_date_time), id',
+        'SELECT d.id AS id, $healthExportVersionColumns '
+        'FROM dives d $healthExportSiteJoin '
+        'WHERE d.diver_id = ? AND d.is_planned = 0 AND d.is_draft = 0 '
+        "AND COALESCE(d.import_source, '') != 'appleWatch' "
+        'AND COALESCE(d.entry_time, d.dive_date_time) >= ? '
+        'AND NOT $appleWatchRecordedSql '
+        'ORDER BY COALESCE(d.entry_time, d.dive_date_time), d.id',
         variables: [
           Variable<String>(diverId),
           Variable<int>(since.millisecondsSinceEpoch),
+          ...appleWatchVariables,
         ],
-        readsFrom: {db.dives},
+        readsFrom: {
+          db.dives,
+          db.diveSites,
+          db.diveComputers,
+          db.diveDataSources,
+        },
       )
       .get();
   return [
     for (final row in rows)
-      (id: row.read<String>('id'), syncVersion: row.read<int>('updated_at')),
+      (id: row.read<String>('id'), syncVersion: readHealthExportVersion(row)),
   ];
 }
 

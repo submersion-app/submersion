@@ -82,4 +82,90 @@ void main() {
       changes.close();
     });
   });
+  test('an exclusive run waits for the run in flight, then answers', () {
+    fakeAsync((async) {
+      final order = <String>[];
+      final gate = Completer<void>();
+      final scheduler = HealthExportScheduler(
+        run: () async {
+          order.add('scheduled');
+          await gate.future;
+          order.add('scheduled done');
+        },
+      );
+
+      scheduler.poke();
+      async.flushMicrotasks();
+      int? answer;
+      scheduler
+          .runExclusive(() async {
+            order.add('exclusive');
+            return 42;
+          })
+          .then((value) => answer = value);
+      async.flushMicrotasks();
+      expect(order, ['scheduled']);
+
+      gate.complete();
+      async.flushMicrotasks();
+      expect(order, ['scheduled', 'scheduled done', 'exclusive']);
+      expect(answer, 42);
+      scheduler.dispose();
+    });
+  });
+
+  test('a request during an exclusive run waits for it', () {
+    fakeAsync((async) {
+      var runs = 0;
+      final gate = Completer<void>();
+      final scheduler = HealthExportScheduler(run: () async => runs++);
+
+      scheduler.runExclusive(() => gate.future);
+      async.flushMicrotasks();
+      scheduler.poke();
+      scheduler.poke();
+      async.flushMicrotasks();
+      expect(runs, 0);
+
+      gate.complete();
+      async.flushMicrotasks();
+      expect(runs, 1);
+      scheduler.dispose();
+    });
+  });
+
+  test('a failed exclusive run does not hold up the next', () {
+    fakeAsync((async) {
+      var runs = 0;
+      final scheduler = HealthExportScheduler(run: () async => runs++);
+      Object? error;
+
+      scheduler
+          .runExclusive<void>(() async => throw StateError('refused'))
+          .catchError((Object e) => error = e);
+      scheduler.poke();
+      async.flushMicrotasks();
+
+      expect(error, isA<StateError>());
+      expect(runs, 1);
+      scheduler.dispose();
+    });
+  });
+
+  test('unfollow stops dive changes from scheduling runs', () {
+    fakeAsync((async) {
+      var runs = 0;
+      final changes = StreamController<void>.broadcast();
+      final scheduler = HealthExportScheduler(run: () async => runs++)
+        ..follow(changes.stream);
+
+      scheduler.unfollow();
+      changes.add(null);
+      async.elapse(const Duration(minutes: 1));
+
+      expect(runs, 0);
+      scheduler.dispose();
+      changes.close();
+    });
+  });
 }

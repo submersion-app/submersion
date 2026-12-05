@@ -7,6 +7,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/domain/entities/health_export_record.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_export_providers.dart';
+import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -119,5 +120,35 @@ void main() {
     expect(result?.removed, 1);
     expect(service.deleteCalls, ['gone']);
     expect(records.recordFor('kept'), isNotNull);
+  });
+  test('the shared scheduler sweeps the bound diver', () async {
+    final service = FakeHealthExportService();
+    final c = await container(service: service);
+    await addDive('after', DateTime.utc(2024, 6, 2));
+    await c
+        .read(healthSettingsProvider.notifier)
+        .enableExport('a', since: DateTime.utc(2024, 6));
+
+    await c.read(healthExportSchedulerProvider).poke();
+
+    expect(service.saveCalls, ['after']);
+  });
+
+  test('a run now answers with its result and progress', () async {
+    final service = FakeHealthExportService();
+    final c = await container(service: service);
+    await addDive('after', DateTime.utc(2024, 6, 2));
+    await c
+        .read(healthSettingsProvider.notifier)
+        .enableExport('a', since: DateTime.utc(2024, 6));
+    final progress = <(int, int)>[];
+
+    final result = await runHealthExportNow(
+      c,
+      onProgress: (done, total) => progress.add((done, total)),
+    );
+
+    expect(result?.saved, 1);
+    expect(progress, [(0, 1), (1, 1)]);
   });
 }

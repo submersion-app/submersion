@@ -54,4 +54,64 @@ void main() {
 
     expect(records.all().keys, ['a']);
   });
+
+  test('remembers a skipped dive with its version', () async {
+    final records = await store();
+    await records.skip('a', 5);
+
+    expect(records.skippedVersion('a'), 5);
+    expect(records.skippedVersion('b'), isNull);
+    expect(records.all(), isEmpty);
+    final reread = HealthExportRecordStore(
+      await SharedPreferences.getInstance(),
+    );
+    expect(reread.skippedVersion('a'), 5);
+    expect(reread.all(), isEmpty);
+  });
+
+  test('forgets the skip once the dive is saved or removed', () async {
+    final records = await store();
+    await records.skip('a', 5);
+    await records.skip('b', 5);
+
+    await records.save(_record('a', 6));
+    await records.remove('b');
+
+    expect(records.skippedVersion('a'), isNull);
+    expect(records.skippedVersion('b'), isNull);
+    expect(records.recordFor('a'), _record('a', 6));
+  });
+
+  test('writes once when the deferred work ends', () async {
+    final records = await store();
+    final prefs = await SharedPreferences.getInstance();
+
+    await records.deferWrites(() async {
+      await records.save(_record('a', 1));
+      await records.skip('b', 2);
+      expect(records.recordFor('a'), _record('a', 1));
+      expect(prefs.getString(SettingsKeys.healthExportRecords), isNull);
+    });
+
+    final reread = HealthExportRecordStore(prefs);
+    expect(reread.recordFor('a'), _record('a', 1));
+    expect(reread.skippedVersion('b'), 2);
+  });
+
+  test('writes what it has when the deferred work throws', () async {
+    final records = await store();
+
+    await expectLater(
+      records.deferWrites(() async {
+        await records.save(_record('a', 1));
+        throw StateError('stopped');
+      }),
+      throwsStateError,
+    );
+
+    final reread = HealthExportRecordStore(
+      await SharedPreferences.getInstance(),
+    );
+    expect(reread.recordFor('a'), _record('a', 1));
+  });
 }

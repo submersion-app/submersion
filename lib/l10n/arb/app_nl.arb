@@ -19923,6 +19923,7 @@
   "settings_appleHealth_backfill_subtitle": "Kies de eerste datum vanaf wanneer duiken worden bewaard",
   "settings_appleHealth_backfill_progress": "Duiken bewaren in Apple Health: {done} van {total}",
   "settings_appleHealth_backfill_done": "Bewaard: {saved}. Overgeslagen: {skipped}.",
+  "settings_appleHealth_backfill_failed": "Mislukt: {count}.",
   "settings_appleHealth_boundDiver": "Voor: {name}",
   "diveLog_draft_chip": "Wacht op download",
   "diveLog_draft_inWaterChip": "In het water",

@@ -15,6 +15,7 @@ void main() {
   late Map<String, Dive> dives;
   late Map<String, DiveExportFacts> facts;
   late HealthExportRunner runner;
+  late List<String> loads;
 
   final now = DateTime.utc(2024, 7, 1, 12);
 
@@ -30,6 +31,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     health = FakeHealthExportService();
     records = HealthExportRecordStore(await SharedPreferences.getInstance());
+    loads = [];
     dives = {'d1': dive('d1')};
     facts = {
       'd1': const DiveExportFacts(
@@ -40,7 +42,10 @@ void main() {
     runner = HealthExportRunner(
       service: health,
       records: records,
-      loadDive: (id) async => dives[id],
+      loadDive: (id) async {
+        loads.add(id);
+        return dives[id];
+      },
       loadFacts: (id) async => facts[id],
       clock: () => now,
     );
@@ -95,6 +100,64 @@ void main() {
     expect(health.saveCalls, isEmpty);
     expect(health.authorizationRequests, 0);
     expect(records.all(), isEmpty);
+  });
+
+  test('does not reload a dive it skipped until it changes', () async {
+    dives['d1'] = dive('d1', isPlanned: true);
+    await runner.exportDive('d1');
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.notExportable);
+    expect(loads, ['d1']);
+
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 200,
+      recordedByAppleWatch: false,
+    );
+    dives['d1'] = dive('d1');
+    expect(await runner.exportDive('d1'), HealthExportOutcome.saved);
+    expect(loads, ['d1', 'd1']);
+  });
+
+  test('deletes the workout of a saved dive that became planned', () async {
+    await runner.exportDive('d1');
+    dives['d1'] = dive('d1', isPlanned: true);
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 200,
+      recordedByAppleWatch: false,
+    );
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.removed);
+    expect(health.deleteCalls, ['d1']);
+    expect(health.workouts, isEmpty);
+    expect(records.recordFor('d1'), isNull);
+    expect(records.skippedVersion('d1'), 200);
+  });
+
+  test('deletes the workout of a saved dive merged with its watch '
+      'recording, without loading it', () async {
+    await runner.exportDive('d1');
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 200,
+      recordedByAppleWatch: true,
+    );
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.removed);
+    expect(health.workouts, isEmpty);
+    expect(records.recordFor('d1'), isNull);
+    expect(loads, ['d1']);
+  });
+
+  test('keeps the record when Health will not delete the workout', () async {
+    await runner.exportDive('d1');
+    health.deleteFailures.add('d1');
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 200,
+      recordedByAppleWatch: true,
+    );
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.failed);
+    expect(records.recordFor('d1')!.syncVersion, 100);
+    expect(records.skippedVersion('d1'), isNull);
   });
 
   test('reports a device without Apple Health', () async {

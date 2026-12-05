@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_candidates.dart';
 
 void main() {
@@ -35,6 +36,9 @@ void main() {
     bool planned = false,
     bool draft = false,
     String? importSource,
+    String? computerId,
+    String? siteId,
+    String? hlc,
     int updatedAt = 10,
   }) => db
       .into(db.dives)
@@ -46,6 +50,9 @@ void main() {
           isPlanned: Value(planned),
           isDraft: Value(draft),
           importSource: Value(importSource),
+          computerId: Value(computerId),
+          siteId: Value(siteId),
+          hlc: Value(hlc),
           createdAt: 1,
           updatedAt: updatedAt,
         ),
@@ -72,9 +79,70 @@ void main() {
     );
 
     expect(candidates, [
-      (id: 'early', syncVersion: 20),
-      (id: 'late', syncVersion: 30),
-      (id: 'garmin', syncVersion: 10),
+      (id: 'early', syncVersion: 20000000),
+      (id: 'late', syncVersion: 30000000),
+      (id: 'garmin', syncVersion: 10000000),
+    ]);
+  });
+
+  test('leaves out dives an Apple Watch also recorded', () async {
+    await db
+        .into(db.diveComputers)
+        .insert(
+          DiveComputersCompanion.insert(
+            id: 'watch',
+            name: 'Apple Watch',
+            manufacturer: const Value('Apple'),
+            model: const Value('Apple Watch'),
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await addDive('watched', computerId: 'watch');
+    await addDive('plain', at: DateTime.utc(2024, 6, 3));
+
+    final candidates = await readHealthExportCandidates(
+      db,
+      diverId: 'a',
+      since: DateTime.utc(2024, 6, 1),
+    );
+
+    expect(candidates.map((c) => c.id), ['plain']);
+  });
+
+  test('versions a dive by its HLC and its site\'s', () async {
+    await db
+        .into(db.diveSites)
+        .insert(
+          DiveSitesCompanion.insert(
+            id: 'reef',
+            name: 'Reef',
+            hlc: Value(const Hlc(3000, 2, 'n').toString()),
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await addDive(
+      'd1',
+      siteId: 'reef',
+      hlc: const Hlc(1000, 0, 'n').toString(),
+    );
+    await addDive(
+      'd2',
+      at: DateTime.utc(2024, 6, 3),
+      hlc: const Hlc(1000, 9, 'n').toString(),
+      updatedAt: 999999,
+    );
+
+    final candidates = await readHealthExportCandidates(
+      db,
+      diverId: 'a',
+      since: DateTime.utc(2024, 6, 1),
+    );
+
+    expect(candidates, [
+      (id: 'd1', syncVersion: 3000000002),
+      (id: 'd2', syncVersion: 1000000009),
     ]);
   });
 

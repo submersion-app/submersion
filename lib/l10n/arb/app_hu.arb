@@ -19923,6 +19923,7 @@
   "settings_appleHealth_backfill_subtitle": "Válaszd ki az első dátumot, amelytől merüléseket mentsünk",
   "settings_appleHealth_backfill_progress": "Merülések mentése az Apple Healthbe: {done} / {total}",
   "settings_appleHealth_backfill_done": "Mentve: {saved}. Kihagyva: {skipped}.",
+  "settings_appleHealth_backfill_failed": "Sikertelen: {count}.",
   "settings_appleHealth_boundDiver": "Kinek: {name}",
   "diveLog_draft_chip": "Letöltésre vár",
   "diveLog_draft_inWaterChip": "A vízben",

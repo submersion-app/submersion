@@ -20048,6 +20048,7 @@
   "settings_appleHealth_backfill_subtitle": "Wähle das erste Datum, ab dem Tauchgänge gesichert werden",
   "settings_appleHealth_backfill_progress": "Tauchgänge werden in Apple Health gesichert: {done} von {total}",
   "settings_appleHealth_backfill_done": "Gesichert: {saved}. Übersprungen: {skipped}.",
+  "settings_appleHealth_backfill_failed": "Fehlgeschlagen: {count}.",
   "settings_appleHealth_boundDiver": "Für: {name}",
   "diveLog_draft_chip": "Wartet auf Download",
   "diveLog_draft_inWaterChip": "Im Wasser",

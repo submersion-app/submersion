@@ -19923,6 +19923,7 @@
   "settings_appleHealth_backfill_subtitle": "选择开始保存潜水的日期",
   "settings_appleHealth_backfill_progress": "正在保存到 Apple Health：{done}/{total}",
   "settings_appleHealth_backfill_done": "已保存：{saved}。已跳过：{skipped}。",
+  "settings_appleHealth_backfill_failed": "失败：{count}。",
   "settings_appleHealth_boundDiver": "用于：{name}",
   "diveLog_draft_chip": "等待下载",
   "diveLog_draft_inWaterChip": "在水中",

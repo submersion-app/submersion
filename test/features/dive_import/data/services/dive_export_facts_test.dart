@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
 
 void main() {
@@ -16,15 +17,35 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> addDive(String id, {String? computerId}) => db
+  Future<void> addDive(
+    String id, {
+    String? computerId,
+    String? siteId,
+    String? hlc,
+    int updatedAt = 4242,
+  }) => db
       .into(db.dives)
       .insert(
         DivesCompanion.insert(
           id: id,
           diveDateTime: 0,
           computerId: Value(computerId),
+          siteId: Value(siteId),
+          hlc: Value(hlc),
           createdAt: 1,
-          updatedAt: 4242,
+          updatedAt: updatedAt,
+        ),
+      );
+
+  Future<void> addSite(String id, {String? hlc, int updatedAt = 1}) => db
+      .into(db.diveSites)
+      .insert(
+        DiveSitesCompanion.insert(
+          id: id,
+          name: id,
+          hlc: Value(hlc),
+          createdAt: 1,
+          updatedAt: updatedAt,
         ),
       );
 
@@ -59,8 +80,40 @@ void main() {
 
     final facts = await readDiveExportFacts(db, 'd1');
 
-    expect(facts!.syncVersion, 4242);
+    expect(facts!.syncVersion, 4242 * 1000000);
     expect(facts.recordedByAppleWatch, isFalse);
+  });
+
+  test('takes the version from the HLC, not the editing clock', () async {
+    await addDive(
+      'd1',
+      hlc: const Hlc(1000, 5, 'node').toString(),
+      updatedAt: 999999,
+    );
+
+    expect((await readDiveExportFacts(db, 'd1'))!.syncVersion, 1000000005);
+  });
+
+  test('moves the version with a later edit of the site', () async {
+    await addSite('reef', hlc: const Hlc(2000, 1, 'node').toString());
+    await addDive(
+      'd1',
+      siteId: 'reef',
+      hlc: const Hlc(1000, 5, 'node').toString(),
+    );
+
+    expect((await readDiveExportFacts(db, 'd1'))!.syncVersion, 2000000001);
+  });
+
+  test('keeps the dive version when the site changed earlier', () async {
+    await addSite('reef', updatedAt: 10);
+    await addDive(
+      'd1',
+      siteId: 'reef',
+      hlc: const Hlc(1000, 5, 'node').toString(),
+    );
+
+    expect((await readDiveExportFacts(db, 'd1'))!.syncVersion, 1000000005);
   });
 
   test('sees an Apple Watch that recorded the dive', () async {
