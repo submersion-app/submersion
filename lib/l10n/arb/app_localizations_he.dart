@@ -68108,6 +68108,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogueModel_browse => 'Browse the catalogue';
 
   @override
+  String get equipment_catalogueCompare_title => 'Compare models';
+
+  @override
+  String get equipment_catalogueCompare_notListed => 'Not listed';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return 'Remove $name from the comparison';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough =>
+      'Choose at least two models to compare.';
+
+  @override
   String get equipment_manufacturer_title => 'מאת היצרן';
 
   @override

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_page.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_compare_page.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
 
 /// The catalogue browser's address (issue #5301).
@@ -49,6 +50,19 @@ List<RouteBase> catalogueBrowserRoutes() => [
       );
     },
     routes: [
+      // Before ':recordId', which would read "compare" as a model's id.
+      GoRoute(
+        path: 'compare',
+        name: 'equipmentCatalogueCompare',
+        builder: (context, state) => CatalogueComparePage(
+          ids: [
+            for (final id in (state.uri.queryParameters['ids'] ?? '').split(
+              ',',
+            ))
+              if (id.trim().isNotEmpty) id.trim(),
+          ],
+        ),
+      ),
       GoRoute(
         path: ':recordId',
         name: 'equipmentCatalogueModel',

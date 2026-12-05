@@ -108384,6 +108384,30 @@ abstract class AppLocalizations {
   /// **'Browse the catalogue'**
   String get equipment_catalogueModel_browse;
 
+  /// No description provided for @equipment_catalogueCompare_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare models'**
+  String get equipment_catalogueCompare_title;
+
+  /// No description provided for @equipment_catalogueCompare_notListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed'**
+  String get equipment_catalogueCompare_notListed;
+
+  /// No description provided for @equipment_catalogueCompare_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the comparison'**
+  String equipment_catalogueCompare_remove(String name);
+
+  /// No description provided for @equipment_catalogueCompare_notEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least two models to compare.'**
+  String get equipment_catalogueCompare_notEnough;
+
   /// No description provided for @equipment_manufacturer_title.
   ///
   /// In en, this message translates to:
