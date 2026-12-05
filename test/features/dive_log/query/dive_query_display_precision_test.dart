@@ -227,5 +227,13 @@ void main() {
     expect(await m('visibility <= 1.9'), {'d1', 'd2', 'd5'});
     // Explore, in feet: d1 is shown as 1.6 ft, under 2 ft.
     expect(await explore('visibility', 'lt', 2), {'d1'});
+    // Explore equality is the band shown as the number too: d2 at 0.4 m is
+    // shown as 1.3 ft, so "exactly 1.6 ft" leaves it out (1.55 to 1.65 ft),
+    // where a half-foot band either side would take it in.
+    await set("UPDATE dives SET visibility_meters = 0.4 WHERE id = 'd2'");
+    expect(await explore('visibility', 'eq', 1.6), {'d1'});
+    expect(await explore('visibility', 'eq', 1.3), {'d2'});
+    // d3 (6.46 ft) and d5 (6.23 ft) are both shown as 6 ft.
+    expect(await explore('visibility', 'eq', 6), {'d3', 'd5'});
   });
 }

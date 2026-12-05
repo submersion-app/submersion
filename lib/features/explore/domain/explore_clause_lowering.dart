@@ -304,13 +304,17 @@ LoweredClause _number(QueryClause c, ExploreField field, UnitPrefs units) {
         // diver used, the way it would be rounded. SAC is read to a tenth of
         // a bar or a whole psi, so "a SAC of 1.2" is 1.15 to 1.25 bar/min and
         // "20 psi/min" is 19.5 to 20.5. Counts stay exact, and any other
-        // measured value is everything shown as the number (#4398).
-        final half = switch (field.dimension) {
-          FieldDimension.depth || FieldDimension.temperature => 0.5,
-          FieldDimension.pressureRate =>
-            rateUnitSaid(c.unit, units) == PressureUnit.psi ? 0.5 : 0.05,
-          _ => 0.0,
-        };
+        // measured value is everything shown as the number (#4398). So is a
+        // field shown finer below a threshold (visibility, #5214): "exactly
+        // 0.5 m" is 0.45 to 0.55, "exactly 2 m" 1.95 to 2.5.
+        final half = field.field?.finerBelow != null
+            ? 0.0
+            : switch (field.dimension) {
+                FieldDimension.depth || FieldDimension.temperature => 0.5,
+                FieldDimension.pressureRate =>
+                  rateUnitSaid(c.unit, units) == PressureUnit.psi ? 0.5 : 0.05,
+                _ => 0.0,
+              };
         if (half == 0) {
           lo = at(raw);
           hi = at(raw);
