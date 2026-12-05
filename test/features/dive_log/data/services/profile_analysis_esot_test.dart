@@ -99,6 +99,35 @@ void main() {
     expect(switched.esotGas, EsotGas.enriched);
   });
 
+  test(
+    'a repeated sample time adds nothing and keeps one value per sample',
+    () {
+      const segments = [ProfileGasSegment(startTimestamp: 0, fN2: 0.68)];
+      final analysis = ProfileAnalysisService().analyze(
+        diveId: 'repeat',
+        depths: const [0, 20, 20, 20, 0],
+        timestamps: const [0, 60, 60, 1260, 1320],
+        o2Fraction: 0.32,
+        gasSegments: segments,
+      );
+      final curve = analysis.esotCurve!;
+      expect(curve, hasLength(5));
+      expect(curve[2], curve[1]);
+      expect(curve.last, analysis.o2Exposure.esot);
+      expect(analysis.otuCurve![2], analysis.otuCurve![1]);
+    },
+  );
+
+  test('a profile with no samples has no ESOT curve', () {
+    final analysis = ProfileAnalysisService().analyze(
+      diveId: 'empty',
+      depths: const [],
+      timestamps: const [],
+    );
+    expect(analysis.esotCurve, isNull);
+    expect(analysis.o2Exposure.esot, 0);
+  });
+
   test('OTU and CNS are untouched by ESOT', () {
     const segments = [ProfileGasSegment(startTimestamp: 0, fN2: 0.60)];
     final analysis = analyze(o2Fraction: 0.40, gasSegments: segments);

@@ -2277,15 +2277,13 @@ class ProfileAnalysisService {
   }
 
   /// Calculate the cumulative ESOT curve (DMAC 35) from ppO2 data, one value
-  /// per sample, the way [_calculateOtuCurve] builds OTU.
+  /// per sample, the way [_calculateOtuCurve] builds OTU. [analyze] returns
+  /// before this for an empty or mismatched profile, and every dive mode
+  /// builds [ppO2Curve] one value per sample, so the two always line up.
   List<double> _calculateEsotCurve({
     required List<double> ppO2Curve,
     required List<int> timestamps,
   }) {
-    if (ppO2Curve.isEmpty || ppO2Curve.length != timestamps.length) {
-      return [];
-    }
-
     final esotCurve = <double>[0.0];
     double cumulativeEsot = 0.0;
 
