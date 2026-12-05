@@ -496,6 +496,60 @@ void main() {
       expect(dropped, ['m-A-1']);
     });
   });
+
+  // Copilot's second review of PR #5341.
+  group('Copilot second review', () {
+    test('a thumbnail read that fails is a retryable placeholder, not a '
+        'throw', () async {
+      final data = await session(
+        reader: _ThumbnailThrows(gallery),
+      ).resolveTileThumbnail(row(), target: target);
+
+      expect(data, isA<UnavailableData>());
+      expect((data as UnavailableData).kind, UnavailableKind.stillFetching);
+    });
+
+    test('bytes from a fetch that started before an edit are not written '
+        'as a copy', () async {
+      final slow = _SlowFirstThumbnail(gallery);
+      final resolver = session(reader: slow);
+      // The upload path asks for the same size first; its read is slow.
+      final upload = resolver.resolveThumbnail(row(), target: target);
+      await slow.started.future;
+      final edited = Uint8List.fromList([0xFF, 0xD8, 7, 7, 0xFF, 0xD9]);
+      gallery
+        ..remove('A-1')
+        ..add(FakeGalleryAsset(id: 'A-1', bytes: edited, takenAt: taken));
+
+      final tile = resolver.resolveTileThumbnail(row(), target: target);
+      // Long enough for the tile's disk miss to join the fetch in flight.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      slow.release.complete();
+      await Future.wait([upload, tile]);
+
+      final copy = await disk.cached(row(), 800, 800);
+      if (copy != null) expect(await copy.readAsBytes(), edited);
+    });
+
+    test(
+      'a failed check is asked again when the same copy is shown again',
+      () async {
+        await session().resolveTileThumbnail(row(), target: target);
+        gallery.modifiedAtById['A-1'] = DateTime.now().add(
+          const Duration(minutes: 5),
+        );
+
+        final later = session(reader: _ModifiedFailsOnce(gallery));
+        await later.resolveTileThumbnail(row(), target: target);
+        await later.originChecks;
+        expect(dropped, isEmpty);
+        await later.resolveTileThumbnail(row(), target: target);
+        await later.originChecks;
+
+        expect(dropped, ['m-A-1']);
+      },
+    );
+  });
 }
 
 /// The library, except that the first existence check says the photo is
@@ -630,6 +684,59 @@ class _ModifiedHangsOnce implements GalleryAssetReader {
   @override
   Future<Uint8List?> thumbnailBytes(String assetId, int width, int height) =>
       inner.thumbnailBytes(assetId, width, height);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The library, except that reading a thumbnail fails, as a platform
+/// channel can.
+class _ThumbnailThrows implements GalleryAssetReader {
+  _ThumbnailThrows(this.inner);
+  final GalleryAssetReader inner;
+
+  @override
+  Future<Uint8List?> thumbnailBytes(String assetId, int width, int height) =>
+      Future.error(StateError('channel failed'));
+
+  @override
+  Future<bool> exists(String assetId) => inner.exists(assetId);
+
+  @override
+  Future<DateTime?> modifiedAt(String assetId) => inner.modifiedAt(assetId);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The library, except that the first thumbnail read waits for [release]
+/// and hands over what the photo was when it started.
+class _SlowFirstThumbnail implements GalleryAssetReader {
+  _SlowFirstThumbnail(this.inner);
+  final GalleryAssetReader inner;
+  final started = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<Uint8List?> thumbnailBytes(
+    String assetId,
+    int width,
+    int height,
+  ) async {
+    if (started.isCompleted) {
+      return inner.thumbnailBytes(assetId, width, height);
+    }
+    final before = await inner.thumbnailBytes(assetId, width, height);
+    started.complete();
+    await release.future;
+    return before;
+  }
+
+  @override
+  Future<bool> exists(String assetId) => inner.exists(assetId);
+
+  @override
+  Future<DateTime?> modifiedAt(String assetId) => inner.modifiedAt(assetId);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

@@ -48,7 +48,7 @@ void main() {
   group('keyFor', () {
     test("is the row's prefix and the size, the same for the same request", () {
       final key = GalleryDiskThumbnails.keyFor(item(), 800, 800);
-      expect(key, matches(RegExp(r'^[0-9a-f]{64}800x800$')));
+      expect(key, matches(RegExp(r'^[0-9a-f]{80}800x800$')));
       expect(key, startsWith(GalleryDiskThumbnails.prefixFor(item())));
       expect(GalleryDiskThumbnails.keyFor(item(), 800, 800), key);
     });
@@ -121,6 +121,21 @@ void main() {
     expect(await later.cached(item(), 400, 400), isNull);
     expect(await later.cached(item(), 800, 800), isNull);
   });
+
+  // Deleting a row relinked to another photo has only the new photo's
+  // row to go by; the old photo's copies are the row's too.
+  test(
+    'remove reaches copies of the photo the row pointed at before',
+    () async {
+      await thumbs.put(item(assetId: 'asset-old'), 800, 800, jpeg);
+      await thumbs.put(item(assetId: 'asset-new'), 800, 800, jpeg);
+
+      await thumbs.remove(item(assetId: 'asset-new'));
+
+      expect(await thumbs.cached(item(assetId: 'asset-old'), 800, 800), isNull);
+      expect(await thumbs.cached(item(assetId: 'asset-new'), 800, 800), isNull);
+    },
+  );
 
   test('removeCopy deletes one size only', () async {
     await thumbs.put(item(), 400, 400, jpeg);

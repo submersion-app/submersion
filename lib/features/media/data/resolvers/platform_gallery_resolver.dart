@@ -370,10 +370,14 @@ class PlatformGalleryResolver
   /// under [key].
   ///
   /// A copy is written only from what the library hands over now. Bytes
-  /// held in memory may predate an edit, and written out they would carry a
-  /// new time and pass every later check. While copies are written they are
-  /// let go and read again; while they cannot be, they are served as they
-  /// are and not written.
+  /// held in memory, or coming from a fetch that started earlier, may
+  /// predate an edit, and written out they would carry a new time and pass
+  /// every later check. While copies are written, held bytes are let go and
+  /// read again; bytes not read now are served as they are and not written.
+  ///
+  /// Never throws: a read that fails is [UnavailableKind.stillFetching],
+  /// which a tile offers to retry and which is never taken as the photo
+  /// being gone.
   Future<MediaSourceData> _fetchAndKeep(
     MediaItem item,
     Size target,
@@ -388,8 +392,15 @@ class PlatformGalleryResolver
       _thumbnailCache.invalidate(bytesKey);
       held = false;
     }
-    final fetched = await resolveThumbnail(item, target: target);
-    if (fetched is! BytesData || held) return fetched;
+    final joined = _thumbnailCache.isFetching(bytesKey);
+    final MediaSourceData fetched;
+    try {
+      fetched = await resolveThumbnail(item, target: target);
+    } on Object catch (e) {
+      _log.debug('Photo library read failed for ${item.id}', error: e);
+      return const UnavailableData(kind: UnavailableKind.stillFetching);
+    }
+    if (fetched is! BytesData || held || joined) return fetched;
     // The library just answered for this photo, whatever a check found
     // earlier: its copy is served again from here on.
     final rowKey = _rowKey(item);
@@ -456,6 +467,8 @@ class PlatformGalleryResolver
       // A check that failed is asked again for the row's next copy, rather
       // than leaving every copy of the row unchecked for the session.
       if (identical(_rowChecks[rowKey], pending)) _rowChecks.remove(rowKey);
+      // And this copy is checked again the next time it is shown.
+      _checkedCopies.remove(GalleryDiskThumbnails.keyFor(item, width, height));
       _log.debug('Photo check failed for item ${item.id}', error: e);
     }
   }

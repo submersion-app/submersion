@@ -97,6 +97,9 @@ class GalleryThumbnailCache {
 
   bool containsKey(String key) => _entries.containsKey(key);
 
+  /// Whether a fetch for [key] is running, which a request now would join.
+  bool isFetching(String key) => _inFlight.containsKey(key);
+
   int get byteCount => _bytesHeld;
 
   int get length => _entries.length;

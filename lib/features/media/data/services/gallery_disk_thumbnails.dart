@@ -44,29 +44,32 @@ class GalleryDiskThumbnails {
   );
 
   /// The pool key of [item]'s thumbnail at [width] x [height] pixels: the
-  /// row's [prefixFor], then the size. The prefix is what lets [remove]
-  /// find every size of a row, whichever session stored it.
-  static String keyFor(MediaItem item, int width, int height) =>
-      '${prefixFor(item)}${width}x$height';
-
-  /// The first part of every key of [item]'s copies: a hash of the row and
-  /// the photo it points at.
+  /// row's [prefixFor], a hash of the photo it points at, then the size.
   ///
-  /// The asset id is part of it, so a row relinked to another photo does not
-  /// find the old one's picture, and the row id, so two rows never share a
-  /// copy that one of them may remove. The hashed basis keeps these apart
-  /// from the pool's content-hash keys and from local file thumbnails, and
-  /// carries a version so a change of format can leave the old copies
-  /// behind. Hex, so it holds nothing a prefix match could read as a
-  /// pattern.
-  static String prefixFor(MediaItem item) => sha256
-      .convert(
-        utf8.encode(
-          'gallery-thumb-v2\u0000${item.platformAssetId ?? ''}'
-          '\u0000${item.id}',
-        ),
-      )
-      .toString();
+  /// The photo is part of it, so a row relinked to another photo does not
+  /// find the old one's picture. It follows the prefix, so [remove] still
+  /// finds the old photo's copies by the row alone: every size, every photo
+  /// the row has pointed at, whichever session stored them.
+  static String keyFor(MediaItem item, int width, int height) =>
+      '${prefixFor(item)}${_assetPart(item)}${width}x$height';
+
+  /// The first part of every key of [item]'s copies: a hash of the row.
+  ///
+  /// The row id, so two rows never share a copy that one of them may
+  /// remove. The hashed basis keeps these apart from the pool's content-hash
+  /// keys and from local file thumbnails, and carries a version so a change
+  /// of format can leave the old copies behind. Hex, so it holds nothing a
+  /// prefix match could read as a pattern.
+  static String prefixFor(MediaItem item) =>
+      _hex('gallery-thumb-v3\u0000${item.id}');
+
+  /// Sixteen hex characters of the photo [item] points at: enough to tell
+  /// one row's photos apart.
+  static String _assetPart(MediaItem item) =>
+      _hex('asset\u0000${item.platformAssetId ?? ''}').substring(0, 16);
+
+  static String _hex(String basis) =>
+      sha256.convert(utf8.encode(basis)).toString();
 
   /// [item]'s copy at [width] x [height], or null when there is none.
   /// A stat, with no database read.
@@ -115,7 +118,8 @@ class GalleryDiskThumbnails {
     }
   }
 
-  /// Deletes every copy of [item], at every size.
+  /// Deletes every copy of [item]'s row: every size, and every photo the row
+  /// has pointed at.
   Future<void> remove(MediaItem item) async {
     try {
       await (await _store()).removeWithPrefix(

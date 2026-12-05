@@ -75,7 +75,8 @@ final platformGalleryResolverProvider = Provider<PlatformGalleryResolver>(
     // A copy is served without asking the library, so the resolver asks
     // behind it, once per row, and this writes down what it found, by the
     // same rule a tile resolution is held to.
-    onOriginChecked: (item, verdict) => _writeOrphanVerdict(ref, item, verdict),
+    onOriginChecked: (item, verdict) =>
+        _writeOrphanVerdict(ref, item, verdict, whileLinked: true),
     // The next copy can land at the same path, which is the image cache's
     // key, so the dropped one's decode has to go with it.
     onThumbnailDropped: (item) =>
@@ -94,19 +95,37 @@ final Provider<GalleryDiskThumbnails> galleryDiskThumbnailsProvider =
 
 /// Writes the orphan flag [verdict] calls for on [item], if any: what a
 /// resolver found behind a thumbnail it served from its own cache.
+///
+/// [whileLinked] writes it only while the row still points at the photo
+/// library asset [item] did: a Photos check runs after its copy was served,
+/// and the row may have been relinked since (issue #5332).
 Future<void> _writeOrphanVerdict(
   Ref ref,
   MediaItem item,
-  VerifyResult verdict,
-) async {
+  VerifyResult verdict, {
+  bool whileLinked = false,
+}) async {
   final desired = orphanFlagForVerdict(
     currentlyOrphaned: item.isOrphaned,
     verdict: verdict,
   );
   if (desired == null) return;
-  await ref
-      .read(mediaRepositoryProvider)
-      .markVerified(item.id, isOrphaned: desired, verifiedAt: DateTime.now());
+  final repository = ref.read(mediaRepositoryProvider);
+  final assetId = item.platformAssetId;
+  if (whileLinked && assetId != null) {
+    await repository.markVerifiedWhileLinkedTo(
+      item.id,
+      platformAssetId: assetId,
+      isOrphaned: desired,
+      verifiedAt: DateTime.now(),
+    );
+    return;
+  }
+  await repository.markVerified(
+    item.id,
+    isOrphaned: desired,
+    verifiedAt: DateTime.now(),
+  );
 }
 
 /// Process-wide thumbnail memo + PhotoKit concurrency gate.

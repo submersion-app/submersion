@@ -1068,6 +1068,32 @@ class MediaRepository {
     String id, {
     required bool isOrphaned,
     required DateTime verifiedAt,
+  }) => _markVerified(id, isOrphaned: isOrphaned, verifiedAt: verifiedAt);
+
+  /// [markVerified], written only while the row still points at the photo
+  /// library asset [platformAssetId] (issue #5332).
+  ///
+  /// A check behind a cached Photos thumbnail runs after the thumbnail was
+  /// served, and the row can be relinked to another photo meanwhile. Its
+  /// verdict is about the photo it checked, so the guard sits in the same
+  /// UPDATE as the flag: no window between reading the row and writing it.
+  Future<void> markVerifiedWhileLinkedTo(
+    String id, {
+    required String platformAssetId,
+    required bool isOrphaned,
+    required DateTime verifiedAt,
+  }) => _markVerified(
+    id,
+    isOrphaned: isOrphaned,
+    verifiedAt: verifiedAt,
+    platformAssetId: platformAssetId,
+  );
+
+  Future<void> _markVerified(
+    String id, {
+    required bool isOrphaned,
+    required DateTime verifiedAt,
+    String? platformAssetId,
   }) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -1084,7 +1110,12 @@ class MediaRepository {
             await (_db.update(_db.media)..where(
                   // Matching on the OPPOSITE flag is what makes this a no-op
                   // when the row already agrees.
-                  (t) => t.id.equals(id) & t.isOrphaned.equals(!isOrphaned),
+                  (t) =>
+                      t.id.equals(id) &
+                      t.isOrphaned.equals(!isOrphaned) &
+                      (platformAssetId == null
+                          ? const Constant(true)
+                          : t.platformAssetId.equals(platformAssetId)),
                 ))
                 .write(
                   MediaCompanion(
