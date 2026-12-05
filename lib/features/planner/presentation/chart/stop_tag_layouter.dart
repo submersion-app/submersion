@@ -15,9 +15,9 @@ import 'dart:ui';
 /// carries on along it, beside its last tag.
 ///
 /// The order holds while the ladder and that row have room. When both run
-/// out, as on a short chart crowded with stops, a tag takes the first free
-/// spot in its own column, above its home if need be, and only when there is
-/// none is it clamped where it would cover another.
+/// out, as on a short chart crowded with stops, a tag takes the free spot
+/// nearest its home anywhere in the plot, above it if need be. Only a plot
+/// with no free spot left at all has a tag clamped where it covers another.
 ///
 /// Deterministic and O(n^2), which is fine for the tag counts a dive plan
 /// produces.
@@ -134,26 +134,40 @@ class StopTagLayouter {
     return r.translate(dx, dy);
   }
 
-  /// The first spot in [home]'s column, going down from it and then up,
-  /// that covers no tag in [placed]: the last resort when the plot has no
-  /// room left for the ladder. Null when the column is full.
+  /// The free spot nearest [home] that covers no tag in [placed], searched
+  /// over the whole plot on a grid of half a tag: the last resort when the
+  /// ladder and the row along the bottom have no room left. Null when the
+  /// plot has no free spot at all.
   static Rect? _freeSpot(
     Rect home,
     List<Rect> placed,
     Rect bounds,
     double gap,
   ) {
-    final step = home.height / 2;
-    bool free(Rect r) => !placed.any((p) => _collides(r, p, gap));
-    for (var top = home.top; top + home.height <= bounds.bottom; top += step) {
-      final r = Rect.fromLTWH(home.left, top, home.width, home.height);
-      if (free(r)) return r;
+    final stepX = home.width / 2;
+    final stepY = home.height / 2;
+    if (stepX <= 0 || stepY <= 0) return null;
+    Rect? best;
+    var bestDistance = double.infinity;
+    for (
+      var top = bounds.top;
+      top + home.height <= bounds.bottom;
+      top += stepY
+    ) {
+      for (
+        var left = bounds.left;
+        left + home.width <= bounds.right;
+        left += stepX
+      ) {
+        final r = Rect.fromLTWH(left, top, home.width, home.height);
+        final distance = (r.topLeft - home.topLeft).distanceSquared;
+        if (distance >= bestDistance) continue;
+        if (placed.any((p) => _collides(r, p, gap))) continue;
+        best = r;
+        bestDistance = distance;
+      }
     }
-    for (var top = home.top - step; top >= bounds.top; top -= step) {
-      final r = Rect.fromLTWH(home.left, top, home.width, home.height);
-      if (free(r)) return r;
-    }
-    return null;
+    return best;
   }
 
   static bool _collides(Rect rect, Rect other, double gap) =>

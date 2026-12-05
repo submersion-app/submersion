@@ -275,4 +275,30 @@ void main() {
       }
     }
   });
+  test('a crowded plot with room somewhere still finds it', () {
+    // Four tags anchored together at the left of a small plot: the column
+    // and the bottom row fill, and the last tag must find the free room on
+    // the right rather than keep a spot that covers another tag.
+    const plot = Rect.fromLTWH(0, 0, 100, 60);
+    const anchors = [
+      Offset(0, 20),
+      Offset(0, 18),
+      Offset(0, 16),
+      Offset(5, 14),
+    ];
+    final rects = StopTagLayouter.layout(
+      anchors: anchors,
+      sizes: List.filled(anchors.length, const Size(30, 15)),
+      bounds: plot,
+    );
+    for (var i = 0; i < rects.length; i++) {
+      expect(rects[i].left, greaterThanOrEqualTo(plot.left));
+      expect(rects[i].right, lessThanOrEqualTo(plot.right));
+      expect(rects[i].top, greaterThanOrEqualTo(plot.top));
+      expect(rects[i].bottom, lessThanOrEqualTo(plot.bottom));
+      for (var j = i + 1; j < rects.length; j++) {
+        expect(rects[i].overlaps(rects[j]), isFalse, reason: '$i and $j');
+      }
+    }
+  });
 }
