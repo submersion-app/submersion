@@ -36,10 +36,7 @@ class CatalogueComparePage extends ConsumerWidget {
     final l10n = context.l10n;
     final catalogue =
         ref.watch(equipmentCatalogueProvider).value ?? EquipmentCatalogue.empty;
-    final records = [
-      for (final id in ids)
-        if (catalogue.byId(id) case final record?) record,
-    ];
+    final records = [for (final id in ids) ?catalogue.byId(id)];
     return Scaffold(
       appBar: AppBar(title: Text(l10n.equipment_catalogueCompare_title)),
       body: records.length < 2

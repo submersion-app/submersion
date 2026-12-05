@@ -68123,6 +68123,65 @@ class AppLocalizationsHe extends AppLocalizations {
       'Choose at least two models to compare.';
 
   @override
+  String get equipment_catalogueSuggest_correctionTitle =>
+      'Suggest a correction';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => 'Suggest a model';
+
+  @override
+  String get equipment_catalogueSuggest_field => 'Field';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'Something else';
+
+  @override
+  String get equipment_catalogueSuggest_current => 'Current value';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => 'Suggested value';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp =>
+      'Include the unit, such as 100 m';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired =>
+      'Enter a suggested value';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => 'Enter the maker';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'Enter the model';
+
+  @override
+  String get equipment_catalogueSuggest_specs => 'Specs to include';
+
+  @override
+  String get equipment_catalogueSuggest_source => 'Source link';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'Where the maker publishes it. The catalogue takes the maker\'s own pages and documents, not shops or reviews.';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'Note';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'This is posted publicly on GitHub, from your own account:';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'Open on GitHub';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'Suggest for the catalogue';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => 'View in catalogue';
+
+  @override
   String get equipment_manufacturer_title => 'מאת היצרן';
 
   @override

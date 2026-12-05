@@ -8,6 +8,7 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_sections.dart';
+import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
 import 'package:submersion/features/equipment/presentation/providers/catalogue_gear_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -44,13 +45,11 @@ class CatalogueModelView extends ConsumerWidget {
     required this.recordId,
     this.onPick,
     this.onOpenRecord,
-    this.onSuggestCorrection,
   });
 
   final String recordId;
   final ValueChanged<EquipmentCatalogueRecord>? onPick;
   final ValueChanged<EquipmentCatalogueRecord>? onOpenRecord;
-  final ValueChanged<EquipmentCatalogueRecord>? onSuggestCorrection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -131,9 +130,7 @@ class CatalogueModelView extends ConsumerWidget {
             key: const ValueKey('catalogue-suggest-correction'),
             icon: const Icon(Icons.edit_note),
             label: Text(l10n.equipment_catalogueModel_suggestCorrection),
-            onPressed: onSuggestCorrection == null
-                ? null
-                : () => onSuggestCorrection!(record),
+            onPressed: () => suggestCatalogueCorrection(context, ref, record),
           ),
         ],
       ),

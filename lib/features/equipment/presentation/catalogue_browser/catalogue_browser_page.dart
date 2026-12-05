@@ -14,6 +14,7 @@ import 'package:submersion/features/equipment/presentation/catalogue_browser/cat
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_view.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_record_row.dart';
+import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
 import 'package:submersion/features/equipment/presentation/providers/catalogue_gear_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -140,7 +141,16 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
     context.push(catalogueRecordLocation(record.id));
   }
 
-  void _suggestModel() {}
+  void _suggestModel() {
+    final query = _query;
+    suggestCatalogueModel(
+      context,
+      ref,
+      type: query?.type,
+      maker: query?.maker,
+      model: _search.text,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

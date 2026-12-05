@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -103,6 +104,14 @@ Future<CatalogueHarness> pumpCatalogueRoute(
           harness.launched.add(uri);
           return true;
         }),
+        packageInfoProvider.overrideWith(
+          (ref) async => PackageInfo(
+            appName: 'Submersion',
+            packageName: 'app.submersion',
+            version: '1.8.8',
+            buildNumber: '1',
+          ),
+        ),
       ].cast(),
       child: MaterialApp.router(
         routerConfig: harness.router,
@@ -142,6 +151,14 @@ Future<CatalogueHarness> pumpCatalogueWidget(
           harness.launched.add(uri);
           return true;
         }),
+        packageInfoProvider.overrideWith(
+          (ref) async => PackageInfo(
+            appName: 'Submersion',
+            packageName: 'app.submersion',
+            version: '1.8.8',
+            buildNumber: '1',
+          ),
+        ),
       ].cast(),
       child: MaterialApp(
         locale: const Locale('en'),

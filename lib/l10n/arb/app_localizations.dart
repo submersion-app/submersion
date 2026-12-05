@@ -108408,6 +108408,114 @@ abstract class AppLocalizations {
   /// **'Choose at least two models to compare.'**
   String get equipment_catalogueCompare_notEnough;
 
+  /// No description provided for @equipment_catalogueSuggest_correctionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a correction'**
+  String get equipment_catalogueSuggest_correctionTitle;
+
+  /// No description provided for @equipment_catalogueSuggest_newModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a model'**
+  String get equipment_catalogueSuggest_newModelTitle;
+
+  /// No description provided for @equipment_catalogueSuggest_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get equipment_catalogueSuggest_field;
+
+  /// No description provided for @equipment_catalogueSuggest_somethingElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get equipment_catalogueSuggest_somethingElse;
+
+  /// No description provided for @equipment_catalogueSuggest_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current value'**
+  String get equipment_catalogueSuggest_current;
+
+  /// No description provided for @equipment_catalogueSuggest_suggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested value'**
+  String get equipment_catalogueSuggest_suggested;
+
+  /// No description provided for @equipment_catalogueSuggest_suggestedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the unit, such as 100 m'**
+  String get equipment_catalogueSuggest_suggestedHelp;
+
+  /// No description provided for @equipment_catalogueSuggest_suggestedRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a suggested value'**
+  String get equipment_catalogueSuggest_suggestedRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_makerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the maker'**
+  String get equipment_catalogueSuggest_makerRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_modelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the model'**
+  String get equipment_catalogueSuggest_modelRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_specs.
+  ///
+  /// In en, this message translates to:
+  /// **'Specs to include'**
+  String get equipment_catalogueSuggest_specs;
+
+  /// No description provided for @equipment_catalogueSuggest_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source link'**
+  String get equipment_catalogueSuggest_source;
+
+  /// No description provided for @equipment_catalogueSuggest_sourceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the maker publishes it. The catalogue takes the maker\'s own pages and documents, not shops or reviews.'**
+  String get equipment_catalogueSuggest_sourceHelp;
+
+  /// No description provided for @equipment_catalogueSuggest_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get equipment_catalogueSuggest_note;
+
+  /// No description provided for @equipment_catalogueSuggest_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'This is posted publicly on GitHub, from your own account:'**
+  String get equipment_catalogueSuggest_preview;
+
+  /// No description provided for @equipment_catalogueSuggest_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on GitHub'**
+  String get equipment_catalogueSuggest_open;
+
+  /// No description provided for @equipment_catalogueSuggest_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest for the catalogue'**
+  String get equipment_catalogueSuggest_menu;
+
+  /// No description provided for @equipment_catalogueSuggest_viewInCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'View in catalogue'**
+  String get equipment_catalogueSuggest_viewInCatalogue;
+
   /// No description provided for @equipment_manufacturer_title.
   ///
   /// In en, this message translates to:

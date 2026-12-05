@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
+
+import 'catalogue_browser_test_kit.dart';
+
+void main() {
+  final light = catalogueLight(
+    'bigblue-al1200np',
+    'Bigblue',
+    'AL1200NP',
+    attributes: {'lumens': 1200},
+  );
+  final catalogue = catalogueOf([light]);
+
+  group('Suggest a correction', () {
+    Future<CatalogueHarness> open(WidgetTester tester) async {
+      final harness = await pumpCatalogueRoute(
+        tester,
+        catalogue: catalogue,
+        location: '/equipment/catalogue/bigblue-al1200np',
+      );
+      await tester.scrollUntilVisible(find.text('Suggest a correction'), 300);
+      await tester.tap(find.text('Suggest a correction'));
+      await tester.pumpAndSettle();
+      return harness;
+    }
+
+    testWidgets('refuses an empty suggested value', (tester) async {
+      final harness = await open(tester);
+      await tester.tap(find.byKey(const ValueKey('suggest-open')));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a suggested value'), findsOneWidget);
+      expect(harness.launched, isEmpty);
+    });
+
+    testWidgets('opens the correction form for the chosen field', (
+      tester,
+    ) async {
+      final harness = await open(tester);
+      await tester.tap(find.byKey(const ValueKey('correction-field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lumens').last);
+      await tester.pumpAndSettle();
+      expect(find.text('1200'), findsWidgets);
+      await tester.enterText(
+        find.byKey(const ValueKey('correction-suggested')),
+        '1250',
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('posted publicly'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('suggest-open')));
+      await tester.pumpAndSettle();
+      final query = harness.launched.single.queryParameters;
+      expect(
+        harness.launched.single.path,
+        '/submersion-app/equipment-catalogue/issues/new',
+      );
+      expect(query['field'], 'Lumens (lumens)');
+      expect(query['current'], '1200');
+      expect(query['suggested'], '1250');
+      expect(query['record_id'], 'bigblue-al1200np');
+      expect(query['app_version'], contains('1.8.8'));
+    });
+  });
+
+  group('Suggest a model', () {
+    testWidgets('from an empty search, with the words as the model', (
+      tester,
+    ) async {
+      final harness = await pumpCatalogueRoute(
+        tester,
+        catalogue: catalogue,
+        location: '/equipment/catalogue?type=light',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('catalogue-search')),
+        'Hydra 3000',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Suggest a model'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('new-model-maker')),
+        'Kraken Sports',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('suggest-open')));
+      await tester.pumpAndSettle();
+      final query = harness.launched.single.queryParameters;
+      expect(query['template'], 'new-model.yml');
+      expect(query['maker'], 'Kraken Sports');
+      expect(query['model'], 'Hydra 3000');
+      expect(query['type'], 'Light (light)');
+    });
+
+    testWidgets("from an item, with only the model's specs, as ticked", (
+      tester,
+    ) async {
+      const item = EquipmentItem(
+        id: 'e1',
+        name: 'Primary',
+        type: EquipmentType.light,
+        brand: 'Kraken Sports',
+        model: 'Hydra 3000',
+        attributes: [
+          EquipmentAttribute(
+            id: 'a1',
+            equipmentId: 'e1',
+            key: 'identifier',
+            valueText: 'Light A',
+          ),
+          EquipmentAttribute(
+            id: 'a2',
+            equipmentId: 'e1',
+            key: 'lumens',
+            valueNum: 3000,
+          ),
+          EquipmentAttribute(
+            id: 'a3',
+            equipmentId: 'e1',
+            key: 'depth_rating_m',
+            valueNum: 100,
+          ),
+        ],
+      );
+      final harness = await pumpCatalogueWidget(
+        tester,
+        catalogue: catalogue,
+        child: Consumer(
+          builder: (context, ref, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => suggestCatalogueModel(context, ref, item: item),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lumens: 3000'), findsWidgets);
+      expect(find.textContaining('Light A'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('new-model-spec-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('suggest-open')));
+      await tester.pumpAndSettle();
+      final specs = harness.launched.single.queryParameters['specs'];
+      expect(specs, 'Lumens: 3000');
+    });
+  });
+}

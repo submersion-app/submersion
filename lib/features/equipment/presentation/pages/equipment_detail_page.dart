@@ -52,6 +52,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_car
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_cards.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_header_editor.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_sitting_host.dart';
+import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
 import 'package:submersion/features/equipment/presentation/helpers/equipment_web_link_launcher.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';

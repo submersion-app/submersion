@@ -1,0 +1,266 @@
+import 'package:flutter/material.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_attribute_keys.dart';
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_suggestion.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_suggestion_preview.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_value_text.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// A field of a record the diver can correct: its stable key, its label
+/// on screen and in English for the curators, and the record's value now.
+typedef _CorrectableField = ({
+  String key,
+  String label,
+  String englishLabel,
+  String current,
+});
+
+List<_CorrectableField> _fieldsOf(
+  AppLocalizations l10n,
+  UnitFormatter units,
+  EquipmentCatalogueRecord record,
+) {
+  final en = AppLocalizationsEn();
+  final notListed = l10n.equipment_catalogueCompare_notListed;
+  return [
+    (
+      key: 'model',
+      label: l10n.equipment_edit_modelLabel,
+      englishLabel: en.equipment_edit_modelLabel,
+      current: record.model,
+    ),
+    (
+      key: 'manufacturer',
+      label: l10n.equipment_catalogueBrowser_makerLabel,
+      englishLabel: en.equipment_catalogueBrowser_makerLabel,
+      current: record.manufacturer,
+    ),
+    (
+      key: 'equipmentType',
+      label: l10n.equipment_catalogueBrowser_typeLabel,
+      englishLabel: en.equipment_catalogueBrowser_typeLabel,
+      current: record.type.localizedName(l10n),
+    ),
+    // Only the keys the catalogue's schema takes: anything else would be
+    // refused by its validator.
+    for (final def in catalogueAttributeDefs(record.type))
+      (
+        key: def.key,
+        label: attributeLabel(l10n, def.key),
+        englishLabel: attributeLabel(en, def.key),
+        current: catalogueValueText(l10n, units, record, def.key) ?? notListed,
+      ),
+    for (final (kind, label, english, url) in [
+      (
+        'product',
+        l10n.equipment_manufacturer_product,
+        en.equipment_manufacturer_product,
+        record.links.product,
+      ),
+      (
+        'manual',
+        l10n.equipment_manufacturer_manual,
+        en.equipment_manufacturer_manual,
+        record.links.manual,
+      ),
+      (
+        'support',
+        l10n.equipment_manufacturer_support,
+        en.equipment_manufacturer_support,
+        record.links.support,
+      ),
+    ])
+      (
+        key: 'links.$kind',
+        label: label,
+        englishLabel: english,
+        current: url ?? notListed,
+      ),
+    (
+      key: 'other',
+      label: l10n.equipment_catalogueSuggest_somethingElse,
+      englishLabel: en.equipment_catalogueSuggest_somethingElse,
+      current: '',
+    ),
+  ];
+}
+
+/// Asks what to correct in [record] (issue #5301): the field, the value
+/// suggested in its place, a source and a note, and shows what will be
+/// public before Open. Null when the diver cancels.
+Future<CatalogueCorrection?> showCatalogueCorrectionDialog(
+  BuildContext context, {
+  required EquipmentCatalogueRecord record,
+  DateTime? catalogueDate,
+}) => showDialog<CatalogueCorrection>(
+  context: context,
+  builder: (_) =>
+      _CorrectionDialog(record: record, catalogueDate: catalogueDate),
+);
+
+class _CorrectionDialog extends ConsumerStatefulWidget {
+  const _CorrectionDialog({required this.record, this.catalogueDate});
+
+  final EquipmentCatalogueRecord record;
+  final DateTime? catalogueDate;
+
+  @override
+  ConsumerState<_CorrectionDialog> createState() => _CorrectionDialogState();
+}
+
+class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
+  final _suggested = TextEditingController();
+  final _source = TextEditingController();
+  final _note = TextEditingController();
+  String? _fieldKey;
+  bool _showErrors = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The preview follows what is typed.
+    _source.addListener(_changed);
+    _note.addListener(_changed);
+  }
+
+  void _changed() => setState(() {});
+
+  @override
+  void dispose() {
+    _suggested.dispose();
+    _source.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final units = ref.watch(unitFormatterProvider);
+    final record = widget.record;
+    final fields = _fieldsOf(l10n, units, record);
+    // The first spec the record gives, else the model's name.
+    final fieldKey = _fieldKey ??= fields
+        .firstWhere(
+          (f) => record.attributes.containsKey(f.key),
+          orElse: () => fields.first,
+        )
+        .key;
+    final field = fields.firstWhere((f) => f.key == fieldKey);
+    final suggestedMissing = _suggested.text.trim().isEmpty;
+
+    void open() {
+      if (suggestedMissing) {
+        setState(() => _showErrors = true);
+        return;
+      }
+      Navigator.of(context).pop(
+        CatalogueCorrection(
+          recordId: record.id,
+          maker: record.manufacturer,
+          model: record.model,
+          type: record.type,
+          fieldLabel: field.englishLabel,
+          fieldKey: field.key,
+          current: field.current,
+          suggested: _suggested.text.trim(),
+          source: _source.text,
+          note: _note.text,
+          catalogueDate: widget.catalogueDate,
+        ),
+      );
+    }
+
+    return AlertDialog(
+      title: Text(l10n.equipment_catalogueSuggest_correctionTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${record.manufacturer} ${record.model}',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: Spacing.s12),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('correction-field'),
+              initialValue: fieldKey,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.equipment_catalogueSuggest_field,
+              ),
+              items: [
+                for (final f in fields)
+                  DropdownMenuItem(
+                    value: f.key,
+                    child: Text(f.label, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (key) => setState(() => _fieldKey = key),
+            ),
+            if (field.key != 'other') ...[
+              const SizedBox(height: Spacing.s12),
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.equipment_catalogueSuggest_current,
+                ),
+                child: Text(field.current),
+              ),
+            ],
+            const SizedBox(height: Spacing.s12),
+            TextField(
+              key: const ValueKey('correction-suggested'),
+              controller: _suggested,
+              decoration: InputDecoration(
+                labelText: l10n.equipment_catalogueSuggest_suggested,
+                helperText: l10n.equipment_catalogueSuggest_suggestedHelp,
+                errorText: _showErrors && suggestedMissing
+                    ? l10n.equipment_catalogueSuggest_suggestedRequired
+                    : null,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: Spacing.s12),
+            CatalogueSourceAndNoteFields(source: _source, note: _note),
+            const SizedBox(height: Spacing.s16),
+            CatalogueSuggestionPreview(
+              lines: [
+                '${record.manufacturer} ${record.model}',
+                '${l10n.equipment_catalogueSuggest_field}: ${field.label}',
+                if (field.key != 'other')
+                  '${l10n.equipment_catalogueSuggest_current}: '
+                      '${field.current}',
+                '${l10n.equipment_catalogueSuggest_suggested}: '
+                    '${_suggested.text.trim()}',
+                if (_source.text.trim().isNotEmpty)
+                  '${l10n.equipment_catalogueSuggest_source}: '
+                      '${_source.text.trim()}',
+                if (_note.text.trim().isNotEmpty) _note.text.trim(),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.common_action_cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('suggest-open'),
+          onPressed: open,
+          child: Text(l10n.equipment_catalogueSuggest_open),
+        ),
+      ],
+    );
+  }
+}

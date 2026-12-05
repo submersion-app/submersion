@@ -797,6 +797,35 @@ void main() {
     // Retiring and reactivating go through the Edit page's Status field;
     // the overflow menu offers only History, Open in Connections, Clone and Delete,
     // whatever the item's state.
+    for (final (linked, shown) in [(false, true), (true, false)]) {
+      testWidgets(
+        'the menu offers Suggest for the catalogue only for an unlinked item '
+        'with a brand and model (linked: $linked, issue #5301)',
+        (tester) async {
+          final equipment = EquipmentItem(
+            id: 'equip-suggest-$linked',
+            name: 'Primary light',
+            type: EquipmentType.light,
+            brand: 'Kraken Sports',
+            model: 'Hydra 3000',
+            catalogueId: linked ? 'kraken-hydra-3000' : null,
+          );
+          await pumpWithEquipment(tester, equipment);
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(PopupMenuButton<String>),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.text('Suggest for the catalogue'),
+            shown ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
     for (final embedded in [false, true]) {
       for (final isActive in [true, false]) {
         final state = isActive ? 'an active' : 'a retired';

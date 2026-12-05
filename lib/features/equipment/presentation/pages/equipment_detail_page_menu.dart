@@ -46,6 +46,19 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
           contentPadding: EdgeInsets.zero,
         ),
       ),
+      // A model the catalogue lacks (issue #5301): an item it does not
+      // name, with a brand and model to suggest.
+      if (stored.catalogueId == null &&
+          (stored.brand?.trim().isNotEmpty ?? false) &&
+          (stored.model?.trim().isNotEmpty ?? false))
+        PopupMenuItem(
+          value: 'suggest-catalogue',
+          child: ListTile(
+            leading: const Icon(Icons.add_comment_outlined),
+            title: Text(context.l10n.equipment_catalogueSuggest_menu),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
       // Transfer and Delete are whole-record operations, under the lock.
       if (canTransfer || canDelete)
         ...recordOperationMenuCaption<String>(context, host.editController),
@@ -88,6 +101,8 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
         );
       case 'clone':
         context.push('/equipment/new?cloneFrom=$equipmentId');
+      case 'suggest-catalogue':
+        await suggestCatalogueModel(context, ref, item: stored);
       case 'transfer':
         await _operation(() => _transfer(context, ref));
       case 'delete':

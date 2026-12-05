@@ -134,9 +134,7 @@ void main() {
     expect(session.valueOf(gearBrandField), 'Lumo');
   });
 
-  testWidgets("an existing item's browser keeps its own type", (
-    tester,
-  ) async {
+  testWidgets("an existing item's browser keeps its own type", (tester) async {
     await pump(tester, existing);
     await tester.tap(find.byKey(const ValueKey('gear-catalogue-browse')));
     await tester.pumpAndSettle();
