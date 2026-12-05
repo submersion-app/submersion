@@ -363,6 +363,25 @@ void main() {
         expect(shapes.written, contains('m0'));
       });
 
+      testWidgets('a screen reader reaches the +N, not the photo under it', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await pumpStrip(tester, previewed: 6, total: 40, width: 320);
+        final shown = find.byType(MediaThumbnailTile).evaluate().length;
+        final more = 40 - shown;
+
+        expect(find.bySemanticsLabel('$more more photos'), findsOneWidget);
+        // Every tile but the covered one is reachable on its own.
+        expect(
+          find.bySemanticsLabel(
+            RegExp(RegExp.escape('Photo thumbnail. Tap to open gallery')),
+          ),
+          findsNWidgets(shown - 1),
+        );
+        semantics.dispose();
+      });
+
       testWidgets('a tile and the +N open the gallery', (tester) async {
         var opened = 0;
         await pumpStrip(

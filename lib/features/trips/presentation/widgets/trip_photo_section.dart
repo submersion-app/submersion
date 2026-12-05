@@ -50,7 +50,7 @@ class TripPhotoSection extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -58,24 +58,24 @@ class TripPhotoSection extends ConsumerWidget {
             Row(
               children: [
                 Icon(Icons.photo_library, size: 20, color: colorScheme.primary),
-                const SizedBox(width: 8),
+                const SizedBox(width: Spacing.s8),
                 Text(
                   context.l10n.trips_photos_sectionTitle,
                   style: textTheme.titleMedium,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: Spacing.s8),
                 // Count badge
                 mediaCountAsync.when(
                   data: (count) {
                     if (count == 0) return const SizedBox.shrink();
                     return Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
+                        horizontal: Spacing.s8,
+                        vertical: Spacing.s2,
                       ),
                       decoration: BoxDecoration(
                         color: colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Radii.r12),
                       ),
                       child: Text(
                         '$count',
@@ -111,7 +111,7 @@ class TripPhotoSection extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             // Content
             previewAsync.when(
               data: (preview) {
@@ -154,10 +154,10 @@ class _EmptyState extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 24),
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s24),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Radii.r8),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -167,7 +167,7 @@ class _EmptyState extends StatelessWidget {
             size: 48,
             color: colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           Text(
             context.l10n.trips_photos_empty_title,
             style: textTheme.bodyMedium?.copyWith(
@@ -175,7 +175,7 @@ class _EmptyState extends StatelessWidget {
             ),
           ),
           if (onScanPressed != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             OutlinedButton.icon(
               onPressed: onScanPressed,
               icon: const Icon(Icons.photo_library_outlined),
