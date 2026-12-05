@@ -110,9 +110,12 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
   }
 
   /// The phone sheet's height as a fraction of the body; the canvas fits
-  /// the graph into the space above it.
+  /// the graph into the space above it. It opens tall enough to show the
+  /// mode, its hint and the first map cards; a diver who wants more map
+  /// drags it down to [_sheetLow].
   double _sheetExtent = _sheetInitial;
-  static const double _sheetInitial = 0.22;
+  static const double _sheetInitial = 0.38;
+  static const double _sheetLow = 0.22;
 
   /// True until a deep link has been written to the view. Riverpod forbids
   /// provider writes inside initState, so the write waits for the first
@@ -594,7 +597,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
                   minChildSize: 0.12,
                   maxChildSize: 0.85,
                   snap: true,
-                  snapSizes: const [_sheetInitial, 0.5],
+                  snapSizes: const [_sheetLow, _sheetInitial, 0.5],
                   builder: (context, scrollController) => ClipRRect(
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(16),
@@ -611,7 +614,8 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.connections_title),
+        // The title gives way before the labelled view button does.
+        title: Text(l10n.connections_title, overflow: TextOverflow.ellipsis),
         actions: [
           const ViewModeButton(),
           // A Builder gives the button its own context for the iPad popover.
@@ -636,17 +640,6 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
                       onPressed: _layout.relayout,
                     )
                   : const SizedBox.shrink(),
-            ),
-          if (focus != null)
-            IconButton(
-              icon: const Icon(Icons.zoom_out_map),
-              tooltip: l10n.connections_tooltip_showWholeWeb,
-              onPressed: () {
-                ref
-                    .read(connectionsViewProvider.notifier)
-                    .update((s) => s.withMode(ConnectionsMode.map));
-                ref.read(connectionsSelectionProvider.notifier).state = null;
-              },
             ),
         ],
       ),

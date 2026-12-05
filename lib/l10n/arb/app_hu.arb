@@ -1663,7 +1663,6 @@
     }
   },
   "connections_tab_details": "Részletek",
-  "connections_presets_title": "Előbeállítások",
   "connections_preset_circle": "Búvárkör",
   "connections_preset_where": "Ki hol merül",
   "connections_presetInfo_gearRoad": "Felszerelés, az utak, amelyeken veled volt, és a búvárközpontok.",
@@ -1769,7 +1768,6 @@
   "connections_highlight_byKind": "Típus",
   "connections_highlight_groups": "Csoportok",
   "connections_highlight_recency": "Frissesség",
-  "connections_display_title": "Megjelenítés",
   "connections_layout_title": "Elrendezés",
   "connections_layout_web": "Háló",
   "connections_layout_radial": "Sugaras",
@@ -1849,7 +1847,6 @@
   "connections_filter_none": "Nincs aktív szűrő.",
   "connections_loading": "Kapcsolatok betöltése",
   "connections_tooltip_relayout": "Újrarendezés",
-  "connections_tooltip_showWholeWeb": "Vissza a teljes térképhez",
   "connections_filterBar_edges": "{count, plural, =1{1 kapcsolat} other{{count} kapcsolat}}",
   "@connections_filterBar_edges": {
     "placeholders": {

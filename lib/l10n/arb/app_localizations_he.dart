@@ -236,9 +236,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get connections_presetInfo_circle => 'שותפים שצללו יחד.';
 
   @override
-  String get connections_presets_title => 'הגדרות מוכנות';
-
-  @override
   String get connections_savedMap_badge => 'מפה שמורה';
 
   @override
@@ -343,9 +340,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'עדכניות';
-
-  @override
-  String get connections_display_title => 'תצוגה';
 
   @override
   String get connections_layout_title => 'פריסה';
@@ -5806,9 +5800,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'סידור מחדש';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'חזרה למפה המלאה';
 
   @override
   String connections_filterBar_edges(int count) {

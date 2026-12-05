@@ -1663,7 +1663,6 @@
     }
   },
   "connections_tab_details": "Détails",
-  "connections_presets_title": "Préréglages",
   "connections_preset_circle": "Cercle de plongée",
   "connections_preset_where": "Qui plonge où",
   "connections_presetInfo_gearRoad": "Le matériel, les voyages où il vous a suivi et les centres de plongée.",
@@ -1769,7 +1768,6 @@
   "connections_highlight_byKind": "Type",
   "connections_highlight_groups": "Groupes",
   "connections_highlight_recency": "Ancienneté",
-  "connections_display_title": "Affichage",
   "connections_layout_title": "Disposition",
   "connections_layout_web": "Toile",
   "connections_layout_radial": "Radiale",
@@ -1849,7 +1847,6 @@
   "connections_filter_none": "Aucun filtre actif.",
   "connections_loading": "Chargement des connexions",
   "connections_tooltip_relayout": "Réorganiser",
-  "connections_tooltip_showWholeWeb": "Retour à la carte complète",
   "connections_filterBar_edges": "{count, plural, =1{{count} connexion} other{{count} connexions}}",
   "@connections_filterBar_edges": {
     "placeholders": {

@@ -1663,7 +1663,6 @@
     }
   },
   "connections_tab_details": "Detalles",
-  "connections_presets_title": "Predefinidos",
   "connections_preset_circle": "Círculo de buceo",
   "connections_preset_where": "Quién bucea dónde",
   "connections_presetInfo_gearRoad": "Equipo, los viajes en los que estuvo y los centros de buceo con los que buceaste.",
@@ -1769,7 +1768,6 @@
   "connections_highlight_byKind": "Tipo",
   "connections_highlight_groups": "Grupos",
   "connections_highlight_recency": "Antigüedad",
-  "connections_display_title": "Visualización",
   "connections_layout_title": "Disposición",
   "connections_layout_web": "Red",
   "connections_layout_radial": "Radial",
@@ -1849,7 +1847,6 @@
   "connections_filter_none": "No hay filtros activos.",
   "connections_loading": "Cargando conexiones",
   "connections_tooltip_relayout": "Reorganizar",
-  "connections_tooltip_showWholeWeb": "Volver al mapa completo",
   "connections_filterBar_edges": "{count, plural, =1{1 conexión} other{{count} conexiones}}",
   "@connections_filterBar_edges": {
     "placeholders": {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/connections/domain/entities/connection_graph.dart';
 import 'package:submersion/features/connections/presentation/widgets/hidden_nodes_chip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -20,14 +21,18 @@ class TableHeaderBar extends StatelessWidget {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      child: Row(
+      // A wrap, so a long count or chip label in a narrow window moves the
+      // chip to its own line instead of overflowing.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: Spacing.s8,
+        runSpacing: Spacing.s4,
         children: [
-          Expanded(
-            child: Text(
-              '${l10n.connections_summary_entitiesAround(graph.nodes.length)}'
-              ' • ${l10n.connections_filterBar_edges(graph.edges.length)}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+          Text(
+            '${l10n.connections_summary_entitiesAround(graph.nodes.length)}'
+            ' • ${l10n.connections_filterBar_edges(graph.edges.length)}',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           if (graph.hiddenNodeCount > 0)
             HiddenNodesChip(count: graph.hiddenNodeCount, onShowAll: onShowAll),

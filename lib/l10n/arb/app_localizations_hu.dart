@@ -244,9 +244,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Búvártársak, akik együtt merültek.';
 
   @override
-  String get connections_presets_title => 'Előbeállítások';
-
-  @override
   String get connections_savedMap_badge => 'Mentett térkép';
 
   @override
@@ -351,9 +348,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Frissesség';
-
-  @override
-  String get connections_display_title => 'Megjelenítés';
 
   @override
   String get connections_layout_title => 'Elrendezés';
@@ -5923,9 +5917,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Újrarendezés';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Vissza a teljes térképhez';
 
   @override
   String connections_filterBar_edges(int count) {

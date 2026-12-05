@@ -219,9 +219,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_presetInfo_circle => '一起潜过水的潜伴。';
 
   @override
-  String get connections_presets_title => '预设';
-
-  @override
   String get connections_savedMap_badge => '已保存的图谱';
 
   @override
@@ -326,9 +323,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => '新近程度';
-
-  @override
-  String get connections_display_title => '显示';
 
   @override
   String get connections_layout_title => '布局';
@@ -5600,9 +5594,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => '重新排列';
-
-  @override
-  String get connections_tooltip_showWholeWeb => '返回完整图谱';
 
   @override
   String connections_filterBar_edges(int count) {

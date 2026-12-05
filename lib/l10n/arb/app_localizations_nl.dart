@@ -244,9 +244,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Buddy\'s die samen hebben gedoken.';
 
   @override
-  String get connections_presets_title => 'Voorinstellingen';
-
-  @override
   String get connections_savedMap_badge => 'Opgeslagen kaart';
 
   @override
@@ -351,9 +348,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Recentheid';
-
-  @override
-  String get connections_display_title => 'Weergave';
 
   @override
   String get connections_layout_title => 'Indeling';
@@ -5901,9 +5895,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Opnieuw schikken';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Terug naar de hele kaart';
 
   @override
   String connections_filterBar_edges(int count) {

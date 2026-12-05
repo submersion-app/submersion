@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/connections/domain/views/connections_display.dart';
 import 'package:submersion/features/connections/presentation/providers/connections_display_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -33,12 +34,24 @@ class ViewModeButton extends ConsumerWidget {
     final view = ref.watch(connectionsDisplayProvider.select((d) => d.view));
     return PopupMenuButton<ConnectionsViewKind>(
       key: const ValueKey('connections-view-button'),
-      icon: Icon(iconFor(view)),
       tooltip: l10n.connections_view_tooltip,
       initialValue: view,
       onSelected: (v) => ref
           .read(connectionsDisplayProvider.notifier)
           .update((d) => d.copyWith(view: v)),
+      // Named, not just an icon, so it reads as the way to switch views.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.s8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(iconFor(view)),
+            const SizedBox(width: Spacing.s6),
+            Text(labelFor(l10n, view), maxLines: 1),
+            const Icon(Icons.arrow_drop_down),
+          ],
+        ),
+      ),
       itemBuilder: (context) => [
         for (final v in ConnectionsViewKind.values)
           PopupMenuItem(

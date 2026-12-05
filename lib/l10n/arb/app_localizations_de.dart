@@ -244,9 +244,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Buddys, die zusammen getaucht sind.';
 
   @override
-  String get connections_presets_title => 'Vorlagen';
-
-  @override
   String get connections_savedMap_badge => 'Gespeicherte Karte';
 
   @override
@@ -352,9 +349,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Aktualität';
-
-  @override
-  String get connections_display_title => 'Darstellung';
 
   @override
   String get connections_layout_title => 'Anordnung';
@@ -5937,9 +5931,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Neu anordnen';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Zurück zur ganzen Karte';
 
   @override
   String connections_filterBar_edges(int count) {

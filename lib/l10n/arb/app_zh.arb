@@ -1743,7 +1743,6 @@
     }
   },
   "connections_tab_details": "详情",
-  "connections_presets_title": "预设",
   "connections_preset_circle": "潜伴圈",
   "connections_preset_where": "谁在哪里潜水",
   "connections_presetInfo_gearRoad": "装备、它随行的行程以及你合作过的潜店。",
@@ -1849,7 +1848,6 @@
   "connections_highlight_byKind": "类型",
   "connections_highlight_groups": "群组",
   "connections_highlight_recency": "新近程度",
-  "connections_display_title": "显示",
   "connections_layout_title": "布局",
   "connections_layout_web": "网状",
   "connections_layout_radial": "放射状",
@@ -1929,7 +1927,6 @@
   "connections_filter_none": "没有启用的筛选。",
   "connections_loading": "正在加载关联",
   "connections_tooltip_relayout": "重新排列",
-  "connections_tooltip_showWholeWeb": "返回完整图谱",
   "connections_filterBar_edges": "{count, plural, =1{1 条关联} other{{count} 条关联}}",
   "@connections_filterBar_edges": {
     "placeholders": {

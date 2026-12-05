@@ -220,9 +220,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_presetInfo_circle => '一緒に潜ったバディ同士です。';
 
   @override
-  String get connections_presets_title => 'プリセット';
-
-  @override
   String get connections_savedMap_badge => '保存済みマップ';
 
   @override
@@ -327,9 +324,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => '新しさ';
-
-  @override
-  String get connections_display_title => '表示';
 
   @override
   String get connections_layout_title => 'レイアウト';
@@ -5699,9 +5693,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'レイアウトし直す';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'マップ全体に戻る';
 
   @override
   String connections_filterBar_edges(int count) {

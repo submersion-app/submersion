@@ -413,15 +413,6 @@ void main() {
     expect(find.byType(ActionChip), findsNothing);
   });
 
-  testWidgets('leaving around mode has its own tooltip', (tester) async {
-    await _pump(
-      tester,
-      location: '/insights/connections?mode=around&focus=buddy:jane',
-    );
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(find.byTooltip('Back to the whole map'), findsOneWidget);
-  });
-
   testWidgets('the canvas semantics name the selection', (tester) async {
     final handle = tester.ensureSemantics();
     final c = await _pump(tester);
@@ -783,7 +774,7 @@ void main() {
     expect(c.read(connectionsViewProvider).mode, ConnectionsMode.around);
   });
 
-  testWidgets('Back to the whole map leaves Around and clears the selection', (
+  testWidgets('Everything leaves Around and clears the selection', (
     tester,
   ) async {
     final c = await _pump(
@@ -791,7 +782,8 @@ void main() {
       location: '/insights/connections?mode=around&focus=buddy:jane',
     );
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(find.byTooltip('Back to the whole map'));
+    expect(c.read(connectionsSelectionProvider), isNotNull);
+    await tester.tap(find.text('Everything'));
     await tester.pump();
     expect(c.read(connectionsViewProvider).mode, ConnectionsMode.map);
     expect(c.read(connectionsSelectionProvider), isNull);
@@ -1114,5 +1106,53 @@ void main() {
         .dy;
     final chipTop = tester.getTopLeft(find.byType(HiddenNodesChip)).dy;
     expect(chipTop - captionBottom, 12);
+  });
+
+  group('phone sheet and app bar', () {
+    double appBarBottom(WidgetTester tester) =>
+        tester.getRect(find.byType(AppBar)).bottom;
+
+    double panelTop(WidgetTester tester) =>
+        tester.getTopLeft(find.byKey(const ValueKey('connections-panel'))).dy;
+
+    testWidgets('the sheet opens at 38% and a selection raises it to half', (
+      tester,
+    ) async {
+      final c = await _pump(tester, size: _phone);
+      await tester.pumpAndSettle();
+      final top = appBarBottom(tester);
+      final body = _phone.height - top;
+      expect(panelTop(tester), closeTo(top + body * (1 - 0.38), 2));
+
+      c.read(connectionsSelectionProvider.notifier).state = NodeSelection(
+        _b('jane'),
+      );
+      await tester.pumpAndSettle();
+      expect(panelTop(tester), closeTo(top + body * 0.5, 2));
+    });
+
+    testWidgets('Around mode has no show-whole-web button', (tester) async {
+      await _pump(
+        tester,
+        location: '/insights/connections?mode=around&focus=buddy:jane',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.zoom_out_map), findsNothing);
+    });
+
+    testWidgets('a German view name fits the app bar at 360 px', (
+      tester,
+    ) async {
+      final c = await _pump(
+        tester,
+        size: const Size(360, 800),
+        locale: const Locale('de'),
+      );
+      await c
+          .read(connectionsDisplayProvider.notifier)
+          .update((d) => d.copyWith(view: ConnectionsViewKind.entities));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
 }

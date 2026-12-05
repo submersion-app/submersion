@@ -1663,7 +1663,6 @@
     }
   },
   "connections_tab_details": "Detalhes",
-  "connections_presets_title": "Predefinições",
   "connections_preset_circle": "Círculo de mergulho",
   "connections_preset_where": "Quem mergulha onde",
   "connections_presetInfo_gearRoad": "Equipamento, as viagens em que foi e os centros de mergulho.",
@@ -1769,7 +1768,6 @@
   "connections_highlight_byKind": "Tipo",
   "connections_highlight_groups": "Grupos",
   "connections_highlight_recency": "Antiguidade",
-  "connections_display_title": "Visualização",
   "connections_layout_title": "Disposição",
   "connections_layout_web": "Rede",
   "connections_layout_radial": "Radial",
@@ -1849,7 +1847,6 @@
   "connections_filter_none": "Nenhum filtro ativo.",
   "connections_loading": "A carregar ligações",
   "connections_tooltip_relayout": "Reorganizar",
-  "connections_tooltip_showWholeWeb": "Voltar ao mapa completo",
   "connections_filterBar_edges": "{count, plural, =1{{count} ligação} other{{count} ligações}}",
   "@connections_filterBar_edges": {
     "placeholders": {

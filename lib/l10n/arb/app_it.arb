@@ -1663,7 +1663,6 @@
     }
   },
   "connections_tab_details": "Dettagli",
-  "connections_presets_title": "Predefiniti",
   "connections_preset_circle": "Cerchia di immersione",
   "connections_preset_where": "Chi si immerge dove",
   "connections_presetInfo_gearRoad": "L'attrezzatura, i viaggi in cui è venuta e i diving center.",
@@ -1769,7 +1768,6 @@
   "connections_highlight_byKind": "Tipo",
   "connections_highlight_groups": "Gruppi",
   "connections_highlight_recency": "Attualità",
-  "connections_display_title": "Visualizzazione",
   "connections_layout_title": "Disposizione",
   "connections_layout_web": "Rete",
   "connections_layout_radial": "Radiale",
@@ -1849,7 +1847,6 @@
   "connections_filter_none": "Nessun filtro attivo.",
   "connections_loading": "Caricamento delle connessioni",
   "connections_tooltip_relayout": "Ridisponi",
-  "connections_tooltip_showWholeWeb": "Torna alla mappa completa",
   "connections_filterBar_edges": "{count, plural, =1{1 connessione} other{{count} connessioni}}",
   "@connections_filterBar_edges": {
     "placeholders": {

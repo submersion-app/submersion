@@ -86,7 +86,6 @@
   "connections_presetInfo_trips": "バディと、一緒に行ったトリップです。",
   "connections_presetInfo_where": "バディと、一緒に潜ったサイトです。",
   "connections_presetInfo_circle": "一緒に潜ったバディ同士です。",
-  "connections_presets_title": "プリセット",
   "connections_savedMap_badge": "保存済みマップ",
   "connections_savedMap_deleted": "「{name}」を削除しました",
   "@connections_savedMap_deleted": {
@@ -138,7 +137,6 @@
   "connections_highlight_byKind": "種類",
   "connections_highlight_groups": "グループ",
   "connections_highlight_recency": "新しさ",
-  "connections_display_title": "表示",
   "connections_layout_title": "レイアウト",
   "connections_layout_web": "ウェブ",
   "connections_layout_radial": "放射状",
@@ -1791,7 +1789,6 @@
   "common_error_tryAgain": "問題が発生しました。もう一度お試しください。",
   "connections_title": "つながり",
   "connections_tooltip_relayout": "レイアウトし直す",
-  "connections_tooltip_showWholeWeb": "マップ全体に戻る",
   "connections_filterBar_edges": "{count, plural, =1{1件のつながり} other{{count}件のつながり}}",
   "@connections_filterBar_edges": {
     "placeholders": {

@@ -244,9 +244,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Compagni che si sono immersi insieme.';
 
   @override
-  String get connections_presets_title => 'Predefiniti';
-
-  @override
   String get connections_savedMap_badge => 'Mappa salvata';
 
   @override
@@ -351,9 +348,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Attualità';
-
-  @override
-  String get connections_display_title => 'Visualizzazione';
 
   @override
   String get connections_layout_title => 'Disposizione';
@@ -5939,9 +5933,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Ridisponi';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Torna alla mappa completa';
 
   @override
   String connections_filterBar_edges(int count) {

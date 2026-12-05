@@ -244,9 +244,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les binômes qui ont plongé ensemble.';
 
   @override
-  String get connections_presets_title => 'Préréglages';
-
-  @override
   String get connections_savedMap_badge => 'Carte enregistrée';
 
   @override
@@ -352,9 +349,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Ancienneté';
-
-  @override
-  String get connections_display_title => 'Affichage';
 
   @override
   String get connections_layout_title => 'Disposition';
@@ -5949,9 +5943,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Réorganiser';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Retour à la carte complète';
 
   @override
   String connections_filterBar_edges(int count) {

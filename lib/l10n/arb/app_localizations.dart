@@ -478,12 +478,6 @@ abstract class AppLocalizations {
   /// **'Buddies who dived together.'**
   String get connections_presetInfo_circle;
 
-  /// No description provided for @connections_presets_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Presets'**
-  String get connections_presets_title;
-
   /// No description provided for @connections_savedMap_badge.
   ///
   /// In en, this message translates to:
@@ -627,12 +621,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recency'**
   String get connections_highlight_recency;
-
-  /// No description provided for @connections_display_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Display'**
-  String get connections_display_title;
 
   /// No description provided for @connections_layout_title.
   ///
@@ -9216,12 +9204,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lay out again'**
   String get connections_tooltip_relayout;
-
-  /// No description provided for @connections_tooltip_showWholeWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to the whole map'**
-  String get connections_tooltip_showWholeWeb;
 
   /// No description provided for @connections_filterBar_edges.
   ///

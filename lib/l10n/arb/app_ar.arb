@@ -1663,7 +1663,6 @@
     }
   },
   "connections_tab_details": "التفاصيل",
-  "connections_presets_title": "الإعدادات المسبقة",
   "connections_preset_circle": "دائرة الغوص",
   "connections_preset_where": "من يغوص أين",
   "connections_presetInfo_gearRoad": "المعدات والرحلات التي رافقتك فيها ومراكز الغوص.",
@@ -1769,7 +1768,6 @@
   "connections_highlight_byKind": "النوع",
   "connections_highlight_groups": "المجموعات",
   "connections_highlight_recency": "الحداثة",
-  "connections_display_title": "العرض",
   "connections_layout_title": "التخطيط",
   "connections_layout_web": "شبكة",
   "connections_layout_radial": "شعاعي",
@@ -1849,7 +1847,6 @@
   "connections_filter_none": "لا توجد عوامل تصفية نشطة.",
   "connections_loading": "جارٍ تحميل الروابط",
   "connections_tooltip_relayout": "إعادة الترتيب",
-  "connections_tooltip_showWholeWeb": "العودة إلى الخريطة الكاملة",
   "connections_filterBar_edges": "{count, plural, =1{رابط واحد} two{رابطان} few{{count} روابط} many{{count} رابطًا} other{{count} رابط}}",
   "@connections_filterBar_edges": {
     "placeholders": {

@@ -1689,7 +1689,6 @@
     }
   },
   "connections_tab_details": "Details",
-  "connections_presets_title": "Vorlagen",
   "connections_preset_circle": "Tauchkreis",
   "connections_preset_where": "Wer taucht wo",
   "connections_presetInfo_gearRoad": "Ausrüstung, die Reisen, auf denen sie dabei war, und die Tauchbasen.",
@@ -1795,7 +1794,6 @@
   "connections_highlight_byKind": "Art",
   "connections_highlight_groups": "Gruppen",
   "connections_highlight_recency": "Aktualität",
-  "connections_display_title": "Darstellung",
   "connections_layout_title": "Anordnung",
   "connections_layout_web": "Netz",
   "connections_layout_radial": "Radial",
@@ -1875,7 +1873,6 @@
   "connections_filter_none": "Keine Filter aktiv.",
   "connections_loading": "Verbindungen werden geladen",
   "connections_tooltip_relayout": "Neu anordnen",
-  "connections_tooltip_showWholeWeb": "Zurück zur ganzen Karte",
   "connections_filterBar_edges": "{count, plural, =1{1 Verbindung} other{{count} Verbindungen}}",
   "@connections_filterBar_edges": {
     "placeholders": {

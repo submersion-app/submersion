@@ -32,13 +32,49 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('connections-view-button')));
     await tester.pumpAndSettle();
     for (final label in ['Graph', 'Pairs', 'Entities', 'Matrix']) {
-      expect(find.text(label), findsOneWidget);
+      expect(
+        find.widgetWithText(PopupMenuItem<ConnectionsViewKind>, label),
+        findsOneWidget,
+      );
     }
     await tester.tap(find.text('Matrix'));
     await tester.pumpAndSettle();
     expect(c.read(connectionsDisplayProvider).view, ConnectionsViewKind.matrix);
     expect(
       find.byIcon(ViewModeButton.iconFor(ConnectionsViewKind.matrix)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the button names the current view', (tester) async {
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(appBar: AppBar(actions: const [ViewModeButton()])),
+        ),
+      ),
+    );
+    final c = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
+    final button = find.byKey(const ValueKey('connections-view-button'));
+    expect(
+      find.descendant(of: button, matching: find.text('Graph')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: button, matching: find.byIcon(Icons.arrow_drop_down)),
+      findsOneWidget,
+    );
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(view: ConnectionsViewKind.pairs));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: button, matching: find.text('Pairs')),
       findsOneWidget,
     );
   });

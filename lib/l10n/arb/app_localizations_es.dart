@@ -243,9 +243,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connections_presetInfo_circle => 'Compañeros que bucearon juntos.';
 
   @override
-  String get connections_presets_title => 'Predefinidos';
-
-  @override
   String get connections_savedMap_badge => 'Mapa guardado';
 
   @override
@@ -350,9 +347,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Antigüedad';
-
-  @override
-  String get connections_display_title => 'Visualización';
 
   @override
   String get connections_layout_title => 'Disposición';
@@ -5942,9 +5936,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Reorganizar';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Volver al mapa completo';
 
   @override
   String connections_filterBar_edges(int count) {

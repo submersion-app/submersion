@@ -252,9 +252,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_presetInfo_circle => 'الرفقاء الذين غاصوا معًا.';
 
   @override
-  String get connections_presets_title => 'الإعدادات المسبقة';
-
-  @override
   String get connections_savedMap_badge => 'خريطة محفوظة';
 
   @override
@@ -368,9 +365,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'الحداثة';
-
-  @override
-  String get connections_display_title => 'العرض';
 
   @override
   String get connections_layout_title => 'التخطيط';
@@ -6049,9 +6043,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'إعادة الترتيب';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'العودة إلى الخريطة الكاملة';
 
   @override
   String connections_filterBar_edges(int count) {

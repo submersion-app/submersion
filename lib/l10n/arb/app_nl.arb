@@ -1663,7 +1663,6 @@
     }
   },
   "connections_tab_details": "Details",
-  "connections_presets_title": "Voorinstellingen",
   "connections_preset_circle": "Duikkring",
   "connections_preset_where": "Wie duikt waar",
   "connections_presetInfo_gearRoad": "Uitrusting, de reizen waarop die mee ging en de duikcentra.",
@@ -1769,7 +1768,6 @@
   "connections_highlight_byKind": "Soort",
   "connections_highlight_groups": "Groepen",
   "connections_highlight_recency": "Recentheid",
-  "connections_display_title": "Weergave",
   "connections_layout_title": "Indeling",
   "connections_layout_web": "Web",
   "connections_layout_radial": "Radiaal",
@@ -1849,7 +1847,6 @@
   "connections_filter_none": "Geen filters actief.",
   "connections_loading": "Verbindingen laden",
   "connections_tooltip_relayout": "Opnieuw schikken",
-  "connections_tooltip_showWholeWeb": "Terug naar de hele kaart",
   "connections_filterBar_edges": "{count, plural, =1{1 verbinding} other{{count} verbindingen}}",
   "@connections_filterBar_edges": {
     "placeholders": {
