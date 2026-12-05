@@ -5593,6 +5593,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get common_action_back => 'חזרה';
 
   @override
+  String get common_hint_backToSummary => 'חזרה לסיכום';
+
+  @override
   String get common_action_cancel => 'ביטול';
 
   @override

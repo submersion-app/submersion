@@ -5633,6 +5633,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_action_back => 'Back';
 
   @override
+  String get common_hint_backToSummary => 'Back to the summary';
+
+  @override
   String get common_action_cancel => 'Cancel';
 
   @override

@@ -5824,6 +5824,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_action_back => 'رجوع';
 
   @override
+  String get common_hint_backToSummary => 'العودة إلى الملخص';
+
+  @override
   String get common_action_cancel => 'إلغاء';
 
   @override

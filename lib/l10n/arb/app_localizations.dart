@@ -8882,6 +8882,12 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get common_action_back;
 
+  /// Hint and tooltip on a list's section title on a wide window: tapping it returns the details pane to the section summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the summary'**
+  String get common_hint_backToSummary;
+
   /// Generic cancel action
   ///
   /// In en, this message translates to:

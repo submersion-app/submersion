@@ -1612,6 +1612,7 @@
   "settings_manage_preDiveChecklists": "רשימות בדיקה לפני צלילה",
   "settings_manage_preDiveChecklists_subtitle": "בדיקות באדי, רשימות הרכבת CCR, אריזת ציוד",
   "common_action_back": "חזרה",
+  "common_hint_backToSummary": "חזרה לסיכום",
   "common_action_cancel": "ביטול",
   "common_action_clearRating": "נקה דירוג",
   "common_action_close": "סגירה",
