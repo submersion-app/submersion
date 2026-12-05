@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/feature_accent.dart';
+
+/// Finds the stripe [UpcomingTripStripe] draws, for tests.
+const upcomingTripStripeKey = Key('upcoming_trip_stripe');
+
+/// Marks an upcoming (or in-progress) trip's row with a stripe down its
+/// leading edge, so it reads apart from past trips once the Upcoming header
+/// has scrolled away (issue #5384).
+///
+/// The stripe wears the trips accent, falling back to the theme's primary
+/// colour when list accents are off, so it never disappears. It sits on the
+/// start edge and so moves to the right in a right-to-left locale. It is
+/// decoration only: the section header and the countdown banner already say
+/// "upcoming" in words.
+///
+/// Place it inside a card that clips (`Clip.antiAlias`) so the stripe follows
+/// the card's rounded corners.
+class UpcomingTripStripe extends ConsumerWidget {
+  const UpcomingTripStripe({
+    super.key,
+    required this.show,
+    required this.child,
+  });
+
+  /// Whether to draw the stripe. When false the child is returned as is, so
+  /// a past trip's row keeps exactly the tree it had before.
+  final bool show;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!show) return child;
+    final color =
+        resolveFeatureAccent(
+          context,
+          ref,
+          surface: AccentSurface.list,
+          featureId: 'trips',
+        ) ??
+        Theme.of(context).colorScheme.primary;
+    return Stack(
+      children: [
+        child,
+        PositionedDirectional(
+          start: 0,
+          top: 0,
+          bottom: 0,
+          width: Spacing.s4,
+          child: ExcludeSemantics(
+            child: ColoredBox(key: upcomingTripStripeKey, color: color),
+          ),
+        ),
+      ],
+    );
+  }
+}
