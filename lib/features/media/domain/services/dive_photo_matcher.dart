@@ -28,8 +28,13 @@ class DiveBounds {
 /// (TripMediaScanner, Task 4) so both paths produce identical assignments
 /// for the same input.
 ///
-/// Tie-breaker for overlapping windows: the dive whose [entryTime] is
-/// closest to the file's [takenAt] in absolute Duration.
+/// Tie-breaker for overlapping windows: the dive whose own `[entryTime,
+/// exitTime]` range is nearest the file's [takenAt], so a dive that contains
+/// it wins over one whose buffer only reaches it. Back-to-back dives make
+/// this the common case: a 60-minute post-buffer is longer than many surface
+/// intervals (issue #5355). Between dives with the same distance (two
+/// overlapping dives both containing the file), the dive whose [entryTime] is
+/// closest wins.
 ///
 /// Files with no [takenAt] or no matching dive go to [MatchedSelection.unmatched],
 /// each with an [UnmatchedDiagnostic] recording which of the two it was.
@@ -79,18 +84,13 @@ class DivePhotoMatcher {
       final takenAt = rawTakenAt.add(offset);
 
       DiveBounds? best;
-      Duration? bestDelta;
       for (final dive in dives) {
         final windowStart = dive.entryTime.subtract(preBuffer);
         final windowEnd = dive.exitTime.add(postBuffer);
         if (takenAt.isBefore(windowStart) || takenAt.isAfter(windowEnd)) {
           continue;
         }
-        final delta = takenAt.difference(dive.entryTime).abs();
-        if (best == null || delta < bestDelta!) {
-          best = dive;
-          bestDelta = delta;
-        }
+        if (best == null || _closer(takenAt, dive, best) < 0) best = dive;
       }
 
       if (best == null) {
@@ -106,6 +106,36 @@ class DivePhotoMatcher {
       unmatched: unmatched,
       diagnostics: diagnostics,
     );
+  }
+
+  /// Orders dives [a] and [b] by how well they explain [takenAt]: negative
+  /// when [a] is the better match.
+  ///
+  /// The distance from [takenAt] to the dive's own `[entryTime, exitTime]`
+  /// range decides, zero when the dive contains it. Only between dives at the
+  /// same distance does the nearer [DiveBounds.entryTime] decide, which is the
+  /// rule this replaced: on its own it hands a photo taken late in a short
+  /// dive to the next dive whenever that dive starts sooner after the photo
+  /// than the first one started before it (issue #5355).
+  static int _closer(DateTime takenAt, DiveBounds a, DiveBounds b) {
+    final byRange = _gapToRange(takenAt, a).compareTo(_gapToRange(takenAt, b));
+    if (byRange != 0) return byRange;
+    return takenAt
+        .difference(a.entryTime)
+        .abs()
+        .compareTo(takenAt.difference(b.entryTime).abs());
+  }
+
+  /// How far [takenAt] lies outside [dive]'s `[entryTime, exitTime]`; zero
+  /// inside it.
+  static Duration _gapToRange(DateTime takenAt, DiveBounds dive) {
+    if (takenAt.isBefore(dive.entryTime)) {
+      return dive.entryTime.difference(takenAt);
+    }
+    if (takenAt.isAfter(dive.exitTime)) {
+      return takenAt.difference(dive.exitTime);
+    }
+    return Duration.zero;
   }
 
   /// Finds the dive whose match window [takenAt] came closest to.
@@ -148,7 +178,8 @@ class DivePhotoMatcher {
   /// - Several extended hits with exactly one core hit: confident for the
   ///   core dive (a photo taken during dive B also lands in dive A's
   ///   post-margin; the core hit is unambiguous).
-  /// - Otherwise ambiguous, candidates ordered by |takenAt - entry|.
+  /// - Otherwise ambiguous, candidates ordered as [match] breaks ties:
+  ///   nearest `[entry, exit]` range first, then nearest entry.
   TimestampMatch matchTimestamp({
     required DateTime takenAt,
     required List<DiveBounds> dives,
@@ -176,12 +207,7 @@ class DivePhotoMatcher {
         diveId: core.single.diveId,
       );
     }
-    extended.sort(
-      (a, b) => takenAt
-          .difference(a.entryTime)
-          .abs()
-          .compareTo(takenAt.difference(b.entryTime).abs()),
-    );
+    extended.sort((a, b) => _closer(takenAt, a, b));
     return TimestampMatch(
       kind: TimestampMatchKind.ambiguous,
       candidateDiveIds: [for (final d in extended) d.diveId],
