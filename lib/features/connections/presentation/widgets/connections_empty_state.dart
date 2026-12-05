@@ -4,13 +4,13 @@ import 'package:submersion/features/connections/domain/entities/connection_kind.
 import 'package:submersion/features/connections/domain/views/connections_view_state.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Names the data that feeds the view, so an empty canvas is never a
-/// mystery. Around mode with no centre yet asks for one instead.
 /// Below this height the empty message leaves out its icon: the icon and
 /// margins alone take about 150 px, more than a short phone has above the
 /// sheet.
 const double _shortCanvas = 240;
 
+/// Names the data that feeds the view, so an empty canvas is never a
+/// mystery. Around mode with no centre yet asks for one instead.
 class ConnectionsEmptyState extends StatelessWidget {
   const ConnectionsEmptyState({
     super.key,

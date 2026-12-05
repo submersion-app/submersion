@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/connections/presentation/widgets/highlight_key.dart';
+import 'package:submersion/features/connections/domain/views/highlight_mode.dart';
 import 'package:submersion/features/connections/domain/views/connections_display.dart';
 import 'package:submersion/features/connections/presentation/providers/connections_display_provider.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
@@ -309,5 +311,21 @@ void main() {
         .update((s) => s.editMap(s.mapSpec.withMinimum(2)));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('preset-description')), findsNothing);
+  });
+
+  testWidgets('a closed Appearance key also hides in table views', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    await c
+        .read(connectionsViewProvider.notifier)
+        .update((s) => s.withHighlight(HighlightMode.groups));
+    await tester.pumpAndSettle();
+    expect(find.byType(HighlightKey), findsOneWidget);
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(view: ConnectionsViewKind.matrix));
+    await tester.pumpAndSettle();
+    expect(find.byType(HighlightKey), findsNothing);
   });
 }

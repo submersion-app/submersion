@@ -54,7 +54,11 @@ class AppearanceSection extends ConsumerWidget {
                 child: Semantics(
                   button: true,
                   expanded: open,
-                  child: Padding(
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minHeight: kMinInteractiveDimension,
+                    ),
+                    alignment: AlignmentDirectional.centerStart,
                     padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
                     child: Row(
                       children: [

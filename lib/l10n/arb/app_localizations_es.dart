@@ -233,11 +233,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connections_presetInfo_trips =>
-      'Tus compañeros y los viajes que hicisteis juntos.';
+      'Tus compañeros y los viajes que hiciste con ellos.';
 
   @override
   String get connections_presetInfo_where =>
-      'Tus compañeros y los puntos de buceo donde buceasteis juntos.';
+      'Tus compañeros y los puntos de buceo donde buceaste con ellos.';
 
   @override
   String get connections_presetInfo_circle => 'Compañeros que bucearon juntos.';

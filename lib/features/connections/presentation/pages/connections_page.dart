@@ -487,7 +487,13 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
               nothingShared &&
               graph.nodes.any((n) => n.ref.kind == ConnectionKind.buddy),
         );
-        if (view.isAroundWithoutFocus) return empty;
+        // Kept above the sheet, like the empty map below.
+        if (view.isAroundWithoutFocus) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            child: empty,
+          );
+        }
         // A played year can be empty; the pill stays so play can be paused.
         return Stack(
           children: [

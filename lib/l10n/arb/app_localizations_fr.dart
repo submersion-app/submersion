@@ -22,8 +22,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count étapes',
-      one: '$count étape',
+      other: '$count pas',
+      one: '$count pas',
     );
     return '$_temp0';
   }
@@ -68237,7 +68237,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_term_hops_body =>
-      'Jusqu\'où la carte s\'étend depuis son centre. Direct montre ce qui partage une plongée avec lui ; 2 étapes ajoute ce qui partage une plongée avec ceux-ci.';
+      'Jusqu\'où la carte s\'étend depuis son centre. Direct montre ce qui partage une plongée avec lui ; 2 pas ajoute ce qui partage une plongée avec ceux-ci.';
 
   @override
   String get info_term_lastStop_label => 'Dernier palier';

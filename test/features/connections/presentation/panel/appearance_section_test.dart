@@ -80,4 +80,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Weighted links'), findsOneWidget);
   });
+
+  testWidgets('the toggle stays a full tap target while open', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byKey(const ValueKey('appearance-toggle'))).height,
+      greaterThanOrEqualTo(kMinInteractiveDimension),
+    );
+  });
 }

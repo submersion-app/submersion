@@ -78,4 +78,25 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('the button is a full-size tap target', (tester) async {
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(appBar: AppBar(actions: const [ViewModeButton()])),
+        ),
+      ),
+    );
+    final button = find.byKey(const ValueKey('connections-view-button'));
+    final ink = find.descendant(of: button, matching: find.byType(InkWell));
+    expect(
+      tester.getSize(ink.first).height,
+      greaterThanOrEqualTo(kMinInteractiveDimension),
+    );
+  });
 }

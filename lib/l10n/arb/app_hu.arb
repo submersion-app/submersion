@@ -1683,7 +1683,7 @@
   "connections_preset_gearRoad": "Felszerelés úton",
   "connections_preset_edited": "módosítva",
   "connections_editor_title": "Egyéni térkép",
-  "connections_editor_buildTitle": "Saját összeállítása",
+  "connections_editor_buildTitle": "Saját összeállítás",
   "connections_editor_kinds": "Megjelenítés",
   "connections_editor_links": "Összekötés",
   "connections_editor_link": "{a} és {b}",

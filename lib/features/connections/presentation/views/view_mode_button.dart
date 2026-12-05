@@ -39,17 +39,22 @@ class ViewModeButton extends ConsumerWidget {
       onSelected: (v) => ref
           .read(connectionsDisplayProvider.notifier)
           .update((d) => d.copyWith(view: v)),
-      // Named, not just an icon, so it reads as the way to switch views.
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.s8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(iconFor(view)),
-            const SizedBox(width: Spacing.s6),
-            Text(labelFor(l10n, view), maxLines: 1),
-            const Icon(Icons.arrow_drop_down),
-          ],
+      borderRadius: BorderRadius.circular(Radii.r8),
+      // Named, not just an icon, so it reads as the way to switch views; at
+      // least as tall as the icon button it replaced.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.s8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(iconFor(view)),
+              const SizedBox(width: Spacing.s6),
+              Text(labelFor(l10n, view), maxLines: 1),
+              const Icon(Icons.arrow_drop_down),
+            ],
+          ),
         ),
       ),
       itemBuilder: (context) => [

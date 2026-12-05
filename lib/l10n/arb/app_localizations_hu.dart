@@ -139,7 +139,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_editor_title => 'Egyéni térkép';
 
   @override
-  String get connections_editor_buildTitle => 'Saját összeállítása';
+  String get connections_editor_buildTitle => 'Saját összeállítás';
 
   @override
   String get connections_filter_allFilters => 'Összes szűrő';

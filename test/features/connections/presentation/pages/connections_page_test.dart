@@ -1153,6 +1153,47 @@ void main() {
           .update((d) => d.copyWith(view: ConnectionsViewKind.entities));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      final button = find.byKey(const ValueKey('connections-view-button'));
+      expect(
+        find.descendant(of: button, matching: find.text('Einträge')),
+        findsOneWidget,
+      );
+      final title = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Verbindungen'),
+      );
+      expect(
+        tester.getRect(title).right,
+        lessThanOrEqualTo(tester.getRect(button).left),
+      );
     });
+
+    testWidgets('Around with no centre keeps its prompt above the sheet', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        size: const Size(360, 640),
+        location: '/insights/connections?mode=around',
+      );
+      await tester.pumpAndSettle();
+      final prompt = find.textContaining('to centre the map on it');
+      expect(prompt, findsOneWidget);
+      expect(
+        tester.getBottomLeft(prompt).dy,
+        lessThanOrEqualTo(panelTop(tester)),
+      );
+    });
+
+    for (final size in const [Size(390, 844)]) {
+      testWidgets('the first map cards show without dragging at $size', (
+        tester,
+      ) async {
+        await _pump(tester, size: size);
+        await tester.pumpAndSettle();
+        final card = find.byKey(const ValueKey('preset-circle'));
+        expect(tester.getTopLeft(card).dy, lessThan(size.height));
+      });
+    }
   });
 }
