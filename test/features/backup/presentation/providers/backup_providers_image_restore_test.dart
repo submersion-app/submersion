@@ -187,4 +187,23 @@ void main() {
     expect(state.status, BackupOperationStatus.error);
     expect(state.message, contains('File is not a valid database'));
   });
+
+  test('the finished state names the file the picker read (#5347)', () async {
+    final container = makeContainer();
+
+    await container
+        .read(backupOperationProvider.notifier)
+        .restoreFromImage(
+          bytes,
+          restoredFrom: const RestoredBackup(fileName: 'browser backup.db'),
+        );
+
+    final restored = container.read(backupOperationProvider).restoredFrom;
+    expect(restored?.fileName, 'browser backup.db');
+    expect(
+      restored?.madeAt,
+      isNull,
+      reason: 'a browser picker gives no file date',
+    );
+  });
 }

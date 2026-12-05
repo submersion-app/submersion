@@ -24,6 +24,7 @@ enum TripCardId {
   siteWishes,
   dives,
   photos,
+  costs,
 }
 
 /// The cards the story's Trip page draws: while one is open there, the day
@@ -53,6 +54,7 @@ extension TripCardIdNames on TripCardId {
     TripCardId.siteWishes => l.trips_siteWishes_title,
     TripCardId.dives => l.trips_detail_tab_dives,
     TripCardId.photos => l.trips_photos_sectionTitle,
+    TripCardId.costs => l.trips_detail_tab_costs,
   };
 
   /// The tab the card is on. The header block is on the Overview, with the
@@ -70,5 +72,6 @@ extension TripCardIdNames on TripCardId {
     TripCardId.siteWishes => TripDetailTab.dives,
     TripCardId.dives => TripDetailTab.dives,
     TripCardId.photos => TripDetailTab.photos,
+    TripCardId.costs => TripDetailTab.costs,
   };
 }

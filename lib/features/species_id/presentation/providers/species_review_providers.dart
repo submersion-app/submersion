@@ -10,6 +10,7 @@ import 'package:submersion/features/media/presentation/providers/species_media_p
 import 'package:submersion/features/species_id/data/repositories/species_review_repository.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/data/services/species_review_saver.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/services/species_review_rules.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -123,3 +124,20 @@ final diveSpeciesCheckedProvider = FutureProvider.autoDispose
 /// Whether marine life identification looks at [item]: photos and videos.
 bool _looksAt(MediaItem item) =>
     item.mediaType == MediaType.photo || item.mediaType == MediaType.video;
+
+/// Where the animal is on a photo Species to review previews (issue
+/// #5340): the box of the identification whose crop the row shows, or null
+/// when this device does not hold it. Read only for the photo on screen.
+final reviewBoxProvider = FutureProvider.autoDispose
+    .family<IdentificationBox?, (String mediaId, String identificationId)>((
+      ref,
+      key,
+    ) async {
+      final rows = await ref
+          .watch(mediaIdentificationRepositoryProvider)
+          .forMedia(key.$1);
+      for (final row in rows) {
+        if (row.id == key.$2) return row.box;
+      }
+      return null;
+    });

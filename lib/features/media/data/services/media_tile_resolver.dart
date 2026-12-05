@@ -3,6 +3,7 @@ import 'dart:ui' show Size;
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 
 /// Looks up the store-backed resolver for this device, or null when no media
@@ -88,9 +89,16 @@ class MediaTileResolver {
     required Size thumbnailTarget,
   }) async {
     final resolver = _registry.resolverFor(item.sourceType);
-    final native = thumbnail
-        ? await resolver.resolveThumbnail(item, target: thumbnailTarget)
-        : await resolver.resolve(item);
+    final native = switch (resolver) {
+      _ when !thumbnail => await resolver.resolve(item),
+      // A resolver that keeps its own tile thumbnails serves them here
+      // (issue #5332); resolveThumbnail stays what the upload paths read.
+      final TileThumbnailResolver tiles => await tiles.resolveTileThumbnail(
+        item,
+        target: thumbnailTarget,
+      ),
+      _ => await resolver.resolveThumbnail(item, target: thumbnailTarget),
+    };
     if (native is! UnavailableData) {
       return TileResolution(data: native);
     }

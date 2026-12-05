@@ -486,6 +486,24 @@ void main() {
     expect(find.byType(RestoreCompletePage), findsOneWidget);
   });
 
+  testWidgets('the app-wide hand-off names the restored file (#5347)', (
+    tester,
+  ) async {
+    final sync = _DrivableSyncNotifier(const SyncState());
+    final backupOp = _DrivableBackupOp();
+    await pumpApp(tester, sync, backupOp: backupOp);
+
+    backupOp.emit(
+      const BackupOperationState(
+        status: BackupOperationStatus.restoreComplete,
+        restoredFrom: RestoredBackup(fileName: 'restored-here.db'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('restored-here.db'), findsOneWidget);
+  });
+
   testWidgets('the banner Review action reopens the adopt dialog', (
     tester,
   ) async {

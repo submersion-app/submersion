@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -15,6 +17,7 @@ import 'package:submersion/features/media/data/services/exif_extractor.dart';
 import 'package:submersion/features/media/data/services/library_search_outcome.dart';
 import 'package:submersion/features/media/data/services/media_item_verifier.dart';
 import 'package:submersion/features/media/data/services/media_verification_sweep.dart';
+import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
 import 'package:submersion/features/media/data/services/gallery_thumbnail_cache.dart';
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_files_diagnostics_service.dart';
@@ -28,6 +31,9 @@ import 'package:submersion/features/media/data/services/subscription_poller.dart
 import 'package:submersion/features/media/data/services/subscription_poller_scheduler.dart';
 import 'package:submersion/features/media/data/services/video_thumbnail_service.dart';
 import 'package:submersion/features/media/data/synology/synology_album_source.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
+import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_orphan_reconciler.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
@@ -64,8 +70,63 @@ final platformGalleryResolverProvider = Provider<PlatformGalleryResolver>(
     // Fetched lazily, only when a search fails, and memoized by the
     // resolver; the provider itself never touches the database.
     localDeviceId: () => SyncRepository().getDeviceId(),
+    // Grid tiles' thumbnails, kept on disk (issue #5332).
+    diskThumbnails: ref.watch(galleryDiskThumbnailsProvider),
+    // A copy is served without asking the library, so the resolver asks
+    // behind it, once per row, and this writes down what it found, by the
+    // same rule a tile resolution is held to.
+    onOriginChecked: (item, verdict) =>
+        _writeOrphanVerdict(ref, item, verdict, whileLinked: true),
+    // The next copy can land at the same path, which is the image cache's
+    // key, so the dropped one's decode has to go with it.
+    onThumbnailDropped: (item) =>
+        ref.read(mediaTileImageMemoProvider).evictItems([item.id]),
   ),
 );
+
+/// Grid tiles' Photos thumbnails, kept in the media cache's thumbnail pool so
+/// the diver's disk cache size governs them (issue #5332).
+// no-tick: a service rather than a cached query result.
+final Provider<GalleryDiskThumbnails> galleryDiskThumbnailsProvider =
+    Provider<GalleryDiskThumbnails>((ref) {
+      final prefs = mediaCachePrefsOrNull(ref);
+      return GalleryDiskThumbnails(store: () => openMediaCacheStore(prefs));
+    });
+
+/// Writes the orphan flag [verdict] calls for on [item], if any: what a
+/// resolver found behind a thumbnail it served from its own cache.
+///
+/// [whileLinked] writes it only while the row still points at the photo
+/// library asset [item] did: a Photos check runs after its copy was served,
+/// and the row may have been relinked since (issue #5332).
+Future<void> _writeOrphanVerdict(
+  Ref ref,
+  MediaItem item,
+  VerifyResult verdict, {
+  bool whileLinked = false,
+}) async {
+  final desired = orphanFlagForVerdict(
+    currentlyOrphaned: item.isOrphaned,
+    verdict: verdict,
+  );
+  if (desired == null) return;
+  final repository = ref.read(mediaRepositoryProvider);
+  final assetId = item.platformAssetId;
+  if (whileLinked && assetId != null) {
+    await repository.markVerifiedWhileLinkedTo(
+      item.id,
+      platformAssetId: assetId,
+      isOrphaned: desired,
+      verifiedAt: DateTime.now(),
+    );
+    return;
+  }
+  await repository.markVerified(
+    item.id,
+    isOrphaned: desired,
+    verifiedAt: DateTime.now(),
+  );
+}
 
 /// Process-wide thumbnail memo + PhotoKit concurrency gate.
 ///
@@ -73,9 +134,30 @@ final platformGalleryResolverProvider = Provider<PlatformGalleryResolver>(
 /// [platformGalleryResolverProvider]: the cache is only worth having if it
 /// outlives resolver rebuilds, and keeping it separate also lets diagnostics
 /// and gallery-change handlers reach it to [GalleryThumbnailCache.clear] it.
-final galleryThumbnailCacheProvider = Provider<GalleryThumbnailCache>(
-  (ref) => GalleryThumbnailCache(),
-);
+///
+/// Holds a quarter of the diver's in-memory cache size, and never less than
+/// the 32 MB it always had (issue #5332). A share, not the whole: the
+/// decoded images already fill that size, and with grid tiles drawn from
+/// their copies on disk these bytes only bridge a first fetch. Read rather
+/// than watched: a change of the setting resizes this cache instead of
+/// replacing it and everything it holds.
+// no-tick: a cache service, not a query result.
+final galleryThumbnailCacheProvider = Provider<GalleryThumbnailCache>((ref) {
+  final cache = GalleryThumbnailCache(
+    maxBytes: galleryThumbnailBudget(
+      ref.read(mediaCacheSettingsProvider).memoryCacheBytes,
+    ),
+  );
+  ref.listen<int>(
+    mediaCacheSettingsProvider.select((s) => s.memoryCacheBytes),
+    (_, bytes) => cache.maxBytes = galleryThumbnailBudget(bytes),
+  );
+  return cache;
+});
+
+/// The Photos byte cache's share of an in-memory cache of [memoryBytes].
+int galleryThumbnailBudget(int memoryBytes) =>
+    math.max(32 * 1024 * 1024, memoryBytes ~/ 4);
 
 /// Singleton [SignatureResolver].
 final signatureResolverProvider = Provider<SignatureResolver>(
@@ -133,20 +215,7 @@ final localFileResolverProvider = Provider<LocalFileResolver>((ref) {
     // longer learns whether the file is still there. The resolver looks,
     // once per row and off the tile's path, and this writes down what it
     // found, by the same rule a tile resolution is held to.
-    onOriginChecked: (item, verdict) async {
-      final desired = orphanFlagForVerdict(
-        currentlyOrphaned: item.isOrphaned,
-        verdict: verdict,
-      );
-      if (desired == null) return;
-      await ref
-          .read(mediaRepositoryProvider)
-          .markVerified(
-            item.id,
-            isOrphaned: desired,
-            verifiedAt: DateTime.now(),
-          );
-    },
+    onOriginChecked: (item, verdict) => _writeOrphanVerdict(ref, item, verdict),
     // The replacement thumbnail lands at the same path, which is the image
     // cache's key, so the stale decode has to go with the file.
     onThumbnailDropped: (item) =>

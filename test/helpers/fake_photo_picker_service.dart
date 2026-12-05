@@ -178,12 +178,29 @@ class FakePhotoPickerService
   @override
   Future<File?> originFile(String assetId) async => _visible(assetId)?.file;
 
+  /// How many thumbnails were asked of the library.
+  int thumbnailReads = 0;
+
   @override
   Future<Uint8List?> thumbnailBytes(
     String assetId,
     int width,
     int height,
-  ) async => _visible(assetId)?.bytes;
+  ) async {
+    thumbnailReads++;
+    return _visible(assetId)?.bytes;
+  }
+
+  /// When each asset was last edited, by id. An asset not listed reads as
+  /// edited when it was taken.
+  final Map<String, DateTime> modifiedAtById = {};
+
+  @override
+  Future<DateTime?> modifiedAt(String assetId) async {
+    final asset = _visible(assetId);
+    if (asset == null) return null;
+    return modifiedAtById[assetId] ?? asset.takenAt;
+  }
 
   @override
   Future<bool> exists(String assetId) async => _visible(assetId) != null;

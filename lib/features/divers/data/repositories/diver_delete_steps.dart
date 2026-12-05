@@ -168,6 +168,14 @@ const List<DiverDeleteStep> diverTripAndSiteSteps = [
         '$_ofDiverTrips OR '
         'site_id IN (SELECT id FROM dive_sites WHERE diver_id = ?1)',
   ),
+  // The diver's own cost lines, and every profile's lines on the diver's
+  // trips (issue #5286); the trip side would otherwise be left pointing at
+  // a deleted trip.
+  (
+    table: 'trip_costs',
+    entityType: 'tripCosts',
+    where: 'diver_id = ?1 OR $_ofDiverTrips',
+  ),
   // The diver's own hides, and every profile's hides of the diver's trips
   // and sites (issue #2594). They would cascade; deleting them first
   // tombstones them.
@@ -349,6 +357,18 @@ const List<DiverDeleteStep> diverLibrarySteps = [
   (
     table: 'dive_center_gear_notes',
     entityType: 'diveCenterGearNotes',
+    where:
+        'dive_center_id IN (SELECT id FROM dive_centers WHERE diver_id = ?1)',
+  ),
+  (
+    table: 'dive_center_prices',
+    entityType: 'diveCenterPrices',
+    where:
+        'dive_center_id IN (SELECT id FROM dive_centers WHERE diver_id = ?1)',
+  ),
+  (
+    table: 'dive_center_tags',
+    entityType: 'diveCenterTags',
     where:
         'dive_center_id IN (SELECT id FROM dive_centers WHERE diver_id = ?1)',
   ),

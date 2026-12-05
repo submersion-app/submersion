@@ -72,7 +72,7 @@ void main() {
       final notes = await countRows(ctx, 'dive_center_gear_notes');
       expect(notes, greaterThanOrEqualTo(2 * ctx.plan.centers.length));
       expect(notes, lessThanOrEqualTo(3 * ctx.plan.centers.length));
-      expect(await countRows(ctx, 'tags'), 7);
+      expect(await countRows(ctx, 'tags'), 8);
       expect(await countRows(ctx, 'species'), greaterThan(600));
     },
   );

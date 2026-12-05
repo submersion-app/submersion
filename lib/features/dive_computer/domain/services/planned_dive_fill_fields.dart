@@ -73,6 +73,8 @@ const Set<String> kHumanDiveFields = {
   'weights',
   'weightingFeedback',
   'weightingFeedbackKg',
+  'cost',
+  'costCurrency',
   'courseIds',
   'importSource',
   'importId',

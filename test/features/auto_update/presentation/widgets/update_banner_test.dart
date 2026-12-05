@@ -78,6 +78,27 @@ void main() {
       expect(find.textContaining('1.2.0'), findsOneWidget);
     });
 
+    testWidgets('says ready to install for a downloaded update', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestWidget(const ReadyToInstall(version: '1.8.9')),
+      );
+      await tester.pump(const Duration(seconds: 6));
+
+      expect(find.text('Version 1.8.9 ready to install'), findsOneWidget);
+      expect(find.text('Install'), findsOneWidget);
+    });
+
+    /// WinSparkle reports a found update without its version.
+    testWidgets('shows a version-less update', (tester) async {
+      await tester.pumpWidget(buildTestWidget(const UpdateAvailable()));
+      await tester.pump(const Duration(seconds: 6));
+
+      expect(find.text('Update available'), findsOneWidget);
+      expect(find.text('Install'), findsOneWidget);
+    });
+
     testWidgets('can be dismissed', (tester) async {
       await tester.pumpWidget(
         buildTestWidget(

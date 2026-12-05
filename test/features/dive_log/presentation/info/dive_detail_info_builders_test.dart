@@ -189,6 +189,28 @@ void main() {
     expect(labels(content), isNot(contains(label(DiveTerm.ppO2))));
   });
 
+  test('oxygen toxicity explains ESOT only where it is shown (#5254)', () {
+    final without = o2ToxicityInfo(
+      l10n,
+      units,
+      showsDetails: false,
+      showsTimeAbove: false,
+    );
+    final withEsot = o2ToxicityInfo(
+      l10n,
+      units,
+      showsDetails: false,
+      showsTimeAbove: false,
+      showsEsot: true,
+    );
+    expect(labels(without), isNot(contains(label(DiveTerm.esot))));
+    expect(labels(withEsot), contains(label(DiveTerm.esot)));
+    expect(
+      diveTermEntries(l10n, units, [DiveTerm.esot]).single.body,
+      contains('DMAC 35'),
+    );
+  });
+
   test('oxygen toxicity lists max ppO2 and time above with the details', () {
     final content = o2ToxicityInfo(
       l10n,

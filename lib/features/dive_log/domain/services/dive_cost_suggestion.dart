@@ -1,0 +1,37 @@
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+
+/// The centre price a dive's Cost row offers as a one-tap fill (issue
+/// #5286): the cheapest single-dive price of the dive's centre. Nothing
+/// when the dive already has a cost, or when its trip already paid for a
+/// dive package from that centre (the dive is then most likely in the
+/// package, and offering a single price would count it twice). The offer
+/// is never stored by itself: only the diver's tap fills the row.
+///
+/// Amounts are compared only within one currency, as everywhere else: the
+/// diver's [defaultCurrency] when the centre prices a single dive in it (a
+/// price with no currency is in it), else the currency of the centre's
+/// first single-dive price.
+DiveCenterPrice? suggestedDivePrice({
+  required double? currentCost,
+  required List<DiveCenterPrice> centerPrices,
+  required bool tripHasPaidPackageFromCenter,
+  required String defaultCurrency,
+}) {
+  if (currentCost != null || tripHasPaidPackageFromCenter) return null;
+  final home = defaultCurrency.toUpperCase();
+  String code(DiveCenterPrice p) => (p.currency ?? home).toUpperCase();
+  final singles = [
+    for (final p in centerPrices)
+      if (p.kind == PriceKind.singleDive) p,
+  ];
+  if (singles.isEmpty) return null;
+  final currency = singles.any((p) => code(p) == home)
+      ? home
+      : code(singles.first);
+  DiveCenterPrice? best;
+  for (final p in singles) {
+    if (code(p) != currency) continue;
+    if (best == null || p.amount < best.amount) best = p;
+  }
+  return best;
+}

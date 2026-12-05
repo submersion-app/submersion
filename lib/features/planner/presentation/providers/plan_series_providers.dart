@@ -126,6 +126,8 @@ class PlanSeriesNotifier extends StateNotifier<PlanSeries> {
           carried.initialOtuRunDays != next.initialOtuRunDays ||
           carried.initialOtuRunPrior != next.initialOtuRunPrior ||
           carried.initialOtuEarlierDays != next.initialOtuEarlierDays ||
+          carried.initialEsot != next.initialEsot ||
+          carried.initialEsotRun != next.initialEsotRun ||
           carried.startDateTime != next.startDateTime ||
           !_sameStartPressures(carried.tanks, next.tanks)) {
         _push(
@@ -134,6 +136,9 @@ class PlanSeriesNotifier extends StateNotifier<PlanSeries> {
             initialOtuRunDays: carried.initialOtuRunDays,
             initialOtuRunPrior: carried.initialOtuRunPrior,
             initialOtuEarlierDays: carried.initialOtuEarlierDays,
+            initialEsot: carried.initialEsot,
+            initialEsotRun: carried.initialEsotRun,
+            clearInitialEsotRun: carried.initialEsotRun == null,
             startDateTime: carried.startDateTime,
             clearStartDateTime: carried.startDateTime == null,
             tanks: carried.tanks,

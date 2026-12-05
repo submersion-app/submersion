@@ -164,6 +164,23 @@ void main() {
       expect(controller.isDirty, isFalse);
     });
 
+    // Issue #5214: a stored 0.5 m reopened as "1".
+    testWidgets('a distance under 2 m shows its decimal, and opening it is '
+        'no change', (tester) async {
+      final controller = await pumpRow(
+        tester,
+        bare.copyWith(visibilityMeters: 0.5),
+      );
+
+      expect(find.text('0.5 m'), findsOneWidget);
+      await focus(tester);
+      await tester.tap(find.byKey(const ValueKey('elsewhere')));
+      await tester.pump();
+
+      expect(controller.isDirty, isFalse);
+      expect(value(controller), const StoredVisibility(meters: 0.5));
+    });
+
     testWidgets('metric: the number shown, typed back, is no change', (
       tester,
     ) async {

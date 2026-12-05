@@ -70,10 +70,11 @@ class RestoreStep extends ConsumerWidget {
     if (mode == null) return;
 
     final path = picked.path;
+    final restoredFrom = RestoredBackup.fromRecord(record);
     try {
       await ref
           .read(backupOperationProvider.notifier)
-          .restoreFromFilePath(path, mode: mode);
+          .restoreFromFilePath(path, mode: mode, restoredFrom: restoredFrom);
     } on BackupEncryptedException {
       // Encrypted (.sbe) backups need a passphrase or recovery code. Without
       // this the exception escaped as an unhandled async error and the restore
@@ -85,7 +86,12 @@ class RestoreStep extends ConsumerWidget {
         hint: context.l10n.settings_backupEncryption_restoreUnlockHint,
         onSubmit: (secret) => ref
             .read(backupOperationProvider.notifier)
-            .restoreFromFilePath(path, mode: mode, encryptionSecret: secret),
+            .restoreFromFilePath(
+              path,
+              mode: mode,
+              encryptionSecret: secret,
+              restoredFrom: restoredFrom,
+            ),
       );
     }
   }

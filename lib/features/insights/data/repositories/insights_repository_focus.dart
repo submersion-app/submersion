@@ -80,7 +80,8 @@ extension InsightsRepositoryFocus on InsightsRepository {
               ea.value_num IS NULL, ea.value_num DESC,
               es.value_text IS NULL, TRIM(es.value_text)
             LIMIT 1) AS suit_key,
-          EXISTS (SELECT 1 FROM dive_buddies db WHERE db.dive_id = d.id)
+          EXISTS (SELECT 1 FROM dive_buddies db
+            WHERE db.dive_id = d.id AND ${buddyLinkCountsSql('db')})
             AS has_linked_buddy,
           NULLIF(TRIM(d.buddy), '') AS buddy_text,
           COALESCE(d.diver_role = ?, 0) AS is_solo

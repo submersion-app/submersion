@@ -1,5 +1,6 @@
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 
 /// Projects the CNS% at the end of the diver's last dive forward to the
 /// current moment.
@@ -65,5 +66,26 @@ class CnsOtuLiveService {
       return null;
     }
     return today.isAfter(day(computedAt)) ? otuRun.nextDay : otuRun;
+  }
+
+  /// The ESOT dose and run at [now], from [atDiveEnd], the status at the end
+  /// of the last dive (#5254). The dose recovers over the true time elapsed
+  /// since [lastDiveEnd] (both true instants) and clears after a 12 h rest;
+  /// the run is read for [today]'s calendar day (wall-clock-as-UTC). Null
+  /// when [atDiveEnd] is.
+  static EsotStatus? currentEsot({
+    required EsotStatus? atDiveEnd,
+    required DateTime lastDiveEnd,
+    required DateTime now,
+    required DateTime today,
+  }) {
+    if (atDiveEnd == null) return null;
+    final dose = atDiveEnd.end.afterInterval(now.difference(lastDiveEnd));
+    return EsotStatus(
+      esot: 0,
+      start: dose,
+      end: dose,
+      run: atDiveEnd.run.asOf(today),
+    );
   }
 }

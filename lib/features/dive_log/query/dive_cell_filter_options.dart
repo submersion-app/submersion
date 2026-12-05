@@ -211,9 +211,20 @@ List<CellFilterOption> diveCellFilterOptions({
         prefs,
       );
       // Half a display step either side of the value as the cell rounds
-      // it, so the clicked dive is always inside.
-      final step = math.pow(10, -spec.decimals).toDouble();
+      // it, so the clicked dive is always inside. A field shown one decimal
+      // finer below a threshold (visibility under 2, issue #5214) takes
+      // that finer step there, and a value shown on the threshold reaches
+      // down only to the finer tie below it: 2 is shown for 1.95 to 2.5.
+      final finerBelow = queryField.finerBelow;
+      final fine = math.pow(10, -(spec.decimals + 1)).toDouble();
+      final finer =
+          finerBelow != null &&
+          ((shown / fine).round() * fine).abs() < finerBelow;
+      final step = finer ? fine : math.pow(10, -spec.decimals).toDouble();
       final rounded = (shown / step).round() * step;
+      final below = finerBelow == null || finer
+          ? rounded - step / 2
+          : math.max(rounded - step / 2, finerBelow - fine / 2);
       // Kept inside the field's sanity range, so the rule validates.
       final sanity = queryField.sanity;
       double ground(double v) {
@@ -222,7 +233,7 @@ List<CellFilterOption> diveCellFilterOptions({
             ? stored
             : stored.clamp(sanity.min, sanity.max).toDouble();
       }
-      final lo = NumberValue(ground(rounded - step / 2), null);
+      final lo = NumberValue(ground(below), null);
       final hi = NumberValue(ground(rounded + step / 2), null);
       return ranged(
         cond(QueryOp.between, ListValue([lo, hi])),

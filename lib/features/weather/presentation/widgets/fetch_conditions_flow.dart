@@ -11,6 +11,11 @@ import 'package:submersion/shared/selection/bulk_action.dart';
 /// as such: "2 of 3 selected dives are missing conditions", plus a line for
 /// checked dives that have nowhere to fetch for.
 ///
+/// With [confirm] false the confirm dialog is skipped and the run starts at
+/// once: the caller's own control was the request, as on the import
+/// summary's row (#5336). The count still runs, for the none-needed snackbar
+/// and the progress total.
+///
 /// Reports a [BulkActionOutcome] so the selection bar knows whether to leave
 /// selection mode: [BulkActionOutcome.completed] once a run happened, even a
 /// cancelled one (it may have written), [BulkActionOutcome.cancelled] when
@@ -24,6 +29,7 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
   required BulkConditionsService service,
   String? diverId,
   Set<String>? diveIds,
+  bool confirm = true,
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -38,8 +44,9 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
     final counts = await Future.wait<int>([
       service.countCandidates(diverId: diverId, diveIds: diveIds),
       // Only a selection says what it will skip: across the whole logbook
-      // the menu entry has always meant "whatever can be filled".
-      if (diveIds != null) ...[
+      // the menu entry has always meant "whatever can be filled". Both
+      // counts word the confirm dialog, so without one they are not read.
+      if (diveIds != null && confirm) ...[
         service.countWithoutLocation(diverId: diverId, diveIds: diveIds),
         // Planned dives are never fetched for, so "3 of 5 selected" would
         // leave two checked dives unexplained. The share is of logged dives.
@@ -47,8 +54,9 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
       ],
     ]);
     candidates = counts.first;
-    unlocated = diveIds == null ? 0 : counts[1];
-    selected = diveIds == null ? null : counts[2];
+    final asked = diveIds != null && confirm;
+    unlocated = asked ? counts[1] : 0;
+    selected = asked ? counts[2] : null;
   } catch (e) {
     if (context.mounted) {
       messenger.showSnackBar(SnackBar(content: Text('$e')));
@@ -59,7 +67,9 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
   if (!context.mounted) return BulkActionOutcome.cancelled;
   if (candidates == 0) {
     final String message;
-    if (diveIds == null) {
+    // Without the confirm the caller is no selection bar (the import
+    // summary's row), so the selection wording would not fit.
+    if (diveIds == null || !confirm) {
       message = l10n.diveLog_fetchConditions_noneNeeded;
     } else if (unlocated > 0) {
       message = l10n.diveLog_fetchConditions_noneLocatedSelected;
@@ -70,32 +80,36 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
     return BulkActionOutcome.cancelled;
   }
 
-  final body = selected != null && candidates < selected
-      ? l10n.diveLog_fetchConditions_confirmBodySelected(candidates, selected)
-      : l10n.diveLog_fetchConditions_confirmBody(candidates);
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.diveLog_fetchConditions_confirmTitle),
-      content: Text(
-        unlocated > 0
-            ? '$body\n\n'
-                  '${l10n.diveLog_fetchConditions_skippedNoLocation(unlocated)}'
-            : body,
+  if (confirm) {
+    final body = selected != null && candidates < selected
+        ? l10n.diveLog_fetchConditions_confirmBodySelected(candidates, selected)
+        : l10n.diveLog_fetchConditions_confirmBody(candidates);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.diveLog_fetchConditions_confirmTitle),
+        content: Text(
+          unlocated > 0
+              ? '$body\n\n'
+                    '${l10n.diveLog_fetchConditions_skippedNoLocation(unlocated)}'
+              : body,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.common_action_cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.diveLog_fetchConditions_confirmAction),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: Text(l10n.common_action_cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(l10n.diveLog_fetchConditions_confirmAction),
-        ),
-      ],
-    ),
-  );
-  if (confirmed != true || !context.mounted) return BulkActionOutcome.cancelled;
+    );
+    if (confirmed != true || !context.mounted) {
+      return BulkActionOutcome.cancelled;
+    }
+  }
 
   final controller = FetchConditionsProgressController(total: candidates);
   final progressDialog = showDialog<void>(

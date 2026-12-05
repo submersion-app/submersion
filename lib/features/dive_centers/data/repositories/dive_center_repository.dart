@@ -191,6 +191,7 @@ class DiveCenterRepository {
               fillClosesAt: Value(center.fillClosesAt),
               isPermanentlyClosed: Value(center.isPermanentlyClosed),
               logo: Value(center.logo),
+              pricesAsOf: Value(center.pricesAsOf?.millisecondsSinceEpoch),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -315,6 +316,7 @@ class DiveCenterRepository {
           fillClosesAt: Value(center.fillClosesAt),
           isPermanentlyClosed: Value(center.isPermanentlyClosed),
           logo: Value(center.logo),
+          pricesAsOf: Value(center.pricesAsOf?.millisecondsSinceEpoch),
           updatedAt: Value(now),
         ),
       );
@@ -355,6 +357,14 @@ class DiveCenterRepository {
         final notes = await (_db.select(
           _db.diveCenterGearNotes,
         )..where((t) => t.diveCenterId.equals(id))).get();
+        // Prices and tag links cascade too (issue #5286), tombstoned the
+        // same way.
+        final prices = await (_db.select(
+          _db.diveCenterPrices,
+        )..where((t) => t.diveCenterId.equals(id))).get();
+        final tagLinks = await (_db.select(
+          _db.diveCenterTags,
+        )..where((t) => t.diveCenterId.equals(id))).get();
         await clearDiveCenterLinks(_db, _syncRepository, [
           id,
         ], now: DateTime.now().millisecondsSinceEpoch);
@@ -372,6 +382,18 @@ class DiveCenterRepository {
           await _syncRepository.logDeletion(
             entityType: 'diveCenterGearNotes',
             recordId: note.id,
+          );
+        }
+        for (final price in prices) {
+          await _syncRepository.logDeletion(
+            entityType: 'diveCenterPrices',
+            recordId: price.id,
+          );
+        }
+        for (final link in tagLinks) {
+          await _syncRepository.logDeletion(
+            entityType: 'diveCenterTags',
+            recordId: link.id,
           );
         }
       });
@@ -505,10 +527,14 @@ class DiveCenterRepository {
       fillClosesAt: row.fillClosesAt,
       isPermanentlyClosed: row.isPermanentlyClosed,
       logo: row.logo,
+      pricesAsOf: _utcOrNull(row.pricesAsOf),
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
     );
   }
+
+  static DateTime? _utcOrNull(int? ms) =>
+      ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
 
   domain.DiveCenter _mapCustomRowToDiveCenter(QueryRow row) {
     return domain.DiveCenter(
@@ -532,6 +558,7 @@ class DiveCenterRepository {
       isPermanentlyClosed:
           (row.data['is_permanently_closed'] as int? ?? 0) == 1,
       logo: row.data['logo'] as Uint8List?,
+      pricesAsOf: _utcOrNull(row.data['prices_as_of'] as int?),
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row.data['created_at'] as int,
       ),

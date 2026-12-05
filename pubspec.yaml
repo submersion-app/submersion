@@ -261,6 +261,10 @@ dependency_overrides:
   # platform channel threading requirement.
   auto_updater_windows:
     path: packages/auto_updater_windows
+  # Vendored so Check for Updates waits out a background Sparkle session
+  # instead of being dropped (#5346); see packages/auto_updater_macos/PATCHES.md.
+  auto_updater_macos:
+    path: packages/auto_updater_macos
 
 # Selects the SQLCipher build of SQLite for `package:sqlite3`, replacing the
 # retired `sqlcipher_flutter_libs`. sqlite3 downloads prebuilt SQLCipher
@@ -284,6 +288,7 @@ flutter:
     - assets/data/tide/
     - assets/data/tide/fes/
     - assets/data/tide/fes/coastal/
+    - assets/certification_agencies/
     - assets/icon/
     - assets/licenses/
 

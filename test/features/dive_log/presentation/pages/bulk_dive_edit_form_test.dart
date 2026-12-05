@@ -84,10 +84,11 @@ void main() {
       // 8 Logistics (operator, boat, captain, #3229; site, #3657)
       // + 10 Conditions (surface conditions, #3229) + 6 Weather
       // + 6 Rebreather + 1 Buddies (my role, #1220) + 1 Notes
-      // + 2 statistics-exclusion gates (#526, #1272) = 34.
+      // + 2 statistics-exclusion gates (#526, #1272)
+      // + cost and its currency (#5286) = 36.
       // (dive type moved from a scalar gate to the collection lane, #414,
       // and so did course, #2515)
-      expect(find.byType(BulkFieldGate), findsNWidgets(34));
+      expect(find.byType(BulkFieldGate), findsNWidgets(36));
       // Courses moved to the membership editors (#2515).
       expect(find.text('Training Courses'), findsOneWidget);
       expect(find.text('Favorite'), findsOneWidget);
@@ -635,6 +636,8 @@ void main() {
         of: find.text('Favorite'),
         matching: find.byType(BulkFieldGate),
       );
+      await tester.ensureVisible(favoriteGate);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(of: favoriteGate, matching: find.byType(Checkbox)),
       );
@@ -979,6 +982,8 @@ void main() {
         of: find.text('Favorite'),
         matching: find.byType(BulkFieldGate),
       );
+      await tester.ensureVisible(favoriteGate);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(of: favoriteGate, matching: find.byType(Checkbox)),
       );

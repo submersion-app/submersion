@@ -1,4 +1,4 @@
-import 'dart:ui' show Color;
+import 'dart:ui' show Color, Size;
 
 // The certification enums, split out of enums.dart (which re-exports them)
 // to keep that file under the 800-line limit (issue #690).
@@ -37,6 +37,34 @@ enum CertificationAgency {
     }
     return null;
   }
+
+  /// The bundled logo for this agency, or null for [other] (issue #5349).
+  /// Every file is a full-colour mark made to sit on white.
+  String? get logoAsset => this == CertificationAgency.other
+      ? null
+      : 'assets/certification_agencies/$name.png';
+
+  /// The pixel size of [logoAsset], or null for [other]. Known before the
+  /// image decodes, so a logo's slot can hold its final shape and nothing
+  /// beside it shifts when it arrives. A test checks each against its file.
+  Size? get logoSize => switch (this) {
+    CertificationAgency.padi => const Size(512, 170),
+    CertificationAgency.ssi => const Size(320, 171),
+    CertificationAgency.naui => const Size(320, 73),
+    CertificationAgency.sdi => const Size(512, 213),
+    CertificationAgency.tdi => const Size(512, 219),
+    CertificationAgency.gue => const Size(512, 162),
+    CertificationAgency.raid => const Size(243, 65),
+    CertificationAgency.bsac => const Size(512, 313),
+    CertificationAgency.cmas => const Size(512, 197),
+    CertificationAgency.iantd => const Size(512, 479),
+    CertificationAgency.psai => const Size(360, 337),
+    CertificationAgency.ffessm => const Size(512, 445),
+    CertificationAgency.acuc => const Size(397, 171),
+    CertificationAgency.dan => const Size(512, 107),
+    CertificationAgency.iart => const Size(302, 216),
+    CertificationAgency.other => null,
+  };
 
   /// Primary brand color for this agency
   Color get primaryColor => switch (this) {

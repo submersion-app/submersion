@@ -10,6 +10,8 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/editing/record_document_links_sitting.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/presentation/helpers/offer_site_review_after_import.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_costs_sitting.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/features/trips/data/services/trip_edit_save_service.dart';
 import 'package:submersion/features/trips/domain/entities/dive_candidate.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -70,6 +72,10 @@ void loadTripSitting(EditSession<Trip> session, ProviderContainer container) {
     copier: container.read(tripFillPassportCopierProvider),
   ).load(session);
   tripSiteWishes(container.read(tripSiteWishRepositoryProvider)).load(session);
+  tripCostsList(
+    repository: container.read(tripCostRepositoryProvider),
+    viewer: () => container.read(validatedCurrentDiverIdProvider.future),
+  ).load(session);
   holdTripPhotos(session, container.read);
   _holdTripDocuments(session, container);
 }

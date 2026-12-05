@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/auto_update/presentation/widgets/update_banner_actions.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
-Widget _host({String? upgradeCommand, String? downloadUrl}) => MaterialApp(
+Widget _host({
+  String? upgradeCommand,
+  String? downloadUrl,
+  VoidCallback? onInstall,
+}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('en'),
@@ -12,6 +16,7 @@ Widget _host({String? upgradeCommand, String? downloadUrl}) => MaterialApp(
       upgradeCommand: upgradeCommand,
       downloadUrl: downloadUrl,
       onDownload: (_) {},
+      onInstall: onInstall,
       onDismiss: () {},
     ),
   ),
@@ -75,5 +80,25 @@ void main() {
     await tester.pumpWidget(_host());
     expect(find.text('Download'), findsNothing);
     expect(find.byIcon(Icons.close), findsOneWidget);
+  });
+
+  /// Sparkle and WinSparkle install updates themselves, so there is no file
+  /// to download: the button opens their window instead (#5346 follow-up).
+  testWidgets('a platform-installed update offers Install, not Download', (
+    tester,
+  ) async {
+    var installs = 0;
+    await tester.pumpWidget(_host(onInstall: () => installs++));
+
+    expect(find.text('Download'), findsNothing);
+    await tester.tap(find.text('Install'));
+    expect(installs, 1);
+  });
+
+  testWidgets('a download link wins over Install', (tester) async {
+    await tester.pumpWidget(_host(downloadUrl: url, onInstall: () {}));
+
+    expect(find.text('Download'), findsOneWidget);
+    expect(find.text('Install'), findsNothing);
   });
 }

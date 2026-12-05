@@ -18,6 +18,11 @@ class AppColors {
   static const Color error = Color(0xFFEF4444);
   static const Color info = Color(0xFF3B82F6);
 
+  /// The plate a certification agency logo sits on (issue #5349). White in
+  /// every theme on purpose: the bundled logos are full-colour marks made
+  /// for white, so a theme surface or the agency gradient would hide them.
+  static const Color logoPlate = Color(0xFFFFFFFF);
+
   // Dive-specific colors
   static const Color depthBlue = Color(0xFF0077B6);
   static const Color temperatureCold = Color(0xFF60A5FA);

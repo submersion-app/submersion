@@ -3,7 +3,9 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/dive_3d_page.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_progress.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/esot_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_deco_status_card.dart';
@@ -138,6 +140,8 @@ _decoPanelCards(
       : null;
 
   final otuRun = ref.watch(otuRunProvider(dive.id)).valueOrNull;
+  final esotStatus = ref.watch(esotStatusProvider(dive.id)).valueOrNull;
+  final esotCurve = analysis.esotCurve;
 
   final o2Card = CompactO2ToxicityPanel(
     exposure: analysis.o2Exposure,
@@ -160,6 +164,14 @@ _decoPanelCards(
         : null,
     subtitle: timeSubtitle,
     otuRun: otuRun,
+    esotStatus: esotStatus,
+    selectedEsot:
+        selectedPointIndex != null &&
+            esotCurve != null &&
+            selectedPointIndex < esotCurve.length
+        ? esotCurve[selectedPointIndex]
+        : null,
+    selectedProgress: profileProgressAt(chartProfile, selectedPointIndex),
   );
 
   // A rebreather loop the analysis could not model (#2593): say why in place

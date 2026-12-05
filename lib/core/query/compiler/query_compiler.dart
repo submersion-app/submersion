@@ -534,14 +534,20 @@ class _Ctx {
   /// The stored values the app shows as [v] (issue #4398): half a grain
   /// either side, its edges open or closed as the display rounds a tie.
   String _shownBand(String Function() read, NumberValue v) {
-    final half = v.grain! / 2;
+    final (below, above) = _halves(v);
     final (loIn, hiIn) = _tiesIn(v);
     final lo = read();
-    params.add(v.value - half);
+    params.add(v.value - below);
     final hi = read();
-    params.add(v.value + half);
+    params.add(v.value + above);
     return '($lo ${loIn ? '>=' : '>'} ? AND $hi ${hiIn ? '<=' : '<'} ?)';
   }
+
+  /// How far [v]'s band reaches below and above it: half a grain each way,
+  /// or half its [NumberValue.belowGrain] below where the display is finer
+  /// there (issue #5214).
+  static (double, double) _halves(NumberValue v) =>
+      ((v.belowGrain ?? v.grain!) / 2, v.grain! / 2);
 
   /// Whether each edge of [v]'s band is shown as [v]. The display rounds a
   /// tie away from zero (toStringAsFixed), so a positive value keeps its
@@ -564,15 +570,15 @@ class _Ctx {
     QueryValue v,
   ) {
     if (!_hasGrain(v)) return _cmp(f, read, sym, v);
-    final half = (v as NumberValue).grain! / 2;
+    final (below, above) = _halves(v as NumberValue);
     final (loIn, hiIn) = _tiesIn(v);
     // Above the band starts past its upper edge, or at it when that tie is
     // not shown as v; the other three bounds mirror that.
     final (edge, bound) = switch (sym) {
-      '>' => (hiIn ? '>' : '>=', v.value + half),
-      '>=' => (loIn ? '>=' : '>', v.value - half),
-      '<' => (loIn ? '<' : '<=', v.value - half),
-      _ => (hiIn ? '<=' : '<', v.value + half),
+      '>' => (hiIn ? '>' : '>=', v.value + above),
+      '>=' => (loIn ? '>=' : '>', v.value - below),
+      '<' => (loIn ? '<' : '<=', v.value - below),
+      _ => (hiIn ? '<=' : '<', v.value + above),
     };
     final c = read();
     params.add(bound);

@@ -685,6 +685,68 @@ void main() {
         ('dive_center_gear_notes', 'diveCenterGearNotes', 'note-a'),
       ];
     },
+    'a dive center with its prices and tag links': () async {
+      await insertCenter('center-a');
+      await db
+          .into(db.diveCenterPrices)
+          .insert(
+            DiveCenterPricesCompanion.insert(
+              id: 'price-a',
+              diveCenterId: 'center-a',
+              kind: 'singleDive',
+              unit: 'perDive',
+              amount: 45,
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.tags)
+          .insert(
+            TagsCompanion.insert(
+              id: 'tag-other',
+              name: 'Avoid',
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      await db
+          .into(db.diveCenterTags)
+          .insert(
+            DiveCenterTagsCompanion.insert(
+              id: 'link-a',
+              diveCenterId: 'center-a',
+              tagId: 'tag-other',
+              createdAt: stale,
+            ),
+          );
+      return [
+        ('dive_centers', 'diveCenters', 'center-a'),
+        ('dive_center_prices', 'diveCenterPrices', 'price-a'),
+        ('dive_center_tags', 'diveCenterTags', 'link-a'),
+      ];
+    },
+    'a trip and its cost lines': () async {
+      await insertTrip('trip-a');
+      await db
+          .into(db.tripCosts)
+          .insert(
+            TripCostsCompanion.insert(
+              id: 'cost-a',
+              tripId: 'trip-a',
+              diverId: 'diver-a',
+              kind: 'divePackage',
+              unitAmount: 400,
+              status: 'paid',
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      return [
+        ('trips', 'trips', 'trip-a'),
+        ('trip_costs', 'tripCosts', 'cost-a'),
+      ];
+    },
     'a tag': () async {
       await db
           .into(db.tags)

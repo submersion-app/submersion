@@ -162,6 +162,8 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_repository.dart:markAsVerified',
     'lib/features/media/data/repositories/media_repository.dart:markOrphaned',
     'lib/features/media/data/repositories/media_repository.dart:markVerified',
+    // markVerified, guarded on the Photos asset still linked (#5332).
+    'lib/features/media/data/repositories/media_repository.dart:markVerifiedWhileLinkedTo',
     // The move a corrected capture time makes in the background (#5205).
     'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDiveIfStillOn',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichment',

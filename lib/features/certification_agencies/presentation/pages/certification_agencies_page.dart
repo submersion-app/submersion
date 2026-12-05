@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_delete_dialogs.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/custom_agency_dialog.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
+
+/// Side of a built-in agency's logo tile: a ListTile's leading slot, wider
+/// than the 28 px colour swatch so a wordmark stays legible.
+const double _logoSize = 40;
 
 /// Settings > Manage > Certification Agencies (issue #690): the diver's own
 /// and shared custom agencies, then the built-in ones. Built-ins and other
@@ -146,10 +152,20 @@ class _AgencyRow extends ConsumerWidget {
     final l10n = context.l10n;
     final owner = sharedBy;
     return ListTile(
-      leading: AgencySwatch(
-        primary: entry.primaryColor,
-        secondary: entry.secondaryColor,
-      ),
+      // A built-in with a bundled logo shows it (issue #5349); custom
+      // agencies keep the colour swatch they are given in the editor.
+      leading: entry.builtIn?.logoAsset == null
+          ? AgencySwatch(
+              primary: entry.primaryColor,
+              secondary: entry.secondaryColor,
+            )
+          : AgencyLogoTile(
+              agency: entry,
+              width: _logoSize,
+              height: _logoSize,
+              radius: Radii.r8,
+              badgeFontSize: 12,
+            ),
       title: Text(entry.localizedName(l10n)),
       subtitle: owner == null
           ? null

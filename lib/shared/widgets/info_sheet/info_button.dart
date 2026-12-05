@@ -51,6 +51,11 @@ const double _infoButtonBox = 48;
 const double _infoIconSize = 18;
 const double _infoIconInset = (_infoButtonBox - _infoIconSize) / 2;
 
+/// How far in from its block's end edge [InfoCorner]'s icon reaches: the
+/// slot sits [_infoIconInset] in and its icon ends flush with the slot's end.
+/// Content that runs under the corner stops short of this.
+const double kInfoCornerIconReach = _infoIconInset + _infoIconSize;
+
 /// An [InfoButton] for a header row, laid out [height] tall so the row keeps
 /// its height.
 ///

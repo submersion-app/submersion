@@ -178,25 +178,83 @@ int? _displayDecimals(FieldDimension dimension, QueryUnit? unit) =>
 /// when the field is never rounded, or when [value] is finer than the
 /// display: a diver who types `27.15` means that value exactly. [decimals]
 /// is the field's own precision (QueryField.displayDecimals), when it has
-/// one.
+/// one; [finerBelow] the number under which it shows one decimal more
+/// (QueryField.finerBelow).
 double? displayGrain(
   num value,
   QueryUnit? unit,
   FieldDimension dimension,
   UnitPrefs prefs, {
   int? decimals,
+  double? finerBelow,
 }) {
   final shownIn = unit ?? unitForDimension(dimension, prefs);
   final dimensionDecimals = _displayDecimals(dimension, shownIn);
   if (dimensionDecimals == null) return null;
-  final places = decimals ?? dimensionDecimals;
+  final base = decimals ?? dimensionDecimals;
+  final finer = finerBelow != null && value.abs() < finerBelow;
+  return _gridStep(value, finer ? base + 1 : base, shownIn, dimension, prefs);
+}
+
+/// The step below [value] when it differs from [displayGrain]'s, else null.
+///
+/// Where a field shows one decimal more under [finerBelow], a whole number
+/// typed at that edge is shown only for values that round to it from
+/// above the edge: visibility typed as 2 is shown for 1.95 to 2.5 m, since
+/// 1.9 is shown as 1.9 (issue #5214). Twice the distance from [value] down
+/// to that edge, so the band's lower half reaches exactly to it.
+double? displayGrainBelow(
+  num value,
+  QueryUnit? unit,
+  FieldDimension dimension,
+  UnitPrefs prefs, {
+  int? decimals,
+  double? finerBelow,
+}) {
+  if (finerBelow == null || value.abs() < finerBelow) return null;
+  final grain = displayGrain(
+    value,
+    unit,
+    dimension,
+    prefs,
+    decimals: decimals,
+    finerBelow: finerBelow,
+  );
+  if (grain == null) return null;
+  final shownIn = unit ?? unitForDimension(dimension, prefs);
+  final base = decimals ?? _displayDecimals(dimension, shownIn)!;
+  final halfFine = 0.5 / math.pow(10, base + 1);
+  final halfCoarse = 0.5 / math.pow(10, base);
+  final belowEdge = finerBelow - halfFine;
+  if (value.abs() - halfCoarse >= belowEdge) return null;
+  return _width(2 * (value.abs() - belowEdge), shownIn, dimension, prefs);
+}
+
+/// The width in storage units of one step at [places] decimals, or null when
+/// [value] is finer than that.
+double? _gridStep(
+  num value,
+  int places,
+  QueryUnit? shownIn,
+  FieldDimension dimension,
+  UnitPrefs prefs,
+) {
   final scale = math.pow(10, places).toDouble();
   final steps = value * scale;
   if ((steps - steps.round()).abs() > 1e-6) return null;
-  // The width of one step, so an offset unit (Fahrenheit) converts only the
-  // scale and not its zero.
+  return _width(1 / scale, shownIn, dimension, prefs);
+}
+
+/// [shown] units of width in storage units. A width, so an offset unit
+/// (Fahrenheit) converts only the scale and not its zero.
+double _width(
+  num shown,
+  QueryUnit? shownIn,
+  FieldDimension dimension,
+  UnitPrefs prefs,
+) {
   final low = groundToStorage(0, shownIn, dimension, prefs);
-  final high = groundToStorage(1 / scale, shownIn, dimension, prefs);
+  final high = groundToStorage(shown, shownIn, dimension, prefs);
   return (high - low).abs();
 }
 

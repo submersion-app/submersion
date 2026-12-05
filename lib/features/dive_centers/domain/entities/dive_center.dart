@@ -34,6 +34,10 @@ class DiveCenter extends Equatable {
   /// or null to draw the store icon. Pass the repository's instance through
   /// unchanged: avatar image caching is keyed by its identity.
   final Uint8List? logo;
+
+  /// When the diver last checked the price list (v414, issue #5286): UTC
+  /// midnight of that day, or null when never set.
+  final DateTime? pricesAsOf;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -58,6 +62,7 @@ class DiveCenter extends Equatable {
     this.fillClosesAt,
     this.isPermanentlyClosed = false,
     this.logo,
+    this.pricesAsOf,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -133,6 +138,7 @@ class DiveCenter extends Equatable {
     Object? fillClosesAt = _undefined,
     bool? isPermanentlyClosed,
     Object? logo = _undefined,
+    Object? pricesAsOf = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -161,6 +167,9 @@ class DiveCenter extends Equatable {
           : fillClosesAt as int?,
       isPermanentlyClosed: isPermanentlyClosed ?? this.isPermanentlyClosed,
       logo: logo == _undefined ? this.logo : logo as Uint8List?,
+      pricesAsOf: pricesAsOf == _undefined
+          ? this.pricesAsOf
+          : pricesAsOf as DateTime?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -194,6 +203,7 @@ class DiveCenter extends Equatable {
     fillClosesAt,
     isPermanentlyClosed,
     logo,
+    pricesAsOf,
     createdAt,
     updatedAt,
   ];
