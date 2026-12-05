@@ -58731,22 +58731,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesReview_title => 'Specie da verificare';
 
   @override
-  String get speciesReview_tagged => 'Taggate dall\'app, non ancora confermate';
+  String get speciesReview_tagged => 'L\'app ha taggato queste';
 
   @override
-  String get speciesReview_suggested => 'Suggerite';
-
-  @override
-  String get speciesReview_confirm => 'Conferma';
-
-  @override
-  String get speciesReview_remove => 'Rimuovi';
-
-  @override
-  String get speciesReview_confirmAll => 'Conferma tutte';
-
-  @override
-  String get speciesReview_confirmAllDives => 'Conferma tutte le immersioni';
+  String get speciesReview_suggested =>
+      'L\'app pensa che potrebbero essere queste';
 
   @override
   String speciesReview_taggedInDives(int species, int dives) {
@@ -58763,14 +58752,6 @@ class AppLocalizationsIt extends AppLocalizations {
       one: '1 immersione',
     );
     return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String get speciesReview_add => 'Aggiungi';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return 'Ignora $name';
   }
 
   @override
@@ -58799,29 +58780,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return 'in $count foto e video';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged taggate, $suggested suggerite)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'Taggata dall\'app';
-
-  @override
-  String get speciesReview_itemSuggested => 'Suggerita';
-
-  @override
-  String get speciesReview_confirmed => 'Confermata';
-
-  @override
-  String get speciesReview_removed => 'Rimossa';
-
-  @override
-  String get speciesReview_added => 'Aggiunta';
-
-  @override
-  String get speciesReview_dismissed => 'Ignorata';
 
   @override
   String get speciesReview_undo => 'Annulla';
@@ -58940,10 +58898,81 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_decided => 'Decisa';
+  String get speciesReview_saveFailed => 'Impossibile salvare. Riprova.';
 
   @override
-  String get speciesReview_saveFailed => 'Impossibile salvare. Riprova.';
+  String get speciesReview_yes => 'Sì';
+
+  @override
+  String get speciesReview_no => 'No';
+
+  @override
+  String get speciesReview_resultTagged => 'Taggata';
+
+  @override
+  String get speciesReview_resultNotTagged => 'Non taggata';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'Taggata in $tagged foto su $total';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'Sì a tutte';
+
+  @override
+  String get speciesReview_yesToAllDives => 'Sì per tutte le immersioni';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'altre $count foto',
+      one: '1 altra foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name, foto $index di $total';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo, $answer';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'Taggata dall\'app';
+
+  @override
+  String get speciesReview_previewSuggested => 'Suggerita dall\'app';
+
+  @override
+  String get speciesReview_openInViewer => 'Apri nel visualizzatore';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'Non è $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'Foto precedente';
+
+  @override
+  String get speciesReview_next => 'Foto successiva';
+
+  @override
+  String speciesReview_position(int index, int total) {
+    return '$index di $total';
+  }
 
   @override
   String speciesReview_summaryUnreadable(int count) {

@@ -58399,23 +58399,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesReview_title => 'Ellenőrizendő fajok';
 
   @override
-  String get speciesReview_tagged =>
-      'Az alkalmazás címkézte, még nincs megerősítve';
+  String get speciesReview_tagged => 'Ezeket az alkalmazás jelölte meg';
 
   @override
-  String get speciesReview_suggested => 'Javasolt';
-
-  @override
-  String get speciesReview_confirm => 'Megerősítés';
-
-  @override
-  String get speciesReview_remove => 'Eltávolítás';
-
-  @override
-  String get speciesReview_confirmAll => 'Összes megerősítése';
-
-  @override
-  String get speciesReview_confirmAllDives => 'Összes merülés megerősítése';
+  String get speciesReview_suggested => 'Az alkalmazás szerint ezek lehetnek';
 
   @override
   String speciesReview_taggedInDives(int species, int dives) {
@@ -58432,14 +58419,6 @@ class AppLocalizationsHu extends AppLocalizations {
       one: '1 merülésben',
     );
     return '$_temp0 $_temp1';
-  }
-
-  @override
-  String get speciesReview_add => 'Hozzáadás';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '$name elvetése';
   }
 
   @override
@@ -58468,29 +58447,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return '$count fotón és videóban';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged címkézve, $suggested javasolva)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'Az alkalmazás címkézte';
-
-  @override
-  String get speciesReview_itemSuggested => 'Javasolt';
-
-  @override
-  String get speciesReview_confirmed => 'Megerősítve';
-
-  @override
-  String get speciesReview_removed => 'Eltávolítva';
-
-  @override
-  String get speciesReview_added => 'Hozzáadva';
-
-  @override
-  String get speciesReview_dismissed => 'Elvetve';
 
   @override
   String get speciesReview_undo => 'Visszavonás';
@@ -58606,10 +58562,81 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_decided => 'Eldöntve';
+  String get speciesReview_saveFailed => 'A mentés nem sikerült. Próbáld újra.';
 
   @override
-  String get speciesReview_saveFailed => 'A mentés nem sikerült. Próbáld újra.';
+  String get speciesReview_yes => 'Igen';
+
+  @override
+  String get speciesReview_no => 'Nem';
+
+  @override
+  String get speciesReview_resultTagged => 'Megjelölve';
+
+  @override
+  String get speciesReview_resultNotTagged => 'Nincs megjelölve';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'Megjelölve $tagged / $total fotón';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'Igen mindre';
+
+  @override
+  String get speciesReview_yesToAllDives => 'Igen minden merülésre';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'még $count fotó',
+      one: 'még 1 fotó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name, $index. fotó / $total';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo, $answer';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'Az alkalmazás jelölte meg';
+
+  @override
+  String get speciesReview_previewSuggested => 'Az alkalmazás javasolja';
+
+  @override
+  String get speciesReview_openInViewer => 'Megnyitás a nézegetőben';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'Nem $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'Előző fotó';
+
+  @override
+  String get speciesReview_next => 'Következő fotó';
+
+  @override
+  String speciesReview_position(int index, int total) {
+    return '$index / $total';
+  }
 
   @override
   String speciesReview_summaryUnreadable(int count) {

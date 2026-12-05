@@ -59609,22 +59609,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesReview_title => 'الأنواع المطلوب مراجعتها';
 
   @override
-  String get speciesReview_tagged => 'وسمها التطبيق، لم تُؤكَّد بعد';
+  String get speciesReview_tagged => 'وسمها التطبيق';
 
   @override
-  String get speciesReview_suggested => 'مقترحة';
-
-  @override
-  String get speciesReview_confirm => 'تأكيد';
-
-  @override
-  String get speciesReview_remove => 'إزالة';
-
-  @override
-  String get speciesReview_confirmAll => 'تأكيد الكل';
-
-  @override
-  String get speciesReview_confirmAllDives => 'تأكيد كل الغطسات';
+  String get speciesReview_suggested => 'يعتقد التطبيق أنها قد تكون هذه';
 
   @override
   String speciesReview_taggedInDives(int species, int dives) {
@@ -59647,14 +59635,6 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'غطسة واحدة',
     );
     return '$_temp0 في $_temp1';
-  }
-
-  @override
-  String get speciesReview_add => 'إضافة';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return 'تجاهل $name';
   }
 
   @override
@@ -59689,29 +59669,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return 'في $count من الصور ومقاطع الفيديو';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged موسومة، $suggested مقترحة)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'وسمه التطبيق';
-
-  @override
-  String get speciesReview_itemSuggested => 'مقترح';
-
-  @override
-  String get speciesReview_confirmed => 'تم التأكيد';
-
-  @override
-  String get speciesReview_removed => 'تمت الإزالة';
-
-  @override
-  String get speciesReview_added => 'تمت الإضافة';
-
-  @override
-  String get speciesReview_dismissed => 'تم التجاهل';
 
   @override
   String get speciesReview_undo => 'تراجع';
@@ -59846,10 +59803,84 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_decided => 'تم القرار';
+  String get speciesReview_saveFailed => 'تعذر الحفظ. حاول مرة أخرى.';
 
   @override
-  String get speciesReview_saveFailed => 'تعذر الحفظ. حاول مرة أخرى.';
+  String get speciesReview_yes => 'نعم';
+
+  @override
+  String get speciesReview_no => 'لا';
+
+  @override
+  String get speciesReview_resultTagged => 'موسوم';
+
+  @override
+  String get speciesReview_resultNotTagged => 'غير موسوم';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'موسوم في $tagged من $total';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'نعم للكل';
+
+  @override
+  String get speciesReview_yesToAllDives => 'نعم لكل الغطسات';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صورة أخرى',
+      many: '$count صورة أخرى',
+      few: '$count صور أخرى',
+      two: 'صورتان أخريان',
+      one: 'صورة واحدة أخرى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name، الصورة $index من $total';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo، $answer';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'وسمه التطبيق';
+
+  @override
+  String get speciesReview_previewSuggested => 'يقترحه التطبيق';
+
+  @override
+  String get speciesReview_openInViewer => 'فتح في العارض';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'ليس $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'الصورة السابقة';
+
+  @override
+  String get speciesReview_next => 'الصورة التالية';
+
+  @override
+  String speciesReview_position(int index, int total) {
+    return '$index من $total';
+  }
 
   @override
   String speciesReview_summaryUnreadable(int count) {

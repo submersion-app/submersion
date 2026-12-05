@@ -56318,22 +56318,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_title => '確認待ちの種';
 
   @override
-  String get speciesReview_tagged => 'アプリがタグ付け、未確認';
+  String get speciesReview_tagged => 'アプリがタグ付けした種';
 
   @override
-  String get speciesReview_suggested => '候補';
-
-  @override
-  String get speciesReview_confirm => '確定';
-
-  @override
-  String get speciesReview_remove => '削除';
-
-  @override
-  String get speciesReview_confirmAll => 'すべて確定';
-
-  @override
-  String get speciesReview_confirmAllDives => 'すべてのダイブを確定';
+  String get speciesReview_suggested => 'アプリが候補と考える種';
 
   @override
   String speciesReview_taggedInDives(int species, int dives) {
@@ -56348,14 +56336,6 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$species種がタグ付け済み',
     );
     return '$_temp0で$_temp1';
-  }
-
-  @override
-  String get speciesReview_add => '追加';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '$nameを却下';
   }
 
   @override
@@ -56384,29 +56364,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return '写真・動画$count件';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '（タグ付け$tagged件、候補$suggested件）';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'アプリがタグ付け';
-
-  @override
-  String get speciesReview_itemSuggested => '候補';
-
-  @override
-  String get speciesReview_confirmed => '確定済み';
-
-  @override
-  String get speciesReview_removed => '削除済み';
-
-  @override
-  String get speciesReview_added => '追加済み';
-
-  @override
-  String get speciesReview_dismissed => '却下済み';
 
   @override
   String get speciesReview_undo => '元に戻す';
@@ -56521,10 +56478,81 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_decided => '判定済み';
+  String get speciesReview_saveFailed => '保存できませんでした。再度お試しください。';
 
   @override
-  String get speciesReview_saveFailed => '保存できませんでした。再度お試しください。';
+  String get speciesReview_yes => 'はい';
+
+  @override
+  String get speciesReview_no => 'いいえ';
+
+  @override
+  String get speciesReview_resultTagged => 'タグ付け済み';
+
+  @override
+  String get speciesReview_resultNotTagged => 'タグなし';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return '$total枚中$tagged枚にタグ付け';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'すべてはい';
+
+  @override
+  String get speciesReview_yesToAllDives => 'すべてのダイブではい';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '他$count枚',
+      one: '他1枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name、$total枚中$index枚目';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo、$answer';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'アプリがタグ付け';
+
+  @override
+  String get speciesReview_previewSuggested => 'アプリの候補';
+
+  @override
+  String get speciesReview_openInViewer => 'ビューアで開く';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return '$nameではない';
+  }
+
+  @override
+  String get speciesReview_previous => '前の写真';
+
+  @override
+  String get speciesReview_next => '次の写真';
+
+  @override
+  String speciesReview_position(int index, int total) {
+    return '$index / $total';
+  }
 
   @override
   String speciesReview_summaryUnreadable(int count) {
