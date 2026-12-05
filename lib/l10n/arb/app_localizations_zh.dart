@@ -15,7 +15,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_around_centredOn => '中心';
 
   @override
-  String get connections_around_hops => '跳数';
+  String get connections_around_hops => '范围';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 步',
+      one: '$count 步',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => '直接';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -84,7 +98,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_caption_thicker => '线越粗表示潜水越多。';
 
   @override
-  String get connections_editor_kinds => '类型';
+  String get connections_editor_kinds => '显示';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -92,15 +106,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => '连线';
+  String get connections_editor_links => '连接';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '至少 $count 次共同潜水',
-      one: '至少 1 次共同潜水',
+      other: '仅限至少有 $count 次共同潜水的',
+      one: '仅限至少有 1 次共同潜水的',
     );
     return '$_temp0';
   }
@@ -110,6 +124,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connections_editor_title => '自定义图谱';
+
+  @override
+  String get connections_editor_buildTitle => '自行创建';
 
   @override
   String get connections_filter_allFilters => '全部筛选';
@@ -127,7 +144,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_mode_around => '围绕单个条目';
 
   @override
-  String get connections_mode_map => '完整图谱';
+  String get connections_mode_map => '全部';
+
+  @override
+  String get connections_appearance_subtitle => '颜色、布局、标签、连线';
+
+  @override
+  String get connections_appearance_title => '外观';
+
+  @override
+  String get connections_mode_aroundHint => '以某个潜伴、潜点、行程或其他内容为中心显示图谱。';
+
+  @override
+  String get connections_mode_mapHint => '现成的图谱，展示潜伴、潜点、行程和装备之间的联系。';
+
+  @override
+  String get connections_whatToShow_title => '显示内容';
 
   @override
   String get connections_preset_centers => '潜店与人';
@@ -158,6 +190,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connections_preset_where => '谁在哪里潜水';
+
+  @override
+  String get connections_presetInfo_gearRoad => '装备、它随行的行程以及你合作过的潜店。';
+
+  @override
+  String get connections_presetInfo_reef => '潜点、物种以及你在那里的潜水类型。';
+
+  @override
+  String get connections_presetInfo_travel => '潜伴、行程和潜点，全部相连。';
+
+  @override
+  String get connections_presetInfo_centers => '潜店以及你在那里一起潜水的潜伴。';
+
+  @override
+  String get connections_presetInfo_gear => '在同一次潜水中使用的装备。';
+
+  @override
+  String get connections_presetInfo_life => '潜点以及你在那里见到的物种。';
+
+  @override
+  String get connections_presetInfo_trips => '你的潜伴以及你们一起去过的行程。';
+
+  @override
+  String get connections_presetInfo_where => '你的潜伴以及你们一起潜过的潜点。';
+
+  @override
+  String get connections_presetInfo_circle => '一起潜过水的潜伴。';
 
   @override
   String get connections_presets_title => '预设';
@@ -63849,10 +63908,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_weightedEdges_body => '连线越粗，表示它连接的两点共同参与的潜水越多。';
 
   @override
-  String get info_term_hops_label => '跳数';
+  String get info_term_hops_label => '范围';
 
   @override
-  String get info_term_hops_body => '视图从所选点向外延伸的连线层数。一跳只显示其直接连接。';
+  String get info_term_hops_body =>
+      '图谱从中心向外延伸的范围。直接显示与其有共同潜水的条目；2 步还会加入与这些条目有共同潜水的条目。';
 
   @override
   String get info_term_lastStop_label => '最后停留';

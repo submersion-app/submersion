@@ -15,7 +15,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get connections_around_centredOn => 'Centré sur';
 
   @override
-  String get connections_around_hops => 'Sauts';
+  String get connections_around_hops => 'Portée';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étapes',
+      one: '$count étape',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Direct';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -97,7 +111,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Plus la ligne est épaisse, plus il y a de plongées.';
 
   @override
-  String get connections_editor_kinds => 'Types';
+  String get connections_editor_kinds => 'Afficher';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -105,15 +119,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Liens';
+  String get connections_editor_links => 'Relier';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Au moins $count plongées communes',
-      one: 'Au moins $count plongée commune',
+      other: 'Seulement s\'ils partagent au moins $count plongées',
+      one: 'Seulement s\'ils partagent au moins $count plongée',
     );
     return '$_temp0';
   }
@@ -123,6 +137,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Carte personnalisée';
+
+  @override
+  String get connections_editor_buildTitle => 'Créez la vôtre';
 
   @override
   String get connections_filter_allFilters => 'Tous les filtres';
@@ -140,7 +157,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get connections_mode_around => 'Autour d\'un élément';
 
   @override
-  String get connections_mode_map => 'Carte complète';
+  String get connections_mode_map => 'Tout';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'Couleur, disposition, étiquettes, traits';
+
+  @override
+  String get connections_appearance_title => 'Apparence';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Centrez la carte sur un binôme, un site, un voyage ou autre chose.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Des cartes toutes prêtes des liens entre vos binômes, sites, voyages et équipement.';
+
+  @override
+  String get connections_whatToShow_title => 'Que montrer';
 
   @override
   String get connections_preset_centers => 'Centres et personnes';
@@ -171,6 +206,42 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connections_preset_where => 'Qui plonge où';
+
+  @override
+  String get connections_presetInfo_gearRoad =>
+      'Le matériel, les voyages où il vous a suivi et les centres de plongée.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Les sites, les espèces et les types de plongée que vous y avez faits.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Binômes, voyages et sites, tous reliés.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'Les centres de plongée et les binômes avec qui vous y avez plongé.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'Le matériel utilisé lors des mêmes plongées.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'Les sites et les espèces que vous y avez vues.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'Vos binômes et les voyages que vous avez faits ensemble.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'Vos binômes et les sites où vous avez plongé ensemble.';
+
+  @override
+  String get connections_presetInfo_circle =>
+      'Les binômes qui ont plongé ensemble.';
 
   @override
   String get connections_presets_title => 'Préréglages';
@@ -68171,11 +68242,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une ligne plus épaisse signifie plus de plongées partagées par les deux points qu\'elle relie.';
 
   @override
-  String get info_term_hops_label => 'Sauts';
+  String get info_term_hops_label => 'Portée';
 
   @override
   String get info_term_hops_body =>
-      'Combien de liens à partir du point choisi la vue atteint. Un saut montre seulement ses connexions directes.';
+      'Jusqu\'où la carte s\'étend depuis son centre. Direct montre ce qui partage une plongée avec lui ; 2 étapes ajoute ce qui partage une plongée avec ceux-ci.';
 
   @override
   String get info_term_lastStop_label => 'Dernier palier';

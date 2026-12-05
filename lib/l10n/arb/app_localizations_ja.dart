@@ -15,7 +15,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_around_centredOn => '中心';
 
   @override
-  String get connections_around_hops => 'ホップ数';
+  String get connections_around_hops => '範囲';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countステップ',
+      one: '$countステップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => '直接';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -85,7 +99,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_caption_thicker => '線が太いほどダイブ本数が多いことを表します。';
 
   @override
-  String get connections_editor_kinds => '種類';
+  String get connections_editor_kinds => '表示';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -93,15 +107,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'リンク';
+  String get connections_editor_links => 'つなぐ';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '共通のダイブ$count本以上',
-      one: '共通のダイブ1本以上',
+      other: '共通のダイブが$count本以上ある場合のみ',
+      one: '共通のダイブが1本以上ある場合のみ',
     );
     return '$_temp0';
   }
@@ -111,6 +125,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'カスタムマップ';
+
+  @override
+  String get connections_editor_buildTitle => '自分で作成';
 
   @override
   String get connections_filter_allFilters => 'すべてのフィルター';
@@ -128,7 +145,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_mode_around => '1つの項目を中心に';
 
   @override
-  String get connections_mode_map => 'マップ全体';
+  String get connections_mode_map => 'すべて';
+
+  @override
+  String get connections_appearance_subtitle => '色、レイアウト、ラベル、線';
+
+  @override
+  String get connections_appearance_title => '外観';
+
+  @override
+  String get connections_mode_aroundHint => 'バディ、サイト、トリップなど1つを中心にマップを表示します。';
+
+  @override
+  String get connections_mode_mapHint => 'バディ、サイト、トリップ、器材のつながりを示す既成のマップです。';
+
+  @override
+  String get connections_whatToShow_title => '表示する内容';
 
   @override
   String get connections_preset_centers => 'ダイブセンターと人';
@@ -159,6 +191,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_preset_where => '誰がどこで潜ったか';
+
+  @override
+  String get connections_presetInfo_gearRoad => '器材と、持って行ったトリップ、利用したダイブセンターです。';
+
+  @override
+  String get connections_presetInfo_reef => 'サイト、生物、そこでのダイブの種類です。';
+
+  @override
+  String get connections_presetInfo_travel => 'バディ、トリップ、サイトをすべてつなげます。';
+
+  @override
+  String get connections_presetInfo_centers => 'ダイブセンターと、そこで一緒に潜ったバディです。';
+
+  @override
+  String get connections_presetInfo_gear => '同じダイブで使った器材です。';
+
+  @override
+  String get connections_presetInfo_life => 'サイトと、そこで見た生物です。';
+
+  @override
+  String get connections_presetInfo_trips => 'バディと、一緒に行ったトリップです。';
+
+  @override
+  String get connections_presetInfo_where => 'バディと、一緒に潜ったサイトです。';
+
+  @override
+  String get connections_presetInfo_circle => '一緒に潜ったバディ同士です。';
 
   @override
   String get connections_presets_title => 'プリセット';
@@ -65264,11 +65323,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '線が太いほど、その線で結ばれた2点が共有するダイブが多いことを示します。';
 
   @override
-  String get info_term_hops_label => 'ホップ数';
+  String get info_term_hops_label => '範囲';
 
   @override
   String get info_term_hops_body =>
-      '選んだ点から何本のつながり先まで表示するかを示します。1ホップでは直接のつながりだけを表示します。';
+      'マップが中心からどこまで広がるかを示します。直接では中心と同じダイブにあるものを、2ステップではさらにそれらと同じダイブにあるものを表示します。';
 
   @override
   String get info_term_lastStop_label => '最終停止';

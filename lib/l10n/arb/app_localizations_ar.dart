@@ -15,7 +15,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_around_centredOn => 'المركز';
 
   @override
-  String get connections_around_hops => 'الخطوات';
+  String get connections_around_hops => 'المدى';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطوة',
+      many: '$count خطوة',
+      few: '$count خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'مباشر';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -100,7 +117,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_caption_thicker => 'الخطوط الأسمك تعني غوصات أكثر.';
 
   @override
-  String get connections_editor_kinds => 'الأنواع';
+  String get connections_editor_kinds => 'إظهار';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -108,18 +125,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'الروابط';
+  String get connections_editor_links => 'ربط';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count غوصة مشتركة على الأقل',
-      many: '$count غوصة مشتركة على الأقل',
-      few: '$count غوصات مشتركة على الأقل',
-      two: 'غوصتان مشتركتان على الأقل',
-      one: 'غوصة مشتركة واحدة على الأقل',
+      other: 'فقط حيث يتشاركان $count غوصة على الأقل',
+      many: 'فقط حيث يتشاركان $count غوصة على الأقل',
+      few: 'فقط حيث يتشاركان $count غوصات على الأقل',
+      two: 'فقط حيث يتشاركان غوصتين على الأقل',
+      one: 'فقط حيث يتشاركان غوصة واحدة على الأقل',
     );
     return '$_temp0';
   }
@@ -129,6 +146,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'خريطة مخصصة';
+
+  @override
+  String get connections_editor_buildTitle => 'أنشئ خريطتك';
 
   @override
   String get connections_filter_allFilters => 'كل عوامل التصفية';
@@ -146,7 +166,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_mode_around => 'حول عنصر واحد';
 
   @override
-  String get connections_mode_map => 'الخريطة الكاملة';
+  String get connections_mode_map => 'الكل';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'اللون والتخطيط والتسميات والخطوط';
+
+  @override
+  String get connections_appearance_title => 'المظهر';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'وسّط الخريطة على رفيق أو موقع أو رحلة أو أي شيء آخر.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'خرائط جاهزة توضح كيف يرتبط رفقاؤك ومواقعك ورحلاتك ومعداتك.';
+
+  @override
+  String get connections_whatToShow_title => 'ما يُعرض';
 
   @override
   String get connections_preset_centers => 'المراكز والأشخاص';
@@ -177,6 +215,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connections_preset_where => 'من يغوص أين';
+
+  @override
+  String get connections_presetInfo_gearRoad =>
+      'المعدات والرحلات التي رافقتك فيها ومراكز الغوص.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'المواقع والأنواع وأنواع الغوص التي قمت بها هناك.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'الرفقاء والرحلات والمواقع، كلها مترابطة.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'مراكز الغوص والرفقاء الذين غصت معهم هناك.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'المعدات التي استخدمتها في الغوصات نفسها.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'المواقع والأنواع التي رأيتها هناك.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'رفقاؤك والرحلات التي قمتم بها معًا.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'رفقاؤك والمواقع التي غصتم فيها معًا.';
+
+  @override
+  String get connections_presetInfo_circle => 'الرفقاء الذين غاصوا معًا.';
 
   @override
   String get connections_presets_title => 'الإعدادات المسبقة';
@@ -69115,11 +69188,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'الخط الأسمك يعني غطسات مشتركة أكثر بين النقطتين اللتين يربطهما.';
 
   @override
-  String get info_term_hops_label => 'القفزات';
+  String get info_term_hops_label => 'المدى';
 
   @override
   String get info_term_hops_body =>
-      'عدد الروابط بعيدًا عن النقطة المختارة التي يصل إليها العرض. قفزة واحدة تعرض اتصالاتها المباشرة فقط.';
+      'مدى امتداد الخريطة من مركزها. يعرض «مباشر» ما يشارك غوصة معه؛ وتضيف «خطوتان» ما يشارك غوصة مع تلك العناصر.';
 
   @override
   String get info_term_lastStop_label => 'التوقف الأخير';
