@@ -21433,6 +21433,23 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'ダイビング以外';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'トリップそのものに保存';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップの写真$count枚をこのダイビングに移動',
+      one: 'トリップの写真$count枚をこのダイビングに移動',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => '写真が見つかりません';
 
   @override
@@ -21440,11 +21457,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => '不明なサイト';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count枚の写真はどのダイブにも照合できませんでした（ダイブ時間外に撮影）';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'ファイルが見つかりません';
@@ -22006,6 +22018,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionSitePictures => 'サイトの写真';
 
   @override
+  String get media_library_sectionTripPictures => 'トリップの写真';
+
+  @override
   String get media_library_sectionEquipmentPictures => '器材の写真';
 
   @override
@@ -22026,6 +22041,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'このサイトを開く';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'トリップ：$name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'このトリップを開く';
 
   @override
   String get media_library_equipmentHeaderHint => 'この器材を開く';
@@ -22132,6 +22155,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'ポイントとのリンクを解除';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'トリップとのリンクを解除';
+
+  @override
   String get media_viewer_unlinkFromGear => '器材とのリンクを解除';
 
   @override
@@ -22142,6 +22168,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkHeldSite => '保存するとこのポイントとのリンクが解除されます';
+
+  @override
+  String get media_viewer_unlinkHeldTrip => '保存するとこのトリップとのリンクが解除されます';
 
   @override
   String get media_viewer_unlinkHeldGear => '保存するとこの器材とのリンクが解除されます';
@@ -35958,6 +35987,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップそのものに保存された写真$count枚も削除されます。元のファイルは変更されません。',
+      one: 'トリップそのものに保存された写真$count枚も削除されます。元のファイルは変更されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -36364,6 +36404,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => '端末のギャラリーをスキャン';
+
+  @override
+  String get trips_photos_addPhotos => '写真を追加';
+
+  @override
+  String get trips_photos_dropUnlockHint => '写真を追加するには、このトリップのロックを解除してください。';
 
   @override
   String get trips_photos_viewAll => 'すべて表示';
@@ -54377,6 +54423,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'ダイビング以外（$count $photoLabel）';
+  }
+
+  @override
   String get trips_gallery_thumbnail_photo => '写真のサムネイル。タップして全画面表示';
 
   @override
@@ -62896,6 +62947,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'サイト';
+
+  @override
+  String get media_library_filter_attachedTrip => 'トリップ';
 
   @override
   String get media_library_filter_attachedEquipment => '器材';

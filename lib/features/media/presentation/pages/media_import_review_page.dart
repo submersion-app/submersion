@@ -164,7 +164,9 @@ class _MediaImportReviewPageState extends ConsumerState<MediaImportReviewPage> {
         return l10n.media_import_review_linkToGear;
       case UnplacedAttachTarget():
         return l10n.media_import_review_unplaced;
-      case null:
+      // The library review never offers a trip; only a trip's own picker
+      // targets one (issue #1746).
+      case TripAttachTarget() || null:
         break;
     }
     if (c.error != null) return c.error!;

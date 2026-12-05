@@ -166,6 +166,27 @@ class _PreparingImport implements MediaImportService {
   ];
 
   @override
+  Future<List<PreparedMedia>> prepareForTrip({
+    required List<AssetInfo> selectedAssets,
+    required String tripId,
+    List<MediaItem> linked = const [],
+  }) async => [
+    for (final a in selectedAssets)
+      (
+        item: MediaItem(
+          id: 'row-${a.id}',
+          tripId: tripId,
+          platformAssetId: a.id,
+          mediaType: MediaType.photo,
+          takenAt: a.createDateTime,
+          createdAt: a.createDateTime,
+          updatedAt: a.createDateTime,
+        ),
+        enrichment: null,
+      ),
+  ];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -381,18 +402,38 @@ void main() {
   group('in a trip page sitting (issue #4527)', () {
     final dive = Dive(id: 'd1', dateTime: DateTime(2026, 3, 26, 10));
 
-    testWidgets('Scan photos asks to add dives first when the trip has none', (
-      tester,
-    ) async {
+    testWidgets('Scan photos on a trip with no dives offers its photos for '
+        'the trip itself, unticked (issue #1746)', (tester) async {
       final session = _tripSitting();
       addTearDown(session.dispose);
+      final photo = AssetInfo(
+        id: 'p1',
+        type: AssetType.image,
+        createDateTime: DateTime(2026, 3, 26, 19),
+        width: 4032,
+        height: 3024,
+      );
       await pumpActionButton(tester, [
         divesForTripProvider('trip-1').overrideWith((ref) async => <Dive>[]),
+        tripMediaRepositoryProvider.overrideWithValue(
+          _FixedTripMediaRepository(const []),
+        ),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+        photoPickerServiceProvider.overrideWithValue(_GrantedPicker([photo])),
+        mediaImportServiceProvider.overrideWithValue(_PreparingImport()),
       ], (context, ref) => scanTripPhotosInSitting(context, ref, session));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Add dives first to link photos'), findsOneWidget);
+      expect(find.text('Add dives first to link photos'), findsNothing);
+      await tester.tap(find.text('Not during a dive'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pumpAndSettle();
+
+      final held = heldTripPhotos(session).single;
+      expect(held.tripId, 'trip-1');
+      expect(held.diveId, isNull);
     });
 
     testWidgets('Scan photos scans the dives the sitting holds, and holds '

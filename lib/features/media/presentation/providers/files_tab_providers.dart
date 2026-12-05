@@ -381,6 +381,12 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
         for (final file in state.files) {
           created.add(await _persistOne(file, unplaced: true));
         }
+      // Photos on a trip itself (issue #1746): owned outright, like a
+      // site's.
+      case TripAttachTarget(:final tripId):
+        for (final file in state.files) {
+          created.add(await _persistOne(file, tripId: tripId));
+        }
       case DiveAttachTarget(:final diveId):
         for (final entry in state.match.matched.entries) {
           for (final file in entry.value) {
@@ -405,7 +411,10 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
                 created.add(await _persistOne(file, siteId: siteId));
               case UnplacedAttachTarget():
                 created.add(await _persistOne(file, unplaced: true));
-              case DiveAttachTarget() || EquipmentAttachTarget() || null:
+              case DiveAttachTarget() ||
+                  EquipmentAttachTarget() ||
+                  TripAttachTarget() ||
+                  null:
                 break;
             }
           }
@@ -448,6 +457,18 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     final rows = <MediaItem>[
       for (final file in state.files)
         await _itemFor(file, id: const Uuid().v4(), siteId: siteId),
+    ];
+    clear();
+    return rows;
+  }
+
+  /// The rows [commit] would write for trip [tripId] itself (issue #1746):
+  /// every staged file, each under a fresh id, built and not written, for
+  /// the trip's sitting that holds them until Save. Clears the staged files.
+  Future<List<MediaItem>> heldTripRows(String tripId) async {
+    final rows = <MediaItem>[
+      for (final file in state.files)
+        await _itemFor(file, id: const Uuid().v4(), tripId: tripId),
     ];
     clear();
     return rows;
@@ -498,6 +519,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     String? siteId,
     String? equipmentId,
     String? observationId,
+    String? tripId,
     bool unplaced = false,
   }) async {
     // Asserted, not just documented: neither mistake announces itself. Both
@@ -505,11 +527,11 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     // ownerless row that shows up in no grid at all, which reads to the user
     // exactly like the import having silently failed.
     assert(
-      [diveId, siteId, equipmentId].where((id) => id != null).length ==
+      [diveId, siteId, equipmentId, tripId].where((id) => id != null).length ==
           (unplaced ? 0 : 1),
       'a Files-tab row belongs to exactly one owner, or none when kept with '
       'no place, got diveId=$diveId siteId=$siteId equipmentId=$equipmentId '
-      'unplaced=$unplaced',
+      'tripId=$tripId unplaced=$unplaced',
     );
     // [ExtractedFile.file] is a dart:io File, so its path is always a
     // filesystem path; the factory decides per platform whether that path
@@ -524,6 +546,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
       siteId: siteId,
       equipmentId: equipmentId,
       observationId: observationId,
+      tripId: tripId,
       retainInLibrary: unplaced,
       mediaType: file.metadata.mimeType.startsWith('video/')
           ? MediaType.video
@@ -562,6 +585,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     String? siteId,
     String? equipmentId,
     String? observationId,
+    String? tripId,
     bool unplaced = false,
   }) async {
     final item = await _itemFor(
@@ -570,6 +594,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
       siteId: siteId,
       equipmentId: equipmentId,
       observationId: observationId,
+      tripId: tripId,
       unplaced: unplaced,
     );
     final saved = await mediaRepository.createMedia(item);

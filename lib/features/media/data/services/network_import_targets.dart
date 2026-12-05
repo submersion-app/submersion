@@ -24,6 +24,10 @@ NetworkInsertRequest _request(
       media: media,
       siteId: siteId,
     ),
+    TripAttachTarget(:final tripId) => NetworkInsertRequest(
+      media: media,
+      tripId: tripId,
+    ),
     EquipmentAttachTarget(:final equipmentId, :final observationId) =>
       NetworkInsertRequest(
         media: media,

@@ -546,6 +546,35 @@ class MediaImportService {
     ];
   }
 
+  /// The rows photos [selectedAssets] would be on trip [tripId] itself
+  /// (issue #1746), for a sitting that holds them until Save: each with the
+  /// trip set and no dive, under a fresh id, with no enrichment. Writes
+  /// nothing. [linked] is the trip's media, its dives' and its own, which
+  /// the picks are deduplicated against as the site import dedupes against
+  /// the site's.
+  Future<List<PreparedMedia>> prepareForTrip({
+    required List<AssetInfo> selectedAssets,
+    required String tripId,
+    List<MediaItem> linked = const [],
+  }) async {
+    final newAssets = await _unlinkedOwnedAssets(
+      selectedAssets,
+      galleryLinks: () async => linked,
+      localPaths: () async => {for (final row in linked) ?row.localPath},
+    );
+    final cloudIds = await _cloudIdsFor(newAssets);
+    return [
+      for (final asset in newAssets)
+        (
+          item: _createMediaItemFromAsset(
+            asset,
+            cloudAssetId: cloudIds[asset.id],
+          ).copyWith(id: const Uuid().v4(), tripId: tripId),
+          enrichment: null,
+        ),
+    ];
+  }
+
   /// The dive import's two-key dedupe for an owner: gallery picks against
   /// the owner's linked rows, desktop picks on the path.
   Future<List<AssetInfo>> _unlinkedOwnedAssets(

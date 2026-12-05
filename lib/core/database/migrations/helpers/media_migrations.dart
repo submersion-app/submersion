@@ -270,6 +270,22 @@ extension MediaMigrations on AppDatabase {
     );
   }
 
+  /// Idempotent DDL for the v417 media.trip_id column plus its lookup index
+  /// (issue #1746): a photo's home on a trip when it belongs to no dive.
+  /// Self-guards on the media table existing; no REFERENCES clause, for the
+  /// same reason as [_assertMediaEquipmentIdColumn].
+  Future<void> _assertMediaTripIdColumn() async {
+    final cols = await customSelect("PRAGMA table_info('media')").get();
+    if (cols.isEmpty) return;
+    final names = cols.map((c) => c.read<String>('name')).toSet();
+    if (!names.contains('trip_id')) {
+      await customStatement('ALTER TABLE media ADD COLUMN trip_id TEXT');
+    }
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_media_trip_id ON media(trip_id)',
+    );
+  }
+
   Future<void> _assertMediaFactClockColumns() async {
     final cols = await customSelect("PRAGMA table_info('media')").get();
     if (cols.isEmpty) return;

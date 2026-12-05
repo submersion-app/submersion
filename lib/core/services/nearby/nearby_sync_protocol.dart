@@ -490,7 +490,7 @@ class NearbySyncProtocol {
     // delete it (issue #5122). A peer that keeps it is sent what was held
     // back before: stamped again, so the watermarks below show it.
     final holdUnplacedMedia =
-        _channel.peer.schemaVersion < heldMediaSchemaVersion;
+        _channel.peer.schemaVersion < heldTripMediaSchemaVersion;
     final released = holdUnplacedMedia ? 0 : await _engine.releaseHeldMedia();
     final mine = await _engine.watermarks();
     var kind = NearbyExportPlanner.decide(mine: mine, peers: theirs);

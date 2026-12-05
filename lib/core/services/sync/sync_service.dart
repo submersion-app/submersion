@@ -3132,10 +3132,16 @@ class SyncService {
           }
           // Held here, or kept with no place and not held yet (it lost its
           // place since the last publish): an older device's sweep or
-          // cascade could send this delete.
+          // cascade could send this delete. A row on a trip (issue #1746)
+          // needs a writer on the trip rung, the stricter test, so it is
+          // checked first and the row read only when it fails.
           if ((entityType == 'media' ||
                   heldMediaChildEntities.contains(entityType)) &&
-              !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+              !isDeliberateHeldMediaDelete(
+                deletion.hlc,
+                _writerSchemas,
+                tripRow: true,
+              )) {
             final mediaId = entityType == 'media'
                 ? recordId
                 : (await _serializer.fetchRecord(
@@ -3144,9 +3150,17 @@ class SyncService {
                       ))?['mediaId']
                       as String?;
             if (mediaId != null) {
-              if (heldMedia.contains(mediaId)) continue;
               final media = await _serializer.fetchRecord('media', mediaId);
-              if (media != null && isUnplacedKeptMediaRow(media)) continue;
+              final tripRow = media?['tripId'] != null;
+              // A build below the trip rung reads a trip photo with a site
+              // as the site's alone, and its site cascade deletes it: the
+              // row stays, whatever else it is linked to.
+              if (tripRow && entityType == 'media') continue;
+              if (tripRow ||
+                  !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+                if (heldMedia.contains(mediaId)) continue;
+                if (media != null && isUnplacedKeptMediaRow(media)) continue;
+              }
             }
           }
           if (pendingByEntity[entityType]?.contains(recordId) == true) {
@@ -3851,6 +3865,8 @@ class SyncService {
       (field: 'siteId', parent: 'diveSites', nullable: true),
       (field: 'equipmentId', parent: 'equipment', nullable: true),
       (field: 'signerId', parent: 'buddies', nullable: true),
+      // v417: the trip a photo belongs to with no dive (issue #1746).
+      (field: 'tripId', parent: 'trips', nullable: true),
     ],
     // All three nullable (onDelete: KeyAction.setNull): the recording
     // outlives a deleted dive, site or equipment item and just loses the

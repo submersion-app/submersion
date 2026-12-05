@@ -351,6 +351,7 @@ class MediaRepository {
               siteId: Value(item.siteId),
               equipmentId: Value(item.equipmentId),
               observationId: Value(item.observationId),
+              tripId: Value(item.tripId),
               filePath: Value(item.filePath ?? ''),
               fileType: Value(mediaTypeToDbString(item.mediaType)),
               platformAssetId: Value(item.platformAssetId),
@@ -495,6 +496,7 @@ class MediaRepository {
             diveId: Value(item.diveId),
             siteId: Value(item.siteId),
             equipmentId: Value(item.equipmentId),
+            tripId: Value(item.tripId),
             filePath: Value(item.filePath ?? ''),
             fileType: Value(mediaTypeToDbString(item.mediaType)),
             platformAssetId: Value(item.platformAssetId),
@@ -2235,8 +2237,13 @@ class MediaRepository {
   /// The equipment arm is what keeps an attached invoice out of the orphan
   /// sweep: it is linked to no dive and no site, so without it every gear
   /// document would be swept as unreferenced (issue #1517).
+  ///
+  /// The trip arm keeps a photo on a trip itself (issue #1746).
   static Expression<bool> isLinkedToLogbook($MediaTable m) =>
-      m.diveId.isNotNull() | m.siteId.isNotNull() | m.equipmentId.isNotNull();
+      m.diveId.isNotNull() |
+      m.siteId.isNotNull() |
+      m.equipmentId.isNotNull() |
+      m.tripId.isNotNull();
 
   /// Splits a dying dive's media (orphan-prevention spec 4.2): `doomed`
   /// rows die with the dive (dive-only; full items because the blob-delete
@@ -2267,7 +2274,10 @@ class MediaRepository {
       // Any surviving link keeps the row: a photo the site gallery still
       // shows, or an invoice still filed against a piece of gear.
       final keep =
-          row.retainInLibrary || row.siteId != null || row.equipmentId != null;
+          row.retainInLibrary ||
+          row.siteId != null ||
+          row.equipmentId != null ||
+          row.tripId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2350,7 +2360,10 @@ class MediaRepository {
     final unlinkIds = <String>[];
     for (final row in rows) {
       final keep =
-          row.retainInLibrary || row.diveId != null || row.equipmentId != null;
+          row.retainInLibrary ||
+          row.diveId != null ||
+          row.equipmentId != null ||
+          row.tripId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2406,7 +2419,10 @@ class MediaRepository {
     final unlinkIds = <String>[];
     for (final row in rows) {
       final keep =
-          row.retainInLibrary || row.diveId != null || row.siteId != null;
+          row.retainInLibrary ||
+          row.diveId != null ||
+          row.siteId != null ||
+          row.tripId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2642,7 +2658,7 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.siteId != null || row.equipmentId != null) {
+      if (row.siteId != null || row.equipmentId != null || row.tripId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);
@@ -2665,7 +2681,7 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.diveId != null || row.equipmentId != null) {
+      if (row.diveId != null || row.equipmentId != null || row.tripId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);
@@ -2687,7 +2703,7 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.diveId != null || row.siteId != null) {
+      if (row.diveId != null || row.siteId != null || row.tripId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);

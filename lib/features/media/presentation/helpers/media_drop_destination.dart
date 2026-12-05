@@ -43,6 +43,7 @@ MediaDropDestination mediaDropDestinationFor(
           ref.read(switch (sectionKey) {
             'sites' => siteListViewModeProvider,
             'equipment' => equipmentListViewModeProvider,
+            'trips' => tripListViewModeProvider,
             _ => diveListViewModeProvider,
           }) ==
           ListViewMode.table,
@@ -125,6 +126,17 @@ MediaDropDestination mediaDropDestinationForRoute({
       return siteId == null
           ? library
           : MediaDropDestination(target: SiteAttachTarget(siteId));
+    // A trip takes photos of its own (issue #1746), held in its open sitting.
+    case 'tripDetail':
+      final tripId = pathParameters['tripId'];
+      return tripId == null
+          ? library
+          : MediaDropDestination(target: TripAttachTarget(tripId));
+    case 'trips':
+      final tripId = isDetailVisible('trips') ? _selectedDetailId(uri) : null;
+      return tripId == null
+          ? library
+          : MediaDropDestination(target: TripAttachTarget(tripId));
     case 'equipmentDetail':
       final equipmentId = pathParameters['equipmentId'];
       return equipmentId == null

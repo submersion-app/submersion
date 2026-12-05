@@ -7,15 +7,26 @@ import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart'
+    as trip_cascade;
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/domain/entities/trip_media_preview.dart';
 
 /// Media of a whole trip, read in one statement rather than one per dive
 /// (issue #3832). Both reads cover the dives [TripRepository.getDiveIdsForTrip]
 /// lists: the trip's and its side trips', limited to [diverId] when given.
+///
+/// They also cover the photos on the trip itself and its side trips (issue
+/// #1746), which no diver filter limits: every profile that sees the trip
+/// sees them.
 class TripMediaRepository {
   AppDatabase get _db => DatabaseService.instance.database;
   final _log = LoggerService.forClass(TripMediaRepository);
+
+  /// A media row `m` on trip `?1` itself or one of its side trips, with no
+  /// dive (issue #1746).
+  static final _tripRowsSql =
+      'm.dive_id IS NULL AND ${tripDivesScopeSql('m', '?1')}';
 
   /// Writes to the one table [getPreview] reads. Narrower than
   /// [MediaRepository.watchMediaChanges] on purpose: opening a photo backfills
@@ -25,9 +36,10 @@ class TripMediaRepository {
       .tableUpdates(TableUpdateQuery.onTable(_db.media))
       .debounce(MediaRepository.changeTickDebounce);
 
-  /// The earliest [tripMediaPreviewLimit] items of each dive, with the counts
-  /// of everything on it, so the row count is capped by the dives however
-  /// many photos the trip holds.
+  /// The earliest [tripMediaPreviewLimit] items of each dive, and of each
+  /// day's photos on the trip itself, with the counts of everything in each,
+  /// so the row count is capped by the dives and days however many photos
+  /// the trip holds.
   ///
   /// Only id and the ranking columns pass through the window functions; the
   /// full rows join back afterwards. A signature row stores its image inline,
@@ -49,23 +61,32 @@ class TripMediaRepository {
           WHERE ${tripDivesScopeSql('dives', '?1')}
           $diverClause
         ),
-        ranked AS (
-          SELECT m.id,
-            ROW_NUMBER() OVER (
-              PARTITION BY m.dive_id
-              ORDER BY m.taken_at IS NULL, m.taken_at, m.id
-            ) AS position,
-            COUNT(*) OVER (PARTITION BY m.dive_id) AS media_count,
-            SUM(m.file_type NOT IN ($nonPhotoTypes))
-              OVER (PARTITION BY m.dive_id) AS photo_count
+        grouped AS (
+          SELECT m.id, m.taken_at, m.file_type,
+            CASE WHEN m.dive_id IS NOT NULL THEN 'd:' || m.dive_id
+              ELSE 't:' || date(COALESCE(m.taken_at, m.created_at) / 1000,
+                'unixepoch')
+            END AS part
           FROM media m
           WHERE m.dive_id IN (SELECT id FROM trip_dives)
+            OR ($_tripRowsSql)
+        ),
+        ranked AS (
+          SELECT g.id, g.part,
+            ROW_NUMBER() OVER (
+              PARTITION BY g.part
+              ORDER BY g.taken_at IS NULL, g.taken_at, g.id
+            ) AS position,
+            COUNT(*) OVER (PARTITION BY g.part) AS media_count,
+            SUM(g.file_type NOT IN ($nonPhotoTypes))
+              OVER (PARTITION BY g.part) AS photo_count
+          FROM grouped g
         )
-        SELECT media.*, ranked.media_count, ranked.photo_count
+        SELECT media.*, ranked.part, ranked.media_count, ranked.photo_count
         FROM ranked
         JOIN media ON media.id = ranked.id
         WHERE ranked.position <= ?
-        ORDER BY media.dive_id, ranked.position
+        ORDER BY ranked.part, ranked.position
       ''',
             variables: [
               Variable.withString(tripId),
@@ -76,24 +97,29 @@ class TripMediaRepository {
           )
           .get();
 
-      final rowsByDive = <String, List<QueryRow>>{};
+      final rowsByPart = <String, List<QueryRow>>{};
       for (final row in rows) {
-        (rowsByDive[row.read<String>('dive_id')] ??= []).add(row);
+        (rowsByPart[row.read<String>('part')] ??= []).add(row);
       }
-      return TripMediaPreview(
-        byDiveId: {
-          for (final MapEntry(key: diveId, value: diveRows)
-              in rowsByDive.entries)
-            diveId: DiveMediaPreview(
-              items: [
-                for (final row in diveRows)
-                  mediaItemFromRow(_db.media.map(row.data)),
-              ],
-              mediaCount: diveRows.first.read<int>('media_count'),
-              photoCount: diveRows.first.read<int>('photo_count'),
-            ),
-        },
-      );
+      final byDiveId = <String, DiveMediaPreview>{};
+      final byDay = <DateTime, DiveMediaPreview>{};
+      for (final partRows in rowsByPart.values) {
+        final items = [
+          for (final row in partRows) mediaItemFromRow(_db.media.map(row.data)),
+        ];
+        final group = DiveMediaPreview(
+          items: items,
+          mediaCount: partRows.first.read<int>('media_count'),
+          photoCount: partRows.first.read<int>('photo_count'),
+        );
+        final diveId = items.first.diveId;
+        if (diveId != null) {
+          byDiveId[diveId] = group;
+        } else {
+          byDay[tripMediaDay(items.first)] = group;
+        }
+      }
+      return TripMediaPreview(byDiveId: byDiveId, byDay: byDay);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get media preview for trip: $tripId',
@@ -103,6 +129,11 @@ class TripMediaRepository {
       rethrow;
     }
   }
+
+  /// How many photos deleting trip [tripId] removes with it (issue #1746):
+  /// see [countTripOnlyMedia] in `trip_media_cascade.dart`.
+  Future<int> countTripOnlyMedia(String tripId) =>
+      trip_cascade.countTripOnlyMedia(_db, tripId);
 
   /// Every media item of the trip with its enrichment, in chronological
   /// order, for the gallery, the viewer and the scan's linked-asset check.
@@ -126,6 +157,7 @@ class TripMediaRepository {
           WHERE ${tripDivesScopeSql('dives', '?1')}
           $diverClause
         )
+        OR ($_tripRowsSql)
         ORDER BY m.taken_at IS NULL, m.taken_at, m.id
       ''',
             variables: [

@@ -22676,6 +22676,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'ليست أثناء غوصة';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'تبقى في الرحلة نفسها';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نقل $count صورة من الرحلة إلى هذه الغوصة',
+      many: 'نقل $count صورة من الرحلة إلى هذه الغوصة',
+      few: 'نقل $count صور من الرحلة إلى هذه الغوصة',
+      two: 'نقل $count صورتين من الرحلة إلى هذه الغوصة',
+      one: 'نقل $count صورة من الرحلة إلى هذه الغوصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'لم يتم العثور على صور';
 
   @override
@@ -22683,11 +22703,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'موقع غوص غير معروف';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count صور لم يمكن مطابقتها مع أي غوصة (تم التقاطها خارج أوقات الغوص)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'الملف غير موجود';
@@ -23269,6 +23284,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_library_sectionSitePictures => 'صور الموقع';
 
   @override
+  String get media_library_sectionTripPictures => 'صور الرحلة';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'صور المعدات';
 
   @override
@@ -23289,6 +23307,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'فتح هذا الموقع';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'الرحلة: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'فتح هذه الرحلة';
 
   @override
   String get media_library_equipmentHeaderHint => 'فتح هذه المعدات';
@@ -23406,6 +23432,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'إلغاء الربط بالموقع';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'إلغاء الربط بالرحلة';
+
+  @override
   String get media_viewer_unlinkFromGear => 'إلغاء الربط بالمعدات';
 
   @override
@@ -23416,6 +23445,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkHeldSite => 'سيُلغى ربطه بهذا الموقع عند الحفظ';
+
+  @override
+  String get media_viewer_unlinkHeldTrip => 'سيُلغى ربطه بهذه الرحلة عند الحفظ';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -38095,6 +38127,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'يزيل أيضًا $count صورة محفوظة في الرحلة نفسها. لا تُمس الملفات الأصلية.',
+      many:
+          'يزيل أيضًا $count صورة محفوظة في الرحلة نفسها. لا تُمس الملفات الأصلية.',
+      few:
+          'يزيل أيضًا $count صور محفوظة في الرحلة نفسها. لا تُمس الملفات الأصلية.',
+      two:
+          'يزيل أيضًا $count صورتين محفوظتين في الرحلة نفسها. لا تُمس الملفات الأصلية.',
+      one:
+          'يزيل أيضًا $count صورة محفوظة في الرحلة نفسها. لا يُمس الملف الأصلي.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -38542,6 +38593,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'مسح معرض الجهاز';
+
+  @override
+  String get trips_photos_addPhotos => 'إضافة صور';
+
+  @override
+  String get trips_photos_dropUnlockHint =>
+      'افتح قفل هذه الرحلة لإضافة صور إليها.';
 
   @override
   String get trips_photos_viewAll => 'عرض الكل';
@@ -57538,6 +57596,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'ليست أثناء غوصة ($count $photoLabel)';
+  }
+
+  @override
   String get trips_gallery_thumbnail_photo =>
       'صورة مصغّرة لصورة. انقر للعرض بملء الشاشة';
 
@@ -66644,6 +66707,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'الموقع';
+
+  @override
+  String get media_library_filter_attachedTrip => 'الرحلة';
 
   @override
   String get media_library_filter_attachedEquipment => 'المعدات';

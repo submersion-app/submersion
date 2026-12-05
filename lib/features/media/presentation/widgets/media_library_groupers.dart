@@ -37,6 +37,15 @@ class SiteGroupHeader extends MediaLibraryGroupHeader {
   final String? siteName;
 }
 
+/// Header for the by-dive mode's group of photos on a trip itself, with no
+/// dive (issue #1746).
+class TripGroupHeader extends MediaLibraryGroupHeader {
+  TripGroupHeader({required this.tripId, this.tripName});
+
+  final String tripId;
+  final String? tripName;
+}
+
 /// Header for the by-dive mode's group of rows attached to an equipment item
 /// but to no dive or site.
 class EquipmentGroupHeader extends MediaLibraryGroupHeader {
@@ -59,8 +68,9 @@ class DateGroupHeader extends MediaLibraryGroupHeader {
 /// Groups an already-sorted page stream by what each row belongs to, in
 /// first-seen order, with header fields taken from the group's first entry.
 ///
-/// A row goes under its dive; with no dive, under the site it is attached
-/// to; with neither, under its equipment item (issue #4149). Rows attached to
+/// A row goes under its dive; with no dive, under its trip (issue #1746);
+/// then under the site it is attached to; then under its equipment item
+/// (issue #4149). Rows attached to
 /// none of them collect into a single Unlinked group appended last.
 List<MediaLibraryGroup> groupByDive(List<MediaLibraryEntry> entries) {
   final groups = <_GroupKey, List<MediaLibraryEntry>>{};
@@ -83,10 +93,11 @@ List<MediaLibraryGroup> groupByDive(List<MediaLibraryEntry> entries) {
 
 typedef _GroupKey = ({_GroupKind kind, String id});
 
-enum _GroupKind { dive, site, equipment }
+enum _GroupKind { dive, trip, site, equipment }
 
 _GroupKey? _groupKeyOf(MediaItem item) {
   if (item.diveId case final id?) return (kind: _GroupKind.dive, id: id);
+  if (item.tripId case final id?) return (kind: _GroupKind.trip, id: id);
   if (item.siteId case final id?) return (kind: _GroupKind.site, id: id);
   if (item.equipmentId case final id?) {
     return (kind: _GroupKind.equipment, id: id);
@@ -101,6 +112,10 @@ MediaLibraryGroupHeader _headerFor(_GroupKey key, MediaLibraryEntry first) =>
         diveNumber: first.diveNumber,
         siteName: first.siteName,
         diveDateTime: first.diveDateTime,
+      ),
+      _GroupKind.trip => TripGroupHeader(
+        tripId: key.id,
+        tripName: first.attachedTripName,
       ),
       _GroupKind.site => SiteGroupHeader(
         siteId: key.id,
