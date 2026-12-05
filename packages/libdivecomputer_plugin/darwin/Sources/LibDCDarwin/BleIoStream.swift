@@ -485,20 +485,12 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
             return Int32(LIBDC_STATUS_IO)
         }
 
-        if writeType == .withResponse {
-            drainSemaphore(writeSemaphore)
-            lastWriteError = nil
-        } else if !peripheral.canSendWriteWithoutResponse {
-            drainSemaphore(writeReadySemaphore)
-            let writeReadyDeadline: DispatchTime =
-                timeoutMs == Int.max ? .distantFuture : .now() + .milliseconds(timeoutMs)
-            let ready = writeReadySemaphore.wait(timeout: writeReadyDeadline)
-            if ready == .timedOut {
-                NativeLogger.w("BleIoStream", category: "BLE",
-                    "write blocked waiting for canSendWriteWithoutResponse")
-                return Int32(LIBDC_STATUS_TIMEOUT)
-            }
+        if writeType == .withoutResponse {
+            return performWriteWithoutResponse(writeData, to: characteristic, actual: actual)
         }
+
+        drainSemaphore(writeSemaphore)
+        lastWriteError = nil
         NativeLogger.d("BleIoStream", category: "BLE",
             "write \(writeType == .withResponse ? "withResponse" : "withoutResponse")"
                 + " \(characteristic.uuid.uuidString)"
@@ -553,6 +545,45 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
         }
 
         actual.pointee = size
+        return Int32(LIBDC_STATUS_SUCCESS)
+    }
+
+    /// Send a command as one or more write-without-response packets.
+    ///
+    /// CoreBluetooth does not fragment a write command, so a value longer than
+    /// the link's payload goes out in pieces, in order (issue #5394). Every
+    /// piece waits for the peripheral to accept more, all against one deadline,
+    /// so a split write never waits longer than libdivecomputer asked for.
+    private func performWriteWithoutResponse(
+        _ writeData: Data, to characteristic: CBCharacteristic,
+        actual: UnsafeMutablePointer<size_t>
+    ) -> Int32 {
+        let limit = peripheral.maximumWriteValueLength(for: .withoutResponse)
+        let chunks = BleWriteChunks.split(writeData, maxLength: limit)
+        if chunks.count > 1 {
+            NativeLogger.d("BleIoStream", category: "BLE",
+                "write: \(writeData.count) bytes exceed the payload of \(limit),"
+                    + " sending \(chunks.count) packets")
+        }
+        let deadline: DispatchTime =
+            timeoutMs == Int.max ? .distantFuture : .now() + .milliseconds(timeoutMs)
+        for chunk in chunks {
+            if !peripheral.canSendWriteWithoutResponse {
+                drainSemaphore(writeReadySemaphore)
+                if writeReadySemaphore.wait(timeout: deadline) == .timedOut {
+                    NativeLogger.w("BleIoStream", category: "BLE",
+                        "write blocked waiting for canSendWriteWithoutResponse")
+                    return Int32(LIBDC_STATUS_TIMEOUT)
+                }
+            }
+            NativeLogger.d("BleIoStream", category: "BLE",
+                "write withoutResponse \(characteristic.uuid.uuidString)"
+                    + " bytes=\(chunk.count)"
+                    + " data=\(Self.hexString(chunk, maxBytes: Self.maxLogBytes))"
+            )
+            peripheral.writeValue(chunk, for: characteristic, type: .withoutResponse)
+        }
+        actual.pointee = writeData.count
         return Int32(LIBDC_STATUS_SUCCESS)
     }
 

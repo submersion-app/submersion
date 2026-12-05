@@ -1196,8 +1196,13 @@ class BleIoStream(
                     "write: ${data.size} bytes exceed the payload of mtu=$mtu," +
                         " sending ${chunks.size} packets")
             }
+            // One deadline for all the pieces, so a split write never waits
+            // longer than libdivecomputer asked for.
+            val deadline = if (timeout == Long.MAX_VALUE) Long.MAX_VALUE else nowMs() + timeout
             for (chunk in chunks) {
-                if (writeLocked(char, g, chunk, withoutResponse, timeout) < 0) return -1
+                val remaining = if (deadline == Long.MAX_VALUE) Long.MAX_VALUE
+                else (deadline - nowMs()).coerceAtLeast(0L)
+                if (writeLocked(char, g, chunk, withoutResponse, remaining) < 0) return -1
             }
             return data.size
         } finally {

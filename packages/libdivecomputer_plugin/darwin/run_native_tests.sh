@@ -31,6 +31,14 @@ swiftc -o "$BUILD_DIR/ble_characteristic_selector_tests" \
 
 "$BUILD_DIR/ble_characteristic_selector_tests"
 
+# Write splitting (issue #5394): a write without response larger than one
+# packet's payload never reaches the computer whole, so it goes out in pieces.
+swiftc -o "$BUILD_DIR/ble_write_chunks_tests" \
+    Sources/LibDCDarwin/BleWriteChunks.swift \
+    Tests/BleWriteChunksTests/main.swift
+
+"$BUILD_DIR/ble_write_chunks_tests"
+
 # BLE connect-failure classification (issue #865): a dive computer whose
 # pairing record has gone stale cannot be repaired from inside the app on Apple
 # platforms, so the failure has to be recognised and handed to the user rather
