@@ -5,7 +5,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 
 /// Lets the user pick between the dives an ambiguous timestamp match
-/// offered, closest entry first. Resolves to the dive id, or null.
+/// offered, best match first (see `TimestampMatch.candidateDiveIds`).
+/// Resolves to the dive id, or null.
 Future<String?> showAmbiguousDiveSheet(
   BuildContext context,
   List<String> candidateDiveIds,
