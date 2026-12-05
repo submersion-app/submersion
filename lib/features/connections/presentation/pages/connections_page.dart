@@ -128,10 +128,10 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
   /// show without a drag, never past [_sheetHalf].
   double? _sheetOpening;
 
-  /// The first map card and the sheet's body, measured once after the
+  /// The first row of map cards and the sheet's body, measured once after the
   /// first phone layout: [_sheetToFirstCards] is only a guess, and a longer
   /// translated hint or a larger text size pushes the cards further down.
-  final GlobalKey _firstMapsKey = GlobalKey();
+  final List<GlobalKey> _firstMapsKeys = [GlobalKey(), GlobalKey()];
   final GlobalKey _sheetBodyKey = GlobalKey();
   bool _sheetFitScheduled = false;
 
@@ -140,11 +140,17 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
   /// (Around mode, another tab) or already fit.
   void _fitSheetToFirstMaps(double bodyHeight) {
     if (!mounted || !_sheet.isAttached || bodyHeight <= 0) return;
-    final card = _firstMapsKey.currentContext?.findRenderObject();
     final body = _sheetBodyKey.currentContext?.findRenderObject();
-    if (card is! RenderBox || body is! RenderBox) return;
-    if (!card.hasSize || !body.hasSize) return;
-    final cardBottom = card.localToGlobal(Offset(0, card.size.height)).dy;
+    if (body is! RenderBox || !body.hasSize) return;
+    // Cards in a row keep their own heights, so the row ends at the lowest.
+    double? cardBottom;
+    for (final key in _firstMapsKeys) {
+      final card = key.currentContext?.findRenderObject();
+      if (card is! RenderBox || !card.hasSize) continue;
+      final bottom = card.localToGlobal(Offset(0, card.size.height)).dy;
+      if (cardBottom == null || bottom > cardBottom) cardBottom = bottom;
+    }
+    if (cardBottom == null) return;
     final needed = cardBottom - body.localToGlobal(Offset.zero).dy + Spacing.s8;
     final fit = (needed / bodyHeight)
         .clamp(_sheetInitial, _sheetHalf)
@@ -628,7 +634,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
           viewTab: ViewTab(
             graph: graph,
             groupCount: _groups.count,
-            firstMapsKey: _firstMapsKey,
+            firstMapsKeys: _firstMapsKeys,
           ),
           graph: graph,
           scrollController: scrollController,

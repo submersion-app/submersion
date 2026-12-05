@@ -15,14 +15,14 @@ class ViewTab extends ConsumerWidget {
     super.key,
     required this.graph,
     this.groupCount = 0,
-    this.firstMapsKey,
+    this.firstMapsKeys = const [],
   });
 
   final ConnectionGraph graph;
 
-  /// Passed to the first map card, so the page can open the phone sheet
-  /// far enough to show the first row of maps.
-  final GlobalKey? firstMapsKey;
+  /// Passed to the first row of map cards, so the page can open the phone
+  /// sheet far enough to show that row.
+  final List<GlobalKey> firstMapsKeys;
 
   /// Groups label propagation found in [graph], for the highlight key.
   final int groupCount;
@@ -39,7 +39,7 @@ class ViewTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WhatToShowSection(graph: graph, firstMapsKey: firstMapsKey),
+        WhatToShowSection(graph: graph, firstMapsKeys: firstMapsKeys),
         // No table view reads the colours, so Appearance is Graph only.
         if (graphView) ...[
           const Divider(height: Spacing.s24),

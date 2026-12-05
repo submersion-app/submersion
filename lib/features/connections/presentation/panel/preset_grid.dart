@@ -40,11 +40,12 @@ String presetLabel(AppLocalizations l10n, String id) => switch (id) {
 };
 
 class PresetGrid extends ConsumerWidget {
-  const PresetGrid({super.key, this.firstCardKey});
+  const PresetGrid({super.key, this.firstRowKeys = const []});
 
-  /// Put on the first card, so the page can measure where the first row
-  /// of maps ends and open the phone sheet far enough to show it.
-  final GlobalKey? firstCardKey;
+  /// Put on the cards of the first row, in order, so the page can measure
+  /// where that row ends (its cards need not be the same height) and open
+  /// the phone sheet far enough to show it.
+  final List<GlobalKey> firstRowKeys;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,7 +82,7 @@ class PresetGrid extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _CardGrid(cards: builtIn, firstCardKey: firstCardKey),
+        _CardGrid(cards: builtIn, keys: firstRowKeys),
         // Right under the built-in maps it describes, so saved maps never
         // come between a card and its line.
         if (description != null) ...[
@@ -105,10 +106,12 @@ class PresetGrid extends ConsumerWidget {
 
 /// Two cards to a row.
 class _CardGrid extends StatelessWidget {
-  const _CardGrid({required this.cards, this.firstCardKey});
+  const _CardGrid({required this.cards, this.keys = const []});
 
   final List<Widget> cards;
-  final GlobalKey? firstCardKey;
+
+  /// Keys for the leading cards, one each.
+  final List<GlobalKey> keys;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +124,7 @@ class _CardGrid extends StatelessWidget {
           children: [
             for (final (i, c) in cards.indexed)
               SizedBox(
-                key: i == 0 ? firstCardKey : null,
+                key: i < keys.length ? keys[i] : null,
                 width: width,
                 child: c,
               ),

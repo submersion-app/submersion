@@ -1192,8 +1192,10 @@ void main() {
       ) async {
         await _pump(tester, size: size);
         await tester.pumpAndSettle();
-        final card = find.byKey(const ValueKey('preset-circle'));
-        expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
+        for (final id in const ['circle', 'where']) {
+          final card = find.byKey(ValueKey('preset-$id'));
+          expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
+        }
       });
     }
 
@@ -1204,8 +1206,10 @@ void main() {
         const size = Size(390, 844);
         await _pump(tester, size: size, locale: Locale(locale));
         await tester.pumpAndSettle();
-        final card = find.byKey(const ValueKey('preset-circle'));
-        expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
+        for (final id in const ['circle', 'where']) {
+          final card = find.byKey(ValueKey('preset-$id'));
+          expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
+        }
       });
     }
   });

@@ -14,7 +14,7 @@
 
 - Twelve locales: ar, de, en, es, fr, he, hu, it, ja, nl, pt, zh. Every new or changed string is translated in each; no English left in a non-English ARB.
 - ARB files are feature-grouped: insert each new key next to a neighbouring `connections_` key in the same group, in every file.
-- Arabic plurals carry zero, one, two, few, many and other branches; an `=1{}` branch must print `{count}`, never a literal digit.
+- Arabic plurals carry `=1`, `two`, `few`, `many` and `other` branches, as the locale's other plurals do (guarded by `test/l10n/arabic_plural_categories_test.dart`); in French and Portuguese an `=1{}` branch prints `{count}`, never a literal digit, because that branch also covers zero there.
 - `info_*_body` strings stay at two sentences or fewer in every locale.
 - No em-dash or en-dash punctuation in any string or comment.
 - UI colours, type and spacing from `docs/developer/ui-conventions.md`; no literals.
