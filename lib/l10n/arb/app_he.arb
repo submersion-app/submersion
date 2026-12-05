@@ -4845,6 +4845,7 @@
   "equipment_serviceClocks_title": "שעוני טיפולים",
   "equipment_serviceClocks_addClock": "הוספת שעון",
   "equipment_serviceClocks_logService": "רישום טיפול",
+  "equipment_serviceClocks_logButton": "רישום",
   "equipment_serviceClocks_edit": "עריכת מרווחים",
   "equipment_serviceClocks_pause": "השהיה",
   "equipment_serviceClocks_resume": "המשך",

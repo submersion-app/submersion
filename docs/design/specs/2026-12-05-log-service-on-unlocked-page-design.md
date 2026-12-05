@@ -52,7 +52,9 @@ should not need just to add a record.
   once, and the card title takes the changed dot. Page Save writes it; Cancel
   drops it.
 - **Service clocks, closed card:** each clock row (evaluated, unconfigured and
-  paused alike, as in the open editor) has a compact Log button that opens
+  paused alike, as in the open editor) has a compact Log button, under the
+  row's dates rather than beside its name (a trailing button broke long
+  German kind names mid-word on a 360-wide phone; Eric picked this), that opens
   `showLogServiceDialog` with that clock's service kind and holds the record.
   The row's verdict follows the held record before Save, as the closed card
   already evaluates held records.

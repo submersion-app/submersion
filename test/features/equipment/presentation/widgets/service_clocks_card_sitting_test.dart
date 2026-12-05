@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
@@ -46,8 +47,10 @@ void main() {
     updatedAt: at,
   );
 
+  late AppDatabase db;
+
   setUp(() async {
-    final db = await setUpTestDatabase();
+    db = await setUpTestDatabase();
     addTearDown(SyncCoordinator.reset);
     await db.customStatement(
       "INSERT INTO service_kinds (id, name, default_interval_days, "
@@ -148,6 +151,108 @@ void main() {
 
   Finder dueRow(String kindName) =>
       find.ancestor(of: find.text(kindName), matching: find.byType(ListTile));
+
+  group('Log on a closed card in the unlocked page (issue #5381)', () {
+    /// A clock row of each kind: evaluated, enabled with no interval, paused.
+    ServiceClockSnapshot rowsOfEachKind() => ServiceClockSnapshot(
+      schedules: [
+        clock('s1', 'k-annual'),
+        clock('su', 'k-o2'),
+        clock('sp', 'k-o2').copyWith(enabled: false),
+      ],
+      records: const [],
+      evaluate: (schedules, records) => [
+        ServiceClockStatus(
+          schedule: schedules.first,
+          kind: annual,
+          anchor: at,
+          dueDate: DateTime(2027, 1, 1),
+          severity: ServiceClockSeverity.ok,
+          now: at,
+        ),
+      ],
+    );
+
+    /// The unlocked page's sitting, its service records read.
+    Future<EditSession<EquipmentItem>> liveSitting() async {
+      final session = EditSession(apex);
+      addTearDown(() {
+        if (!session.isDisposed) session.dispose();
+      });
+      await gearItemServiceRecordsList.load(session);
+      return session;
+    }
+
+    Finder logOn(String scheduleId) =>
+        find.byKey(ValueKey('service-clock-log-$scheduleId'));
+
+    testWidgets('every clock row offers Log', (tester) async {
+      await pump(
+        tester,
+        ValueNotifier(await liveSitting()),
+        snapshot: rowsOfEachKind,
+      );
+
+      expect(logOn('s1'), findsOneWidget);
+      expect(logOn('su'), findsOneWidget);
+      expect(logOn('sp'), findsOneWidget);
+      // Under the row's dates, not beside the name: a trailing button
+      // squeezed a long German kind name until it broke mid-word.
+      for (final tile in tester.widgetList<ListTile>(find.byType(ListTile))) {
+        expect(tile.trailing, isNull);
+      }
+      final name = tester.getRect(find.text('Yearly reg check'));
+      final log = tester.getRect(logOn('s1'));
+      expect(log.top, greaterThanOrEqualTo(name.bottom));
+    });
+
+    testWidgets("Log holds a record of the row's kind and writes nothing", (
+      tester,
+    ) async {
+      final session = await liveSitting();
+      await pump(tester, ValueNotifier(session), snapshot: rowsOfEachKind);
+
+      await tester.tap(logOn('s1'));
+      await tester.pumpAndSettle();
+      // The dialog opens on the clock's kind, so Add needs no pick.
+      expect(find.text('Add Service Record'), findsOneWidget);
+      await tester.ensureVisible(find.text('Add').last);
+      await tester.tap(find.text('Add').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add Service Record'), findsNothing);
+      final held = gearItemServiceRecordsList.current(session)!;
+      expect(held.map((r) => r.serviceKindId), ['k-annual']);
+      final stored = await db
+          .customSelect('SELECT COUNT(*) AS n FROM service_records')
+          .getSingle();
+      expect(stored.read<int>('n'), 0);
+    });
+
+    testWidgets('a locked page offers no Log', (tester) async {
+      await pump(tester, ValueNotifier(null), snapshot: rowsOfEachKind);
+
+      expect(logOn('s1'), findsNothing);
+    });
+
+    testWidgets('a sitting being saved offers no Log', (tester) async {
+      final session = await liveSitting();
+      session.freeze();
+      await pump(tester, ValueNotifier(session), snapshot: rowsOfEachKind);
+
+      expect(logOn('s1'), findsNothing);
+    });
+
+    testWidgets('a sitting that has not read its records offers no Log', (
+      tester,
+    ) async {
+      final session = EditSession(apex);
+      addTearDown(session.dispose);
+      await pump(tester, ValueNotifier(session), snapshot: rowsOfEachKind);
+
+      expect(logOn('s1'), findsNothing);
+    });
+  });
 
   testWidgets('a closed card shows the clocks the sitting holds, evaluated, '
       'not the stored ones', (tester) async {

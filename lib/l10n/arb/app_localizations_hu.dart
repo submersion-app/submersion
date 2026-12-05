@@ -16815,6 +16815,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'Szerviz rögzítése';
 
   @override
+  String get equipment_serviceClocks_logButton => 'Rögzítés';
+
+  @override
   String get equipment_serviceClocks_edit => 'Intervallumok szerkesztése';
 
   @override

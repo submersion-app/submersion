@@ -16848,6 +16848,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'Wartung erfassen';
 
   @override
+  String get equipment_serviceClocks_logButton => 'Erfassen';
+
+  @override
   String get equipment_serviceClocks_edit => 'Intervalle bearbeiten';
 
   @override

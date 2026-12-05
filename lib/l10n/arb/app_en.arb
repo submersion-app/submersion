@@ -10201,6 +10201,10 @@
   "equipment_serviceClocks_title": "Service clocks",
   "equipment_serviceClocks_addClock": "Add clock",
   "equipment_serviceClocks_logService": "Log service",
+  "equipment_serviceClocks_logButton": "Log",
+  "@equipment_serviceClocks_logButton": {
+    "description": "Short verb on a button beside each service clock while a gear item's page is unlocked; logs a service of that clock's kind. Keep it to one short word: the full action is in the tooltip."
+  },
   "equipment_serviceClocks_edit": "Edit intervals",
   "equipment_serviceClocks_pause": "Pause",
   "equipment_serviceClocks_resume": "Resume",

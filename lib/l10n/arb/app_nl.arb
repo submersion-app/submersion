@@ -5126,6 +5126,7 @@
   "equipment_serviceClocks_title": "Serviceintervallen",
   "equipment_serviceClocks_addClock": "Interval toevoegen",
   "equipment_serviceClocks_logService": "Service registreren",
+  "equipment_serviceClocks_logButton": "Registreren",
   "equipment_serviceClocks_edit": "Intervallen bewerken",
   "equipment_serviceClocks_pause": "Pauzeren",
   "equipment_serviceClocks_resume": "Hervatten",

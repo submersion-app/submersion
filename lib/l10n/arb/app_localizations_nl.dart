@@ -16759,6 +16759,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'Service registreren';
 
   @override
+  String get equipment_serviceClocks_logButton => 'Registreren';
+
+  @override
   String get equipment_serviceClocks_edit => 'Intervallen bewerken';
 
   @override

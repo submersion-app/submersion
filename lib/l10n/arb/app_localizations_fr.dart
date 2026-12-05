@@ -16895,6 +16895,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'Enregistrer un entretien';
 
   @override
+  String get equipment_serviceClocks_logButton => 'Enregistrer';
+
+  @override
   String get equipment_serviceClocks_edit => 'Modifier les intervalles';
 
   @override

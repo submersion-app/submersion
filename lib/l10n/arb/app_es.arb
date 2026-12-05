@@ -5126,6 +5126,7 @@
   "equipment_serviceClocks_title": "Intervalos de mantenimiento",
   "equipment_serviceClocks_addClock": "Añadir intervalo",
   "equipment_serviceClocks_logService": "Registrar mantenimiento",
+  "equipment_serviceClocks_logButton": "Registrar",
   "equipment_serviceClocks_edit": "Editar intervalos",
   "equipment_serviceClocks_pause": "Pausar",
   "equipment_serviceClocks_resume": "Reanudar",

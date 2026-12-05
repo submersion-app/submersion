@@ -16077,6 +16077,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_serviceClocks_logService => '记录维护';
 
   @override
+  String get equipment_serviceClocks_logButton => '记录';
+
+  @override
   String get equipment_serviceClocks_edit => '编辑间隔';
 
   @override
