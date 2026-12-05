@@ -368,13 +368,13 @@ void main() {
   // A later removal re-zeroed the re-parsed series, so a revert of only
   // what did not change since keeps it, and its old series with it: both
   // would be two strands of one computer.
-  test('a revert that skips changes since keeps the old series out while '
-      'its replacement stays', () async {
+  test('a revert that keeps the changed replacement leaves the earlier '
+      'profile demoted', () async {
     await addComputer('c1');
     await addSource('s1', computerId: 'c1', isPrimary: true);
     final recording = await addSeries('s1', computerId: 'c1', isPrimary: true);
-    // An edit the re-parse keeps, whose lineage names the recording: the
-    // re-parse clears that link, and putting it back needs the recording.
+    // The recording must stay in history as the edit's parent when the
+    // re-parse makes its replacement active.
     await profileSeries.insertSeries(
       diveId: 'dive',
       sourceId: 's1',

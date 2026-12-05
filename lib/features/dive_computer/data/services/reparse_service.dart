@@ -1065,32 +1065,35 @@ class ReparseService {
           s,
     ];
     final replacedIds = {for (final s in replaced) s.id};
-    final wasLive = replaced.any((s) => s.isPrimary);
+    final liveParents = {
+      for (final s in series)
+        if (s.isPrimary && parentRecordings.contains(s.id)) s.id,
+    };
+    final wasLive = liveParents.isNotEmpty || replaced.any((s) => s.isPrimary);
     final insertLive = (isPrimary || wasLive) && !liveEditKept;
     final samples = [
       for (final s in parsed.samples) _sampleFromParsed(s, timeOffset),
     ];
     // Replacement is not a new selection. In particular, a demoted
     // secondary recording can still be its source's most recent choice.
-    final activation = await _profileSeries.latestActivation(
-      diveId,
-      replacedIds,
-    );
+    final activation = await _profileSeries.latestActivation(diveId, {
+      ...replacedIds,
+      ...liveParents,
+    });
     await _profileSeries.deleteByIds(replacedIds.toList());
 
     // History points at the actual samples. Keep the original intact so undo
     // can return to it. An identical parse is already present, and a changed
     // parse is a separate recording beneath the diver's selection.
-    if (!insertLive &&
-        await _profileSeries.anySeriesMatches(parentRecordings, samples)) {
-      return;
-    }
+    final matchingParents = insertLive ? liveParents : parentRecordings;
+    if (await _profileSeries.anySeriesMatches(matchingParents, samples)) return;
+    if (insertLive) await _profileSeries.demoteSeries(liveParents);
     await _profileSeries.insertSeries(
       diveId: diveId,
       computerId: computerId,
       sourceId: sourceId,
       isPrimary: insertLive,
-      activatedAt: replacedIds.isEmpty || liveEditKept
+      activatedAt: (activation == null && replacedIds.isEmpty) || liveEditKept
           ? const Value.absent()
           : Value(activation),
       isEdit: false,
@@ -1201,7 +1204,9 @@ class ReparseService {
     return (
       ids: {for (final s in edits) s.id},
       parentRecordings: parentRecordings,
-      anyLive: edits.any((s) => s.isPrimary),
+      anyLive: edits.any(
+        (s) => s.isPrimary && !parentRecordings.contains(s.id),
+      ),
     );
   }
 

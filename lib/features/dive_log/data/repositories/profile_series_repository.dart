@@ -562,6 +562,16 @@ class ProfileSeriesRepository {
     now: now,
   );
 
+  /// Demotes the selected live rows, retaining their samples and lineage.
+  Future<int> demoteSeries(Set<String> ids) async {
+    if (ids.isEmpty) return 0;
+    return _setPrimary(
+      (table) => table.id.isIn(ids) & table.isPrimary.equals(true),
+      value: false,
+      now: null,
+    );
+  }
+
   /// Sets `is_primary` on the series [sourceId] or [computerId] own.
   ///
   /// Ownership is the FK first, then the pre-v154 computer convention for
