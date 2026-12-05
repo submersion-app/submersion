@@ -161,6 +161,27 @@ void main() {
     expect(find.text('BARE Velocity'), findsNothing);
   });
 
+  testWidgets("shows each model's pages, and one left goes back", (
+    tester,
+  ) async {
+    final linked = catalogueOf([
+      a.copyWith(
+        links: const EquipmentCatalogueLinks(product: 'https://example.com/a'),
+      ),
+      b,
+    ]);
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: linked,
+      location: compare('a,b'),
+      size: const Size(1200, 900),
+    );
+    expect(find.text('Product page'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('compare-remove-b')));
+    await tester.pumpAndSettle();
+    expect(find.text('Compare models'), findsNothing);
+  });
+
   testWidgets('drops ids this device lacks', (tester) async {
     await pumpCatalogueRoute(
       tester,

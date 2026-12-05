@@ -95,6 +95,14 @@ void main() {
       expect(preview.data, isNot(contains('漢' * 400)));
     });
 
+    testWidgets('Cancel posts nothing', (tester) async {
+      final harness = await open(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(harness.launched, isEmpty);
+      expect(find.byKey(const ValueKey('correction-field')), findsNothing);
+    });
+
     testWidgets('refuses an empty suggested value', (tester) async {
       final harness = await open(tester);
       await tester.tap(find.byKey(const ValueKey('suggest-open')));
@@ -161,6 +169,22 @@ void main() {
       expect(query['maker'], 'Kraken Sports');
       expect(query['model'], 'Hydra 3000');
       expect(query['type'], 'Light (light)');
+    });
+
+    testWidgets('asks for a maker and a model before opening', (tester) async {
+      final harness = await pumpCatalogueRoute(
+        tester,
+        catalogue: catalogue,
+        location: '/equipment/catalogue?type=light&q=zzz',
+      );
+      await tester.tap(find.text('Suggest a model'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('new-model-model')), '');
+      await tester.tap(find.byKey(const ValueKey('suggest-open')));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter the maker'), findsOneWidget);
+      expect(find.text('Enter the model'), findsOneWidget);
+      expect(harness.launched, isEmpty);
     });
 
     testWidgets("from an item, with only the model's specs, as ticked", (

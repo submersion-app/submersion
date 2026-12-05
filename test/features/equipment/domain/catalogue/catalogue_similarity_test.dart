@@ -110,6 +110,13 @@ void main() {
     expect(_ids(similarCatalogueRecords(c, t)), ['z-close', 'a-one']);
   });
 
+  test('equal distance from other makers goes by name', () {
+    final z = _rec('z-name', 'Zulu', {'lumens': 1000});
+    final a = _rec('a-name', 'Alpha', {'lumens': 1000});
+    final c = _catalogue([target, z, a]);
+    expect(_ids(similarCatalogueRecords(c, target)), ['a-name', 'z-name']);
+  });
+
   test('two zeros are equal', () {
     final t = _rec('t', 'X', {'lumens': 0});
     final z = _rec('z', 'Y', {'lumens': 0});

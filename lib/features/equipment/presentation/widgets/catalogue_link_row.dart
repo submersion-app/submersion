@@ -28,8 +28,11 @@ class CatalogueLinkRow extends ConsumerWidget {
             Icon(Icons.open_in_new, size: 18, color: theme.colorScheme.primary),
             const SizedBox(width: Spacing.s12),
             Expanded(
+              // One line: Compare lays its rows out at a fixed height.
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.primary,
                 ),

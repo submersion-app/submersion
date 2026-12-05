@@ -229,6 +229,67 @@ void main() {
     expect(_row('bigblue-al1200np'), findsOneWidget);
   });
 
+  testWidgets('a maker narrows the list, and Any maker widens it again', (
+    tester,
+  ) async {
+    await pumpCatalogueRoute(tester, catalogue: catalogue, location: _lights);
+    await tester.tap(find.byKey(const ValueKey('catalogue-maker-light')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mares').last);
+    await tester.pumpAndSettle();
+    expect(_row('mares-eos'), findsOneWidget);
+    expect(_row('bigblue-al1200np'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('catalogue-maker-light')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Any maker').last);
+    await tester.pumpAndSettle();
+    expect(_row('bigblue-al1200np'), findsOneWidget);
+  });
+
+  testWidgets('sorts by a spec either way, and back to name', (tester) async {
+    final sorted = catalogueOf([
+      catalogueLight('low', 'Alpha', 'Low', attributes: {'lumens': 500}),
+      catalogueLight('high', 'Zulu', 'High', attributes: {'lumens': 3000}),
+    ]);
+    double top(String id) => tester.getTopLeft(_row(id)).dy;
+    await pumpCatalogueRoute(tester, catalogue: sorted, location: _lights);
+    expect(top('low'), lessThan(top('high')));
+    Future<void> choose(String label) async {
+      await tester.tap(find.byKey(const ValueKey('catalogue-sort')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(CheckedPopupMenuItem<String>, label),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Lumens');
+    expect(top('high'), lessThan(top('low')));
+    await choose('Low to high');
+    expect(top('low'), lessThan(top('high')));
+    await choose('Name');
+    expect(top('low'), lessThan(top('high')));
+  });
+
+  testWidgets("Can't find opens a suggestion with the type and maker", (
+    tester,
+  ) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: '$_lights&maker=Mares',
+    );
+    await tester.tap(find.text("Can't find your model? Suggest it"));
+    await tester.pumpAndSettle();
+    final maker = tester.widget<TextField>(
+      find.byKey(const ValueKey('new-model-maker')),
+    );
+    expect(maker.controller!.text, 'Mares');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('new-model-maker')), findsNothing);
+  });
+
   testWidgets('a long name fits a phone without overflow', (tester) async {
     final long = catalogueOf([
       catalogueLight(

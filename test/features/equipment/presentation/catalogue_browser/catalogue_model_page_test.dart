@@ -238,6 +238,52 @@ void main() {
     expect(find.byType(CatalogueModelPage), findsOneWidget);
   });
 
+  testWidgets('an undated source says who gives what', (tester) async {
+    final undated = catalogueOf([
+      const EquipmentCatalogueRecord(
+        id: 'old',
+        manufacturer: 'Mares',
+        model: 'Old',
+        type: EquipmentType.light,
+        attributes: {'lumens': 300},
+        sources: [
+          EquipmentCatalogueSource(
+            publisher: CataloguePublisher.thirdParty,
+            fields: {'manufacturer', 'model', 'equipmentType', 'links.manual'},
+          ),
+        ],
+      ),
+    ]);
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: undated,
+      location: '/equipment/catalogue/old',
+    );
+    expect(find.text('From a third party'), findsOneWidget);
+    expect(find.textContaining('Gives '), findsOneWidget);
+    expect(find.textContaining('Manual'), findsWidgets);
+  });
+
+  testWidgets('in pick mode a similar model opens with Use this model', (
+    tester,
+  ) async {
+    EquipmentCatalogueRecord? picked;
+    await pumpCatalogueWidget(
+      tester,
+      catalogue: catalogue,
+      child: CatalogueModelPage(
+        recordId: 'bigblue-al1200np',
+        onPick: (record) => picked = record,
+      ),
+    );
+    await tester.scrollUntilVisible(find.text('Kraken Sports Hydra 1500'), 300);
+    await tester.tap(find.text('Kraken Sports Hydra 1500'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Use this model'), 300);
+    await tester.tap(find.text('Use this model'));
+    expect(picked, close);
+  });
+
   testWidgets('a long name fits a phone', (tester) async {
     final long = catalogueOf([
       catalogueLight(
