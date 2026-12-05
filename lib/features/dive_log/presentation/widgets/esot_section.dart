@@ -32,7 +32,7 @@ class EsotSection extends StatelessWidget {
   final bool stacked;
 
   /// How far through the dive the profile cursor is, 0 to 1. In [stacked]
-  /// rows the diving days the dive added fill by it.
+  /// rows the diving days the dive is on fill by it.
   final double? selectedProgress;
 
   const EsotSection({
@@ -100,7 +100,9 @@ class EsotSection extends StatelessWidget {
     if (stacked) {
       final start = status.start.dose;
       final atCursor = cursor == null ? '' : '${cursor.toStringAsFixed(0)} / ';
-      final added = status.addedDays.clamp(0, run.days);
+      // The days the dive is on fill as the cursor moves; the days before
+      // them are the prior part.
+      final added = status.diveDays.clamp(0, run.days);
       final priorDays = run.days - added;
       final progress = selectedProgress?.clamp(0.0, 1.0);
       // A run past its allowance is drawn against its own days, so the days

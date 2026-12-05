@@ -273,35 +273,52 @@ void main() {
     });
   });
 
-  group('days a dive adds to the run', () {
-    int added(List<EsotDive> dives, String id) => esotStatusFor(
+  group('the diving days a dive is on', () {
+    int days(List<EsotDive> dives, String id) => esotStatusFor(
       dives: dives,
       diveId: id,
       windowStart: _windowStart,
-    )!.addedDays;
+    )!.diveDays;
 
-    test('the first counted dive of a day adds that day', () {
+    test('a counted dive is on its day', () {
       final dives = [_dive('a', _at(1, 9)), _dive('b', _at(2, 9))];
-      expect(added(dives, 'a'), 1);
-      expect(added(dives, 'b'), 1);
+      expect(days(dives, 'a'), 1);
+      expect(days(dives, 'b'), 1);
     });
 
-    test('a second dive on a counted day adds none', () {
+    test('a later dive on a counted day is on that day too', () {
       final dives = [_dive('a', _at(1, 9)), _dive('b', _at(1, 14))];
-      expect(added(dives, 'b'), 0);
+      expect(days(dives, 'b'), 1);
     });
 
-    test('an air dive adds none', () {
+    test('an air dive is on no counted day', () {
       final dives = [_dive('a', _at(1, 9), gas: EsotGas.air)];
-      expect(added(dives, 'a'), 0);
+      expect(days(dives, 'a'), 0);
     });
 
-    test('a dive across midnight adds both days', () {
+    test('an air dive on a day another dive counts is on none either', () {
+      final dives = [
+        _dive('a', _at(1, 9)),
+        _dive('b', _at(1, 14), gas: EsotGas.air),
+      ];
+      expect(days(dives, 'b'), 0);
+    });
+
+    test('a dive across midnight is on both days', () {
       final dives = [_dive('a', _at(1, 23, 30), minutes: 60)];
-      expect(added(dives, 'a'), 2);
+      expect(days(dives, 'a'), 2);
     });
 
-    test('the first day of a new run adds one', () {
+    test('a gauge or rebreather dive counts its day', () {
+      final dives = [
+        _dive('a', _at(1, 9), gas: EsotGas.unknown),
+        _dive('b', _at(2, 9), gas: EsotGas.rebreather),
+      ];
+      expect(days(dives, 'a'), 1);
+      expect(days(dives, 'b'), 1);
+    });
+
+    test('the first day of a new run is its only day', () {
       final dives = [
         _dive('a', _at(1, 9)),
         _dive('b', _at(2, 9)),
@@ -313,7 +330,7 @@ void main() {
         windowStart: _windowStart,
       )!;
       expect(status.run.days, 1);
-      expect(status.addedDays, 1);
+      expect(status.diveDays, 1);
     });
   });
 

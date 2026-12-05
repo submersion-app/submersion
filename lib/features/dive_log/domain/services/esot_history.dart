@@ -50,20 +50,21 @@ class EsotStatus extends Equatable {
   /// The run of diving days, read for the dive's last day.
   final EsotRun run;
 
-  /// Counted diving days the dive added to [run]: 0 for an air dive or one
-  /// on a day already counted, 2 for a dive across midnight.
-  final int addedDays;
+  /// The counted diving days in [run] the dive is on: 1 for a dive that is
+  /// not open-circuit air (even when an earlier dive already counted its
+  /// day), 2 for one across midnight, 0 for an air dive.
+  final int diveDays;
 
   const EsotStatus({
     required this.esot,
     required this.start,
     required this.end,
     required this.run,
-    this.addedDays = 0,
+    this.diveDays = 0,
   });
 
   @override
-  List<Object?> get props => [esot, start, end, run, addedDays];
+  List<Object?> get props => [esot, start, end, run, diveDays];
 }
 
 /// The ESOT status of the dive [diveId] among [dives], which hold every dive
@@ -127,8 +128,6 @@ void _fold({
       dive.entry.month,
       dive.entry.day,
     );
-    // The run as this dive found it: empty if it had ended by then.
-    final daysBefore = run.asOf(entryDay).days;
     for (
       var day = entryDay;
       !day.isAfter(lastDay);
@@ -152,7 +151,13 @@ void _fold({
       start: start,
       end: end,
       run: run,
-      addedDays: run.days - daysBefore,
+      diveDays: dive.gas.countsAsDivingDay
+          ? run.countedDays
+                .where(
+                  (day) => !day.isBefore(entryDay) && !day.isAfter(lastDay),
+                )
+                .length
+          : 0,
     );
     if (onDive(dive, status)) return;
   }

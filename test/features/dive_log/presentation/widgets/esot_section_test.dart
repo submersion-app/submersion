@@ -24,10 +24,10 @@ EsotStatus _status({
   double highest = 267,
   bool isMinimum = false,
   bool rebreather = false,
-  int addedDays = 1,
+  int diveDays = 1,
 }) => EsotStatus(
   esot: esot,
-  addedDays: addedDays,
+  diveDays: diveDays,
   start: EsotDose(dose: start, exposureHours: 1, isMinimum: isMinimum),
   end: EsotDose(
     dose: start + esot,
@@ -249,7 +249,7 @@ void main() {
 
     testWidgets('a dive across midnight fills both its days', (tester) async {
       await tester.pumpWidget(
-        section(_status(addedDays: 2), stacked: true, at: 10, progress: 0.75),
+        section(_status(diveDays: 2), stacked: true, at: 10, progress: 0.75),
       );
       expect(find.text('+2 days this dive'), findsOneWidget);
       expect(find.text('Prior: 1 day'), findsOneWidget);
@@ -259,9 +259,11 @@ void main() {
       );
     });
 
-    testWidgets('a dive that added no day has nothing to fill', (tester) async {
+    testWidgets('an air dive is on no counted day, so nothing fills', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        section(_status(addedDays: 0), stacked: true, at: 10, progress: 0.5),
+        section(_status(diveDays: 0), stacked: true, at: 10, progress: 0.5),
       );
       expect(find.text('Prior: 3 days'), findsOneWidget);
       expect(find.text('+0 days this dive'), findsOneWidget);

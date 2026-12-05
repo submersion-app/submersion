@@ -534,7 +534,7 @@ class CompactO2ToxicityPanel extends StatelessWidget {
   final double? selectedEsot;
 
   /// How far through the dive the profile cursor is, from 0 at entry to 1
-  /// at exit: the diving days the dive added fill by it.
+  /// at exit: the diving days the dive is on fill by it.
   final double? selectedProgress;
 
   /// Whether to wrap content in a Card
