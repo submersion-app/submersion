@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
@@ -25,6 +26,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_marker_painter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_painter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_geometry.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_hidden_metrics.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_lift.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_values.dart';
@@ -175,6 +177,11 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
               ),
           ],
         );
+    final hidesNdl = watchHiddenComputerMetrics(
+      ref,
+      _diveId,
+      analysis,
+    ).contains(ComputerMetric.ndl);
     final units = ref.watch(unitFormatterProvider);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -192,6 +199,7 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
       chartProfile: profile,
       analysis: analysis,
       cursorIndex: cursor,
+      hidesNdl: hidesNdl,
     );
     final selectedSeconds =
         cursor != null && cursor >= 0 && cursor < profile.length
@@ -250,7 +258,7 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
       fillColors: GasColors.gradientColors(depthColor),
       from: widget.morphFrom,
       morph: condense,
-      ndlCurve: analysis?.ndlCurve,
+      ndlCurve: hidesNdl ? null : analysis?.displayNdlCurve,
       ceilingCurve: analysis?.ceilingCurve,
       decoZoneCurve: showDecoZone ? analysis?.decoZoneCurve : null,
       decoStopCurve: hidesStops ? null : analysis?.decoStopCurve,

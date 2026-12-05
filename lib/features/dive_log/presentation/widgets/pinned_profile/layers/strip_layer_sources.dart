@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/data/services/estimated_tank_pressure_synthesizer.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -69,6 +71,7 @@ class StripLayerInputs {
     this.plan,
     this.otherSources = const [],
     this.species,
+    this.hiddenComputerMetrics = const {},
   });
 
   /// The series the chart draws (the active source's).
@@ -92,6 +95,9 @@ class StripLayerInputs {
   /// The species selected in the Marine life card, or null (issue #5092).
   final SpeciesProfileHighlight? species;
 
+  /// The lines the full chart leaves out for this source (#5299).
+  final Set<ComputerMetric> hiddenComputerMetrics;
+
   /// Whether every input is the same object as [other]'s, so data built
   /// from one serves the other.
   bool sameAs(StripLayerInputs other) =>
@@ -107,6 +113,7 @@ class StripLayerInputs {
       identical(findings, other.findings) &&
       identical(plan, other.plan) &&
       identical(species, other.species) &&
+      setEquals(hiddenComputerMetrics, other.hiddenComputerMetrics) &&
       _sameList(otherSources, other.otherSources);
 
   static bool _sameList<T>(List<T> a, List<T> b) {
@@ -127,6 +134,7 @@ PinnedStripLayerData buildStripLayerData(
   final profile = inputs.profile;
   if (profile.length < 2) return PinnedStripLayerData.empty;
   final analysis = inputs.analysis;
+  final hidden = inputs.hiddenComputerMetrics;
   final end = profile.last.timestamp;
   Color colorOf(ProfileMetric metric) => style.palette.colorOf(metric);
 
@@ -169,8 +177,9 @@ PinnedStripLayerData buildStripLayerData(
     indexed(
       StripLayer.cns,
       ProfileMetric.cns,
-      analysis?.cnsCurve,
+      hidden.contains(ComputerMetric.cns) ? null : analysis?.displayCnsCurve,
       min: ProfileMetricBands.cns.min,
+      breakAtNull: true,
     ),
     indexed(
       StripLayer.surfaceGf,
@@ -184,7 +193,12 @@ PinnedStripLayerData buildStripLayerData(
     indexed(
       StripLayer.gtr,
       ProfileMetric.gtr,
-      [for (final s in analysis?.gtrCurve ?? const <int?>[]) s?.toDouble()],
+      hidden.contains(ComputerMetric.gtr)
+          ? null
+          : [
+              for (final s in analysis?.gtrCurve ?? const <int?>[])
+                s?.toDouble(),
+            ],
       min: ProfileMetricBands.gtr.min,
       max: ProfileMetricBands.gtr.fixedMax,
       breakAtNull: true,
@@ -198,7 +212,12 @@ PinnedStripLayerData buildStripLayerData(
     indexed(
       StripLayer.tts,
       ProfileMetric.tts,
-      [for (final s in analysis?.ttsCurve ?? const <int>[]) s.toDouble()],
+      hidden.contains(ComputerMetric.tts)
+          ? null
+          : [
+              for (final s in analysis?.displayTtsCurve ?? const <int?>[])
+                s?.toDouble(),
+            ],
       min: ProfileMetricBands.tts.min,
       maxFloor: ProfileMetricBands.tts.fixedMax,
     ),
