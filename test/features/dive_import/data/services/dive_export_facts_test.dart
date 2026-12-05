@@ -1,0 +1,139 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory(setup: registerAppSqlFunctions));
+    await db.customSelect('SELECT 1').get();
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> addDive(
+    String id, {
+    String? computerId,
+    String? siteId,
+    String? hlc,
+    int updatedAt = 4242,
+  }) => db
+      .into(db.dives)
+      .insert(
+        DivesCompanion.insert(
+          id: id,
+          diveDateTime: 0,
+          computerId: Value(computerId),
+          siteId: Value(siteId),
+          hlc: Value(hlc),
+          createdAt: 1,
+          updatedAt: updatedAt,
+        ),
+      );
+
+  Future<void> addSite(String id, {String? hlc, int updatedAt = 1}) => db
+      .into(db.diveSites)
+      .insert(
+        DiveSitesCompanion.insert(
+          id: id,
+          name: id,
+          hlc: Value(hlc),
+          createdAt: 1,
+          updatedAt: updatedAt,
+        ),
+      );
+
+  Future<void> addComputer(String id, String manufacturer, String model) => db
+      .into(db.diveComputers)
+      .insert(
+        DiveComputersCompanion.insert(
+          id: id,
+          name: model,
+          manufacturer: Value(manufacturer),
+          model: Value(model),
+          createdAt: 1,
+          updatedAt: 1,
+        ),
+      );
+
+  Future<void> addSource(String diveId, String computerId) => db
+      .into(db.diveDataSources)
+      .insert(
+        DiveDataSourcesCompanion.insert(
+          id: 'src-$diveId-$computerId',
+          diveId: diveId,
+          computerId: Value(computerId),
+          importedAt: DateTime.utc(2024),
+          createdAt: DateTime.utc(2024),
+        ),
+      );
+
+  test('reads the version of a dive from a dive computer', () async {
+    await addComputer('perdix', 'Shearwater', 'Perdix');
+    await addDive('d1', computerId: 'perdix');
+
+    final facts = await readDiveExportFacts(db, 'd1');
+
+    expect(facts!.syncVersion, 4242 * 1000000);
+    expect(facts.recordedByAppleWatch, isFalse);
+  });
+
+  test('takes the version from the HLC, not the editing clock', () async {
+    await addDive(
+      'd1',
+      hlc: const Hlc(1000, 5, 'node').toString(),
+      updatedAt: 999999,
+    );
+
+    expect((await readDiveExportFacts(db, 'd1'))!.syncVersion, 1000000005);
+  });
+
+  test('moves the version with a later edit of the site', () async {
+    await addSite('reef', hlc: const Hlc(2000, 1, 'node').toString());
+    await addDive(
+      'd1',
+      siteId: 'reef',
+      hlc: const Hlc(1000, 5, 'node').toString(),
+    );
+
+    expect((await readDiveExportFacts(db, 'd1'))!.syncVersion, 2000000001);
+  });
+
+  test('keeps the dive version when the site changed earlier', () async {
+    await addSite('reef', updatedAt: 10);
+    await addDive(
+      'd1',
+      siteId: 'reef',
+      hlc: const Hlc(1000, 5, 'node').toString(),
+    );
+
+    expect((await readDiveExportFacts(db, 'd1'))!.syncVersion, 1000000005);
+  });
+
+  test('sees an Apple Watch that recorded the dive', () async {
+    await addComputer('watch', 'Apple', 'Apple Watch');
+    await addDive('d1', computerId: 'watch');
+
+    expect((await readDiveExportFacts(db, 'd1'))!.recordedByAppleWatch, isTrue);
+  });
+
+  test('sees an Apple Watch merged in as another source', () async {
+    await addComputer('perdix', 'Shearwater', 'Perdix');
+    await addComputer('watch', 'Apple', 'Apple Watch');
+    await addDive('d1', computerId: 'perdix');
+    await addSource('d1', 'perdix');
+    await addSource('d1', 'watch');
+
+    expect((await readDiveExportFacts(db, 'd1'))!.recordedByAppleWatch, isTrue);
+  });
+
+  test('is null for a dive that is gone', () async {
+    expect(await readDiveExportFacts(db, 'gone'), isNull);
+  });
+}

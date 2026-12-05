@@ -88,4 +88,49 @@ void main() {
     expect(n.state.metricsDiverId, isNull);
     expect(notifier().state.autoImportDiverId, isNull);
   });
+
+  group('Save dives to Apple Health (issue #2931)', () {
+    final since = DateTime.utc(2026, 11, 30);
+
+    test('binds the diver and the first date, across a restart', () async {
+      await notifier().enableExport('a', since: since);
+
+      final reopened = notifier();
+      expect(reopened.state.exportDiverId, 'a');
+      expect(reopened.state.exportSince, since);
+    });
+
+    test('leaves the other switches alone', () async {
+      final n = notifier();
+      await n.enableAutoImport('b');
+
+      await n.enableExport('a', since: since);
+      await n.disableExport();
+
+      expect(n.state.autoImportDiverId, 'b');
+      expect(n.state.exportDiverId, isNull);
+      expect(n.state.exportSince, isNull);
+      expect(notifier().state.exportSince, isNull);
+    });
+
+    test('a backfill moves the first date back', () async {
+      final n = notifier();
+      await n.enableExport('a', since: since);
+
+      await n.setExportSince(DateTime.utc(2025, 1, 1));
+
+      expect(notifier().state.exportSince, DateTime.utc(2025, 1, 1));
+    });
+
+    test('turns off when its diver is gone', () async {
+      await notifier().enableExport('a', since: since);
+      divers = {'b'};
+
+      final reopened = notifier();
+      await reopened.verifyBoundDivers();
+
+      expect(reopened.state.exportDiverId, isNull);
+      expect(reopened.state.exportSince, isNull);
+    });
+  });
 }

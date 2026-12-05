@@ -1,0 +1,35 @@
+import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_runner.dart';
+import 'package:submersion/features/dive_import/data/services/healthkit_export_service.dart';
+import 'package:submersion/features/dive_import/domain/services/health_export_service.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+/// Saving dives to Apple Health (issue #2931): iOS and iPadOS only, like the
+/// import. Null elsewhere.
+final healthExportServiceProvider = Provider<HealthExportService?>((ref) {
+  if (!HostPlatform.isIOS) return null;
+  return HealthKitExportService();
+});
+
+// no-tick: the records are device preferences, read when asked for.
+final healthExportRecordStoreProvider = Provider<HealthExportRecordStore>(
+  (ref) => HealthExportRecordStore(ref.watch(sharedPreferencesProvider)),
+);
+
+final healthExportRunnerProvider = Provider<HealthExportRunner?>((ref) {
+  final service = ref.watch(healthExportServiceProvider);
+  if (service == null) return null;
+  final dives = ref.watch(diveRepositoryProvider);
+  return HealthExportRunner(
+    service: service,
+    records: ref.watch(healthExportRecordStoreProvider),
+    loadDive: dives.getDiveById,
+    loadFacts: (id) =>
+        readDiveExportFacts(DatabaseService.instance.database, id),
+  );
+});

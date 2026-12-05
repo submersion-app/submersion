@@ -4,18 +4,47 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
-/// Which diver each Apple Health switch belongs to (issue #637), on this
-/// device. Null means off. A switch is bound to the diver who turned it on,
-/// so nothing from Health is written to another diver's dives when the app
-/// switches divers.
+/// Which diver each Apple Health switch belongs to (issues #637, #2931), on
+/// this device. Null means off. A switch is bound to the diver who turned it
+/// on, so nothing from Health is written to another diver's dives, and no
+/// other diver's dives are saved to Health, when the app switches divers.
 class HealthSettings {
-  const HealthSettings({this.autoImportDiverId, this.metricsDiverId});
+  const HealthSettings({
+    this.autoImportDiverId,
+    this.metricsDiverId,
+    this.exportDiverId,
+    this.exportSince,
+  });
 
   /// "Import Apple Watch dives automatically".
   final String? autoImportDiverId;
 
   /// "Heart rate, recovery and sleep" from Apple Health on dives.
   final String? metricsDiverId;
+
+  /// "Save dives to Apple Health".
+  final String? exportDiverId;
+
+  /// The first day saved to Apple Health, as a wall-clock-UTC midnight: the
+  /// day the switch was turned on, or earlier after a backfill. Set exactly
+  /// when [exportDiverId] is.
+  final DateTime? exportSince;
+
+  HealthSettings copyWith({
+    String? Function()? autoImportDiverId,
+    String? Function()? metricsDiverId,
+    String? Function()? exportDiverId,
+    DateTime? Function()? exportSince,
+  }) => HealthSettings(
+    autoImportDiverId: autoImportDiverId == null
+        ? this.autoImportDiverId
+        : autoImportDiverId(),
+    metricsDiverId: metricsDiverId == null
+        ? this.metricsDiverId
+        : metricsDiverId(),
+    exportDiverId: exportDiverId == null ? this.exportDiverId : exportDiverId(),
+    exportSince: exportSince == null ? this.exportSince : exportSince(),
+  );
 }
 
 /// The Apple Health switches, kept in SharedPreferences: they describe this
@@ -25,29 +54,50 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
     this._prefs, {
     required Future<bool> Function(String diverId) diverExists,
   }) : _diverExists = diverExists,
-       super(
-         HealthSettings(
-           autoImportDiverId: _prefs.getString(
-             SettingsKeys.healthAutoImportDiver,
-           ),
-           metricsDiverId: _prefs.getString(SettingsKeys.healthMetricsDiver),
-         ),
-       );
+       super(_read(_prefs));
 
   final SharedPreferences _prefs;
   final Future<bool> Function(String diverId) _diverExists;
 
+  static HealthSettings _read(SharedPreferences prefs) {
+    final exportDiver = prefs.getString(SettingsKeys.healthExportDiver);
+    final sinceMillis = prefs.getInt(SettingsKeys.healthExportSince);
+    final bound = exportDiver != null && sinceMillis != null;
+    return HealthSettings(
+      autoImportDiverId: prefs.getString(SettingsKeys.healthAutoImportDiver),
+      metricsDiverId: prefs.getString(SettingsKeys.healthMetricsDiver),
+      exportDiverId: bound ? exportDiver : null,
+      exportSince: bound
+          ? DateTime.fromMillisecondsSinceEpoch(sinceMillis, isUtc: true)
+          : null,
+    );
+  }
+
   Future<void> enableAutoImport(String diverId) =>
-      _set(autoImport: diverId, metrics: state.metricsDiverId);
+      _set(state.copyWith(autoImportDiverId: () => diverId));
 
   Future<void> disableAutoImport() =>
-      _set(autoImport: null, metrics: state.metricsDiverId);
+      _set(state.copyWith(autoImportDiverId: () => null));
 
   Future<void> enableMetrics(String diverId) =>
-      _set(autoImport: state.autoImportDiverId, metrics: diverId);
+      _set(state.copyWith(metricsDiverId: () => diverId));
 
   Future<void> disableMetrics() =>
-      _set(autoImport: state.autoImportDiverId, metrics: null);
+      _set(state.copyWith(metricsDiverId: () => null));
+
+  /// Saves [diverId]'s dives from [since], a wall-clock-UTC midnight.
+  Future<void> enableExport(String diverId, {required DateTime since}) => _set(
+    state.copyWith(exportDiverId: () => diverId, exportSince: () => since),
+  );
+
+  Future<void> disableExport() =>
+      _set(state.copyWith(exportDiverId: () => null, exportSince: () => null));
+
+  /// Moves the first saved day, for a backfill. Ignored while off.
+  Future<void> setExportSince(DateTime since) async {
+    if (state.exportDiverId == null) return;
+    await _set(state.copyWith(exportSince: () => since));
+  }
 
   /// Turns off a switch whose diver no longer exists (deleted, or merged
   /// into another profile), so nothing is written for them. The lookups
@@ -55,30 +105,55 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
   /// turned on or off meanwhile keeps that change, and only a switch still
   /// bound to the missing diver is cleared.
   Future<void> verifyBoundDivers() async {
-    final autoImport = state.autoImportDiverId;
-    final metrics = state.metricsDiverId;
-    final autoImportGone =
-        autoImport != null && !await _diverExists(autoImport);
-    final metricsGone = metrics != null && !await _diverExists(metrics);
-    if (!autoImportGone && !metricsGone) return;
+    final before = state;
+    Future<bool> gone(String? id) async =>
+        id != null && !await _diverExists(id);
+    final autoImportGone = await gone(before.autoImportDiverId);
+    final metricsGone = await gone(before.metricsDiverId);
+    final exportGone = await gone(before.exportDiverId);
+    if (!autoImportGone && !metricsGone && !exportGone) return;
     final now = state;
+    bool still(bool isGone, String? was, String? current) =>
+        isGone && current == was;
+    final clearExport = still(
+      exportGone,
+      before.exportDiverId,
+      now.exportDiverId,
+    );
     await _set(
-      autoImport: autoImportGone && now.autoImportDiverId == autoImport
-          ? null
-          : now.autoImportDiverId,
-      metrics: metricsGone && now.metricsDiverId == metrics
-          ? null
-          : now.metricsDiverId,
+      now.copyWith(
+        autoImportDiverId:
+            still(
+              autoImportGone,
+              before.autoImportDiverId,
+              now.autoImportDiverId,
+            )
+            ? () => null
+            : null,
+        metricsDiverId:
+            still(metricsGone, before.metricsDiverId, now.metricsDiverId)
+            ? () => null
+            : null,
+        exportDiverId: clearExport ? () => null : null,
+        exportSince: clearExport ? () => null : null,
+      ),
     );
   }
 
-  Future<void> _set({String? autoImport, String? metrics}) async {
-    state = HealthSettings(
-      autoImportDiverId: autoImport,
-      metricsDiverId: metrics,
-    );
-    await _write(SettingsKeys.healthAutoImportDiver, autoImport);
-    await _write(SettingsKeys.healthMetricsDiver, metrics);
+  Future<void> _set(HealthSettings next) async {
+    state = next;
+    await _write(SettingsKeys.healthAutoImportDiver, next.autoImportDiverId);
+    await _write(SettingsKeys.healthMetricsDiver, next.metricsDiverId);
+    await _write(SettingsKeys.healthExportDiver, next.exportDiverId);
+    final since = next.exportSince;
+    if (since == null) {
+      await _prefs.remove(SettingsKeys.healthExportSince);
+    } else {
+      await _prefs.setInt(
+        SettingsKeys.healthExportSince,
+        since.millisecondsSinceEpoch,
+      );
+    }
   }
 
   Future<void> _write(String key, String? value) async {

@@ -41540,13 +41540,49 @@ class AppLocalizationsHu extends AppLocalizations {
       'Hozzáadja a szívfrekvenciát minden merülés alatt és után, az éjszakai HRV-t és az előtte lévő alvást.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Merülések mentése az Apple Healthbe';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Az új és szerkesztett merülések búvárkodás edzésként jelennek meg az Apple Healthben és a Fitneszben. Elégetett energia nem kerül mentésre, így alig számítanak bele a Mozgás körbe.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Merülések ettől: $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Korábbi merülések mentése is';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Válaszd ki az első dátumot, amelytől merüléseket mentsünk';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Merülések mentése az Apple Healthbe: $done / $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Mentve: $saved. Kihagyva: $skipped.';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'Sikertelen: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Kinek: $name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'Egészségügyi adatait helyben, ezen az eszközön tároljuk, és soha nem osztjuk meg harmadik felekkel. A Submersion csak olvassa az Apple HealthKit adatait, és nem ír vissza adatot a HealthKitbe.';
+      'Egészségügyi adatait helyben, ezen az eszközön tároljuk, és soha nem osztjuk meg harmadik felekkel. A Submersion olvassa az Apple HealthKit adatait, és csak azokat a merüléseket írja bele, amelyeket ott mentesz.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -45901,6 +45937,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Szívfrekvencia hozzáadása az Apple Healthből';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Engedélyezd a Submersionnek az edzések mentését: Beállítások > Adatvédelem és biztonság > Egészség';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'A merülések Apple Healthbe mentéséhez iOS vagy iPadOS 17 vagy újabb szükséges';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

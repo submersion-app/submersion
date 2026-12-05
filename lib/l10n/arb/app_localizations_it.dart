@@ -41784,13 +41784,49 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiunge la frequenza cardiaca durante e dopo ogni immersione, l\'HRV notturna e il sonno precedente.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Salva le immersioni in Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Le immersioni nuove e modificate diventano allenamenti di immersione in Apple Health e Fitness. Non viene salvata l\'energia bruciata, quindi contano poco per l\'anello Movimento.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Immersioni dal $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Salva anche le immersioni precedenti';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Scegli la prima data da cui salvare le immersioni';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Salvataggio in Apple Health: $done di $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Salvate: $saved. Saltate: $skipped.';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'Non riuscite: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Per: $name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'I tuoi dati sanitari sono archiviati localmente su questo dispositivo e non vengono mai condivisi con terze parti. Submersion legge soltanto i dati da Apple HealthKit e non scrive alcun dato in HealthKit.';
+      'I tuoi dati sanitari sono archiviati localmente su questo dispositivo e non vengono mai condivisi con terze parti. Submersion legge i dati da Apple HealthKit e vi scrive solo le immersioni che salvi lì.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -46178,6 +46214,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Aggiungi frequenza cardiaca da Apple Health';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Consenti a Submersion di salvare gli allenamenti in Impostazioni > Privacy e sicurezza > Salute';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Per salvare le immersioni in Apple Health serve iOS o iPadOS 17 o successivo';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

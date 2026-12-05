@@ -41099,13 +41099,47 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds heart rate during and after each dive, overnight HRV and the sleep before it.';
 
   @override
+  String get settings_appleHealth_export_title => 'Save dives to Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Dives from $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => 'Also save earlier dives';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Choose the first date to save dives from';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Saving dives to Apple Health: $done of $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Saved: $saved. Skipped: $skipped.';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'Failed: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'For: $name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'Your health data is stored locally on this device and is never shared with third parties. Submersion only reads data from Apple HealthKit and does not write any data back to HealthKit.';
+      'Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -45429,6 +45463,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Add heart rate from Apple Health';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Allow Submersion to save workouts in Settings > Privacy & Security > Health';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Saving dives to Apple Health needs iOS or iPadOS 17 or later';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {
