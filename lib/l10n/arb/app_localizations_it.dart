@@ -5720,6 +5720,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get common_action_back => 'Indietro';
 
   @override
+  String get common_hint_backToSummary => 'Torna al riepilogo';
+
+  @override
   String get common_action_cancel => 'Annulla';
 
   @override

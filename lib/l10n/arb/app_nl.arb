@@ -1612,6 +1612,7 @@
   "settings_manage_preDiveChecklists": "Pre-dive checklists",
   "settings_manage_preDiveChecklists_subtitle": "Buddychecks, CCR-opbouwlijsten, uitrusting inpakken",
   "common_action_back": "Terug",
+  "common_hint_backToSummary": "Terug naar het overzicht",
   "common_action_cancel": "Annuleren",
   "common_action_clearRating": "Beoordeling wissen",
   "common_action_close": "Sluiten",

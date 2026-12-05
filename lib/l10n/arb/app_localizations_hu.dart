@@ -5704,6 +5704,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_action_back => 'Vissza';
 
   @override
+  String get common_hint_backToSummary => 'Vissza az összegzéshez';
+
+  @override
   String get common_action_cancel => 'Mégse';
 
   @override
