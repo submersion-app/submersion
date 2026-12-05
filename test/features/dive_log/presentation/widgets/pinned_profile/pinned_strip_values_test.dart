@@ -170,7 +170,7 @@ void main() {
       expect((v.deco as StopSlot).depthMeters, 6);
     });
 
-    test('in deco with no stops listed gives unknown', () {
+    test('in deco with no stop in the ascent plan says so (#5296)', () {
       final inDeco = analysis.copyWith(
         decoStatuses: [for (var i = 0; i < 5; i++) _status(ndl: -1)],
       );
@@ -179,7 +179,7 @@ void main() {
         analysis: inDeco,
         cursorIndex: 2,
       )!;
-      expect(v.deco, isA<UnknownDecoSlot>());
+      expect(v.deco, isA<NoStopDecoSlot>());
     });
 
     test('no analysis: time and depth only, ppO2 null, deco unknown', () {
