@@ -129,6 +129,9 @@ Probed on 2026-12-04:
   request). Outside US coverage it returns a small fully transparent PNG.
 - **OpenSeaMap.** `https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png`
   answers with transparent PNGs. No published usage or bulk policy found.
+- **Web app.** All three new sources send `Access-Control-Allow-Origin`
+  (Esri and OpenSeaMap `*`, NOAA echoes the origin), so the layers work in
+  the web build too; it has no offline downloads to worry about.
 - **FMTC 10.1.1** downloads a region from a `TileLayer` that has either a
   `urlTemplate` or `wmsOptions`, so NOAA tiles can be downloaded with the
   same machinery.
@@ -188,10 +191,11 @@ stay on top so buoys are never hidden.
 A parameter says whether the map shows overlays. Maps with
 `MapCornerControls` (the layers menu) show all of them. Thumbnails (site
 list tile, GPS track thumbnail, empty-state maps and the like) get the
-basemap only. Two small maps sit between those: the 200 px map card on the
-site detail page and the catalogue site map strip have no layers menu, but
-both show depth today, so they keep depth contours (when the switch is on)
-and get no NOAA charts or seamarks (my call). Every place that hosts
+basemap only. One small map sits between those: the 200 px map card on the
+site detail page has no layers menu but shows depth today, so it keeps depth
+contours (when the switch is on) and gets no NOAA charts or seamarks (my
+call). The catalogue site map strip has the layers menu, so it shows every
+overlay like any other map with one. Every place that hosts
 `BathymetryDepthOverlayLayer` today keeps showing depth when the switch is
 on, now through the viewport layer, and that old site-anchored layer is
 removed.
@@ -308,8 +312,10 @@ a line and the exact collision rule are the builder's.
 ### Attribution
 
 `MapAttribution` lists the basemap's credit plus one line per overlay that is
-switched on and shown on that map. The bathymetry source credits already on
-the licences page stay there; Esri Ocean, OpenSeaMap and NOAA join them.
+switched on and shown on that map. The app has no licences page listing map
+credits, so the map's attribution is where Esri Ocean, OpenSeaMap and NOAA
+are credited; depth contours add no map credit (the bathymetry sources are
+credited where the seascape already shows them).
 
 ### Offline
 
@@ -390,7 +396,7 @@ Calls I made, marked "(my call)" above:
 
 - depth draws from zoom 12, loads at most 16 squares per view, 4 at a time
 - downloaded depth is pinned to its region, up to 400 squares each
-- the site detail map card and the catalogue strip keep depth only
+- the site detail map card keeps depth only
 - the 3D seascape drapes Ocean Base, without labels, when Nautical is chosen
 - Auto contour levels take their step from the fixed range and continue
   past it
