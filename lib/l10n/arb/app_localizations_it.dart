@@ -10375,6 +10375,20 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A $count immersioni mancano le condizioni',
+      one: 'A 1 immersione mancano le condizioni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'Recupera le condizioni';
+
+  @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
     return 'Il raggruppamento per viaggio è disattivato con l\'ordinamento per $sortName';
   }

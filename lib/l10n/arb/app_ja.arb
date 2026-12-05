@@ -3190,6 +3190,8 @@
   "siteMatchReview_sourceBundled": "インポート",
   "siteMatchReview_noNearbySite": "付近にサイトなし",
   "importSummary_matchSitesButton": "{count}本のダイブをサイトと照合",
+  "importSummary_conditionsMissing": "{count, plural, =1{1本のダイブにコンディションがありません} other{{count}本のダイブにコンディションがありません}}",
+  "importSummary_fetchConditions": "コンディションを取得",
   "diveLog_listPage_groupingPausedBySort": "「{sortName}」で並べ替え中はトリップのグループ化がオフになります",
   "diveLog_listPage_groupingPausedAction": "日付で並べ替え",
   "diveLog_listPage_menuGroupTrips": "トリップでグループ化",

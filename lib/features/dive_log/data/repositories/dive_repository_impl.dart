@@ -1351,6 +1351,12 @@ class DiveRepository {
     }
   }
 
+  /// Ticks on any write that can change [countDivesNeedingConditions]: a
+  /// dive's weather, GPS fix or site, or a site's coordinates (#5336).
+  Stream<void> watchConditionsInputs() => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([_db.dives, _db.diveSites]),
+  );
+
   /// How many dives a conditions fetch could still fill something in for:
   /// those with an empty weather column and a location, restricted to
   /// [diveIds] when given.

@@ -10536,6 +10536,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنقص الظروف في $count غطسة',
+      many: 'تنقص الظروف في $count غطسة',
+      few: 'تنقص الظروف في $count غطسات',
+      two: 'تنقص الظروف في غطستين',
+      one: 'تنقص الظروف في غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'جلب الظروف';
+
+  @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
     return 'تجميع الرحلات متوقف أثناء الترتيب حسب $sortName';
   }

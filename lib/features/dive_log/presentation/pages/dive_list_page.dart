@@ -33,9 +33,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_list_co
 import 'package:submersion/features/dive_log/presentation/providers/dive_profile_batcher.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_scrubber_providers.dart';
-import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
-import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/features/dive_log/presentation/providers/highlight_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
@@ -131,18 +129,6 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
       },
       onPlanDive: () =>
           context.push('/dives/new', extra: const DivePrefill(isPlanned: true)),
-    );
-  }
-
-  /// Backfills missing conditions across the logbook. The list refreshes on
-  /// its own: the fill writes through Drift, so the dive streams tick.
-  Future<void> _fetchAllConditions() async {
-    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (!mounted) return;
-    await showFetchConditionsFlow(
-      context: context,
-      service: ref.read(bulkConditionsServiceProvider),
-      diverId: diverId,
     );
   }
 
@@ -283,9 +269,9 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                 showDiveNumberingDialog(context);
               } else if (value == 'data_quality') {
                 context.push('/dives/quality');
-              } else if (value == 'fetch_conditions') {
+              } else if (value == fetchConditionsMenuValue) {
                 logFailure(
-                  _fetchAllConditions(),
+                  fetchConditionsForLogbook(context, ref),
                   _DiveListPageState,
                   'fetch conditions for all dives',
                 );
@@ -340,20 +326,7 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                     ],
                   ),
                 ),
-                PopupMenuItem(
-                  value: 'fetch_conditions',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.cloud_download_outlined, size: 20),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(
-                          context.l10n.diveLog_listPage_menuFetchConditions,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                fetchConditionsMenuItem(context, iconSize: 20),
                 // Issue #5127: where this device can run the models.
                 ?findSpeciesInLogbookMenuItem(
                   context,

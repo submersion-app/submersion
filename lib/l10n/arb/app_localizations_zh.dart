@@ -9837,6 +9837,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 次潜水缺少环境条件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => '获取环境条件';
+
+  @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
     return '按 $sortName 排序时，旅行分组已关闭';
   }

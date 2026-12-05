@@ -3218,6 +3218,8 @@
   "siteMatchReview_sourceBundled": "importato",
   "siteMatchReview_noNearbySite": "Nessun sito nelle vicinanze",
   "importSummary_matchSitesButton": "Associa {count} immersioni ai siti",
+  "importSummary_conditionsMissing": "{count, plural, =1{A 1 immersione mancano le condizioni} other{A {count} immersioni mancano le condizioni}}",
+  "importSummary_fetchConditions": "Recupera le condizioni",
   "diveLog_listPage_groupingPausedBySort": "Il raggruppamento per viaggio è disattivato con l'ordinamento per {sortName}",
   "diveLog_listPage_groupingPausedAction": "Ordina per data",
   "diveLog_listPage_menuGroupTrips": "Raggruppa i viaggi",

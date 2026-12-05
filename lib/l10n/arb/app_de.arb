@@ -3525,6 +3525,8 @@
   "siteMatchReview_sourceBundled": "Import",
   "siteMatchReview_noNearbySite": "Kein Tauchplatz in der Nähe",
   "importSummary_matchSitesButton": "{count} Tauchgänge Tauchplätzen zuordnen",
+  "importSummary_conditionsMissing": "{count, plural, =1{Bei 1 Tauchgang fehlen die Bedingungen} other{Bei {count} Tauchgängen fehlen die Bedingungen}}",
+  "importSummary_fetchConditions": "Bedingungen abrufen",
   "diveLog_listPage_groupingPausedBySort": "Reisegruppierung ist bei Sortierung nach {sortName} deaktiviert",
   "diveLog_listPage_groupingPausedAction": "Nach Datum sortieren",
   "diveLog_listPage_menuGroupTrips": "Reisen gruppieren",

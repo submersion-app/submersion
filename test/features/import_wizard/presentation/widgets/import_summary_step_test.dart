@@ -18,6 +18,7 @@ import 'package:submersion/features/import_wizard/presentation/providers/import_
 import 'package:submersion/features/import_wizard/presentation/widgets/import_summary_step.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_match_review_notifier.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
 // ---------------------------------------------------------------------------
 // Fake adapter
@@ -2443,5 +2444,53 @@ void main() {
 
       expect(find.text('inbox d1,d2'), findsOneWidget);
     });
+  });
+
+  // A download filed under another profile reports its dives through
+  // diverOutcomes alone, and those dives lack weather as much as any (#5336).
+  testWidgets('offers conditions for dives saved to another profile', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final notifier = _makeNotifier();
+    notifier.state = notifier.state.copyWith(
+      importResult: const UnifiedImportResult(
+        importedCounts: {ImportEntityType.dives: 2},
+        consolidatedCount: 0,
+        skippedCount: 0,
+        diverOutcomes: [
+          DiverImportOutcome(
+            diverId: 'mitchell',
+            name: 'Mitchell',
+            isNew: false,
+            isActive: false,
+            diveIds: ['m1', 'm2'],
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          importWizardNotifierProvider.overrideWith((_) => notifier),
+          importedDivesMissingConditionsCountProvider(
+            importedDivesFindingsKey(['m1', 'm2']),
+          ).overrideWith((ref) => Stream.value(2)),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ImportSummaryStep(onDone: () {}, onViewDives: () {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 dives are missing conditions'), findsOneWidget);
   });
 }

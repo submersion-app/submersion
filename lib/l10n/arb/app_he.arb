@@ -3218,6 +3218,8 @@
   "siteMatchReview_sourceBundled": "מיובא",
   "siteMatchReview_noNearbySite": "אין אתר בקרבת מקום",
   "importSummary_matchSitesButton": "התאמת {count} צלילות לאתרים",
+  "importSummary_conditionsMissing": "{count, plural, =1{בצלילה אחת חסרים תנאים} other{ב-{count} צלילות חסרים תנאים}}",
+  "importSummary_fetchConditions": "אחזור תנאים",
   "diveLog_listPage_groupingPausedBySort": "קיבוץ טיולים כבוי בזמן מיון לפי {sortName}",
   "diveLog_listPage_groupingPausedAction": "מיין לפי תאריך",
   "diveLog_listPage_menuGroupTrips": "קבץ טיולים",

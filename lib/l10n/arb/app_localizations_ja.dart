@@ -9983,6 +9983,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブにコンディションがありません',
+      one: '1本のダイブにコンディションがありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'コンディションを取得';
+
+  @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
     return '「$sortName」で並べ替え中はトリップのグループ化がオフになります';
   }
