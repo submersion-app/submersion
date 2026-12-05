@@ -13,11 +13,38 @@ class SafetyReviewSweepProgress {
   const SafetyReviewSweepProgress({required this.done, required this.total});
 }
 
+/// The backup a finished restore put in, as the Restore Complete screen names
+/// it (issue #5347): the file name the diver chose, and when the backup was
+/// made when that is known. A browser's picker gives no file date, so
+/// [madeAt] is null there.
+class RestoredBackup {
+  final String fileName;
+  final DateTime? madeAt;
+
+  const RestoredBackup({required this.fileName, this.madeAt});
+
+  /// Names a backup the way its restore confirmation dialog did, so the
+  /// finished screen agrees with the one the diver confirmed. [knownTime]
+  /// matches the dialog's flag of the same name.
+  factory RestoredBackup.fromRecord(
+    BackupRecord record, {
+    bool knownTime = true,
+  }) => RestoredBackup(
+    fileName: record.filename,
+    madeAt: knownTime ? record.timestamp : null,
+  );
+}
+
 /// State for backup/restore operations
 class BackupOperationState {
   final BackupOperationStatus status;
   final String? message;
   final BackupRecord? lastRecord;
+
+  /// Set only on [BackupOperationStatus.restoreComplete]: the backup that
+  /// went in, for the Restore Complete screen to name. Null when the entry
+  /// point had no name to give.
+  final RestoredBackup? restoredFrom;
 
   /// True only while a database *restore* is running (a subset of the
   /// [BackupOperationStatus.inProgress] states). Restore briefly closes and
@@ -34,6 +61,7 @@ class BackupOperationState {
     this.status = BackupOperationStatus.idle,
     this.message,
     this.lastRecord,
+    this.restoredFrom,
     this.isRestoring = false,
     this.sweepProgress,
   });
@@ -46,6 +74,7 @@ class BackupOperationState {
     BackupOperationStatus? status,
     String? message,
     BackupRecord? lastRecord,
+    RestoredBackup? restoredFrom,
     bool? isRestoring,
     SafetyReviewSweepProgress? sweepProgress,
     bool clearSweepProgress = false,
@@ -54,6 +83,7 @@ class BackupOperationState {
       status: status ?? this.status,
       message: message ?? this.message,
       lastRecord: lastRecord ?? this.lastRecord,
+      restoredFrom: restoredFrom ?? this.restoredFrom,
       isRestoring: isRestoring ?? this.isRestoring,
       sweepProgress: clearSweepProgress
           ? null

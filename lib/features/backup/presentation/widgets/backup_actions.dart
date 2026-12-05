@@ -132,6 +132,7 @@ Future<void> restoreFromFile(
       filePath,
       mode: mode,
       encryptionSecret: secret,
+      restoredFrom: RestoredBackup.fromRecord(record),
     ),
   );
 }
@@ -166,8 +167,12 @@ Future<void> _restorePickedBytes(
   final notifier = ref.read(backupOperationProvider.notifier);
   await _restoreAskingForPassphrase(
     context,
-    (secret) =>
-        notifier.restoreFromImage(bytes, mode: mode, encryptionSecret: secret),
+    (secret) => notifier.restoreFromImage(
+      bytes,
+      mode: mode,
+      encryptionSecret: secret,
+      restoredFrom: RestoredBackup.fromRecord(record, knownTime: false),
+    ),
   );
 }
 

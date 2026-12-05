@@ -7,6 +7,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/storage/gc/storage_gc_store.dart';
 
@@ -251,6 +252,7 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         encryptionSecret: encryptionSecret,
         onMigrationProgress: _onRestoreMigrationProgress,
       ),
+      restoredFrom: RestoredBackup.fromRecord(record),
     );
   }
 
@@ -482,11 +484,15 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
     }
   }
 
-  /// Restore from an arbitrary file path
+  /// Restore from an arbitrary file path. [restoredFrom] is how the Restore
+  /// Complete screen names it; a picker's copy can sit at a path whose name
+  /// is not the one the diver chose, so callers that know that name pass it.
+  /// Without one, the screen names the path's own file.
   Future<void> restoreFromFilePath(
     String filePath, {
     RestoreMode mode = RestoreMode.merge,
     String? encryptionSecret,
+    RestoredBackup? restoredFrom,
   }) async {
     if (state.status == BackupOperationStatus.inProgress) return;
 
@@ -527,16 +533,20 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         encryptionSecret: encryptionSecret,
         onMigrationProgress: _onRestoreMigrationProgress,
       ),
+      restoredFrom:
+          restoredFrom ?? RestoredBackup(fileName: p.basename(filePath)),
     );
   }
 
   /// Restores a backup a browser's picker read into memory (issue #4121).
   /// A copy of the browser's library downloads first, where a file restore
-  /// takes a backup.
+  /// takes a backup. Bytes carry no name, so the Restore Complete screen
+  /// names the file only when [restoredFrom] is given.
   Future<void> restoreFromImage(
     Uint8List bytes, {
     RestoreMode mode = RestoreMode.merge,
     String? encryptionSecret,
+    RestoredBackup? restoredFrom,
   }) async {
     if (state.status == BackupOperationStatus.inProgress) return;
     await _restoreAndFinish(
@@ -547,14 +557,19 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         safetyCopy: _ref.read(browserSafetyCopyProvider),
         onMigrationProgress: _onRestoreMigrationProgress,
       ),
+      restoredFrom: restoredFrom,
     );
   }
 
   /// Runs [restore], then brings the restored library up to this build:
   /// the active diver, the safety review and the summary sweeps. Every
   /// restore entry point ends here. An encrypted backup's passphrase
-  /// question goes back to the caller.
-  Future<void> _restoreAndFinish(Future<void> Function() restore) async {
+  /// question goes back to the caller. [restoredFrom] rides on the finished
+  /// state for the Restore Complete screen to name (issue #5347).
+  Future<void> _restoreAndFinish(
+    Future<void> Function() restore, {
+    RestoredBackup? restoredFrom,
+  }) async {
     state = BackupOperationState(
       status: BackupOperationStatus.inProgress,
       message: _l10n.backup_operation_restoring,
@@ -569,8 +584,9 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
       // background so the restore barrier does not wait on it.
       SensorSummaryScheduler.instance.scheduleStaleSweep();
       DerivedMetricsScheduler.instance.scheduleStaleSweep();
-      state = const BackupOperationState(
+      state = BackupOperationState(
         status: BackupOperationStatus.restoreComplete,
+        restoredFrom: restoredFrom,
       );
       _ref.invalidate(backupHistoryProvider);
     } on BackupEncryptedException {
@@ -607,9 +623,12 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
 
   /// Restore from a database copy a restore set aside next to the live
   /// database (issue #1923). See [BackupService.restoreFromDatabaseCopy].
+  /// [restoredFrom] is how the Restore Complete screen names the copy;
+  /// without one it names the copy's file.
   Future<void> restoreFromDatabaseCopy(
     String path, {
     RestoreMode mode = RestoreMode.merge,
+    RestoredBackup? restoredFrom,
   }) async {
     if (state.status == BackupOperationStatus.inProgress) return;
     await _restoreAndFinish(
@@ -618,6 +637,7 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         mode: mode,
         onMigrationProgress: _onRestoreMigrationProgress,
       ),
+      restoredFrom: restoredFrom ?? RestoredBackup(fileName: p.basename(path)),
     );
   }
 

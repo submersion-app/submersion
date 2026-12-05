@@ -22,6 +22,7 @@ class _IdleBackupOp extends StateNotifier<BackupOperationState>
   _IdleBackupOp() : super(const BackupOperationState());
 
   final restored = <(Uint8List, RestoreMode, String?)>[];
+  final restoredFrom = <RestoredBackup?>[];
 
   /// Throws [BackupEncryptedException] until a secret is given.
   bool encrypted = false;
@@ -31,11 +32,13 @@ class _IdleBackupOp extends StateNotifier<BackupOperationState>
     Uint8List bytes, {
     RestoreMode mode = RestoreMode.merge,
     String? encryptionSecret,
+    RestoredBackup? restoredFrom,
   }) async {
     if (encrypted && encryptionSecret == null) {
       throw const BackupEncryptedException();
     }
     restored.add((bytes, mode, encryptionSecret));
+    this.restoredFrom.add(restoredFrom);
   }
 
   @override
@@ -123,6 +126,10 @@ void main() {
 
       expect(op.restored.single.$1, bytes);
       expect(op.restored.single.$2, RestoreMode.merge);
+      // The Restore Complete screen names the picked file, with no date: a
+      // browser's picker gives none (issue #5347).
+      expect(op.restoredFrom.single?.fileName, 'my-backup.db');
+      expect(op.restoredFrom.single?.madeAt, isNull);
     });
 
     testWidgets('an encrypted backup asks for its passphrase', (tester) async {

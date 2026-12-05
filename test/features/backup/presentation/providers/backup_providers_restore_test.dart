@@ -721,6 +721,92 @@ void main() {
     });
   });
 
+  // Issue #5347: the Restore Complete screen names the file that went in, so
+  // the finished state carries it from every restore entry point.
+  group('the finished state names the restored file', () {
+    test('a history restore names the record and its time', () async {
+      final container = makeContainer();
+      final made = DateTime(2026, 12, 3, 9, 30);
+      final record = BackupRecord(
+        id: 'r-name',
+        filename: 'submersion_backup_2026-12-03.db',
+        timestamp: made,
+        sizeBytes: 1,
+        location: BackupLocation.local,
+      );
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromBackup(record);
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, 'submersion_backup_2026-12-03.db');
+      expect(restored?.madeAt, made);
+    });
+
+    test('a file restore names what the caller says it picked', () async {
+      final container = makeContainer();
+      final path = await tempBackupPath('named');
+      final modified = DateTime(2026, 11, 30, 18);
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(
+            path,
+            restoredFrom: RestoredBackup(
+              fileName: 'Picked backup.db',
+              madeAt: modified,
+            ),
+          );
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, 'Picked backup.db');
+      expect(restored?.madeAt, modified);
+    });
+
+    test('a file restore with no name given names the path', () async {
+      final container = makeContainer();
+      final path = await tempBackupPath('unnamed');
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(path);
+
+      final restored = container.read(backupOperationProvider).restoredFrom;
+      expect(restored?.fileName, p.basename(path));
+      expect(restored?.madeAt, isNull);
+    });
+
+    test('a set-aside copy restore names the copy', () async {
+      final container = makeContainer();
+      final copyPath = p.join(
+        Directory.systemTemp.path,
+        'submersion.db.replaced-1.db',
+      );
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromDatabaseCopy(copyPath);
+
+      expect(
+        container.read(backupOperationProvider).restoredFrom?.fileName,
+        'submersion.db.replaced-1.db',
+      );
+    });
+
+    test('a failed restore names nothing', () async {
+      final container = makeContainer();
+      service.sourceMissing = true;
+      final path = await tempBackupPath('failed');
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .restoreFromFilePath(path);
+
+      expect(container.read(backupOperationProvider).restoredFrom, isNull);
+    });
+  });
+
   test('backup encryption providers wire their real dependencies', () async {
     final container = makeContainer(overrideService: false);
     // Reading the real provider bodies constructs each service with its
