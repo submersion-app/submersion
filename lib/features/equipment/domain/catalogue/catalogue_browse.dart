@@ -103,6 +103,7 @@ final RegExp _whitespace = RegExp(r'\s+');
 /// AL1200" finds the maker in one name and the model in another, where
 /// the words as one key would be in neither.
 bool _matchesWords(EquipmentCatalogueRecord record, List<String> wordKeys) {
+  if (wordKeys.isEmpty) return true;
   final names = [
     record.manufacturer,
     ...record.manufacturerAliases,

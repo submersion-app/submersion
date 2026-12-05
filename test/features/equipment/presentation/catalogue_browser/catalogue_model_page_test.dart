@@ -127,6 +127,10 @@ void main() {
       find.text('The catalogue has no specs for this model yet.'),
       findsOneWidget,
     );
+    // The way to add one sits beside the message (code review).
+    await tester.tap(find.byKey(const ValueKey('catalogue-specs-suggest')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('correction-field')), findsOneWidget);
   });
 
   testWidgets('lists the closest models of its type', (tester) async {

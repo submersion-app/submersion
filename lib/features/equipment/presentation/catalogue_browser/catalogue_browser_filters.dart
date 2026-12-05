@@ -34,7 +34,13 @@ class CatalogueBrowserFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final counts = catalogue.typeCounts;
+    // A locked type the catalogue has no models of is still listed, so
+    // the field can show it.
+    final counts = {
+      ...catalogue.typeCounts,
+      if (typeLocked && !catalogue.typeCounts.containsKey(query.type))
+        query.type: 0,
+    };
     final makers = catalogue.manufacturers(query.type);
     return Padding(
       padding: const EdgeInsets.fromLTRB(

@@ -78,11 +78,16 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
 
   CatalogueBrowseQuery _startingQuery(EquipmentCatalogue catalogue) {
     final counts = catalogue.typeCounts;
-    final type = [
-      widget.initialType,
-      ref.read(catalogueBrowserLastTypeProvider),
-      counts.keys.first,
-    ].firstWhere((t) => t != null && counts.containsKey(t))!;
+    // A locked type stays, models or none: an existing item picks within
+    // its own type, and one of another type would bring that type's specs.
+    final locked = widget.typeLocked ? widget.initialType : null;
+    final type =
+        locked ??
+        [
+          widget.initialType,
+          ref.read(catalogueBrowserLastTypeProvider),
+          counts.keys.first,
+        ].firstWhere((t) => t != null && counts.containsKey(t))!;
     // A maker in any spelling or alias opens on the catalogue's own; one
     // the type has no models of is dropped rather than emptying the list.
     final makerKey = catalogueNameKey(widget.initialMaker ?? '');
@@ -185,7 +190,8 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
     // A newer catalogue copy can lack the type on screen: start over on
     // one it has, rather than keep a type the type list no longer holds.
     if (_query case final shown?
-        when !catalogue.typeCounts.containsKey(shown.type)) {
+        when !widget.typeLocked &&
+            !catalogue.typeCounts.containsKey(shown.type)) {
       _query = null;
       _ticked = const [];
       _selectedId = null;

@@ -10,6 +10,7 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_record_row.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_value_text.dart';
+import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/catalogue_link_row.dart';
@@ -130,7 +131,20 @@ class CatalogueSpecs extends ConsumerWidget {
     return CatalogueModelSection(
       title: l10n.equipment_catalogueModel_specs,
       children: rows.isEmpty
-          ? [Text(l10n.equipment_catalogueModel_noSpecs)]
+          ? [
+              Text(l10n.equipment_catalogueModel_noSpecs),
+              // The way to add one, beside the message (spec).
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const ValueKey('catalogue-specs-suggest'),
+                  icon: const Icon(Icons.edit_note),
+                  label: Text(l10n.equipment_catalogueModel_suggestCorrection),
+                  onPressed: () =>
+                      suggestCatalogueCorrection(context, ref, record),
+                ),
+              ),
+            ]
           : [
               for (final (label, value) in rows)
                 Padding(

@@ -229,6 +229,24 @@ void main() {
     expect(_row('bigblue-al1200np'), findsOneWidget);
   });
 
+  testWidgets('a locked type the catalogue lacks stays, listing nothing '
+      '(code review)', (tester) async {
+    // An existing item picks within its own type only: never one of
+    // another type, which would bring that type's specs to the item.
+    await pumpCatalogueWidget(
+      tester,
+      catalogue: catalogueOf(lights),
+      child: CatalogueBrowserPage(
+        initialType: EquipmentType.wetsuit,
+        typeLocked: true,
+        onPick: (_) {},
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(_row('bigblue-al1200np'), findsNothing);
+    expect(find.textContaining('No models match'), findsOneWidget);
+  });
+
   testWidgets('a maker narrows the list, and Any maker widens it again', (
     tester,
   ) async {
