@@ -490,6 +490,11 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
         }
 
         drainSemaphore(writeSemaphore)
+        // Checked after the drain, as the without-response path does: a drop
+        // before it is seen here, and one after it leaves the signal that ends
+        // the wait below, where the closed buffer is checked again. Sending to
+        // a dropped link would get no completion and sit out the deadline.
+        if packetBuffer.isClosed { return linkLostDuringWrite() }
         lastWriteError = nil
         NativeLogger.d("BleIoStream", category: "BLE",
             "write withResponse \(characteristic.uuid.uuidString)"
@@ -514,6 +519,10 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
                 }
                 return Int32(LIBDC_STATUS_TIMEOUT)
             }
+            // Woken by the disconnect handler rather than a completion: report
+            // the lost link before the error branches below, which would blame
+            // the write mode for it.
+            if packetBuffer.isClosed { return linkLostDuringWrite() }
             // A read-poll computer's reply is fetched by a read whatever the
             // write completion said, so a rejection on a live link is reported
             // as sent and the read decides (issue #1454,
@@ -1277,11 +1286,12 @@ extension BleIoStream: CBCentralManagerDelegate {
         }
         // A write waiting on the computer gets no completion or ready signal
         // once the link is down either, so it would sit out its deadline (or
-        // wait forever with no timeout). Fail a with-response write with the
-        // disconnect, and wake a write-without-response wait, which then sees
-        // the closed packet buffer. Both run after the close above. A signal
-        // left with no waiter is drained by the next write before it waits.
-        lastWriteError = error ?? CBError(.peripheralDisconnected)
+        // wait forever with no timeout). Wake both kinds of write wait; each
+        // then sees the packet buffer closed above and reports the lost link.
+        // lastWriteError is left alone: the download thread writes it with
+        // nothing ordering this queue against it. A signal left with no
+        // waiter is drained by the next write, which checks the closed buffer
+        // after its drain.
         writeSemaphore.signal()
         writeReadySemaphore.signal()
     }

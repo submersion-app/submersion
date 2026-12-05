@@ -422,6 +422,19 @@ do {
     ]
     let result = resolve(services, BleCharacteristicSelector.select(services: services))
     expect(result?.serviceIndex == 1, "divesoft: Divesoft service is preferred")
+
+    // CoreBluetooth reports a SIG-assigned service in its 16-bit form, which
+    // is what a real Freedom+ presents, so the preference must match it too.
+    let reported = [
+        services[0],
+        BleCharacteristicSelector.Service(
+            uuid: CBUUID(string: "FCEF"),
+            characteristics: services[1].characteristics
+        ),
+    ]
+    let reportedResult = resolve(reported, BleCharacteristicSelector.select(services: reported))
+    expect(reportedResult?.serviceIndex == 1,
+           "divesoft: the 16-bit form CoreBluetooth reports is preferred too")
 }
 
 // Read-poll tier (issue #1454). The Seac Tablet's only data characteristic can

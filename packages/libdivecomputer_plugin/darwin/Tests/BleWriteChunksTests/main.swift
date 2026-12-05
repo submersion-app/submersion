@@ -59,20 +59,20 @@ do {
     expect(chunks.map(\.count) == [20, 20, 5], "implausible: falls back to 20 bytes")
 }
 
-// 6a. No piece exceeds 512 bytes, the largest attribute value ATT allows,
+// 6. No piece exceeds 512 bytes, the largest attribute value ATT allows,
 // whatever limit CoreBluetooth reports.
 do {
     let chunks = BleWriteChunks.split(bytes(600), maxLength: 524)
     expect(chunks.map(\.count) == [512, 88], "cap: pieces never exceed 512 bytes")
 }
 
-// 6. An empty write goes out as is.
+// 7. An empty write goes out as is.
 do {
     let chunks = BleWriteChunks.split(Data(), maxLength: 20)
     expect(chunks.count == 1 && chunks[0].isEmpty, "empty: one empty piece")
 }
 
-// 7. A slice that does not start at index 0 is split by its own bounds.
+// 8. A slice that does not start at index 0 is split by its own bounds.
 do {
     let whole = bytes(50)
     let slice = whole[10..<37]
