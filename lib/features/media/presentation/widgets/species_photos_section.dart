@@ -13,6 +13,7 @@ import 'package:submersion/features/media/presentation/providers/media_thumbnail
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_block.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
+import 'package:submersion/features/media/presentation/widgets/media_more_overlay.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_grid.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -274,7 +275,13 @@ class _SpeciesPhotoTile extends StatelessWidget {
                   ),
           ),
           if (hiddenCount > 0)
-            _MoreOverlay(count: hiddenCount, onTap: onTapMore),
+            MediaMoreOverlay(
+              count: hiddenCount,
+              semanticsLabel: l10n.marineLife_speciesPhotos_moreLabel(
+                hiddenCount,
+              ),
+              onTap: onTapMore,
+            ),
           ?overlay,
         ],
       ),
@@ -316,50 +323,6 @@ class _CaptionBar extends StatelessWidget {
                 style: Theme.of(
                   context,
                 ).textTheme.labelSmall?.copyWith(color: Colors.white),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Dims the last tile shown and counts the photos past it.
-class _MoreOverlay extends StatelessWidget {
-  const _MoreOverlay({required this.count, required this.onTap});
-
-  final int count;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: context.l10n.marineLife_speciesPhotos_moreLabel(count),
-      // excludeSemantics drops the detector's own tap action, so the node
-      // carries it.
-      onTap: onTap,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ColoredBox(
-          color: Colors.black.withValues(alpha: 0.5),
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            // A tall photo can leave the last tile narrower than a
-            // three-digit count: scale it down rather than wrap it.
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '+$count',
-                  maxLines: 1,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(color: Colors.white),
-                ),
               ),
             ),
           ),

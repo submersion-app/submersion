@@ -45,6 +45,35 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_appliesToDocuments,
     FieldKind.boolean,
   ),
+  'appliesToCenters': ConflictField(
+    (l) => l.settings_conflict_field_appliesToCenters,
+    FieldKind.boolean,
+  ),
+  // Dive centre prices and trip cost lines (issue #5286).
+  'amount': ConflictField(
+    (l) => l.settings_conflict_field_amount,
+    FieldKind.number,
+  ),
+  'pricesAsOf': ConflictField(
+    (l) => l.settings_conflict_field_pricesAsOf,
+    FieldKind.utcDate,
+  ),
+  'quantity': ConflictField(
+    (l) => l.settings_conflict_field_quantity,
+    FieldKind.number,
+  ),
+  'unitAmount': ConflictField(
+    (l) => l.settings_conflict_field_unitAmount,
+    FieldKind.number,
+  ),
+  'paidOn': ConflictField(
+    (l) => l.settings_conflict_field_paidOn,
+    FieldKind.utcDate,
+  ),
+  'sourcePriceId': ConflictField(
+    (l) => l.settings_conflict_field_sourcePriceId,
+    FieldKind.shortText,
+  ),
   'appliesToEquipment': ConflictField(
     (l) => l.settings_conflict_field_appliesToEquipment,
     FieldKind.boolean,
@@ -562,6 +591,26 @@ final Map<String, ConflictField> siteTripOverrides = {
   'tripChecklistItems.category': ConflictField(
     (l) => l.settings_conflict_field_tripChecklistItems_category,
     FieldKind.shortText,
+  ),
+  'diveCenterPrices.kind': ConflictField(
+    (l) => l.settings_conflict_field_priceKind,
+    FieldKind.enumValue,
+    enumLabel: priceKindLabeler,
+  ),
+  'diveCenterPrices.unit': ConflictField(
+    (l) => l.settings_conflict_field_priceUnit,
+    FieldKind.enumValue,
+    enumLabel: priceUnitLabeler,
+  ),
+  'tripCosts.kind': ConflictField(
+    (l) => l.settings_conflict_field_priceKind,
+    FieldKind.enumValue,
+    enumLabel: priceKindLabeler,
+  ),
+  'tripCosts.status': ConflictField(
+    (l) => l.settings_conflict_field_costStatus,
+    FieldKind.enumValue,
+    enumLabel: tripCostStatusLabeler,
   ),
   'tripCylinderEvents.kind': ConflictField(
     (l) => l.settings_conflict_field_tripCylinderEvents_kind,

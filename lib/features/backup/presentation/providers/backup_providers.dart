@@ -1,3 +1,4 @@
+export 'package:submersion/features/backup/presentation/providers/backup_history_providers.dart';
 export 'package:submersion/features/backup/presentation/providers/backup_operation_state.dart';
 export 'package:submersion/features/backup/presentation/providers/backup_settings_notifier.dart';
 
@@ -6,6 +7,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/storage/gc/storage_gc_store.dart';
@@ -21,12 +24,11 @@ import 'package:submersion/features/backup/data/services/backup_encryption_key_s
 import 'package:submersion/features/backup/data/services/backup_copy_destination.dart';
 import 'package:submersion/features/backup/data/services/backup_copy_guard.dart';
 import 'package:submersion/features/backup/data/services/backup_encryption_service.dart';
-import 'package:submersion/features/backup/data/services/backup_origin.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/data/services/browser_backup_download.dart';
-import 'package:submersion/features/backup/data/services/cloud_backup_history.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
+import 'package:submersion/features/backup/presentation/providers/backup_history_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/extra_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_operation_state.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_settings_notifier.dart';
@@ -251,6 +253,7 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         encryptionSecret: encryptionSecret,
         onMigrationProgress: _onRestoreMigrationProgress,
       ),
+      restoredFrom: RestoredBackup.fromRecord(record),
     );
   }
 
@@ -482,11 +485,15 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
     }
   }
 
-  /// Restore from an arbitrary file path
+  /// Restore from an arbitrary file path. [restoredFrom] is how the Restore
+  /// Complete screen names it; a picker's copy can sit at a path whose name
+  /// is not the one the diver chose, so callers that know that name pass it.
+  /// Without one, the screen names the path's own file.
   Future<void> restoreFromFilePath(
     String filePath, {
     RestoreMode mode = RestoreMode.merge,
     String? encryptionSecret,
+    RestoredBackup? restoredFrom,
   }) async {
     if (state.status == BackupOperationStatus.inProgress) return;
 
@@ -527,16 +534,20 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         encryptionSecret: encryptionSecret,
         onMigrationProgress: _onRestoreMigrationProgress,
       ),
+      restoredFrom:
+          restoredFrom ?? RestoredBackup(fileName: p.basename(filePath)),
     );
   }
 
   /// Restores a backup a browser's picker read into memory (issue #4121).
   /// A copy of the browser's library downloads first, where a file restore
-  /// takes a backup.
+  /// takes a backup. Bytes carry no name, so the Restore Complete screen
+  /// names the file only when [restoredFrom] is given.
   Future<void> restoreFromImage(
     Uint8List bytes, {
     RestoreMode mode = RestoreMode.merge,
     String? encryptionSecret,
+    RestoredBackup? restoredFrom,
   }) async {
     if (state.status == BackupOperationStatus.inProgress) return;
     await _restoreAndFinish(
@@ -547,14 +558,19 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         safetyCopy: _ref.read(browserSafetyCopyProvider),
         onMigrationProgress: _onRestoreMigrationProgress,
       ),
+      restoredFrom: restoredFrom,
     );
   }
 
   /// Runs [restore], then brings the restored library up to this build:
   /// the active diver, the safety review and the summary sweeps. Every
   /// restore entry point ends here. An encrypted backup's passphrase
-  /// question goes back to the caller.
-  Future<void> _restoreAndFinish(Future<void> Function() restore) async {
+  /// question goes back to the caller. [restoredFrom] rides on the finished
+  /// state for the Restore Complete screen to name (issue #5347).
+  Future<void> _restoreAndFinish(
+    Future<void> Function() restore, {
+    RestoredBackup? restoredFrom,
+  }) async {
     state = BackupOperationState(
       status: BackupOperationStatus.inProgress,
       message: _l10n.backup_operation_restoring,
@@ -569,8 +585,9 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
       // background so the restore barrier does not wait on it.
       SensorSummaryScheduler.instance.scheduleStaleSweep();
       DerivedMetricsScheduler.instance.scheduleStaleSweep();
-      state = const BackupOperationState(
+      state = BackupOperationState(
         status: BackupOperationStatus.restoreComplete,
+        restoredFrom: restoredFrom,
       );
       _ref.invalidate(backupHistoryProvider);
     } on BackupEncryptedException {
@@ -607,9 +624,12 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
 
   /// Restore from a database copy a restore set aside next to the live
   /// database (issue #1923). See [BackupService.restoreFromDatabaseCopy].
+  /// [restoredFrom] is how the Restore Complete screen names the copy;
+  /// without one it names the copy's file.
   Future<void> restoreFromDatabaseCopy(
     String path, {
     RestoreMode mode = RestoreMode.merge,
+    RestoredBackup? restoredFrom,
   }) async {
     if (state.status == BackupOperationStatus.inProgress) return;
     await _restoreAndFinish(
@@ -618,6 +638,7 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         mode: mode,
         onMigrationProgress: _onRestoreMigrationProgress,
       ),
+      restoredFrom: restoredFrom ?? RestoredBackup(fileName: p.basename(path)),
     );
   }
 
@@ -694,70 +715,6 @@ final backupOperationProvider =
     StateNotifierProvider<BackupOperationNotifier, BackupOperationState>((ref) {
       return BackupOperationNotifier(ref);
     });
-
-// =============================================================================
-// History
-// =============================================================================
-
-/// Backup history sorted newest-first, plus the backups in the connected
-/// cloud folder that the local history has no record of (issue #3214: after a
-/// fresh install the local history is empty, the cloud copies are not).
-///
-/// Auto-disposed so every visit to the backup page lists the cloud folder
-/// afresh. Signing in changes no provider state this could watch (Cloud Sync
-/// selects the provider before authenticating, and a re-sign-in to the same
-/// provider selects nothing), so a cached signed-out listing would otherwise
-/// hide the cloud backups until something else invalidated it.
-final backupHistoryProvider = FutureProvider.autoDispose<List<BackupRecord>>((
-  ref,
-) async {
-  final service = ref.watch(backupServiceProvider);
-  // Started first so the listing overlaps the local read. Not joined with a
-  // record `.wait`, which would wrap a history failure in ParallelWaitError
-  // and hide the real message; getCloudBackups never throws, so leaving it
-  // unawaited on that path cannot surface an unhandled error.
-  final cloudFiles = service.getCloudBackups();
-  final history = await service.getValidatedBackupHistory();
-  final listing = await cloudFiles;
-  final listedIds = {for (final f in listing) f.id};
-  return [
-    for (final r in markPinnedOnAnotherDevice(
-      mergeCloudBackups(
-        history,
-        listing,
-        accountId: await service.cloudCopyAccountId(),
-      ),
-      listing,
-      thisDeviceId: await service.thisDeviceIdOrNull(),
-    ))
-      listedIds.contains(r.cloudFileId) ? r.copyWith(cloudCopyListed: true) : r,
-  ];
-});
-
-/// This device's id as backup names record it, or null when it cannot be
-/// read.
-///
-/// Read again whenever the history reloads or the sync identity changes. The
-/// id lives in the database, and a restore reopens the database in place;
-/// Reset Sync State and some syncs mint a fresh id without touching the
-/// history, and SyncNotifier invalidates [conflictLocalDeviceProvider] after
-/// both. An id cached for the life of the Backups page would otherwise
-/// label this device's new backups as another device's.
-final backupDeviceIdProvider = FutureProvider.autoDispose<String?>((ref) {
-  ref.watch(backupHistoryProvider);
-  ref.watch(conflictLocalDeviceProvider);
-  return ref.watch(backupServiceProvider).thisDeviceIdOrNull();
-});
-
-/// Names the device behind each history row (issue #3651). Until the id
-/// and the peer names have loaded it knows no devices, so rows show none
-/// rather than a guess.
-final backupOriginResolverProvider = Provider.autoDispose<BackupOriginResolver>(
-  (ref) => BackupOriginResolver(
-    thisDeviceId: ref.watch(backupDeviceIdProvider).value,
-    peerDeviceNames: ref.watch(peerDeviceNamesProvider).value ?? const {},
-  ),
-);
 
 // =============================================================================
 // Convenience Providers

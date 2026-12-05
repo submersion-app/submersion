@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/info/dive_details_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -100,6 +101,15 @@ class DiveDetailsSection extends ConsumerWidget {
               ])
                 if (trimmedOrNull(value) case final text?)
                   DiveDetailRow(label: label, value: text),
+              // What the dive cost on its own (issue #5286).
+              if (dive.cost case final cost?)
+                DiveDetailRow(
+                  label: context.l10n.diveLog_detail_label_cost,
+                  value: formatMoney(
+                    cost,
+                    dive.costCurrency ?? ref.watch(defaultCurrencyProvider),
+                  ),
+                ),
               // From the dive as the page holds it, which during a sitting
               // is ahead of what is stored.
               if (dive.courseIds.isNotEmpty)

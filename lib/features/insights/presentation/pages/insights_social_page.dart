@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/insights/presentation/widgets/dive_spending_section.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,6 +33,9 @@ class InsightsSocialPage extends ConsumerWidget {
           _buildTopBuddiesSection(context, ref),
           const SizedBox(height: 16),
           _buildTopDiveCentersSection(context, ref),
+          const SizedBox(height: Spacing.s16),
+          // What diving has cost (issue #5286).
+          const DiveSpendingSection(),
         ],
       ),
     );

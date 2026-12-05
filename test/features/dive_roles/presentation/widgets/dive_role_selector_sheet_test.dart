@@ -47,6 +47,8 @@ Widget _harness(
   Future<DiveRole?> Function(String name)? onCreateCustomRole,
   Set<String> hiddenRoleIds = const {},
   List<String> keepRoleIds = const [],
+  Set<String> omitRoleIds = const {},
+  List<DiveRole>? roles,
 }) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -59,13 +61,14 @@ Widget _harness(
               result.roles = await showDiveRoleSelector(
                 context,
                 title: 'Select role',
-                roles: _roles,
+                roles: roles ?? _roles,
                 allowEmpty: allowEmpty,
                 credentialRoleIds: credentialRoleIds,
                 selectedRoleIds: selectedRoleIds,
                 onCreateCustomRole: onCreateCustomRole,
                 hiddenRoleIds: hiddenRoleIds,
                 keepRoleIds: keepRoleIds,
+                omitRoleIds: omitRoleIds,
               );
               result.opened = true;
             },
@@ -292,5 +295,58 @@ void main() {
     expect(_ticked(tester, 'Dive Guide'), isTrue);
     expect(_ticked(tester, 'Divemaster'), isTrue);
     expect(find.text('Rear Guard'), findsNothing);
+  });
+
+  // Issue #5361: Other Diver describes someone else, so the diver's own role
+  // picker omits it unless the dive already holds it.
+  group('omitRoleIds', () {
+    final withOther = [..._roles, _builtIn(DiveRole.otherDiverId, 'Other', 9)];
+
+    testWidgets('leaves an omitted role out', (tester) async {
+      await tester.pumpWidget(
+        _harness(
+          _Result(),
+          roles: withOther,
+          omitRoleIds: DiveRole.othersOnlyIds,
+        ),
+      );
+      await _open(tester);
+      expect(find.text('Other Diver'), findsNothing);
+      expect(find.text('Buddy'), findsOneWidget);
+    });
+
+    testWidgets('still shows an omitted role the record holds', (tester) async {
+      await tester.pumpWidget(
+        _harness(
+          _Result(),
+          roles: withOther,
+          omitRoleIds: DiveRole.othersOnlyIds,
+          selectedRoleIds: const [DiveRole.otherDiverId],
+        ),
+      );
+      await _open(tester);
+      expect(_ticked(tester, 'Other Diver'), isTrue);
+    });
+
+    testWidgets('still offers an omitted role kept from the record', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          _Result(),
+          roles: withOther,
+          omitRoleIds: DiveRole.othersOnlyIds,
+          keepRoleIds: const [DiveRole.otherDiverId],
+        ),
+      );
+      await _open(tester);
+      expect(_ticked(tester, 'Other Diver'), isFalse);
+    });
+
+    testWidgets('offers the role when nothing omits it', (tester) async {
+      await tester.pumpWidget(_harness(_Result(), roles: withOther));
+      await _open(tester);
+      expect(find.text('Other Diver'), findsOneWidget);
+    });
   });
 }

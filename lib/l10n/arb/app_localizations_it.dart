@@ -9686,6 +9686,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveRole_builtin_instructor => 'Istruttore';
 
   @override
+  String get diveRole_builtin_otherDiver => 'Altro subacqueo';
+
+  @override
   String get diveRole_builtin_rearGuard => 'Chiudifila';
 
   @override
@@ -10378,6 +10381,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String importSummary_matchSitesButton(int count) {
     return 'Associa $count immersioni ai siti';
   }
+
+  @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A $count immersioni mancano le condizioni',
+      one: 'A 1 immersione mancano le condizioni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'Recupera le condizioni';
 
   @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
@@ -12407,12 +12424,36 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Non disponibile';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Vedi tutte le $count immersioni',
-      one: 'Vedi 1 immersione',
+      other: 'Mostra tutte ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Mostra altre';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Mostra meno';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Apri in Immersioni';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Le $shown più recenti su $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profili di $count immersioni in questo sito',
+      one: 'Profilo di $count immersione in questo sito',
     );
     return '$_temp0';
   }
@@ -21012,14 +21053,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna mappa, foto o documento allegato a questo sito';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Foto dell\'immersione';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Foto o video dell\'immersione';
 
   @override
-  String get media_siteDivePhotos_title => 'Foto dalle immersioni';
+  String get media_siteDivePhotos_title => 'Media dalle immersioni';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Foto dalle immersioni ($count)';
+    return 'Media dalle immersioni ($count)';
   }
 
   @override
@@ -25100,7 +25142,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Foto delle immersioni registrate in questo sito';
+      'Media delle immersioni registrate in questo sito';
 
   @override
   String get siteDetailSection_tags_description => 'Tag di questo sito';
@@ -36522,7 +36564,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Scegli almeno uno: immersioni, siti, attrezzatura, media o documenti';
+      'Scegli almeno uno: immersioni, siti, attrezzatura, media, documenti o centri immersioni';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -69718,4 +69760,417 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Qualsiasi tipo';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Prezzi aggiornati al';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Tipo di prezzo';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Addebitato per';
+
+  @override
+  String get settings_conflict_field_amount => 'Importo';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'Dal prezzo';
+
+  @override
+  String get settings_conflict_field_quantity => 'Quantità';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Prezzo unitario';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Previsto o pagato';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Pagato il';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Disponibile per i centri immersioni';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Valuta del costo';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Immersione singola';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Pacchetto immersioni';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Noleggio attrezzatura';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Ricarica nitrox';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Costo barca';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Tassa del parco';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Corso';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Altro';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'a immersione';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'al giorno';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'a ricarica';
+
+  @override
+  String get diveCenters_prices_unit_each => 'cadauno';
+
+  @override
+  String get trips_costs_status_planned => 'Previsto';
+
+  @override
+  String get trips_costs_status_paid => 'Pagato';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Prezzi';
+
+  @override
+  String get diveCenters_prices_empty => 'Nessun prezzo per questo centro.';
+
+  @override
+  String get diveCenters_prices_add => 'Aggiungi prezzo';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'aggiornati al $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Controllati oggi';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Cancella data';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount a immersione';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pacchetto da $count immersioni',
+      one: 'Pacchetto da $count immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'Nuovo prezzo';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Modifica prezzo';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Tipo';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Nome (facoltativo)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Immersioni nel pacchetto';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Prezzo';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Valuta';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Addebitato';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Note';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Inserisci un prezzo pari o superiore a zero';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Inserisci quante immersioni, almeno 1';
+
+  @override
+  String get tags_manage_scope_centers => 'Centri immersioni';
+
+  @override
+  String get tags_manage_useForCenters => 'Usa per i centri immersioni';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersioni',
+      one: '$count centro immersioni',
+      zero: '0 centri immersioni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Questo tag è su $count centri immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quei centri.',
+      one:
+          'Questo tag è su $count centro immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quel centro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersioni',
+      one: '$count centro immersioni',
+    );
+    return '\"$tagName\" verrà rimosso da $_temp0. Questa azione non può essere annullata.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersioni',
+      one: '$count centro immersioni',
+    );
+    return 'Questi tag verranno rimossi da $_temp0 in totale. Questa azione non può essere annullata.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersioni',
+      one: '$count centro immersioni',
+    );
+    return 'Questo interesserà $_temp0 in totale.';
+  }
+
+  @override
+  String get query_centers_tags => 'Tag';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'Mostra i centri immersioni con il tag $tag';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Prezzo a immersione';
+
+  @override
+  String get diveLog_edit_row_cost => 'Costo';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Valuta';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'Dal listino del centro';
+
+  @override
+  String get diveLog_detail_label_cost => 'Costo';
+
+  @override
+  String get trips_detail_tab_costs => 'Costi';
+
+  @override
+  String get trips_costs_empty =>
+      'Registra quanto costa questo viaggio: pacchetti, noleggi, tasse. Le voci previste sono una stima; quelle pagate contano come spese.';
+
+  @override
+  String get trips_costs_addLine => 'Aggiungi voce';
+
+  @override
+  String get trips_costs_estimate => 'Stima dai prezzi';
+
+  @override
+  String get trips_costs_markPaid => 'Segna come pagato';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'Pagato $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'Previsto $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni',
+      one: '$count immersione',
+    );
+    return '$amount a immersione su $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricariche (dalle bombole)',
+      one: '$count ricarica (dalle bombole)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'Immersione $number (costo proprio)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'Un\'immersione (costo proprio)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'Su $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'Impossibile caricare i costi';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'Nuova voce di costo';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'Modifica voce di costo';
+
+  @override
+  String get trips_costs_descriptionLabel => 'Per cosa';
+
+  @override
+  String get trips_costs_centerLabel => 'Centro immersioni (facoltativo)';
+
+  @override
+  String get trips_costs_noCenter => 'Nessuno';
+
+  @override
+  String get trips_costs_quantityLabel => 'Quantità';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'Prezzo unitario';
+
+  @override
+  String get trips_costs_paidOnLabel => 'Pagato il';
+
+  @override
+  String get trips_costs_quantityInvalid =>
+      'Inserisci una quantità maggiore di zero';
+
+  @override
+  String get trips_costs_estimate_center => 'Centro immersioni';
+
+  @override
+  String get trips_costs_estimate_dives => 'Immersioni del viaggio';
+
+  @override
+  String get trips_costs_estimate_currency => 'Prezzi in';
+
+  @override
+  String get trips_costs_estimate_suggested => 'Combinazione più economica';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni',
+      one: '$count immersione',
+    );
+    return '$amount per $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni singole',
+      one: '$count immersione singola',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'Aggiungi anche';
+
+  @override
+  String get trips_costs_estimate_add => 'Aggiungi come voci previste';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'Questo centro non ha ancora prezzi delle immersioni.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'Nessun centro ha ancora prezzi. Aggiungili nella pagina di un centro.';
+
+  @override
+  String get insights_spending_title => 'Spese per le immersioni';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Costi di viaggio pagati, ricariche e immersioni';
+
+  @override
+  String get insights_spending_total => 'Speso';
+
+  @override
+  String get insights_spending_perDive => 'Per immersione';
+
+  @override
+  String get insights_spending_byYear => 'Per anno';
+
+  @override
+  String get insights_spending_byCenter => 'Per centro immersioni';
+
+  @override
+  String get insights_spending_noCenter => 'Nessun centro immersioni';
+
+  @override
+  String get insights_spending_empty =>
+      'Nessun costo registrato. Aggiungili nella scheda Costi di un viaggio o nei Dettagli di un\'immersione.';
+
+  @override
+  String get insights_spending_error => 'Impossibile caricare le spese';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'Un pacchetto copre al massimo $max immersioni';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Inserisci al massimo $max immersioni';
+  }
 }

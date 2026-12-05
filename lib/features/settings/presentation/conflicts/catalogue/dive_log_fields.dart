@@ -774,6 +774,11 @@ final Map<String, ConflictField> diveLogFields = {
     FieldKind.enumValue,
     enumLabel: weightingFeedbackLabeler,
   ),
+  // A dive's own cost (issue #5286); `cost` itself is shared.
+  'costCurrency': ConflictField(
+    (l) => l.settings_conflict_field_costCurrency,
+    FieldKind.shortText,
+  ),
   'weightingFeedbackKg': ConflictField(
     (l) => l.settings_conflict_field_weightingFeedbackKg,
     FieldKind.weight,

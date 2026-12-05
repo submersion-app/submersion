@@ -1,3 +1,4 @@
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
@@ -121,6 +122,24 @@ List<RecordEntry> tripEntries(RecordRepositories r) => [
     byParents: (trips) => eachParent(trips, r.siteWishes.getByTripId),
     document: tripSiteWishDocument,
     summaryKeys: const ['trip_id', 'site_id', 'checked_off'],
+  ),
+  // A diver's own cost lines on trips (issue #5286): another profile's
+  // money on a shared trip is never read.
+  RecordEntity<TripCost>(
+    name: 'trip_costs',
+    table: 'trip_costs',
+    scope: owned(),
+    parentColumn: 'trip_id',
+    orderBy: 'r0.trip_id, r0.sort_order',
+    load: (ids, _) => loadEach(ids, r.tripCosts.getById),
+    document: tripCostDocument,
+    summaryKeys: const [
+      'trip_id',
+      'description',
+      'total',
+      'currency',
+      'status',
+    ],
   ),
   childEntity<LiveaboardDetails>(
     r,

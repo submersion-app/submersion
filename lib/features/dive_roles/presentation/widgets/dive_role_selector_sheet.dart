@@ -30,9 +30,18 @@ Future<List<DiveRole>?> showDiveRoleSelector(
   /// Roles to offer even when hidden: the ones the record had when its
   /// editor opened, so a change can be undone in place.
   Iterable<String?> keepRoleIds = const [],
+
+  /// Roles this picker never offers, such as [DiveRole.othersOnlyIds] in
+  /// the picker for the diver's own role (issue #5361). A ticked or kept
+  /// role stays, so a record that already holds one can still clear it.
+  Set<String> omitRoleIds = const {},
 }) {
+  final keep = {...selectedRoleIds, ...keepRoleIds};
   final shownRoles = visibleBuiltIns(
-    roles,
+    [
+      for (final r in roles)
+        if (!omitRoleIds.contains(r.id) || keep.contains(r.id)) r,
+    ],
     hiddenRoleIds,
     isBuiltIn: (r) => r.isBuiltIn,
     idOf: (r) => r.id,

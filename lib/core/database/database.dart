@@ -43,6 +43,8 @@ import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
 import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
+import 'package:submersion/core/database/tables/dive_center_price_tables.dart';
+import 'package:submersion/core/database/tables/trip_cost_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 import 'package:submersion/core/database/tables/weight_tables.dart';
 import 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -88,6 +90,8 @@ export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
 export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
+export 'package:submersion/core/database/tables/dive_center_price_tables.dart';
+export 'package:submersion/core/database/tables/trip_cost_tables.dart';
 export 'package:submersion/core/database/tables/trip_tables.dart';
 export 'package:submersion/core/database/tables/weight_tables.dart';
 export 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -246,6 +250,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
+    // Trip cost lines (v414, issue #5286)
+    TripCosts,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -295,6 +301,9 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     CylinderConfigItems,
     // Rental gear memory (v221, issue #2075)
     DiveCenterGearNotes,
+    // Dive centre prices and tags (v414, issue #5286)
+    DiveCenterPrices,
+    DiveCenterTags,
     // Cylinder fill history (v228, issue #2334)
     CylinderFills,
     // Twin set pairings (v345, issue #4242)
@@ -351,7 +360,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 413;
+  static const int currentSchemaVersion = 414;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1959,6 +1968,11 @@ class AppDatabase extends _$AppDatabase {
     // show_country_flags (issue #5333). The floor does not move. Numbered
     // 413 because open work (#5326) claims 412.
     413,
+    // v414: dive centre prices, trip cost lines, dives.cost and
+    // cost_currency, dive_centers.prices_as_of, and centre tags (issue
+    // #5286). New tables and nullable or defaulted columns; the floor does
+    // not move. Numbered 414: open work claims 412 (#5326) and 413 (#5342).
+    414,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

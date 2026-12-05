@@ -318,11 +318,14 @@ class SyncData {
   final List<Map<String, dynamic>> certificationCurrencyEvents;
   final List<Map<String, dynamic>> diveCenters;
   final List<Map<String, dynamic>> diveCenterGearNotes;
+  final List<Map<String, dynamic>> diveCenterPrices;
+  final List<Map<String, dynamic>> diveCenterTags;
   final List<Map<String, dynamic>> trips;
   final List<Map<String, dynamic>> liveaboardDetails;
   final List<Map<String, dynamic>> itineraryDays;
   final List<Map<String, dynamic>> tripDayWeather;
   final List<Map<String, dynamic>> tripSiteWishes;
+  final List<Map<String, dynamic>> tripCosts;
   final List<Map<String, dynamic>> tripCylinders;
   final List<Map<String, dynamic>> tripCylinderEvents;
   final List<Map<String, dynamic>> checklistTemplates;
@@ -484,11 +487,14 @@ class SyncData {
     this.certificationCurrencyEvents = const [],
     this.diveCenters = const [],
     this.diveCenterGearNotes = const [],
+    this.diveCenterPrices = const [],
+    this.diveCenterTags = const [],
     this.trips = const [],
     this.liveaboardDetails = const [],
     this.itineraryDays = const [],
     this.tripDayWeather = const [],
     this.tripSiteWishes = const [],
+    this.tripCosts = const [],
     this.tripCylinders = const [],
     this.tripCylinderEvents = const [],
     this.checklistTemplates = const [],
@@ -632,11 +638,14 @@ class SyncData {
     'certificationCurrencyEvents': certificationCurrencyEvents,
     'diveCenters': diveCenters,
     'diveCenterGearNotes': diveCenterGearNotes,
+    'diveCenterPrices': diveCenterPrices,
+    'diveCenterTags': diveCenterTags,
     'trips': trips,
     'liveaboardDetails': liveaboardDetails,
     'itineraryDays': itineraryDays,
     'tripDayWeather': tripDayWeather,
     'tripSiteWishes': tripSiteWishes,
+    'tripCosts': tripCosts,
     'tripCylinders': tripCylinders,
     'tripCylinderEvents': tripCylinderEvents,
     'checklistTemplates': checklistTemplates,
@@ -787,11 +796,14 @@ class SyncData {
       ),
       diveCenters: _parseList(json['diveCenters']),
       diveCenterGearNotes: _parseList(json['diveCenterGearNotes']),
+      diveCenterPrices: _parseList(json['diveCenterPrices']),
+      diveCenterTags: _parseList(json['diveCenterTags']),
       trips: _parseList(json['trips']),
       liveaboardDetails: _parseList(json['liveaboardDetails']),
       itineraryDays: _parseList(json['itineraryDays']),
       tripDayWeather: _parseList(json['tripDayWeather']),
       tripSiteWishes: _parseList(json['tripSiteWishes']),
+      tripCosts: _parseList(json['tripCosts']),
       tripCylinders: _parseList(json['tripCylinders']),
       tripCylinderEvents: _parseList(json['tripCylinderEvents']),
       checklistTemplates: _parseList(json['checklistTemplates']),
@@ -1311,6 +1323,13 @@ class SyncDataSerializer {
       blob: false,
       full: null,
     ),
+    (
+      key: 'diveCenterPrices',
+      table: _db.diveCenterPrices,
+      blob: false,
+      full: null,
+    ),
+    (key: 'diveCenterTags', table: _db.diveCenterTags, blob: false, full: null),
     (key: 'trips', table: _db.trips, blob: false, full: null),
     (
       key: 'liveaboardDetails',
@@ -1326,6 +1345,7 @@ class SyncDataSerializer {
     ),
     (key: 'tripDayWeather', table: _db.tripDayWeather, blob: false, full: null),
     (key: 'tripSiteWishes', table: _db.tripSiteWishes, blob: false, full: null),
+    (key: 'tripCosts', table: _db.tripCosts, blob: false, full: null),
     (key: 'tripCylinders', table: _db.tripCylinders, blob: false, full: null),
     (
       key: 'tripCylinderEvents',
@@ -2186,6 +2206,7 @@ class SyncDataSerializer {
     'mediaTags',
     'mediaEquipment',
     'documentTags',
+    'diveCenterTags',
     'equipmentShares',
     'tripEquipment',
     'tripHides',
@@ -2199,6 +2220,7 @@ class SyncDataSerializer {
     'equipmentSetCylinderConfigs',
     'equipmentLocationMoves',
     'diveCenterGearNotes',
+    'diveCenterPrices',
     'tideRecords',
     'diveHealthRecords',
     'sightings',
@@ -2466,6 +2488,7 @@ class SyncDataSerializer {
     'mediaTags': 'media_tags',
     'mediaEquipment': 'media_equipment',
     'documentTags': 'document_tags',
+    'diveCenterTags': 'dive_center_tags',
     'equipmentShares': 'equipment_shares',
     'tripEquipment': 'trip_equipment',
     'tripHides': 'trip_hides',
@@ -2481,6 +2504,7 @@ class SyncDataSerializer {
     'equipmentSetWeightPresets': 'equipment_set_weight_presets',
     'equipmentSetCylinderConfigs': 'equipment_set_cylinder_configs',
     'diveCenterGearNotes': 'dive_center_gear_notes',
+    'diveCenterPrices': 'dive_center_prices',
     'tideRecords': 'tide_records',
     'diveHealthRecords': 'dive_health_records',
     'sightings': 'sightings',
@@ -2960,6 +2984,14 @@ class SyncDataSerializer {
           pendingChildren,
         ),
       ),
+      diveCenterPrices: await _safeExport(
+        'diveCenterPrices',
+        () async => _withPendingChildren(
+          'diveCenterPrices',
+          await _exportDiveCenterPrices(hlcSince),
+          pendingChildren,
+        ),
+      ),
       trips: await _safeExport('trips', () => _exportTrips(hlcSince)),
       liveaboardDetails: await _safeExport(
         'liveaboardDetails',
@@ -2976,6 +3008,10 @@ class SyncDataSerializer {
       tripSiteWishes: await _safeExport(
         'tripSiteWishes',
         () => _exportTripSiteWishes(hlcSince),
+      ),
+      tripCosts: await _safeExport(
+        'tripCosts',
+        () => _exportTripCosts(hlcSince),
       ),
       tripCylinders: await _safeExport(
         'tripCylinders',
@@ -3367,6 +3403,14 @@ class SyncDataSerializer {
         () async => _withPendingChildren(
           'documentTags',
           await _exportDocumentTags(hlcSince),
+          pendingChildren,
+        ),
+      ),
+      diveCenterTags: await _safeExport(
+        'diveCenterTags',
+        () async => _withPendingChildren(
+          'diveCenterTags',
+          await _exportDiveCenterTags(hlcSince),
           pendingChildren,
         ),
       ),
@@ -4080,6 +4124,11 @@ class SyncDataSerializer {
           _db.diveCenterGearNotes,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'diveCenterPrices':
+        final row = await (_db.select(
+          _db.diveCenterPrices,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'trips':
         final row = await (_db.select(
           _db.trips,
@@ -4103,6 +4152,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         final row = await (_db.select(
           _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'tripCosts':
+        final row = await (_db.select(
+          _db.tripCosts,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'tripCylinders':
@@ -4304,6 +4358,11 @@ class SyncDataSerializer {
       case 'documentTags':
         final row = await (_db.select(
           _db.documentTags,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'diveCenterTags':
+        final row = await (_db.select(
+          _db.diveCenterTags,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'equipmentShares':
@@ -4819,6 +4878,11 @@ class SyncDataSerializer {
           _db.diveCenterGearNotes,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
+      case 'diveCenterPrices':
+        final rows = await (_db.select(
+          _db.diveCenterPrices,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
       case 'trips':
         final rows = await (_db.select(
           _db.trips,
@@ -4842,6 +4906,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         final rows = await (_db.select(
           _db.tripSiteWishes,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'tripCosts':
+        final rows = await (_db.select(
+          _db.tripCosts,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'tripCylinders':
@@ -6019,6 +6088,26 @@ class SyncDataSerializer {
         );
   }
 
+  /// Applies one incoming `dive_center_tags` row (v414, issue #5286), the
+  /// centre twin of [_applyDocumentTagRecord].
+  Future<void> _applyDiveCenterTagRecord(DiveCenterTag record) async {
+    if (!await _reconcileScopedTagLink(diveCenterTagScopeTable, (
+      parent: record.diveCenterId,
+      child: record.tagId,
+      id: record.id,
+    ))) {
+      return;
+    }
+    await _db
+        .into(_db.diveCenterTags)
+        .insert(
+          record,
+          onConflict: DoNothing<$DiveCenterTagsTable, DiveCenterTag>(
+            target: const [],
+          ),
+        );
+  }
+
   /// Readies one incoming tag link of [junction] for insertion: false when
   /// its tag is not offered in that scope (the link is refused), otherwise
   /// any local copy of the same pair under a higher id is dropped first, as
@@ -6575,6 +6664,11 @@ class SyncDataSerializer {
             .into(_db.diveCenterGearNotes)
             .insertOnConflictUpdate(DiveCenterGearNoteRow.fromJson(data));
         return;
+      case 'diveCenterPrices':
+        await _db
+            .into(_db.diveCenterPrices)
+            .insertOnConflictUpdate(DiveCenterPriceRow.fromJson(data));
+        return;
       case 'trips':
         await _db
             .into(_db.trips)
@@ -6603,6 +6697,11 @@ class SyncDataSerializer {
         return;
       case 'tripSiteWishes':
         await _applyTripSiteWishRows([data]);
+        return;
+      case 'tripCosts':
+        await _db
+            .into(_db.tripCosts)
+            .insertOnConflictUpdate(TripCostRow.fromJson(data));
         return;
       case 'tripCylinders':
         await _db
@@ -6845,6 +6944,11 @@ class SyncDataSerializer {
       case 'documentTags':
         await _applyDocumentTagRecord(
           DocumentTag.fromJson(_withTagAlias(data)),
+        );
+        return;
+      case 'diveCenterTags':
+        await _applyDiveCenterTagRecord(
+          DiveCenterTag.fromJson(_withTagAlias(data)),
         );
         return;
       case 'equipmentShares':
@@ -7856,6 +7960,14 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'diveCenterPrices':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.diveCenterPrices,
+            records.map((r) => DiveCenterPriceRow.fromJson(r)).toList(),
+          ),
+        );
+        return;
       case 'trips':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
@@ -7898,6 +8010,14 @@ class SyncDataSerializer {
         return;
       case 'tripSiteWishes':
         await _applyTripSiteWishRows(records);
+        return;
+      case 'tripCosts':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripCosts,
+            records.map((r) => TripCostRow.fromJson(r)).toList(),
+          ),
+        );
         return;
       case 'tripCylinders':
         await _db.batch(
@@ -8416,6 +8536,22 @@ class SyncDataSerializer {
             _db.documentTags,
             documentTagsRows,
             onConflict: DoNothing<$DocumentTagsTable, DocumentTag>(
+              target: const [],
+            ),
+          ),
+        );
+        return;
+      case 'diveCenterTags':
+        final diveCenterTagsRows = await _reconcileScopedTagLinks(
+          diveCenterTagScopeTable,
+          records.map((r) => DiveCenterTag.fromJson(_withTagAlias(r))).toList(),
+          (row) => (parent: row.diveCenterId, child: row.tagId, id: row.id),
+        );
+        await _db.batch(
+          (b) => b.insertAll(
+            _db.diveCenterTags,
+            diveCenterTagsRows,
+            onConflict: DoNothing<$DiveCenterTagsTable, DiveCenterTag>(
               target: const [],
             ),
           ),
@@ -9236,6 +9372,8 @@ class SyncDataSerializer {
         return plain(_db.diveCenters, _db.diveCenters.id);
       case 'diveCenterGearNotes':
         return plain(_db.diveCenterGearNotes, _db.diveCenterGearNotes.id);
+      case 'diveCenterPrices':
+        return plain(_db.diveCenterPrices, _db.diveCenterPrices.id);
       case 'trips':
         return plain(_db.trips, _db.trips.id);
       case 'liveaboardDetails':
@@ -9249,6 +9387,8 @@ class SyncDataSerializer {
         return plain(_db.tripDayWeather, _db.tripDayWeather.id);
       case 'tripSiteWishes':
         return plain(_db.tripSiteWishes, _db.tripSiteWishes.id);
+      case 'tripCosts':
+        return plain(_db.tripCosts, _db.tripCosts.id);
       case 'tripCylinders':
         return plain(_db.tripCylinders, _db.tripCylinders.id);
       case 'tripCylinderEvents':
@@ -9345,6 +9485,8 @@ class SyncDataSerializer {
         return plain(_db.mediaTags, _db.mediaTags.id);
       case 'documentTags':
         return plain(_db.documentTags, _db.documentTags.id);
+      case 'diveCenterTags':
+        return plain(_db.diveCenterTags, _db.diveCenterTags.id);
       case 'equipmentShares':
         return plain(_db.equipmentShares, _db.equipmentShares.id);
       case 'mediaEquipment':
@@ -9838,6 +9980,8 @@ class SyncDataSerializer {
         return _db.diveCenters;
       case 'diveCenterGearNotes':
         return _db.diveCenterGearNotes;
+      case 'diveCenterPrices':
+        return _db.diveCenterPrices;
       case 'trips':
         return _db.trips;
       case 'liveaboardDetails':
@@ -9848,6 +9992,8 @@ class SyncDataSerializer {
         return _db.tripDayWeather;
       case 'tripSiteWishes':
         return _db.tripSiteWishes;
+      case 'tripCosts':
+        return _db.tripCosts;
       case 'tripCylinders':
         return _db.tripCylinders;
       case 'tripCylinderEvents':
@@ -9934,6 +10080,8 @@ class SyncDataSerializer {
         return _db.mediaEquipment;
       case 'documentTags':
         return _db.documentTags;
+      case 'diveCenterTags':
+        return _db.diveCenterTags;
       case 'equipmentShares':
         return _db.equipmentShares;
       case 'tripEquipment':
@@ -10341,6 +10489,11 @@ class SyncDataSerializer {
           _db.diveCenterGearNotes,
         )..where((t) => t.id.equals(recordId))).go();
         return;
+      case 'diveCenterPrices':
+        await (_db.delete(
+          _db.diveCenterPrices,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
       case 'trips':
         await (_db.delete(_db.trips)..where((t) => t.id.equals(recordId))).go();
         return;
@@ -10362,6 +10515,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         await (_db.delete(
           _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripCosts':
+        await (_db.delete(
+          _db.tripCosts,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'tripCylinders':
@@ -10561,6 +10719,11 @@ class SyncDataSerializer {
       case 'documentTags':
         await (_db.delete(
           _db.documentTags,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'diveCenterTags':
+        await (_db.delete(
+          _db.diveCenterTags,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'equipmentShares':
@@ -11517,6 +11680,55 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// The ids of the centres whose clock moved past [hlcSince]: ids only, so
+  /// the centres' logos are not read to find them.
+  Future<Set<String>> _changedDiveCenterIds(String hlcSince) =>
+      (_db.selectOnly(_db.diveCenters)
+            ..addColumns([_db.diveCenters.id])
+            ..where(_db.diveCenters.hlc.isBiggerThanValue(hlcSince)))
+          .map((r) => r.read(_db.diveCenters.id)!)
+          .get()
+          .then((ids) => ids.toSet());
+
+  /// A centre's prices (v414, issue #5286) ride their centre, as
+  /// [_exportDiveCenterGearNotes] does; a price edited on its own reaches
+  /// peers through the pending-children path.
+  Future<List<Map<String, dynamic>>> _exportDiveCenterPrices(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      final ids = await _changedDiveCenterIds(hlcSince);
+      if (ids.isEmpty) return [];
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.diveCenterPrices,
+        )..where((t) => t.diveCenterId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.diveCenterPrices).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// A centre's tag links (v414, issue #5286), gated on the centre's clock
+  /// like [_exportDocumentTagRows].
+  Future<List<Map<String, dynamic>>> _exportDiveCenterTags(
+    String? hlcSince,
+  ) async {
+    if (hlcSince != null) {
+      final ids = await _changedDiveCenterIds(hlcSince);
+      if (ids.isEmpty) return [];
+      return _childRowsOf(
+        ids,
+        (chunk) => (_db.select(
+          _db.diveCenterTags,
+        )..where((t) => t.diveCenterId.isIn(chunk))).get(),
+      );
+    }
+    final rows = await _db.select(_db.diveCenterTags).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
   Future<List<Map<String, dynamic>>> _exportTrips(String? hlcSince) async {
     final query = _db.select(_db.trips);
     if (hlcSince != null) {
@@ -11563,6 +11775,17 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     final query = _db.select(_db.tripSiteWishes);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// Trip cost lines (v414, issue #5286) carry their own clock, like
+  /// [_exportTripSiteWishes].
+  Future<List<Map<String, dynamic>>> _exportTripCosts(String? hlcSince) async {
+    final query = _db.select(_db.tripCosts);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }

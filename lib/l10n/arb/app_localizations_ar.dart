@@ -9848,6 +9848,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveRole_builtin_instructor => 'مدرب';
 
   @override
+  String get diveRole_builtin_otherDiver => 'غواص آخر';
+
+  @override
   String get diveRole_builtin_rearGuard => 'حارس المؤخرة';
 
   @override
@@ -10539,6 +10542,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String importSummary_matchSitesButton(int count) {
     return 'مطابقة $count غوصات بالمواقع';
   }
+
+  @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنقص الظروف في $count غطسة',
+      many: 'تنقص الظروف في $count غطسة',
+      few: 'تنقص الظروف في $count غطسات',
+      two: 'تنقص الظروف في غطستين',
+      one: 'تنقص الظروف في غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'جلب الظروف';
 
   @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
@@ -12592,15 +12612,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'غير متوفر';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'عرض كل الغطسات ($count)',
-      many: 'عرض كل الغطسات ($count)',
-      few: 'عرض كل الغطسات ($count)',
-      two: 'عرض الغطستين',
-      one: 'عرض غطسة واحدة',
+      other: 'عرض الكل ($count)',
+      many: 'عرض الكل ($count)',
+      few: 'عرض الكل ($count)',
+      two: 'عرض الكل ($count)',
+      one: 'عرض الكل ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'عرض المزيد';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'عرض أقل';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'فتح في الغطسات';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'أحدث $shown من $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مخططات $count غطسة في هذا الموقع',
+      many: 'مخططات $count غطسة في هذا الموقع',
+      few: 'مخططات $count غطسات في هذا الموقع',
+      two: 'مخططا غطستين في هذا الموقع',
+      one: 'مخطط غطسة واحدة في هذا الموقع',
     );
     return '$_temp0';
   }
@@ -21358,14 +21406,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد خرائط أو صور أو مستندات مرفقة بهذا الموقع';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'صورة غوص';
+  String get media_siteMediaSection_divePhotoLabel => 'صورة أو فيديو غوص';
 
   @override
-  String get media_siteDivePhotos_title => 'صور من الغوصات';
+  String get media_siteDivePhotos_title => 'وسائط من الغوصات';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'صور من الغوصات ($count)';
+    return 'وسائط من الغوصات ($count)';
   }
 
   @override
@@ -25532,7 +25580,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'صور من الغوصات المسجلة في هذا الموقع';
+      'وسائط من الغوصات المسجلة في هذا الموقع';
 
   @override
   String get siteDetailSection_tags_description => 'وسوم هذا الموقع';
@@ -36913,7 +36961,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات';
+      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -70803,4 +70851,448 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'أي نوع';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'الأسعار بتاريخ';
+
+  @override
+  String get settings_conflict_field_priceKind => 'نوع السعر';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'يُحتسب لكل';
+
+  @override
+  String get settings_conflict_field_amount => 'المبلغ';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'من السعر';
+
+  @override
+  String get settings_conflict_field_quantity => 'الكمية';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'سعر الوحدة';
+
+  @override
+  String get settings_conflict_field_costStatus => 'مخطط أم مدفوع';
+
+  @override
+  String get settings_conflict_field_paidOn => 'تاريخ الدفع';
+
+  @override
+  String get settings_conflict_field_appliesToCenters => 'متاح لمراكز الغوص';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'عملة التكلفة';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'غطسة واحدة';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'باقة غطسات';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'استئجار المعدات';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'تعبئة نيتروكس';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'رسوم القارب';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'رسوم المحمية';
+
+  @override
+  String get diveCenters_prices_kind_course => 'دورة';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'أخرى';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'لكل غطسة';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'لكل يوم';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'لكل تعبئة';
+
+  @override
+  String get diveCenters_prices_unit_each => 'للواحد';
+
+  @override
+  String get trips_costs_status_planned => 'مخطط';
+
+  @override
+  String get trips_costs_status_paid => 'مدفوع';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'الأسعار';
+
+  @override
+  String get diveCenters_prices_empty => 'لا توجد أسعار لهذا المركز بعد.';
+
+  @override
+  String get diveCenters_prices_add => 'إضافة سعر';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'بتاريخ $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'تم التحقق اليوم';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'مسح التاريخ';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount للغطسة';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقة $count غطسة',
+      many: 'باقة $count غطسة',
+      few: 'باقة $count غطسات',
+      two: 'باقة غطستين',
+      one: 'باقة غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'سعر جديد';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'تعديل السعر';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'النوع';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'الاسم (اختياري)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'عدد الغطسات في الباقة';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'السعر';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'العملة';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'يُحتسب';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'ملاحظات';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'أدخل سعرًا يساوي صفرًا أو أكثر';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'أدخل عدد الغطسات، 1 أو أكثر';
+
+  @override
+  String get tags_manage_scope_centers => 'مراكز الغوص';
+
+  @override
+  String get tags_manage_useForCenters => 'استخدام لمراكز الغوص';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزا غوص',
+      one: 'مركز غوص واحد',
+      zero: '0 مراكز غوص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'هذا الوسم على $count مركز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.',
+      many:
+          'هذا الوسم على $count مركز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.',
+      few:
+          'هذا الوسم على $count مراكز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.',
+      two:
+          'هذا الوسم على مركزي غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من هذين المركزين.',
+      one:
+          'هذا الوسم على مركز غوص واحد. إيقاف \"استخدام لمراكز الغوص\" يزيله من ذلك المركز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزي غوص',
+      one: 'مركز غوص واحد',
+    );
+    return 'سيتم إزالة \"$tagName\" من $_temp0. لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزي غوص',
+      one: 'مركز غوص واحد',
+    );
+    return 'سيتم إزالة هذه الوسوم من $_temp0 إجمالاً. لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزي غوص',
+      one: 'مركز غوص واحد',
+    );
+    return 'سيؤثر هذا على $_temp0 إجمالاً.';
+  }
+
+  @override
+  String get query_centers_tags => 'الوسوم';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'عرض مراكز الغوص الموسومة بـ $tag';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'سعر الغطسة الواحدة';
+
+  @override
+  String get diveLog_edit_row_cost => 'التكلفة';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'العملة';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'من قائمة أسعار المركز';
+
+  @override
+  String get diveLog_detail_label_cost => 'التكلفة';
+
+  @override
+  String get trips_detail_tab_costs => 'التكاليف';
+
+  @override
+  String get trips_costs_empty =>
+      'سجّل تكلفة هذه الرحلة: الباقات والاستئجار والرسوم. البنود المخططة تقدير؛ والبنود المدفوعة تُحسب مصروفًا.';
+
+  @override
+  String get trips_costs_addLine => 'إضافة بند';
+
+  @override
+  String get trips_costs_estimate => 'تقدير من الأسعار';
+
+  @override
+  String get trips_costs_markPaid => 'تعيين كمدفوع';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'المدفوع $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'المخطط $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return '$amount للغطسة على $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة (من الأسطوانات)',
+      many: '$count تعبئة (من الأسطوانات)',
+      few: '$count تعبئات (من الأسطوانات)',
+      two: 'تعبئتان (من الأسطوانات)',
+      one: 'تعبئة واحدة (من الأسطوانات)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'الغطسة $number (تكلفة خاصة)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'غطسة (تكلفة خاصة)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'في $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'تعذّر تحميل التكاليف';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'بند تكلفة جديد';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'تعديل بند التكلفة';
+
+  @override
+  String get trips_costs_descriptionLabel => 'الغرض';
+
+  @override
+  String get trips_costs_centerLabel => 'مركز الغوص (اختياري)';
+
+  @override
+  String get trips_costs_noCenter => 'لا شيء';
+
+  @override
+  String get trips_costs_quantityLabel => 'الكمية';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'سعر الوحدة';
+
+  @override
+  String get trips_costs_paidOnLabel => 'تاريخ الدفع';
+
+  @override
+  String get trips_costs_quantityInvalid => 'أدخل كمية أكبر من صفر';
+
+  @override
+  String get trips_costs_estimate_center => 'مركز الغوص';
+
+  @override
+  String get trips_costs_estimate_dives => 'غطسات الرحلة';
+
+  @override
+  String get trips_costs_estimate_currency => 'الأسعار بعملة';
+
+  @override
+  String get trips_costs_estimate_suggested => 'أرخص مزيج من الغطسات';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return '$amount مقابل $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة منفردة',
+      many: '$count غطسة منفردة',
+      few: '$count غطسات منفردة',
+      two: 'غطستان منفردتان',
+      one: 'غطسة منفردة واحدة',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'أضف أيضًا';
+
+  @override
+  String get trips_costs_estimate_add => 'إضافة كبنود مخططة';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'لا توجد أسعار غطس لهذا المركز بعد.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'لا توجد أسعار لأي مركز بعد. أضفها من صفحة المركز.';
+
+  @override
+  String get insights_spending_title => 'الإنفاق على الغوص';
+
+  @override
+  String get insights_spending_subtitle =>
+      'تكاليف الرحلات المدفوعة والتعبئات والغطسات';
+
+  @override
+  String get insights_spending_total => 'المُنفق';
+
+  @override
+  String get insights_spending_perDive => 'لكل غطسة';
+
+  @override
+  String get insights_spending_byYear => 'حسب السنة';
+
+  @override
+  String get insights_spending_byCenter => 'حسب مركز الغوص';
+
+  @override
+  String get insights_spending_noCenter => 'بلا مركز غوص';
+
+  @override
+  String get insights_spending_empty =>
+      'لا توجد تكاليف مسجلة بعد. أضفها في تبويب التكاليف للرحلة أو في تفاصيل الغطسة.';
+
+  @override
+  String get insights_spending_error => 'تعذّر تحميل الإنفاق على الغوص';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'تغطي الباقة $max غطسة كحد أقصى';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'أدخل $max غطسة أو أقل';
+  }
 }

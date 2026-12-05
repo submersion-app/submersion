@@ -2052,6 +2052,12 @@ class SyncService {
             records: data.diveCenterGearNotes,
             hasUpdatedAt: false,
           ),
+          // Child of diveCenters (v414, issue #5286), applied after it.
+          (
+            type: 'diveCenterPrices',
+            records: data.diveCenterPrices,
+            hasUpdatedAt: false,
+          ),
           // Quality findings FK dives + diveComputers (both applied above);
           // deferred FKs cover ordering, but keep the logical sequence.
           (
@@ -2077,6 +2083,9 @@ class SyncService {
             records: data.tripSiteWishes,
             hasUpdatedAt: true,
           ),
+          // After its parents: the trip, the diver and the centre (v414,
+          // issue #5286).
+          (type: 'tripCosts', records: data.tripCosts, hasUpdatedAt: true),
           (type: 'diveTanks', records: data.diveTanks, hasUpdatedAt: false),
           (type: 'diveWeights', records: data.diveWeights, hasUpdatedAt: false),
           (
@@ -2282,6 +2291,12 @@ class SyncService {
           (
             type: 'documentTags',
             records: data.documentTags,
+            hasUpdatedAt: false,
+          ),
+          // After both parents (dive centres and tags), issue #5286.
+          (
+            type: 'diveCenterTags',
+            records: data.diveCenterTags,
             hasUpdatedAt: false,
           ),
           (
@@ -3304,11 +3319,13 @@ class SyncService {
     'buddies': true,
     'diveCenters': true,
     'diveCenterGearNotes': false,
+    'diveCenterPrices': false,
     'trips': true,
     'liveaboardDetails': true,
     'itineraryDays': true,
     'tripDayWeather': true,
     'tripSiteWishes': true,
+    'tripCosts': true,
     'tripCylinders': true,
     'tripCylinderEvents': true,
     'checklistTemplates': true,
@@ -3408,6 +3425,7 @@ class SyncService {
     'mediaTags': false,
     'mediaEquipment': false,
     'documentTags': false,
+    'diveCenterTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
     'tripHides': false,
@@ -3674,6 +3692,13 @@ class SyncService {
     'diveCenterGearNotes': [
       (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
       (field: 'diveId', parent: 'dives', nullable: true),
+    ],
+    'diveCenterPrices': [
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
+    ],
+    'diveCenterTags': [
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
+      (field: 'tagId', parent: 'tags', nullable: false),
     ],
     'qualityFindings': [
       (field: 'diveId', parent: 'dives', nullable: false),
@@ -3948,6 +3973,11 @@ class SyncService {
     'tripSiteWishes': [
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'siteId', parent: 'diveSites', nullable: false),
+    ],
+    'tripCosts': [
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'diverId', parent: 'divers', nullable: false),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
     ],
     'tripCylinders': [
       (field: 'tripId', parent: 'trips', nullable: false),

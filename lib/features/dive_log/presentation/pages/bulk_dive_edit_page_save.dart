@@ -10,6 +10,8 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       diveOperator: trimmedOrNull(_diveOperatorController.text),
       boatName: trimmedOrNull(_boatNameController.text),
       boatCaptain: trimmedOrNull(_boatCaptainController.text),
+      cost: _savedNumber(_costController),
+      costCurrency: _costCurrency ?? ref.read(defaultCurrencyProvider),
       tripId: _selectedTrip?.id,
       rating: _rating > 0 ? _rating : null,
       isFavorite: _bulkFavorite,

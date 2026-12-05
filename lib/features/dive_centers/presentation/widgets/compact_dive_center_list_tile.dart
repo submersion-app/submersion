@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
@@ -15,6 +16,10 @@ import 'package:submersion/shared/widgets/record_list_chevron.dart';
 class CompactDiveCenterListTile extends StatelessWidget {
   final DiveCenter center;
   final int diveCount;
+
+  /// The centre's single-dive price as shown, such as "€45.00" (issue
+  /// #5286); null when it has none.
+  final String? singleDivePrice;
   final bool isSelected;
   final VoidCallback? onTap;
   final bool isSelectionMode;
@@ -25,6 +30,7 @@ class CompactDiveCenterListTile extends StatelessWidget {
     super.key,
     required this.center,
     required this.diveCount,
+    this.singleDivePrice,
     this.isSelected = false,
     this.onTap,
     this.isSelectionMode = false,
@@ -101,19 +107,39 @@ class CompactDiveCenterListTile extends StatelessWidget {
                             ),
                           ],
                         ),
-                        // Line 2: location
-                        if (center.fullLocationString != null) ...[
+                        // Line 2: location, and the single-dive price
+                        if (center.fullLocationString != null ||
+                            singleDivePrice != null) ...[
                           const SizedBox(height: 2),
-                          LocationWithFlag(
-                            section: FlagSection.diveCenters,
-                            country: center.country,
-                            text: Text(
-                              center.fullLocationString!,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: secondaryTextColor),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: LocationWithFlag(
+                                    section: FlagSection.diveCenters,
+                                    country: center.country,
+                                    text: Text(
+                                      center.fullLocationString ?? '',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(color: secondaryTextColor),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (singleDivePrice case final price?)
+                                Text(
+                                  context.l10n.diveCenters_prices_perDive(
+                                    price,
+                                  ),
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                            ],
                           ),
                         ],
                       ],

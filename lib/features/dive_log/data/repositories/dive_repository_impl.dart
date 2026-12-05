@@ -1351,6 +1351,12 @@ class DiveRepository {
     }
   }
 
+  /// Ticks on any write that can change [countDivesNeedingConditions]: a
+  /// dive's weather, GPS fix or site, or a site's coordinates (#5336).
+  Stream<void> watchConditionsInputs() => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([_db.dives, _db.diveSites]),
+  );
+
   /// How many dives a conditions fetch could still fill something in for:
   /// those with an empty weather column and a location, restricted to
   /// [diveIds] when given.
@@ -2572,6 +2578,8 @@ class DiveRepository {
                 weightType: Value(dive.weightType?.name),
                 weightingFeedback: Value(dive.weightingFeedback?.name),
                 weightingFeedbackKg: Value(dive.weightingFeedbackKg),
+                cost: Value(dive.cost),
+                costCurrency: Value(dive.costCurrency),
                 // Favorite flag
                 isFavorite: Value(dive.isFavorite),
                 excludedFromStats: Value(dive.excludedFromStats),
@@ -2920,6 +2928,8 @@ class DiveRepository {
             weightType: Value(dive.weightType?.name),
             weightingFeedback: Value(dive.weightingFeedback?.name),
             weightingFeedbackKg: Value(dive.weightingFeedbackKg),
+            cost: Value(dive.cost),
+            costCurrency: Value(dive.costCurrency),
             // Favorite flag
             isFavorite: Value(dive.isFavorite),
             excludedFromStats: Value(dive.excludedFromStats),
@@ -5370,6 +5380,8 @@ class DiveRepository {
             )
           : null,
       weightingFeedbackKg: row.weightingFeedbackKg,
+      cost: row.cost,
+      costCurrency: row.costCurrency,
       // Weather conditions
       windSpeed: row.windSpeed,
       windDirection: row.windDirection != null
@@ -5845,6 +5857,8 @@ class DiveRepository {
             )
           : null,
       weightingFeedbackKg: row.weightingFeedbackKg,
+      cost: row.cost,
+      costCurrency: row.costCurrency,
       // Weather conditions
       windSpeed: row.windSpeed,
       windDirection: row.windDirection != null

@@ -57,6 +57,7 @@ import 'package:submersion/features/trips/presentation/helpers/new_trip_from_sel
 import 'package:submersion/features/trips/presentation/helpers/trip_date_stretch_message.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_picker.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
@@ -229,6 +230,9 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   final _diveOperatorController = TextEditingController();
   final _boatNameController = TextEditingController();
   final _boatCaptainController = TextEditingController();
+  // A dive's own cost (issue #5286), and its currency.
+  final _costController = TextEditingController();
+  String? _costCurrency;
   final _surfaceConditionsController = TextEditingController();
   // Weight fields - multiple weight entries per dive
   List<DiveWeight> _weights = [];
@@ -308,6 +312,7 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
       _diveOperatorController,
       _boatNameController,
       _boatCaptainController,
+      _costController,
       _surfaceConditionsController,
     ]) {
       controller.addListener(_markDirty);
@@ -382,6 +387,7 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
     _diveOperatorController.dispose();
     _boatNameController.dispose();
     _boatCaptainController.dispose();
+    _costController.dispose();
     _surfaceConditionsController.dispose();
     super.dispose();
   }

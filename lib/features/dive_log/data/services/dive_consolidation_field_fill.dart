@@ -106,6 +106,8 @@ const List<_FillGroup> _groups = [
   _FillGroup(['weight_amount']),
   _FillGroup(['weight_type']),
   _FillGroup(['weighting_feedback', 'weighting_feedback_kg']),
+  // A dive's own cost and its currency (issue #5286) move together.
+  _FillGroup(['cost', 'cost_currency']),
   // Rebreather rig. Set on the rig rather than on one computer, so a backup
   // computer's record of it describes the same loop.
   _FillGroup([
