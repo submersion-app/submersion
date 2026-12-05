@@ -4767,6 +4767,39 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhuma agência corresponde';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name agora é uma agência integrada.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Mudar para $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Mudar para $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage passarão para a agência integrada $name e esta agência personalizada será removida.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Nada usa esta agência personalizada. Ela será removida e $name passará a ser oferecida.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Isso inclui registros de $names.';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Mudar';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Adicionar certificação';
 

@@ -4740,6 +4740,39 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen organisatie gevonden';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name is nu een ingebouwde organisatie.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Overstappen op $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Overstappen op $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage gaan over naar de ingebouwde $name en deze eigen organisatie wordt verwijderd.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Niets gebruikt deze eigen organisatie. Ze wordt verwijderd en voortaan wordt $name aangeboden.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Dit omvat ook gegevens van $names.';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Overstappen';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Certificering toevoegen';
 

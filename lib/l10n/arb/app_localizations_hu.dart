@@ -4747,6 +4747,39 @@ class AppLocalizationsHu extends AppLocalizations {
   String get certificationAgencies_picker_noMatch => 'Nincs egyező szervezet';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return 'A(z) $name mostantól beépített szervezet.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Váltás erre: $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Váltás erre: $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage átkerül a beépített $name szervezethez, ez az egyéni szervezet pedig törlődik.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Ezt az egyéni szervezetet semmi sem használja. Törlődik, és mostantól a(z) $name jelenik meg.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Ez $names bejegyzéseit is érinti.';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Váltás';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Képesítés hozzáadása';
 

@@ -4777,6 +4777,39 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun organisme ne correspond';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name est désormais un organisme intégré.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Passer à $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Passer à $name ?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage passeront à l\'organisme intégré $name, et cet organisme personnalisé sera supprimé.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Rien n\'utilise cet organisme personnalisé. Il sera supprimé et $name sera proposé désormais.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Cela inclut des fiches de $names.';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Passer';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Ajouter une certification';
 

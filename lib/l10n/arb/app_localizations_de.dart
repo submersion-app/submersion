@@ -4763,6 +4763,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get certificationAgencies_picker_noMatch => 'Kein passender Verband';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name ist jetzt ein integrierter Verband.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Zu $name wechseln';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Zu $name wechseln?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage werden zum integrierten Verband $name verschoben, und dieser eigene Verband wird entfernt.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Dieser eigene Verband wird nirgends verwendet. Er wird entfernt, und ab jetzt wird $name angeboten.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Das betrifft auch Einträge von $names.';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Wechseln';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Zertifizierung hinzufügen';
 

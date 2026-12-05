@@ -4493,6 +4493,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certificationAgencies_picker_noMatch => '没有匹配的机构';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name 现已成为内置机构。';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return '切换到 $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return '切换到 $name？';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage 将移至内置的 $name，此自定义机构将被删除。';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return '没有内容使用此自定义机构。它将被删除，今后将提供 $name。';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return '其中包括 $names 的记录。';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => '切换';
+
+  @override
   String get certificationAgencies_editor_addCertification => '添加证书';
 
   @override

@@ -2916,6 +2916,58 @@
   "certificationAgencies_picker_chooseAgencies": "Choose agencies",
   "certificationAgencies_picker_search": "Search agencies",
   "certificationAgencies_picker_noMatch": "No agency matches",
+  "certificationAgencies_merge_banner": "{name} is now a built-in agency.",
+  "@certificationAgencies_merge_banner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_action": "Switch to {name}",
+  "@certificationAgencies_merge_action": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_title": "Switch to {name}?",
+  "@certificationAgencies_merge_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_body": "{usage} will move to the built-in {name}, and this custom agency will be removed.",
+  "@certificationAgencies_merge_body": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_bodyUnused": "Nothing uses this custom agency. It will be removed, and {name} is offered from now on.",
+  "@certificationAgencies_merge_bodyUnused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_others": "This includes records of {names}.",
+  "@certificationAgencies_merge_others": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_confirm": "Switch",
   "certificationAgencies_editor_addCertification": "Add certification",
   "certificationAgencies_editor_builtInHint": "Built-in certifications cannot be changed. You can add your own.",
   "certificationAgencies_delete_confirmTitle": "Delete {name}?",

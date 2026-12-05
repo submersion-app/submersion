@@ -4875,6 +4875,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certificationAgencies_picker_noMatch => 'لا توجد وكالة مطابقة';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return 'أصبحت $name وكالة مدمجة الآن.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'التبديل إلى $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'التبديل إلى $name؟';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return 'سيُنقل $usage إلى $name المدمجة، وستُحذف هذه الوكالة المخصصة.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'لا يستخدم أي شيء هذه الوكالة المخصصة. ستُحذف، وستُعرض $name من الآن فصاعدًا.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'يشمل ذلك سجلات $names.';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => 'تبديل';
+
+  @override
   String get certificationAgencies_editor_addCertification => 'إضافة شهادة';
 
   @override

@@ -4580,6 +4580,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certificationAgencies_picker_noMatch => '一致する団体はありません';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name は組み込みの団体になりました。';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return '$name に切り替え';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return '$name に切り替えますか？';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage は組み込みの $name に移動し、このカスタム団体は削除されます。';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'このカスタム団体は使用されていません。削除され、今後は $name が表示されます。';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return '$names の記録も含まれます。';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => '切り替え';
+
+  @override
   String get certificationAgencies_editor_addCertification => '認定を追加';
 
   @override

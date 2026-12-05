@@ -1,5 +1,6 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
+import 'package:submersion/features/certification_agencies/data/services/custom_agency_merger.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 
@@ -7,6 +8,11 @@ final customCertificationRepositoryProvider =
     Provider<CustomCertificationRepository>(
       (ref) => CustomCertificationRepository(),
     );
+
+/// Folds a custom agency into the built-in that now matches it (#1648).
+final customAgencyMergerProvider = Provider<CustomAgencyMerger>(
+  (ref) => CustomAgencyMerger(),
+);
 
 /// Built-ins plus every custom row, with pickers filtered for the active
 /// diver (issue #690). Rebuilds on any write to either custom table,

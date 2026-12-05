@@ -4698,6 +4698,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certificationAgencies_picker_noMatch => 'No agency matches';
 
   @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name is now a built-in agency.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Switch to $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Switch to $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage will move to the built-in $name, and this custom agency will be removed.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Nothing uses this custom agency. It will be removed, and $name is offered from now on.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'This includes records of $names.';
+  }
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Switch';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Add certification';
 

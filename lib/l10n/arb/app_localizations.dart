@@ -7278,6 +7278,48 @@ abstract class AppLocalizations {
   /// **'No agency matches'**
   String get certificationAgencies_picker_noMatch;
 
+  /// No description provided for @certificationAgencies_merge_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now a built-in agency.'**
+  String certificationAgencies_merge_banner(String name);
+
+  /// No description provided for @certificationAgencies_merge_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}'**
+  String certificationAgencies_merge_action(String name);
+
+  /// No description provided for @certificationAgencies_merge_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}?'**
+  String certificationAgencies_merge_title(String name);
+
+  /// No description provided for @certificationAgencies_merge_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{usage} will move to the built-in {name}, and this custom agency will be removed.'**
+  String certificationAgencies_merge_body(String usage, String name);
+
+  /// No description provided for @certificationAgencies_merge_bodyUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing uses this custom agency. It will be removed, and {name} is offered from now on.'**
+  String certificationAgencies_merge_bodyUnused(String name);
+
+  /// No description provided for @certificationAgencies_merge_others.
+  ///
+  /// In en, this message translates to:
+  /// **'This includes records of {names}.'**
+  String certificationAgencies_merge_others(String names);
+
+  /// No description provided for @certificationAgencies_merge_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get certificationAgencies_merge_confirm;
+
   /// No description provided for @certificationAgencies_editor_addCertification.
   ///
   /// In en, this message translates to:
