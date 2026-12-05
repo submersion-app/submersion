@@ -16,6 +16,7 @@ import 'package:submersion/features/species_id/domain/entities/scanned_ranges.da
 import 'package:submersion/features/species_id/domain/entities/track_sample.dart';
 import 'package:submersion/features/species_id/domain/services/scanned_ranges_codec.dart';
 import 'package:submersion/features/species_id/domain/services/track_path_codec.dart';
+import 'package:submersion/features/species_id/domain/services/video_tracker.dart';
 
 part 'media_identification_rows.dart';
 part 'media_identification_tombstones.dart';
@@ -684,6 +685,40 @@ class MediaIdentificationRepository {
       }
     }
     return result;
+  }
+
+  /// The media whose video scan this device started and has not finished,
+  /// last worked on at or after [since], oldest first (issue #5334): what
+  /// carries on after a restart. A run with no maker recorded counts as
+  /// this device's ([MediaIdentificationRun.madeOn]); with [deviceId] null,
+  /// only those do.
+  Future<List<String>> unfinishedVideoMediaIds({
+    required String? deviceId,
+    required DateTime since,
+  }) async {
+    final db = _db;
+    final rows =
+        await (db.select(db.mediaIdentificationRuns)
+              ..where(
+                (r) =>
+                    r.detectorId.like('%$videoTrackerMark%') &
+                    r.analysedAt.isBiggerOrEqualValue(
+                      since.millisecondsSinceEpoch,
+                    ) &
+                    (deviceId == null
+                        ? r.analysedBy.isNull()
+                        : r.analysedBy.isNull() |
+                              r.analysedBy.equals(deviceId)),
+              )
+              ..orderBy([
+                (r) => OrderingTerm.asc(r.analysedAt),
+                (r) => OrderingTerm.asc(r.mediaId),
+              ]))
+            .get();
+    return [
+      for (final row in rows)
+        if (!_runFromRow(row).scanComplete) row.mediaId,
+    ];
   }
 
   /// [taggedSpecies] for many media, by media id; untagged media are

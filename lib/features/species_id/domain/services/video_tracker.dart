@@ -40,10 +40,14 @@ int seenMs(List<int> ms, {int maxGapMs = liveGapMs}) {
   return total;
 }
 
+/// What marks a video's run in its detector id ([videoRunDetectorId]): a
+/// photo's run never carries it.
+const videoTrackerMark = '#tracker';
+
 /// What a video's run stores as its detector id: the pack's detector set
 /// and the tracker version. A change to either scans the video again.
 String videoRunDetectorId(String detectorSetId) =>
-    '$detectorSetId#tracker$videoTrackerVersion';
+    '$detectorSetId$videoTrackerMark$videoTrackerVersion';
 
 /// Whether a box in the next sampled frame can continue a track, and how
 /// well (issue #4729).

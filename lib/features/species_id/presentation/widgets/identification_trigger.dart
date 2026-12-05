@@ -13,8 +13,9 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 
 /// Asks for the photo or video on screen to be analysed for marine life
 /// (issues #4668, #4675), once it has been shown a moment. Draws nothing.
-/// A video is scanned a chunk at a time; leaving it stops the scan, and
-/// coming back resumes it.
+/// A video is scanned a chunk at a time; leaving it part-way hands the scan
+/// to the background, where it carries on from a copy on this device (issue
+/// #5334), and coming back takes it over again.
 ///
 /// The viewer mounts one for the current item only, never for the
 /// neighbouring pages the gallery builds ahead of a swipe. A photo swiped

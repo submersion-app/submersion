@@ -23,6 +23,7 @@ import 'package:submersion/features/species_id/data/services/suggestion_acceptor
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
 
 /// The overrides that point species identification at [session] instead of
 /// the diver's logbook (issue #5122), for the subtree under the Identify
@@ -109,6 +110,9 @@ List<Override> scratchOverrides(
   speciesSearchProvider.overrideWith(readSpeciesSearch),
   speciesByCategoryProvider.overrideWith(readSpeciesByCategory),
   mediaIdentificationServiceProvider.overrideWith((ref) {
+    // While the session is open the app's scans carried on in the
+    // background wait, so the two never share the models (issue #5334).
+    ref.onDispose(ref.read(backgroundHoldsProvider).hold());
     final store = ref.watch(speciesPackStoreProvider);
     final identifications = ref.watch(mediaIdentificationRepositoryProvider);
     final engine = ref.watch(visionEngineProvider);
