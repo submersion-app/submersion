@@ -383,11 +383,19 @@ class DiveProfileChartHost extends ConsumerWidget {
       ?planned.overlay,
     ];
 
-    final trackingIndex = ref.watch(profileTrackingIndexProvider(diveId));
-    final selectedFinding = ref.watch(selectedSafetyFindingProvider(diveId));
-    final storedReview = ref.watch(
-      safetyReviewProvider(diveId).select((a) => a.value),
-    );
+    // The cursor, range, selected finding and species are the dive page's
+    // and outlive it (none of their providers auto-dispose). The compact
+    // preview cannot clear them, so it reads none of them, and runs no safety
+    // review whose findings it would not draw.
+    final trackingIndex = compact
+        ? null
+        : ref.watch(profileTrackingIndexProvider(diveId));
+    final selectedFinding = compact
+        ? null
+        : ref.watch(selectedSafetyFindingProvider(diveId));
+    final storedReview = compact
+        ? null
+        : ref.watch(safetyReviewProvider(diveId).select((a) => a.value));
     final inSitting = safetyReviewInSitting;
     final safetyReview = storedReview == null || inSitting == null
         ? storedReview
@@ -400,7 +408,7 @@ class DiveProfileChartHost extends ConsumerWidget {
         ),
       ),
     );
-    final laneFindings = appSettings.safetyReviewEnabled
+    final laneFindings = !compact && appSettings.safetyReviewEnabled
         ? chartSafetyFindings(
             safetyReview,
             appSettings.safetyReviewDisabledRules,
@@ -545,16 +553,18 @@ class DiveProfileChartHost extends ConsumerWidget {
           visibleSelectedFinding,
           Theme.of(context).colorScheme,
         ),
-        speciesHighlight: watchSpeciesHighlight(
-          ref,
-          dive,
-          brightness: Theme.of(context).brightness,
-        ),
+        speciesHighlight: compact
+            ? null
+            : watchSpeciesHighlight(
+                ref,
+                dive,
+                brightness: Theme.of(context).brightness,
+              ),
         secondaryRanges: cellDivergenceHighlightRanges(
           sensorSummary,
           Theme.of(context).colorScheme,
         ),
-        safetyFindings: compact || laneFindings.isEmpty ? null : laneFindings,
+        safetyFindings: laneFindings.isEmpty ? null : laneFindings,
         selectedSafetyFindingId: visibleSelectedFinding?.id,
         onSafetyFindingTap: (finding) =>
             toggleSafetyFinding(ref, diveId, finding),
@@ -568,7 +578,7 @@ class DiveProfileChartHost extends ConsumerWidget {
         onSafetyFindingDetails: onSafetyFindingDetails,
         // Range handles are drawn by the chart itself so they land on the
         // plot rect at any zoom (#1579).
-        rangeSelection: rangeState.isEnabled
+        rangeSelection: !compact && rangeState.isEnabled
             ? (
                 startSeconds:
                     rangeState.startTimestamp ?? rangeState.minTimestamp,

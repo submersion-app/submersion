@@ -8,6 +8,9 @@ import 'package:submersion/features/dive_log/domain/entities/source_profile.dart
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_range_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart_host.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -28,6 +31,7 @@ void main() {
   Future<DiveProfileChart> pumpHost(
     WidgetTester tester, {
     bool? compact,
+    List<Override> extra = const [],
   }) async {
     final dive = createTestDiveWithBottomTime().copyWith(profile: profile);
     final base = await getBaseOverrides();
@@ -50,6 +54,7 @@ void main() {
             diveId: dive.id,
             sourceId: null,
           )).overrideWith((ref) async => null),
+          ...extra,
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -90,5 +95,50 @@ void main() {
 
     expect(chart.showLegend, isTrue);
     expect(chart.showZoomControls, isTrue);
+  });
+
+  // The dive page's cursor, range and selections outlive it (none of their
+  // providers auto-dispose), so the Home preview must not draw them: it has no
+  // way to clear them.
+  testWidgets('compact ignores the dive page\'s cursor and range', (
+    tester,
+  ) async {
+    final dive = createTestDiveWithBottomTime();
+    var reviewReads = 0;
+    final chart = await pumpHost(
+      tester,
+      compact: true,
+      extra: [
+        profileTrackingIndexProvider(dive.id).overrideWith((ref) => 2),
+        rangeSelectionProvider(dive.id).overrideWith(
+          (ref) => RangeSelectionNotifier()
+            ..initialize(180)
+            ..toggleRangeMode(),
+        ),
+        safetyReviewProvider(dive.id).overrideWith((ref) async {
+          reviewReads++;
+          return null;
+        }),
+      ],
+    );
+
+    expect(chart.highlightedTimestamp, isNull);
+    expect(chart.rangeSelection, isNull);
+    expect(chart.highlightRange, isNull);
+    expect(chart.speciesHighlight, isNull);
+    // Its findings are never drawn, so the review never runs for Home.
+    expect(reviewReads, 0);
+  });
+
+  testWidgets('the full host still draws the dive page\'s cursor', (
+    tester,
+  ) async {
+    final dive = createTestDiveWithBottomTime();
+    final chart = await pumpHost(
+      tester,
+      extra: [profileTrackingIndexProvider(dive.id).overrideWith((ref) => 2)],
+    );
+
+    expect(chart.highlightedTimestamp, 120);
   });
 }
