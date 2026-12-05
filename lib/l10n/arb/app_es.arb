@@ -1612,6 +1612,7 @@
   "settings_manage_preDiveChecklists": "Listas previas a la inmersión",
   "settings_manage_preDiveChecklists_subtitle": "Comprobaciones en pareja, listas de montaje CCR, preparación del equipo",
   "common_action_back": "Atrás",
+  "common_hint_backToSummary": "Volver al resumen",
   "common_action_cancel": "Cancelar",
   "common_action_clearRating": "Borrar valoración",
   "common_action_close": "Cerrar",

@@ -1612,6 +1612,7 @@
   "settings_manage_preDiveChecklists": "Merülés előtti ellenőrzőlisták",
   "settings_manage_preDiveChecklists_subtitle": "Társellenőrzések, CCR összeszerelési listák, felszereléscsomagolás",
   "common_action_back": "Vissza",
+  "common_hint_backToSummary": "Vissza az összegzéshez",
   "common_action_cancel": "Mégse",
   "common_action_clearRating": "Értékelés törlése",
   "common_action_close": "Bezárás",
