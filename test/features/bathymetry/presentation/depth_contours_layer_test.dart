@@ -206,12 +206,12 @@ void main() {
           settingsProvider.overrideWith((ref) => notifier),
           mapBathymetryGridProvider.overrideWith((ref, cell) async => grid),
         ],
-        child: FlutterMap(
-          options: const MapOptions(
+        child: const FlutterMap(
+          options: MapOptions(
             initialCenter: LatLng(25.05, -80.37),
             initialZoom: 13,
           ),
-          children: const [DepthContoursLayer()],
+          children: [DepthContoursLayer()],
         ),
       ),
     );
