@@ -57647,8 +57647,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count backups',
-      one: '1 backup',
+      other: '$count 个备份',
+      one: '1 个备份',
     );
     return '$date · $_temp0';
   }
@@ -57658,26 +57658,26 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count backups',
-      one: '1 backup',
+      other: '$count 个备份',
+      one: '1 个备份',
     );
-    return '$date, $_temp0';
+    return '$date，$_temp0';
   }
 
   @override
-  String get backup_calendar_nextMonth => 'Next month';
+  String get backup_calendar_nextMonth => '下个月';
 
   @override
-  String get backup_calendar_pinned => 'pinned';
+  String get backup_calendar_pinned => '已固定';
 
   @override
-  String get backup_calendar_previousMonth => 'Previous month';
+  String get backup_calendar_previousMonth => '上个月';
 
   @override
-  String get backup_history_view_calendar => 'Calendar';
+  String get backup_history_view_calendar => '日历';
 
   @override
-  String get backup_history_view_list => 'List';
+  String get backup_history_view_list => '列表';
 
   @override
   String get backup_history_device_thisDevice => '此设备';

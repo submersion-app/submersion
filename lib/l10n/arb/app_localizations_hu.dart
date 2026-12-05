@@ -61134,8 +61134,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count backups',
-      one: '1 backup',
+      other: '$count mentés',
+      one: '1 mentés',
     );
     return '$date · $_temp0';
   }
@@ -61145,26 +61145,26 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count backups',
-      one: '1 backup',
+      other: '$count mentés',
+      one: '1 mentés',
     );
     return '$date, $_temp0';
   }
 
   @override
-  String get backup_calendar_nextMonth => 'Next month';
+  String get backup_calendar_nextMonth => 'Következő hónap';
 
   @override
-  String get backup_calendar_pinned => 'pinned';
+  String get backup_calendar_pinned => 'rögzítve';
 
   @override
-  String get backup_calendar_previousMonth => 'Previous month';
+  String get backup_calendar_previousMonth => 'Előző hónap';
 
   @override
-  String get backup_history_view_calendar => 'Calendar';
+  String get backup_history_view_calendar => 'Naptár';
 
   @override
-  String get backup_history_view_list => 'List';
+  String get backup_history_view_list => 'Lista';
 
   @override
   String get backup_history_device_thisDevice => 'Ez az eszköz';

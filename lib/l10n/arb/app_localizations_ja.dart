@@ -58928,8 +58928,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count backups',
-      one: '1 backup',
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
     );
     return '$date · $_temp0';
   }
@@ -58939,26 +58939,26 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count backups',
-      one: '1 backup',
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
     );
-    return '$date, $_temp0';
+    return '$date、$_temp0';
   }
 
   @override
-  String get backup_calendar_nextMonth => 'Next month';
+  String get backup_calendar_nextMonth => '次の月';
 
   @override
-  String get backup_calendar_pinned => 'pinned';
+  String get backup_calendar_pinned => '固定中';
 
   @override
-  String get backup_calendar_previousMonth => 'Previous month';
+  String get backup_calendar_previousMonth => '前の月';
 
   @override
-  String get backup_history_view_calendar => 'Calendar';
+  String get backup_history_view_calendar => 'カレンダー';
 
   @override
-  String get backup_history_view_list => 'List';
+  String get backup_history_view_list => 'リスト';
 
   @override
   String get backup_history_device_thisDevice => 'この端末';
