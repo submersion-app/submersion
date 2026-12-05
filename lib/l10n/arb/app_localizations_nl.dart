@@ -12349,7 +12349,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Profielen van $count duiken op deze stek',
-      one: 'Profiel van 1 duik op deze stek',
+      one: 'Profiel van $count duik op deze stek',
     );
     return '$_temp0';
   }

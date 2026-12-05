@@ -4075,7 +4075,7 @@
   "diveSites_detail_dives_showLess": "Mostrar menos",
   "diveSites_detail_dives_openInDives": "Abrir en Inmersiones",
   "diveSites_detail_overlay_newestOf": "Las {shown} más recientes de {total}",
-  "diveSites_detail_overlay_semantics": "{count, plural, =1{Perfil de 1 inmersión en este punto} other{Perfiles de {count} inmersiones en este punto}}",
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{Perfil de {count} inmersión en este punto} other{Perfiles de {count} inmersiones en este punto}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}, abrir esta inmersión",
   "diveSites_detail_semantics_copyToClipboard": "Copiar {label} al portapapeles",
   "diveSites_detail_semantics_viewFullscreenMap": "Ver mapa en pantalla completa",

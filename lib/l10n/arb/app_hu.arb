@@ -3794,7 +3794,7 @@
   "diveSites_detail_dives_showLess": "Kevesebb megjelenítése",
   "diveSites_detail_dives_openInDives": "Megnyitás a Merülésekben",
   "diveSites_detail_overlay_newestOf": "A legutóbbi {shown} a(z) {total} közül",
-  "diveSites_detail_overlay_semantics": "{count, plural, =1{1 merülés profilja ezen a helyen} other{{count} merülés profilja ezen a helyen}}",
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{{count} merülés profilja ezen a helyen} other{{count} merülés profilja ezen a helyen}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}, merülés megnyitása",
   "diveSites_detail_semantics_copyToClipboard": "{label} másolása a vágólapra",
   "diveSites_detail_semantics_viewFullscreenMap": "Teljes képernyőn térkép megtekintése",

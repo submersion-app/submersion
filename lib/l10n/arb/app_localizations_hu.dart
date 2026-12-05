@@ -12402,7 +12402,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count merülés profilja ezen a helyen',
-      one: '1 merülés profilja ezen a helyen',
+      one: '$count merülés profilja ezen a helyen',
     );
     return '$_temp0';
   }

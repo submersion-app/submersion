@@ -12428,7 +12428,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Profili di $count immersioni in questo sito',
-      one: 'Profilo di 1 immersione in questo sito',
+      one: 'Profilo di $count immersione in questo sito',
     );
     return '$_temp0';
   }

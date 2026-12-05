@@ -12460,7 +12460,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Profils de $count plongées sur ce site',
-      one: 'Profil d\'1 plongée sur ce site',
+      one: 'Profil de $count plongée sur ce site',
     );
     return '$_temp0';
   }

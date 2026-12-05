@@ -12426,7 +12426,7 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Perfiles de $count inmersiones en este punto',
-      one: 'Perfil de 1 inmersión en este punto',
+      one: 'Perfil de $count inmersión en este punto',
     );
     return '$_temp0';
   }

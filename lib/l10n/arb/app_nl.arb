@@ -4075,7 +4075,7 @@
   "diveSites_detail_dives_showLess": "Minder tonen",
   "diveSites_detail_dives_openInDives": "Openen in Duiken",
   "diveSites_detail_overlay_newestOf": "Nieuwste {shown} van {total}",
-  "diveSites_detail_overlay_semantics": "{count, plural, =1{Profiel van 1 duik op deze stek} other{Profielen van {count} duiken op deze stek}}",
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{Profiel van {count} duik op deze stek} other{Profielen van {count} duiken op deze stek}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}, deze duik openen",
   "diveSites_detail_semantics_copyToClipboard": "Kopieer {label} naar klembord",
   "diveSites_detail_semantics_viewFullscreenMap": "Bekijk kaart op volledig scherm",

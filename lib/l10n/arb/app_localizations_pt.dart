@@ -12421,7 +12421,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Perfis de $count mergulhos neste local',
-      one: 'Perfil de 1 mergulho neste local',
+      one: 'Perfil de $count mergulho neste local',
     );
     return '$_temp0';
   }

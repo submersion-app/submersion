@@ -19683,7 +19683,7 @@ abstract class AppLocalizations {
   /// Screen reader label for the site page's chart that overlays the profiles of the dives logged at the site
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Profile of 1 dive at this site} other{Profiles of {count} dives at this site}}'**
+  /// **'{count, plural, =1{Profile of {count} dive at this site} other{Profiles of {count} dives at this site}}'**
   String diveSites_detail_overlay_semantics(int count);
 
   /// No description provided for @diveSites_detail_semantics_openLinkedDive.

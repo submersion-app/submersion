@@ -4075,7 +4075,7 @@
   "diveSites_detail_dives_showLess": "Mostrar menos",
   "diveSites_detail_dives_openInDives": "Abrir em Mergulhos",
   "diveSites_detail_overlay_newestOf": "As {shown} mais recentes de {total}",
-  "diveSites_detail_overlay_semantics": "{count, plural, =1{Perfil de 1 mergulho neste local} other{Perfis de {count} mergulhos neste local}}",
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{Perfil de {count} mergulho neste local} other{Perfis de {count} mergulhos neste local}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}, abrir este mergulho",
   "diveSites_detail_semantics_copyToClipboard": "Copiar {label} para a área de transferência",
   "diveSites_detail_semantics_viewFullscreenMap": "Ver mapa em tela cheia",

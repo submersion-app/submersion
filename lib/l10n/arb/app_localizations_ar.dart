@@ -12589,6 +12589,10 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'عرض الكل ($count)',
+      many: 'عرض الكل ($count)',
+      few: 'عرض الكل ($count)',
+      two: 'عرض الكل ($count)',
+      one: 'عرض الكل ($count)',
     );
     return '$_temp0';
   }
@@ -12612,7 +12616,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'مخططات $count غطسات في هذا الموقع',
+      other: 'مخططات $count غطسة في هذا الموقع',
+      many: 'مخططات $count غطسة في هذا الموقع',
+      few: 'مخططات $count غطسات في هذا الموقع',
+      two: 'مخططا غطستين في هذا الموقع',
       one: 'مخطط غطسة واحدة في هذا الموقع',
     );
     return '$_temp0';

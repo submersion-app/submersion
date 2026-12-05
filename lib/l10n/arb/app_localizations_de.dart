@@ -12417,7 +12417,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Profile von $count Tauchgängen an diesem Platz',
-      one: 'Profil von 1 Tauchgang an diesem Platz',
+      one: 'Profil von $count Tauchgang an diesem Platz',
     );
     return '$_temp0';
   }

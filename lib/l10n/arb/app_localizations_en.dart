@@ -12241,7 +12241,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Profiles of $count dives at this site',
-      one: 'Profile of 1 dive at this site',
+      one: 'Profile of $count dive at this site',
     );
     return '$_temp0';
   }
