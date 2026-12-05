@@ -4971,7 +4971,6 @@
   "equipment_serviceClocks_title": "メンテナンス周期",
   "equipment_serviceClocks_addClock": "周期を追加",
   "equipment_serviceClocks_logService": "メンテナンスを記録",
-  "equipment_serviceClocks_logButton": "記録",
   "equipment_serviceClocks_edit": "間隔を編集",
   "equipment_serviceClocks_pause": "一時停止",
   "equipment_serviceClocks_resume": "再開",

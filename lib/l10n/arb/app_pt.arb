@@ -5126,7 +5126,6 @@
   "equipment_serviceClocks_title": "Prazos de manutenção",
   "equipment_serviceClocks_addClock": "Adicionar prazo",
   "equipment_serviceClocks_logService": "Registrar manutenção",
-  "equipment_serviceClocks_logButton": "Registrar",
   "equipment_serviceClocks_edit": "Editar intervalos",
   "equipment_serviceClocks_pause": "Pausar",
   "equipment_serviceClocks_resume": "Retomar",

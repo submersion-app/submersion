@@ -186,24 +186,28 @@ void main() {
     Finder logOn(String scheduleId) =>
         find.byKey(ValueKey('service-clock-log-$scheduleId'));
 
-    testWidgets('every clock row offers Log', (tester) async {
-      await pump(
-        tester,
-        ValueNotifier(await liveSitting()),
-        snapshot: rowsOfEachKind,
-      );
+    testWidgets('every clock row offers Log, and unlocking keeps each '
+        "row's height", (tester) async {
+      final session = await liveSitting();
+      final shown = ValueNotifier<EditSession<EquipmentItem>?>(null);
+      addTearDown(shown.dispose);
+      await pump(tester, shown, snapshot: rowsOfEachKind);
+      List<double> rowHeights() => [
+        for (final row in find.byType(ListTile).evaluate())
+          tester.getSize(find.byWidget(row.widget)).height,
+      ];
+      final locked = rowHeights();
+      expect(logOn('s1'), findsNothing);
+
+      shown.value = session;
+      await tester.pumpAndSettle();
 
       expect(logOn('s1'), findsOneWidget);
       expect(logOn('su'), findsOneWidget);
       expect(logOn('sp'), findsOneWidget);
-      // Under the row's dates, not beside the name: a trailing button
-      // squeezed a long German kind name until it broke mid-word.
-      for (final tile in tester.widgetList<ListTile>(find.byType(ListTile))) {
-        expect(tile.trailing, isNull);
-      }
-      final name = tester.getRect(find.text('Yearly reg check'));
-      final log = tester.getRect(logOn('s1'));
-      expect(log.top, greaterThanOrEqualTo(name.bottom));
+      // Unlocking moves and resizes nothing (issue #4527): Log sits at the
+      // row's end, within the height its lines already take.
+      expect(rowHeights(), locked);
     });
 
     testWidgets("Log holds a record of the row's kind and writes nothing", (

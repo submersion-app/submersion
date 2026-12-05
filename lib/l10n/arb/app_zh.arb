@@ -5248,7 +5248,6 @@
   "equipment_serviceClocks_title": "维护倒计时",
   "equipment_serviceClocks_addClock": "添加倒计时",
   "equipment_serviceClocks_logService": "记录维护",
-  "equipment_serviceClocks_logButton": "记录",
   "equipment_serviceClocks_edit": "编辑间隔",
   "equipment_serviceClocks_pause": "暂停",
   "equipment_serviceClocks_resume": "恢复",

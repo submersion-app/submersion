@@ -5160,7 +5160,6 @@
   "equipment_serviceClocks_title": "Wartungsintervalle",
   "equipment_serviceClocks_addClock": "Intervall hinzufügen",
   "equipment_serviceClocks_logService": "Wartung erfassen",
-  "equipment_serviceClocks_logButton": "Erfassen",
   "equipment_serviceClocks_edit": "Intervalle bearbeiten",
   "equipment_serviceClocks_pause": "Pausieren",
   "equipment_serviceClocks_resume": "Fortsetzen",

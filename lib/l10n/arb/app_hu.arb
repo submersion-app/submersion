@@ -4845,7 +4845,6 @@
   "equipment_serviceClocks_title": "Szervizintervallumok",
   "equipment_serviceClocks_addClock": "Intervallum hozzáadása",
   "equipment_serviceClocks_logService": "Szerviz rögzítése",
-  "equipment_serviceClocks_logButton": "Rögzítés",
   "equipment_serviceClocks_edit": "Intervallumok szerkesztése",
   "equipment_serviceClocks_pause": "Szüneteltetés",
   "equipment_serviceClocks_resume": "Folytatás",

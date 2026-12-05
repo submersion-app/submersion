@@ -150,7 +150,7 @@ void main() {
     await pump(tester, apex);
     final log = find.descendant(
       of: find.byType(ServiceClocksCard),
-      matching: find.text(l.equipment_serviceClocks_logButton),
+      matching: find.byTooltip(l.equipment_serviceClocks_logService),
     );
     expect(log, findsNothing);
 
@@ -184,7 +184,7 @@ void main() {
           of: find.text('Hose swap'),
           matching: find.byType(ListTile),
         ),
-        matching: find.text(l.equipment_serviceClocks_logButton),
+        matching: find.byTooltip(l.equipment_serviceClocks_logService),
       ),
       findsOneWidget,
     );

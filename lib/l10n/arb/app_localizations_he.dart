@@ -16524,9 +16524,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'רישום טיפול';
 
   @override
-  String get equipment_serviceClocks_logButton => 'רישום';
-
-  @override
   String get equipment_serviceClocks_edit => 'עריכת מרווחים';
 
   @override

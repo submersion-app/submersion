@@ -16860,9 +16860,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'Registrar mantenimiento';
 
   @override
-  String get equipment_serviceClocks_logButton => 'Registrar';
-
-  @override
   String get equipment_serviceClocks_edit => 'Editar intervalos';
 
   @override

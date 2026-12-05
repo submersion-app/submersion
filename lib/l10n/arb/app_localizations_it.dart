@@ -16858,9 +16858,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'Registra manutenzione';
 
   @override
-  String get equipment_serviceClocks_logButton => 'Registra';
-
-  @override
   String get equipment_serviceClocks_edit => 'Modifica intervalli';
 
   @override

@@ -26818,12 +26818,6 @@ abstract class AppLocalizations {
   /// **'Log service'**
   String get equipment_serviceClocks_logService;
 
-  /// Short verb on a button beside each service clock while a gear item's page is unlocked; logs a service of that clock's kind. Keep it to one short word: the full action is in the tooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Log'**
-  String get equipment_serviceClocks_logButton;
-
   /// No description provided for @equipment_serviceClocks_edit.
   ///
   /// In en, this message translates to:

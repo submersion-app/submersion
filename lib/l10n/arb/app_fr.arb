@@ -4845,7 +4845,6 @@
   "equipment_serviceClocks_title": "Compteurs d'entretien",
   "equipment_serviceClocks_addClock": "Ajouter un compteur",
   "equipment_serviceClocks_logService": "Enregistrer un entretien",
-  "equipment_serviceClocks_logButton": "Enregistrer",
   "equipment_serviceClocks_edit": "Modifier les intervalles",
   "equipment_serviceClocks_pause": "Suspendre",
   "equipment_serviceClocks_resume": "Reprendre",

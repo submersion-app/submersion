@@ -17130,9 +17130,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'تسجيل صيانة';
 
   @override
-  String get equipment_serviceClocks_logButton => 'تسجيل';
-
-  @override
   String get equipment_serviceClocks_edit => 'تعديل الفترات';
 
   @override

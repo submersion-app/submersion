@@ -16625,9 +16625,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'Log service';
 
   @override
-  String get equipment_serviceClocks_logButton => 'Log';
-
-  @override
   String get equipment_serviceClocks_edit => 'Edit intervals';
 
   @override

@@ -16281,9 +16281,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_serviceClocks_logService => 'メンテナンスを記録';
 
   @override
-  String get equipment_serviceClocks_logButton => '記録';
-
-  @override
   String get equipment_serviceClocks_edit => '間隔を編集';
 
   @override

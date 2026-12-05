@@ -52,17 +52,19 @@ should not need just to add a record.
   once, and the card title takes the changed dot. Page Save writes it; Cancel
   drops it.
 - **Service clocks, closed card:** each clock row (evaluated, unconfigured and
-  paused alike, as in the open editor) has a compact Log button, under the
-  row's dates rather than beside its name (a trailing button broke long
-  German kind names mid-word on a 360-wide phone; Eric picked this), that opens
+  paused alike, as in the open editor) has a wrench icon button at its end,
+  tooltip "Log service", that opens
   `showLogServiceDialog` with that clock's service kind and holds the record.
   The row's verdict follows the held record before Save, as the closed card
   already evaluates held records.
+- **Layout:** the icon sits within the height the row's lines already take,
+  so unlocking moves and resizes nothing, as unified editing requires. Two
+  earlier layouts were dropped: a labelled trailing button broke long German
+  kind names mid-word at 360 wide, and a labelled button under the dates grew
+  the card by about 40 dp per clock on unlock. Eric picked the icon.
 - **Gear passport page:** it hosts the same Service clocks card with its own
   sitting, so its rows get Log while that page is unlocked.
 
 ## Left to the builder
 
-- The Log button's exact widget and icon, using the app's UI conventions, and
-  its tooltip and semantics label (localized).
 - How the closed cards learn the sitting is live (not frozen or disposed).

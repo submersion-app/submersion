@@ -96,18 +96,10 @@ class ServiceClocksCard extends ConsumerWidget {
     return (clocks: clocks, records: records);
   }
 
-  /// [subtitle] with [log] under it: below the row's dates rather than
-  /// beside its name, which a trailing button squeezed on a narrow phone.
-  static Widget? _withLog(Widget? subtitle, Widget? log) => log == null
-      ? subtitle
-      : Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [?subtitle, log],
-        );
-
-  /// Log for [schedule]'s row, while [shown] may take a service record; it
-  /// goes under the row's dates.
+  /// Log for [schedule]'s row, while [shown] may take a service record: an
+  /// icon at the row's end, within the height its lines already take, so
+  /// unlocking resizes nothing (issue #4527) and a long kind name keeps
+  /// most of the row's width.
   Widget? _logButton(
     BuildContext context,
     WidgetRef ref,
@@ -115,24 +107,16 @@ class ServiceClocksCard extends ConsumerWidget {
   ) {
     final sitting = shown;
     if (sitting == null || !canHoldServiceRecord(sitting)) return null;
-    final l10n = context.l10n;
-    return Tooltip(
-      message: l10n.equipment_serviceClocks_logService,
-      child: TextButton.icon(
-        key: ValueKey('service-clock-log-${schedule.id}'),
-        style: TextButton.styleFrom(
-          visualDensity: VisualDensity.compact,
-          padding: EdgeInsets.zero,
-        ),
-        onPressed: () => showLogServiceDialog(
-          context,
-          ref,
-          equipmentId: equipmentId,
-          serviceKindId: schedule.serviceKindId,
-          onHold: (record) => holdServiceRecord(sitting, record),
-        ),
-        icon: const Icon(Icons.build_outlined, size: 18),
-        label: Text(l10n.equipment_serviceClocks_logButton),
+    return IconButton(
+      key: ValueKey('service-clock-log-${schedule.id}'),
+      tooltip: context.l10n.equipment_serviceClocks_logService,
+      icon: const Icon(Icons.build_outlined),
+      onPressed: () => showLogServiceDialog(
+        context,
+        ref,
+        equipmentId: equipmentId,
+        serviceKindId: schedule.serviceKindId,
+        onHold: (record) => holdServiceRecord(sitting, record),
       ),
     );
   }
@@ -259,6 +243,7 @@ class ServiceClocksCard extends ConsumerWidget {
                           ),
                         ),
                         title: Text(status.kind.name),
+                        trailing: _logButton(context, ref, status.schedule),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
@@ -303,7 +288,6 @@ class ServiceClocksCard extends ConsumerWidget {
                                       ).colorScheme.onSurfaceVariant,
                                     ),
                               ),
-                            ?_logButton(context, ref, status.schedule),
                           ],
                         ),
                       ),
@@ -319,12 +303,10 @@ class ServiceClocksCard extends ConsumerWidget {
                           kindsById[schedule.serviceKindId]?.name ??
                               schedule.serviceKindId,
                         ),
-                        subtitle: _withLog(
-                          rows.evaluated
-                              ? Text(l10n.equipment_serviceClocks_unconfigured)
-                              : null,
-                          _logButton(context, ref, schedule),
-                        ),
+                        subtitle: rows.evaluated
+                            ? Text(l10n.equipment_serviceClocks_unconfigured)
+                            : null,
+                        trailing: _logButton(context, ref, schedule),
                       ),
                     for (final schedule in paused)
                       ListTile(
@@ -341,10 +323,8 @@ class ServiceClocksCard extends ConsumerWidget {
                             color: Theme.of(context).colorScheme.outline,
                           ),
                         ),
-                        subtitle: _withLog(
-                          Text(l10n.equipment_serviceClocks_paused),
-                          _logButton(context, ref, schedule),
-                        ),
+                        subtitle: Text(l10n.equipment_serviceClocks_paused),
+                        trailing: _logButton(context, ref, schedule),
                       ),
                   ],
                 );
