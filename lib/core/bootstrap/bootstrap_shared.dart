@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/features/certification_agencies/presentation/agency_logo_attribution.dart';
 import 'package:submersion/features/equipment/data/catalogue/equipment_catalogue_attribution.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_runtime_attribution.dart';
 import 'package:submersion/core/network/proxy/proxy_controller.dart';
@@ -33,7 +34,8 @@ ProxyController? processProxyController;
 /// CC BY bathymetry sources behind the seascape, and the OpenStreetMap
 /// data (ODbL) behind the built-in dive sites, ONNX Runtime (MIT) with its
 /// notices where the marine life engine ships it, and the logo's font
-/// (SIL OFL) the app name is set in.
+/// (SIL OFL) the app name is set in, and the trademark notice for the
+/// certification agency logos.
 void registerBundledLicenses() {
   SeaAreaService.registerLicense();
   BathymetryAttribution.registerLicense();
@@ -41,6 +43,7 @@ void registerBundledLicenses() {
   EquipmentCatalogueAttribution.registerLicense();
   OnnxRuntimeAttribution.registerLicense();
   BrandTypography.registerLicense();
+  AgencyLogoAttribution.registerLicense();
 }
 
 /// Applies the preferences that must be in force before the first frame.
