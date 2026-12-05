@@ -142,6 +142,13 @@ void main() {
           createdAt: DateTime(2020),
           updatedAt: DateTime(2020),
         ),
+        DiveRole(
+          id: DiveRole.otherDiverId,
+          name: 'Other Diver',
+          isBuiltIn: true,
+          createdAt: DateTime(2020),
+          updatedAt: DateTime(2020),
+        ),
       ],
     );
     Future<GroupHarness> pump(
@@ -208,6 +215,27 @@ void main() {
       await tester.tap(find.byKey(kRefineRoleNotSetChipKey));
       await tester.pump();
       expect(h.draft.noRoleOnly, isNull);
+    });
+
+    // Issue #5361: Other Diver describes someone else, so it is no choice
+    // for the diver's own role unless a filter already picked it.
+    testWidgets('my role chips leave out Other Diver', (tester) async {
+      await pump(tester);
+      expect(
+        find.byKey(refineRoleChipKey(DiveRole.otherDiverId)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a picked Other Diver keeps its chip', (tester) async {
+      await pump(
+        tester,
+        const DiveFilterState(diverRoleIds: [DiveRole.otherDiverId]),
+      );
+      expect(
+        find.byKey(refineRoleChipKey(DiveRole.otherDiverId)),
+        findsOneWidget,
+      );
     });
 
     // A divers write (a diver edited, a sync) reloads the role list through

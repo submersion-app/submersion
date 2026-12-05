@@ -209,7 +209,7 @@ class DiveMirrorService {
     final sourceOwner = source.diverId;
     // The source owner's roles, which become their roles as the target's
     // reciprocal buddy; an owner with none is a plain buddy (issue #1221).
-    final sourceRoleIds = source.diverRoleIds.isEmpty
+    var sourceRoleIds = source.diverRoleIds.isEmpty
         ? const [DiveRole.buddyId]
         : source.diverRoleIds;
 
@@ -219,6 +219,18 @@ class DiveMirrorService {
       if (bwr.buddy.linkedDiverId == targetDiverId) {
         targetRoleIds = bwr.roleIds;
       }
+    }
+
+    // A target who was an Other Diver was not the owner's buddy (issue
+    // #5361): on the sibling the owner is an Other Diver too, and Other
+    // Diver, which describes someone else, never becomes the target's own
+    // role.
+    if (targetRoleIds.any(DiveRole.othersOnlyIds.contains)) {
+      sourceRoleIds = [...sourceRoleIds, DiveRole.otherDiverId];
+      targetRoleIds = [
+        for (final id in targetRoleIds)
+          if (!DiveRole.othersOnlyIds.contains(id)) id,
+      ];
     }
 
     final dive = mirroredDiveFrom(

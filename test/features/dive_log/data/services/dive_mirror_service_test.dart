@@ -203,6 +203,47 @@ void main() {
     ]);
   });
 
+  // Issue #5361: an Other Diver was not the owner's buddy, so on their own
+  // copy the owner is an Other Diver too, and Other Diver, which describes
+  // someone else, is never their own role.
+  group('Other Diver', () {
+    Future<String> mirrorWith(List<String> chrisRoles) async {
+      final dive = await sourceDive(
+        members: [
+          BuddyWithRole(
+            buddy: chrisBuddy,
+            roles: [for (final id in chrisRoles) DiveRole.synthetic(id)],
+          ),
+        ],
+      );
+      final outcome = await service.mirror(
+        sourceDiveId: dive.id,
+        targetDiverIds: [chris],
+      );
+      return outcome.createdDiveIds.single;
+    }
+
+    test('alone: the target has no own role and the owner is an Other '
+        'Diver', () async {
+      final siblingId = await mirrorWith([DiveRole.otherDiverId]);
+      final sibling = await dives.getDiveById(siblingId);
+      expect(sibling?.diverRoleIds, isEmpty);
+      final siblingBuddies = await buddies.getBuddiesForDive(siblingId);
+      expect(siblingBuddies.single.roleIds, [DiveRole.otherDiverId]);
+    });
+
+    test('beside a specific role: the target keeps that role', () async {
+      final siblingId = await mirrorWith([
+        DiveRole.otherDiverId,
+        DiveRole.instructorId,
+      ]);
+      final sibling = await dives.getDiveById(siblingId);
+      expect(sibling?.diverRoleIds, [DiveRole.instructorId]);
+      final siblingBuddies = await buddies.getBuddiesForDive(siblingId);
+      expect(siblingBuddies.single.roleIds, [DiveRole.otherDiverId]);
+    });
+  });
+
   test(
     'other buddies are matched by name or created in the target list',
     () async {
