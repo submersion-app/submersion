@@ -67939,6 +67939,97 @@ class AppLocalizationsHe extends AppLocalizations {
       'הערכים שלך כבר תואמים לדגם הזה. לאחר הקישור, דף הציוד יציג את קישורי היצרן.';
 
   @override
+  String get equipment_catalogueBrowser_title => 'Equipment catalogue';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'Choose a model';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'Browse catalogue';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => 'Type';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'Maker';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'Any maker';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'Search models';
+
+  @override
+  String get equipment_catalogueBrowser_sort => 'Sort';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => 'Name';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => 'Low to high';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models',
+      one: '$count model',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · catalogue of $date';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_noMatch => 'No models match.';
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'Suggest a model';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind =>
+      'Can\'t find your model? Suggest it';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'The equipment catalogue isn\'t available on this device.';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return 'Compare ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit =>
+      'You can compare up to four models.';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return 'Compare $name';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => 'In your gear';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt =>
+      'Choose a model to see its details.';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
   String get equipment_manufacturer_title => 'מאת היצרן';
 
   @override

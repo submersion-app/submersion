@@ -77,6 +77,7 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_import_pa
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_match_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_list_page.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
 import 'package:submersion/features/equipment/presentation/pages/gear_catalogue_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_detail_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
@@ -880,6 +881,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
+              // The equipment catalogue browser, a model's page and Compare
+              // (issue #5301). Before ':equipmentId' so 'catalogue' is never
+              // read as an id.
+              ...catalogueBrowserRoutes(),
               // Existing gear checked against the equipment catalogue (issue
               // #5196). Before ':equipmentId' so it is never read as an id.
               GoRoute(
