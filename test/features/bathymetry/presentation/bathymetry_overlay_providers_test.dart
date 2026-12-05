@@ -1,4 +1,6 @@
+import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
@@ -84,5 +86,20 @@ void main() {
         .setSeascapeAppearance(const SeascapeAppearance(rampBanded: true));
     final after = await c.read(bathymetryOverlayProvider(cell).future);
     expect(identical(before!.pngBytes, after!.pngBytes), isFalse);
+  });
+
+  test('a map square is cut to its tile and cached per square', () async {
+    final c = container(g: grid());
+    MapDepthSquare square() => MapDepthSquare(
+      cell: cell,
+      clip: LatLngBounds(
+        const LatLng(10.0, 20.0),
+        const LatLng(10.001, 20.001),
+      ),
+    );
+    final first = await c.read(mapDepthSquareProvider(square()).future);
+    final second = await c.read(mapDepthSquareProvider(square()).future);
+    expect(first!.bounds, square().clip);
+    expect(identical(first.pngBytes, second!.pngBytes), isTrue);
   });
 }
