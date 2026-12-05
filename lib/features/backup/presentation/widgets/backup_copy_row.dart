@@ -7,6 +7,7 @@ import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_copy_place.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_group_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_sheet.dart';
@@ -45,29 +46,34 @@ class BackupCopyRow extends ConsumerWidget {
       );
     }
     // hasAccount: whether the copy names an account (Change) or not
-    // (Choose an account).
-    final (icon, title, detail, hasAccount) = switch (target) {
+    // (Choose an account). place: where in that account the copies are
+    // kept (issue #5411).
+    final (icon, title, detail, place, hasAccount) = switch (target) {
       CopyFollowsSync(group: final g?) => (
         accountKindIcon(g.kind),
         l10n.settings_backups_copyTo(g.label),
         l10n.settings_backups_copySameAsSync,
+        backupCopyPlaceText(l10n, g.kind, g.syncRowHere?.location),
         true,
       ),
       CopyToAccount(:final group, :final row) => (
         accountKindIcon(group.kind),
         l10n.settings_backups_copyTo(group.label),
         accountStateText(l10n, group.statusOf(row.id) ?? group.status),
+        backupCopyPlaceText(l10n, group.kind, row.location),
         true,
       ),
       CopyAccountGone() => (
         Icons.cloud_off_outlined,
         l10n.settings_backups_copyAccountGone,
         null,
+        null,
         false,
       ),
       CopyFollowsSync() || NoCopy() => (
         Icons.cloud_off_outlined,
         l10n.settings_backups_noCopy,
+        null,
         null,
         false,
       ),
@@ -95,6 +101,7 @@ class BackupCopyRow extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (detail != null) Text(detail),
+          if (place != null) Text(place),
           if (missing != null)
             Text(healthReasonText(l10n, missing, DateTime.now())),
           if (missing?.reason == HealthReason.backupCloudSignIn)

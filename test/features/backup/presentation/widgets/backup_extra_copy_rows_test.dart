@@ -132,6 +132,20 @@ void main() {
     });
   }
 
+  // Issue #5411: each extra copy says where in its account it is kept.
+  testWidgets('says where in its account each extra copy is kept', (
+    tester,
+  ) async {
+    await pumpRows(tester);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('backup-extra-copy-git-row')),
+        matching: find.text('In Submersion Backups'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('lists each extra account', (tester) async {
     await pumpRows(
       tester,

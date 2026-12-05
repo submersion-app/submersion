@@ -6,6 +6,7 @@ import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/features/backup/domain/entities/backup_copy_account.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_copy_place.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_copy_row.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_group_tile.dart';
@@ -128,6 +129,8 @@ class _ExtraCopyTile extends ConsumerWidget {
     final group = this.group;
     final String title;
     final String? detail;
+    // Where in the account this copy is kept (issue #5411).
+    String? place;
     if (group != null) {
       title = l10n.settings_backups_alsoCopyTo(group.label);
       detail = missed
@@ -136,6 +139,12 @@ class _ExtraCopyTile extends ConsumerWidget {
               l10n,
               group.statusOf(account.accountId) ?? group.status,
             );
+      final row = group.rows.where((r) => r.id == account.accountId);
+      place = backupCopyPlaceText(
+        l10n,
+        account.kind,
+        row.firstOrNull?.location,
+      );
     } else {
       title = loading
           ? l10n.settings_data_status_checking
@@ -162,6 +171,7 @@ class _ExtraCopyTile extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (detail != null) Text(detail),
+          if (place != null) Text(place),
           TileSubtitleAction(
             actionKey: Key('backup-extra-copy-remove-$id'),
             label: l10n.common_action_remove,

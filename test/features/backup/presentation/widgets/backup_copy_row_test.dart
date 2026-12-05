@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/accounts/account_location.dart';
 import 'package:submersion/core/services/accounts/account_provider_adapter.dart';
+import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_copy_row.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
@@ -39,6 +41,34 @@ const _google = AccountGroup(
   roles: {},
   usageRoles: {},
   rowStatuses: {},
+);
+
+final _webDavRow = ConnectedAccount(
+  id: 'dav-row',
+  kind: AccountKind.webdav,
+  label: 'diver @ webdav.example.com',
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+  location: const WebDavAccountLocation(
+    serverUrl: 'https://webdav.example.com',
+    username: 'diver',
+    folder: 'Submersion',
+  ),
+);
+
+final _webDav = AccountGroup(
+  key: 'webdav|example',
+  kind: AccountKind.webdav,
+  label: 'diver @ webdav.example.com',
+  address: 'webdav.example.com',
+  rows: [_webDavRow],
+  status: AccountStatus.signedIn,
+  usages: const [],
+  usagesKnown: true,
+  locations: const {},
+  roles: const {},
+  usageRoles: const {},
+  rowStatuses: const {'dav-row': AccountStatus.signedIn},
 );
 
 FeatureHealth _finding(HealthReason reason) => FeatureHealth(
@@ -123,5 +153,29 @@ void main() {
     await pump(tester, target: const CopyFollowsSync(_google));
     expect(find.byType(HealthSymbol), findsNothing);
     expect(find.text('Sign in again'), findsNothing);
+  });
+
+  // Issue #5411: the row says where in the account the copies are kept.
+  testWidgets('a copy to a WebDAV folder names the folder', (tester) async {
+    await pump(tester, target: CopyToAccount(_webDav, _webDavRow));
+    expect(
+      inRow(find.text('In Submersion/Submersion Backups')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a copy to Google Drive says Drive does not list it', (
+    tester,
+  ) async {
+    await pump(tester, target: const CopyFollowsSync(_google));
+    expect(
+      inRow(find.textContaining('which Google Drive does not list')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no copy names no folder', (tester) async {
+    await pump(tester, target: const NoCopy());
+    expect(inRow(find.textContaining('Submersion Backups')), findsNothing);
   });
 }

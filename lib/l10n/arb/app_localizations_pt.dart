@@ -64923,6 +64923,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'Em $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'Na pasta privada do Submersion, que o Google Drive não mostra. Restaure a partir de Histórico.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'Na pasta privada do iCloud do Submersion, que o iCloud Drive não mostra. Restaure a partir de Histórico.';
+
+  @override
   String get settings_backups_addCopyAccount =>
       'Copiar também para outra conta';
 
