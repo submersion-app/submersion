@@ -300,9 +300,18 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
     String fallback,
   ) {
     final l10n = context.l10n;
+    // A day's rental runs the whole trip, a fill or a per-dive fee every
+    // dive; anything else is once, until the diver says otherwise.
     final controller = _extras.putIfAbsent(
       price.id,
-      () => TextEditingController(text: '1'),
+      () => TextEditingController(
+        text: switch (price.unit) {
+          PriceUnit.perDay => '${widget.trip.durationDays}',
+          PriceUnit.perDive ||
+          PriceUnit.perFill when _diveCount > 0 => '$_diveCount',
+          _ => '1',
+        },
+      ),
     );
     final ticked = _ticked.contains(price.id);
     final amount = formatMoney(price.amount, price.currency ?? fallback);

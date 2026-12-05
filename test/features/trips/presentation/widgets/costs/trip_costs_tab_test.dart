@@ -215,6 +215,16 @@ void main() {
     expect(find.text('12 single dives: €540.00'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('estimate-extra-rental')));
     await tester.pumpAndSettle();
+    // A day's rental starts at the trip's six days.
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const ValueKey('estimate-extra-qty-rental')),
+          )
+          .controller!
+          .text,
+      '6',
+    );
     await tester.enterText(
       find.byKey(const ValueKey('estimate-extra-qty-rental')),
       '5',

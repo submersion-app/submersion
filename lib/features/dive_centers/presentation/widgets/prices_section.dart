@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -199,7 +200,7 @@ class _AsOfEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final now = DateTime.now();
+    final now = clock.now();
     return Wrap(
       spacing: Spacing.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
