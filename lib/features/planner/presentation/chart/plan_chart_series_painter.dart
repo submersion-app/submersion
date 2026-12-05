@@ -257,14 +257,9 @@ class PlanChartSeriesPainter extends CustomPainter {
         text.paint(canvas, Offset(rect.left + 5, rect.top + 3));
       }
 
-      // A tag that crowding moved off its spot is joined to its stop (#5292).
-      // Leaders go under every pill, so one that passes another tag runs
-      // beneath it rather than striking it through.
-      final leader = Paint()
-        ..color = palette.stopTagBorder
-        ..strokeWidth = 1
-        ..style = PaintingStyle.stroke;
-      final leaderDot = Paint()..color = palette.stopTagBorder;
+      // A tag that crowding moved off its spot is joined to its stop (#5292),
+      // in its pill's border colour. Leaders go under every pill, so one that
+      // passes another tag runs beneath it rather than striking it through.
       for (var i = 0; i < rects.length; i++) {
         if (!StopTagLayouter.needsLeader(
           anchor: anchors[i],
@@ -273,13 +268,19 @@ class PlanChartSeriesPainter extends CustomPainter {
         )) {
           continue;
         }
+        final color = stopTags[i].isNew
+            ? palette.stopTagChangeBorder
+            : palette.stopTagBorder;
         canvas
           ..drawLine(
             anchors[i],
             StopTagLayouter.leaderEnd(anchor: anchors[i], rect: rects[i]),
-            leader,
+            Paint()
+              ..color = color
+              ..strokeWidth = 1
+              ..style = PaintingStyle.stroke,
           )
-          ..drawCircle(anchors[i], 1.5, leaderDot);
+          ..drawCircle(anchors[i], 1.5, Paint()..color = color);
       }
 
       for (var i = 0; i < rects.length; i++) {

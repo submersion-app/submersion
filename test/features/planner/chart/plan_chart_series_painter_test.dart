@@ -71,22 +71,21 @@ void main() {
   });
 
   group('leaders join crowded tags to their stops (#5292)', () {
-    int leaderDots(PlanChartSeriesPainter p) {
+    int leaderDots(PlanChartSeriesPainter p, {Color? color}) {
       final canvas = _RecordingCanvas();
       p.paint(canvas, const Size(500, 400));
+      final want = color ?? palette.stopTagBorder;
       return canvas.circles
           // A Paint keeps 8-bit channels, so compare those.
           .where(
-            (c) =>
-                c.radius == 1.5 &&
-                c.color.toARGB32() == palette.stopTagBorder.toARGB32(),
+            (c) => c.radius == 1.5 && c.color.toARGB32() == want.toARGB32(),
           )
           .length;
     }
 
-    test('a dense schedule draws leaders to the tags it moved', () {
+    PlanChartSeriesPainter densePainter({List<PlanStopTag>? tags}) {
       final dense = denseDecoSeries();
-      final p = PlanChartSeriesPainter(
+      return PlanChartSeriesPainter(
         geometry: PlanChartGeometry(
           size: const Size(500, 400),
           maxTimeSeconds: dense.maxTimeSeconds,
@@ -96,13 +95,26 @@ void main() {
         palette: palette,
         series: dense,
         ghost: null,
-        stopTags: planStopTags(series: dense, formatDepth: metres),
+        stopTags: tags ?? planStopTags(series: dense, formatDepth: metres),
         meanDepthLabel: 'mean 40m',
         labelStyle: const TextStyle(fontSize: 10),
         tagStyle: const TextStyle(fontSize: 9),
         textDirection: TextDirection.ltr,
       );
-      expect(leaderDots(p), greaterThan(0));
+    }
+
+    test('a dense schedule draws leaders to the tags it moved', () {
+      expect(leaderDots(densePainter()), greaterThan(0));
+    });
+
+    test('a new stop\'s leader takes its warning colour', () {
+      final tags = [
+        for (final m in denseDecoSeries().stopLabels)
+          PlanStopTag(marker: m, label: "${m.depth.round()}m 2'", isNew: true),
+      ];
+      final p = densePainter(tags: tags);
+      expect(leaderDots(p, color: palette.stopTagChangeBorder), greaterThan(0));
+      expect(leaderDots(p), 0);
     });
 
     test('tags that fit beside their stops draw no leaders', () {
