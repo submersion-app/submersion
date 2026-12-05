@@ -960,10 +960,7 @@ class ProfileAnalysisService {
             fHe: heFraction,
           );
     final ceilingCurve = decoStatuses.map((s) => s.ceilingMeters).toList();
-    final decoStopCurve = quantizeCeilingToStops(
-      ceilingCurve,
-      stopIncrement: _buhlmannAlgorithm.stopIncrement,
-    );
+    final decoStopCurve = decoStopCurveFromStatuses(decoStatuses);
     final ndlCurve = decoStatuses.map((s) => s.ndlSeconds).toList();
     final decoZoneCurve = ndlCurve.any((ndl) => ndl < 0)
         ? [
