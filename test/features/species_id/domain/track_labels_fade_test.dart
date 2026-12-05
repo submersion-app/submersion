@@ -82,7 +82,7 @@ void main() {
     });
   });
 
-  group('code review', () {
+  group('an animal followed twice, and a long track', () {
     test('one animal followed twice keeps its pill at the stronger of the '
         'two, not a blink as a tag starts', () {
       final followed = track('a', startMs: 0, endMs: 4000);

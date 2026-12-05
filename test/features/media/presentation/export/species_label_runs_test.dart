@@ -214,6 +214,66 @@ void main() {
       expect(run.startMs, 0);
     });
 
+    group('one fish followed twice', () {
+      final followed = track('a', confident: true, startMs: 0, endMs: 4000);
+
+      /// A tag's track of the same fish, over [followed]'s boxes.
+      MediaIdentification tagged(int fromMs, int toMs) =>
+          track(
+            'b',
+            startMs: fromMs,
+            endMs: toMs,
+            decision: IdentificationDecision.accepted,
+            decidedSpeciesId: 'sp_b',
+          ).copyWith(
+            path: [
+              for (final s in followed.path)
+                if (s.ms >= fromMs && s.ms <= toMs) s,
+            ],
+          );
+
+      void expectNoOverlap(List<LabelRun> result) {
+        for (var k = 1; k < result.length; k++) {
+          expect(
+            result[k].startMs,
+            greaterThanOrEqualTo(result[k - 1].endMs),
+            reason: 'run $k',
+          );
+        }
+      }
+
+      test('a tag starting under a name shown in full does not fade in', () {
+        final result = runs([followed, tagged(2000, 4000)]);
+        expectNoOverlap(result);
+        final tag = result.singleWhere(
+          (r) => r.label.kind == TrackLabelKind.accepted,
+        );
+        expect(tag.startMs, 2100);
+        expect(
+          tag.stretchStartMs,
+          lessThanOrEqualTo(tag.startMs - labelFadeMs),
+        );
+      });
+
+      test('a tag ending under a name still shown does not fade out, nor '
+          'does the name fade back in', () {
+        final result = runs([followed, tagged(1000, 2000)]);
+        expectNoOverlap(result);
+        final tag = result.singleWhere(
+          (r) => r.label.kind == TrackLabelKind.accepted,
+        );
+        expect(tag.stretchEndMs, greaterThanOrEqualTo(tag.endMs + labelFadeMs));
+        final after = result.lastWhere(
+          (r) => r.label.kind == TrackLabelKind.confident,
+        );
+        expect(after.startMs, greaterThanOrEqualTo(2000));
+        expect(
+          after.stretchStartMs,
+          lessThanOrEqualTo(after.startMs - labelFadeMs),
+        );
+      });
+    });
+
     test('a photo\'s run never fades', () {
       final run = photoLabelRuns(
         shown: [identification('a').copyWith(confident: true)],

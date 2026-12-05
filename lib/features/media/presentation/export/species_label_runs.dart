@@ -28,7 +28,9 @@ class LabelKey {
 ///
 /// [stretchStartMs] and [stretchEndMs] are the ends of the animal's track
 /// stretch the run lies in (issue #5375): the name fades in and out there,
-/// as in the viewer, and not where a run splits off inside it.
+/// as in the viewer, and not where a run splits off inside it. Where
+/// another detection of the same animal hands the name on, the edge is
+/// pushed past the run, as the viewer draws no fade there either.
 class LabelRun {
   const LabelRun({
     required this.label,
@@ -77,9 +79,16 @@ List<LabelRun> speciesLabelRuns({
           TrackLabel label,
           List<LabelKey> keys,
           ({int startMs, int endMs}) stretch,
+          bool carriedOut,
         })
       >{};
   final tracks = {for (final t in shown) t.id: t};
+
+  /// Whether [label] at [ms] is drawn stronger than its own stretch gives:
+  /// another detection of the same animal was already shown, or still is,
+  /// so the viewer draws no fade there (issue #5375).
+  bool carried(TrackLabel label, ({int startMs, int endMs}) stretch, int ms) =>
+      label.opacity > fadeOpacity(ms, stretch.startMs, stretch.endMs) + 1e-9;
 
   void close(String id) {
     final run = open.remove(id);
@@ -92,14 +101,19 @@ List<LabelRun> speciesLabelRuns({
     // The step before the first key is outside the stretch, or on its
     // first sample, where a label is not yet drawn.
     final startsStretch = run.stretch.startMs >= first - stepMs;
+    final endMs = clipMs > 0 ? (last + stepMs).clamp(0, clipMs) : last + stepMs;
     runs.add(
       LabelRun(
         label: run.label,
         keys: run.keys,
         startMs: startsStretch ? math.max(0, run.stretch.startMs) : first,
-        endMs: clipMs > 0 ? (last + stepMs).clamp(0, clipMs) : last + stepMs,
+        endMs: endMs,
         stretchStartMs: run.stretch.startMs,
-        stretchEndMs: run.stretch.endMs,
+        // Handed on to another detection of the animal still shown: no
+        // fade out.
+        stretchEndMs: run.carriedOut
+            ? math.max(run.stretch.endMs, endMs + labelFadeMs)
+            : run.stretch.endMs,
       ),
     );
   }
@@ -121,12 +135,31 @@ List<LabelRun> speciesLabelRuns({
           current.label.kind == label.kind &&
           current.keys.last.ms == ms - stepMs) {
         current.keys.add(key);
+        open[id] = (
+          label: current.label,
+          keys: current.keys,
+          stretch: current.stretch,
+          carriedOut: carried(label, current.stretch, ms),
+        );
         continue;
       }
       close(id);
       // A label is drawn only inside its track's stretch.
-      final stretch = visibleStretchAt(tracks[id]!, ms)!;
-      open[id] = (label: label, keys: [key], stretch: stretch);
+      final own = visibleStretchAt(tracks[id]!, ms)!;
+      final carriedIn = carried(label, own, ms);
+      open[id] = (
+        label: label,
+        keys: [key],
+        // Taking over from another detection of the animal already shown:
+        // no fade in, and no reaching back to the stretch's start.
+        stretch: carriedIn
+            ? (
+                startMs: math.min(own.startMs, ms - labelFadeMs),
+                endMs: own.endMs,
+              )
+            : own,
+        carriedOut: carriedIn,
+      );
     }
     for (final id in open.keys.where((id) => !seen.contains(id)).toList()) {
       close(id);

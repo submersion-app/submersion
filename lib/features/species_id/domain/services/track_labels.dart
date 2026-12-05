@@ -355,6 +355,10 @@ double fadeOpacity(
 /// largest first, however many there are (issue #4825).
 /// [unconfirmedSpeciesIds] are the video's tags the app applied and the
 /// diver has not confirmed (issue #4727).
+///
+/// Each label carries its [TrackLabel.opacity]: [fadeOpacity] over its
+/// track's stretch around [ms] (issue #5375). One at 0 is left out, and an
+/// animal followed twice is drawn as strongly as the stronger of the two.
 List<TrackLabel> labelsAt(
   List<MediaIdentification> shown,
   int ms, {
