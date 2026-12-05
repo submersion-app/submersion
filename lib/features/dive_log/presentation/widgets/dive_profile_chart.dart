@@ -5304,7 +5304,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                         resolvedTouch != null &&
                         resolvedTouch.index < decoStopCurve.length &&
                         // 0 means no deco obligation at that sample (see
-                        // quantizeCeilingToStops) -- without this, hovering a
+                        // decoStopCurveFromStatuses) -- without this, hovering a
                         // no-deco dive drew a stray focus dot pinned to the
                         // surface line at every sample.
                         decoStopCurve[resolvedTouch.index] > 0)
