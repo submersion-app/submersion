@@ -129,6 +129,7 @@ class DiveProfileChartHost extends ConsumerWidget {
     this.onPlotFrame,
     this.viewport,
     this.onViewportChanged,
+    this.compact = false,
   });
 
   /// Told where the chart's plot is after each layout that moves it. Only
@@ -172,6 +173,10 @@ class DiveProfileChartHost extends ConsumerWidget {
   /// The stored safety review as that sitting has it, its dismissals
   /// applied, so a finding dismissed in the open card leaves the lane.
   final SafetyReview Function(SafetyReview stored)? safetyReviewInSitting;
+
+  /// The read-only preview on Home: no legend row, no zoom controls and no
+  /// safety findings lane, none of which can be used there.
+  final bool compact;
 
   /// Whether a finding's callout offers Dismiss. A page that offers editing
   /// dismisses findings in the open Safety review card only (issue #4527).
@@ -438,6 +443,8 @@ class DiveProfileChartHost extends ConsumerWidget {
       },
       child: DiveProfileChart(
         exportKey: exportKey,
+        showLegend: !compact,
+        showZoomControls: !compact,
         profile: chartProfile,
         overlays: overlays.isEmpty ? null : overlays,
         hasPlannedProfile: planned.available,
@@ -547,7 +554,7 @@ class DiveProfileChartHost extends ConsumerWidget {
           sensorSummary,
           Theme.of(context).colorScheme,
         ),
-        safetyFindings: laneFindings.isEmpty ? null : laneFindings,
+        safetyFindings: compact || laneFindings.isEmpty ? null : laneFindings,
         selectedSafetyFindingId: visibleSelectedFinding?.id,
         onSafetyFindingTap: (finding) =>
             toggleSafetyFinding(ref, diveId, finding),
