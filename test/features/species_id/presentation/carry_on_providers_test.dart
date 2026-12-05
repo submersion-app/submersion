@@ -8,12 +8,23 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:http/http.dart' as http;
+import 'package:submersion/core/services/media_store/media_object_store.dart';
+import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
+import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
+import 'package:submersion/features/media/data/services/network_video_cache.dart';
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -49,6 +60,41 @@ class _NoFullDives extends Fake implements DiveRepository {
   Future<Dive?> getDiveById(String id) => throw StateError('a full dive read');
 }
 
+class _Assets extends Fake implements AssetResolutionService {
+  @override
+  Future<ResolutionResult> resolveAssetId(MediaItem item) async =>
+      const ResolutionResult(
+        localAssetId: 'a1',
+        status: ResolutionStatus.resolved,
+      );
+}
+
+class _Picker extends Fake implements PhotoPickerService {
+  _Picker(this.path);
+
+  final String path;
+
+  @override
+  Future<String?> getFilePath(String assetId) async => path;
+}
+
+class _Cache extends Fake implements MediaCacheStore {
+  _Cache(this.file);
+
+  final File file;
+
+  @override
+  Future<File?> get(
+    String contentHash,
+    MediaCacheKind kind, {
+    DateTime? freshAfter,
+  }) async => kind == MediaCacheKind.original ? file : null;
+}
+
+class _Store extends Fake implements MediaObjectStore {}
+
+class _Resolver extends Fake implements MediaStoreResolver {}
+
 /// The app's wiring for scans carried on in the background (issue #5334).
 void main() {
   late Directory dir;
@@ -65,11 +111,12 @@ void main() {
 
   ProviderContainer make({
     DivePlaceRepository? places,
+    MediaStoreRuntime? runtime,
     List<Override> overrides = const [],
   }) {
     final container = ProviderContainer(
       overrides: [
-        mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+        mediaStoreRuntimeProvider.overrideWith((ref) async => runtime),
         diveRepositoryProvider.overrideWithValue(_NoFullDives()),
         divePlaceRepositoryProvider.overrideWithValue(places ?? _Places()),
         ...overrides,
@@ -93,6 +140,70 @@ void main() {
         await onDeviceVideoPathOf(ref, video(localPath: file.path)),
         file.path,
       );
+    });
+
+    test('finds a Photos original held here', () async {
+      final file = File(p.join(dir.path, 'photos.mov'))..writeAsStringSync('x');
+      final ref = refOf(
+        make(
+          overrides: [
+            libraryOriginalHereProvider.overrideWithValue((_) async => true),
+            assetResolutionServiceProvider.overrideWithValue(_Assets()),
+            photoPickerServiceProvider.overrideWithValue(_Picker(file.path)),
+          ],
+        ),
+      );
+      final item = video().copyWith(platformAssetId: 'pa1', localPath: null);
+      expect(await onDeviceVideoPathOf(ref, item), file.path);
+    });
+
+    test('passes over a Photos original kept only in the cloud', () async {
+      final ref = refOf(
+        make(
+          overrides: [
+            libraryOriginalHereProvider.overrideWithValue((_) async => false),
+          ],
+        ),
+      );
+      final item = video().copyWith(platformAssetId: 'pa1', localPath: null);
+      expect(await onDeviceVideoPathOf(ref, item), isNull);
+    });
+
+    test('finds a network video played before', () async {
+      final client = http.Client();
+      addTearDown(client.close);
+      final cache = NetworkVideoCache(
+        client: client,
+        directory: () async => dir,
+        headersFor: (_) async => null,
+      );
+      final item = video().copyWith(
+        localPath: null,
+        url: 'https://example.com/v1.mp4',
+        sourceType: MediaSourceType.networkUrl,
+      );
+      final cached = await cache.cachedFileOf(Uri.parse(item.url!));
+      cached.writeAsStringSync('x');
+      final ref = refOf(
+        make(overrides: [networkVideoCacheProvider.overrideWithValue(cache)]),
+      );
+      expect(await onDeviceVideoPathOf(ref, item), cached.path);
+    });
+
+    test('finds a media store original already cached', () async {
+      final file = File(p.join(dir.path, 'cached.mp4'))..writeAsStringSync('x');
+      final ref = refOf(
+        make(
+          runtime: MediaStoreRuntime(
+            storeId: 's1',
+            store: _Store(),
+            cache: _Cache(file),
+            resolver: _Resolver(),
+          ),
+        ),
+      );
+      final item = video().copyWith(localPath: null, contentHash: 'h1');
+      expect(await onDeviceVideoPathOf(ref, item), file.path);
     });
 
     test('finds nothing for a file that is gone and no cached copy', () async {
