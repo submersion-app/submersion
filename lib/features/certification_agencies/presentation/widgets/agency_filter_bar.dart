@@ -25,14 +25,11 @@ class AgencyFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    Widget chip(AgencyGroup? g, String label) => Padding(
-      padding: const EdgeInsets.only(right: Spacing.s8),
-      child: ChoiceChip(
-        key: ValueKey('agency-picker-group-${g?.name ?? 'all'}'),
-        label: Text(label),
-        selected: group == g,
-        onSelected: (_) => onGroup(g),
-      ),
+    Widget chip(AgencyGroup? g, String label) => ChoiceChip(
+      key: ValueKey('agency-picker-group-${g?.name ?? 'all'}'),
+      label: Text(label),
+      selected: group == g,
+      onSelected: (_) => onGroup(g),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -51,10 +48,13 @@ class AgencyFilterBar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Spacing.s8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        // Wrapped rather than scrolled sideways, so every group stays in
+        // view: a cut-off row hid Legacy with nothing to say it was there.
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
-          child: Row(
+          child: Wrap(
+            spacing: Spacing.s8,
+            runSpacing: Spacing.s4,
             children: [
               chip(null, l10n.certificationAgencies_group_all),
               for (final g in AgencyGroup.values)
