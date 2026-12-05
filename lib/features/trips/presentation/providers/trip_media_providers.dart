@@ -23,8 +23,9 @@ final tripMediaPreviewProvider =
       ref.invalidateSelfWhen(
         ref.watch(tripMediaRepositoryProvider).watchPreviewChanges(),
       );
-      final diveIds = await ref.watch(diveIdsForTripProvider(tripId).future);
-      if (diveIds.isEmpty) return TripMediaPreview.empty;
+      // Watched for its change ticks only: a trip with no dives still has
+      // the photos on the trip itself (issue #1746).
+      await ref.watch(diveIdsForTripProvider(tripId).future);
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
       return ref
           .watch(tripMediaRepositoryProvider)

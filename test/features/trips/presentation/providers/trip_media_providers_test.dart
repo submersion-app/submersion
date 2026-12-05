@@ -94,13 +94,18 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   group('tripMediaPreviewProvider', () {
-    test('an empty trip skips the query', () async {
+    test('a trip with no dives still previews its trip rows', () async {
+      // A photo on the trip itself (issue #1746), the trip's only media.
+      await db.customStatement(
+        'INSERT INTO media (id, trip_id, file_path, file_type, taken_at, '
+        "created_at, updated_at) VALUES ('dinner', 'T', 'p', 'photo', 0, 0, 0)",
+      );
       final preview = await container(
         dives: const [],
       ).read(tripMediaPreviewProvider('T').future);
 
-      expect(preview, TripMediaPreview.empty);
-      expect(repository.previews, 0);
+      expect(preview.mediaCount, 1);
+      expect(preview.earliest(1).single.id, 'dinner');
     });
 
     test('reads the trip once, however many dives it has', () async {
