@@ -62369,6 +62369,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return '保存先: $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'Google ドライブには表示されない Submersion 専用のアプリフォルダにあります。履歴から復元できます。';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'iCloud Drive には表示されない Submersion 専用の iCloud フォルダにあります。履歴から復元できます。';
+
+  @override
   String get settings_backups_addCopyAccount => '別のアカウントにもコピー';
 
   @override
