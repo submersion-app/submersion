@@ -163,6 +163,119 @@ void main() {
     expect(await EquipmentServiceStatusRepository().severities(), isEmpty);
   });
 
+  Future<Map<String, Object?>> cacheRow(String id) async =>
+      (await db
+              .customSelect(
+                'SELECT severity, due_date, soonest_due_date '
+                'FROM equipment_service_status WHERE equipment_id = ?',
+                variables: [Variable(id)],
+              )
+              .getSingle())
+          .data;
+
+  test('the cache holds the soonest dated clock, not the worst one', () async {
+    final ms = now.millisecondsSinceEpoch;
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'mixed',
+            name: 'mixed',
+            type: 'regulator',
+            diverId: const Value('me'),
+            createdAt: ms,
+            updatedAt: ms,
+          ),
+        );
+    // A dive clock of one dive, already used up: overdue, with no date.
+    await db
+        .into(db.serviceSchedules)
+        .insert(
+          ServiceSchedulesCompanion.insert(
+            id: 'sch-mixed-dives',
+            equipmentId: 'mixed',
+            serviceKindId: 'regulator-service',
+            intervalDives: const Value(1),
+            anchorDate: Value(daysAgo(10)),
+            createdAt: ms,
+            updatedAt: ms,
+          ),
+        );
+    // A date clock due ten days from now.
+    final anchor = daysAgo(20);
+    await db
+        .into(db.serviceSchedules)
+        .insert(
+          ServiceSchedulesCompanion.insert(
+            id: 'sch-mixed-days',
+            equipmentId: 'mixed',
+            serviceKindId: 'computer-battery',
+            intervalDays: const Value(30),
+            anchorDate: Value(anchor),
+            createdAt: ms,
+            updatedAt: ms,
+          ),
+        );
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'd1',
+            diveDateTime: daysAgo(5),
+            createdAt: ms,
+            updatedAt: ms,
+          ).copyWith(diverId: const Value('me'), runtime: const Value(3600)),
+        );
+    await db
+        .into(db.diveEquipment)
+        .insert(
+          DiveEquipmentCompanion.insert(diveId: 'd1', equipmentId: 'mixed'),
+        );
+
+    await container.read(equipmentServiceStatusCacheProvider.future);
+    await pumpEventQueue();
+    await container.read(equipmentServiceStatusCacheProvider.future);
+
+    final clocks = await container.read(activeEquipmentClocksProvider.future);
+    final statuses = clocks.singleWhere((e) => e.item.id == 'mixed').statuses;
+    expect(statuses, hasLength(2));
+    // The worst clock is the used-up dive clock; the date clock due in ten
+    // days falls due before any date the dive clock carries.
+    final soonest = statuses
+        .map((s) => s.dueDate?.millisecondsSinceEpoch)
+        .whereType<int>()
+        .reduce((a, b) => a < b ? a : b);
+    final row = await cacheRow('mixed');
+    expect(row['severity'], 'overdue');
+    expect(row['due_date'], isNot(soonest));
+    expect(row['soonest_due_date'], soonest);
+    expect(
+      soonest,
+      DateTime.fromMillisecondsSinceEpoch(
+        anchor,
+      ).add(const Duration(days: 30)).millisecondsSinceEpoch,
+    );
+  });
+
+  test('a row from before the upgrade gains its soonest date', () async {
+    await container.read(equipmentServiceStatusCacheProvider.future);
+    final before = await cacheRow('soon');
+    // As an upgraded database holds it: same verdict, no soonest date.
+    await EquipmentServiceStatusRepository().replaceAll({
+      'soon': (
+        severity: before['severity']! as String,
+        dueDate: before['due_date'] as int?,
+        soonestDueDate: null,
+      ),
+    }, computedAt: 1);
+    expect((await cacheRow('soon'))['soonest_due_date'], isNull);
+
+    container.invalidate(activeEquipmentClocksProvider);
+    await container.read(equipmentServiceStatusCacheProvider.future);
+
+    expect((await cacheRow('soon'))['soonest_due_date'], before['due_date']);
+  });
+
   test('a diver switch rewrites the cache', () async {
     await container.read(equipmentServiceStatusCacheProvider.future);
     // 'other' owns no gear and nothing is shared with them.
