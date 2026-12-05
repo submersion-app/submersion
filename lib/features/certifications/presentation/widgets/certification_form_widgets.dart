@@ -352,10 +352,24 @@ List<DropdownMenuItem<CertificationOption>> certificationLevelItems(
         ),
       );
 
+  // A custom level can share a built-in's name once a custom agency merges
+  // into a built-in one (issue #1648); mark it so the two can be told apart.
+  final l10n = context.l10n;
+  final builtInNames = {
+    for (final e in [...ladder, ...specialties])
+      if (e.isBuiltIn) e.localizedName(l10n).toLowerCase(),
+  };
+  String label(LevelEntry value) {
+    final name = value.localizedName(l10n);
+    return value.custom != null && builtInNames.contains(name.toLowerCase())
+        ? l10n.certificationAgencies_customLevelLabel(name)
+        : name;
+  }
+
   DropdownMenuItem<CertificationOption> item(LevelEntry value) =>
       DropdownMenuItem<CertificationOption>(
         value: CertificationOption.value(value.id),
-        child: Text(value.localizedName(context.l10n)),
+        child: Text(label(value)),
       );
 
   final grouped = buildGroupedCertificationItems(

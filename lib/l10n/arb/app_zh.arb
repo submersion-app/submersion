@@ -1368,6 +1368,7 @@
   "certificationAgencies_merge_bodyUnused": "没有内容使用此自定义机构。它将被删除，今后将提供 {name}。",
   "certificationAgencies_merge_others": "其中包括 {names} 的记录。",
   "certificationAgencies_merge_confirm": "切换",
+  "certificationAgencies_customLevelLabel": "{name}（自定义）",
   "certificationAgencies_editor_addCertification": "添加证书",
   "certificationAgencies_editor_builtInHint": "内置证书无法更改，你可以添加自己的证书。",
   "certificationAgencies_delete_confirmTitle": "删除 {name}？",

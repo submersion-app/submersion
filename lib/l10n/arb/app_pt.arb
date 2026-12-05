@@ -1288,6 +1288,7 @@
   "certificationAgencies_merge_bodyUnused": "Nada usa esta agência personalizada. Ela será removida e {name} passará a ser oferecida.",
   "certificationAgencies_merge_others": "Isso inclui registros de {names}.",
   "certificationAgencies_merge_confirm": "Mudar",
+  "certificationAgencies_customLevelLabel": "{name} (personalizado)",
   "certificationAgencies_editor_addCertification": "Adicionar certificação",
   "certificationAgencies_editor_builtInHint": "As certificações integradas não podem ser alteradas. Pode adicionar as suas.",
   "certificationAgencies_delete_confirmTitle": "Eliminar {name}?",

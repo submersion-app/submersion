@@ -4780,6 +4780,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get certificationAgencies_merge_confirm => 'Váltás';
 
   @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (egyéni)';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Képesítés hozzáadása';
 

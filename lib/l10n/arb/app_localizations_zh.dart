@@ -4526,6 +4526,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certificationAgencies_merge_confirm => '切换';
 
   @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name（自定义）';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification => '添加证书';
 
   @override

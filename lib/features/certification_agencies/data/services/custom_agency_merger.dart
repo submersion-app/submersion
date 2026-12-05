@@ -44,11 +44,15 @@ class CustomAgencyMerger {
 
   /// Rows that name [customId] as their agency or in their additional
   /// credentials. The LIKE narrows the scan; the JSON is checked exactly.
+  /// `diver_id` is the owning diver: a buddy's card has none of its own, so
+  /// it is the diver whose contact list holds the buddy.
   Future<List<QueryRow>> _certificationRows(String customId) => _db
       .customSelect(
-        'SELECT id, diver_id, agency, additional_credentials '
-        'FROM certifications WHERE agency = ?1 '
-        'OR additional_credentials LIKE ?2',
+        'SELECT c.id AS id, COALESCE(c.diver_id, b.diver_id) AS diver_id, '
+        'c.agency AS agency, '
+        'c.additional_credentials AS additional_credentials '
+        'FROM certifications c LEFT JOIN buddies b ON b.id = c.buddy_id '
+        'WHERE c.agency = ?1 OR c.additional_credentials LIKE ?2',
         variables: [
           Variable.withString(customId),
           Variable.withString('%"$customId"%'),

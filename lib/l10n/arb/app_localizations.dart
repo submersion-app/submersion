@@ -7320,6 +7320,12 @@ abstract class AppLocalizations {
   /// **'Switch'**
   String get certificationAgencies_merge_confirm;
 
+  /// No description provided for @certificationAgencies_customLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (custom)'**
+  String certificationAgencies_customLevelLabel(String name);
+
   /// No description provided for @certificationAgencies_editor_addCertification.
   ///
   /// In en, this message translates to:

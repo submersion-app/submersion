@@ -1288,6 +1288,7 @@
   "certificationAgencies_merge_bodyUnused": "Niets gebruikt deze eigen organisatie. Ze wordt verwijderd en voortaan wordt {name} aangeboden.",
   "certificationAgencies_merge_others": "Dit omvat ook gegevens van {names}.",
   "certificationAgencies_merge_confirm": "Overstappen",
+  "certificationAgencies_customLevelLabel": "{name} (eigen)",
   "certificationAgencies_editor_addCertification": "Certificering toevoegen",
   "certificationAgencies_editor_builtInHint": "Ingebouwde certificeringen kun je niet wijzigen. Je kunt er zelf toevoegen.",
   "certificationAgencies_delete_confirmTitle": "{name} verwijderen?",

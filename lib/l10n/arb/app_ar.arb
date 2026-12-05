@@ -1288,6 +1288,7 @@
   "certificationAgencies_merge_bodyUnused": "لا يستخدم أي شيء هذه الوكالة المخصصة. ستُحذف، وستُعرض {name} من الآن فصاعدًا.",
   "certificationAgencies_merge_others": "يشمل ذلك سجلات {names}.",
   "certificationAgencies_merge_confirm": "تبديل",
+  "certificationAgencies_customLevelLabel": "{name} (مخصص)",
   "certificationAgencies_editor_addCertification": "إضافة شهادة",
   "certificationAgencies_editor_builtInHint": "لا يمكن تغيير الشهادات المضمّنة. يمكنك إضافة شهاداتك الخاصة.",
   "certificationAgencies_delete_confirmTitle": "حذف {name}؟",

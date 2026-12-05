@@ -4801,6 +4801,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get certificationAgencies_merge_confirm => 'Cambiar';
 
   @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (personalizado)';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Añadir certificación';
 

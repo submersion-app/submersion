@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart' show AppDatabase;
 
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -17,9 +18,10 @@ import '../../../helpers/test_database.dart';
 /// never resets a stored id it cannot name.
 void main() {
   late CustomCertificationRepository customRepo;
+  late AppDatabase db;
 
   setUp(() async {
-    final db = await setUpTestDatabase();
+    db = await setUpTestDatabase();
     await db.customStatement(
       "INSERT INTO divers (id, name, created_at, updated_at) "
       "VALUES ('a', 'A', 0, 0)",
@@ -183,6 +185,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('That name is already in use'), findsOneWidget);
     expect(await customRepo.getAllAgencies(), isEmpty);
+  });
+
+  testWidgets('a custom level named like a built-in one is marked custom '
+      '(issue #1648)', (tester) async {
+    // A merge can bring a custom 'Open Water' under a built-in agency.
+    await db.customStatement(
+      'INSERT INTO custom_certification_levels (id, diver_id, agency_id, '
+      'name, is_progression, sort_order, is_shared, created_at, updated_at) '
+      "VALUES ('l1', 'a', 'padi', 'Open Water', 1, 0, 0, 0, 0)",
+    );
+    await pumpEditor(tester);
+    await tester.ensureVisible(levelField());
+    await tester.pumpAndSettle();
+    await tester.tap(levelField());
+    await tester.pumpAndSettle();
+    expect(find.text('Open Water (custom)'), findsWidgets);
+    expect(find.text('Open Water'), findsWidgets);
   });
 
   testWidgets('an unknown stored agency renders and is left as it is', (

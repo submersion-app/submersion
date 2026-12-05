@@ -189,6 +189,23 @@ void main() {
     expect(preview.otherDiverIds(ownerId: 'a'), ['b']);
   });
 
+  test("preview names the diver who owns a buddy's card", () async {
+    await db.customStatement(
+      "INSERT INTO buddies (id, diver_id, name, created_at, updated_at) "
+      "VALUES ('buddy1', 'b', 'Sam', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO certifications (id, buddy_id, name, agency, created_at, '
+      "updated_at) VALUES ('bc1', 'buddy1', 'Card', ?, 0, 0)",
+      [custom],
+    );
+
+    final preview = await merger.preview(custom);
+
+    expect(preview.certifications, 1);
+    expect(preview.otherDiverIds(ownerId: 'a'), ['b']);
+  });
+
   test('a colour change still saves on a custom agency named like a '
       'built-in', () async {
     final existing = (await repo.getAgencyById(custom))!;

@@ -4613,6 +4613,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certificationAgencies_merge_confirm => '切り替え';
 
   @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name（カスタム）';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification => '認定を追加';
 
   @override

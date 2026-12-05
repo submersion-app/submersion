@@ -4773,6 +4773,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get certificationAgencies_merge_confirm => 'Overstappen';
 
   @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (eigen)';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Certificering toevoegen';
 

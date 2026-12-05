@@ -1314,6 +1314,7 @@
   "certificationAgencies_merge_bodyUnused": "Dieser eigene Verband wird nirgends verwendet. Er wird entfernt, und ab jetzt wird {name} angeboten.",
   "certificationAgencies_merge_others": "Das betrifft auch Einträge von {names}.",
   "certificationAgencies_merge_confirm": "Wechseln",
+  "certificationAgencies_customLevelLabel": "{name} (eigenes)",
   "certificationAgencies_editor_addCertification": "Zertifizierung hinzufügen",
   "certificationAgencies_editor_builtInHint": "Integrierte Zertifizierungen lassen sich nicht ändern. Du kannst eigene hinzufügen.",
   "certificationAgencies_delete_confirmTitle": "{name} löschen?",

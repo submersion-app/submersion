@@ -2968,6 +2968,14 @@
     }
   },
   "certificationAgencies_merge_confirm": "Switch",
+  "certificationAgencies_customLevelLabel": "{name} (custom)",
+  "@certificationAgencies_customLevelLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "certificationAgencies_editor_addCertification": "Add certification",
   "certificationAgencies_editor_builtInHint": "Built-in certifications cannot be changed. You can add your own.",
   "certificationAgencies_delete_confirmTitle": "Delete {name}?",
