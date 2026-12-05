@@ -2928,6 +2928,16 @@ class MediaRepository {
     const MediaCompanion(equipmentId: Value(null), observationId: Value(null)),
   );
 
+  /// Same mechanic for a dive center's own photos (issue #1744), for media
+  /// a dive, site or piece of gear still needs, and for a delete of the
+  /// center that keeps such rows.
+  Future<void> unlinkFromDiveCenter(List<String> mediaIds) =>
+      _unlinkColumns(mediaIds, const MediaCompanion(diveCenterId: Value(null)));
+
+  /// Attaches the dive center link, same sync-safe shape.
+  Future<void> linkMediaToDiveCenter(List<String> mediaIds, String centerId) =>
+      _unlinkColumns(mediaIds, MediaCompanion(diveCenterId: Value(centerId)));
+
   /// Attaches the equipment link, same sync-safe shape.
   Future<void> linkMediaToEquipment(
     List<String> mediaIds,

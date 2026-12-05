@@ -7061,6 +7061,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُلغى ربط $count صورة به. تبقى الأصول في مكانها.',
+      many: 'سيُلغى ربط $count صورة به. تبقى الأصول في مكانها.',
+      few: 'سيُلغى ربط $count صور به. تبقى الأصول في مكانها.',
+      two: 'سيُلغى ربط صورتين به. يبقى الأصلان في مكانهما.',
+      one: 'سيُلغى ربط صورة واحدة به. يبقى الأصل في مكانه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'حذف مركز الغوص';
 
   @override

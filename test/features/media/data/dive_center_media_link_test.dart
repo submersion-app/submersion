@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/media_unlink_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 
@@ -132,5 +134,42 @@ void main() {
     expect((await repo.partitionForEquipmentUnlink([onGear])).keptIds, [
       onGear,
     ]);
+  });
+
+  test('unlinkFromDiveCenter deletes a center-only row and clears the link '
+      'on a dive photo', () async {
+    final centerOnly = await photo();
+    final onDive = await photo(dive: 'd1');
+    final deleted = <String>[];
+    final service = MediaUnlinkService(
+      repository: repo,
+      deleteMedia: (ids) async => deleted.addAll(ids),
+    );
+
+    final outcome = await service.unlinkFromDiveCenter([centerOnly, onDive]);
+
+    expect(outcome.deleted, 1);
+    expect(outcome.keptLinked, 1);
+    expect(deleted, [centerOnly]);
+    final kept = await repo.getMediaById(onDive);
+    expect(kept!.diveCenterId, isNull);
+    expect(kept.diveId, 'd1');
+  });
+
+  test('a center lists its photos oldest first and counts them', () async {
+    final first = await photo();
+    final second = await photo(dive: 'd1');
+    await photo(center: null);
+    await repo.updateMedia(
+      (await repo.getMediaById(
+        second,
+      ))!.copyWith(takenAt: DateTime(2025, 1, 1)),
+    );
+    final centers = DiveCenterMediaRepository();
+
+    final items = await centers.getMediaForDiveCenter('c1');
+
+    expect(items.map((m) => m.id), [second, first]);
+    expect(await centers.countForDiveCenters(['c1']), 2);
   });
 }

@@ -17,9 +17,12 @@ import '../../../../helpers/select_items_menu.dart';
 
 /// Stands in for the database: [linkedDives] dives use every center.
 class _FakeCenterRepository extends DiveCenterRepository {
-  _FakeCenterRepository(this.linkedDives);
+  _FakeCenterRepository(this.linkedDives, {this.linkedPhotos = 0});
 
   final int linkedDives;
+
+  /// Photos linked to every center (issue #1744).
+  final int linkedPhotos;
   final countedFor = <List<String>>[];
 
   @override
@@ -27,6 +30,9 @@ class _FakeCenterRepository extends DiveCenterRepository {
     countedFor.add(centerIds);
     return linkedDives;
   }
+
+  @override
+  Future<int> getLinkedPhotoCount(List<String> centerIds) async => linkedPhotos;
 }
 
 class _FakeCenterListNotifier
@@ -114,6 +120,20 @@ void main() {
       await openDeleteDialog(tester, _FakeCenterRepository(0));
 
       expect(find.textContaining('without a dive center'), findsNothing);
+      expect(find.textContaining('photo'), findsNothing);
+    });
+
+    testWidgets('the delete dialog says how many photos are unlinked '
+        '(issue #1744)', (tester) async {
+      await openDeleteDialog(tester, _FakeCenterRepository(0, linkedPhotos: 4));
+
+      expect(
+        find.textContaining(
+          '4 photos will be unlinked from it. The originals stay where they '
+          'are.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 

@@ -6664,6 +6664,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+      one: '1枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'ダイブセンターを削除';
 
   @override

@@ -2121,6 +2121,7 @@
   "diveCenters_detail_divesWithCenter": "Plongées avec ce centre",
   "diveCenters_detail_noDivesLogged": "Aucune plongée enregistrée pour le moment",
   "diveCenters_dialog_deleteMessage": "Voulez-vous vraiment supprimer « {name} » ?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{{count} photo en sera détachée. L'original reste où il est.} other{{count} photos en seront détachées. Les originaux restent où ils sont.}}",
   "diveCenters_dialog_deleteTitle": "Supprimer le centre de plongée",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{{count} plongée restera sans centre de plongée.} other{{count} plongées resteront sans centre de plongée.}}",
   "diveCenters_empty_button": "Ajoutez votre premier centre de plongée",

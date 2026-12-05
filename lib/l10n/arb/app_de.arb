@@ -2147,6 +2147,7 @@
   "diveCenters_detail_divesWithCenter": "Tauchgänge mit diesem Center",
   "diveCenters_detail_noDivesLogged": "Noch keine Tauchgänge protokolliert",
   "diveCenters_dialog_deleteMessage": "Möchtest du \"{name}\" wirklich löschen?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 Foto wird davon gelöst. Das Original bleibt, wo es ist.} other{{count} Fotos werden davon gelöst. Die Originale bleiben, wo sie sind.}}",
   "diveCenters_dialog_deleteTitle": "Tauchcenter löschen",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1 Tauchgang bleibt ohne Tauchcenter.} other{{count} Tauchgänge bleiben ohne Tauchcenter.}}",
   "diveCenters_empty_button": "Erstes Tauchcenter hinzufügen",

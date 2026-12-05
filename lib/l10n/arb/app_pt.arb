@@ -2121,6 +2121,7 @@
   "diveCenters_detail_divesWithCenter": "Mergulhos com este Centro",
   "diveCenters_detail_noDivesLogged": "Nenhum mergulho registrado ainda",
   "diveCenters_dialog_deleteMessage": "Tem certeza de que deseja excluir \"{name}\"?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{{count} foto será desvinculada dele. O original fica onde está.} other{{count} fotos serão desvinculadas dele. Os originais ficam onde estão.}}",
   "diveCenters_dialog_deleteTitle": "Excluir Centro de Mergulho",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{{count} mergulho ficará sem centro de mergulho.} other{{count} mergulhos ficarão sem centro de mergulho.}}",
   "diveCenters_empty_button": "Adicione seu primeiro centro de mergulho",

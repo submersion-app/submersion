@@ -2121,6 +2121,7 @@
   "diveCenters_detail_divesWithCenter": "Immersioni con questo Centro",
   "diveCenters_detail_noDivesLogged": "Nessuna immersione registrata ancora",
   "diveCenters_dialog_deleteMessage": "Sei sicuro di voler eliminare \"{name}\"?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 foto verrà scollegata. L'originale resta dov'è.} other{{count} foto verranno scollegate. Gli originali restano dove sono.}}",
   "diveCenters_dialog_deleteTitle": "Eliminare Centro Immersioni",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1 immersione resterà senza centro immersioni.} other{{count} immersioni resteranno senza centro immersioni.}}",
   "diveCenters_empty_button": "Aggiungi il tuo primo centro immersioni",

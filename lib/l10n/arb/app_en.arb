@@ -4299,6 +4299,7 @@
   "diveCenters_detail_noDivesLogged": "No dives logged yet",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1 dive will be left without a dive center.} other{{count} dives will be left without a dive center.}}",
   "diveCenters_dialog_deleteMessage": "Are you sure you want to delete \"{name}\"?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 photo will be unlinked from it. The original stays where it is.} other{{count} photos will be unlinked from it. The originals stay where they are.}}",
   "diveCenters_dialog_deleteTitle": "Delete Dive Center",
   "diveCenters_empty_button": "Add Your First Dive Center",
   "diveCenters_empty_subtitle": "Add your favorite dive shops and operators",
@@ -4471,6 +4472,13 @@
     "placeholders": {
       "name": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveCenters_dialog_deletePhotosUnlinked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

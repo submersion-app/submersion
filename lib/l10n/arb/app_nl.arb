@@ -2121,6 +2121,7 @@
   "diveCenters_detail_divesWithCenter": "Duiken met dit centrum",
   "diveCenters_detail_noDivesLogged": "Nog geen duiken gelogd",
   "diveCenters_dialog_deleteMessage": "Weet je zeker dat je \"{name}\" wilt verwijderen?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 foto wordt ervan losgekoppeld. Het origineel blijft waar het is.} other{{count} foto's worden ervan losgekoppeld. De originelen blijven waar ze zijn.}}",
   "diveCenters_dialog_deleteTitle": "Duikcentrum verwijderen",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1 duik blijft zonder duikcentrum.} other{{count} duiken blijven zonder duikcentrum.}}",
   "diveCenters_empty_button": "Voeg je eerste duikcentrum toe",

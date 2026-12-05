@@ -2121,6 +2121,7 @@
   "diveCenters_detail_divesWithCenter": "الغطسات مع هذا المركز",
   "diveCenters_detail_noDivesLogged": "لا توجد غطسات مسجلة بعد",
   "diveCenters_dialog_deleteMessage": "هل أنت متأكد من حذف \"{name}\"؟",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{سيُلغى ربط صورة واحدة به. يبقى الأصل في مكانه.} two{سيُلغى ربط صورتين به. يبقى الأصلان في مكانهما.} few{سيُلغى ربط {count} صور به. تبقى الأصول في مكانها.} many{سيُلغى ربط {count} صورة به. تبقى الأصول في مكانها.} other{سيُلغى ربط {count} صورة به. تبقى الأصول في مكانها.}}",
   "diveCenters_dialog_deleteTitle": "حذف مركز الغوص",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{ستبقى غطسة واحدة بدون مركز غوص.} two{ستبقى غطستان بدون مركز غوص.} few{ستبقى {count} غطسات بدون مركز غوص.} many{ستبقى {count} غطسة بدون مركز غوص.} other{ستبقى {count} غطسة بدون مركز غوص.}}",
   "diveCenters_empty_button": "أضف أول مركز غوص",

@@ -16,8 +16,34 @@ import 'package:submersion/features/dive_log/data/repositories/dive_parent_links
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 
 class DiveCenterRepository {
+  /// Injectable seams like `EquipmentRepository`'s: tests hand in a
+  /// coordinator over an in-memory queue, production builds the default.
+  /// Generative, so test fakes that extend this keep their implicit super().
+  DiveCenterRepository({
+    MediaRepository? mediaRepository,
+    MediaDeletionCoordinator? mediaDeletionCoordinator,
+  }) : _mediaRepositoryOverride = mediaRepository,
+       _coordinatorOverride = mediaDeletionCoordinator;
+
+  final MediaRepository? _mediaRepositoryOverride;
+  final MediaDeletionCoordinator? _coordinatorOverride;
+  late final MediaRepository _mediaRepository =
+      _mediaRepositoryOverride ?? MediaRepository();
+  late final MediaDeletionCoordinator _mediaDeletionCoordinator =
+      _coordinatorOverride ??
+      MediaDeletionCoordinator(
+        mediaRepository: _mediaRepository,
+        queue: () => MediaTransferQueueRepository(),
+        // No worker kick from the data layer (provider cycles): queued
+        // intents drain on the next connectivity event, app start, or any
+        // other kick.
+      );
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
   final _uuid = const Uuid();
@@ -350,9 +376,30 @@ class DiveCenterRepository {
     body: () => _deleteDiveCenterInner(id),
   );
 
+  /// A center's own photos (issue #1744): rows only this center linked die
+  /// with it, tombstoned, their uploaded copies queued for removal; rows a
+  /// dive, site or piece of gear still needs (or the diver kept) survive
+  /// with the center link cleared and stamped, which a silent FK SET NULL
+  /// never does. The original files are never touched.
+  Future<void> _cascadeMediaForDiveCenterDeletion(String id) async {
+    final split = await DiveCenterMediaRepository()
+        .partitionMediaForDiveCenterDeletion([id]);
+    if (split.doomed.isNotEmpty) {
+      await _mediaDeletionCoordinator.deleteMediaItems(split.doomed);
+    }
+    if (split.unlinkIds.isNotEmpty) {
+      await _mediaRepository.unlinkFromDiveCenter(split.unlinkIds);
+    }
+  }
+
   Future<void> _deleteDiveCenterInner(String id) async {
     try {
       _log.info('Deleting dive center: $id');
+      // Photos first, outside the transaction: the coordinator's queue
+      // lives in another database, so no cross-database transaction exists,
+      // and every step is idempotent and tombstoned. The same shape as the
+      // equipment and site deletes.
+      await _cascadeMediaForDiveCenterDeletion(id);
       await _db.transaction(() async {
         final notes = await (_db.select(
           _db.diveCenterGearNotes,
@@ -408,6 +455,11 @@ class DiveCenterRepository {
       rethrow;
     }
   }
+
+  /// How many photos a delete of [centerIds] unlinks (issue #1744), for its
+  /// confirmation.
+  Future<int> getLinkedPhotoCount(List<String> centerIds) =>
+      DiveCenterMediaRepository().countForDiveCenters(centerIds);
 
   /// How many dives a delete of [centerIds] would leave without a center.
   /// stats-scope-exempt: the delete clears every dive, excluded and planned

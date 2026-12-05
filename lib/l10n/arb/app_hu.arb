@@ -2121,6 +2121,7 @@
   "diveCenters_detail_divesWithCenter": "Merülések ezzel a központtal",
   "diveCenters_detail_noDivesLogged": "Még nincsenek rögzített merülések",
   "diveCenters_dialog_deleteMessage": "Biztosan törölni szeretnéd: \"{name}\"?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 fotó leválik róla. Az eredeti ott marad, ahol van.} other{{count} fotó leválik róla. Az eredetik ott maradnak, ahol vannak.}}",
   "diveCenters_dialog_deleteTitle": "Búvárközpont törlése",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1 merülés búvárközpont nélkül marad.} other{{count} merülés búvárközpont nélkül marad.}}",
   "diveCenters_empty_button": "Első búvárközpont hozzáadása",

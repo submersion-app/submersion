@@ -6934,6 +6934,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count photos en seront détachées. Les originaux restent où ils sont.',
+      one: '$count photo en sera détachée. L\'original reste où il est.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Supprimer le centre de plongée';
 
   @override

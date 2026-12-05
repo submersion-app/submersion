@@ -2120,6 +2120,7 @@
   "diveCenters_detail_noDivesLogged": "記録されたダイブはまだありません",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1本のダイブはダイブセンターなしになります。} other{{count}本のダイブはダイブセンターなしになります。}}",
   "diveCenters_dialog_deleteMessage": "「{name}」を削除しますか？",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1枚の写真のリンクが解除されます。元のファイルはそのまま残ります。} other{{count}枚の写真のリンクが解除されます。元のファイルはそのまま残ります。}}",
   "diveCenters_dialog_deleteTitle": "ダイブセンターを削除",
   "diveCenters_empty_button": "最初のダイブセンターを追加",
   "diveCenters_empty_subtitle": "お気に入りのダイブショップやオペレーターを追加しましょう",

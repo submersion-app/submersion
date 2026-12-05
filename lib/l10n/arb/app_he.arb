@@ -2121,6 +2121,7 @@
   "diveCenters_detail_divesWithCenter": "צלילות עם מרכז זה",
   "diveCenters_detail_noDivesLogged": "עדיין לא נרשמו צלילות",
   "diveCenters_dialog_deleteMessage": "האם אתה בטוח שברצונך למחוק את \"{name}\"?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{תמונה אחת תנותק ממנו. המקור נשאר במקומו.} other{{count} תמונות ינותקו ממנו. המקורות נשארים במקומם.}}",
   "diveCenters_dialog_deleteTitle": "למחוק מרכז צלילה",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{צלילה אחת תישאר ללא מרכז צלילה.} other{{count} צלילות יישארו ללא מרכז צלילה.}}",
   "diveCenters_empty_button": "הוסף את מרכז הצלילה הראשון שלך",

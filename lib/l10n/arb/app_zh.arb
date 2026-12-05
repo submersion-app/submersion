@@ -2201,6 +2201,7 @@
   "diveCenters_detail_divesWithCenter": "在此潜水中心的潜水",
   "diveCenters_detail_noDivesLogged": "尚未记录潜水",
   "diveCenters_dialog_deleteMessage": "确定要删除 \"{name}\"?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 张照片将与其取消关联。原始文件保留在原处。} other{{count} 张照片将与其取消关联。原始文件保留在原处。}}",
   "diveCenters_dialog_deleteTitle": "删除潜水中心",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1 次潜水将不再关联潜水中心。} other{{count} 次潜水将不再关联潜水中心。}}",
   "diveCenters_empty_button": "添加您的第一个潜水中心",
