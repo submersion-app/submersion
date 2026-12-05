@@ -134,6 +134,28 @@ void main() {
     },
   );
 
+  test('two app tags of a species: the missing row\'s created mark goes to '
+      'the twin\'s, so rejecting it there takes what the app made', () async {
+    final p = await pair();
+    await species.addTag(
+      mediaId: 'old',
+      speciesId: 'sp_tang',
+      unconfirmed: true,
+      createdSpecies: true,
+    );
+    await species.addTag(
+      mediaId: 'new',
+      speciesId: 'sp_tang',
+      unconfirmed: true,
+    );
+
+    await merger.merge([p]);
+
+    final tag = (await species.getTagsForMedia('new')).single;
+    expect(tag.unconfirmed, isTrue);
+    expect(tag.createdSpecies, isTrue);
+  });
+
   test('a caption fills an empty one, never replaces one', () async {
     final filled = await pair(
       missingCaption: 'From the old row',

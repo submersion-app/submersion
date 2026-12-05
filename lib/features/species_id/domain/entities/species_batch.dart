@@ -73,6 +73,7 @@ List<PlannedDive> speciesBatchSteps(List<PlannedDive> dives) {
           d.copyWith(
             items: photoCount,
             toLookAt: d.toLookAt < photoCount ? d.toLookAt : photoCount,
+            videos: 0,
             only: () => MediaType.photo,
           ),
         );

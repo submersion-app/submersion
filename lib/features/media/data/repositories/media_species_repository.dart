@@ -210,13 +210,8 @@ class MediaSpeciesRepository {
     String? diveId,
     String? diverId,
   }) async {
-    // Not on a missing file: its photo, listed again under a new row, is
-    // reviewed there (issue #5404).
-    final present = _db.selectOnly(_db.media)
-      ..addColumns([_db.media.id])
-      ..where(_db.media.isOrphaned.equals(false));
     final query = _db.select(_db.mediaSpecies)
-      ..where((t) => t.unconfirmed.equals(1) & t.mediaId.isInQuery(present))
+      ..where((t) => t.unconfirmed.equals(1))
       ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]);
     if (diveId != null) {
       final onDive = _db.selectOnly(_db.media)

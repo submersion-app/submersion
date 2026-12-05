@@ -27,6 +27,13 @@ void main() {
       expect(holds.isHeld, isFalse);
     });
 
+    test('a hold released after the holds were disposed does nothing', () {
+      final holds = AutoSyncHolds();
+      final hold = holds.hold();
+      holds.dispose();
+      expect(hold.release, returnsNormally);
+    });
+
     test('notifies only when held turns on or off', () {
       final holds = AutoSyncHolds();
       var calls = 0;

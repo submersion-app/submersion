@@ -111,6 +111,18 @@ class ManifestDuplicateMerger {
           speciesId: tag.speciesId,
           sightingId: sameDive ? tag.sightingId : null,
         );
+      } else if (had.unconfirmed && tag.unconfirmed) {
+        // Both are the app's: what the missing row's tag created goes with
+        // the twin's, so rejecting it there takes that too.
+        await _species.handOverCreatedMarks(
+          had.id,
+          // The sighting's mark only to a tag of that same sighting.
+          sighting:
+              tag.createdSighting &&
+              tag.sightingId != null &&
+              had.sightingId == tag.sightingId,
+          species: tag.createdSpecies,
+        );
       }
     }
 
@@ -118,7 +130,15 @@ class ManifestDuplicateMerger {
       final people = await (db.select(
         db.mediaPeople,
       )..where((p) => p.mediaId.equals(missing.id))).get();
+      // Someone already tagged on the twin keeps the twin's tag and box.
+      final onTwin = {
+        for (final p in await (db.select(
+          db.mediaPeople,
+        )..where((p) => p.mediaId.equals(twin.id))).get())
+          p.buddyId ?? 'diver:${p.diverId}',
+      };
       for (final p in people) {
+        if (onTwin.contains(p.buddyId ?? 'diver:${p.diverId}')) continue;
         final x = p.bboxX;
         final y = p.bboxY;
         final w = p.bboxWidth;

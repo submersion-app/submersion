@@ -498,14 +498,54 @@ void main() {
       expect(applied.map((a) => a.operationId).toSet(), {'op0'});
     });
 
-    test('counts a step per pass a dive takes part in', () async {
+    test('counts dives, not the steps they take', () async {
       batch.start(
         SpeciesBatchPlan(dives: [planned('d1'), planned('d2'), planned('d3')]),
       );
-      // d1 photos, d3 photos, then d1 and d2 videos.
-      expect(batch.state!.diveCount, 4);
+      // d1 photos, d3 photos, then d1 and d2 videos: still three dives.
+      expect(batch.state!.diveCount, 3);
       await batch.done;
-      expect(batch.state!.divesDone, 4);
+      expect(batch.state!.divesDone, 3);
+    });
+
+    test('a dive whose photos are done no longer waits its turn', () async {
+      gate = Completer<void>();
+      batch.start(
+        SpeciesBatchPlan(dives: [planned('d1'), planned('d2'), planned('d3')]),
+      );
+      await pumpEventQueue();
+      expect(batch.isPending('d1'), isFalse);
+      expect(batch.isPending('d3'), isTrue);
+
+      // a1 done: d1 has only its video left, for the second pass.
+      gate!.complete();
+      gate = Completer<void>();
+      await pumpEventQueue();
+      expect(asked.last, 'c1');
+      expect(batch.isPending('d1'), isFalse);
+      // d2 has only videos: it waits for the second pass.
+      expect(batch.isPending('d2'), isTrue);
+      gate!.complete();
+      gate = null;
+      await batch.done;
+    });
+
+    test('a dive its card looked at whole is not looked at again for its '
+        'videos', () async {
+      gate = Completer<void>();
+      // The diver starts d1 from its card: photos and videos.
+      unawaited(runs.start('d1'));
+      batch.start(SpeciesBatchPlan(dives: [planned('d1'), planned('d3')]));
+      gate!.complete();
+      gate = null;
+      await batch.done;
+
+      expect(asked.where((id) => id == 'av'), hasLength(1));
+      final s = batch.state!;
+      expect(s.summary.videos, 1);
+      expect(s.itemsDone, 3);
+      expect(s.itemsPlanned, 3);
+      expect(s.divesDone, 2);
     });
 
     test('keeps the steps for a restart, which carries on in the same '

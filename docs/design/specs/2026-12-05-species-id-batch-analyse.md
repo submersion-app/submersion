@@ -85,11 +85,13 @@ with a few minutes of video holds back the photos of every dive after it.
   download is noted, so "delete downloads again" could leave it behind, and
   a decoded 12 MP photo holds about 48 MB. Worth it only if the timing log
   of a release run shows fetch or decode as the larger share.
-- *How is the progress counted with two passes?* Per step: a dive with
-  photos and videos counts twice ("dive 130 of 150" over 120 dives). The bar
-  follows the photos and videos, which stay the same total; a count of
-  dives that restarts at 1 for the videos would read as the run starting
-  over.
+- *How is the progress counted with two passes?* In dives, as before: a
+  dive counts as done once its last step is. The bar follows the photos and
+  videos, which stay the same total. A dive whose photos are done is no
+  longer "waiting its turn": its card shows the photos' result and can start
+  a run of its own; when such a run (or one started before the batch got
+  there) looked at the videos too, the batch passes over the dive's video
+  step instead of counting them twice.
 - *Which dive's run does the hold cover?* Both: the logbook-wide run holds
   for its whole length, across the hand-over between dives, and a dive's own
   run holds while any dive run is queued or going. A hold released between
@@ -138,12 +140,9 @@ review is in #5404; no separate issue for this part.
 
 ### Changes
 
-1. **Missing rows are not reviewed or looked at.** "Species to review"
-   leaves out the suggestions and app tags of a missing row
-   (`mediaIdsWithSuggestions`, `unconfirmedTags`), and neither the
-   logbook-wide run nor a dive's run looks at one. The dive page still shows
-   it, under "Missing files" as before. This holds whatever made the row
-   missing, merged or not.
+1. **Missing rows are not looked at.** Neither the logbook-wide run nor a
+   dive's run analyses a missing row. The dive page still shows it, under
+   "Missing files" as before.
 2. **Duplicates are merged on the poll.** After a poll's re-keys and missing
    marks, `findManifestDuplicates` pairs each item with exactly one missing
    and exactly one active row in the subscription. `ManifestDuplicateMerger`
@@ -177,5 +176,10 @@ review is in #5404; no separate issue for this part.
 - *Undo?* The History entry restores the missing row with its tags, people,
   tags and gear. Its identifications are not in the change log and do not
   come back, but their decisions live on in the twin.
+- *Keep every missing row out of "Species to review", as #5404 proposed?*
+  No. A row can be missing with no twin (deleted from the share, a local file
+  moved away); its app tags and the sightings they created would then stay
+  on the dive with nowhere left to confirm or reject them. The duplicates
+  leave the review by being merged, which is what made a third of it.
 - *A new History label?* No: "Repaired media links" says what happened and
   needs no new text in every language.

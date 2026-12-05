@@ -62,6 +62,15 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   /// How many steps each dive still waits for: two for a dive whose
   /// photos and videos run in separate passes (issue #5406).
   final _pendingIds = <String, int>{};
+
+  /// Dives whose photos are done and whose videos wait for the second
+  /// pass: no longer waiting their turn for the diver, whose card shows
+  /// the photos' result and can start a run of its own meanwhile.
+  final _onlyVideosLeft = <String>{};
+
+  /// Dives a run started from their card looked at whole, photos and
+  /// videos: the batch's later step for them is passed over, not run twice.
+  final _doneByCard = <String>{};
   var _onDeviceOnly = false;
   var _discardDownloads = false;
   var _fresh = false;
@@ -80,7 +89,15 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   Future<void> get done => _done;
 
   /// Whether [diveId] waits its turn in the batch.
-  bool isPending(String diveId) => _pendingIds.containsKey(diveId);
+  bool isPending(String diveId) =>
+      _pendingIds.containsKey(diveId) && !_onlyVideosLeft.contains(diveId);
+
+  void _clearPending() {
+    _pending.clear();
+    _pendingIds.clear();
+    _onlyVideosLeft.clear();
+    _doneByCard.clear();
+  }
 
   /// Starts a batch over [plan]'s dives, in order. [onDeviceOnly] leaves
   /// out media whose original is not on this device. Refused (false) while
@@ -107,10 +124,8 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
     _planned = identical(steps, plan.dives)
         ? List.unmodifiable(plan.dives)
         : List.unmodifiable(steps);
-    _pending
-      ..clear()
-      ..addAll(_planned);
-    _pendingIds.clear();
+    _clearPending();
+    _pending.addAll(_planned);
     for (final d in _planned) {
       _pendingIds.update(d.diveId, (n) => n + 1, ifAbsent: () => 1);
     }
@@ -118,7 +133,9 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
     _discardDownloads = discardDownloads;
     _cancelled = false;
     state = SpeciesBatchRunState(
-      diveCount: _planned.length,
+      // Dives, not steps: a dive whose photos and videos run in separate
+      // passes is one dive to the diver.
+      diveCount: _pendingIds.length,
       itemsPlanned: plan.items,
     );
     _done = _drain(_generation());
@@ -131,8 +148,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   void cancel() {
     if (!(state?.isActive ?? false)) return;
     _cancelled = true;
-    _pending.clear();
-    _pendingIds.clear();
+    _clearPending();
     // Shown at once: the dives that waited their turn no longer do, and
     // the progress says it is stopping.
     _set(state!.copyWith(stopping: true));
@@ -149,8 +165,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   @override
   void dispose() {
     _disposed = true;
-    _pending.clear();
-    _pendingIds.clear();
+    _clearPending();
     super.dispose();
   }
 
@@ -182,8 +197,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
         error: e,
         stackTrace: stack,
       );
-      _pending.clear();
-      _pendingIds.clear();
+      _clearPending();
       _startedCurrent = false;
       await _keep();
       if (_disposed) return;
@@ -215,8 +229,23 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       final left = (_pendingIds[dive.diveId] ?? 1) - 1;
       if (left > 0) {
         _pendingIds[dive.diveId] = left;
+        // In progress now, then only its videos are left for the second
+        // pass: not waiting its turn, as no dive in progress is.
+        _onlyVideosLeft.add(dive.diveId);
       } else {
         _pendingIds.remove(dive.diveId);
+        _onlyVideosLeft.remove(dive.diveId);
+      }
+      if (left == 0 && _doneByCard.remove(dive.diveId)) {
+        // Its card's run looked at these too, and counted them.
+        final s = state!;
+        _set(
+          s.copyWith(
+            divesDone: s.divesDone + 1,
+            itemsPlanned: s.itemsPlanned - dive.items,
+          ),
+        );
+        continue;
       }
       _set(
         state!.copyWith(
@@ -240,12 +269,16 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       if (_disposed) return;
       final ended = runs.stateOf(dive.diveId);
       if (_startedCurrent) runs.forget(dive.diveId);
+      // Only its videos are left, for the second pass; a card's run looked
+      // at them already.
+      if (left > 0 && !_startedCurrent) _doneByCard.add(dive.diveId);
       _startedCurrent = false;
       final s = state!;
       final total = ended?.total ?? 0;
       _set(
         s.copyWith(
-          divesDone: s.divesDone + 1,
+          // A dive counts once its last step is done.
+          divesDone: s.divesDone + (left == 0 ? 1 : 0),
           // What the dive left out no longer counts towards the end.
           itemsPlanned: s.itemsPlanned - dive.items + total,
           itemsDone: s.itemsDone + (ended?.done ?? 0),
@@ -261,8 +294,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
     if (_disposed) return;
     await _keep();
     if (_disposed) return;
-    _pending.clear();
-    _pendingIds.clear();
+    _clearPending();
     _set(
       state!.copyWith(
         phase: _cancelled || stopped

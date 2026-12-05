@@ -20,6 +20,7 @@ final autoSyncHoldsProvider = Provider<AutoSyncHolds>((ref) {
 /// syncs instead. A manual sync is never held.
 class AutoSyncHolds extends ChangeNotifier {
   final _taken = <AutoSyncHold>{};
+  var _disposed = false;
 
   /// Whether any hold is taken.
   bool get isHeld => _taken.isNotEmpty;
@@ -28,12 +29,22 @@ class AutoSyncHolds extends ChangeNotifier {
   AutoSyncHold hold() {
     final hold = AutoSyncHold._(this);
     _taken.add(hold);
-    if (_taken.length == 1) notifyListeners();
+    if (_taken.length == 1 && !_disposed) notifyListeners();
     return hold;
   }
 
   void _release(AutoSyncHold hold) {
-    if (_taken.remove(hold) && _taken.isEmpty) notifyListeners();
+    // Released by work that ends after the holds went with their container:
+    // nobody is listening any more.
+    if (_taken.remove(hold) && _taken.isEmpty && !_disposed) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
 
