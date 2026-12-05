@@ -150,6 +150,26 @@ static void test_oc_dive_tags_nothing(void) {
     printf("  PASS: open-circuit dive tags nothing\n");
 }
 
+static void test_gas_index_past_the_list_is_rejected(void) {
+    const mclean_sample_t samples[] = {{0, LOOP}, {1, 0}};
+    unsigned char log[MAX_LOG];
+    size_t size = build_log(log, MODE_CCR, samples, 2);
+
+    dc_context_t *context = NULL;
+    assert(dc_context_new(&context) == DC_STATUS_SUCCESS);
+    dc_descriptor_t *descriptor = find_extreme();
+    assert(descriptor != NULL);
+    dc_parser_t *parser = NULL;
+    assert(dc_parser_new2(&parser, context, descriptor, log, size) == DC_STATUS_SUCCESS);
+    dc_gasmix_t gasmix = {0};
+    assert(dc_parser_get_field(parser, DC_FIELD_GASMIX, 2, &gasmix) == DC_STATUS_INVALIDARGS);
+    assert(dc_parser_get_field(parser, DC_FIELD_GASMIX, 8, &gasmix) == DC_STATUS_INVALIDARGS);
+    dc_parser_destroy(parser);
+    dc_descriptor_free(descriptor);
+    dc_context_free(context);
+    printf("  PASS: a gas index past the list is rejected\n");
+}
+
 static void test_wrapper_carries_the_diluent_tag(void) {
     const mclean_sample_t samples[] = {{0, LOOP}, {0, LOOP}, {1, 0}};
     unsigned char log[MAX_LOG];
@@ -175,6 +195,7 @@ int main(void) {
     test_loop_gas_is_diluent();
     test_diluent_breathed_open_circuit_later_stays_diluent();
     test_oc_dive_tags_nothing();
+    test_gas_index_past_the_list_is_rejected();
     test_wrapper_carries_the_diluent_tag();
     printf("All McLean Extreme diluent usage tests passed.\n");
     return 0;

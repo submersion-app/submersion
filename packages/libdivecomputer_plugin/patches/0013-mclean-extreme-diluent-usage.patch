@@ -1,5 +1,5 @@
 diff --git a/src/mclean_extreme_parser.c b/src/mclean_extreme_parser.c
-index b9de495..5f1bc5c 100644
+index b9de495..25e6ced 100644
 --- a/src/mclean_extreme_parser.c
 +++ b/src/mclean_extreme_parser.c
 @@ -56,6 +56,9 @@ struct mclean_extreme_parser_t {
@@ -20,11 +20,14 @@ index b9de495..5f1bc5c 100644
  	}
  
  	*out = (dc_parser_t *)parser;
-@@ -204,7 +208,10 @@ mclean_extreme_parser_get_field(dc_parser_t *abstract, dc_field_type_t type, uns
+@@ -204,7 +208,13 @@ mclean_extreme_parser_get_field(dc_parser_t *abstract, dc_field_type_t type, uns
  			*((unsigned int *)value) = parser->ngasmixes;
  			break;
  		case DC_FIELD_GASMIX:
 -			gasmix->usage = DC_USAGE_NONE;
++			/* Submersion patch (McLean diluent): no gas past the list. */
++			if (flags >= parser->ngasmixes)
++				return DC_STATUS_INVALIDARGS;
 +			/* Submersion patch (McLean diluent): a gas breathed on the loop
 +			 * is the diluent, even if the diver later breathed it open
 +			 * circuit. */
@@ -32,7 +35,7 @@ index b9de495..5f1bc5c 100644
  			gasmix->helium = 0.01 * abstract->data[0x0001 + 1 + 2 * parser->gasmix[flags]];
  			gasmix->oxygen = 0.01 * abstract->data[0x0001 + 0 + 2 * parser->gasmix[flags]];
  			gasmix->nitrogen = 1.0 - gasmix->oxygen - gasmix->helium;
-@@ -237,6 +244,9 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
+@@ -237,6 +247,9 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
  	unsigned int ngasmixes = 0;
  	unsigned int gasmix[NGASMIXES] = {0};
  	unsigned int gasmix_previous = INVALID;
@@ -42,7 +45,7 @@ index b9de495..5f1bc5c 100644
  
  	const unsigned int interval = 10;
  	unsigned int time = 0;
-@@ -284,6 +294,12 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
+@@ -284,6 +297,12 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
  			sample.gasmix = idx;
  			if (callback) callback(DC_SAMPLE_GASMIX, &sample, userdata);
  			gasmix_previous = gasmix_id;
@@ -55,7 +58,7 @@ index b9de495..5f1bc5c 100644
  		}
  
  		if (ccr) {
-@@ -297,6 +313,7 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
+@@ -297,6 +316,7 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
  	// Cache the data for later use.
  	for (unsigned int i = 0; i < ngasmixes; ++i) {
  		parser->gasmix[i] = gasmix[i];
