@@ -82,7 +82,7 @@ grouped into sections:
 
 | Overlay | What it shows |
 |---------|---------------|
-| **Deco stops** | The modelled decompression stops. Calculated stops come from the ascent plan: a ceiling the ascent clears on its own owes no stop, so just past the NDL you can see a ceiling without a band. |
+| **Deco stops** | The modelled decompression stops. Calculated stops come from the ascent plan: a ceiling the ascent clears on its own owes no stop, so just past the NDL you can see a ceiling without a band. At depth the band shows the first stop you would make if you started up now, which can be shallower than the ceiling: you lose gas on the way up. |
 | **Ceiling** | The current decompression ceiling: the shallowest depth you may safely ascend to. Zero (no ceiling) for a no-stop dive. |
 | **Deco zone** | The depth where your most loaded tissue is exactly at the pressure around you. Shallower than the line, you are decompressing. A dot marks where your final ascent enters it. A long stop deeper than a third of the maximum depth can clear your tissues far enough that you enter the zone a second time; the dot then marks that second entry. Off by default, and only offered on a dive that needed decompression stops. |
 | **NDL** | No-Decompression Limit: how long you could remain at the current depth before incurring a mandatory stop. Reads `DECO` once you are in obligation. |
