@@ -9482,6 +9482,7 @@
   "settings_updates_channelStableSubtitle": "الإصدارات المختبرة فقط",
   "settings_updates_checkForUpdates": "التحقق من التحديثات",
   "settings_updates_checking": "جارٍ التحقق...",
+  "settings_updates_checkFailed": "تعذّر التحقق من التحديثات",
   "settings_updates_downloading": "جارٍ التنزيل... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -9519,6 +9520,8 @@
   "settings_updates_stableDialogConfirm": "التبديل إلى المستقر",
   "settings_updates_stableDialogTitle": "هل تريد العودة إلى التحديثات المستقرة؟",
   "settings_updates_upToDate": "محدّث",
+  "settings_updates_updateAvailable": "يتوفر تحديث",
+  "settings_updates_updateReadyToInstall": "التحديث جاهز للتثبيت",
   "settings_updates_versionAvailable": "الإصدار {version} متاح",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -16528,6 +16531,7 @@
   "divePlanner_semantics_altitudeGroup": "مجموعة الارتفاع: {group}",
   "diveSites_import_detail_maxDepth": "أقصى {depth}",
   "autoUpdate_banner_download": "تنزيل",
+  "autoUpdate_banner_install": "تثبيت",
   "autoUpdate_banner_packageManagerHint": "حدّث باستخدام: {command}",
   "settings_debugLog_search_hint": "البحث في السجلات...",
   "settings_debugLog_appBar_title": "سجلات التصحيح",

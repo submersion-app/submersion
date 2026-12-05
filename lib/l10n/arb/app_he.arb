@@ -9482,6 +9482,7 @@
   "settings_updates_channelStableSubtitle": "גרסאות שנבדקו בלבד",
   "settings_updates_checkForUpdates": "בדוק אם יש עדכונים",
   "settings_updates_checking": "בודק...",
+  "settings_updates_checkFailed": "לא ניתן לבדוק אם יש עדכונים",
   "settings_updates_downloading": "מוריד... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -9519,6 +9520,8 @@
   "settings_updates_stableDialogConfirm": "מעבר ליציב",
   "settings_updates_stableDialogTitle": "לחזור לעדכונים יציבים?",
   "settings_updates_upToDate": "מעודכן",
+  "settings_updates_updateAvailable": "עדכון זמין",
+  "settings_updates_updateReadyToInstall": "העדכון מוכן להתקנה",
   "settings_updates_versionAvailable": "גרסה {version} זמינה",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -16528,6 +16531,7 @@
   "divePlanner_semantics_altitudeGroup": "קבוצת גובה: {group}",
   "diveSites_import_detail_maxDepth": "מקסימום {depth}",
   "autoUpdate_banner_download": "הורדה",
+  "autoUpdate_banner_install": "התקנה",
   "autoUpdate_banner_packageManagerHint": "עדכן עם: {command}",
   "settings_debugLog_search_hint": "חיפוש ביומנים...",
   "settings_debugLog_appBar_title": "יומני ניפוי באגים",

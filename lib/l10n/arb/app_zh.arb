@@ -9650,6 +9650,7 @@
   "settings_updates_channelStableSubtitle": "仅提供经过测试的版本",
   "settings_updates_checkForUpdates": "检查更新",
   "settings_updates_checking": "正在检查...",
+  "settings_updates_checkFailed": "无法检查更新",
   "settings_updates_downloading": "正在下载... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -9687,6 +9688,8 @@
   "settings_updates_stableDialogConfirm": "切换到稳定版",
   "settings_updates_stableDialogTitle": "返回稳定版更新？",
   "settings_updates_upToDate": "已是最新版本",
+  "settings_updates_updateAvailable": "有可用更新",
+  "settings_updates_updateReadyToInstall": "更新已准备好安装",
   "settings_updates_versionAvailable": "版本 {version} 可用",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -16528,6 +16531,7 @@
   "divePlanner_semantics_altitudeGroup": "海拔分组：{group}",
   "diveSites_import_detail_maxDepth": "最大 {depth}",
   "autoUpdate_banner_download": "下载",
+  "autoUpdate_banner_install": "安装",
   "autoUpdate_banner_packageManagerHint": "更新命令：{command}",
   "settings_debugLog_search_hint": "搜索日志...",
   "settings_debugLog_appBar_title": "调试日志",

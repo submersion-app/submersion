@@ -9201,6 +9201,7 @@
   "settings_updates_channelStableSubtitle": "Csak tesztelt kiadások",
   "settings_updates_checkForUpdates": "Frissítések keresése",
   "settings_updates_checking": "Keresés...",
+  "settings_updates_checkFailed": "Nem sikerült frissítéseket keresni",
   "settings_updates_downloading": "Letöltés... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -9238,6 +9239,8 @@
   "settings_updates_stableDialogConfirm": "Váltás stabilra",
   "settings_updates_stableDialogTitle": "Visszatérsz a stabil frissítésekhez?",
   "settings_updates_upToDate": "Naprakész",
+  "settings_updates_updateAvailable": "Frissítés érhető el",
+  "settings_updates_updateReadyToInstall": "A frissítés telepítésre kész",
   "settings_updates_versionAvailable": "A(z) {version} verzió elérhető",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -16528,6 +16531,7 @@
   "divePlanner_semantics_altitudeGroup": "Magassági csoport: {group}",
   "diveSites_import_detail_maxDepth": "Max. {depth}",
   "autoUpdate_banner_download": "Letöltés",
+  "autoUpdate_banner_install": "Telepítés",
   "autoUpdate_banner_packageManagerHint": "Frissítés: {command}",
   "settings_debugLog_search_hint": "Keresés a naplókban...",
   "settings_debugLog_appBar_title": "Hibakeresési naplók",

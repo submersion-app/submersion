@@ -9197,6 +9197,7 @@
   "settings_updates_channelStableSubtitle": "Solo versioni testate",
   "settings_updates_checkForUpdates": "Controlla aggiornamenti",
   "settings_updates_checking": "Controllo in corso...",
+  "settings_updates_checkFailed": "Impossibile controllare gli aggiornamenti",
   "settings_updates_downloading": "Download in corso... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -9234,6 +9235,8 @@
   "settings_updates_stableDialogConfirm": "Passa a Stabile",
   "settings_updates_stableDialogTitle": "Tornare agli aggiornamenti stabili?",
   "settings_updates_upToDate": "Aggiornato",
+  "settings_updates_updateAvailable": "Aggiornamento disponibile",
+  "settings_updates_updateReadyToInstall": "Aggiornamento pronto per l'installazione",
   "settings_updates_versionAvailable": "Versione {version} disponibile",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -16528,6 +16531,7 @@
   "divePlanner_semantics_altitudeGroup": "Gruppo altitudine: {group}",
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Scarica",
+  "autoUpdate_banner_install": "Installa",
   "autoUpdate_banner_packageManagerHint": "Aggiorna con: {command}",
   "settings_debugLog_search_hint": "Cerca nei log...",
   "settings_debugLog_appBar_title": "Log di debug",

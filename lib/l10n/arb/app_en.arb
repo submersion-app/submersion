@@ -19152,6 +19152,7 @@
   "settings_updates_channelStableSubtitle": "Tested releases only",
   "settings_updates_checkForUpdates": "Check for Updates",
   "settings_updates_checking": "Checking...",
+  "settings_updates_checkFailed": "Couldn't check for updates",
   "settings_updates_downloading": "Downloading... {progress}%",
   "@settings_updates_downloading": {
     "placeholders": {
@@ -19203,6 +19204,8 @@
   "settings_updates_stableDialogConfirm": "Switch to Stable",
   "settings_updates_stableDialogTitle": "Return to stable updates?",
   "settings_updates_upToDate": "Up to date",
+  "settings_updates_updateAvailable": "Update available",
+  "settings_updates_updateReadyToInstall": "Update ready to install",
   "settings_updates_versionAvailable": "Version {version} available",
   "@settings_updates_versionAvailable": {
     "placeholders": {
@@ -33206,6 +33209,7 @@
   "divePlanner_semantics_altitudeGroup": "Altitude group: {group}",
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Download",
+  "autoUpdate_banner_install": "Install",
   "autoUpdate_banner_packageManagerHint": "Update with: {command}",
   "@autoUpdate_banner_packageManagerHint": {
     "description": "Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.",
