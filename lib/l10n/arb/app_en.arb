@@ -7687,6 +7687,27 @@
   "diveSites_detail_stats_minDepth": "Shallowest Dive",
   "diveSites_detail_stats_notAvailable": "Not available",
   "diveSites_detail_stats_viewAllDives": "{count, plural, =1{View 1 dive} other{View all {count} dives}}",
+  "diveSites_detail_overlay_newestOf": "Newest {shown} of {total}",
+  "@diveSites_detail_overlay_newestOf": {
+    "description": "Note under the site page's overlay of dive profiles when it draws only the newest dives of more",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{Profile of 1 dive at this site} other{Profiles of {count} dives at this site}}",
+  "@diveSites_detail_overlay_semantics": {
+    "description": "Screen reader label for the site page's chart that overlays the profiles of the dives logged at the site",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveSites_detail_semantics_openLinkedDive": "{label}, open this dive",
   "diveSites_detail_semantics_copyToClipboard": "Copy {label} to clipboard",
   "diveSites_detail_semantics_viewFullscreenMap": "View fullscreen map",

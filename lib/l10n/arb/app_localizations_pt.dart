@@ -12403,6 +12403,22 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'As $shown mais recentes de $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Perfis de $count mergulhos neste local',
+      one: 'Perfil de 1 mergulho neste local',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveSites_detail_semantics_openLinkedDive(Object label) {
     return '$label, abrir este mergulho';
   }

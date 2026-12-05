@@ -3790,6 +3790,8 @@
   "diveSites_detail_stats_minDepth": "Legsekélyebb merülés",
   "diveSites_detail_stats_notAvailable": "Nem elérhető",
   "diveSites_detail_stats_viewAllDives": "{count, plural, =1{1 merülés megtekintése} other{Mind a(z) {count} merülés megtekintése}}",
+  "diveSites_detail_overlay_newestOf": "A legutóbbi {shown} a(z) {total} közül",
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{1 merülés profilja ezen a helyen} other{{count} merülés profilja ezen a helyen}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}, merülés megnyitása",
   "diveSites_detail_semantics_copyToClipboard": "{label} másolása a vágólapra",
   "diveSites_detail_semantics_viewFullscreenMap": "Teljes képernyőn térkép megtekintése",

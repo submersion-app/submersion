@@ -11960,6 +11960,21 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return '最新$shown本（全$total本中）';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このサイトの$count本のダイブのプロファイル',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveSites_detail_semantics_openLinkedDive(Object label) {
     return '$label、このダイブを開く';
   }

@@ -4105,6 +4105,8 @@
   "diveSites_detail_stats_minDepth": "Flachster Tauchgang",
   "diveSites_detail_stats_notAvailable": "Nicht verfügbar",
   "diveSites_detail_stats_viewAllDives": "{count, plural, =1{1 Tauchgang anzeigen} other{Alle {count} Tauchgänge anzeigen}}",
+  "diveSites_detail_overlay_newestOf": "Neueste {shown} von {total}",
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{Profil von 1 Tauchgang an diesem Platz} other{Profile von {count} Tauchgängen an diesem Platz}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}, diesen Tauchgang öffnen",
   "diveSites_detail_semantics_copyToClipboard": "{label} in die Zwischenablage kopieren",
   "diveSites_detail_semantics_viewFullscreenMap": "Karte im Vollbild anzeigen",

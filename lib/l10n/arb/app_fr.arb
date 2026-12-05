@@ -3790,6 +3790,8 @@
   "diveSites_detail_stats_minDepth": "Plongée la moins profonde",
   "diveSites_detail_stats_notAvailable": "Non disponible",
   "diveSites_detail_stats_viewAllDives": "{count, plural, =1{Voir {count} plongée} other{Voir les {count} plongées}}",
+  "diveSites_detail_overlay_newestOf": "Les {shown} plus récentes sur {total}",
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{Profil d'1 plongée sur ce site} other{Profils de {count} plongées sur ce site}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}, ouvrir cette plongée",
   "diveSites_detail_semantics_copyToClipboard": "Copier {label} dans le presse-papiers",
   "diveSites_detail_semantics_viewFullscreenMap": "Voir la carte en plein écran",

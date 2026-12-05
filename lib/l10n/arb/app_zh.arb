@@ -4181,6 +4181,8 @@
   "diveSites_detail_stats_minDepth": "最浅潜水",
   "diveSites_detail_stats_notAvailable": "不可用",
   "diveSites_detail_stats_viewAllDives": "{count, plural, =1{查看 1 次潜水} other{查看全部 {count} 次潜水}}",
+  "diveSites_detail_overlay_newestOf": "最近 {shown} 次（共 {total} 次）",
+  "diveSites_detail_overlay_semantics": "{count, plural, other{此潜点 {count} 次潜水的剖面}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}，打开此次潜水",
   "diveSites_detail_semantics_copyToClipboard": "复制 {label} 到剪贴板",
   "diveSites_detail_semantics_viewFullscreenMap": "查看全屏地图",

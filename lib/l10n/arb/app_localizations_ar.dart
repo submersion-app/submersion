@@ -12598,6 +12598,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'أحدث $shown من $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مخططات $count غطسات في هذا الموقع',
+      one: 'مخطط غطسة واحدة في هذا الموقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveSites_detail_semantics_openLinkedDive(Object label) {
     return '$label، فتح هذه الغطسة';
   }

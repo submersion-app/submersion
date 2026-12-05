@@ -3790,6 +3790,8 @@
   "diveSites_detail_stats_minDepth": "הצלילה הרדודה ביותר",
   "diveSites_detail_stats_notAvailable": "לא זמין",
   "diveSites_detail_stats_viewAllDives": "{count, plural, =1{הצג צלילה אחת} other{הצג את כל {count} הצלילות}}",
+  "diveSites_detail_overlay_newestOf": "{shown} האחרונות מתוך {total}",
+  "diveSites_detail_overlay_semantics": "{count, plural, =1{פרופיל של צלילה אחת באתר זה} other{פרופילים של {count} צלילות באתר זה}}",
   "diveSites_detail_semantics_openLinkedDive": "{label}, פתח צלילה זו",
   "diveSites_detail_semantics_copyToClipboard": "העתק {label} ללוח",
   "diveSites_detail_semantics_viewFullscreenMap": "צפה במפה במסך מלא",

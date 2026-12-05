@@ -12384,6 +12384,22 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'A legutóbbi $shown a(z) $total közül';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés profilja ezen a helyen',
+      one: '1 merülés profilja ezen a helyen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveSites_detail_semantics_openLinkedDive(Object label) {
     return '$label, merülés megnyitása';
   }
