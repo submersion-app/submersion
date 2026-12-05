@@ -159,6 +159,7 @@ class DashboardPage extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -206,7 +207,14 @@ class DashboardPage extends ConsumerWidget {
                     SliverPadding(
                       // The lights' hit areas already leave a gap above the
                       // first panel; the full 12 would double it.
-                      padding: EdgeInsets.fromLTRB(12, lights ? 2 : 12, 12, 12),
+                      // Keep the viewport edge-to-edge, with home-indicator
+                      // clearance inside the scrolling content.
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        lights ? 2 : 12,
+                        12,
+                        12 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       // The first-dive panel cannot be hidden, so an empty
                       // log keeps the grid even with every panel off. With
                       // dives, no panel to show (all off, or the ones on

@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -383,6 +385,51 @@ void main() {
 
       expect(find.byType(NavigationBar), findsOneWidget);
     });
+
+    testWidgets('system bar changes preserve the selected page state', (
+      tester,
+    ) async {
+      final layouts = StreamController<SystemBarLayout?>();
+      addTearDown(layouts.close);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(466, 678);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        await _buildTestApp(
+          dashboard: const _CounterPage(),
+          extraOverrides: [
+            systemBarLayoutProvider.overrideWith((ref) => layouts.stream),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('count 0'));
+      for (final pose in [
+        (const Size(466, 678), const SystemBarLayout(edge: 'right', top: 136)),
+        (const Size(951, 669), const SystemBarLayout(edge: 'right', top: 80)),
+        (const Size(669, 951), const SystemBarLayout(edge: 'horizontal')),
+        (const Size(466, 678), const SystemBarLayout(edge: 'left', top: 80)),
+      ]) {
+        tester.view.physicalSize = pose.$1;
+        layouts.add(pose.$2);
+        await tester.pumpAndSettle();
+        expect(find.text('count 1'), findsOneWidget);
+        if (pose.$2.isVertical) {
+          final rail = tester.getRect(find.byType(NavigationRail));
+          expect(rail.top, pose.$2.top);
+          if (pose.$2.edge == 'right') {
+            expect(rail.right, pose.$1.width);
+          } else {
+            expect(rail.left, 0);
+          }
+          expect(find.byType(NavigationBar), findsNothing);
+        } else {
+          expect(find.byType(NavigationRail), findsNothing);
+          expect(find.byType(NavigationBar), findsOneWidget);
+        }
+        expect(tester.takeException(), isNull);
+      }
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
     testWidgets(
       'a phone build viewing an overflow route highlights the More tab',

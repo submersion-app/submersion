@@ -4,6 +4,7 @@ import workmanager_apple
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var systemBarLayoutView: SystemBarLayoutView?
   private var bookmarkHandler: SecurityScopedBookmarkHandler?
   private var icloudHandler: ICloudContainerHandler?
   private var metadataHandler: MetadataWriteHandler?
@@ -45,6 +46,22 @@ import workmanager_apple
     let registry = engineBridge.pluginRegistry
     GeneratedPluginRegistrant.register(with: registry)
 
+    if let registrar = registry.registrar(forPlugin: "SystemBarLayout") {
+      systemBarLayoutView?.removeFromSuperview()
+      let observer = SystemBarLayoutView(frame: .zero)
+      observer.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      observer.isUserInteractionEnabled = false
+      FlutterEventChannel(name: "app.submersion/system_bar_layout",
+                          binaryMessenger: registrar.messenger()).setStreamHandler(observer)
+      systemBarLayoutView = observer
+      // The implicit engine initializes before the storyboard finishes loading.
+      DispatchQueue.main.async { [weak observer] in
+        guard let observer, let rootView = registrar.viewController?.view else { return }
+        observer.frame = rootView.bounds
+        rootView.addSubview(observer)
+      }
+    }
+
     if let bookmarkRegistrar = registry.registrar(forPlugin: "SecurityScopedBookmarkHandler") {
       bookmarkHandler = SecurityScopedBookmarkHandler(registrar: bookmarkRegistrar)
     }
@@ -72,6 +89,16 @@ import workmanager_apple
     if let multipeerRegistrar = registry.registrar(forPlugin: "MultipeerHandler") {
       multipeerHandler = MultipeerHandler(messenger: multipeerRegistrar.messenger())
     }
+  }
+
+  override func application(
+    _ application: UIApplication,
+    supportedInterfaceOrientationsFor window: UIWindow?
+  ) -> UIInterfaceOrientationMask {
+    if let traits = window?.traitCollection, prefersPortraitOnCompactDisplay(traits) {
+      return .portrait
+    }
+    return super.application(application, supportedInterfaceOrientationsFor: window)
   }
 
   override func applicationWillTerminate(_ application: UIApplication) {
@@ -103,4 +130,112 @@ import workmanager_apple
       try? FileManager.default.removeItem(at: splashBoard)
     }
   }
+}
+
+/// Observes the Flutter window, including folding, rotation and Split View.
+private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
+  private var sink: FlutterEventSink?
+  private var previous: NSDictionary?
+  private var portraitLocked: Bool?
+
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    if #available(iOS 27.1, *) {
+      registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
+        (view: SystemBarLayoutView, _: UITraitCollection) in
+        view.publishLayout()
+      }
+    }
+  }
+
+  required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    publishLayout()
+  }
+
+  override func safeAreaInsetsDidChange() {
+    super.safeAreaInsetsDidChange()
+    publishLayout()
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    publishLayout()
+  }
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    sink = events
+    previous = nil
+    publishLayout()
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    sink = nil
+    return nil
+  }
+
+  private func publishLayout() {
+    guard let sink else { return }
+    guard #available(iOS 27.1, *), traitCollection.userInterfaceIdiom == .phone else {
+      sink(nil)
+      return
+    }
+    guard let window, let root = superview else { return }
+    let lockPortrait = prefersPortraitOnCompactDisplay(traitCollection)
+    if portraitLocked != lockPortrait {
+      portraitLocked = lockPortrait
+      DispatchQueue.main.async { [weak window] in
+        guard let window else { return }
+        window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        if lockPortrait {
+          window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
+        }
+      }
+    }
+    let edge = traitCollection.verticalBarEdge
+    // The system edge is hardware-aligned; it is not the app's text direction.
+    let left = edge == .leading
+    let vertical = edge != .unspecified
+    let insets = root.safeAreaInsets
+    var width = max(44, left ? insets.left : insets.right)
+    let statusFrame = window.windowScene?.statusBarManager.map {
+      root.convert($0.statusBarFrame, from: window.screen.coordinateSpace)
+    }
+    // New SDKs can leave the side column outside safeAreaInsets. The status
+    // region still supplies its actual horizontal bounds.
+    if vertical, let frame = statusFrame, frame.width < bounds.width / 2 {
+      width = max(width, left ? frame.maxX : bounds.width - frame.minX)
+    }
+    let column = CGRect(x: left ? 0 : bounds.width - width,
+                        y: 0, width: width, height: bounds.height)
+    var top = insets.top
+    if let frame = statusFrame {
+      if frame.intersects(column) { top = max(top, frame.maxY) }
+    }
+    for region in root.reservedRegions(kind: .occlusion) where region.isActive {
+      if region.frame.intersects(column) { top = max(top, region.frame.maxY) }
+    }
+    let value: NSDictionary = [
+      "edge": vertical ? (left ? "left" : "right") : "horizontal",
+      "top": min(top, bounds.height), "bottom": insets.bottom, "width": width,
+    ]
+    guard previous != value else { return }
+    previous = value
+    sink(value)
+  }
+}
+
+/// The compact, vertical-bar phone environment is the Duo's outer display.
+/// Inner-display windows remain resizable; UIKit does not apply orientation
+/// restrictions there, including in Split View.
+private func prefersPortraitOnCompactDisplay(_ traits: UITraitCollection) -> Bool {
+  if #available(iOS 27.1, *) {
+    return traits.userInterfaceIdiom == .phone
+      && traits.horizontalSizeClass == .compact
+      && traits.verticalBarEdge != .unspecified
+  }
+  return false
 }

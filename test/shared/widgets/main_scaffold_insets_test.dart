@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/platform/system_bar_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,11 +38,13 @@ class _Page extends StatelessWidget {
 Future<void> _pumpShell(
   WidgetTester tester,
   Widget page, {
+  Size size = _screen,
   double keyboard = 0,
+  SystemBarLayout? systemBar,
   FakeViewPadding padding = FakeViewPadding.zero,
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = _screen;
+  tester.view.physicalSize = size;
   tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
   tester.view.padding = padding;
   addTearDown(tester.view.reset);
@@ -64,6 +67,7 @@ Future<void> _pumpShell(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        systemBarLayoutProvider.overrideWith((ref) => Stream.value(systemBar)),
         sharedPreferencesProvider.overrideWithValue(prefs),
         updateServiceProvider.overrideWith((ref) async => null),
         updateStatusProvider.overrideWith((ref) => StubUpdateStatusNotifier()),
@@ -168,6 +172,87 @@ void main() {
   });
 
   group('a shell page and the system padding', () {
+    testWidgets('the Duo outer display clears asymmetric side insets', (
+      tester,
+    ) async {
+      await _pumpShell(
+        tester,
+        const _Page(),
+        size: const Size(466, 678),
+        padding: const FakeViewPadding(left: 8, right: 44, top: 20),
+      );
+
+      final body = tester.getRect(find.byKey(_Page.bodyKey));
+      expect(body.left, 8);
+      expect(body.right, 422);
+      expect(_pageQuery(tester).padding.left, 0);
+      expect(_pageQuery(tester).padding.right, 0);
+      expect(_pageQuery(tester).padding.top, 20);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
+    for (final edge in ['left', 'right']) {
+      testWidgets('vertical bar is beneath the status region on $edge', (
+        tester,
+      ) async {
+        await _pumpShell(
+          tester,
+          const _Page(),
+          size: const Size(466, 678),
+          padding: const FakeViewPadding(
+            left: 72,
+            right: 72,
+            top: 20,
+            bottom: 34,
+          ),
+          systemBar: SystemBarLayout(edge: edge, top: 136, width: 72),
+        );
+        final rail = tester.getRect(find.byType(NavigationRail));
+        expect(rail.top, 136);
+        expect(rail.width, 72);
+        expect(
+          tester
+              .getRect(
+                find.ancestor(
+                  of: find.byType(NavigationRail),
+                  matching: find.byType(SingleChildScrollView),
+                ),
+              )
+              .bottom,
+          678,
+        );
+        expect(tester.getRect(find.byType(VerticalDivider)).bottom, 678);
+        if (edge == 'right') {
+          expect(rail.right, 466);
+          expect(rail.left, 394);
+          expect(_pageQuery(tester).padding.right, 0);
+          expect(
+            tester.getRect(find.byKey(_Page.bodyKey)).right,
+            rail.left - 1,
+          );
+        } else {
+          expect(rail.left, 0);
+        }
+        expect(find.byType(NavigationBar), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets(
+      'system horizontal layout overrides wide-phone rail heuristic',
+      (tester) async {
+        await _pumpShell(
+          tester,
+          const _Page(),
+          size: const Size(669, 951),
+          systemBar: const SystemBarLayout(edge: 'horizontal'),
+        );
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+      },
+      variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+    );
+
     testWidgets('the bottom bar alone clears the home indicator', (
       tester,
     ) async {
