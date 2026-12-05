@@ -3,8 +3,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/connections/domain/entities/connection_graph.dart';
 import 'package:submersion/features/connections/domain/views/connections_display.dart';
 import 'package:submersion/features/connections/domain/views/connections_view_state.dart';
-import 'package:submersion/features/connections/presentation/panel/display_section.dart';
-import 'package:submersion/features/connections/presentation/panel/highlight_mode_control.dart';
+import 'package:submersion/features/connections/presentation/panel/appearance_section.dart';
 import 'package:submersion/features/connections/presentation/panel/summary_block.dart';
 import 'package:submersion/features/connections/presentation/panel/what_to_show_section.dart';
 import 'package:submersion/features/connections/presentation/providers/connections_display_provider.dart';
@@ -31,9 +30,11 @@ class ViewTab extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WhatToShowSection(graph: graph),
-        const SizedBox(height: 16),
-        HighlightModeControl(groupCount: groupCount),
-        if (graphView) ...[const SizedBox(height: 16), const DisplaySection()],
+        // No table view reads the colours, so Appearance is Graph only.
+        if (graphView) ...[
+          const Divider(height: 24),
+          AppearanceSection(groupCount: groupCount),
+        ],
         if (!view.isAroundWithoutFocus && !graph.isEmpty) ...[
           const Divider(height: 24),
           SummaryBlock(graph: graph, focus: around ? view.focus : null),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/connections/domain/views/connections_display.dart';
+import 'package:submersion/features/connections/presentation/providers/connections_display_provider.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
@@ -267,8 +269,28 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('what-to-show'))).dy,
-      lessThan(tester.getTopLeft(find.text('Color by')).dy),
+      lessThan(tester.getTopLeft(find.byKey(const ValueKey('appearance'))).dy),
     );
+  });
+
+  testWidgets('Appearance hides in table views and comes back as it was', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    expect(find.text('Color by'), findsOneWidget);
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(view: ConnectionsViewKind.pairs));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('appearance')), findsNothing);
+    expect(find.text('Color by'), findsNothing);
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(view: ConnectionsViewKind.graph));
+    await tester.pumpAndSettle();
+    expect(find.text('Color by'), findsOneWidget);
   });
 
   testWidgets('the selected preset is described, an edited one is not', (
