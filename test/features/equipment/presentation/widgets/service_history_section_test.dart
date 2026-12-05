@@ -67,6 +67,7 @@ void main() {
     _MockServiceRecordNotifier? notifier,
     _FakeExportService? exportService,
     EditSession<EquipmentItem>? editing,
+    EditSession<EquipmentItem>? shown,
     bool settle = true,
   }) async {
     tester.view.devicePixelRatio = 1.0;
@@ -110,6 +111,7 @@ void main() {
               child: ServiceHistorySection(
                 equipmentId: equipmentId,
                 editing: editing,
+                shown: shown,
               ),
             ),
           ),
@@ -550,6 +552,85 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Add Service Record'), findsOneWidget);
+    });
+
+    group('closed, in the unlocked page (issue #5381)', () {
+      testWidgets('offers Add, whose record is held and the card stays '
+          'closed', (tester) async {
+        final session = openCard([record(id: 'r1', kindId: 'disinfect')]);
+        await pumpSection(
+          tester,
+          records: const [],
+          kinds: [kind('disinfect', 'Disinfect')],
+          shown: session,
+        );
+
+        await tester.tap(find.text('Add'));
+        await tester.pumpAndSettle();
+        expect(find.text('Add Service Record'), findsOneWidget);
+        // A new record needs its service kind.
+        await tester.tap(find.byIcon(Icons.build));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Disinfect').last);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Add').last);
+        await tester.tap(find.text('Add').last);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Add Service Record'), findsNothing);
+        expect(gearItemServiceRecordsList.current(session), hasLength(2));
+        // Still the closed card: no row offers edit or delete.
+        expect(find.byIcon(Icons.more_vert), findsOneWidget);
+      });
+
+      testWidgets('a row still opens nothing', (tester) async {
+        await pumpSection(
+          tester,
+          records: const [],
+          kinds: [kind('disinfect', 'Disinfect')],
+          shown: openCard([record(id: 'r1', kindId: 'disinfect')]),
+        );
+
+        await tester.tap(find.text('Disinfect'));
+        await tester.pumpAndSettle();
+        expect(find.text('Edit Service Record'), findsNothing);
+      });
+
+      testWidgets('offers no Add while the sitting is being saved', (
+        tester,
+      ) async {
+        final session = openCard([record(id: 'r1', kindId: 'disinfect')])
+          ..freeze();
+        await pumpSection(
+          tester,
+          records: const [],
+          kinds: [kind('disinfect', 'Disinfect')],
+          shown: session,
+        );
+
+        expect(find.text('Add'), findsNothing);
+      });
+
+      testWidgets('offers no Add before the sitting has read the records', (
+        tester,
+      ) async {
+        final session = EditSession(
+          const EquipmentItem(
+            id: equipmentId,
+            name: 'JJ-CCR',
+            type: EquipmentType.rebreather,
+          ),
+        );
+        addTearDown(session.dispose);
+        await pumpSection(
+          tester,
+          records: [record(id: 'r1', kindId: 'disinfect')],
+          kinds: [kind('disinfect', 'Disinfect')],
+          shown: session,
+        );
+
+        expect(find.text('Add'), findsNothing);
+      });
     });
 
     testWidgets('tapping a row opens the dialog in edit mode', (tester) async {
