@@ -131,7 +131,7 @@ Tap a pin for a card about the site. **Add to my sites** keeps it, and **Details
 
 Every site in the built-in catalogue has a page you can read without adding the site. Open it with **Details** on a pin's card, or by tapping a result on the Import page. It shows:
 
-- A map of the position, with the depth overlay. The button in its corner opens a map you can move and zoom.
+- A map of the position, with depth contours when that switch is on. The button in its corner opens a map you can move and zoom.
 - The site's name, where it is, and whether it is a **Built-in dive site**, a **Charted wreck** or a **Charted reef**. **Not in your sites** says the page is the catalogue's and not one of yours.
 - **About**: site types, entry, depth and description, when the catalogue has them. Many dive sites in the catalogue are no more than a name and a position, and the page then leaves this out.
 - **Hazards**, including any restriction or protection a wreck register notes.
@@ -152,9 +152,31 @@ On a window at least 1100 px wide the Sites screen uses a split-pane layout: the
 
 The crosshairs icon in the map toolbar zooms and pans so that all your sites with valid coordinates are visible at once.
 
+### Map layers and charts
+
+The layers button in the corner of every map you can move opens one menu for the basemap and the chart overlays. Your choices are saved for your diver profile, sync to your other devices, and match the switches in **Settings > Appearance**.
+
+**Basemap**: one of **Street Map**, **Topographic**, **Satellite** or **Nautical**. Nautical is Esri's ocean basemap: water shaded by depth, with place and feature names. Its detail ends at zoom 13; zoomed in further, the map enlarges that level.
+
+**Chart overlays**, any combination:
+
+| Overlay | What it shows | Where |
+|---------|---------------|-------|
+| **Seamarks** | Buoys, lights, wrecks, moorings and restricted areas from OpenSeaMap | Worldwide, from zoom 9 |
+| **NOAA charts** | Official US nautical charts with soundings, in your depth unit | US waters only; elsewhere it draws nothing |
+| **Depth contours** | Depth shading and contour lines from the app's bathymetry, with the depth written along each line | Anywhere data exists, from zoom 12 |
+
+Depth contours use one colour scale on every map: 0 to 60 m (200 ft), or the ramp range you set for the 3D seascape. Deeper water takes the darkest colour, and contour lines continue below the end of the scale. Contour levels follow the 3D seascape's setting (Auto or your own list). Each view loads up to 16 squares of depth, about 7 km across each, nearest the middle first; on a wide desktop window at zoom 12 the edges may stay blank until you zoom in.
+
+Small maps that do not move, such as list thumbnails, show the basemap only. The map on a site's page shows depth contours when that switch is on.
+
+None of these layers is fit for navigation.
+
 ### Offline tile caching
 
 Map tiles are cached locally after the first load, so the map remains usable in areas with limited connectivity. Cached tiles update automatically when a connection is available.
+
+A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
 
 ## List, table, and filter views
 

@@ -144,7 +144,10 @@ fixed limits, so changing them never alters dives you have already reviewed.
 | Light and dark | **System default**, **Light** or **Dark** |
 | **Display size** | Scales the whole app from 70% to 140%; **Reset** returns to 100% |
 | **Language** | The app's language, or **System Default** |
-| **Map Style** | **Street Map**, **Topographic** or **Satellite** |
+| **Map Style** | **Street Map**, **Topographic**, **Satellite** or **Nautical** |
+| **Seamarks** | Draws buoys, lights and wrecks on every map |
+| **NOAA charts** | Draws official US nautical charts on every map, in US waters |
+| **Depth contours** | Draws depth shading and labelled contour lines on every map, zoomed in near the coast |
 | **Navigation layout** | Which destinations appear where (see below) |
 | **Color accents** | **Colored navigation icons**, **Colored section headers** and **Colored list icons** |
 | **Gear arrangement** | How equipment is grouped and sorted on a dive |
