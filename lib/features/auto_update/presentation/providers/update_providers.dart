@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:package_info_plus/package_info_plus.dart';
@@ -97,7 +98,9 @@ final updateServiceProvider = FutureProvider<UpdateService?>((ref) async {
   final currentVersion = formatAppVersion(packageInfo);
 
   if (_useSparkleEngine) {
-    return SparkleUpdateService(feedUrl: appcastUrlFor(channel));
+    final service = SparkleUpdateService(feedUrl: appcastUrlFor(channel));
+    ref.onDispose(service.dispose);
+    return service;
   }
 
   return GithubUpdateService(
@@ -116,12 +119,44 @@ final updateStatusProvider =
 
 class UpdateStatusNotifier extends StateNotifier<UpdateStatus> {
   final Ref _ref;
+  StreamSubscription<UpdateStatus>? _platformStatus;
 
   UpdateStatusNotifier(this._ref) : super(const UpToDate()) {
+    // Follow what the platform updater reports (Sparkle, WinSparkle),
+    // including checks it schedules itself, and the replacement service
+    // built when the release channel changes.
+    _ref.listen<AsyncValue<UpdateService?>>(
+      updateServiceProvider,
+      (_, next) => _followPlatformStatus(next.value),
+      fireImmediately: true,
+    );
     // Delay initial check to not block app startup
     Future.delayed(const Duration(seconds: 5), () {
       if (mounted) _checkIfDue();
     });
+  }
+
+  void _followPlatformStatus(UpdateService? service) {
+    unawaited(_platformStatus?.cancel());
+    _platformStatus = service?.statusChanges?.listen(_onPlatformStatus);
+  }
+
+  void _onPlatformStatus(UpdateStatus status) {
+    if (!mounted) return;
+    state = status;
+    // Found or not found is the end of a check; an error, a download or a
+    // queued install is not.
+    if (status is UpToDate || status is UpdateAvailable) {
+      unawaited(
+        _ref.read(updatePreferencesProvider).setLastCheckTime(DateTime.now()),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_platformStatus?.cancel());
+    super.dispose();
   }
 
   Future<void> _checkIfDue() async {
@@ -134,18 +169,7 @@ class UpdateStatusNotifier extends StateNotifier<UpdateStatus> {
   Future<void> checkForUpdate() async {
     final service = await _ref.read(updateServiceProvider.future);
     if (service == null) return;
-
-    state = const Checking();
-
-    final result = await service.checkForUpdate();
-
-    // Record the check time
-    final prefs = _ref.read(updatePreferencesProvider);
-    await prefs.setLastCheckTime(DateTime.now());
-
-    if (mounted) {
-      state = result;
-    }
+    await _runCheck(service, service.checkForUpdate);
   }
 
   /// User-initiated update check. Uses the platform's interactive UI
@@ -158,11 +182,27 @@ class UpdateStatusNotifier extends StateNotifier<UpdateStatus> {
   Future<void> checkForUpdateInteractively() async {
     final service = await _ref.read(updateServiceProvider.future);
     if (service == null) return;
+    await _runCheck(service, service.checkForUpdateInteractively);
+  }
+
+  Future<void> _runCheck(
+    UpdateService service,
+    Future<UpdateStatus> Function() check,
+  ) async {
+    if (service.statusChanges != null) {
+      // The call returns before the check is done, possibly held behind a
+      // session the updater is already running (#5346); the outcome arrives
+      // as a platform status. Only a failure to start is the call's to show.
+      final result = await check();
+      if (mounted && result is UpdateError) state = result;
+      return;
+    }
 
     state = const Checking();
 
-    final result = await service.checkForUpdateInteractively();
+    final result = await check();
 
+    // Record the check time
     final prefs = _ref.read(updatePreferencesProvider);
     await prefs.setLastCheckTime(DateTime.now());
 

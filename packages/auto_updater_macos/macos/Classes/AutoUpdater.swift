@@ -105,6 +105,10 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
     // SPUUpdaterDelegate
     
     public func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
+        // Sparkle aborts with these when no update was found (already sent as
+        // update-not-available) and when the user cancels the install's
+        // authorization prompt. Neither is a failure to show the user.
+        if AutoUpdater.isQuietAbort(error) { return }
         let data: NSDictionary = [
             "error": error.localizedDescription,
         ]
@@ -147,6 +151,15 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
         return true
     }
     
+    /// Whether an abort is one of the two Sparkle documents as routine:
+    /// `SUNoUpdateError` and `SUInstallationCanceledError`.
+    public static func isQuietAbort(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        guard nsError.domain == SUSparkleErrorDomain else { return false }
+        return nsError.code == Int(SUError.noUpdateError.rawValue)
+            || nsError.code == Int(SUError.installationCanceledError.rawValue)
+    }
+
     public func _emitEvent(_ eventName: String, _ data: NSDictionary) {
         if (onEvent != nil) {
             onEvent!(eventName, data)
