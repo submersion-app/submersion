@@ -10,7 +10,9 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/presentation/providers/dive_center_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/dive_scoped_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
+import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/widgets/dive_photos_card.dart';
+import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 
 import '../../../media/presentation/support/media_widget_harness.dart';
 
@@ -60,6 +62,9 @@ void main() {
           recentMediaFromDivesProvider(
             scope,
           ).overrideWith((_) async => photos(diveMediaCount)),
+          flatMediaFromDivesProvider(scope).overrideWith(
+            (_) async => photos(diveMediaCount + 7, prefix: 'all'),
+          ),
           mediaForDiveCenterProvider(center.id).overrideWith((_) async => own),
         ],
         home: DiveCenterDetailPage(centerId: center.id),
@@ -94,5 +99,26 @@ void main() {
     final photosTop = tester.getTopLeft(find.byType(DiveCenterPhotosSection));
     final documentsTop = tester.getTopLeft(find.text('Documents'));
     expect(photosTop.dy, lessThan(documentsTop.dy));
+  });
+
+  testWidgets("a tap on a center's dive photo opens the viewer over every "
+      'item, not only the strip', (tester) async {
+    await open(tester, diveMediaCount: 3);
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(DivePhotosCard),
+            matching: find.byType(MediaThumbnailTile),
+          )
+          .first,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(
+      tester.widget<MediaViewerPage>(find.byType(MediaViewerPage)).mediaList,
+      hasLength(10),
+    );
   });
 }

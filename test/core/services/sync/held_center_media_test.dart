@@ -189,6 +189,25 @@ void main() {
     },
   );
 
+  test('a delete from a v416 device of a photo on a site and a center is '
+      'ignored', () async {
+    final cloud = await withDeviceAt(centerMediaSchemaVersion - 1);
+    await SiteRepository().createSite(const DiveSite(id: 's1', name: 'Reef'));
+    // Not held (it has a site), but an older build's cascade would still
+    // delete it, center link and all.
+    await centerPhoto('shop', siteId: 's1');
+    await sync(cloud);
+
+    await service(cloud).applyNearbyPayload(
+      deleteFrom('tablet', 'shop'),
+      lastSync: null,
+      peerDeviceId: 'tablet',
+      peerSchemaVersion: centerMediaSchemaVersion - 1,
+    );
+
+    expect(await MediaRepository().getMediaById('shop'), isNotNull);
+  });
+
   test('a delete of a center photo from a v417 device is applied', () async {
     final cloud = await withDeviceAt(centerMediaSchemaVersion - 1);
     await centerPhoto('shop');

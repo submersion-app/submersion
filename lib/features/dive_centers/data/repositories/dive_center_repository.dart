@@ -370,36 +370,53 @@ class DiveCenterRepository {
   /// write no deletion-log rows, so a peer would otherwise resurrect them
   /// (issue #2075). One transaction, so a failed delete leaves the dives
   /// linked and the notes in place.
-  Future<void> deleteDiveCenter(String id) => ChangeLogScope.bulk(
-    DatabaseService.instance.databaseOrNull,
-    label: ChangeLogLabels.deletedRecord,
-    body: () => _deleteDiveCenterInner(id),
-  );
+  ///
+  /// [holdRemoteMedia] leaves the center photos' uploaded copies alone for
+  /// now, for a delete that can still be reverted (an agent's change).
+  Future<void> deleteDiveCenter(String id, {bool holdRemoteMedia = false}) =>
+      ChangeLogScope.bulk(
+        DatabaseService.instance.databaseOrNull,
+        label: ChangeLogLabels.deletedRecord,
+        body: () =>
+            _deleteDiveCenterInner(id, holdRemoteMedia: holdRemoteMedia),
+      );
 
   /// A center's own photos (issue #1744): rows only this center linked die
   /// with it, tombstoned, their uploaded copies queued for removal; rows a
   /// dive, site or piece of gear still needs (or the diver kept) survive
   /// with the center link cleared and stamped, which a silent FK SET NULL
   /// never does. The original files are never touched.
-  Future<void> _cascadeMediaForDiveCenterDeletion(String id) async {
+  Future<void> _cascadeMediaForDiveCenterDeletion(
+    String id, {
+    required bool holdRemoteMedia,
+  }) async {
     final split = await DiveCenterMediaRepository()
         .partitionMediaForDiveCenterDeletion([id]);
     if (split.doomed.isNotEmpty) {
-      await _mediaDeletionCoordinator.deleteMediaItems(split.doomed);
+      await _mediaDeletionCoordinator.deleteMediaItems(
+        split.doomed,
+        holdRemoteDelete: holdRemoteMedia,
+      );
     }
     if (split.unlinkIds.isNotEmpty) {
       await _mediaRepository.unlinkFromDiveCenter(split.unlinkIds);
     }
   }
 
-  Future<void> _deleteDiveCenterInner(String id) async {
+  Future<void> _deleteDiveCenterInner(
+    String id, {
+    required bool holdRemoteMedia,
+  }) async {
     try {
       _log.info('Deleting dive center: $id');
       // Photos first, outside the transaction: the coordinator's queue
       // lives in another database, so no cross-database transaction exists,
       // and every step is idempotent and tombstoned. The same shape as the
       // equipment and site deletes.
-      await _cascadeMediaForDiveCenterDeletion(id);
+      await _cascadeMediaForDiveCenterDeletion(
+        id,
+        holdRemoteMedia: holdRemoteMedia,
+      );
       await _db.transaction(() async {
         final notes = await (_db.select(
           _db.diveCenterGearNotes,

@@ -130,4 +130,44 @@ void main() {
     expect(await repository.getLinkedPhotoCount(['c1']), 2);
     expect(await repository.getLinkedPhotoCount(['other']), 0);
   });
+
+  test(
+    'a delete that can still be reverted holds the remote deletes',
+    () async {
+      final id = await photo();
+      final holds = <bool>[];
+      final held = DiveCenterRepository(
+        mediaDeletionCoordinator: _RecordingCoordinator(
+          holds,
+          MediaTransferQueueRepository(database: cacheDb),
+        ),
+      );
+
+      await held.deleteDiveCenter('c1', holdRemoteMedia: true);
+
+      expect(await row(id), isNull);
+      expect(holds, [true]);
+    },
+  );
+}
+
+class _RecordingCoordinator extends MediaDeletionCoordinator {
+  _RecordingCoordinator(this.holds, MediaTransferQueueRepository queue)
+    : super(mediaRepository: MediaRepository(), queue: () => queue);
+
+  final List<bool> holds;
+
+  @override
+  Future<void> deleteMediaItems(
+    List<MediaItem> items, {
+    bool Function(MediaData row)? keepIf,
+    bool holdRemoteDelete = false,
+  }) {
+    holds.add(holdRemoteDelete);
+    return super.deleteMediaItems(
+      items,
+      keepIf: keepIf,
+      holdRemoteDelete: holdRemoteDelete,
+    );
+  }
 }

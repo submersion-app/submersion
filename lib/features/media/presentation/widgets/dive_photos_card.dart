@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -70,8 +71,16 @@ class _DivePhotosCardState extends ConsumerState<DivePhotosCard> {
       return;
     }
     // The viewer pages through every item, not only the strip's: read the
-    // whole list now, on the tap.
-    final all = await ref.read(flatMediaFromDivesProvider(widget.scope).future);
+    // whole list now, on the tap. Held for the read, since nothing else may
+    // listen to the autoDispose provider while the card is collapsed.
+    final provider = flatMediaFromDivesProvider(widget.scope);
+    final hold = ref.listenManual(provider, (_, _) {});
+    final List<MediaItem> all;
+    try {
+      all = await ref.read(provider.future);
+    } finally {
+      hold.close();
+    }
     if (!context.mounted) return;
     openMediaViewer(
       context,
@@ -101,7 +110,7 @@ class _DivePhotosCardState extends ConsumerState<DivePhotosCard> {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -124,7 +133,7 @@ class _DivePhotosCardState extends ConsumerState<DivePhotosCard> {
                       size: 20,
                       color: colorScheme.primary,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Spacing.s8),
                     Expanded(
                       child: Text(
                         context.l10n.media_siteDivePhotos_titleWithCount(
@@ -144,7 +153,7 @@ class _DivePhotosCardState extends ConsumerState<DivePhotosCard> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: Spacing.s12),
                 _body(context, async, photos, ratios, settings),
               ],
             );

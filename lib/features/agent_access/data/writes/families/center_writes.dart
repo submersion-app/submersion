@@ -198,9 +198,11 @@ class CenterWrites extends WritableEntry {
     }
   }
 
+  /// A revert restores the center and its photos, and the photos need their
+  /// uploaded copies still there (issue #1744).
   @override
   Future<void> delete(String id, String? ownerId) =>
-      _r.centers.deleteDiveCenter(id);
+      _r.centers.deleteDiveCenter(id, holdRemoteMedia: true);
 
   /// [center] with the named values, a key sent as null cleared.
   DiveCenter _applied(DiveCenter center, Map<String, Object?> v) {
