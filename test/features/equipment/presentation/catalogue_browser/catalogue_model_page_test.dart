@@ -71,6 +71,21 @@ void main() {
     expect(find.text("Maker's pages"), findsNothing);
   });
 
+  testWidgets('a catalogue with no copy read says so (Copilot)', (
+    tester,
+  ) async {
+    // The provider hands back an empty catalogue when neither copy reads.
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogueOf(const []),
+      location: page,
+    );
+    expect(
+      find.text("The equipment catalogue isn't available on this device."),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a catalogue that cannot be read says so (code review)', (
     tester,
   ) async {

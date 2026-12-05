@@ -59,8 +59,9 @@ class CatalogueComparePage extends ConsumerWidget {
     final Widget body;
     if (value.isLoading && !value.hasValue) {
       body = const Center(child: CircularProgressIndicator());
-    } else if (value.hasError && !value.hasValue) {
-      // A copy that cannot be read is not one without the models.
+    } else if ((value.hasError && !value.hasValue) || catalogue.isEmpty) {
+      // A copy that cannot be read is not one without the models; with
+      // neither copy read the provider gives an empty catalogue.
       body = Center(
         child: Padding(
           padding: const EdgeInsets.all(Spacing.s24),

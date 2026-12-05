@@ -56,6 +56,19 @@ Map<String, String> _fitted(
   return current;
 }
 
+/// The record as a correction issue names it: "Bigblue AL1200NP (light)".
+String catalogueCorrectionRecordText(CatalogueCorrection c) =>
+    '${c.maker} ${c.model} (${c.type.name})';
+
+/// [uri]'s values for [keys], as "key: value" lines, in [keys] order.
+List<String> _postedLines(Uri uri, List<String> keys) {
+  final query = uri.queryParameters;
+  return [
+    for (final key in keys)
+      if (query[key] case final value?) '$key: $value',
+  ];
+}
+
 Map<String, String> _correctionFields(CatalogueCorrection c) => {
   'suggested': c.suggested,
   // "Something else" has no current value to quote.
@@ -73,7 +86,7 @@ Uri _correctionUri(
   'template': catalogueCorrectionTemplate,
   'title': 'Correction: ${c.maker} ${c.model}',
   'record_id': c.recordId,
-  'record': '${c.maker} ${c.model} (${c.type.name})',
+  'record': catalogueCorrectionRecordText(c),
   'field': '${c.fieldLabel} (${c.fieldKey})',
   'current': ?f['current'],
   'suggested': f['suggested']!,
@@ -107,6 +120,19 @@ CatalogueCorrection fitCatalogueCorrection(
     note: f['note'] ?? '',
   );
 }
+
+/// What a correction issue posts beyond what the diver types, as "key:
+/// value" lines for the dialog's preview: the record's id, the catalogue
+/// copy's date, the app's version and language, read from the link itself
+/// so the preview cannot drift from it.
+List<String> catalogueCorrectionContextLines(
+  CatalogueCorrection correction, {
+  required String locale,
+  required String appVersion,
+}) => _postedLines(
+  _correctionUri(correction, _correctionFields(correction), locale, appVersion),
+  const ['record_id', 'catalogue_date', 'app_version', 'locale'],
+);
 
 /// The prefilled correction issue for [correction], fitted as
 /// [fitCatalogueCorrection] fits it.
@@ -179,6 +205,18 @@ CatalogueNewModel fitCatalogueNewModel(
     note: f['note'] ?? '',
   );
 }
+
+/// What a new-model issue posts beyond what the diver types, as "key:
+/// value" lines for the dialog's preview: the app's version and language,
+/// read from the link itself.
+List<String> catalogueNewModelContextLines(
+  CatalogueNewModel model, {
+  required String locale,
+  required String appVersion,
+}) => _postedLines(
+  _newModelUri(model, _newModelFields(model), locale, appVersion),
+  const ['app_version', 'locale'],
+);
 
 /// The prefilled new-model issue for [model], fitted as
 /// [fitCatalogueNewModel] fits it.

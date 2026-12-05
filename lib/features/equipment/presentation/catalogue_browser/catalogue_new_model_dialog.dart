@@ -13,21 +13,25 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// with a tick, a source and a note, and shows what will be public before
 /// Open. Null when the diver cancels.
 ///
-/// The preview shows the suggestion as [fit] shortens it to fit its link.
+/// The preview shows the suggestion as [fit] shortens it to fit its link,
+/// then the fields the link adds ([postedContext]).
 Future<CatalogueNewModel?> showCatalogueNewModelDialog(
   BuildContext context, {
   required CatalogueNewModel initial,
   CatalogueNewModel Function(CatalogueNewModel model)? fit,
+  List<String> Function(CatalogueNewModel model)? postedContext,
 }) => showDialog<CatalogueNewModel>(
   context: context,
-  builder: (_) => _NewModelDialog(initial: initial, fit: fit),
+  builder: (_) =>
+      _NewModelDialog(initial: initial, fit: fit, postedContext: postedContext),
 );
 
 class _NewModelDialog extends StatefulWidget {
-  const _NewModelDialog({required this.initial, this.fit});
+  const _NewModelDialog({required this.initial, this.fit, this.postedContext});
 
   final CatalogueNewModel initial;
   final CatalogueNewModel Function(CatalogueNewModel model)? fit;
+  final List<String> Function(CatalogueNewModel model)? postedContext;
 
   @override
   State<_NewModelDialog> createState() => _NewModelDialogState();
@@ -182,6 +186,7 @@ class _NewModelDialogState extends State<_NewModelDialog> {
                   '${l10n.equipment_catalogueSuggest_source}: '
                       '${shown.source!.trim()}',
                 if (shown.note?.trim().isNotEmpty ?? false) shown.note!.trim(),
+                ...?widget.postedContext?.call(shown),
               ],
             ),
           ],

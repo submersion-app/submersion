@@ -33,16 +33,20 @@ class CatalogueModelPage extends ConsumerWidget {
         _ when catalogue.isLoading && !catalogue.hasValue => const Center(
           child: CircularProgressIndicator(),
         ),
-        // A copy that cannot be read is not one without the model.
-        _ when catalogue.hasError && !catalogue.hasValue => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(Spacing.s24),
-            child: Text(
-              context.l10n.equipment_catalogueBrowser_unavailable,
-              textAlign: TextAlign.center,
+        // A copy that cannot be read is not one without the model; with
+        // neither copy read the provider gives an empty catalogue.
+        _
+            when (catalogue.hasError && !catalogue.hasValue) ||
+                (catalogue.value?.isEmpty ?? false) =>
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.s24),
+              child: Text(
+                context.l10n.equipment_catalogueBrowser_unavailable,
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
-        ),
         _ => CatalogueModelView(recordId: recordId, onPick: onPick),
       },
     );

@@ -5,6 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_attribute_keys.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_suggestion.dart';
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_suggestion_url.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_units.dart';
@@ -107,17 +108,23 @@ List<_CorrectableField> _fieldsOf(
 
 /// Asks what to correct in [record] (issue #5301): the field, the value
 /// suggested in its place, a source and a note, and shows what will be
-/// public before Open: the correction as [fit] shortens it to fit its link.
-/// Null when the diver cancels.
+/// public before Open: the correction as [fit] shortens it to fit its link,
+/// then the fields the link adds ([postedContext]). Null when the diver
+/// cancels.
 Future<CatalogueCorrection?> showCatalogueCorrectionDialog(
   BuildContext context, {
   required EquipmentCatalogueRecord record,
   DateTime? catalogueDate,
   CatalogueCorrection Function(CatalogueCorrection correction)? fit,
+  List<String> Function(CatalogueCorrection correction)? postedContext,
 }) => showDialog<CatalogueCorrection>(
   context: context,
-  builder: (_) =>
-      _CorrectionDialog(record: record, catalogueDate: catalogueDate, fit: fit),
+  builder: (_) => _CorrectionDialog(
+    record: record,
+    catalogueDate: catalogueDate,
+    fit: fit,
+    postedContext: postedContext,
+  ),
 );
 
 /// Whether [key] holds a figure, whose unit the diver is asked to give
@@ -145,11 +152,17 @@ String _unitFor(String key, UnitFormatter units) {
 }
 
 class _CorrectionDialog extends ConsumerStatefulWidget {
-  const _CorrectionDialog({required this.record, this.catalogueDate, this.fit});
+  const _CorrectionDialog({
+    required this.record,
+    this.catalogueDate,
+    this.fit,
+    this.postedContext,
+  });
 
   final EquipmentCatalogueRecord record;
   final DateTime? catalogueDate;
   final CatalogueCorrection Function(CatalogueCorrection correction)? fit;
+  final List<String> Function(CatalogueCorrection correction)? postedContext;
 
   @override
   ConsumerState<_CorrectionDialog> createState() => _CorrectionDialogState();
@@ -288,7 +301,7 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
             const SizedBox(height: Spacing.s16),
             CatalogueSuggestionPreview(
               lines: [
-                '${record.manufacturer} ${record.model}',
+                catalogueCorrectionRecordText(shown),
                 // As posted: the curators' English label.
                 '${l10n.equipment_catalogueSuggest_field}: '
                     '${shown.fieldLabel}',
@@ -301,6 +314,7 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
                   '${l10n.equipment_catalogueSuggest_source}: '
                       '${shown.source!.trim()}',
                 if (shown.note?.trim().isNotEmpty ?? false) shown.note!.trim(),
+                ...?widget.postedContext?.call(shown),
               ],
             ),
           ],

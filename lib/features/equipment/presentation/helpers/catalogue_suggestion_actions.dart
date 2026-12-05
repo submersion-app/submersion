@@ -56,6 +56,8 @@ Future<void> suggestCatalogueCorrection(
     record: record,
     catalogueDate: catalogueDate,
     fit: (c) => fitCatalogueCorrection(c, locale: locale, appVersion: version),
+    postedContext: (c) =>
+        catalogueCorrectionContextLines(c, locale: locale, appVersion: version),
   );
   if (correction == null || !context.mounted) return;
   await _open(
@@ -117,6 +119,8 @@ Future<void> suggestCatalogueModel(
     context,
     initial: initial,
     fit: (m) => fitCatalogueNewModel(m, locale: locale, appVersion: version),
+    postedContext: (m) =>
+        catalogueNewModelContextLines(m, locale: locale, appVersion: version),
   );
   if (suggestion == null || !context.mounted) return;
   await _open(

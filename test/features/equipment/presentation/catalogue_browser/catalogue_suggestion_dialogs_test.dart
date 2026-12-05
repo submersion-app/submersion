@@ -115,6 +115,20 @@ void main() {
       expect(harness.launched.single.queryParameters['suggested'], '12.5l');
     });
 
+    testWidgets('previews every field the issue posts (Copilot)', (
+      tester,
+    ) async {
+      await open(tester);
+      final preview = tester
+          .widget<Text>(find.byKey(const ValueKey('suggest-preview-text')))
+          .data!;
+      expect(preview, contains('Bigblue AL1200NP (light)'));
+      expect(preview, contains('record_id: bigblue-al1200np'));
+      expect(preview, contains('catalogue_date: 2026-11-30'));
+      expect(preview, contains('app_version: 1.8.8'));
+      expect(preview, contains('locale: en'));
+    });
+
     testWidgets('caps the note so the preview is what is posted', (
       tester,
     ) async {
@@ -263,6 +277,23 @@ void main() {
           .widget<Text>(find.byKey(const ValueKey('suggest-preview-text')))
           .data!;
       expect(preview, contains('Light (light)'));
+    });
+
+    testWidgets('previews the app version and language it posts (Copilot)', (
+      tester,
+    ) async {
+      await pumpCatalogueRoute(
+        tester,
+        catalogue: catalogue,
+        location: '/equipment/catalogue?type=light&q=zzz',
+      );
+      await tester.tap(find.text('Suggest a model'));
+      await tester.pumpAndSettle();
+      final preview = tester
+          .widget<Text>(find.byKey(const ValueKey('suggest-preview-text')))
+          .data!;
+      expect(preview, contains('app_version: 1.8.8'));
+      expect(preview, contains('locale: en'));
     });
 
     testWidgets('asks for a maker and a model before opening', (tester) async {
