@@ -6949,6 +6949,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_hint_country => 'ex: Tailândia';
 
   @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location, $country';
+  }
+
+  @override
   String get diveCenters_hint_email => 'info@centrodemergulho.com';
 
   @override
@@ -29156,6 +29164,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Bandeiras dos países (viagens)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Bandeiras dos países (centros de mergulho)';
+
+  @override
   String get settings_conflict_field_countryCode => 'Código do país';
 
   @override
@@ -41934,6 +41946,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'Mostra as bandeiras dos países de cada viagem';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Mostra uma pequena bandeira ao lado da localização de cada centro de mergulho';
 
   @override
   String get settings_appearance_mapStyle => 'Estilo do Mapa';

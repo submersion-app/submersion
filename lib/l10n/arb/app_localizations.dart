@@ -10807,6 +10807,15 @@ abstract class AppLocalizations {
   /// **'e.g., Thailand'**
   String get diveCenters_hint_country;
 
+  /// Screen-reader label for the dive center page location line when its country shows only as a flag (issue #5333).
+  ///
+  /// In en, this message translates to:
+  /// **'{location}, {country}'**
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  );
+
   /// No description provided for @diveCenters_hint_email.
   ///
   /// In en, this message translates to:
@@ -45994,6 +46003,12 @@ abstract class AppLocalizations {
   /// **'Country flags (trips)'**
   String get settings_conflict_field_showTripCountryFlags;
 
+  /// No description provided for @settings_conflict_field_showDiveCenterCountryFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Country flags (dive centers)'**
+  String get settings_conflict_field_showDiveCenterCountryFlags;
+
   /// No description provided for @settings_conflict_field_countryCode.
   ///
   /// In en, this message translates to:
@@ -65596,6 +65611,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the flags of each trip\'s countries'**
   String get settings_appearance_countryFlags_subtitle_trips;
+
+  /// No description provided for @settings_appearance_countryFlags_subtitle_diveCenters.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a small flag beside each dive center\'s location'**
+  String get settings_appearance_countryFlags_subtitle_diveCenters;
 
   /// No description provided for @settings_appearance_mapStyle.
   ///

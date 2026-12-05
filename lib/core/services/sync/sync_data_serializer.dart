@@ -13720,6 +13720,7 @@ class SyncDataSerializer {
       'showDiveCountryFlags': true,
       'showBuddyCountryFlags': true,
       'showTripCountryFlags': true,
+      'showDiveCenterCountryFlags': true,
       // Dive profile markers
       'showMaxDepthMarker': true,
       'showPressureThresholdMarkers': false,

@@ -6842,6 +6842,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_hint_country => 'e.g., Thailand';
 
   @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location, $country';
+  }
+
+  @override
   String get diveCenters_hint_email => 'info@divecenter.com';
 
   @override
@@ -28705,6 +28713,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Country flags (trips)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Country flags (dive centers)';
+
+  @override
   String get settings_conflict_field_countryCode => 'Country code';
 
   @override
@@ -41280,6 +41292,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'Show the flags of each trip\'s countries';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Show a small flag beside each dive center\'s location';
 
   @override
   String get settings_appearance_mapStyle => 'Map Style';

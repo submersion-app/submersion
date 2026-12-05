@@ -6903,6 +6903,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_hint_country => 'bijv. Thailand';
 
   @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location, $country';
+  }
+
+  @override
   String get diveCenters_hint_email => 'info@duikcentrum.nl';
 
   @override
@@ -28997,6 +29005,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Landvlaggen (reizen)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Landvlaggen (duikcentra)';
+
+  @override
   String get settings_conflict_field_countryCode => 'Landcode';
 
   @override
@@ -41683,6 +41695,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'Toon de vlaggen van de landen van elke reis';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Toon een kleine vlag naast de locatie van elk duikcentrum';
 
   @override
   String get settings_appearance_mapStyle => 'Kaartstijl';

@@ -6682,6 +6682,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_hint_country => '例：タイ';
 
   @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location、$country';
+  }
+
+  @override
   String get diveCenters_hint_email => 'info@divecenter.com';
 
   @override
@@ -27920,6 +27928,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_showTripCountryFlags => '国旗（トリップ）';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      '国旗（ダイブセンター）';
+
+  @override
   String get settings_conflict_field_countryCode => '国コード';
 
   @override
@@ -40150,6 +40162,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_countryFlags_subtitle_trips => '各トリップの国の国旗を表示';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      '各ダイブセンターの場所の横に小さな国旗を表示';
 
   @override
   String get settings_appearance_mapStyle => '地図のスタイル';

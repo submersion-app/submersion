@@ -1964,6 +1964,10 @@ class AppDatabase extends _$AppDatabase {
     // no backfill; the floor rises to 411. Numbered 411: main holds up to
     // 409 and open work (#5291) claims 410.
     411,
+    // v413: diver_settings.show_dive_center_country_flags, seeded from
+    // show_country_flags (issue #5333). The floor does not move. Numbered
+    // 413 because open work (#5326) claims 412.
+    413,
     // v414: dive centre prices, trip cost lines, dives.cost and
     // cost_currency, dive_centers.prices_as_of, and centre tags (issue
     // #5286). New tables and nullable or defaulted columns; the floor does
