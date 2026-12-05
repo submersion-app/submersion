@@ -12360,11 +12360,11 @@
   },
   "marineLife_speciesDetail_suggestForCatalog": "Suggest for the catalog",
   "marineLife_suggest_couldNotOpen": "Could not open the browser",
-  "marineLife_editCard_photos": "Photos",
+  "marineLife_editCard_photos": "Media",
   "@marineLife_editCard_photos": {
     "description": "A card's title on a record page unlocked for editing, and in History's list of the cards an edit changed."
   },
-  "marineLife_speciesPhotos_title": "Photos ({count})",
+  "marineLife_speciesPhotos_title": "Media ({count})",
   "@marineLife_speciesPhotos_title": {
     "placeholders": {
       "count": {
@@ -12372,11 +12372,11 @@
       }
     }
   },
-  "marineLife_speciesPhotos_empty": "Photos tagged with this species appear here.",
+  "marineLife_speciesPhotos_empty": "Photos and videos tagged with this species appear here.",
   "marineLife_speciesPhotos_tagPhotos": "Tag photos",
   "marineLife_speciesPhotos_addPhotos": "Add photos",
-  "marineLife_speciesPhotos_thumbnailLabel": "Species photo",
-  "marineLife_speciesPhotos_moreLabel": "{count, plural, one{{count} more photo} other{{count} more photos}}",
+  "marineLife_speciesPhotos_thumbnailLabel": "Species photo or video",
+  "marineLife_speciesPhotos_moreLabel": "{count, plural, one{{count} more photo or video} other{{count} more photos and videos}}",
   "@marineLife_speciesPhotos_moreLabel": {
     "placeholders": {
       "count": {

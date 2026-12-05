@@ -32,5 +32,8 @@ void main() {
     expect(viewer.initialMediaId, 'p2');
     expect(viewer.showGoToDive, isTrue);
     expect(viewer.unlinkScope, ViewerUnlinkScope.dive);
+    // A video opens at the species' first sighting in it, and its bar marks
+    // them all, as from a dive's species row (issue #5382).
+    expect(viewer.focusSpeciesId, 'sp_x');
   });
 }

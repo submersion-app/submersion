@@ -19379,15 +19379,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_suggest_couldNotOpen => '无法打开浏览器';
 
   @override
-  String get marineLife_editCard_photos => '照片';
+  String get marineLife_editCard_photos => '媒体';
 
   @override
   String marineLife_speciesPhotos_title(Object count) {
-    return '照片 ($count)';
+    return '媒体 ($count)';
   }
 
   @override
-  String get marineLife_speciesPhotos_empty => '标记为该物种的照片会显示在这里。';
+  String get marineLife_speciesPhotos_empty => '标记为该物种的照片和视频会显示在这里。';
 
   @override
   String get marineLife_speciesPhotos_tagPhotos => '标记照片';
@@ -19396,14 +19396,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesPhotos_addPhotos => '添加照片';
 
   @override
-  String get marineLife_speciesPhotos_thumbnailLabel => '物种照片';
+  String get marineLife_speciesPhotos_thumbnailLabel => '物种照片或视频';
 
   @override
   String marineLife_speciesPhotos_moreLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '还有 $count 张照片',
+      other: '还有 $count 个照片或视频',
     );
     return '$_temp0';
   }

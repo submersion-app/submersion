@@ -32273,19 +32273,19 @@ abstract class AppLocalizations {
   /// A card's title on a record page unlocked for editing, and in History's list of the cards an edit changed.
   ///
   /// In en, this message translates to:
-  /// **'Photos'**
+  /// **'Media'**
   String get marineLife_editCard_photos;
 
   /// No description provided for @marineLife_speciesPhotos_title.
   ///
   /// In en, this message translates to:
-  /// **'Photos ({count})'**
+  /// **'Media ({count})'**
   String marineLife_speciesPhotos_title(Object count);
 
   /// No description provided for @marineLife_speciesPhotos_empty.
   ///
   /// In en, this message translates to:
-  /// **'Photos tagged with this species appear here.'**
+  /// **'Photos and videos tagged with this species appear here.'**
   String get marineLife_speciesPhotos_empty;
 
   /// No description provided for @marineLife_speciesPhotos_tagPhotos.
@@ -32303,13 +32303,13 @@ abstract class AppLocalizations {
   /// No description provided for @marineLife_speciesPhotos_thumbnailLabel.
   ///
   /// In en, this message translates to:
-  /// **'Species photo'**
+  /// **'Species photo or video'**
   String get marineLife_speciesPhotos_thumbnailLabel;
 
   /// No description provided for @marineLife_speciesPhotos_moreLabel.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{count} more photo} other{{count} more photos}}'**
+  /// **'{count, plural, one{{count} more photo or video} other{{count} more photos and videos}}'**
   String marineLife_speciesPhotos_moreLabel(int count);
 
   /// No description provided for @marineLife_speciesPhotos_importFailed.

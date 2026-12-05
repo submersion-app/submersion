@@ -20314,16 +20314,16 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült megnyitni a böngészőt';
 
   @override
-  String get marineLife_editCard_photos => 'Fotók';
+  String get marineLife_editCard_photos => 'Médiafájlok';
 
   @override
   String marineLife_speciesPhotos_title(Object count) {
-    return 'Fotók ($count)';
+    return 'Médiafájlok ($count)';
   }
 
   @override
   String get marineLife_speciesPhotos_empty =>
-      'Az ezzel a fajjal címkézett fotók itt jelennek meg.';
+      'Az ezzel a fajjal címkézett fotók és videók itt jelennek meg.';
 
   @override
   String get marineLife_speciesPhotos_tagPhotos => 'Fotók címkézése';
@@ -20332,15 +20332,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPhotos_addPhotos => 'Fotók hozzáadása';
 
   @override
-  String get marineLife_speciesPhotos_thumbnailLabel => 'Fajfotó';
+  String get marineLife_speciesPhotos_thumbnailLabel => 'Fajfotó vagy -videó';
 
   @override
   String marineLife_speciesPhotos_moreLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'még $count fotó',
-      one: 'még $count fotó',
+      other: 'még $count fotó és videó',
+      one: 'még $count fotó vagy videó',
     );
     return '$_temp0';
   }

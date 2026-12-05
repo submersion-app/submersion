@@ -26,7 +26,8 @@ const double kSpeciesPhotoGap = 4;
 /// The most rows the section shows before a "+N" tile.
 const int kSpeciesPhotoMaxRows = 3;
 
-/// The photos tagged with one species, on the species detail page.
+/// The photos and videos tagged with one species, on the species detail
+/// page, under the title Media (issue #5382).
 ///
 /// Laid out in justified rows that keep each photo's shape, each captioned
 /// with its dive's date and site, up to [kSpeciesPhotoMaxRows] rows (issue
