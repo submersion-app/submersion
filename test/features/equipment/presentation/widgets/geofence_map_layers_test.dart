@@ -62,6 +62,22 @@ void main() {
     );
   });
 
+  test('the fences key tells swapped coordinates apart', () {
+    // LatLng's own hash adds latitude and longitude, so these two collide.
+    expect(
+      geofencesKey([(const LatLng(10, 20), 1000)]),
+      isNot(geofencesKey([(const LatLng(20, 10), 1000)])),
+    );
+    expect(
+      geofencesKey([(const LatLng(10, 20), 1000)]),
+      geofencesKey([(const LatLng(10, 20), 1000)]),
+    );
+    expect(
+      geofencesKey([(const LatLng(10, 20), 1000)]),
+      isNot(geofencesKey([(const LatLng(10, 20), 2000)])),
+    );
+  });
+
   test('a fit frames nothing without fences', () {
     expect(geofencesCameraFit(const []), isNull);
     expect(geofencesCameraFit([(const LatLng(1, 2), 1000)]), isNotNull);

@@ -55,6 +55,17 @@ CameraFit? geofencesCameraFit(Iterable<(LatLng, double)> fences) =>
         ...geofenceExtentPoints(center, radius),
     ], padding: const EdgeInsets.all(Spacing.s24));
 
+/// A key that changes whenever any of [fences] (each a centre and a radius
+/// in metres) does, for a map that frames them once. Built from the values
+/// themselves: LatLng's hash adds latitude and longitude, so a centre at
+/// (a, b) and one at (b, a) would share a hash.
+Key geofencesKey(Iterable<(LatLng, double)> fences) => ValueKey(
+  [
+    for (final (center, radius) in fences)
+      '${center.latitude},${center.longitude},$radius',
+  ].join(';'),
+);
+
 /// A geofence's circle, drawn to scale in metres.
 CircleMarker geofenceCircle(
   ColorScheme scheme,

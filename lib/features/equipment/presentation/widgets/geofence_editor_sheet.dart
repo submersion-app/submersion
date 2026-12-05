@@ -111,10 +111,10 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
     // on small phones (the sheet's bottom padding grows by the keyboard inset).
     return SingleChildScrollView(
       padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+        left: Spacing.s16,
+        right: Spacing.s16,
+        top: Spacing.s16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + Spacing.s16,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -124,7 +124,7 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
             context.l10n.equipment_geofenceEditor_title,
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           sitesAsync.maybeWhen(
             data: (sites) {
               final withCoords = sites.where((s) => s.hasCoordinates).toList();
@@ -158,7 +158,7 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
             },
             orElse: () => const SizedBox.shrink(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           OutlinedButton.icon(
             onPressed: _dropPin,
             icon: const Icon(Icons.map_outlined),
@@ -183,21 +183,21 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
                   setState(() => _radiusMeters = meters),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           Text(
             hasCenter
                 ? formatter.formatCoordinates(_latitude, _longitude)
                 : context.l10n.equipment_geofenceEditor_noCenter,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           TextField(
             controller: _labelController,
             decoration: InputDecoration(
               labelText: context.l10n.equipment_geofenceEditor_labelLabel,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           Text(
             context.l10n.equipment_setEdit_geofenceRadius(
               formatter.formatGeoDistance(_radiusMeters),
@@ -212,7 +212,7 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
             ),
             onChangeEnd: (_) => setState(() => _fitGeneration++),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           Align(
             alignment: Alignment.centerRight,
             child: FilledButton(

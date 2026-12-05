@@ -299,6 +299,59 @@ void main() {
       expect(result()!.radiusMeters, lessThan(30000));
     });
 
+    testWidgets('an inward drag keeps the handle down to a small circle', (
+      tester,
+    ) async {
+      final result = await openSeeded(tester);
+
+      // The fit centres the circle in the map, so the handle starts one
+      // on-screen radius east of the map's centre.
+      final start = tester.getCenter(
+        find.bySemanticsLabel('Drag to resize the radius'),
+      );
+      final centre = tester.getCenter(find.byType(FlutterMap));
+      final onScreenRadius = start.dx - centre.dx;
+      const stopShort = 12.0;
+      final gesture = await tester.startGesture(start);
+      for (var dx = onScreenRadius; dx > stopShort; dx -= 4) {
+        await gesture.moveBy(const Offset(-4, 0));
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      // Well inside where the handle used to step aside (44 px out).
+      expect(
+        result()!.radiusMeters,
+        lessThan(30000 * (stopShort + 8) / onScreenRadius),
+      );
+    });
+
+    testWidgets('at 500 km the handle offers a screen reader only decrease', (
+      tester,
+    ) async {
+      await openSeeded(tester, radiusMeters: 500000);
+
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Drag to resize the radius'))
+          .getSemanticsData();
+      expect(data.hasAction(SemanticsAction.increase), isFalse);
+      expect(data.hasAction(SemanticsAction.decrease), isTrue);
+    });
+
+    testWidgets('at 500 m the handle offers a screen reader only increase', (
+      tester,
+    ) async {
+      await openSeeded(tester, radiusMeters: 500);
+
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('Drag to resize the radius'))
+          .getSemanticsData();
+      expect(data.hasAction(SemanticsAction.increase), isTrue);
+      expect(data.hasAction(SemanticsAction.decrease), isFalse);
+    });
+
     testWidgets('tapping the map sets the centre and enables save', (
       tester,
     ) async {

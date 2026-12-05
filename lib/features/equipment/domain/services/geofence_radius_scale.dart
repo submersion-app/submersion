@@ -44,13 +44,13 @@ abstract final class GeofenceRadiusScale {
   /// the readout shows a round number however the radius was set.
   static double snap(double meters) {
     final clamped = clamp(meters);
-    final step = clamped < 1000
+    final increment = clamped < 1000
         ? 50.0
         : clamped < 10000
         ? 100.0
         : clamped < 100000
         ? 1000.0
         : 10000.0;
-    return clamp((clamped / step).round() * step);
+    return clamp((clamped / increment).round() * increment);
   }
 }

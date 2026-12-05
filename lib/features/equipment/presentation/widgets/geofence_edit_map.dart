@@ -91,6 +91,15 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
     widget.onRadiusChanged(GeofenceRadiusScale.snap(meters));
   }
 
+  bool get _canGrow => widget.radiusMeters < GeofenceRadiusScale.maxMeters;
+  bool get _canShrink => widget.radiusMeters > GeofenceRadiusScale.minMeters;
+
+  /// Ends a handle drag, rebuilt so the handle steps aside again if the
+  /// circle is now too small on screen to leave room for it.
+  void _endDrag() {
+    if (mounted) setState(() => _dragOffset = null);
+  }
+
   /// One screen-reader step of the radius, framed afterwards so the circle
   /// and the handle stay in view.
   void _nudge({required bool up}) {
@@ -110,22 +119,30 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
     width: _handleHitSize,
     height: _handleHitSize,
     child: Builder(
-      builder: (context) => _handleFits(MapCamera.of(context), center)
+      // Kept while a drag is under way: unmounted, it would drop the drag
+      // partway through shrinking the circle.
+      builder: (context) =>
+          _dragOffset != null || _handleFits(MapCamera.of(context), center)
           ? Semantics(
               // Its own node, not merged into the map's.
               container: true,
               label: context.l10n.equipment_geofenceEditor_radiusHandle,
               // A screen reader cannot drag, so it steps the radius like the
               // slider does, and hears the radius as the value.
+              // Each action is offered only where it changes the radius.
               value: formatter.formatGeoDistance(widget.radiusMeters),
-              increasedValue: formatter.formatGeoDistance(
-                GeofenceRadiusScale.nudge(widget.radiusMeters, up: true),
-              ),
-              decreasedValue: formatter.formatGeoDistance(
-                GeofenceRadiusScale.nudge(widget.radiusMeters, up: false),
-              ),
-              onIncrease: () => _nudge(up: true),
-              onDecrease: () => _nudge(up: false),
+              increasedValue: _canGrow
+                  ? formatter.formatGeoDistance(
+                      GeofenceRadiusScale.nudge(widget.radiusMeters, up: true),
+                    )
+                  : null,
+              decreasedValue: _canShrink
+                  ? formatter.formatGeoDistance(
+                      GeofenceRadiusScale.nudge(widget.radiusMeters, up: false),
+                    )
+                  : null,
+              onIncrease: _canGrow ? () => _nudge(up: true) : null,
+              onDecrease: _canShrink ? () => _nudge(up: false) : null,
               child: MouseRegion(
                 cursor: SystemMouseCursors.resizeLeftRight,
                 // Claims the pointer on touch-down: the map's own drag
@@ -155,12 +172,8 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
                                 start + details.delta,
                               );
                             }
-                            ..onEnd = ((_) {
-                              _dragOffset = null;
-                            })
-                            ..onCancel = () {
-                              _dragOffset = null;
-                            },
+                            ..onEnd = ((_) => _endDrag())
+                            ..onCancel = _endDrag,
                         ),
                   },
                   child: Center(

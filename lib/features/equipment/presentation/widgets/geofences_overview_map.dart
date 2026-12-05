@@ -29,7 +29,7 @@ class GeofencesOverviewMap extends StatelessWidget {
       child: LockedMapScrollPassthrough(
         child: FlutterMap(
           // A changed fence is a new map, framed afresh.
-          key: ValueKey(Object.hashAll([for (final c in circles) c])),
+          key: geofencesKey(circles),
           options: MapOptions(
             initialCameraFit: geofencesCameraFit(circles),
             interactionOptions: const InteractionOptions(
