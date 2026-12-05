@@ -108,6 +108,11 @@ void main() {
     expect(find.text('Aug 2024'), findsOneWidget);
     expect(_arrow(tester, Icons.chevron_left).onPressed, isNull);
     expect(_arrow(tester, Icons.chevron_right).onPressed, isNotNull);
+
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_right));
+    await tester.pumpAndSettle();
+    expect(find.text('Sep 2024'), findsOneWidget);
+    expect(_arrow(tester, Icons.chevron_left).onPressed, isNotNull);
   });
 
   testWidgets('the heading shows the exact count', (tester) async {
