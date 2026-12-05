@@ -192,17 +192,38 @@ void main() {
     Finder padiLogo() =>
         find.image(const AssetImage('assets/certification_agencies/padi.png'));
 
-    testWidgets('shows the agency logo on a white plate', (tester) async {
+    Finder plate() => find.byWidgetPredicate(
+      (w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).color == AppColors.logoPlate,
+    );
+
+    testWidgets('shows the agency logo on a white plate once it has '
+        'decoded', (tester) async {
+      // Earlier tests leave the logo in the image cache, which would load it
+      // synchronously; start cold, as the first card a diver opens does.
+      imageCache
+        ..clear()
+        ..clearLiveImages();
       await _pumpCard(tester, certification: _makeCert());
 
       expect(padiLogo(), findsOneWidget);
       expect(find.text('PADI'), findsNothing);
-      final plate = tester.widget<DecoratedBox>(
-        find
-            .ancestor(of: padiLogo(), matching: find.byType(DecoratedBox))
-            .first,
+      // Before the first frame decodes there is no plate, so it never shows
+      // as an empty white sliver.
+      expect(plate(), findsNothing);
+
+      await tester.runAsync(() async {
+        final element = padiLogo().evaluate().single;
+        await precacheImage((element.widget as Image).image, element);
+      });
+      await tester.pump();
+
+      expect(
+        find.descendant(of: plate(), matching: find.byType(RawImage)),
+        findsOneWidget,
       );
-      expect((plate.decoration as BoxDecoration).color, AppColors.logoPlate);
     });
 
     testWidgets('an agency with no logo keeps the name text', (tester) async {

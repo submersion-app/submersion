@@ -12,9 +12,9 @@ import 'package:submersion/features/certification_agencies/presentation/certific
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 
-/// Height of the agency logo on the e-card: about the cap height of the
-/// 16 px agency name it replaces plus its line spacing, so the header keeps
-/// its height.
+/// Height of the agency logo on the e-card. With its plate padding the plate
+/// is a little taller than the 16 px agency name it replaces; the Flexible
+/// hero below gives way on a narrow card.
 const double _logoHeight = 22;
 
 /// The front face of the certification card.
@@ -138,15 +138,7 @@ class CertificationEcardFront extends StatelessWidget {
       children: [
         Expanded(
           child: logo == null
-              ? Text(
-                  name,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                )
+              ? _buildAgencyName(name)
               : Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: _buildLogoPlate(logo, name),
@@ -160,34 +152,54 @@ class CertificationEcardFront extends StatelessWidget {
   /// The agency's logo on a white plate, where the printed card carries it
   /// (issue #5349). The logo is full-colour and made for white, so it never
   /// sits straight on the agency gradient.
+  ///
+  /// The plate is drawn only once the logo has decoded, so it never shows as
+  /// an empty sliver first, and an unreadable logo falls back to the name.
   Widget _buildLogoPlate(String asset, String agencyName) {
     return Semantics(
       label: agencyName,
       child: LayoutBuilder(
         builder: (context, constraints) => ConstrainedBox(
           constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.logoPlate,
-              borderRadius: BorderRadius.circular(Radii.r6),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Spacing.s8,
-                vertical: Spacing.s4,
-              ),
-              child: Image.asset(
-                asset,
-                height: _logoHeight,
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
-              ),
-            ),
+          child: Image.asset(
+            asset,
+            height: _logoHeight,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+            frameBuilder: (context, image, frame, wasSynchronouslyLoaded) =>
+                frame == null && !wasSynchronouslyLoaded
+                ? const SizedBox(height: _logoHeight)
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.logoPlate,
+                      borderRadius: BorderRadius.circular(Radii.r6),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Spacing.s8,
+                        vertical: Spacing.s4,
+                      ),
+                      child: image,
+                    ),
+                  ),
+            errorBuilder: (context, error, stackTrace) =>
+                ExcludeSemantics(child: _buildAgencyName(agencyName)),
           ),
         ),
       ),
     );
   }
+
+  /// The agency name in white, for an agency with no logo.
+  Widget _buildAgencyName(String name) => Text(
+    name,
+    style: const TextStyle(
+      color: Colors.white,
+      fontSize: 16,
+      fontWeight: FontWeight.bold,
+      letterSpacing: 1.2,
+    ),
+  );
 
   Widget _buildHero(AppLocalizations l10n, CertificationCatalog catalog) {
     final subtitle = certificationSubtitleL10n(

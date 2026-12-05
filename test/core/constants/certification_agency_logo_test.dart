@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/enums.dart';
 
 /// Each built-in agency ships a logo (issue #5349), so a missing file is
@@ -11,7 +12,8 @@ void main() {
       if (agency == CertificationAgency.other) continue;
       final asset = agency.logoAsset;
       expect(asset, 'assets/certification_agencies/${agency.name}.png');
-      expect(File(asset!).existsSync(), isTrue, reason: '$asset is missing');
+      final file = File(p.joinAll(asset!.split('/')));
+      expect(file.existsSync(), isTrue, reason: '$asset is missing');
     }
   });
 

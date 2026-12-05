@@ -11,8 +11,9 @@ import 'package:submersion/features/certifications/presentation/widgets/certific
 ///
 /// The front photo is preferred, then the back when it is the only one; a
 /// certification with no photo shows its agency's logo (issue #5349), or the
-/// agency abbreviation on a badge, at the same size, so every row lines up. The row's own text names the
-/// certification, so the image is hidden from screen readers.
+/// agency abbreviation on a badge, at the same size, so every row lines up.
+/// The row's own text names the certification, so the image is hidden from
+/// screen readers.
 class CourseCertificationThumbnail extends StatelessWidget {
   final Certification certification;
 

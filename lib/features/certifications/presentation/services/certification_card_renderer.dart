@@ -200,8 +200,8 @@ class CertificationCardRenderer {
     }
   }
 
-  /// The plate's height on the 800 px card: the e-card's 22 px logo plus
-  /// its padding, at the card image's scale.
+  /// The plate's height on the 800 px card, chosen to sit where the 24 px
+  /// agency name used to, with room for a legible logo.
   static const double _plateHeight = 44;
   static const double _platePadding = 8;
 

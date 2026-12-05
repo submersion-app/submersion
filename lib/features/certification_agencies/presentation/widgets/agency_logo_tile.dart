@@ -58,6 +58,8 @@ class AgencyLogoTile extends StatelessWidget {
           asset,
           fit: BoxFit.contain,
           excludeFromSemantics: true,
+          // An unreadable logo falls back to the badge, never the error box.
+          errorBuilder: (context, error, stackTrace) => _buildBadge(context),
         ),
       ),
     );
