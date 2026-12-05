@@ -106,11 +106,23 @@ with a few minutes of video holds back the photos of every dive after it.
 - No suggestion shows how sure the app is; the only percentages are per naming
   level in Settings.
 
-### Changes
+### Decision: no change here
 
-To be specified after part 1 lands: a coarse confidence band per suggestion
-derived from the pack's own bars (no new thresholds), and confirming all open
-suggestions of one species on a dive at once.
+Checked against the current "Species to review" before building anything:
+
+- What passes the confident bar is already told apart: auto-apply tags it,
+  and the page lists it under "Tagged by the app", apart from "Suggested".
+- Confirming at once already exists: Yes or No per species and dive for all
+  its photos, "Yes to all" per dive, and "Yes to all" over every dive with
+  app tags (#5340).
+- Everything under "Suggested" is below the confident bar by definition. A
+  band within it (for example "likely" against "possible") would add a label
+  to each row but not take a single confirmation away, and it needs a bar
+  the pack does not measure.
+
+What did take confirmations away is part 3: about a third of the open
+suggestions belonged to missing duplicates. Keeping missing rows out of the
+review is in #5404; no separate issue for this part.
 
 ## 3. Duplicated Synology rows (#5404)
 

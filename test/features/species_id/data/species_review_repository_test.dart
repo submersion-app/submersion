@@ -224,6 +224,24 @@ void main() {
     expect({for (final g in groups) g.diveId}, {'d1', 'd2'});
   });
 
+  test('a missing file\'s tags and suggestions are not reviewed: its photo '
+      'is a duplicate of one that is (issue #5404)', () async {
+    await DatabaseService.instance.database.customStatement(
+      "UPDATE media SET is_orphaned = 1 WHERE id IN ('p1', 'p2')",
+    );
+
+    final log = await review.load(
+      const LogReviewScope(),
+      withSuggestions: true,
+    );
+    expect({for (final g in log) g.diveId}, {'d2'});
+    final dive = await review.load(
+      const DiveReviewScope('d1'),
+      withSuggestions: true,
+    );
+    expect(dive, isEmpty);
+  });
+
   test('with the feature off, tags only', () async {
     final groups = await review.load(
       const DiveReviewScope('d1'),

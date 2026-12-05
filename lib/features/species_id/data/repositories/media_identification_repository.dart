@@ -580,7 +580,9 @@ class MediaIdentificationRepository {
     // One logbook for every chunk (issue #4721).
     final db = _db;
     if (among != null && among.isEmpty) return const [];
-    final where = <String>["i.decision = 'undecided'"];
+    // Not on a missing file: when the share listed its photo again under a
+    // new row, the suggestion is that row's to review (issue #5404).
+    final where = <String>["i.decision = 'undecided'", 'm.is_orphaned = 0'];
     final variables = <Variable<Object>>[];
     if (!anyUndecided) where.add('i.suggestable = 1');
     if (diverId != null) {

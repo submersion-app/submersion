@@ -162,8 +162,15 @@ final diveSpeciesRunProvider =
     ) {
       final service = ref.watch(mediaIdentificationServiceProvider);
       final run = DiveSpeciesRun(
-        mediaForDive: (diveId) =>
-            ref.read(mediaRepositoryProvider).getMediaForDive(diveId),
+        // A missing file is not looked at: its photo, listed again under a
+        // new row, is (issue #5404). The dive page still shows it.
+        mediaForDive: (diveId) async => [
+          for (final m
+              in await ref
+                  .read(mediaRepositoryProvider)
+                  .getMediaForDive(diveId))
+            if (!m.isOrphaned) m,
+        ],
         // Asked after every item: read lean, not the whole dive.
         diveLocation: ref.read(divePlaceRepositoryProvider).placeOf,
         request: (item, location) => service.requestFromRun(
