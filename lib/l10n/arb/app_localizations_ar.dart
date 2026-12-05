@@ -20689,16 +20689,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_suggest_couldNotOpen => 'تعذر فتح المتصفح';
 
   @override
-  String get marineLife_editCard_photos => 'الصور';
+  String get marineLife_editCard_photos => 'الوسائط';
 
   @override
   String marineLife_speciesPhotos_title(Object count) {
-    return 'الصور ($count)';
+    return 'الوسائط ($count)';
   }
 
   @override
   String get marineLife_speciesPhotos_empty =>
-      'الصور الموسومة بهذا النوع تظهر هنا.';
+      'الصور ومقاطع الفيديو الموسومة بهذا النوع تظهر هنا.';
 
   @override
   String get marineLife_speciesPhotos_tagPhotos => 'وسم الصور';
@@ -20707,18 +20707,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPhotos_addPhotos => 'إضافة صور';
 
   @override
-  String get marineLife_speciesPhotos_thumbnailLabel => 'صورة النوع';
+  String get marineLife_speciesPhotos_thumbnailLabel =>
+      'صورة أو مقطع فيديو للنوع';
 
   @override
   String marineLife_speciesPhotos_moreLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count صورة أخرى',
-      many: '$count صورة أخرى',
-      few: '$count صور أخرى',
-      two: 'صورتان أخريان',
-      one: 'صورة أخرى واحدة',
+      other: '$count من الصور ومقاطع الفيديو الأخرى',
+      many: '$count صورة ومقطع فيديو آخر',
+      few: '$count صور ومقاطع فيديو أخرى',
+      two: 'صورتان أو مقطعا فيديو آخران',
+      one: 'صورة أو مقطع فيديو آخر',
     );
     return '$_temp0';
   }

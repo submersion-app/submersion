@@ -20355,16 +20355,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Browser konnte nicht geöffnet werden';
 
   @override
-  String get marineLife_editCard_photos => 'Fotos';
+  String get marineLife_editCard_photos => 'Medien';
 
   @override
   String marineLife_speciesPhotos_title(Object count) {
-    return 'Fotos ($count)';
+    return 'Medien ($count)';
   }
 
   @override
   String get marineLife_speciesPhotos_empty =>
-      'Fotos, die mit dieser Art markiert sind, erscheinen hier.';
+      'Fotos und Videos, die mit dieser Art markiert sind, erscheinen hier.';
 
   @override
   String get marineLife_speciesPhotos_tagPhotos => 'Fotos markieren';
@@ -20373,15 +20373,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marineLife_speciesPhotos_addPhotos => 'Fotos hinzufügen';
 
   @override
-  String get marineLife_speciesPhotos_thumbnailLabel => 'Artenfoto';
+  String get marineLife_speciesPhotos_thumbnailLabel => 'Artenfoto oder -video';
 
   @override
   String marineLife_speciesPhotos_moreLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count weitere Fotos',
-      one: '$count weiteres Foto',
+      other: '$count weitere Fotos und Videos',
+      one: '$count weiteres Foto oder Video',
     );
     return '$_temp0';
   }

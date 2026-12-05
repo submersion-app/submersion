@@ -19946,16 +19946,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_suggest_couldNotOpen => 'לא ניתן לפתוח את הדפדפן';
 
   @override
-  String get marineLife_editCard_photos => 'תמונות';
+  String get marineLife_editCard_photos => 'מדיה';
 
   @override
   String marineLife_speciesPhotos_title(Object count) {
-    return 'תמונות ($count)';
+    return 'מדיה ($count)';
   }
 
   @override
   String get marineLife_speciesPhotos_empty =>
-      'תמונות שתויגו במין זה יופיעו כאן.';
+      'תמונות וסרטונים שתויגו במין זה יופיעו כאן.';
 
   @override
   String get marineLife_speciesPhotos_tagPhotos => 'תיוג תמונות';
@@ -19964,15 +19964,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesPhotos_addPhotos => 'הוספת תמונות';
 
   @override
-  String get marineLife_speciesPhotos_thumbnailLabel => 'תמונת מין';
+  String get marineLife_speciesPhotos_thumbnailLabel =>
+      'תמונה או סרטון של המין';
 
   @override
   String marineLife_speciesPhotos_moreLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count תמונות נוספות',
-      one: 'תמונה נוספת אחת',
+      other: '$count תמונות וסרטונים נוספים',
+      one: 'תמונה או סרטון נוסף',
     );
     return '$_temp0';
   }
