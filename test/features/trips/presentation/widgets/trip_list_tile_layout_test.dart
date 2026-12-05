@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -154,5 +156,39 @@ void main() {
       await pump(tester);
       expect(tester.widget<Card>(find.byType(Card)).clipBehavior, isNull);
     });
+  });
+
+  testWidgets('shows the subtitle and tints the avatar with the trips accent', (
+    tester,
+  ) async {
+    final trip = _trip.trip.copyWith(liveaboardName: 'MV Golden Dolphin');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          accentListIconsProvider.overrideWithValue(true),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: ThemeData(extensions: const [FeatureAccentColors.light]),
+          home: Scaffold(
+            body: TripListTile(
+              tripWithStats: TripWithStats(trip: trip),
+              isUpcoming: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('MV Golden Dolphin'), findsOneWidget);
+    final accent = FeatureAccentColors.light.of('trips')!;
+    expect(
+      tester.widget<CircleAvatar>(find.byType(CircleAvatar)).backgroundColor,
+      accent.withValues(alpha: 0.15),
+    );
   });
 }
