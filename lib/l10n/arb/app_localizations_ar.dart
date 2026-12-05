@@ -21374,11 +21374,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'صورة غوص';
 
   @override
-  String get media_siteDivePhotos_title => 'صور من الغوصات';
+  String get media_siteDivePhotos_title => 'وسائط من الغوصات';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'صور من الغوصات ($count)';
+    return 'وسائط من الغوصات ($count)';
   }
 
   @override
@@ -25545,7 +25545,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'صور من الغوصات المسجلة في هذا الموقع';
+      'وسائط من الغوصات المسجلة في هذا الموقع';
 
   @override
   String get siteDetailSection_tags_description => 'وسوم هذا الموقع';

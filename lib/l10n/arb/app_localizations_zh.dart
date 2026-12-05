@@ -19984,11 +19984,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => '潜水照片';
 
   @override
-  String get media_siteDivePhotos_title => '潜水照片';
+  String get media_siteDivePhotos_title => '潜水媒体';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return '潜水照片（$count）';
+    return '潜水媒体（$count）';
   }
 
   @override
@@ -23847,7 +23847,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteDetailSection_media_description => '附加到潜水点的照片、视频和文档';
 
   @override
-  String get siteDetailSection_divePhotos_description => '在此潜水点记录的潜水中拍摄的照片';
+  String get siteDetailSection_divePhotos_description => '在此潜水点记录的潜水中拍摄的照片和视频';
 
   @override
   String get siteDetailSection_tags_description => '此潜水点的标签';

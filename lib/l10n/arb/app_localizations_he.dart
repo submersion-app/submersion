@@ -20581,11 +20581,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'תמונת צלילה';
 
   @override
-  String get media_siteDivePhotos_title => 'תמונות מצלילות';
+  String get media_siteDivePhotos_title => 'מדיה מצלילות';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'תמונות מצלילות ($count)';
+    return 'מדיה מצלילות ($count)';
   }
 
   @override
@@ -24586,7 +24586,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'תמונות מהצלילות שנרשמו באתר זה';
+      'מדיה מהצלילות שנרשמו באתר זה';
 
   @override
   String get siteDetailSection_tags_description => 'תגיות של אתר זה';

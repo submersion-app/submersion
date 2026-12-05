@@ -20266,11 +20266,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真';
 
   @override
-  String get media_siteDivePhotos_title => 'ダイブの写真';
+  String get media_siteDivePhotos_title => 'ダイブのメディア';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'ダイブの写真（$count）';
+    return 'ダイブのメディア（$count）';
   }
 
   @override
@@ -24194,7 +24194,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_media_description => 'サイトに添付された写真、動画、ドキュメント';
 
   @override
-  String get siteDetailSection_divePhotos_description => 'このサイトで記録したダイブの写真';
+  String get siteDetailSection_divePhotos_description => 'このサイトで記録したダイブのメディア';
 
   @override
   String get siteDetailSection_tags_description => 'このサイトのタグ';

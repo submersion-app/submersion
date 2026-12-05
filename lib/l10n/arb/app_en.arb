@@ -12821,8 +12821,8 @@
   "media_siteMediaSection_addDocument": "Add document",
   "media_siteMediaSection_emptyState": "No maps, photos, or documents attached to this site",
   "media_siteMediaSection_divePhotoLabel": "Dive photo",
-  "media_siteDivePhotos_title": "Photos from dives",
-  "media_siteDivePhotos_titleWithCount": "Photos from dives ({count})",
+  "media_siteDivePhotos_title": "Media from dives",
+  "media_siteDivePhotos_titleWithCount": "Media from dives ({count})",
   "media_siteDivePhotos_showAll": "Show all",
   "media_siteDivePhotos_showLess": "Show less",
   "media_siteMediaSection_unlinkSelectedTitle": "Unlink {count, plural, =1{{count} item} other{{count} items}}?",
@@ -13356,7 +13356,7 @@
     }
   },
   "@media_siteDivePhotos_titleWithCount": {
-    "description": "Title of the Site Details card that shows photos from the dives logged at the site, with how many there are",
+    "description": "Title of the Site Details card that shows the photos and videos from the dives logged at the site, with how many there are",
     "placeholders": {
       "count": {
         "type": "int"
@@ -15975,7 +15975,7 @@
   "siteDetailSection_reefHealth_description": "Satellite water conditions at the site",
   "siteDetailSection_marineLife_description": "Species seen at this site",
   "siteDetailSection_media_description": "Photos, videos and documents attached to the site",
-  "siteDetailSection_divePhotos_description": "Photos from the dives logged at this site",
+  "siteDetailSection_divePhotos_description": "Media from the dives logged at this site",
   "siteDetailSection_tags_description": "Tags on this site",
   "siteDetailSection_difficulty_description": "Difficulty level of the site",
   "siteDetailSection_rating_description": "Your rating of the site",

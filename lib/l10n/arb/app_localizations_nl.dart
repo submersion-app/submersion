@@ -20901,11 +20901,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'Duikfoto';
 
   @override
-  String get media_siteDivePhotos_title => 'Foto\'s van duiken';
+  String get media_siteDivePhotos_title => 'Media van duiken';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Foto\'s van duiken ($count)';
+    return 'Media van duiken ($count)';
   }
 
   @override
@@ -24969,7 +24969,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Foto\'s van de duiken die op deze duikstek zijn gelogd';
+      'Media van de duiken die op deze duikstek zijn gelogd';
 
   @override
   String get siteDetailSection_tags_description => 'Tags van deze duikstek';

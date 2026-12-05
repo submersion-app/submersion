@@ -21000,11 +21000,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'Tauchgangsfoto';
 
   @override
-  String get media_siteDivePhotos_title => 'Fotos von Tauchgängen';
+  String get media_siteDivePhotos_title => 'Medien von Tauchgängen';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Fotos von Tauchgängen ($count)';
+    return 'Medien von Tauchgängen ($count)';
   }
 
   @override
@@ -25087,7 +25087,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Fotos der an diesem Tauchplatz geloggten Tauchgänge';
+      'Medien der an diesem Tauchplatz geloggten Tauchgänge';
 
   @override
   String get siteDetailSection_tags_description => 'Tags dieses Tauchplatzes';

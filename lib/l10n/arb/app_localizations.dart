@@ -33213,13 +33213,13 @@ abstract class AppLocalizations {
   /// No description provided for @media_siteDivePhotos_title.
   ///
   /// In en, this message translates to:
-  /// **'Photos from dives'**
+  /// **'Media from dives'**
   String get media_siteDivePhotos_title;
 
-  /// Title of the Site Details card that shows photos from the dives logged at the site, with how many there are
+  /// Title of the Site Details card that shows the photos and videos from the dives logged at the site, with how many there are
   ///
   /// In en, this message translates to:
-  /// **'Photos from dives ({count})'**
+  /// **'Media from dives ({count})'**
   String media_siteDivePhotos_titleWithCount(int count);
 
   /// No description provided for @media_siteDivePhotos_showAll.
@@ -39448,7 +39448,7 @@ abstract class AppLocalizations {
   /// No description provided for @siteDetailSection_divePhotos_description.
   ///
   /// In en, this message translates to:
-  /// **'Photos from the dives logged at this site'**
+  /// **'Media from the dives logged at this site'**
   String get siteDetailSection_divePhotos_description;
 
   /// No description provided for @siteDetailSection_tags_description.

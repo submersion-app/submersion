@@ -99,7 +99,7 @@ void main() {
   testWidgets('shows the title with the count', (tester) async {
     await tester.pumpWidget(await host(count: 23, recent: photos(3)));
     await tester.pumpAndSettle();
-    expect(find.text('Photos from dives (23)'), findsOneWidget);
+    expect(find.text('Media from dives (23)'), findsOneWidget);
   });
 
   testWidgets('strip shows one justified row of the newest photos', (

@@ -20,8 +20,9 @@ const double kSiteDivePhotoRowHeight = 100;
 /// The space between the card's tiles, across and down (issue #4741).
 const double kSiteDivePhotoGap = 4;
 
-/// Site Details card showing photos from the dives logged at the site
-/// (issue #4502): one justified row of the newest, flush with the card, and
+/// Site Details card "Media from dives" (issue #5365), showing the photos and
+/// videos from the dives logged at the site (issue #4502): one justified row
+/// of the newest, flush with the card, and
 /// every photo in justified rows on "Show all" (issue #4741). Each photo
 /// keeps its shape.
 ///

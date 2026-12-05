@@ -21031,11 +21031,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'Foto dell\'immersione';
 
   @override
-  String get media_siteDivePhotos_title => 'Foto dalle immersioni';
+  String get media_siteDivePhotos_title => 'Media dalle immersioni';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Foto dalle immersioni ($count)';
+    return 'Media dalle immersioni ($count)';
   }
 
   @override
@@ -25116,7 +25116,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Foto delle immersioni registrate in questo sito';
+      'Media delle immersioni registrate in questo sito';
 
   @override
   String get siteDetailSection_tags_description => 'Tag di questo sito';

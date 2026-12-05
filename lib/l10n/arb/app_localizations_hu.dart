@@ -20945,11 +20945,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'Merülésfotó';
 
   @override
-  String get media_siteDivePhotos_title => 'Fotók a merülésekről';
+  String get media_siteDivePhotos_title => 'Médiafájlok a merülésekről';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Fotók a merülésekről ($count)';
+    return 'Médiafájlok a merülésekről ($count)';
   }
 
   @override
@@ -25017,7 +25017,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Az ezen a merülőhelyen naplózott merülések fotói';
+      'Az ezen a merülőhelyen naplózott merülések médiafájljai';
 
   @override
   String get siteDetailSection_tags_description => 'A merülőhely címkéi';

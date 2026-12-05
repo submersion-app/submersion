@@ -20722,11 +20722,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'Dive photo';
 
   @override
-  String get media_siteDivePhotos_title => 'Photos from dives';
+  String get media_siteDivePhotos_title => 'Media from dives';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Photos from dives ($count)';
+    return 'Media from dives ($count)';
   }
 
   @override
@@ -24760,7 +24760,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Photos from the dives logged at this site';
+      'Media from the dives logged at this site';
 
   @override
   String get siteDetailSection_tags_description => 'Tags on this site';

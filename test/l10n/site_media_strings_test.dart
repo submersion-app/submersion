@@ -101,7 +101,7 @@ void main() {
     final en = lookupAppLocalizations(const Locale('en'));
     expect(en.media_siteMediaSection_title, 'Site Media');
     expect(en.media_siteMediaSection_addDocument, 'Add document');
-    expect(en.media_siteDivePhotos_titleWithCount(4), 'Photos from dives (4)');
+    expect(en.media_siteDivePhotos_titleWithCount(4), 'Media from dives (4)');
     expect(en.media_documentViewer_title, 'Document');
   });
 

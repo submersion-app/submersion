@@ -527,7 +527,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
       ),
       SiteDetailSectionId.description: () =>
           (context) => _buildDescriptionSection(context, site),
-      // Photos from the dives logged here (issue #4502). Decided from a
+      // Media from the dives logged here (issue #4502). Decided from a
       // count, so a site without any leaves no gap and no folded header,
       // and the photos themselves load only once the card is laid out.
       // Selected down to the number, so a media write that reloads the

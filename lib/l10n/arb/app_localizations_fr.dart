@@ -21073,11 +21073,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_siteMediaSection_divePhotoLabel => 'Photo de plongée';
 
   @override
-  String get media_siteDivePhotos_title => 'Photos des plongées';
+  String get media_siteDivePhotos_title => 'Médias des plongées';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Photos des plongées ($count)';
+    return 'Médias des plongées ($count)';
   }
 
   @override
@@ -25168,7 +25168,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Photos des plongées enregistrées sur ce site';
+      'Médias des plongées enregistrées sur ce site';
 
   @override
   String get siteDetailSection_tags_description => 'Tags de ce site';
