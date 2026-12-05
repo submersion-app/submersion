@@ -245,9 +245,10 @@ status badges, flag counts, and linked-dive chips.
    pre-dive check"; hidden until the feature has been used or a user
    template exists.
 3. **Tools tile** — leads to the sessions/history page.
-4. **Trips** — action on upcoming-trip pages beside the trip to-dos,
-   stamping `tripId`. Removed 2026-12-05: see
-   `2026-12-05-pre-dive-trip-entry-removal-design.md`.
+4. **Trips** (removed 2026-12-05, see
+   `2026-12-05-pre-dive-trip-entry-removal-design.md`): there was an action
+   on upcoming-trip pages beside the trip to-dos that stamped `tripId`. The
+   trip page no longer starts pre-dive sessions.
 
 ### Dive detail
 
