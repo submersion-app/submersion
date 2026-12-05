@@ -38,6 +38,8 @@ class CertificationCardRenderer {
   ///
   /// Creates a credit card-style image with:
   /// - Agency-branded gradient background
+  /// - The agency's bundled logo on a white plate, or its name when it has
+  ///   no logo or the logo cannot be read
   /// - Decorative wave pattern
   /// - Certification name and level
   /// - Diver name
@@ -52,6 +54,9 @@ class CertificationCardRenderer {
     @visibleForTesting AssetBundle? assetBundle,
   }) async {
     final cat = catalog ?? CertificationCatalog.builtInOnly;
+    // Disposed in the finally, once the picture is rasterised or drawing
+    // failed.
+    ui.Image? logo;
     try {
       const width = 800.0;
       const height = width / _cardAspectRatio;
@@ -86,7 +91,7 @@ class CertificationCardRenderer {
       // (issue #5349); the agency name when it has no logo.
       final agency = cat.agency(certification.agency);
       final logoAsset = agency.builtIn?.logoAsset;
-      final logo = logoAsset == null
+      logo = logoAsset == null
           ? null
           : await _loadLogo(logoAsset, assetBundle ?? rootBundle);
       if (logo != null) {
@@ -190,8 +195,6 @@ class CertificationCardRenderer {
       // End recording and convert to image
       final picture = recorder.endRecording();
       final image = await picture.toImage(width.toInt(), height.toInt());
-      // Released only once the picture is rasterised.
-      logo?.dispose();
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
 
       if (byteData == null) {
@@ -201,6 +204,8 @@ class CertificationCardRenderer {
       return byteData.buffer.asUint8List();
     } catch (e) {
       return null;
+    } finally {
+      logo?.dispose();
     }
   }
 

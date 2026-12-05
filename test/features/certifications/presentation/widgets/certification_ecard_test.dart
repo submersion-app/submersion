@@ -221,8 +221,10 @@ void main() {
       expect(padiLogo(), findsOneWidget);
       expect(find.text('PADI'), findsNothing);
       // Before the first frame decodes there is no plate, so it never shows
-      // as an empty white sliver.
+      // as an empty white sliver, but its space is held so the card does not
+      // shift when the logo arrives.
       expect(plate(), findsNothing);
+      final heightBefore = tester.getSize(padiLogo()).height;
 
       await tester.runAsync(() async {
         final element = padiLogo().evaluate().single;
@@ -234,6 +236,7 @@ void main() {
         find.descendant(of: plate(), matching: find.byType(RawImage)),
         findsOneWidget,
       );
+      expect(tester.getSize(padiLogo()).height, heightBefore);
     });
 
     testWidgets('a logo that cannot be read falls back to the name', (

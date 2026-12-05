@@ -17,6 +17,10 @@ import 'package:submersion/features/certification_agencies/domain/certification_
 /// hero below gives way on a narrow card.
 const double _logoHeight = 22;
 
+/// The plate's full height: the logo plus its vertical padding. The space
+/// is held before the logo decodes so the card does not shift.
+const double _plateHeight = _logoHeight + Spacing.s4 * 2;
+
 /// The front face of the certification card.
 ///
 /// Shows the uploaded front photo when the diver captured one, otherwise a
@@ -168,7 +172,7 @@ class CertificationEcardFront extends StatelessWidget {
             excludeFromSemantics: true,
             frameBuilder: (context, image, frame, wasSynchronouslyLoaded) =>
                 frame == null && !wasSynchronouslyLoaded
-                ? const SizedBox(height: _logoHeight)
+                ? const SizedBox(height: _plateHeight)
                 : DecoratedBox(
                     decoration: BoxDecoration(
                       color: AppColors.logoPlate,

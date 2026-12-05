@@ -28,7 +28,9 @@ class AgencyLogoTile extends StatelessWidget {
   final double height;
   final double radius;
 
-  /// Size of the badge text when the agency has no logo.
+  /// Size of the badge text when the agency has no logo. A size rather than
+  /// a textTheme role because four letters must fit the fixed box, so the
+  /// text scales with the box, as the badges before logos did.
   final double badgeFontSize;
 
   /// The badge text: at most the first four characters of [name].
