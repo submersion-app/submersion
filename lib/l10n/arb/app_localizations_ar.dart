@@ -70893,7 +70893,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'باقة $count غطسات',
+      other: 'باقة $count غطسة',
+      many: 'باقة $count غطسة',
+      few: 'باقة $count غطسات',
+      two: 'باقة غطستين',
       one: 'باقة غطسة واحدة',
     );
     return '$_temp0';

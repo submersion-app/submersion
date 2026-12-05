@@ -68761,7 +68761,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count-dive package',
-      one: '1-dive package',
+      one: '$count-dive package',
     );
     return '$_temp0';
   }
@@ -68813,7 +68813,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dive centers',
-      one: '1 dive center',
+      one: '$count dive center',
       zero: '0 dive centers',
     );
     return '$_temp0';
@@ -68827,7 +68827,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other:
           'This tag is on $count dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.',
       one:
-          'This tag is on 1 dive center. Turning off \"Use for dive centers\" removes it from that dive center.',
+          'This tag is on $count dive center. Turning off \"Use for dive centers\" removes it from that dive center.',
     );
     return '$_temp0';
   }
@@ -68838,7 +68838,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dive centers',
-      one: '1 dive center',
+      one: '$count dive center',
     );
     return '\"$tagName\" will be removed from $_temp0. This cannot be undone.';
   }
@@ -68849,7 +68849,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dive centers',
-      one: '1 dive center',
+      one: '$count dive center',
     );
     return 'These tags will be removed from $_temp0 total. This cannot be undone.';
   }
@@ -68860,7 +68860,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dive centers',
-      one: '1 dive center',
+      one: '$count dive center',
     );
     return 'This will affect $_temp0 total.';
   }
@@ -68920,7 +68920,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dives',
-      one: '1 dive',
+      one: '$count dive',
     );
     return '$amount a dive over $_temp0';
   }
@@ -68931,7 +68931,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count fills (from cylinders)',
-      one: '1 fill (from cylinders)',
+      one: '$count fill (from cylinders)',
     );
     return '$_temp0';
   }
@@ -68997,7 +68997,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dives',
-      one: '1 dive',
+      one: '$count dive',
     );
     return '$amount for $_temp0';
   }
@@ -69008,7 +69008,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count single dives',
-      one: '1 single dive',
+      one: '$count single dive',
     );
     return '$_temp0: $amount';
   }

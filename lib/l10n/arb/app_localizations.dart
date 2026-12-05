@@ -108903,7 +108903,7 @@ abstract class AppLocalizations {
   /// Dive center price: the name of a dive package that has no name of its own
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1-dive package} other{{count}-dive package}}'**
+  /// **'{count, plural, =1{{count}-dive package} other{{count}-dive package}}'**
   String diveCenters_prices_packageName(int count);
 
   /// Dive center price sheet title when adding
@@ -108987,31 +108987,31 @@ abstract class AppLocalizations {
   /// No description provided for @tags_manage_centerCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{0 dive centers} =1{1 dive center} other{{count} dive centers}}'**
+  /// **'{count, plural, =0{0 dive centers} =1{{count} dive center} other{{count} dive centers}}'**
   String tags_manage_centerCount(int count);
 
   /// No description provided for @tags_manage_narrowDialog_centers.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{This tag is on 1 dive center. Turning off \"Use for dive centers\" removes it from that dive center.} other{This tag is on {count} dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.}}'**
+  /// **'{count, plural, =1{This tag is on {count} dive center. Turning off \"Use for dive centers\" removes it from that dive center.} other{This tag is on {count} dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.}}'**
   String tags_manage_narrowDialog_centers(int count);
 
   /// No description provided for @tags_manage_deleteMessage_centers.
   ///
   /// In en, this message translates to:
-  /// **'\"{tagName}\" will be removed from {count, plural, =1{1 dive center} other{{count} dive centers}}. This cannot be undone.'**
+  /// **'\"{tagName}\" will be removed from {count, plural, =1{{count} dive center} other{{count} dive centers}}. This cannot be undone.'**
   String tags_manage_deleteMessage_centers(String tagName, int count);
 
   /// No description provided for @tags_manage_bulkDeleteMessage_centers.
   ///
   /// In en, this message translates to:
-  /// **'These tags will be removed from {count, plural, =1{1 dive center} other{{count} dive centers}} total. This cannot be undone.'**
+  /// **'These tags will be removed from {count, plural, =1{{count} dive center} other{{count} dive centers}} total. This cannot be undone.'**
   String tags_manage_bulkDeleteMessage_centers(int count);
 
   /// No description provided for @tags_manage_mergeAffected_centers.
   ///
   /// In en, this message translates to:
-  /// **'This will affect {count, plural, =1{1 dive center} other{{count} dive centers}} total.'**
+  /// **'This will affect {count, plural, =1{{count} dive center} other{{count} dive centers}} total.'**
   String tags_manage_mergeAffected_centers(int count);
 
   /// Query language: a dive center's tags relation
@@ -109101,13 +109101,13 @@ abstract class AppLocalizations {
   /// Trip Costs tab totals: money paid per logged dive
   ///
   /// In en, this message translates to:
-  /// **'{amount} a dive over {count, plural, =1{1 dive} other{{count} dives}}'**
+  /// **'{amount} a dive over {count, plural, =1{{count} dive} other{{count} dives}}'**
   String trips_costs_perDive(String amount, int count);
 
   /// Trip Costs tab: the row summing the trip's cylinder fills with a cost
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 fill (from cylinders)} other{{count} fills (from cylinders)}}'**
+  /// **'{count, plural, =1{{count} fill (from cylinders)} other{{count} fills (from cylinders)}}'**
   String trips_costs_fillsRow(int count);
 
   /// Trip Costs tab: a dive on the trip with its own cost
@@ -109215,13 +109215,13 @@ abstract class AppLocalizations {
   /// Estimate sheet: total of the suggested mix and how many dives it buys
   ///
   /// In en, this message translates to:
-  /// **'{amount} for {count, plural, =1{1 dive} other{{count} dives}}'**
+  /// **'{amount} for {count, plural, =1{{count} dive} other{{count} dives}}'**
   String trips_costs_estimate_total(String amount, int count);
 
   /// Estimate sheet: what the same dives cost bought one at a time
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 single dive} other{{count} single dives}}: {amount}'**
+  /// **'{count, plural, =1{{count} single dive} other{{count} single dives}}: {amount}'**
   String trips_costs_estimate_singles(String amount, int count);
 
   /// Estimate sheet: heading of the center's other prices to add

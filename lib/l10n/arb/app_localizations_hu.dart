@@ -69453,7 +69453,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count búvárközpont',
-      one: '1 búvárközpont',
+      one: '$count búvárközpont',
       zero: '0 búvárközpont',
     );
     return '$_temp0';
@@ -69467,7 +69467,7 @@ class AppLocalizationsHu extends AppLocalizations {
       other:
           'Ez a címke $count búvárközponton szerepel. A „Búvárközpontokhoz” kikapcsolása eltávolítja ezekről a búvárközpontokról.',
       one:
-          'Ez a címke 1 búvárközponton szerepel. A „Búvárközpontokhoz” kikapcsolása eltávolítja erről a búvárközpontról.',
+          'Ez a címke $count búvárközponton szerepel. A „Búvárközpontokhoz” kikapcsolása eltávolítja erről a búvárközpontról.',
     );
     return '$_temp0';
   }
@@ -69478,7 +69478,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count búvárközpontról',
-      one: '1 búvárközpontról',
+      one: '$count búvárközpontról',
     );
     return 'A(z) \"$tagName\" eltávolításra kerül $_temp0. Ez nem vonható vissza.';
   }
@@ -69489,7 +69489,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count búvárközpontról',
-      one: '1 búvárközpontról',
+      one: '$count búvárközpontról',
     );
     return 'Ezek a címkék eltávolításra kerülnek összesen $_temp0. Ez nem vonható vissza.';
   }
@@ -69500,7 +69500,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count búvárközpontot',
-      one: '1 búvárközpontot',
+      one: '$count búvárközpontot',
     );
     return 'Ez összesen $_temp0 érint.';
   }

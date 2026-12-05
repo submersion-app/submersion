@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/currency.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
@@ -95,7 +96,7 @@ class PricesSection extends ConsumerWidget {
     final asOf = editing == null
         ? center.pricesAsOf
         : editing!.valueOf(diveCenterPricesAsOfField);
-    final locale = Localizations.localeOf(context).toLanguageTag();
+    final units = ref.watch(unitFormatterProvider);
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -125,9 +126,7 @@ class PricesSection extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: Spacing.s8),
                   child: Text(
-                    l10n.diveCenters_prices_asOf(
-                      DateFormat.yMMM(locale).format(asOf),
-                    ),
+                    l10n.diveCenters_prices_asOf(units.formatMonthYear(asOf)),
                     style: muted,
                   ),
                 ),
@@ -149,7 +148,11 @@ class PricesSection extends ConsumerWidget {
               SittingLoadFailed(
                 onRetry: () => diveCenterPriceList.load(session),
               ),
-            _AsOfEditor(session: session, asOf: asOf, locale: locale),
+            _AsOfEditor(
+              session: session,
+              asOf: asOf,
+              shown: asOf == null ? null : units.formatDate(asOf),
+            ),
           ],
           if (prices.isEmpty)
             Text(
@@ -183,12 +186,14 @@ class _AsOfEditor extends StatelessWidget {
   const _AsOfEditor({
     required this.session,
     required this.asOf,
-    required this.locale,
+    required this.shown,
   });
 
   final EditSession<DiveCenter> session;
   final DateTime? asOf;
-  final String locale;
+
+  /// [asOf] in the diver's date format.
+  final String? shown;
 
   @override
   Widget build(BuildContext context) {
@@ -199,9 +204,9 @@ class _AsOfEditor extends StatelessWidget {
       spacing: Spacing.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (asOf case final date?)
+        if (shown case final date?)
           Text(
-            l10n.diveCenters_prices_asOf(DateFormat.yMMMd(locale).format(date)),
+            l10n.diveCenters_prices_asOf(date),
             style: theme.textTheme.bodySmall,
           ),
         TextButton(
@@ -276,7 +281,9 @@ class _PriceRow extends StatelessWidget {
                     ),
                   if (price.notes.isNotEmpty)
                     Text(
-                      price.notes,
+                      markdownToPlainText(price.notes),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

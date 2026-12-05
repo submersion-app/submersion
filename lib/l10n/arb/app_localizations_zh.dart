@@ -65488,7 +65488,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 个潜水中心',
-      one: '1 个潜水中心',
+      one: '$count 个潜水中心',
       zero: '0 个潜水中心',
     );
     return '$_temp0';
@@ -65500,7 +65500,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '此标签用于 $count 个潜水中心。关闭“用于潜水中心”会将其从这些潜水中心移除。',
-      one: '此标签用于 1 个潜水中心。关闭“用于潜水中心”会将其从该潜水中心移除。',
+      one: '此标签用于 $count 个潜水中心。关闭“用于潜水中心”会将其从该潜水中心移除。',
     );
     return '$_temp0';
   }
@@ -65511,7 +65511,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 个潜水中心',
-      one: '1 个潜水中心',
+      one: '$count 个潜水中心',
     );
     return '\"$tagName\"将从$_temp0中移除。此操作无法撤消。';
   }
@@ -65522,7 +65522,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 个潜水中心',
-      one: '1 个潜水中心',
+      one: '$count 个潜水中心',
     );
     return '这些标签将从共$_temp0中移除。此操作无法撤消。';
   }
@@ -65533,7 +65533,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 个潜水中心',
-      one: '1 个潜水中心',
+      one: '$count 个潜水中心',
     );
     return '这将影响共$_temp0。';
   }

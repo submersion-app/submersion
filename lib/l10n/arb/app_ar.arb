@@ -20188,7 +20188,7 @@
   "diveCenters_prices_checkedToday": "تم التحقق اليوم",
   "diveCenters_prices_clearAsOf": "مسح التاريخ",
   "diveCenters_prices_perDive": "{amount} للغطسة",
-  "diveCenters_prices_packageName": "{count, plural, =1{باقة غطسة واحدة} other{باقة {count} غطسات}}",
+  "diveCenters_prices_packageName": "{count, plural, one{باقة غطسة واحدة} two{باقة غطستين} few{باقة {count} غطسات} many{باقة {count} غطسة} other{باقة {count} غطسة}}",
   "diveCenters_prices_sheetTitleNew": "سعر جديد",
   "diveCenters_prices_sheetTitleEdit": "تعديل السعر",
   "diveCenters_prices_kindLabel": "النوع",

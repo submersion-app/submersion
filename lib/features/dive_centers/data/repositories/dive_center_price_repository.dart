@@ -82,7 +82,12 @@ class DiveCenterPriceRepository {
       await (_db.update(_db.diveCenterPrices)
             ..where((t) => t.id.equals(price.id)))
           .write(_companion(price).copyWith(updatedAt: Value(now)));
-      await _markPending(price.id, now);
+      await _syncRepository.markRecordPending(
+        entityType: 'diveCenterPrices',
+        recordId: price.id,
+        localUpdatedAt: now,
+      );
+      SyncEventBus.notifyLocalChange();
     } catch (e, stackTrace) {
       _log.error(
         'Failed to update price ${price.id}',

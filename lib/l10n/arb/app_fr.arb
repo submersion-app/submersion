@@ -20188,7 +20188,7 @@
   "diveCenters_prices_checkedToday": "Vérifié aujourd'hui",
   "diveCenters_prices_clearAsOf": "Effacer la date",
   "diveCenters_prices_perDive": "{amount} la plongée",
-  "diveCenters_prices_packageName": "{count, plural, =1{Forfait 1 plongée} other{Forfait {count} plongées}}",
+  "diveCenters_prices_packageName": "{count, plural, =1{Forfait {count} plongée} other{Forfait {count} plongées}}",
   "diveCenters_prices_sheetTitleNew": "Nouveau tarif",
   "diveCenters_prices_sheetTitleEdit": "Modifier le tarif",
   "diveCenters_prices_kindLabel": "Type",

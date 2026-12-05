@@ -69810,7 +69810,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Pacchetto da $count immersioni',
-      one: 'Pacchetto da 1 immersione',
+      one: 'Pacchetto da $count immersione',
     );
     return '$_temp0';
   }
@@ -69862,7 +69862,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count centri immersioni',
-      one: '1 centro immersioni',
+      one: '$count centro immersioni',
       zero: '0 centri immersioni',
     );
     return '$_temp0';
@@ -69876,7 +69876,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other:
           'Questo tag è su $count centri immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quei centri.',
       one:
-          'Questo tag è su 1 centro immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quel centro.',
+          'Questo tag è su $count centro immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quel centro.',
     );
     return '$_temp0';
   }
@@ -69887,7 +69887,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count centri immersioni',
-      one: '1 centro immersioni',
+      one: '$count centro immersioni',
     );
     return '\"$tagName\" verrà rimosso da $_temp0. Questa azione non può essere annullata.';
   }
@@ -69898,7 +69898,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count centri immersioni',
-      one: '1 centro immersioni',
+      one: '$count centro immersioni',
     );
     return 'Questi tag verranno rimossi da $_temp0 in totale. Questa azione non può essere annullata.';
   }
@@ -69909,7 +69909,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count centri immersioni',
-      one: '1 centro immersioni',
+      one: '$count centro immersioni',
     );
     return 'Questo interesserà $_temp0 in totale.';
   }
@@ -69969,7 +69969,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count immersioni',
-      one: '1 immersione',
+      one: '$count immersione',
     );
     return '$amount a immersione su $_temp0';
   }
@@ -69980,7 +69980,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ricariche (dalle bombole)',
-      one: '1 ricarica (dalle bombole)',
+      one: '$count ricarica (dalle bombole)',
     );
     return '$_temp0';
   }
@@ -70047,7 +70047,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count immersioni',
-      one: '1 immersione',
+      one: '$count immersione',
     );
     return '$amount per $_temp0';
   }
@@ -70058,7 +70058,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count immersioni singole',
-      one: '1 immersione singola',
+      one: '$count immersione singola',
     );
     return '$_temp0: $amount';
   }

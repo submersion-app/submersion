@@ -69669,7 +69669,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Paket mit $count Tauchgängen',
-      one: 'Paket mit 1 Tauchgang',
+      one: 'Paket mit $count Tauchgang',
     );
     return '$_temp0';
   }
@@ -69684,7 +69684,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_prices_kindLabel => 'Art';
 
   @override
-  String get diveCenters_prices_labelLabel => 'Name (optional)';
+  String get diveCenters_prices_labelLabel => 'Bezeichnung (optional)';
 
   @override
   String get diveCenters_prices_diveCountLabel => 'Tauchgänge im Paket';
@@ -69721,7 +69721,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Tauchcenter',
-      one: '1 Tauchcenter',
+      one: '$count Tauchcenter',
       zero: '0 Tauchcenter',
     );
     return '$_temp0';
@@ -69735,7 +69735,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other:
           'Dieser Tag ist an $count Tauchcentern. Wenn „Für Tauchcenter verwenden“ ausgeschaltet wird, wird er von diesen Tauchcentern entfernt.',
       one:
-          'Dieser Tag ist an 1 Tauchcenter. Wenn „Für Tauchcenter verwenden“ ausgeschaltet wird, wird er von diesem Tauchcenter entfernt.',
+          'Dieser Tag ist an $count Tauchcenter. Wenn „Für Tauchcenter verwenden“ ausgeschaltet wird, wird er von diesem Tauchcenter entfernt.',
     );
     return '$_temp0';
   }
@@ -69746,7 +69746,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Tauchcentern',
-      one: '1 Tauchcenter',
+      one: '$count Tauchcenter',
     );
     return '\"$tagName\" wird von $_temp0 entfernt. Dies kann nicht rückgängig gemacht werden.';
   }
@@ -69757,7 +69757,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Tauchcentern',
-      one: '1 Tauchcenter',
+      one: '$count Tauchcenter',
     );
     return 'Diese Tags werden von insgesamt $_temp0 entfernt. Dies kann nicht rückgängig gemacht werden.';
   }
@@ -69768,7 +69768,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Tauchcenter',
-      one: '1 Tauchcenter',
+      one: '$count Tauchcenter',
     );
     return 'Dies betrifft insgesamt $_temp0.';
   }
@@ -69828,7 +69828,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Tauchgängen',
-      one: '1 Tauchgang',
+      one: '$count Tauchgang',
     );
     return '$amount pro Tauchgang bei $_temp0';
   }
@@ -69839,7 +69839,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Füllungen (aus Flaschen)',
-      one: '1 Füllung (aus Flaschen)',
+      one: '$count Füllung (aus Flaschen)',
     );
     return '$_temp0';
   }
@@ -69906,7 +69906,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Tauchgänge',
-      one: '1 Tauchgang',
+      one: '$count Tauchgang',
     );
     return '$amount für $_temp0';
   }
@@ -69917,7 +69917,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Einzeltauchgänge',
-      one: '1 Einzeltauchgang',
+      one: '$count Einzeltauchgang',
     );
     return '$_temp0: $amount';
   }

@@ -33,6 +33,7 @@ Future<List<TripCost>?> showTripCostEstimateSheet(
 }) => showModalBottomSheet<List<TripCost>>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   showDragHandle: true,
   builder: (_) => TripCostEstimateSheet(
     trip: trip,

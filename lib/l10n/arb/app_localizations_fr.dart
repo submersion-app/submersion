@@ -69940,7 +69940,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Forfait $count plongées',
-      one: 'Forfait 1 plongée',
+      one: 'Forfait $count plongée',
     );
     return '$_temp0';
   }

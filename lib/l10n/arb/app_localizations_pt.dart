@@ -69778,7 +69778,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Pacote de $count mergulhos',
-      one: 'Pacote de 1 mergulho',
+      one: 'Pacote de $count mergulho',
     );
     return '$_temp0';
   }
@@ -69830,7 +69830,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count centros de mergulho',
-      one: '1 centro de mergulho',
+      one: '$count centro de mergulho',
       zero: '0 centros de mergulho',
     );
     return '$_temp0';
@@ -69844,7 +69844,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other:
           'Esta etiqueta está em $count centros de mergulho. Desativar \"Usar em centros de mergulho\" a remove desses centros.',
       one:
-          'Esta etiqueta está em 1 centro de mergulho. Desativar \"Usar em centros de mergulho\" a remove desse centro.',
+          'Esta etiqueta está em $count centro de mergulho. Desativar \"Usar em centros de mergulho\" a remove desse centro.',
     );
     return '$_temp0';
   }
@@ -69855,7 +69855,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count centros de mergulho',
-      one: '1 centro de mergulho',
+      one: '$count centro de mergulho',
     );
     return '\"$tagName\" será removida de $_temp0. Isso não pode ser desfeito.';
   }
@@ -69866,7 +69866,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count centros de mergulho',
-      one: '1 centro de mergulho',
+      one: '$count centro de mergulho',
     );
     return 'Estas etiquetas serão removidas de $_temp0 no total. Isso não pode ser desfeito.';
   }
@@ -69877,7 +69877,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count centros de mergulho',
-      one: '1 centro de mergulho',
+      one: '$count centro de mergulho',
     );
     return 'Isso afetará $_temp0 no total.';
   }
@@ -69937,7 +69937,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count mergulhos',
-      one: '1 mergulho',
+      one: '$count mergulho',
     );
     return '$amount por mergulho em $_temp0';
   }
@@ -69948,7 +69948,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count recargas (dos cilindros)',
-      one: '1 recarga (dos cilindros)',
+      one: '$count recarga (dos cilindros)',
     );
     return '$_temp0';
   }
@@ -69976,7 +69976,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_costs_sheetTitleEdit => 'Editar linha de custo';
 
   @override
-  String get trips_costs_descriptionLabel => 'Para quê';
+  String get trips_costs_descriptionLabel => 'Finalidade';
 
   @override
   String get trips_costs_centerLabel => 'Centro de mergulho (opcional)';
@@ -70015,7 +70015,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count mergulhos',
-      one: '1 mergulho',
+      one: '$count mergulho',
     );
     return '$amount por $_temp0';
   }
@@ -70026,7 +70026,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count mergulhos avulsos',
-      one: '1 mergulho avulso',
+      one: '$count mergulho avulso',
     );
     return '$_temp0: $amount';
   }

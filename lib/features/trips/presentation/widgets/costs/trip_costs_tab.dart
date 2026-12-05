@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/currency.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_l
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
+import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
 /// The trip page's Costs tab (issue #5286): the active diver's cost lines,
 /// planned and paid, the trip's fills and dives that carry a cost, and a
@@ -135,6 +137,9 @@ class TripCostsTab extends ConsumerWidget {
               TripCostLineEntry(:final cost, :final sideTripName) => _LineRow(
                 key: Key('trip-cost-${cost.id}'),
                 cost: cost,
+                paidOn: cost.paidOn == null
+                    ? null
+                    : ref.watch(unitFormatterProvider).formatDate(cost.paidOn),
                 currency: cost.currency ?? fallback,
                 centerName: centers[cost.diveCenterId],
                 sideTripName: sideTripName,
@@ -272,6 +277,7 @@ class _LineRow extends StatelessWidget {
     super.key,
     required this.cost,
     required this.currency,
+    this.paidOn,
     this.centerName,
     this.sideTripName,
     this.onTap,
@@ -280,6 +286,9 @@ class _LineRow extends StatelessWidget {
 
   final TripCost cost;
   final String currency;
+
+  /// When a paid line was paid, in the diver's date format.
+  final String? paidOn;
   final String? centerName;
   final String? sideTripName;
   final VoidCallback? onTap;
@@ -299,8 +308,7 @@ class _LineRow extends StatelessWidget {
               '${formatMoney(cost.unitAmount, currency)}';
     final details = [
       tripCostStatusName(l10n, cost.status),
-      if (cost.isPaid && cost.paidOn != null)
-        DateFormat.yMMMd(locale).format(cost.paidOn!),
+      if (cost.isPaid) ?paidOn,
       ?centerName,
       if (sideTripName != null) l10n.trips_costs_onSideTrip(sideTripName!),
       ?quantity,
@@ -314,24 +322,20 @@ class _LineRow extends StatelessWidget {
             : theme.colorScheme.onSurfaceVariant,
       ),
       title: Text(title),
-      subtitle: Text(details),
-      trailing: Row(
+      subtitle: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(details),
           if (onMarkPaid != null)
-            TextButton(
-              key: Key('trip-cost-mark-paid-${cost.id}'),
-              onPressed: onMarkPaid,
-              child: Text(l10n.trips_costs_markPaid),
+            TileSubtitleAction(
+              actionKey: Key('trip-cost-mark-paid-${cost.id}'),
+              label: l10n.trips_costs_markPaid,
+              onPressed: onMarkPaid!,
             ),
-          Text(
-            formatMoney(cost.total, currency),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
         ],
       ),
+      trailing: _Amount(formatMoney(cost.total, currency)),
     );
   }
 }

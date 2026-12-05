@@ -1,11 +1,11 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
@@ -32,6 +32,7 @@ Future<TripCostEdit?> showTripCostLineSheet(
 }) => showModalBottomSheet<TripCostEdit>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   showDragHandle: true,
   builder: (_) => TripCostLineSheet(
     trip: trip,
@@ -166,7 +167,7 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
+    final units = ref.watch(unitFormatterProvider);
     final centers = ref.watch(allDiveCentersProvider).value ?? const [];
     const decimal = TextInputType.numberWithOptions(decimal: true);
     return Padding(
@@ -302,9 +303,7 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
                 leading: const Icon(Icons.event),
                 title: Text(l10n.trips_costs_paidOnLabel),
                 subtitle: Text(
-                  _paidOn == null
-                      ? ''
-                      : DateFormat.yMMMd(locale).format(_paidOn!),
+                  _paidOn == null ? '' : units.formatDate(_paidOn),
                 ),
                 onTap: _pickPaidOn,
               ),

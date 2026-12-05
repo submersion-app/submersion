@@ -22,6 +22,7 @@ Future<PriceEdit?> showPriceEditSheet(
 }) => showModalBottomSheet<PriceEdit>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   showDragHandle: true,
   builder: (_) => PriceEditSheet(
     diveCenterId: diveCenterId,

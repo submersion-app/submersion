@@ -69394,7 +69394,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Pakket van $count duiken',
-      one: 'Pakket van 1 duik',
+      one: 'Pakket van $count duik',
     );
     return '$_temp0';
   }
@@ -69446,7 +69446,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count duikcentra',
-      one: '1 duikcentrum',
+      one: '$count duikcentrum',
       zero: '0 duikcentra',
     );
     return '$_temp0';
@@ -69460,7 +69460,7 @@ class AppLocalizationsNl extends AppLocalizations {
       other:
           'Deze tag staat op $count duikcentra. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van die duikcentra verwijderd.',
       one:
-          'Deze tag staat op 1 duikcentrum. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van dat duikcentrum verwijderd.',
+          'Deze tag staat op $count duikcentrum. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van dat duikcentrum verwijderd.',
     );
     return '$_temp0';
   }
@@ -69471,7 +69471,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count duikcentra',
-      one: '1 duikcentrum',
+      one: '$count duikcentrum',
     );
     return '\"$tagName\" wordt verwijderd van $_temp0. Dit kan niet ongedaan worden gemaakt.';
   }
@@ -69482,7 +69482,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count duikcentra',
-      one: '1 duikcentrum',
+      one: '$count duikcentrum',
     );
     return 'Deze tags worden in totaal van $_temp0 verwijderd. Dit kan niet ongedaan worden gemaakt.';
   }
@@ -69493,7 +69493,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count duikcentra',
-      one: '1 duikcentrum',
+      one: '$count duikcentrum',
     );
     return 'Dit heeft in totaal invloed op $_temp0.';
   }
@@ -69554,7 +69554,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count duiken',
-      one: '1 duik',
+      one: '$count duik',
     );
     return '$amount per duik over $_temp0';
   }
@@ -69565,7 +69565,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count vullingen (uit flessen)',
-      one: '1 vulling (uit flessen)',
+      one: '$count vulling (uit flessen)',
     );
     return '$_temp0';
   }
@@ -69631,7 +69631,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count duiken',
-      one: '1 duik',
+      one: '$count duik',
     );
     return '$amount voor $_temp0';
   }
@@ -69642,7 +69642,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count losse duiken',
-      one: '1 losse duik',
+      one: '$count losse duik',
     );
     return '$_temp0: $amount';
   }
