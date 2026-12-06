@@ -189,6 +189,29 @@ void main() {
     expect(preview.otherDiverIds(ownerId: 'a'), ['b']);
   });
 
+  // The LIKE that narrows the scan also catches rows the merge leaves alone:
+  // the id in another field, or credentials that do not decode.
+  test('preview counts only what the merge will move', () async {
+    await insertCert('c1', diverId: 'a', agency: custom);
+    await insertCert(
+      'c2',
+      diverId: 'b',
+      agency: 'padi',
+      credentials: '[{"agency":"padi","level":"$custom"}]',
+    );
+    await insertCert(
+      'c3',
+      diverId: 'b',
+      agency: 'padi',
+      credentials: '[{"agency":"$custom"',
+    );
+
+    final preview = await merger.preview(custom);
+
+    expect(preview.certifications, 1);
+    expect(preview.otherDiverIds(ownerId: 'a'), isEmpty);
+  });
+
   test("preview names the diver who owns a buddy's card", () async {
     await db.customStatement(
       "INSERT INTO buddies (id, diver_id, name, created_at, updated_at) "

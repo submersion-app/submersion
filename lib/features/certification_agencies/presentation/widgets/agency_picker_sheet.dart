@@ -128,7 +128,8 @@ class _AgencyPickerBodyState extends ConsumerState<_AgencyPickerBody> {
     );
     final multi = widget.multi;
     final yours = multi ? const <AgencyEntry>[] : s.yours;
-    final other = multi ? null : s.other;
+    // A currency rule may name Other, so the multi picker keeps it.
+    final other = s.other;
     final nothing = yours.isEmpty && s.builtIn.isEmpty && other == null;
 
     final items = <Widget>[

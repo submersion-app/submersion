@@ -197,4 +197,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(result, {CertificationAgency.padi, CertificationAgency.nob});
   });
+
+  // A currency rule can name Other, as the rule editor always allowed.
+  testWidgets('the multi picker offers Other', (tester) async {
+    Set<CertificationAgency>? result;
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'a'),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => result = await showAgencyMultiPicker(
+                context,
+                selected: const {},
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await search(tester, 'other');
+    await tester.tap(row('other'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(result, {CertificationAgency.other});
+  });
 }

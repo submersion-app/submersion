@@ -67,8 +67,23 @@ class CustomAgencyMerger {
       )
       .get();
 
+  /// Whether the merge changes row [r]: its own agency is [customId], or
+  /// its credentials name it. The same exact check [merge] applies after
+  /// the LIKE, so the preview never counts a row the merge leaves alone.
+  static bool _moves(QueryRow r, String customId) =>
+      r.read<String>('agency') == customId ||
+      _rewriteCredentials(
+            r.readNullable<String>('additional_credentials'),
+            customId,
+            customId,
+          ) !=
+          null;
+
   Future<AgencyMergePreview> preview(String customId) async {
-    final certs = await _certificationRows(customId);
+    final certs = [
+      for (final r in await _certificationRows(customId))
+        if (_moves(r, customId)) r,
+    ];
     final courses = await _courseRows(customId);
     return AgencyMergePreview(
       certifications: certs.length,
