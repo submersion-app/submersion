@@ -14279,13 +14279,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveTypes_builtIn => 'Integriert';
 
   @override
-  String get diveTypes_builtInHeader => 'Integrierte Tauchgangstypen';
-
-  @override
   String get diveTypes_custom => 'Benutzerdefiniert';
-
-  @override
-  String get diveTypes_customHeader => 'Benutzerdefinierte Tauchgangstypen';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14369,6 +14363,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" aktualisiert';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$name verschieben';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Alphabetisch zurücksetzen';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Tauchgangstypen alphabetisch sortiert';
+
+  @override
+  String get diveTypes_order_undo => 'Rückgängig';
 
   @override
   String get divelogsImport_fetch_button => 'Logbuch abrufen';

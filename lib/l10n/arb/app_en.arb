@@ -8820,9 +8820,7 @@
   "diveTypes_addTooltip": "Add dive type",
   "diveTypes_appBar_title": "Dive Types",
   "diveTypes_builtIn": "Built-in",
-  "diveTypes_builtInHeader": "Built-in Dive Types",
   "diveTypes_custom": "Custom",
-  "diveTypes_customHeader": "Custom Dive Types",
   "diveTypes_deleteDialog_content": "Are you sure you want to delete \"{name}\"?",
   "diveTypes_deleteDialog_title": "Delete Dive Type?",
   "diveTypes_deleteTooltip": "Delete dive type",
@@ -8846,6 +8844,14 @@
   "diveTypes_snackbar_errorDeleting": "Error deleting dive type: {error}",
   "diveTypes_snackbar_errorUpdating": "Error updating dive type: {error}",
   "diveTypes_snackbar_updated": "Updated \"{name}\"",
+  "diveTypes_order_dragHandle": "Reorder {name}",
+  "@diveTypes_order_dragHandle": {"description": "Dive Types page: screen reader label of a row's drag handle", "placeholders": {"name": {"type": "String"}}},
+  "diveTypes_order_reset": "Reset to alphabetical",
+  "@diveTypes_order_reset": {"description": "Dive Types page: app bar button that returns the dive types to alphabetical order"},
+  "diveTypes_order_resetDone": "Dive types sorted alphabetically",
+  "@diveTypes_order_resetDone": {"description": "Dive Types page: snack bar shown after the dive types return to alphabetical order"},
+  "diveTypes_order_undo": "Undo",
+  "@diveTypes_order_undo": {"description": "Dive Types page: snack bar action that restores the order a reset replaced"},
   "@diveTypes_snackbar_errorUpdating": {
     "placeholders": {
       "error": {

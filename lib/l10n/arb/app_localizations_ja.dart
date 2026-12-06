@@ -13750,13 +13750,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveTypes_builtIn => '組み込み';
 
   @override
-  String get diveTypes_builtInHeader => '組み込みのダイブタイプ';
-
-  @override
   String get diveTypes_custom => 'カスタム';
-
-  @override
-  String get diveTypes_customHeader => 'カスタムダイブタイプ';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -13837,6 +13831,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '「$name」を更新しました';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$nameを並べ替え';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'アルファベット順に戻す';
+
+  @override
+  String get diveTypes_order_resetDone => 'ダイブタイプをアルファベット順に並べ替えました';
+
+  @override
+  String get diveTypes_order_undo => '元に戻す';
 
   @override
   String get divelogsImport_fetch_button => 'ログブックを取得';

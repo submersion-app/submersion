@@ -14284,13 +14284,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveTypes_builtIn => 'Integrado';
 
   @override
-  String get diveTypes_builtInHeader => 'Tipos de Inmersión Integrados';
-
-  @override
   String get diveTypes_custom => 'Personalizado';
-
-  @override
-  String get diveTypes_customHeader => 'Tipos de Inmersión Personalizados';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14374,6 +14368,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" actualizado';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'Reordenar $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Restablecer orden alfabético';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Tipos de inmersión ordenados alfabéticamente';
+
+  @override
+  String get diveTypes_order_undo => 'Deshacer';
 
   @override
   String get divelogsImport_fetch_button => 'Obtener cuaderno';
