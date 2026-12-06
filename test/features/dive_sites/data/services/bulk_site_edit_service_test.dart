@@ -21,6 +21,9 @@ class _StubStamper extends LibraryEditStamper {
   /// Sites whose library the profile can no longer edit.
   final denied = <String>{};
 
+  /// Every stamp throws, as a library store that cannot be written would.
+  bool failStamps = false;
+
   @override
   Future<bool> mayEdit(String siteId, {String? actingDiverId}) async =>
       siteId != 'lib' && !denied.contains(siteId);
@@ -31,6 +34,7 @@ class _StubStamper extends LibraryEditStamper {
     Set<String> fields, {
     String? actingDiverId,
   }) async {
+    if (failStamps) throw StateError('library store unavailable');
     if (fields.isNotEmpty) stamps.add('$siteId:${fields.join(',')}');
   }
 }
@@ -496,6 +500,87 @@ void main() {
         ),
       );
       expect((await row('lib')).region, 'Kept');
+    });
+  });
+
+  group('Copilot review', () {
+    test('a failed library stamp still returns, notifies and undoes', () async {
+      final stamper = _StubStamper()..failStamps = true;
+      service = BulkSiteEditService(stamper: stamper);
+      await site('ed', region: 'One', library: 'L');
+      var count = 0;
+      final sub = SyncEventBus.changes.listen((_) => count++);
+      addTearDown(sub.cancel);
+      final snapshot = await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['ed'],
+          scalars: DiveSitesCompanion(region: Value('Two')),
+        ),
+      );
+      expect((await row('ed')).region, 'Two');
+      await service.undo(snapshot);
+      await pumpEventQueue();
+      expect((await row('ed')).region, 'One');
+      expect(count, 2);
+    });
+
+    test('partitionEditable leaves out a site that no longer exists', () async {
+      await site('a');
+      final parts = await service.partitionEditable(['a', 'gone']);
+      expect(parts.editable, ['a']);
+      expect(parts.skipped, isEmpty);
+    });
+
+    test('an exit add on a site whose exits mirror its entry starts from '
+        'the entry', () async {
+      await site('a', entry: [EntryMethod.boat]);
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a'],
+          exitMethods: SiteMethodsOp(
+            mode: SiteMethodsMode.add,
+            methods: [EntryMethod.ladder],
+          ),
+        ),
+      );
+      final a = await row('a');
+      expect(a.entryMethod, 'boat');
+      expect(a.exitMethod, 'boat,ladder');
+    });
+
+    test(
+      'an exit add the mirrored entry already holds changes nothing',
+      () async {
+        await site('a', entry: [EntryMethod.boat]);
+        final snapshot = await service.apply(
+          const SiteBulkEditRequest(
+            siteIds: ['a'],
+            exitMethods: SiteMethodsOp(
+              mode: SiteMethodsMode.add,
+              methods: [EntryMethod.boat],
+            ),
+          ),
+        );
+        expect((await row('a')).exitMethod, isNull);
+        expect(snapshot.changedSiteCount, 0);
+      },
+    );
+
+    test('exits made equal to the entry go back to mirroring it', () async {
+      await site('a', entry: [EntryMethod.boat]);
+      await (db.update(db.diveSites)..where((t) => t.id.equals('a'))).write(
+        const DiveSitesCompanion(exitMethod: Value('ladder')),
+      );
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a'],
+          exitMethods: SiteMethodsOp(
+            mode: SiteMethodsMode.replace,
+            methods: [EntryMethod.boat],
+          ),
+        ),
+      );
+      expect((await row('a')).exitMethod, isNull);
     });
   });
 }

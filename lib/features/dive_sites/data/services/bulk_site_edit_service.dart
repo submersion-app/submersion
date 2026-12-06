@@ -8,6 +8,7 @@ import 'package:submersion/core/geography/country_code_save.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_sites/data/mappers/dive_site_row_mapper.dart';
@@ -40,6 +41,7 @@ class BulkSiteEditService {
   final LibraryEditStamper _stamper;
   final SiteClassificationRepository _classification;
   final SyncRepository _sync = SyncRepository();
+  static final _log = LoggerService.forClass(BulkSiteEditService);
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -63,7 +65,10 @@ class BulkSiteEditService {
     final editable = <String>[];
     final skipped = <String>[];
     for (final id in siteIds) {
-      final library = rows[id]?.sharedLibraryId;
+      // A site deleted since it was selected is neither edited nor counted.
+      final row = rows[id];
+      if (row == null) continue;
+      final library = row.sharedLibraryId;
       final may = library == null
           ? true
           : byLibrary[library] ??= await _stamper.mayEdit(
@@ -153,7 +158,7 @@ class BulkSiteEditService {
           if (prior[id]?.sharedLibraryId != null) id,
       },
     );
-    await _stamp(
+    await _stampBestEffort(
       snapshot.librarySiteIds,
       before: prior,
       written: snapshot.writtenSiteIds,
@@ -240,7 +245,7 @@ class BulkSiteEditService {
         _classification.removeTypesFromSites,
       );
     });
-    await _stamp(
+    await _stampBestEffort(
       {
         for (final id in live)
           if (before[id]!.sharedLibraryId != null) id,
@@ -274,11 +279,38 @@ class BulkSiteEditService {
       }
     }
     if (req.exitMethods case final op?) {
-      if (_mergedMethods(row.exitMethod, op) case (true, final value)) {
+      if (_exitAfter(row, patch, op) case (true, final value)) {
         patch = patch.copyWith(exitMethod: Value(value));
       }
     }
     return patch;
+  }
+
+  /// The exit column after [op], and whether it changes. No exits means
+  /// "the same as entry" (`exitDiffersFromEntry`), so such a site's exits
+  /// start from its entry, and exits that end up equal to the entry (after
+  /// [patch]'s own entry change, if any) are stored as none, mirroring it
+  /// again.
+  static (bool, String?) _exitAfter(
+    DiveSite row,
+    DiveSitesCompanion patch,
+    SiteMethodsOp op,
+  ) {
+    final mirrors = decodeEntryMethods(row.exitMethod).isEmpty;
+    final base = mirrors ? row.entryMethod : row.exitMethod;
+    final (changed, merged) = _mergedMethods(base, op);
+    final entry = patch.entryMethod.present
+        ? patch.entryMethod.value
+        : row.entryMethod;
+    final value = changed ? merged : base;
+    final stored =
+        !exitDiffersFromEntry(
+          decodeEntryMethods(entry),
+          decodeEntryMethods(value),
+        )
+        ? null
+        : value;
+    return (stored != row.exitMethod, stored);
   }
 
   /// [stored] after [op], and whether that changes the methods at all. Names
@@ -405,6 +437,35 @@ class BulkSiteEditService {
     if (plan.add.isNotEmpty) await add(plan.add);
     for (final e in plan.remove.entries) {
       await remove(e.value, [e.key]);
+    }
+  }
+
+  /// [_stamp], after a committed write: a library store that cannot be
+  /// written must not make the edit read as failed, or skip the change
+  /// notice, as the site editor's save treats it.
+  Future<void> _stampBestEffort(
+    Set<String> librarySiteIds, {
+    required Map<String, DiveSite> before,
+    required Set<String> written,
+    required Set<String> tagsChanged,
+    required Set<String> typesChanged,
+    String? actingDiverId,
+  }) async {
+    try {
+      await _stamp(
+        librarySiteIds,
+        before: before,
+        written: written,
+        tagsChanged: tagsChanged,
+        typesChanged: typesChanged,
+        actingDiverId: actingDiverId,
+      );
+    } catch (error, stackTrace) {
+      _log.error(
+        'Library stamp after a bulk site edit failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 
