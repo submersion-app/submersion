@@ -546,5 +546,12 @@ extension RungsFromV340 on AppDatabase {
     if (from < 419) await repairSourceBottomTimeDurations(this);
     if (from < 419) await repairLoneDownloadSources(this);
     if (from < 419) await reportProgress();
+
+    // v421 (issue #2023): cover_media_id on dive_sites, dives and trips, the
+    // photo a diver chose to stand for the record. Nullable, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 421:
+    // open work (#5467) claims 420.
+    if (from < 421) await _assertCoverMediaColumns();
+    if (from < 421) await reportProgress();
   }
 }

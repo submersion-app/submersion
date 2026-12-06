@@ -85,6 +85,11 @@ class DiveSites extends Table {
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
 
+  /// The photo the diver chose to stand for this site (issue #2023):
+  /// a soft reference to a media row, no foreign key. A reader treats an id
+  /// that no longer names a qualifying photo as no cover.
+  TextColumn get coverMediaId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

@@ -49,6 +49,11 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v404: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
 
+    // v421: cover_media_id on dive_sites, dives and trips (issue #2023).
+    // Every read of those rows selects the whole row, for the same reason
+    // as the tank columns.
+    await _assertCoverMediaColumns();
+
     // v325: trips.parent_trip_id (issue #3658). Every trip read selects the
     // whole row, for the same reason as the tank columns.
     await _assertTripParentColumn();

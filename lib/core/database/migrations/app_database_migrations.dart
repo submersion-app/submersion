@@ -73,6 +73,7 @@ part 'helpers/buddy_migrations.dart';
 part 'helpers/emergency_tag_migrations.dart';
 part 'helpers/certification_currency_migrations.dart';
 part 'helpers/change_log_migrations.dart';
+part 'helpers/cover_photo_migrations.dart';
 part 'helpers/checklist_section_migrations.dart';
 part 'helpers/computer_tissue_migrations.dart';
 part 'helpers/connection_migrations.dart';
