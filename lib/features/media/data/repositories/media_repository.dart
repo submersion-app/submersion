@@ -2529,8 +2529,9 @@ class MediaRepository {
   /// flag lifts. A row that no longer points at [fromPath], the picker copy
   /// the search was for, is left alone: relinked meanwhile, or repointed at
   /// another file by the diver or a repair. [fromPath] is matched where the
-  /// resolver read it, `localPath`, else `filePath`. Sync-safe like [convertToCloudBacked]: only the pointer
-  /// columns are written. Returns whether the row moved.
+  /// resolver read it, `localPath`, else `filePath`. Sync-safe like
+  /// [convertToCloudBacked]: only the pointer columns are written. Returns
+  /// whether the row moved.
   Future<bool> relinkToGalleryAsset(
     String mediaId, {
     required String assetId,

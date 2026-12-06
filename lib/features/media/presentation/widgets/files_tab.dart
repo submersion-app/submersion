@@ -115,7 +115,9 @@ class FilesTab extends ConsumerWidget {
     // Looking each pick up in the library takes platform calls: the tab
     // shows progress from here, not only once the metadata reads start. The
     // notifier is shared and outlives this page, so the progress is cleared
-    // on every way out that does not reach staging.
+    // on every way out that does not reach staging, while this page is
+    // still up: once it is gone a newer picker session may be staging, and
+    // opening one clears what this one left.
     final notifier = container.read(filesTabNotifierProvider.notifier)
       ..setExtractionProgress(done: 0, total: result.length);
     void clearProgress() => notifier.setExtractionProgress(done: 0, total: 0);
@@ -125,14 +127,14 @@ class FilesTab extends ConsumerWidget {
       picks = await linkPicksToGallery(
         result,
         link: container.read(pickedMediaGalleryLinkProvider),
-        alreadyLinkedIds: await _galleryIdsOnDive(container),
+        alreadyLinkedIds: () => _galleryIdsOnDive(container),
       );
     } catch (_) {
-      clearProgress();
+      if (context.mounted) clearProgress();
       rethrow;
     }
-    if (!context.mounted || picks.paths.isEmpty) clearProgress();
     if (!context.mounted) return;
+    if (picks.paths.isEmpty) clearProgress();
     if (picks.alreadyLinked > 0) {
       messenger.showSnackBar(
         SnackBar(

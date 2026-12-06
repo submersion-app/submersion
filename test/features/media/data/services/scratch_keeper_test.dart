@@ -275,7 +275,9 @@ void main() {
   group('a library pick the dive already links (#5400)', () {
     /// A keeper that links [a] to library asset 'asset-42', as a pick
     /// the photo library holds is linked.
-    ScratchKeeper galleryKeeper() => ScratchKeeper(
+    ScratchKeeper galleryKeeper({
+      Future<Set<String>> Function(String diveId)? galleryIdsOnDive,
+    }) => ScratchKeeper(
       session: session,
       media: MediaRepository(),
       identifications: MediaIdentificationRepository(),
@@ -287,6 +289,7 @@ void main() {
         media: MediaRepository(),
         species: SpeciesRepository(),
       ),
+      galleryIdsOnDive: galleryIdsOnDive,
       linkFile: (item) async => item.copyWith(
         sourceType: MediaSourceType.platformGallery,
         platformAssetId: 'asset-42',
@@ -318,6 +321,28 @@ void main() {
       expect(again.failures[b], isA<ScratchAlreadyLinked>());
       expect(await count('media'), 1);
       expect(session.isKept(b), isFalse);
+    });
+
+    test('two of one asset in one keep make one row', () async {
+      var reads = 0;
+      final keeper = galleryKeeper(
+        galleryIdsOnDive: (_) async {
+          reads++;
+          return const {};
+        },
+      );
+
+      final result = await keeper.keep(
+        [a, b],
+        const DiveAttachTarget('d1'),
+        {},
+      );
+
+      expect(result.keptIds.keys, [a]);
+      expect(result.failures[b], isA<ScratchAlreadyLinked>());
+      expect(await count('media'), 1);
+      // The dive's links are read once for the whole keep.
+      expect(reads, 1);
     });
 
     test('is kept on another dive', () async {

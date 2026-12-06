@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:android_file_picker/android_file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -30,6 +32,9 @@ AndroidPlatformFile _androidPick(String name, String contentUri) =>
       'uri': contentUri,
       'safHandle': {'uri': contentUri, 'access': 'readOnly'},
     });
+
+/// A pick on a platform whose picker hands back the file itself.
+final _desktopPath = p.join(Directory.systemTemp.path, 'VID_1.mp4');
 
 void main() {
   group('pickedContentUri', () {
@@ -100,13 +105,55 @@ void main() {
           _androidPick('IMG_2.jpg', 'content://media/external/images/media/43'),
         ],
         link: link,
-        alreadyLinkedIds: {'42'},
+        alreadyLinkedIds: () async => {'42'},
       );
 
       expect(result.paths, [_copy('IMG_2.jpg')]);
       expect(result.assetIds, {_copy('IMG_2.jpg'): '43'});
       expect(result.alreadyLinked, 1);
     });
+
+    test(
+      'reads the dive\'s links only once a pick is in the library',
+      () async {
+        // Reading them resolves every gallery row on the dive: no pick from a
+        // platform without content URIs, or from Drive, needs that.
+        var reads = 0;
+        Future<Set<String>> linked() async {
+          reads++;
+          return {'42'};
+        }
+
+        await linkPicksToGallery(
+          [
+            FakePlatformFile(_desktopPath),
+            _androidPick(
+              'clip.mp4',
+              'content://com.google.android.apps.docs.storage/document/x',
+            ),
+          ],
+          link: link,
+          alreadyLinkedIds: linked,
+        );
+        expect(reads, 0);
+
+        await linkPicksToGallery(
+          [
+            _androidPick(
+              'VID_1.mp4',
+              'content://media/external/video/media/42',
+            ),
+            _androidPick(
+              'IMG_2.jpg',
+              'content://media/external/images/media/43',
+            ),
+          ],
+          link: link,
+          alreadyLinkedIds: linked,
+        );
+        expect(reads, 1);
+      },
+    );
 
     test('a pick with no path is skipped, as before', () async {
       final result = await linkPicksToGallery([
@@ -122,10 +169,10 @@ void main() {
 
     test('desktop and iOS picks pass through untouched', () async {
       final result = await linkPicksToGallery([
-        FakePlatformFile('/tmp/VID_1.mp4'),
+        FakePlatformFile(_desktopPath),
       ], link: link);
 
-      expect(result.paths, ['/tmp/VID_1.mp4']);
+      expect(result.paths, [_desktopPath]);
       expect(result.assetIds, isEmpty);
     });
   });

@@ -210,7 +210,7 @@ final Provider<LocalThumbnailCache> localThumbnailCacheProvider =
 final pickerCopyRelinkerProvider = Provider<PickerCopyRelinker>(
   (ref) => PickerCopyRelinker(
     search: const MediaStoreNameSearch(),
-    permission: ref.read(photoPickerServiceProvider).currentPermission,
+    permission: ref.watch(photoPickerServiceProvider).currentPermission,
     reader: const PhotoManagerAssetReader(),
     // Only while the row still points at the copy the search was for.
     relink: (item, assetId) => ref

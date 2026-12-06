@@ -60,7 +60,8 @@ String? _digits(String value) => _allDigits.hasMatch(value) ? value : null;
 /// The file name the photo library holds for an asset.
 abstract class GalleryTitleLookup {
   /// The asset's file name, or null when the library does not return it (no
-  /// access, a selection that leaves it out, or no such asset).
+  /// access, a selection that leaves it out, or no such asset) or it is no
+  /// photo or video.
   Future<String?> titleOf(String assetId);
 }
 
@@ -73,7 +74,12 @@ class PhotoManagerTitleLookup implements GalleryTitleLookup {
   @override
   Future<String?> titleOf(String assetId) async {
     final asset = await AssetEntity.fromId(assetId);
-    if (asset == null) return null;
+    // Audio and other files are in MediaStore too, under the same ids, but
+    // a gallery row can only show a photo or a video.
+    if (asset == null ||
+        (asset.type != AssetType.image && asset.type != AssetType.video)) {
+      return null;
+    }
     return asset.titleAsync;
   }
 }

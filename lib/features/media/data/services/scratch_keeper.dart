@@ -119,11 +119,19 @@ class ScratchKeeper {
   ) async {
     final kept = <String, String>{};
     final failures = <String, Object>{};
+    // Read once for the whole keep, and added to as files are kept, so two
+    // of one asset in the same keep make one row.
+    final onDive = switch (target) {
+      DiveAttachTarget(:final diveId) => _DiveGalleryIds(
+        () => _readGalleryIds(diveId),
+      ),
+      _ => null,
+    };
     for (final id in scratchIds) {
       final item = _session.items.where((i) => i.id == id).firstOrNull;
       if (item == null || _session.isKept(id)) continue;
       try {
-        kept[id] = await _keepOne(item, target, tags[id] ?? const []);
+        kept[id] = await _keepOne(item, target, tags[id] ?? const [], onDive);
         _session.markKept(id);
       } catch (error, stackTrace) {
         _log.error('Could not keep $id', error: error, stackTrace: stackTrace);
@@ -133,33 +141,26 @@ class ScratchKeeper {
     return KeepResult(keptIds: kept, failures: failures);
   }
 
-  /// Throws [ScratchAlreadyLinked] when [linked] is a library asset that
-  /// [target]'s dive already links: the Gallery tab and the Files tab leave
-  /// those out, and so does Keep.
-  Future<void> _refuseDuplicate(
-    MediaItem linked,
-    MediaAttachTarget target,
-  ) async {
-    final assetId = linked.platformAssetId;
-    if (assetId == null || target is! DiveAttachTarget) return;
-    final onDive =
-        await _galleryIdsOnDive?.call(target.diveId) ??
-        {
-          for (final row in await _media.getGalleryLinksForDive(target.diveId))
-            ?row.platformAssetId,
-        };
-    if (onDive.contains(assetId)) {
-      throw ScratchAlreadyLinked(linked.originalFilename ?? linked.id);
-    }
-  }
+  /// The library assets [diveId] already links: the Gallery tab and the
+  /// Files tab leave those out, and so does Keep.
+  Future<Set<String>> _readGalleryIds(String diveId) async =>
+      await _galleryIdsOnDive?.call(diveId) ??
+      {
+        for (final row in await _media.getGalleryLinksForDive(diveId))
+          ?row.platformAssetId,
+      };
 
   Future<String> _keepOne(
     MediaItem item,
     MediaAttachTarget target,
     List<SpeciesTagChip> tags,
+    _DiveGalleryIds? onDive,
   ) async {
     final linked = await _linkFile(item);
-    await _refuseDuplicate(linked, target);
+    final assetId = linked.platformAssetId;
+    if (assetId != null && onDive != null && await onDive.contains(assetId)) {
+      throw ScratchAlreadyLinked(linked.originalFilename ?? linked.id);
+    }
     final id = const Uuid().v4();
     final MediaItem saved;
     try {
@@ -188,6 +189,7 @@ class ScratchKeeper {
       await _undoOutsideLogbook(item, id);
       rethrow;
     }
+    if (assetId != null) onDive?.add(assetId);
     _onMediaCreated?.call(saved.id);
     // The file is kept: an error from what follows a keep (auto-apply) is
     // logged, never turned into a failed keep.
@@ -279,5 +281,24 @@ class ScratchKeeper {
         description: found.description,
       );
     }
+  }
+}
+
+/// The library assets one dive links, for the length of one keep: read on
+/// first use, then added to as files are kept onto it.
+class _DiveGalleryIds {
+  _DiveGalleryIds(this._read);
+
+  final Future<Set<String>> Function() _read;
+  Future<Set<String>>? _ids;
+
+  Future<bool> contains(String assetId) async =>
+      (await (_ids ??= _read().then((ids) => {...ids}))).contains(assetId);
+
+  /// Called once [assetId] is kept on the dive, after [contains] read the
+  /// dive's links.
+  void add(String assetId) {
+    final ids = _ids;
+    if (ids != null) _ids = ids.then((set) => {...set, assetId});
   }
 }

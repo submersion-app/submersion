@@ -43,22 +43,33 @@ class PickedGalleryLinks {
 /// came from where [link] finds one. A pick whose asset is in
 /// [alreadyLinkedIds] is left out, as the Gallery tab leaves it out. A pick
 /// with no local path is skipped, as it always was.
+///
+/// The picks are looked up together. [alreadyLinkedIds] is asked only when
+/// one of them is in the library: answering it resolves every gallery row
+/// the dive links, which no other pick needs.
 Future<PickedGalleryLinks> linkPicksToGallery(
   List<PlatformFile> picks, {
   required PickedMediaGalleryLink link,
-  Set<String> alreadyLinkedIds = const {},
+  Future<Set<String>> Function()? alreadyLinkedIds,
 }) async {
+  final withPaths = [
+    for (final pick in picks)
+      if (pick.path case final path?) (pick: pick, path: path),
+  ];
+  final found = await Future.wait([
+    for (final p in withPaths)
+      link.assetIdFor(pickedContentUri(p.pick), name: p.pick.name),
+  ]);
+  final linked = found.any((id) => id != null) && alreadyLinkedIds != null
+      ? await alreadyLinkedIds()
+      : const <String>{};
   final paths = <String>[];
   final assetIds = <String, String>{};
   var alreadyLinked = 0;
-  for (final pick in picks) {
-    final path = pick.path;
-    if (path == null) continue;
-    final assetId = await link.assetIdFor(
-      pickedContentUri(pick),
-      name: pick.name,
-    );
-    if (assetId != null && alreadyLinkedIds.contains(assetId)) {
+  for (var i = 0; i < withPaths.length; i++) {
+    final path = withPaths[i].path;
+    final assetId = found[i];
+    if (assetId != null && linked.contains(assetId)) {
       alreadyLinked++;
       continue;
     }
