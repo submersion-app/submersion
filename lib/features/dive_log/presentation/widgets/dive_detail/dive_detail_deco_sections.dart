@@ -143,6 +143,9 @@ _decoPanelCards(
   final esotStatus = ref.watch(esotStatusProvider(dive.id)).valueOrNull;
   final esotCurve = analysis.esotCurve;
 
+  // As the profile draws it: on DC, blank before the computer's first CNS
+  // reading rather than calculated (#5299).
+  final cnsCurve = analysis.displayCnsCurve;
   final o2Card = CompactO2ToxicityPanel(
     exposure: analysis.o2Exposure,
     selectedPpO2:
@@ -152,9 +155,9 @@ _decoPanelCards(
         : null,
     selectedCns:
         selectedPointIndex != null &&
-            analysis.cnsCurve != null &&
-            selectedPointIndex < analysis.cnsCurve!.length
-        ? analysis.cnsCurve![selectedPointIndex]
+            cnsCurve != null &&
+            selectedPointIndex < cnsCurve.length
+        ? cnsCurve[selectedPointIndex]
         : null,
     selectedOtu:
         selectedPointIndex != null &&

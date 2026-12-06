@@ -475,6 +475,7 @@ class DiveProfileChartHost extends ConsumerWidget {
         labelCeilingAsCalculated:
             analysis?.computerStopsWithCalculatedCeiling ?? false,
         hasComputerStopInfo: analysis?.hasComputerStopInfo,
+        recordedComputerMetrics: analysis?.recordedComputerMetrics,
         ascentRates: analysis?.ascentRates,
         events: chartEvents,
         annotationPlacement: placement != null,
@@ -482,7 +483,7 @@ class DiveProfileChartHost extends ConsumerWidget {
         onAnnotationTap: annotations?.onMarkerTap,
         onSecondaryTapAt: annotations?.onSecondaryTap,
         focusedAnnotationId: focusedAnnotation,
-        ndlCurve: analysis?.ndlCurve,
+        ndlCurve: analysis?.displayNdlCurve,
         sacCurve: analysis?.smoothedSacCurve,
         environment: analysis?.environment ?? DiveEnvironment.standard,
         ppO2Curve: analysis?.ppO2Curve,
@@ -498,11 +499,11 @@ class DiveProfileChartHost extends ConsumerWidget {
         gfCurve: analysis?.gfCurve,
         surfaceGfCurve: analysis?.surfaceGfCurve,
         meanDepthCurve: analysis?.meanDepthCurve,
-        ttsCurve: analysis?.ttsCurve,
+        ttsCurve: analysis?.displayTtsCurve,
         gasSwitchEfficiency: analysis?.gasSwitchEfficiency,
         counterdiffusion: analysis?.counterdiffusion,
         gtrCurve: analysis?.gtrCurve,
-        cnsCurve: analysis?.cnsCurve,
+        cnsCurve: analysis?.displayCnsCurve,
         otuCurve: analysis?.otuCurve,
         // The curve is in bar of the reference cylinder (#3109) and splits
         // the cylinders' logged drops, so the dive's own litres per bar
