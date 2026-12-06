@@ -41,7 +41,9 @@ void main() {
           validatedCurrentDiverIdProvider.overrideWith(
             (ref) async => 'diver-1',
           ),
-          settingsProvider.overrideWith((ref) => MockSettingsNotifier(settings)),
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier(settings),
+          ),
         ].cast(),
         child: const MaterialApp(
           locale: Locale('en'),
@@ -69,11 +71,12 @@ void main() {
   }
 
   Future<List<Map<String, Object?>>> rows() async => [
-    for (final r in await DatabaseService.instance.database
-        .customSelect(
-          'SELECT site_type_id, dive_type_id, linked FROM site_type_dive_types',
-        )
-        .get())
+    for (final r
+        in await DatabaseService.instance.database
+            .customSelect(
+              'SELECT site_type_id, dive_type_id, linked FROM site_type_dive_types',
+            )
+            .get())
       r.data,
   ];
 
@@ -81,7 +84,10 @@ void main() {
     await pump(tester);
     final wreckRow = find.widgetWithText(ListTile, 'Wreck');
     expect(
-      find.descendant(of: wreckRow, matching: find.textContaining('Adds Wreck')),
+      find.descendant(
+        of: wreckRow,
+        matching: find.textContaining('Adds Wreck'),
+      ),
       findsOneWidget,
     );
     final reefRow = find.widgetWithText(ListTile, 'Reef');

@@ -52,13 +52,10 @@ void main() {
 
   final field = find.byType(SiteDiveTypesField);
   Finder inField(Finder f) => find.descendant(of: field, matching: f);
-  FilterChip chip(WidgetTester tester, String label) => tester.widget(
-    inField(find.widgetWithText(FilterChip, label)),
-  );
+  FilterChip chip(WidgetTester tester, String label) =>
+      tester.widget(inField(find.widgetWithText(FilterChip, label)));
 
-  testWidgets('a site without a list says what its types add', (
-    tester,
-  ) async {
+  testWidgets('a site without a list says what its types add', (tester) async {
     await pump(tester);
     expect(inField(find.text('DIVE TYPES HERE')), findsOneWidget);
     expect(inField(find.text('From site types: Cavern')), findsOneWidget);
@@ -86,9 +83,7 @@ void main() {
     expect(h.session.valueOf(siteDiveTypeIdsField), ['cave', 'cavern']);
   });
 
-  testWidgets('Use site type defaults goes back to following', (
-    tester,
-  ) async {
+  testWidgets('Use site type defaults goes back to following', (tester) async {
     final h = await pump(tester, own: const ['cave']);
     await tester.tap(inField(find.text('Use site type defaults')));
     await tester.pumpAndSettle();
