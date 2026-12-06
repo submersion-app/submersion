@@ -7567,6 +7567,7 @@
   "documents_field_title": "Cím",
   "documents_field_issuer": "Kiállító",
   "documents_field_issuerInsurance": "Biztosító",
+  "documents_field_issuerMedical": "Orvos",
   "documents_field_referenceNumber": "Szám",
   "documents_field_referenceNumberInsurance": "Kötvényszám",
   "documents_field_issueDate": "Kiállítva",

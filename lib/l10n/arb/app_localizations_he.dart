@@ -29443,6 +29443,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documents_field_issuerInsurance => 'חברת הביטוח';
 
   @override
+  String get documents_field_issuerMedical => 'רופא';
+
+  @override
   String get documents_field_referenceNumber => 'מספר';
 
   @override

@@ -28861,6 +28861,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documents_field_issuerInsurance => '保険会社';
 
   @override
+  String get documents_field_issuerMedical => '医師';
+
+  @override
   String get documents_field_referenceNumber => '番号';
 
   @override

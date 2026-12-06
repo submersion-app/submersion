@@ -47574,6 +47574,12 @@ abstract class AppLocalizations {
   /// **'Insurer'**
   String get documents_field_issuerInsurance;
 
+  /// No description provided for @documents_field_issuerMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get documents_field_issuerMedical;
+
   /// No description provided for @documents_field_referenceNumber.
   ///
   /// In en, this message translates to:

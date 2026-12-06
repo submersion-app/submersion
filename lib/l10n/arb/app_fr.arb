@@ -7567,6 +7567,7 @@
   "documents_field_title": "Titre",
   "documents_field_issuer": "Délivré par",
   "documents_field_issuerInsurance": "Assureur",
+  "documents_field_issuerMedical": "Médecin",
   "documents_field_referenceNumber": "Numéro",
   "documents_field_referenceNumberInsurance": "Numéro de contrat",
   "documents_field_issueDate": "Délivré le",

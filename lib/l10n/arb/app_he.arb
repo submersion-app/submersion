@@ -7852,6 +7852,7 @@
   "documents_field_title": "כותרת",
   "documents_field_issuer": "הונפק על ידי",
   "documents_field_issuerInsurance": "חברת הביטוח",
+  "documents_field_issuerMedical": "רופא",
   "documents_field_referenceNumber": "מספר",
   "documents_field_referenceNumberInsurance": "מספר פוליסה",
   "documents_field_issueDate": "תאריך הנפקה",

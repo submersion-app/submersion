@@ -30560,6 +30560,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get documents_field_issuerInsurance => 'شركة التأمين';
 
   @override
+  String get documents_field_issuerMedical => 'الطبيب';
+
+  @override
   String get documents_field_referenceNumber => 'الرقم';
 
   @override

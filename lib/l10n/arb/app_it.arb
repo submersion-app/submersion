@@ -7567,6 +7567,7 @@
   "documents_field_title": "Titolo",
   "documents_field_issuer": "Rilasciato da",
   "documents_field_issuerInsurance": "Assicuratore",
+  "documents_field_issuerMedical": "Medico",
   "documents_field_referenceNumber": "Numero",
   "documents_field_referenceNumberInsurance": "Numero di polizza",
   "documents_field_issueDate": "Rilasciato il",

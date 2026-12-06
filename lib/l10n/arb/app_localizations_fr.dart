@@ -30255,6 +30255,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Assureur';
 
   @override
+  String get documents_field_issuerMedical => 'Médecin';
+
+  @override
   String get documents_field_referenceNumber => 'Numéro';
 
   @override

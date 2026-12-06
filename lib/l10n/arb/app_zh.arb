@@ -7994,6 +7994,7 @@
   "documents_field_title": "标题",
   "documents_field_issuer": "签发方",
   "documents_field_issuerInsurance": "保险公司",
+  "documents_field_issuerMedical": "医生",
   "documents_field_referenceNumber": "编号",
   "documents_field_referenceNumberInsurance": "保单号",
   "documents_field_issueDate": "签发日期",

@@ -29698,6 +29698,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Insurer';
 
   @override
+  String get documents_field_issuerMedical => 'Doctor';
+
+  @override
   String get documents_field_referenceNumber => 'Number';
 
   @override

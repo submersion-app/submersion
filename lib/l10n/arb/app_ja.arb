@@ -8833,6 +8833,7 @@
   "documents_field_title": "タイトル",
   "documents_field_issuer": "発行元",
   "documents_field_issuerInsurance": "保険会社",
+  "documents_field_issuerMedical": "医師",
   "documents_field_referenceNumber": "番号",
   "documents_field_referenceNumberInsurance": "証券番号",
   "documents_field_issueDate": "発行日",

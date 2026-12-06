@@ -7979,6 +7979,7 @@
   "documents_field_title": "Titel",
   "documents_field_issuer": "Ausgestellt von",
   "documents_field_issuerInsurance": "Versicherer",
+  "documents_field_issuerMedical": "Arzt",
   "documents_field_referenceNumber": "Nummer",
   "documents_field_referenceNumberInsurance": "Policennummer",
   "documents_field_issueDate": "Ausgestellt am",

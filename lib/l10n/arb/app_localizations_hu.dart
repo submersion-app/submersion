@@ -30030,6 +30030,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Biztosító';
 
   @override
+  String get documents_field_issuerMedical => 'Orvos';
+
+  @override
   String get documents_field_referenceNumber => 'Szám';
 
   @override

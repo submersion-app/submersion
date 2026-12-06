@@ -7848,6 +7848,7 @@
   "documents_field_title": "Título",
   "documents_field_issuer": "Emitido por",
   "documents_field_issuerInsurance": "Seguradora",
+  "documents_field_issuerMedical": "Médico",
   "documents_field_referenceNumber": "Número",
   "documents_field_referenceNumberInsurance": "Número da apólice",
   "documents_field_issueDate": "Emitido em",

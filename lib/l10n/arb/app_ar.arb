@@ -7848,6 +7848,7 @@
   "documents_field_title": "العنوان",
   "documents_field_issuer": "جهة الإصدار",
   "documents_field_issuerInsurance": "شركة التأمين",
+  "documents_field_issuerMedical": "الطبيب",
   "documents_field_referenceNumber": "الرقم",
   "documents_field_referenceNumberInsurance": "رقم الوثيقة",
   "documents_field_issueDate": "تاريخ الإصدار",

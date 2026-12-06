@@ -28422,6 +28422,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documents_field_issuerInsurance => '保险公司';
 
   @override
+  String get documents_field_issuerMedical => '医生';
+
+  @override
   String get documents_field_referenceNumber => '编号';
 
   @override

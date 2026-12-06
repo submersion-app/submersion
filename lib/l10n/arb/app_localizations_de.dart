@@ -30128,6 +30128,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Versicherer';
 
   @override
+  String get documents_field_issuerMedical => 'Arzt';
+
+  @override
   String get documents_field_referenceNumber => 'Nummer';
 
   @override

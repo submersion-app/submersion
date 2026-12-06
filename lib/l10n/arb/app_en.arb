@@ -17887,6 +17887,7 @@
   "documents_field_title": "Title",
   "documents_field_issuer": "Issued by",
   "documents_field_issuerInsurance": "Insurer",
+  "documents_field_issuerMedical": "Doctor",
   "documents_field_referenceNumber": "Number",
   "documents_field_referenceNumberInsurance": "Policy number",
   "documents_field_issueDate": "Issued",

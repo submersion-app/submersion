@@ -30007,6 +30007,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Verzekeraar';
 
   @override
+  String get documents_field_issuerMedical => 'Arts';
+
+  @override
   String get documents_field_referenceNumber => 'Nummer';
 
   @override

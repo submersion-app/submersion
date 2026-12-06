@@ -30206,6 +30206,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Aseguradora';
 
   @override
+  String get documents_field_issuerMedical => 'Médico';
+
+  @override
   String get documents_field_referenceNumber => 'Número';
 
   @override
