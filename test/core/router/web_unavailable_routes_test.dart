@@ -133,6 +133,13 @@ void main() {
         webUnavailableFeatureFor('/settings/reparse-dives'),
         WebUnavailableFeature.diveComputers,
       );
+      // Offline copies are files on the device (#5443); the page above it
+      // is served.
+      expect(
+        webUnavailableFeatureFor('/settings/photos-media/offline'),
+        WebUnavailableFeature.offlineCopies,
+      );
+      expect(webUnavailableFeatureFor('/settings/photos-media'), isNull);
     });
 
     test('matches a section a page selects that the browser cannot '
