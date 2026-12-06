@@ -8313,7 +8313,8 @@
   "diveSites_bulkEdit_confirmApply": "Apply",
   "diveSites_bulkEdit_setField": "Set {field} to {value}",
   "diveSites_bulkEdit_clearField": "Clear {field}",
-  "diveSites_bulkEdit_methodsChange": "{field}: {mode} {methods}",
+  "diveSites_bulkEdit_methodsAdd": "Add {methods} to {field}",
+  "diveSites_bulkEdit_methodsRemove": "Remove {methods} from {field}",
   "diveSites_bulkEdit_confirmAdding": "{count, plural, one{Adding to {count} site} other{Adding to all {count} sites}}",
   "diveSites_bulkEdit_confirmRemoving": "{count, plural, one{Removing from {count} site} other{Removing from all {count} sites}}",
   "diveSites_bulkEdit_membershipEmpty": "None on the selected sites yet",
@@ -8742,16 +8743,24 @@
       }
     }
   },
-  "@diveSites_bulkEdit_methodsChange": {
-    "description": "Confirmation line for an entry or exit methods change: field, mode (Add, Remove, Replace) and the methods",
+  "@diveSites_bulkEdit_methodsAdd": {
+    "description": "Confirmation line: entry or exit methods added to every site",
     "placeholders": {
+      "methods": {
+        "type": "String"
+      },
       "field": {
         "type": "String"
-      },
-      "mode": {
+      }
+    }
+  },
+  "@diveSites_bulkEdit_methodsRemove": {
+    "description": "Confirmation line: entry or exit methods removed from every site",
+    "placeholders": {
+      "methods": {
         "type": "String"
       },
-      "methods": {
+      "field": {
         "type": "String"
       }
     }

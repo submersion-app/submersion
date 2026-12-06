@@ -1,4 +1,6 @@
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
+import 'package:submersion/core/constants/enums.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -12,6 +14,12 @@ import 'package:submersion/features/dive_sites/data/mappers/dive_site_row_mapper
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_bulk_edit_request.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
+
+typedef _LinkReader =
+    Future<Map<String, List<String>>> Function(List<String> siteIds);
+typedef _LinkAdder = Future<void> Function(Map<String, List<String>> missing);
+typedef _LinkRemover =
+    Future<void> Function(List<String> siteIds, List<String> linkedIds);
 
 /// Writes a bulk edit of sites (issue #1973) in one transaction and undoes
 /// it.
@@ -67,7 +75,8 @@ class BulkSiteEditService {
     return (editable: editable, skipped: skipped);
   }
 
-  /// Applies [req] and returns what [undo] needs to reverse it.
+  /// Applies [req] and returns what [undo] needs to reverse it. Sites the
+  /// profile may no longer edit are checked again here and left out.
   Future<SiteBulkEditSnapshot> apply(
     SiteBulkEditRequest req, {
     String? actingDiverId,
@@ -81,64 +90,85 @@ class BulkSiteEditService {
     SiteBulkEditRequest req,
     String? actingDiverId,
   ) async {
-    final ids = req.siteIds;
-    if (ids.isEmpty || req.isEmpty) return SiteBulkEditSnapshot.empty;
+    if (req.isEmpty) return SiteBulkEditSnapshot.empty;
+    final ids = (await partitionEditable(
+      req.siteIds,
+      actingDiverId: actingDiverId,
+    )).editable;
+    if (ids.isEmpty) return SiteBulkEditSnapshot.empty;
     final prior = await _rows(ids);
     final priorTags = req.tags.isEmpty
         ? const <String, List<String>>{}
-        : await _classification.getTagIdsBySite(ids);
+        : await _chunked(ids, _classification.getTagIdsBySite);
     final priorTypes = req.types.isEmpty
         ? const <String, List<String>>{}
-        : await _classification.getTypeIdsBySite(ids);
+        : await _chunked(ids, _classification.getTypeIdsBySite);
 
-    final written = <String>{};
+    final patches = <String, DiveSitesCompanion>{};
+    for (final id in ids) {
+      final row = prior[id];
+      if (row == null) continue;
+      final patch = _patchFor(row, req);
+      if (_changes(row, patch)) patches[id] = patch;
+    }
+    final tagPlan = _linkPlan(ids, priorTags, req.tags.addIds, {
+      ...req.tags.removeIds,
+    });
+    final typePlan = _linkPlan(ids, priorTypes, req.types.addIds, {
+      ...req.types.removeIds,
+    });
+
     await _db.transaction(() async {
       final now = DateTime.now().millisecondsSinceEpoch;
-      for (final id in ids) {
-        final row = prior[id];
-        if (row == null) continue;
-        final patch = _patchFor(row, req);
-        written.addAll(patch.toColumns(false).keys);
-        await _writeIfChanged(row, patch, now);
+      for (final e in patches.entries) {
+        await _write(e.key, e.value, now);
       }
-      await _applyDelta(
-        ids,
-        priorTags,
-        req.tags.addIds,
-        req.tags.removeIds,
-        add: _classification.addTagsToSites,
-        remove: _classification.removeTagsFromSites,
+      await _runPlan(
+        tagPlan,
+        _classification.addTagsToSites,
+        _classification.removeTagsFromSites,
       );
-      await _applyDelta(
-        ids,
-        priorTypes,
-        req.types.addIds,
-        req.types.removeIds,
-        add: _classification.addTypesToSites,
-        remove: _classification.removeTypesFromSites,
+      await _runPlan(
+        typePlan,
+        _classification.addTypesToSites,
+        _classification.removeTypesFromSites,
       );
     });
 
     final snapshot = SiteBulkEditSnapshot(
-      priorRows: prior,
-      writtenColumns: written,
+      priorRows: {for (final id in patches.keys) id: prior[id]!},
+      writtenColumns: {
+        for (final p in patches.values) ...p.toColumns(false).keys,
+      },
+      writtenSiteIds: patches.keys.toSet(),
+      tagChangedSiteIds: tagPlan.changed,
+      typeChangedSiteIds: typePlan.changed,
       priorTagIds: priorTags,
       priorTypeIds: priorTypes,
       touchedTagIds: [...req.tags.addIds, ...req.tags.removeIds],
       touchedTypeIds: [...req.types.addIds, ...req.types.removeIds],
-      librarySiteIds: [
+      librarySiteIds: {
         for (final id in ids)
           if (prior[id]?.sharedLibraryId != null) id,
-      ],
+      },
     );
-    await _stampLibrarySites(snapshot, actingDiverId);
+    await _stamp(
+      snapshot.librarySiteIds,
+      before: prior,
+      written: snapshot.writtenSiteIds,
+      tagsChanged: tagPlan.changed,
+      typesChanged: typePlan.changed,
+      actingDiverId: actingDiverId,
+    );
     SyncEventBus.notifyLocalChange();
     return snapshot;
   }
 
-  /// Reverses an [apply]: the columns it wrote go back to each site's own
-  /// prior value, and the tags and types it touched to each site's prior
-  /// links. Columns it did not write keep whatever they hold now.
+  /// Reverses an [apply]: the columns it wrote go back to each written
+  /// site's own prior value, and the tags and types it touched to each
+  /// site's prior links. Columns it did not write, and sites it did not
+  /// change, keep whatever they hold now. A site or tag deleted since is
+  /// passed over.
   Future<void> undo(SiteBulkEditSnapshot snapshot, {String? actingDiverId}) =>
       ChangeLogScope.bulk(
         DatabaseService.instance.databaseOrNull,
@@ -147,38 +177,69 @@ class BulkSiteEditService {
       );
 
   Future<void> _undo(SiteBulkEditSnapshot s, String? actingDiverId) async {
-    final ids = s.priorRows.keys.toList();
-    if (ids.isEmpty) return;
-    final current = await _rows(ids);
+    final touched = {
+      ...s.writtenSiteIds,
+      ...s.tagChangedSiteIds,
+      ...s.typeChangedSiteIds,
+    }.toList();
+    if (touched.isEmpty) return;
+    final before = await _rows(touched);
+    final live = before.keys.toList();
+    final liveTags = await _existing(_db.tags, s.touchedTagIds);
+    final liveTypes = await _existing(_db.siteTypes, s.touchedTypeIds);
+    final tagPlan = _restorePlan(
+      [
+        for (final id in live)
+          if (s.tagChangedSiteIds.contains(id)) id,
+      ],
+      s.priorTagIds,
+      liveTags,
+      await _chunked(live, _classification.getTagIdsBySite),
+    );
+    final typePlan = _restorePlan(
+      [
+        for (final id in live)
+          if (s.typeChangedSiteIds.contains(id)) id,
+      ],
+      s.priorTypeIds,
+      liveTypes,
+      await _chunked(live, _classification.getTypeIdsBySite),
+    );
+
+    final written = <String>{};
     await _db.transaction(() async {
       final now = DateTime.now().millisecondsSinceEpoch;
-      for (final id in ids) {
-        final row = current[id];
-        if (row == null) continue;
-        await _writeIfChanged(
-          row,
-          _restoreFor(s.priorRows[id]!, s.writtenColumns),
-          now,
-        );
+      for (final id in s.writtenSiteIds) {
+        final row = before[id];
+        final prior = s.priorRows[id];
+        if (row == null || prior == null) continue;
+        final patch = _restoreFor(prior, s.writtenColumns);
+        if (!_changes(row, patch)) continue;
+        await _write(id, patch, now);
+        written.add(id);
       }
-      await _restoreLinks(
-        ids,
-        s.priorTagIds,
-        s.touchedTagIds,
-        await _classification.getTagIdsBySite(ids),
-        add: _classification.addTagsToSites,
-        remove: _classification.removeTagsFromSites,
+      await _runPlan(
+        tagPlan,
+        _classification.addTagsToSites,
+        _classification.removeTagsFromSites,
       );
-      await _restoreLinks(
-        ids,
-        s.priorTypeIds,
-        s.touchedTypeIds,
-        await _classification.getTypeIdsBySite(ids),
-        add: _classification.addTypesToSites,
-        remove: _classification.removeTypesFromSites,
+      await _runPlan(
+        typePlan,
+        _classification.addTypesToSites,
+        _classification.removeTypesFromSites,
       );
     });
-    await _stampLibrarySites(s, actingDiverId);
+    await _stamp(
+      {
+        for (final id in live)
+          if (before[id]!.sharedLibraryId != null) id,
+      },
+      before: before,
+      written: written,
+      tagsChanged: tagPlan.changed,
+      typesChanged: typePlan.changed,
+      actingDiverId: actingDiverId,
+    );
     SyncEventBus.notifyLocalChange();
   }
 
@@ -197,20 +258,32 @@ class BulkSiteEditService {
       );
     }
     if (req.entryMethods case final op?) {
-      patch = patch.copyWith(
-        entryMethod: Value(
-          encodeEntryMethods(op.applyTo(decodeEntryMethods(row.entryMethod))),
-        ),
-      );
+      if (_mergedMethods(row.entryMethod, op) case (true, final value)) {
+        patch = patch.copyWith(entryMethod: Value(value));
+      }
     }
     if (req.exitMethods case final op?) {
-      patch = patch.copyWith(
-        exitMethod: Value(
-          encodeEntryMethods(op.applyTo(decodeEntryMethods(row.exitMethod))),
-        ),
-      );
+      if (_mergedMethods(row.exitMethod, op) case (true, final value)) {
+        patch = patch.copyWith(exitMethod: Value(value));
+      }
     }
     return patch;
+  }
+
+  /// [stored] after [op], and whether that changes the methods at all. Names
+  /// this build does not know (from a newer peer) are kept after the known
+  /// ones, so an edit here never drops them.
+  static (bool, String?) _mergedMethods(String? stored, SiteMethodsOp op) {
+    final known = decodeEntryMethods(stored);
+    final next = canonicalEntryMethods(op.applyTo(known));
+    if (const ListEquality<Object>().equals(next, known)) return (false, null);
+    final names = EntryMethod.values.map((m) => m.name).toSet();
+    final unknown = [
+      for (final t in (stored ?? '').split(','))
+        if (t.trim().isNotEmpty && !names.contains(t.trim())) t.trim(),
+    ];
+    final encoded = [?encodeEntryMethods(next), ...unknown];
+    return (true, encoded.isEmpty ? null : encoded.join(','));
   }
 
   /// [prior]'s values for [columns] (Drift names), every other column
@@ -232,62 +305,56 @@ class BulkSiteEditService {
     );
   }
 
-  /// Writes [patch] over [row] with a fresh `updated_at` and marks it
-  /// pending, unless it would change no stored column.
-  Future<void> _writeIfChanged(
-    DiveSite row,
-    DiveSitesCompanion patch,
-    int now,
-  ) async {
-    if (patch.toColumns(false).isEmpty) return;
-    if (row.copyWithCompanion(patch) == row) return;
-    await (_db.update(_db.diveSites)..where((t) => t.id.equals(row.id))).write(
+  /// Whether [patch] would change any stored column of [row].
+  static bool _changes(DiveSite row, DiveSitesCompanion patch) =>
+      patch.toColumns(false).isNotEmpty && row.copyWithCompanion(patch) != row;
+
+  /// Writes [patch] to [siteId] with a fresh `updated_at`, marked pending.
+  Future<void> _write(String siteId, DiveSitesCompanion patch, int now) async {
+    await (_db.update(_db.diveSites)..where((t) => t.id.equals(siteId))).write(
       patch.copyWith(updatedAt: Value(now)),
     );
     await _sync.markRecordPending(
       entityType: 'diveSites',
-      recordId: row.id,
+      recordId: siteId,
       localUpdatedAt: now,
     );
   }
 
-  /// Adds [addIds] to each site that lacks one and removes [removeIds] from
-  /// each site that has one, as [prior] says the sites stand.
-  Future<void> _applyDelta(
+  /// The links to add per site and the sites to take each removed id off,
+  /// from how [prior] says the sites stand.
+  static _LinkPlan _linkPlan(
     List<String> ids,
     Map<String, List<String>> prior,
     List<String> addIds,
-    List<String> removeIds, {
-    required Future<void> Function(Map<String, List<String>>) add,
-    required Future<void> Function(List<String>, List<String>) remove,
-  }) async {
-    if (addIds.isNotEmpty) {
-      final missing = <String, List<String>>{
-        for (final id in ids)
-          if ([
-                for (final a in addIds)
-                  if (!(prior[id] ?? const []).contains(a)) a,
-              ]
-              case final m when m.isNotEmpty)
-            id: m,
-      };
-      if (missing.isNotEmpty) await add(missing);
+    Set<String> removeIds,
+  ) {
+    final add = <String, List<String>>{};
+    final remove = <String, List<String>>{};
+    for (final id in ids) {
+      final has = prior[id] ?? const <String>[];
+      final missing = [
+        for (final a in addIds)
+          if (!has.contains(a)) a,
+      ];
+      if (missing.isNotEmpty) add[id] = missing;
+      for (final r in removeIds) {
+        if (has.contains(r)) (remove[r] ??= []).add(id);
+      }
     }
-    if (removeIds.isNotEmpty) await remove(ids, removeIds);
+    return _LinkPlan(add, remove);
   }
 
-  /// Puts each site's links among [touched] back to [prior], from how they
-  /// stand [now].
-  Future<void> _restoreLinks(
+  /// The plan that puts each of [ids]' links among [touched] back to
+  /// [prior], from how they stand [now].
+  static _LinkPlan _restorePlan(
     List<String> ids,
     Map<String, List<String>> prior,
-    List<String> touched,
-    Map<String, List<String>> now, {
-    required Future<void> Function(Map<String, List<String>>) add,
-    required Future<void> Function(List<String>, List<String>) remove,
-  }) async {
-    if (touched.isEmpty) return;
-    final missing = <String, List<String>>{};
+    Set<String> touched,
+    Map<String, List<String>> now,
+  ) {
+    final add = <String, List<String>>{};
+    final remove = <String, List<String>>{};
     for (final id in ids) {
       final had = prior[id] ?? const <String>[];
       final has = now[id] ?? const <String>[];
@@ -295,45 +362,93 @@ class BulkSiteEditService {
         for (final t in touched)
           if (had.contains(t) && !has.contains(t)) t,
       ];
-      if (back.isNotEmpty) missing[id] = back;
-      final gone = [
-        for (final t in touched)
-          if (!had.contains(t) && has.contains(t)) t,
-      ];
-      if (gone.isNotEmpty) await remove([id], gone);
+      if (back.isNotEmpty) add[id] = back;
+      for (final t in touched) {
+        if (!had.contains(t) && has.contains(t)) (remove[t] ??= []).add(id);
+      }
     }
-    if (missing.isNotEmpty) await add(missing);
+    return _LinkPlan(add, remove);
   }
 
-  /// Stamps each library site the edit wrote: the scalar fields that differ
-  /// from before, and the junctions when their links were touched.
-  Future<void> _stampLibrarySites(
-    SiteBulkEditSnapshot s,
-    String? actingDiverId,
+  /// Runs [plan]: one insert pass, then one removal pass per linked id.
+  static Future<void> _runPlan(
+    _LinkPlan plan,
+    _LinkAdder add,
+    _LinkRemover remove,
   ) async {
-    if (s.librarySiteIds.isEmpty) return;
-    final now = await _rows(s.librarySiteIds);
-    for (final id in s.librarySiteIds) {
-      final before = s.priorRows[id];
-      final after = now[id];
-      if (before == null || after == null) continue;
+    if (plan.add.isNotEmpty) await add(plan.add);
+    for (final e in plan.remove.entries) {
+      await remove(e.value, [e.key]);
+    }
+  }
+
+  /// Stamps each of [librarySiteIds] that changed: the scalar fields that
+  /// differ between [before] and the row now, and a junction whose links
+  /// changed.
+  Future<void> _stamp(
+    Set<String> librarySiteIds, {
+    required Map<String, DiveSite> before,
+    required Set<String> written,
+    required Set<String> tagsChanged,
+    required Set<String> typesChanged,
+    String? actingDiverId,
+  }) async {
+    if (librarySiteIds.isEmpty) return;
+    final after = await _rows(librarySiteIds.toList());
+    for (final id in librarySiteIds) {
+      final was = before[id];
+      final now = after[id];
+      if (was == null || now == null) continue;
       final fields = {
-        ...LibraryEditStamper.changedFields(
-          mapDiveSiteRow(before),
-          mapDiveSiteRow(after),
-        ),
-        if (s.touchedTagIds.isNotEmpty) _tagsField,
-        if (s.touchedTypeIds.isNotEmpty) _typesField,
+        if (written.contains(id))
+          ...LibraryEditStamper.changedFields(
+            mapDiveSiteRow(was),
+            mapDiveSiteRow(now),
+          ),
+        if (tagsChanged.contains(id)) _tagsField,
+        if (typesChanged.contains(id)) _typesField,
       };
       await _stamper.stamp(id, fields, actingDiverId: actingDiverId);
     }
   }
 
+  /// The ids among [ids] that still have a row in [table].
+  Future<Set<String>> _existing(
+    TableInfo<Table, dynamic> table,
+    List<String> ids,
+  ) async {
+    if (ids.isEmpty) return const {};
+    final out = <String>{};
+    for (final part in ids.slices(_chunk)) {
+      final rows = await _db
+          .customSelect(
+            'SELECT id FROM ${table.actualTableName} '
+            'WHERE id IN (${List.filled(part.length, '?').join(', ')})',
+            variables: [for (final id in part) Variable.withString(id)],
+            readsFrom: {table},
+          )
+          .get();
+      out.addAll(rows.map((r) => r.read<String>('id')));
+    }
+    return out;
+  }
+
+  /// [read] over [ids] in chunks, merged.
+  static Future<Map<String, List<String>>> _chunked(
+    List<String> ids,
+    _LinkReader read,
+  ) async {
+    final out = <String, List<String>>{};
+    for (final part in ids.slices(_chunk)) {
+      out.addAll(await read(part));
+    }
+    return out;
+  }
+
   /// The rows of [ids], by id, read in chunks.
   Future<Map<String, DiveSite>> _rows(List<String> ids) async {
     final out = <String, DiveSite>{};
-    for (var i = 0; i < ids.length; i += _chunk) {
-      final part = ids.sublist(i, (i + _chunk).clamp(0, ids.length));
+    for (final part in ids.slices(_chunk)) {
       for (final r in await (_db.select(
         _db.diveSites,
       )..where((t) => t.id.isIn(part))).get()) {
@@ -342,6 +457,20 @@ class BulkSiteEditService {
     }
     return out;
   }
+}
+
+/// Links to insert per site, and the sites to take each id off.
+class _LinkPlan {
+  final Map<String, List<String>> add;
+  final Map<String, List<String>> remove;
+
+  const _LinkPlan(this.add, this.remove);
+
+  /// Every site this plan changes.
+  Set<String> get changed => {
+    ...add.keys,
+    for (final sites in remove.values) ...sites,
+  };
 }
 
 final bulkSiteEditServiceProvider = Provider<BulkSiteEditService>(

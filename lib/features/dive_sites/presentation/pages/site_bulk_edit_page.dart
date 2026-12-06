@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' show DiveSitesCompanion;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_field_gate.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/data/services/bulk_site_edit_service.dart';
@@ -191,26 +192,31 @@ class _SiteBulkEditPageState extends ConsumerState<SiteBulkEditPage> {
         final failed = snapshot.hasError;
         final count = loaded ? _editable.length : widget.siteIds.length;
         final canSave = loaded && !failed && _editable.isNotEmpty;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.diveSites_bulkEdit_title(count)),
-            actions: [
-              if (canSave)
-                TextButton(
-                  key: const ValueKey('siteBulk_save'),
-                  onPressed: _saving ? null : _save,
-                  child: Text(l10n.common_action_save),
-                ),
-            ],
-          ),
-          body: switch ((loaded, failed)) {
-            (false, _) => const Center(child: CircularProgressIndicator()),
-            (_, true) => _message(l10n.diveSites_bulkEdit_loadFailed),
-            _ when _editable.isEmpty => _message(
-              l10n.diveSites_bulkEdit_allSkipped,
+        // A save in flight finishes before the page may close, so its Undo
+        // is always offered.
+        return PopScope(
+          canPop: !_saving,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(l10n.diveSites_bulkEdit_title(count)),
+              actions: [
+                if (canSave)
+                  TextButton(
+                    key: const ValueKey('siteBulk_save'),
+                    onPressed: _saving ? null : _save,
+                    child: Text(l10n.common_action_save),
+                  ),
+              ],
             ),
-            _ => _form(),
-          },
+            body: switch ((loaded, failed)) {
+              (false, _) => const Center(child: CircularProgressIndicator()),
+              (_, true) => _message(l10n.diveSites_bulkEdit_loadFailed),
+              _ when _editable.isEmpty => _message(
+                l10n.diveSites_bulkEdit_allSkipped,
+              ),
+              _ => _form(),
+            },
+          ),
         );
       },
     );
@@ -218,7 +224,7 @@ class _SiteBulkEditPageState extends ConsumerState<SiteBulkEditPage> {
 
   Widget _message(String text) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(Spacing.s24),
       child: Text(text, textAlign: TextAlign.center),
     ),
   );
@@ -251,7 +257,7 @@ class _SiteBulkEditPageState extends ConsumerState<SiteBulkEditPage> {
         ),
         if (_skipped > 0)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
             child: Text(
               l10n.diveSites_bulkEdit_skipped(_skipped),
               key: const ValueKey('siteBulk_skipped'),

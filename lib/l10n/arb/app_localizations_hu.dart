@@ -13632,12 +13632,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String diveSites_bulkEdit_methodsChange(
-    String field,
-    String mode,
-    String methods,
-  ) {
-    return '$field: $mode $methods';
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '$methods hozzáadása: $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '$methods eltávolítása: $field';
   }
 
   @override

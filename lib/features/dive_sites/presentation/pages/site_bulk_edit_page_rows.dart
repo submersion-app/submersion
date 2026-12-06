@@ -19,7 +19,7 @@ extension _SiteBulkEditRows on _SiteBulkEditPageState {
   }
 
   Widget _gate(_Field f, Widget child) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
     child: BulkFieldGate(
       key: ValueKey('siteBulk_gate_${f.name}'),
       enabled: _enabled.contains(f),
@@ -93,7 +93,7 @@ extension _SiteBulkEditRows on _SiteBulkEditPageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(_label(f), style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           SegmentedButton<SiteMethodsMode>(
             key: ValueKey('siteBulk_mode_${f.name}'),
             showSelectedIcon: false,
@@ -110,10 +110,10 @@ extension _SiteBulkEditRows on _SiteBulkEditPageState {
               }
             }),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: Spacing.s8,
+            runSpacing: Spacing.s8,
             children: [
               for (final m in EntryMethod.values)
                 FilterChip(

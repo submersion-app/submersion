@@ -51,8 +51,16 @@ void main() {
           path: '/sites/bulk-edit',
           name: 'bulkEditSites',
           builder: (context, state) => Scaffold(
-            body: Text(
-              'edit ${((state.extra as List?) ?? const []).join(',')}',
+            body: Column(
+              children: [
+                Text('edit ${((state.extra as List?) ?? const []).join(',')}'),
+                Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () => context.pop(),
+                    child: const Text('back'),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -91,5 +99,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('edit a,b'), findsOneWidget);
+
+    // Backing out saves nothing, so the checked sites stay checked.
+    await tester.tap(find.text('back'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
   });
 }

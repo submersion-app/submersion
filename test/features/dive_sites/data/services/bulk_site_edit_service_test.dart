@@ -304,4 +304,156 @@ void main() {
     await pumpEventQueue();
     expect(count, 2);
   });
+
+  group('review fixes', () {
+    test('undo re-stamps the fields it puts back on a library site', () async {
+      final stamper = _StubStamper();
+      service = BulkSiteEditService(stamper: stamper);
+      await site('ed', region: 'One', library: 'L');
+      final snapshot = await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['ed'],
+          scalars: DiveSitesCompanion(region: Value('Two')),
+        ),
+      );
+      await service.undo(snapshot);
+      expect(stamper.stamps, ['ed:region', 'ed:region']);
+    });
+
+    test('undo leaves a site the edit did not write alone', () async {
+      await site('a', country: 'Mexico', countryCode: 'MX');
+      await site('b', country: 'Belize', countryCode: 'BZ');
+      final snapshot = await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a', 'b'],
+          scalars: DiveSitesCompanion(country: Value('Mexico')),
+          countryChanged: true,
+        ),
+      );
+      // A sync lands on the site the edit skipped.
+      await (db.update(db.diveSites)..where((t) => t.id.equals('a'))).write(
+        const DiveSitesCompanion(country: Value('Honduras')),
+      );
+      await service.undo(snapshot);
+      expect((await row('a')).country, 'Honduras');
+      expect((await row('b')).country, 'Belize');
+    });
+
+    test('undo survives a site and a tag deleted after the edit', () async {
+      await site('a');
+      await site('b');
+      await tag('t');
+      await tag('u');
+      await classification.addTagsToSites({
+        'a': ['t', 'u'],
+        'b': ['t', 'u'],
+      });
+      final snapshot = await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a', 'b'],
+          tags: MembershipDelta([], ['t', 'u']),
+        ),
+      );
+      await (db.delete(db.diveSites)..where((t) => t.id.equals('b'))).go();
+      await (db.delete(db.tags)..where((t) => t.id.equals('u'))).go();
+      await service.undo(snapshot);
+      final tags = await classification.getTagIdsBySite(['a']);
+      expect(tags['a'], ['t']);
+    });
+
+    test('a tag-only edit does not write the site row', () async {
+      await site('a');
+      await tag('t');
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a'],
+          tags: MembershipDelta(['t'], []),
+        ),
+      );
+      expect((await row('a')).updatedAt, _ts);
+    });
+
+    test('a selection over 500 sites is written in full', () async {
+      final ids = [for (var i = 0; i < 600; i++) 's$i'];
+      for (final id in ids) {
+        await site(id);
+      }
+      await tag('t');
+      final snapshot = await service.apply(
+        SiteBulkEditRequest(
+          siteIds: ids,
+          scalars: const DiveSitesCompanion(region: Value('Baja')),
+          tags: const MembershipDelta(['t'], []),
+        ),
+      );
+      expect((await row('s599')).region, 'Baja');
+      final tags = await classification.getTagIdsBySite(['s599']);
+      expect(tags['s599'], ['t']);
+      expect(snapshot.changedSiteCount, 600);
+    });
+
+    test(
+      'tags are stamped only on library sites whose links changed',
+      () async {
+        final stamper = _StubStamper();
+        service = BulkSiteEditService(stamper: stamper);
+        await site('l1', library: 'L');
+        await site('l2', library: 'L');
+        await tag('t');
+        await classification.addTagsToSites({
+          'l1': ['t'],
+        });
+        await service.apply(
+          const SiteBulkEditRequest(
+            siteIds: ['l1', 'l2'],
+            tags: MembershipDelta(['t'], []),
+          ),
+        );
+        expect(stamper.stamps, ['l2:tags']);
+      },
+    );
+
+    test('a method name this build does not know is kept', () async {
+      await site('a');
+      await (db.update(db.diveSites)..where((t) => t.id.equals('a'))).write(
+        const DiveSitesCompanion(entryMethod: Value('boat,hovercraft')),
+      );
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a'],
+          entryMethods: SiteMethodsOp(
+            mode: SiteMethodsMode.add,
+            methods: [EntryMethod.shore],
+          ),
+        ),
+      );
+      expect((await row('a')).entryMethod, 'shore,boat,hovercraft');
+    });
+
+    test('an add that changes no method does not write the site', () async {
+      await site('a', entry: [EntryMethod.boat]);
+      final snapshot = await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a'],
+          entryMethods: SiteMethodsOp(
+            mode: SiteMethodsMode.add,
+            methods: [EntryMethod.boat],
+          ),
+        ),
+      );
+      expect((await row('a')).updatedAt, _ts);
+      expect(snapshot.changedSiteCount, 0);
+    });
+
+    test('apply skips a library site the profile may not edit', () async {
+      await site('lib', region: 'Kept', library: 'L');
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['lib'],
+          scalars: DiveSitesCompanion(region: Value('Baja')),
+        ),
+      );
+      expect((await row('lib')).region, 'Kept');
+    });
+  });
 }

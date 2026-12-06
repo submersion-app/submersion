@@ -69,12 +69,27 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
         if (_methodsOp(f) case final op?)
           op.methods.isEmpty
               ? l10n.diveSites_bulkEdit_clearField(_label(f))
-              : l10n.diveSites_bulkEdit_methodsChange(
-                  _label(f),
-                  _modeLabel(op.mode),
-                  op.methods.map((m) => m.localizedName(l10n)).join(', '),
-                ),
+              : _methodsLine(f, op),
     ];
+  }
+
+  String _methodsLine(_Field f, SiteMethodsOp op) {
+    final l10n = context.l10n;
+    final names = op.methods.map((m) => m.localizedName(l10n)).join(', ');
+    return switch (op.mode) {
+      SiteMethodsMode.add => l10n.diveSites_bulkEdit_methodsAdd(
+        names,
+        _label(f),
+      ),
+      SiteMethodsMode.remove => l10n.diveSites_bulkEdit_methodsRemove(
+        names,
+        _label(f),
+      ),
+      SiteMethodsMode.replace => l10n.diveSites_bulkEdit_setField(
+        _label(f),
+        names,
+      ),
+    };
   }
 
   Future<void> _save() async {
@@ -95,21 +110,28 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
     try {
       final snapshot = await service.apply(req, actingDiverId: actingDiverId);
       if (!mounted) return;
-      final count = req.siteIds.length;
+      _update(() => _saving = false);
       if (context.canPop()) {
-        context.pop();
+        context.pop(true);
       } else {
         context.go('/sites');
       }
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.diveSites_bulkEdit_done(count)),
+          content: Text(
+            l10n.diveSites_bulkEdit_done(snapshot.changedSiteCount),
+          ),
           // With an action a SnackBar would otherwise wait for a tap (#406).
           persist: false,
           action: SnackBarAction(
             label: l10n.diveSites_list_bulkDelete_undo,
-            onPressed: () =>
-                service.undo(snapshot, actingDiverId: actingDiverId),
+            onPressed: () => _undo(
+              service,
+              snapshot,
+              actingDiverId,
+              messenger,
+              l10n.diveSites_bulkEdit_failed,
+            ),
           ),
         ),
       );
@@ -124,6 +146,27 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.diveSites_bulkEdit_failed)),
       );
+    }
+  }
+
+  /// Undo from the SnackBar, after the page has gone: a failure is said,
+  /// never swallowed.
+  static Future<void> _undo(
+    BulkSiteEditService service,
+    SiteBulkEditSnapshot snapshot,
+    String? actingDiverId,
+    ScaffoldMessengerState messenger,
+    String failed,
+  ) async {
+    try {
+      await service.undo(snapshot, actingDiverId: actingDiverId);
+    } catch (e, stackTrace) {
+      _SiteBulkEditPageState._log.error(
+        'Undo of bulk site edit failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
     }
   }
 
@@ -153,10 +196,10 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.diveSites_bulkEdit_title(count)),
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.s8),
               for (final line in lines)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
+                  padding: const EdgeInsets.only(bottom: Spacing.s4),
                   child: Text(line),
                 ),
               if (sections.isNotEmpty)

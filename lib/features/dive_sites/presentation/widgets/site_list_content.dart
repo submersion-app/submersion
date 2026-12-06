@@ -425,12 +425,15 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     }
   }
 
-  /// Opens the bulk edit page for the checked sites (issue #1973).
+  /// Opens the bulk edit page for the checked sites (issue #1973). The page
+  /// pops true once it has saved; backing out keeps the selection.
   Future<BulkActionOutcome> _openBulkEdit() async {
     final ids = _selectedIds.toList();
     if (ids.isEmpty) return BulkActionOutcome.cancelled;
-    await context.pushNamed('bulkEditSites', extra: ids);
-    return BulkActionOutcome.completed;
+    final saved = await context.pushNamed<bool>('bulkEditSites', extra: ids);
+    return saved == true
+        ? BulkActionOutcome.completed
+        : BulkActionOutcome.cancelled;
   }
 
   Future<BulkActionOutcome> _startMerge() async {

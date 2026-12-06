@@ -12979,12 +12979,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveSites_bulkEdit_methodsChange(
-    String field,
-    String mode,
-    String methods,
-  ) {
-    return '$field：$mode $methods';
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '向$field添加$methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '从$field移除$methods';
   }
 
   @override

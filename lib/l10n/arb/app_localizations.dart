@@ -21401,15 +21401,17 @@ abstract class AppLocalizations {
   /// **'Clear {field}'**
   String diveSites_bulkEdit_clearField(String field);
 
-  /// Confirmation line for an entry or exit methods change: field, mode (Add, Remove, Replace) and the methods
+  /// Confirmation line: entry or exit methods added to every site
   ///
   /// In en, this message translates to:
-  /// **'{field}: {mode} {methods}'**
-  String diveSites_bulkEdit_methodsChange(
-    String field,
-    String mode,
-    String methods,
-  );
+  /// **'Add {methods} to {field}'**
+  String diveSites_bulkEdit_methodsAdd(String methods, String field);
+
+  /// Confirmation line: entry or exit methods removed from every site
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {methods} from {field}'**
+  String diveSites_bulkEdit_methodsRemove(String methods, String field);
 
   /// Heading over the tags and types being added
   ///

@@ -72,12 +72,22 @@ class SiteBulkEditRequest {
       types.isEmpty;
 }
 
-/// What a bulk site edit needs to be undone: each written site's row as it
-/// was, the columns the edit wrote (Drift names, such as `country_code`),
-/// and the tag and type links of the ids it touched.
+/// What a bulk site edit needs to be undone: the row of each site it
+/// wrote as it was, the columns it wrote (Drift names, such as
+/// `country_code`), and the tag and type links of the ids it touched.
 class SiteBulkEditSnapshot {
+  /// The rows of [writtenSiteIds] before the edit.
   final Map<String, DiveSite> priorRows;
   final Set<String> writtenColumns;
+
+  /// The sites whose row the edit wrote; a site it would not have changed
+  /// is not among them, and undo leaves it alone.
+  final Set<String> writtenSiteIds;
+
+  /// The sites whose tag or type links the edit changed.
+  final Set<String> tagChangedSiteIds;
+  final Set<String> typeChangedSiteIds;
+
   final Map<String, List<String>> priorTagIds;
   final Map<String, List<String>> priorTypeIds;
   final List<String> touchedTagIds;
@@ -85,17 +95,24 @@ class SiteBulkEditSnapshot {
 
   /// The edited sites that belong to a shared site library, which undo
   /// stamps as the edit did.
-  final List<String> librarySiteIds;
+  final Set<String> librarySiteIds;
 
   const SiteBulkEditSnapshot({
     this.priorRows = const {},
     this.writtenColumns = const {},
+    this.writtenSiteIds = const {},
+    this.tagChangedSiteIds = const {},
+    this.typeChangedSiteIds = const {},
     this.priorTagIds = const {},
     this.priorTypeIds = const {},
     this.touchedTagIds = const [],
     this.touchedTypeIds = const [],
-    this.librarySiteIds = const [],
+    this.librarySiteIds = const {},
   });
+
+  /// How many sites the edit changed in any way.
+  int get changedSiteCount =>
+      {...writtenSiteIds, ...tagChangedSiteIds, ...typeChangedSiteIds}.length;
 
   static const empty = SiteBulkEditSnapshot();
 }

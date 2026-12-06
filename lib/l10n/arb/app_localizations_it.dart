@@ -13669,12 +13669,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String diveSites_bulkEdit_methodsChange(
-    String field,
-    String mode,
-    String methods,
-  ) {
-    return '$field: $mode $methods';
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return 'Aggiungi $methods a $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return 'Rimuovi $methods da $field';
   }
 
   @override
