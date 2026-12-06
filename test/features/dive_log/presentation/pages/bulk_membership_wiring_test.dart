@@ -233,6 +233,38 @@ void main() {
       expect(wreck.dy, lessThan(boat.dy));
     });
 
+    testWidgets('dive types the diver no longer lists follow the rest, by '
+        'label', (tester) async {
+      // Types deleted under dives that still name them: no rank, so they
+      // come after Wreck, alphabetically among themselves.
+      await seedDive('d1');
+      await repository.bulkAddDiveTypes(['d1'], ['zeta', 'wreck', 'alpha']);
+      await pump(
+        tester,
+        ['d1'],
+        extraOverrides: [
+          diveTypesProvider.overrideWith(
+            (ref) async => [
+              DiveTypeEntity(
+                id: 'wreck',
+                name: 'Wreck',
+                isBuiltIn: true,
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ],
+          ),
+        ],
+      );
+
+      final editor = editorFor('Dive Types');
+      double top(String label) => tester
+          .getTopLeft(find.descendant(of: editor, matching: find.text(label)))
+          .dy;
+      expect(top('Wreck'), lessThan(top('alpha')));
+      expect(top('alpha'), lessThan(top('zeta')));
+    });
+
     testWidgets("a bulk-added dive type takes its place in the diver's order", (
       tester,
     ) async {
