@@ -1,7 +1,6 @@
 # Media library scrubber
 
-Date: 2026-12-06. Release: v1.8.8. Issue: opened from this design once it
-is approved; the PR closes it.
+Date: 2026-12-06. Release: v1.8.8. Issue: #5449; the PR closes it.
 
 ## Intent
 
