@@ -13636,7 +13636,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveSites_bulkEdit_allSkipped =>
-      'Keiner dieser Tauchplätze kann hier bearbeitet werden: Sie gehören zu einer geteilten Tauchplatzbibliothek, die du nur lesen darfst.';
+      'Keiner dieser Tauchplätze kann hier bearbeitet werden, denn sie gehören zu einer geteilten Tauchplatzbibliothek, die du nur lesen darfst.';
 
   @override
   String get diveSites_bulkEdit_nothingToSave =>

@@ -27,6 +27,7 @@ import 'package:submersion/features/tags/presentation/widgets/tag_picker_sheet.d
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/bulk_edit/bulk_change_summary.dart';
 import 'package:submersion/shared/bulk_edit/bulk_membership_editor.dart';
+import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/forms/form_section.dart';
 import 'package:submersion/shared/widgets/forms/responsive_form_columns.dart';
 
@@ -201,10 +202,11 @@ class _SiteBulkEditPageState extends ConsumerState<SiteBulkEditPage> {
               title: Text(l10n.diveSites_bulkEdit_title(count)),
               actions: [
                 if (canSave)
-                  TextButton(
+                  AppBarTextAction(
                     key: const ValueKey('siteBulk_save'),
+                    label: l10n.common_action_save,
+                    busy: _saving,
                     onPressed: _saving ? null : _save,
-                    child: Text(l10n.common_action_save),
                   ),
               ],
             ),
