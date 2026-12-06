@@ -5370,7 +5370,7 @@
   "equipmentReport_sheet_allLocations": "Minden hely",
   "equipmentReport_sheet_showPrices": "Árak megjelenítése",
   "equipmentReport_sheet_showPricesHelp": "Vámlistához kapcsold ki",
-  "equipmentReport_sheet_includePhotos": "Fényképek hozzáadása",
+  "equipmentReport_sheet_includePhotos": "Fényképek belefoglalása",
   "equipmentReport_sheet_includePhotosHelp": "Minden tétel borítóképe a listában, utána a fényképei",
   "equipmentReport_sheet_gear": "Felszerelés",
   "equipmentReport_sheet_gearAll": "Minden felszerelés",

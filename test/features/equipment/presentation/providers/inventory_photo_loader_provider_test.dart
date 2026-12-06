@@ -2,6 +2,7 @@ import 'dart:ui' show Size;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -23,7 +24,7 @@ final _photo = MediaItem(
   equipmentId: 'reg',
   mediaType: MediaType.photo,
   sourceType: MediaSourceType.localFile,
-  filePath: '/elsewhere/p1.jpg',
+  filePath: p.join('elsewhere', 'p1.jpg'),
   takenAt: DateTime(2026),
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),

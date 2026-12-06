@@ -103,6 +103,12 @@ A new `InventoryPhotoLoader` (data layer, equipment feature), behind
   - Local files and bookmarks: `resolve()` for the original.
     `resolveThumbnail` ignores its target and serves the shared 512 px cache
     (`local_file_resolver.dart`), which is too small.
+  - Photos linked by URL (and manifest entries): the resolver answers with
+    the URL, and `fetchInventoryPhoto` downloads it with the resolver's
+    headers, a 30 s timeout and a 50 MB cap, read as a stream and dropped as
+    soon as it passes the cap. Its log lines name only the host. When the
+    fetch fails, the media store is tried as below. (Added after review: the
+    gear photo picker's URL tab makes such photos.)
   - When the native answer is unavailable (another device's photo), the media
     store runtime's `tryResolveRemote(item, thumbnail: false)` downloads the
     original.

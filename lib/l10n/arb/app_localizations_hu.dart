@@ -18810,7 +18810,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipmentReport_sheet_showPricesHelp => 'Vámlistához kapcsold ki';
 
   @override
-  String get equipmentReport_sheet_includePhotos => 'Fényképek hozzáadása';
+  String get equipmentReport_sheet_includePhotos => 'Fényképek belefoglalása';
 
   @override
   String get equipmentReport_sheet_includePhotosHelp =>

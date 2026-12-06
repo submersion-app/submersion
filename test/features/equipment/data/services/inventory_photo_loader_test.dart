@@ -59,7 +59,7 @@ MediaItem _photo(
   equipmentId: equipmentId,
   mediaType: MediaType.photo,
   sourceType: source,
-  filePath: '/photos/$id.heic',
+  filePath: p.join('photos', '$id.heic'),
   originalFilename: '$id.heic',
   takenAt: DateTime(2026),
   createdAt: DateTime(2026),
@@ -152,7 +152,7 @@ void main() {
     await loader().load([_item('reg')]);
 
     expect(local.resolved, ['f1']);
-    expect(resizes.single.sourcePath, '/photos/f1.heic');
+    expect(resizes.single.sourcePath, p.join('photos', 'f1.heic'));
     expect(resizes.single.declaredName, 'f1.heic');
   });
 
@@ -161,13 +161,13 @@ void main() {
         const UnavailableData(kind: UnavailableKind.notFound);
     remote = (item) async {
       remoteCalls.add(item.id);
-      return FileData(file: File('/store/${item.id}.jpg'));
+      return FileData(file: File(p.join('store', '${item.id}.jpg')));
     };
     photosByItem['reg'] = [_photo('f1')];
     final photos = await loader().load([_item('reg')]);
 
     expect(remoteCalls, ['f1']);
-    expect(resizes.single.sourcePath, '/store/f1.jpg');
+    expect(resizes.single.sourcePath, p.join('store', 'f1.jpg'));
     expect(photos['reg']!.photos.single.isAvailable, isTrue);
   });
 
