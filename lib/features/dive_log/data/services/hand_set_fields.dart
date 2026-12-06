@@ -224,10 +224,9 @@ class HandSetChange {
   DivesCompanion parse,
   Dive stored, {
   Iterable<HandSetChange> replace = const [],
-  Set<HandSetField> inferredEdits = const {},
 }) {
   final keys = HandSetMarks.decode(stored.handSetFields);
-  final marked = HandSetMarks.fieldsOf(keys).union(inferredEdits);
+  final marked = HandSetMarks.fieldsOf(keys);
   if (marked.isEmpty) return (companion: parse, kept: const []);
   final replacing = {
     for (final change in replace)
@@ -251,13 +250,11 @@ class HandSetChange {
   ];
   final left = keeping.fold(parse, (c, field) => field.leaveOut(c));
   final companion = _exitFollowsKeptTimes(left, stored, marked, replacing);
-  final remaining = keys
-      .union({for (final field in inferredEdits) field.name})
-      .difference({
-        for (final field in replacing)
-          if (marked.contains(field)) field.name,
-      });
-  if (remaining.length != keys.length || !remaining.containsAll(keys)) {
+  final remaining = keys.difference({
+    for (final field in replacing)
+      if (marked.contains(field)) field.name,
+  });
+  if (remaining.length != keys.length) {
     return (
       companion: companion.copyWith(
         handSetFields: Value(HandSetMarks.encode(remaining)),

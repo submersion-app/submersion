@@ -36,8 +36,6 @@ import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart'
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart'
     show TankPressureSample;
 import 'package:submersion/features/dive_log/domain/entities/profile_series_revision.dart';
-import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
-    as series;
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/hydrotank_role_upgrade.dart';
 import 'package:submersion/features/dive_log/domain/services/source_ownership.dart';
@@ -262,8 +260,7 @@ class ReparseService {
       final computerId = sourceRow.computerId;
       if (ownsStrand) {
         if (replayingRaw) {
-          await _checkProfileCoverage(
-            diveId,
+          _checkProfileCoverage(
             parsed,
             series,
             keptEdits.ids,
@@ -315,9 +312,6 @@ class ReparseService {
           beneathEdit: beneathEdit,
           surfacePressure: filledSurfacePressure,
           replaceHandSet: replaceHandSet,
-          inferredEdits: replayingRaw
-              ? _legacyEdits(diveRow, originalSource)
-              : const {},
           preserveStart: replayingRaw && originalSource.entryTime != null,
         );
       } else if (filledSurfacePressure != null) {
@@ -367,24 +361,41 @@ class ReparseService {
       final rewritesTanks = resolvedTanks.isNotEmpty;
       final rewritesSwitches = rewritesTanks && !keepsSwitches;
 
+      // The cylinders of this source's pressure series, each with its first
+      // reading, read before the series go: the cylinders this source's
+      // pressure already sat on tell which one is the transmitter's (#5151).
+      var seriesStarts = const <String, double?>{};
       if (rewritesEvents) {
         // Tombstoned: a peer's import only upserts these, so a row removed
         // here without one would linger there beside its re-inserted copy.
         // The diver's own events are not the parse's to replace (#4109).
-        if (!replayingRaw) {
+        // A re-parse replaces the computer's events, switches and pressure
+        // series outright, so a parser fix can also remove a false record.
+        await _deleteAndTombstone(
+          'diveProfileEvents',
+          await nonUserEventIds(db, diveId),
+          diveId: diveId,
+        );
+        if (rewritesSwitches) {
           await _deleteAndTombstone(
-            'diveProfileEvents',
-            await nonUserEventIds(db, diveId),
+            'gasSwitches',
+            await _idsOf(db.gasSwitches, diveId),
             diveId: diveId,
           );
         }
-        // Merge events from an archived recording by their recorded identity.
+        if (rewritesTanks) {
+          seriesStarts = await _seriesStartsOf(
+            diveId,
+            sourceId: sourceRow.id,
+            computerId: computerId,
+          );
+          await _tankSeries.deleteForDive(diveId);
+        }
         await _insertEvents(
           diveId: diveId,
           computerId: computerId,
           parsed: parsed,
           now: now,
-          keepExisting: replayingRaw,
         );
       }
 
@@ -398,31 +409,15 @@ class ReparseService {
         // Resolved once: the bailout claim reads them, and so does the
         // switch rewrite below.
         final switches = resolveGasSwitches(parsed);
-        final storedSwitches = await (db.select(
-          db.gasSwitches,
-        )..where((t) => t.diveId.equals(diveId))).get();
-        final switchTimes = {for (final sw in switches) sw.timeSeconds};
+        // The cylinders the dive's stored switches name. On a dive whose
+        // list the diver edited these are still here; otherwise the rows
+        // were just deleted above and the set is empty.
         final switchedTankIds = {
-          for (final row in storedSwitches)
-            if (keepsSwitches ||
-                (replayingRaw && !switchTimes.contains(row.timestamp)))
-              row.tankId,
-        };
-        final priorSeries = (await _tankSeries.getSeriesForDive(diveId))
-            .where(
-              (s) =>
-                  s.sourceId == sourceRow.id ||
-                  (s.sourceId == null &&
-                      (s.computerId == null || s.computerId == computerId)),
-            )
-            .toList();
-        final seriesStarts = <String, double?>{};
-        for (final row in priorSeries) {
-          seriesStarts.putIfAbsent(
+          for (final row in await (db.select(
+            db.gasSwitches,
+          )..where((t) => t.diveId.equals(diveId))).get())
             row.tankId,
-            () => row.samples.firstOrNull?.pressure,
-          );
-        }
+        };
         final tankIdsByIndex = await _carryOverTanks(
           diveId: diveId,
           computerId: computerId,
@@ -431,7 +426,6 @@ class ReparseService {
           switches: switches,
           switchedTankIds: switchedTankIds,
           seriesStarts: seriesStarts,
-          replayingRaw: replayingRaw,
         );
         // A tank this parse gained is new, with no source yet (v251, issue
         // #2716); a single-source dive's one source is it.
@@ -441,26 +435,14 @@ class ReparseService {
           diveId,
           now: now.millisecondsSinceEpoch,
         );
-        if (!replayingRaw) await _tankSeries.deleteForDive(diveId);
         await _replaceTankPressureProfiles(
           diveId: diveId,
           computerId: computerId,
           sourceId: sourceRow.id,
-          priorSeries: replayingRaw ? priorSeries : const [],
-          replayingRaw: replayingRaw,
           parsed: parsed,
           tankIdsByIndex: tankIdsByIndex,
         );
         if (rewritesSwitches) {
-          final replacedTimes = {
-            for (final sw in switches)
-              if (tankIdsByIndex.containsKey(sw.toTankIndex)) sw.timeSeconds,
-          };
-          await _deleteAndTombstone('gasSwitches', [
-            for (final row in storedSwitches)
-              if (!replayingRaw || replacedTimes.contains(row.timestamp))
-                row.id,
-          ], diveId: diveId);
           await _insertGasSwitches(
             diveId: diveId,
             computerId: computerId,
@@ -553,6 +535,7 @@ class ReparseService {
     final diveRow = await (db.select(
       db.dives,
     )..where((t) => t.id.equals(diveId))).getSingle();
+    if (HandSetMarks.decode(diveRow.handSetFields).isEmpty) return const [];
     final sourceRows = await (db.select(
       db.diveDataSources,
     )..where((t) => t.diveId.equals(diveId))).get();
@@ -574,54 +557,21 @@ class ReparseService {
       surfacePressure: null,
       preserveStart: sourceRow.rawData != null && sourceRow.entryTime != null,
     );
-    return keepHandSetFields(
-      companion,
-      diveRow,
-      inferredEdits: sourceRow.rawData != null
-          ? _legacyEdits(diveRow, sourceRow)
-          : const {},
-    ).kept;
+    return keepHandSetFields(companion, diveRow).kept;
   }
 
-  /// Older dive rows lack edit marks. Differences from the source snapshot
-  /// can be diver corrections or values supplied by another import.
-  static Set<HandSetField> _legacyEdits(Dive dive, DiveDataSourcesData source) {
-    return {
-      if (dive.waterTemp != null && dive.waterTemp != source.waterTemp)
-        HandSetField.waterTemp,
-      if (source.maxDepth != null && dive.maxDepth != source.maxDepth)
-        HandSetField.maxDepth,
-      if (source.avgDepth != null && dive.avgDepth != source.avgDepth)
-        HandSetField.avgDepth,
-      if (source.duration != null && dive.runtime != source.duration)
-        HandSetField.runtime,
-      if (source.exitTime != null &&
-          dive.exitTime != null &&
-          dive.exitTime != source.exitTime!.millisecondsSinceEpoch)
-        HandSetField.exitTime,
-      if (dive.gradientFactorLow != null &&
-          dive.gradientFactorLow != source.gradientFactorLow)
-        HandSetField.gradientFactorLow,
-      if (dive.gradientFactorHigh != null &&
-          dive.gradientFactorHigh != source.gradientFactorHigh)
-        HandSetField.gradientFactorHigh,
-      if (dive.decoAlgorithm != null &&
-          dive.decoAlgorithm != source.decoAlgorithm)
-        HandSetField.decoAlgorithm,
-      if (dive.decoConservatism != null) HandSetField.decoConservatism,
-      if (dive.diluentO2 != null) HandSetField.diluent,
-    };
-  }
-
-  Future<void> _checkProfileCoverage(
-    String diveId,
+  /// Throws, before anything is written, when replaying the archive gave a
+  /// profile that cannot be whole: times that run backwards, a depth that is
+  /// not a number, or no depth at all on a dive whose source has one. A
+  /// shorter profile is not refused: a parser fix can rightly trim one.
+  void _checkProfileCoverage(
     pigeon.ParsedDive parsed,
     List<ProfileSeriesIdentity> series,
     Set<String> keptIds,
     Set<String> parentRecordings,
     DiveDataSourcesData source,
     List<({String id, String? computerId})> sources,
-  ) async {
+  ) {
     final recordings = {
       for (final s in series)
         if ((!keptIds.contains(s.id) || parentRecordings.contains(s.id)) &&
@@ -648,23 +598,6 @@ class ReparseService {
     }
     if (!hasDepth && (source.maxDepth ?? 0) > 0) {
       throw incompleteProfile;
-    }
-    final offset = source.timeOffsetSeconds ?? 0;
-    final start = parsed.samples.first.timeSeconds + offset;
-    final end = parsed.samples.last.timeSeconds + offset;
-    for (final span in await _profileSeries.getSpansForDive(diveId)) {
-      if (!recordings.contains(span.id) ||
-          span.endTimestamp <= span.startTimestamp) {
-        continue;
-      }
-      // Allow a few seconds of rounding or an endpoint convention change.
-      // A saved underwater span should never collapse to one timestamp.
-      const tolerance = 10;
-      if (end <= start ||
-          start > span.startTimestamp + tolerance ||
-          end < span.endTimestamp - tolerance) {
-        throw incompleteProfile;
-      }
     }
   }
 
@@ -901,7 +834,6 @@ class ReparseService {
     required bool beneathEdit,
     required double? surfacePressure,
     required Iterable<HandSetChange> replaceHandSet,
-    required Set<HandSetField> inferredEdits,
     required bool preserveStart,
   }) async {
     final guarded = keepHandSetFields(
@@ -916,7 +848,6 @@ class ReparseService {
       ),
       diveRow,
       replace: replaceHandSet,
-      inferredEdits: inferredEdits,
     );
     await (db.update(
       db.dives,
@@ -1250,22 +1181,8 @@ class ReparseService {
     required String? computerId,
     required pigeon.ParsedDive parsed,
     required DateTime now,
-    required bool keepExisting,
   }) async {
     if (parsed.events.isEmpty) return;
-    final t = db.diveProfileEvents;
-    final existing = keepExisting
-        ? await (db.select(t)..where(
-                (r) =>
-                    r.diveId.equals(diveId) &
-                    r.source.equals(EventSource.imported.name),
-              ))
-              .get()
-        : const [];
-    final matching = {
-      for (final row in existing)
-        (row.timestamp, row.eventType, row.value): row,
-    };
     final nowMs = now.millisecondsSinceEpoch;
     await db.batch((batch) {
       for (final e in parsed.events) {
@@ -1274,26 +1191,8 @@ class ReparseService {
           flags: int.tryParse(e.data?['flags'] ?? ''),
         );
         if (eventType == null) continue;
-        final value = double.tryParse(e.data?['value'] ?? '');
-        final previous = matching[(e.timeSeconds, eventType, value)];
-        final depth = eventDepthAtTime(
-          parsed.samples,
-          e.timeSeconds,
-          time: (s) => s.timeSeconds,
-          depth: (s) => s.depthMeters,
-        );
-        if (previous != null) {
-          if (previous.depth == null && depth != null) {
-            batch.update(
-              t,
-              DiveProfileEventsCompanion(depth: Value(depth)),
-              where: (r) => r.id.equals(previous.id),
-            );
-          }
-          continue;
-        }
         batch.insert(
-          t,
+          db.diveProfileEvents,
           DiveProfileEventsCompanion(
             id: Value(_uuid.v4()),
             diveId: Value(diveId),
@@ -1301,9 +1200,17 @@ class ReparseService {
             timestamp: Value(e.timeSeconds),
             eventType: Value(eventType),
             severity: Value(_eventSeverity(eventType)),
-            source: const Value('imported'),
-            depth: Value(previous?.depth ?? depth),
-            value: Value(value),
+            source: const Value('imported'), // native DC events are imports
+            // Where the profile was at the event, as a download places it.
+            depth: Value(
+              eventDepthAtTime(
+                parsed.samples,
+                e.timeSeconds,
+                time: (s) => s.timeSeconds,
+                depth: (s) => s.depthMeters,
+              ),
+            ),
+            value: Value(double.tryParse(e.data?['value'] ?? '')),
             createdAt: Value(nowMs),
           ),
         );
@@ -1349,6 +1256,27 @@ class ReparseService {
     });
   }
 
+  /// The cylinders of [diveId] carrying a pressure series of this source
+  /// (written by [sourceId], or, for a series from before sources were
+  /// recorded, by [computerId]), each with the first pressure of its
+  /// earliest series, or null when that series has no sample.
+  Future<Map<String, double?>> _seriesStartsOf(
+    String diveId, {
+    required String sourceId,
+    required String? computerId,
+  }) async {
+    final series = await _tankSeries.getSeriesForDive(diveId);
+    final starts = <String, double?>{};
+    for (final s in series) {
+      final ours =
+          s.sourceId == sourceId ||
+          (s.sourceId == null && s.computerId == computerId);
+      if (!ours || starts.containsKey(s.tankId)) continue;
+      starts[s.tankId] = s.samples.isEmpty ? null : s.samples.first.pressure;
+    }
+    return starts;
+  }
+
   /// Re-creates/updates dive_tanks from the parse's [resolvedTanks] and
   /// returns a map of tank index -> tank row id, used to attach tank pressure
   /// profiles.
@@ -1360,7 +1288,6 @@ class ReparseService {
     required List<GasSwitchEvent> switches,
     required Set<String> switchedTankIds,
     required Map<String, double?> seriesStarts,
-    required bool replayingRaw,
   }) async {
     final tankIdsByIndex = <int, String>{};
     // Get existing tanks
@@ -1399,8 +1326,6 @@ class ReparseService {
       seriesStarts: seriesStarts,
     );
     final matchedIds = {for (final row in matches.values) row.id};
-    final rawByIndex = {for (final t in parsed.tanks) t.index: t};
-    final resolvedByIndex = {for (final t in resolvedTanks) t.index: t};
 
     // The parse before the registry: whether a role came from the
     // transmitter's name is a fact about the computer's data, which a
@@ -1446,8 +1371,7 @@ class ReparseService {
           storedRoleSource: existing.roleSource,
           parsedRole: computerRoles[index],
         ) ||
-        (!replayingRaw &&
-            parsedByIndex[index] != null &&
+        (parsedByIndex[index] != null &&
             roleGuessedForCorrectedGas(existing, parsedByIndex[index]!));
 
     // With the diver's switch on, sort the stored rows of unused open-circuit
@@ -1532,46 +1456,15 @@ class ReparseService {
 
     // Claimed cylinders are gone from [claim.tanks]; a role overlaid above
     // is only on rows whose role this loop leaves alone.
+    final newTankOrders = <int>{};
     for (final tank in unused.tanks) {
+      newTankOrders.add(tank.index);
       final existing = matches[tank.index];
       if (existing != null) {
         tankIdsByIndex[tank.index] = existing.id;
         final parsedRole = tank.role ?? TankRole.backGas.name;
         final isComputers = roleIsComputers(existing, tank.index);
-        final raw = rawByIndex[tank.index];
-        final surfacing = resolvedByIndex[tank.index]?.surfacingEnd;
-        // Raw pressure or either surfacing setting identifies a value that
-        // the importer could have written. A different stored value may
-        // have come from the diver's gauge.
-        final updateStart =
-            !replayingRaw ||
-            existing.startPressure == null ||
-            existing.startPressure == raw?.startPressureBar;
-        final updateEnd =
-            !replayingRaw ||
-            existing.endPressure == null ||
-            existing.endPressure == raw?.endPressureBar ||
-            existing.endPressure == surfacing?.asLogged ||
-            existing.endPressure == surfacing?.atSurfacing;
-        // A transmitter with no gas link historically received the
-        // resolver's fallback mix. Upgrade that default when the specific
-        // mix becomes available, preserving a diver's recorded analysis.
-        final fallbackOxygen = existing.tankRole == TankRole.oxygenSupply.name
-            ? 100.0
-            : 21.0;
-        final keepBailoutAnalysis =
-            existing.tankRole == TankRole.bailout.name &&
-            tank.transmitterSerial == null &&
-            tank.startPressure == null &&
-            _isDiverEdited(existing, tank);
-        final upgradeMix =
-            !keepBailoutAnalysis &&
-            tank.mixRecorded &&
-            (!replayingRaw ||
-                (raw != null &&
-                    !parsed.gasMixes.any((g) => g.index == raw.gasMixIndex) &&
-                    existing.o2Percent == fallbackOxygen &&
-                    existing.hePercent == 0));
+        // Update existing tank: overwrite computer fields, preserve user fields
         await (db.update(
           db.diveTanks,
         )..where((t) => t.id.equals(existing.id))).write(
@@ -1584,25 +1477,26 @@ class ReparseService {
                 ? Value(tank.volumeLiters)
                 : const Value.absent(),
             workingPressure: const Value.absent(),
-            startPressure: updateStart
-                ? Value.absentIfNull(tank.startPressure)
-                : const Value.absent(),
-            endPressure: updateEnd
-                ? Value.absentIfNull(tank.endPressure)
-                : const Value.absent(),
-            o2Percent: upgradeMix
+            // Same rule as volume: a dive computer with no air integration
+            // resolves a tank (its configured gas mix) but never reports a
+            // pressure, so the diver's own manually-entered start/end
+            // pressure would otherwise be nulled out by every re-parse.
+            startPressure: Value.absentIfNull(tank.startPressure),
+            endPressure: Value.absentIfNull(tank.endPressure),
+            // A mix the resolver invented (a transmitter the computer never
+            // linked to a gas) never replaces the stored one: that would put
+            // a bailout the diver fixed back on 100% O2 (#3307).
+            o2Percent: tank.mixRecorded
                 ? Value(tank.o2Percent)
                 : const Value.absent(),
-            hePercent: upgradeMix
+            hePercent: tank.mixRecorded
                 ? Value(tank.hePercent)
                 : const Value.absent(),
             // The transmitter serial is computer-owned and written
             // unconditionally, so a re-parse is how a tank downloaded
             // before the serial was stored gains it (and a parse that stops
             // reporting one clears the stale value).
-            transmitterSerial: replayingRaw
-                ? Value.absentIfNull(tank.transmitterSerial)
-                : Value(tank.transmitterSerial),
+            transmitterSerial: Value(tank.transmitterSerial),
             // A fresh clock, so a peer's newer copy cannot take the cleared
             // serial back, nor this write's values (#2644).
             hlc: Value(await _sync.issueRowClock()),
@@ -1651,36 +1545,44 @@ class ReparseService {
       }
     }
 
-    final deletedIds = <String>{};
-    // Reading fewer cylinders from the same bytes cannot establish that a
-    // cylinder disappeared. Only remove a positively identified merge or
-    // a gas the diver's unused-gas setting explicitly omits.
-    for (final index in {...claim.remappedIndices.keys, ...unused.dropped}) {
+    // Delete the computer's tanks that exist in DB but were neither matched
+    // nor kept by order (the pre-v200 rule). A row with no source index that
+    // the parse did not match is the diver's own cylinder, or a pre-v200 row
+    // the parse never matched, which cannot be told apart: both are kept
+    // (issue #32), so a re-parse never takes a cylinder the diver added.
+    // A stored cylinder a transmitter claimed is merged into it, so it goes
+    // even though this parse matched it. A row the parse did not match keeps
+    // the pre-v200 rule: its order still counts as taken.
+    newTankOrders.addAll(claim.remappedIndices.keys);
+    // A row sitting at a dropped gas's order is never caught by the pre-v200
+    // rule below; the gas's own rows are deleted here instead, since they
+    // were matched and the loop below skips matched rows.
+    newTankOrders.addAll(unused.dropped);
+    for (final index in unused.dropped) {
       final row = matches[index];
-      if (row == null || switchedTankIds.contains(row.id)) continue;
-      if (unused.dropped.contains(index) && row.sourceTankIndex != index) {
-        continue;
-      }
+      if (row == null || row.sourceTankIndex != index) continue;
       await (db.delete(db.diveTanks)..where((t) => t.id.equals(row.id))).go();
       await _sync.logDeletion(entityType: 'diveTanks', recordId: row.id);
-      deletedIds.add(row.id);
     }
-    if (!replayingRaw) {
-      final occupiedOrders = {
-        for (final t in unused.tanks) t.index,
-        ...claim.remappedIndices.keys,
-        ...unused.dropped,
-      };
-      for (final row in existingTanks) {
-        if (row.sourceTankIndex == null ||
-            matchedIds.contains(row.id) ||
-            deletedIds.contains(row.id) ||
-            switchedTankIds.contains(row.id) ||
-            occupiedOrders.contains(row.tankOrder)) {
-          continue;
-        }
-        await (db.delete(db.diveTanks)..where((t) => t.id.equals(row.id))).go();
-        await _sync.logDeletion(entityType: 'diveTanks', recordId: row.id);
+    final claimedIds = {
+      for (final index in claim.remappedIndices.keys)
+        if (matches[index] != null) matches[index]!.id,
+    };
+    for (final existing in existingTanks) {
+      final claimed = claimedIds.contains(existing.id);
+      if (matchedIds.contains(existing.id) && !claimed) continue;
+      if (!matchedIds.contains(existing.id) &&
+          existing.sourceTankIndex == null) {
+        continue;
+      }
+      // A cylinder a stored switch names was breathed: the switch would
+      // cascade away with the row (issue #32).
+      if (switchedTankIds.contains(existing.id)) continue;
+      if (claimed || !newTankOrders.contains(existing.tankOrder)) {
+        await (db.delete(
+          db.diveTanks,
+        )..where((t) => t.id.equals(existing.id))).go();
+        await _sync.logDeletion(entityType: 'diveTanks', recordId: existing.id);
       }
     }
 
@@ -1709,13 +1611,12 @@ class ReparseService {
   /// each tank's start/end pressure from the profile when the parsed tank
   /// summary lacks explicit values (air-integrated transmitters store pressure
   /// in the sample stream, not the tank header). Mirrors the download path so
-  /// preserves stored samples when the new parse has no reading for their time.
+  /// re-parsing does not drop tank pressure. tankPressureProfiles for this dive
+  /// were already cleared by the single-source replace step above.
   Future<void> _replaceTankPressureProfiles({
     required String diveId,
     required String? computerId,
     required String sourceId,
-    required List<series.TankPressureSeries> priorSeries,
-    required bool replayingRaw,
     required pigeon.ParsedDive parsed,
     required Map<int, String> tankIdsByIndex,
   }) async {
@@ -1739,18 +1640,12 @@ class ReparseService {
     for (final entry in pressuresByTank.entries) {
       final tankId = tankIdsByIndex[entry.key];
       if (tankId == null || entry.value.isEmpty) continue;
-      final prior = priorSeries.where((s) => s.tankId == tankId).toList();
-      final timestamps = {for (final p in entry.value) p.timestamp};
-      await _tankSeries.deleteByIds([for (final s in prior) s.id]);
       await _tankSeries.insertSeries(
         diveId: diveId,
         tankId: tankId,
         computerId: computerId,
         sourceId: sourceId,
         samples: [
-          for (final s in prior)
-            for (final p in s.samples)
-              if (!timestamps.contains(p.timestamp)) p,
           for (final point in entry.value)
             TankPressureSample(
               timestamp: point.timestamp,
@@ -1786,32 +1681,16 @@ class ReparseService {
       final readings = [
         for (final p in entry.value) (t: p.timestamp, bar: p.pressure),
       ];
-      final logged = cleanSeriesEndpoints(readings);
-      final surfaced = seriesEndpointsAtSurfacing(readings, depths: depths);
-      final endpoints = trimTankPressureAtSurfacing ? surfaced : logged;
+      final endpoints = trimTankPressureAtSurfacing
+          ? seriesEndpointsAtSurfacing(readings, depths: depths)
+          : cleanSeriesEndpoints(readings);
       if (endpoints == null) continue;
-      final row = await (db.select(
-        db.diveTanks,
-      )..where((t) => t.id.equals(tankId))).getSingle();
-      final fillStart =
-          needStart &&
-          (!replayingRaw ||
-              row.startPressure == null ||
-              row.startPressure == readings.first.bar);
-      final fillEnd =
-          needEnd &&
-          (!replayingRaw ||
-              row.endPressure == null ||
-              row.endPressure == logged?.end ||
-              row.endPressure == surfaced?.end ||
-              row.endPressure == readings.last.bar);
-      if (!fillStart && !fillEnd) continue;
       await (db.update(db.diveTanks)..where((t) => t.id.equals(tankId))).write(
         DiveTanksCompanion(
-          startPressure: fillStart
+          startPressure: needStart
               ? Value(endpoints.start)
               : const Value.absent(),
-          endPressure: fillEnd ? Value(endpoints.end) : const Value.absent(),
+          endPressure: needEnd ? Value(endpoints.end) : const Value.absent(),
           hlc: Value(await _sync.issueRowClock()),
         ),
       );

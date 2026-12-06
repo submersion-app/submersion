@@ -187,9 +187,9 @@ void main() {
       expect(empty, isEmpty);
     });
 
-    test('an unmarked legacy temperature is offered for review', () async {
+    test('a dive with nothing marked would lose nothing', () async {
       await db.customStatement('UPDATE dives SET hand_set_fields = NULL');
-      expect((await preview('src-1')).single.field, HandSetField.waterTemp);
+      expect(await preview('src-1'), isEmpty);
     });
   });
 }

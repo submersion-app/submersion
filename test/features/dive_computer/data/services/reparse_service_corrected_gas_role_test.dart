@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +55,9 @@ void main() {
             computerId: const Value('comp-1'),
             isPrimary: const Value(true),
             sourceFormat: const Value('dive_computer'),
+            // A dive is only re-parsed from its archived bytes, so the test
+            // stores them: the path production runs (PR 5403 review).
+            rawData: Value(Uint8List.fromList(List.filled(64, 0xAB))),
             importedAt: Value(now),
             createdAt: Value(now),
           ),

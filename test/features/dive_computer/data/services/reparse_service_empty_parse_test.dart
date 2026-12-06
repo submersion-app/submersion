@@ -177,7 +177,7 @@ void main() {
   );
 
   test(
-    'keeps a temperature correction made before hand-set tracking',
+    'replaces an unmarked temperature: only a Save marks a value (#4909)',
     () async {
       await db.customStatement('UPDATE dives SET water_temp = 26');
       final parsed = parsedWith(
@@ -195,18 +195,50 @@ void main() {
         'dive-1',
         parseFn: returning(parsed),
       );
-      expect(preview.map((c) => c.storedValue), contains(26));
+      expect(preview, isEmpty);
       await service.reparseDive('dive-1', parseFn: returning(parsed));
-      expect((await db.select(db.dives).getSingle()).waterTemp, 26);
-      expect((await db.select(db.diveDataSources).getSingle()).waterTemp, 22);
-      await service.reparseDive(
-        'dive-1',
-        parseFn: returning(parsed),
-        replaceHandSet: preview,
-      );
-      expect((await db.select(db.dives).getSingle()).waterTemp, 22);
+      final dive = await db.select(db.dives).getSingle();
+      expect(dive.waterTemp, 22);
+      expect(dive.handSetFields, isNull);
     },
   );
+
+  test('accepts a parse that ends before the stored profile', () async {
+    // A parser fix can rightly trim trailing surface samples.
+    final shorter = parsedWith(
+      durationSeconds: 2400,
+      maxDepthMeters: 31.5,
+      samples: [
+        pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0),
+        pigeon.ProfileSample(timeSeconds: 600, depthMeters: 31.5),
+        pigeon.ProfileSample(timeSeconds: 2400, depthMeters: 0),
+      ],
+    );
+    final result = await service.reparseDive(
+      'dive-1',
+      parseFn: returning(shorter),
+    );
+    expect(result.errors, isEmpty);
+    expect((await db.select(db.dives).getSingle()).runtime, 2400);
+  });
+
+  test('refuses a profile whose times run backwards', () async {
+    final scrambled = parsedWith(
+      durationSeconds: 2880,
+      maxDepthMeters: 31.5,
+      samples: [
+        pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0),
+        pigeon.ProfileSample(timeSeconds: 600, depthMeters: 31.5),
+        pigeon.ProfileSample(timeSeconds: 300, depthMeters: 20),
+      ],
+    );
+    final result = await service.reparseDive(
+      'dive-1',
+      parseFn: returning(scrambled),
+    );
+    expect(result.errors, isNotEmpty);
+    await expectUntouched();
+  });
 
   test(
     'keeps a valid GPS fix and interpolates depth for a computer bookmark',
@@ -304,7 +336,7 @@ void main() {
   );
 
   test(
-    'archived events keep their identity and stored depth on repeated reparses',
+    'replaces archived events, so one the parser no longer reads goes',
     () async {
       await db.customStatement(
         "INSERT INTO dive_profile_events (id,dive_id,timestamp,event_type,depth,created_at) "
@@ -328,8 +360,8 @@ void main() {
         expect(result.errors, isEmpty);
         final events = await db.select(db.diveProfileEvents).get();
         expect(
-          {for (final e in events) e.id: e.depth},
-          {'bookmark': 15, 'alarm': 31.5},
+          [for (final e in events) (e.timestamp, e.eventType, e.depth)],
+          [(300, 'bookmark', 15.75)],
         );
       }
     },

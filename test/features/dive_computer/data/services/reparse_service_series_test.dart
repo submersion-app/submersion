@@ -358,25 +358,26 @@ void main() {
     });
 
     test(
-      'preserves the corrected mix, start pressure and missing sample',
+      'an unmarked cylinder takes the parse and its series is replaced',
       () async {
+        // A parser fix reads 21% and 200 bar where the old parse stored 32%
+        // and 215: with no mark from the diver's Save, the fix lands (#5057).
         await seedTanks();
         await apply(reading());
         final row = await (db.select(
           db.diveTanks,
         )..where((t) => t.id.equals('tank-0'))).getSingle();
-        expect(row.o2Percent, 32);
-        expect(row.startPressure, 215);
+        expect(row.o2Percent, 21);
+        expect(row.startPressure, 200);
         final series = (await tankSeries.getSeriesForDive('dive-1')).single;
         expect(series.samples.map((s) => (s.timestamp, s.pressure)), [
           (0, 200),
-          (15, 180),
         ]);
       },
     );
 
     test(
-      'a partial parse retains the missing cylinder, switch and series',
+      'a parse without a computer cylinder drops it, its switch and series',
       () async {
         await seedTanks();
         await (db.update(
@@ -401,15 +402,10 @@ void main() {
         await apply(reading(pressure: false));
         expect(
           (await db.select(db.diveTanks).get()).map((t) => t.id),
-          contains('stage'),
+          isNot(contains('stage')),
         );
-        expect((await db.select(db.gasSwitches).get()).single.id, 'sw');
-        expect(
-          (await tankSeries.getSeriesForDive(
-            'dive-1',
-          )).single.samples.single.pressure,
-          180,
-        );
+        expect(await db.select(db.gasSwitches).get(), isEmpty);
+        expect(await tankSeries.getSeriesForDive('dive-1'), isEmpty);
       },
     );
   });
