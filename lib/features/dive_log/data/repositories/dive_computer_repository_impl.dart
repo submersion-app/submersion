@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/profile/event_depth_at_time.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/features/dive_log/data/services/orphaned_source_relinker.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
@@ -2387,7 +2388,12 @@ class DiveComputerRepository {
             if (eventType == null) continue;
 
             // Find depth at event time from profile points
-            final depthAtEvent = _findDepthAtTime(points, event.timestamp);
+            final depthAtEvent = eventDepthAtTime(
+              points,
+              event.timestamp,
+              time: (p) => p.timestamp,
+              depth: (p) => p.depth,
+            );
 
             batch.insert(
               _db.diveProfileEvents,
@@ -3046,46 +3052,6 @@ class DiveComputerRepository {
   /// Time-weighted mean depth of [points], or null without any.
   double? _meanDepthOf(List<ProfilePointData> points) =>
       timeWeightedMean(points, time: (p) => p.timestamp, value: (p) => p.depth);
-
-  /// Find the depth at a given timestamp by interpolating between profile
-  /// points.
-  ///
-  /// Returns the depth of the closest point, or null if no points exist.
-  double? _findDepthAtTime(List<ProfilePointData> points, int timestamp) {
-    if (points.isEmpty) return null;
-
-    // Find the two bracketing points
-    ProfilePointData? before;
-    ProfilePointData? after;
-
-    for (final point in points) {
-      if (point.timestamp <= timestamp) {
-        before = point;
-      }
-      if (point.timestamp >= timestamp && after == null) {
-        after = point;
-      }
-    }
-
-    // Exact match or only one side available
-    if (before != null && before.timestamp == timestamp) {
-      return before.depth;
-    }
-    if (after != null && after.timestamp == timestamp) {
-      return after.depth;
-    }
-
-    // Interpolate between the two points
-    if (before != null && after != null) {
-      final timeDelta = after.timestamp - before.timestamp;
-      if (timeDelta == 0) return before.depth;
-      final fraction = (timestamp - before.timestamp) / timeDelta;
-      return before.depth + (after.depth - before.depth) * fraction;
-    }
-
-    // Only one side available
-    return (before ?? after)?.depth;
-  }
 }
 
 /// Data class for importing profile points

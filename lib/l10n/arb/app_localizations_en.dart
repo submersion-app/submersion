@@ -42223,6 +42223,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get handSetReview_resyncAction => 'Resync';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Cylinder $number: Gas mix';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Cylinder $number: Start pressure';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Cylinder $number: End pressure';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Cylinder $number: Volume';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Dive updated from the original file';
 

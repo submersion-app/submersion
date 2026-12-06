@@ -2698,6 +2698,9 @@ class DiveRepository {
                 surfaceBreathingDuration: Value(
                   tank.surfaceBreathingDuration?.inSeconds,
                 ),
+                // A restored backup brings the values the diver set by
+                // hand with it (issue #5057); an edit never rewrites them.
+                handSetFields: Value(tank.handSetFields),
               ),
             );
           }
@@ -5433,6 +5436,7 @@ class DiveRepository {
                     )
                   : null,
               roleSource: TankRoleSource.fromName(t.roleSource),
+              handSetFields: t.handSetFields,
               order: t.tankOrder,
               presetName: t.presetName,
               computerId: t.computerId,
@@ -5909,6 +5913,7 @@ class DiveRepository {
                 )
               : null,
           roleSource: TankRoleSource.fromName(t.roleSource),
+          handSetFields: t.handSetFields,
           order: t.tankOrder,
           presetName: t.presetName,
           computerId: t.computerId,

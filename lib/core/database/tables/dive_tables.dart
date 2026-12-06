@@ -306,6 +306,12 @@ class DiveTanks extends Table {
   /// tank_pressure_series row, whose end was read off the gauge. Null when
   /// none was entered.
   IntColumn get surfaceBreathingDuration => integer().nullable()();
+
+  /// v418: the cylinder values the diver set by hand, kept on re-parse
+  /// (issue #5057, the dive-level marks of v382 for cylinders). A JSON list
+  /// of CylinderHandSetField keys, written by the dive page's Save; null
+  /// when none is marked.
+  TextColumn get handSetFields => text().nullable()();
   TextColumn get tankMaterial =>
       text().nullable()(); // aluminum, steel, carbonFiber
   TextColumn get tankName =>

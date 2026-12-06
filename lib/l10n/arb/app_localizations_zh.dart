@@ -40337,6 +40337,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get handSetReview_resyncAction => '重新同步';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return '气瓶 $number：混合气';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return '气瓶 $number：初始压力';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return '气瓶 $number：最终压力';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return '气瓶 $number：容积';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => '潜水记录已根据原始文件更新';
 
   @override

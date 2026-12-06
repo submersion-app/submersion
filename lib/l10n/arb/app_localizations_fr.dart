@@ -43030,6 +43030,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get handSetReview_resyncAction => 'Resynchroniser';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Bloc $number : mélange gazeux';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Bloc $number : pression initiale';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Bloc $number : pression finale';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Bloc $number : volume';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Plongée mise à jour à partir du fichier original';
 

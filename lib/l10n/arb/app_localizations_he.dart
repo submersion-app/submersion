@@ -41891,6 +41891,26 @@ class AppLocalizationsHe extends AppLocalizations {
   String get handSetReview_resyncAction => 'סנכרן מחדש';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'בלון $number: תערובת גז';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'בלון $number: לחץ התחלתי';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'בלון $number: לחץ סופי';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'בלון $number: נפח';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => 'הצלילה עודכנה מהקובץ המקורי';
 
   @override

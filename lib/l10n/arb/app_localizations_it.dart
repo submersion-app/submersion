@@ -42936,6 +42936,26 @@ class AppLocalizationsIt extends AppLocalizations {
   String get handSetReview_resyncAction => 'Risincronizza';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Bombola $number: miscela';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Bombola $number: pressione iniziale';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Bombola $number: pressione finale';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Bombola $number: volume';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Immersione aggiornata dal file originale';
 
