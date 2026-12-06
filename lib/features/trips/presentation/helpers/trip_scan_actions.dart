@@ -120,11 +120,21 @@ Future<TripPhotoChoice?> chooseTripPhotos(
       return null;
     }
 
+    // A photo the sitting holds has no stored row to move, and one stored
+    // with no capture time has only its import time to place it by.
+    final undated = await ref.read(tripMediaRepositoryProvider).undatedMediaIds(
+      [
+        for (final m in linked)
+          if (m.diveId == null && m.tripId != null) m.id,
+      ],
+    );
     if (!context.mounted) return null;
     final dialogResult = await showScanResultsDialog(
       context: context,
-      // A photo the sitting holds has no stored row to move.
-      scanResult: withStoredMovesOnly(result, {for (final m in linked) m.id}),
+      scanResult: withStoredMovesOnly(result, {
+        for (final m in linked)
+          if (!undated.contains(m.id)) m.id,
+      }),
     );
 
     if (dialogResult.confirmed != true) return null;
@@ -151,9 +161,10 @@ Future<TripPhotoChoice?> chooseTripPhotos(
   }
 }
 
-/// [result] with only the moves of stored trip photos ([storedIds]): a
-/// photo a sitting holds from an earlier Scan has no stored row to move
-/// (issue #1746). A dive left with none is dropped.
+/// [result] with only the moves of [storedIds]: stored trip photos with a
+/// capture time. A photo a sitting holds from an earlier Scan has no stored
+/// row to move, and one stored with no capture time has only its import
+/// time to match a dive by (issue #1746). A dive left with none is dropped.
 ScanResult withStoredMovesOnly(ScanResult result, Set<String> storedIds) =>
     ScanResult(
       matchedByDive: result.matchedByDive,

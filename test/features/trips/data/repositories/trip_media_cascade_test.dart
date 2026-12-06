@@ -218,6 +218,29 @@ void main() {
     expect(await read(id), isNull);
   });
 
+  test("deleting a diver moves the photos on their side trip to another "
+      "profile's surviving parent", () async {
+    await db
+        .into(db.divers)
+        .insert(
+          const DiversCompanion(
+            id: Value('diver-b'),
+            name: Value('B'),
+            createdAt: Value(t),
+            updatedAt: Value(t),
+          ),
+        );
+    await trip('parent');
+    await trip('side', parent: 'parent', diver: 'diver-b');
+    final id = await photo(tripId: 'side');
+
+    await DiverRepository(
+      mediaDeletionCoordinator: coordinator,
+    ).deleteDiver('diver-b');
+
+    expect((await read(id))?.tripId, 'parent');
+  });
+
   test('with no trip foreign key and a failed delete, deleting a diver '
       'leaves no photo on its deleted trip', () async {
     // An upgraded database adds trip_id with no foreign key, so the commit

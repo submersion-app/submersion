@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/database/database.dart';
@@ -103,7 +104,15 @@ class MediaRepository {
 
   /// Get all media directly attached to a site, ordered by takenAt.
   /// Enrichment rides along for rows that are also dive-linked.
-  Future<List<domain.MediaItem>> getMediaForSite(String siteId) async {
+  Future<List<domain.MediaItem>> getMediaForSite(String siteId) =>
+      getMediaForSiteVisibleTo(siteId, diverId: null);
+
+  /// [getMediaForSite] as [diverId] sees it: a photo also on a trip itself
+  /// shows only where its trip does (issue #1746). Every row for null.
+  Future<List<domain.MediaItem>> getMediaForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async {
     try {
       final query =
           _db.select(_db.media).join([
@@ -112,7 +121,10 @@ class MediaRepository {
                 _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
               ),
             ])
-            ..where(_db.media.siteId.equals(siteId))
+            ..where(
+              _db.media.siteId.equals(siteId) &
+                  VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId),
+            )
             ..orderBy([OrderingTerm.asc(_db.media.takenAt)]);
 
       final rows = await query.get();
@@ -144,11 +156,22 @@ class MediaRepository {
   }
 
   /// Count of media directly attached to a site (badges/headers).
-  Future<int> getMediaCountForSite(String siteId) async {
+  Future<int> getMediaCountForSite(String siteId) =>
+      getMediaCountForSiteVisibleTo(siteId, diverId: null);
+
+  /// [getMediaCountForSite] as [diverId] sees it, as
+  /// [getMediaForSiteVisibleTo] reads.
+  Future<int> getMediaCountForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async {
     final count = _db.media.id.count();
     final query = _db.selectOnly(_db.media)
       ..addColumns([count])
-      ..where(_db.media.siteId.equals(siteId));
+      ..where(
+        _db.media.siteId.equals(siteId) &
+            VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId),
+      );
     final row = await query.getSingle();
     return row.read(count) ?? 0;
   }

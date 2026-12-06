@@ -33,4 +33,19 @@ void main() {
       isFalse,
     );
   });
+
+  test("the trip viewer names a dive photo's Unlink for its dive", () {
+    expect(
+      viewerUnlinkLabelScope(ViewerUnlinkScope.trip, item(diveId: 'd')),
+      ViewerUnlinkScope.dive,
+    );
+    expect(
+      viewerUnlinkLabelScope(ViewerUnlinkScope.trip, item(tripId: 't')),
+      ViewerUnlinkScope.trip,
+    );
+    expect(
+      viewerUnlinkLabelScope(ViewerUnlinkScope.site, item(diveId: 'd')),
+      ViewerUnlinkScope.site,
+    );
+  });
 }

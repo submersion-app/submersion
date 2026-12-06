@@ -790,11 +790,6 @@ class DiverRepository {
         // ON DELETE SET NULL and no stamp, and in one transaction the plan
         // names exactly the rows this delete removes.
         mediaPlan = await planMediaCascade(_db, await _dyingMediaParents(id));
-        // An upgraded database has no foreign key on media.trip_id, so the
-        // deletes below would leave the photos on the profile's trips naming
-        // them; cleared here as SET NULL would (issue #1746). The survivors
-        // are stamped after the commit with the rest.
-        await clearDyingTripLinks(_db, mediaPlan.parents.tripIds);
 
         // Step 1: Null out cross-diver FK references to this diver's
         // computers.
@@ -928,6 +923,12 @@ class DiverRepository {
           await _idsOf('SELECT id FROM trips WHERE diver_id = ?', [id]),
           now: DateTime.now().millisecondsSinceEpoch,
         );
+        // An upgraded database has no foreign key on media.trip_id, so the
+        // deletes below would leave the photos on the profile's trips naming
+        // them; cleared here as SET NULL would (issue #1746). After the side
+        // trips above handed their photos to surviving parents; the
+        // survivors are stamped after the commit with the rest.
+        await clearDyingTripLinks(_db, mediaPlan.parents.tripIds);
         await clearDiveLinksToDiverRows(
           _db,
           _syncRepository,

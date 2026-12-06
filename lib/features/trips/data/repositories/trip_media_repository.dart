@@ -150,6 +150,27 @@ class TripMediaRepository {
     }
   }
 
+  /// The rows of [mediaIds] stored with no capture time (issue #1746). The
+  /// row mapper reads their import time in its place, which says nothing of
+  /// which dive a photo was taken on.
+  Future<Set<String>> undatedMediaIds(List<String> mediaIds) async {
+    final m = _db.media;
+    final found = <String>{};
+    for (var i = 0; i < mediaIds.length; i += 500) {
+      final chunk = mediaIds.sublist(
+        i,
+        i + 500 < mediaIds.length ? i + 500 : mediaIds.length,
+      );
+      final rows =
+          await (_db.selectOnly(m)
+                ..addColumns([m.id])
+                ..where(m.id.isIn(chunk) & m.takenAt.isNull()))
+              .get();
+      found.addAll([for (final r in rows) r.read(m.id)!]);
+    }
+    return found;
+  }
+
   /// How many photos deleting [tripIds] together removes (issue #1746): see
   /// [countTripOnlyMedia] in `trip_media_cascade.dart`.
   Future<int> countTripOnlyMedia(List<String> tripIds) =>

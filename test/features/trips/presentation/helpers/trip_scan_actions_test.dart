@@ -90,6 +90,9 @@ class _FixedTripMediaRepository extends TripMediaRepository {
     String tripId, {
     String? diverId,
   }) async => items;
+
+  @override
+  Future<Set<String>> undatedMediaIds(List<String> mediaIds) async => {};
 }
 
 class _NoCandidatesRepo extends TripRepository {

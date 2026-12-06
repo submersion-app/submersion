@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
@@ -89,14 +90,20 @@ class TripMediaImportHelper {
     return true;
   }
 
-  /// The trip's media, its dives' and its own, and what [session] holds.
+  /// The trip's media as the active profile's gallery shows it, its dives'
+  /// and its own, and what [session] holds. Scoped as Scan's read is, so a
+  /// photo only another profile's dive holds is not taken as already on the
+  /// trip.
   static Future<List<MediaItem>> tripMediaAndHeld(
     WidgetRef ref,
     EditSession<Trip> session,
-  ) async => [
-    ...await ref
-        .read(tripMediaRepositoryProvider)
-        .getMediaForTrip(session.stored.id),
-    ...heldTripPhotos(session),
-  ];
+  ) async {
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+    return [
+      ...await ref
+          .read(tripMediaRepositoryProvider)
+          .getMediaForTrip(session.stored.id, diverId: diverId),
+      ...heldTripPhotos(session),
+    ];
+  }
 }

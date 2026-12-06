@@ -45,6 +45,16 @@ bool viewerOffersUnlink(ViewerUnlinkScope? scope, MediaItem item) =>
       ViewerUnlinkScope.library => true,
     };
 
+/// The scope that names [item]'s Unlink, in its label and its held strip:
+/// [scope], but a dive photo in the trip viewer leaves its dive, so it is
+/// named as the dive scope's is (issue #1746).
+ViewerUnlinkScope viewerUnlinkLabelScope(
+  ViewerUnlinkScope scope,
+  MediaItem item,
+) => scope == ViewerUnlinkScope.trip && item.diveId != null
+    ? ViewerUnlinkScope.dive
+    : scope;
+
 /// The writers whose unlink is [scope]'s: the same ones each record's own
 /// Media card holds its unlinks with.
 SittingMediaWriters viewerUnlinkWriters(

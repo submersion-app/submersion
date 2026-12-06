@@ -5,6 +5,7 @@ import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_gallery_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_library_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -96,6 +97,38 @@ void main() {
   test('no profile sees everything', () async {
     expect(await drift(null), {...everyone, 'm-own', 'm-hid'});
   });
+
+  test(
+    "a site's photos leave out one on a trip the profile cannot see",
+    () async {
+      await db.customStatement(
+        'INSERT INTO dive_sites (id, name, created_at, updated_at) '
+        "VALUES ('s1', 'Reef', 0, 0)",
+      );
+      await db.customStatement(
+        'INSERT INTO media (id, file_path, file_type, created_at, updated_at, '
+        'site_id, trip_id) VALUES '
+        "('s-hid', 'f', 'photo', 1, 1, 's1', 'hid'), "
+        "('s-own', 'g', 'photo', 1, 1, 's1', 'own'), "
+        "('s-plain', 'h', 'photo', 1, 1, 's1', NULL)",
+      );
+      final repo = MediaRepository();
+      Future<Set<String>> site(String? diverId) async => {
+        for (final m in await repo.getMediaForSiteVisibleTo(
+          's1',
+          diverId: diverId,
+        ))
+          m.id,
+      };
+
+      expect(await site('a'), {'s-own', 's-plain'});
+      expect(await site('b'), {'s-plain'});
+      expect(await site('c'), {'s-own', 's-plain'});
+      expect(await site(null), {'s-hid', 's-own', 's-plain'});
+      expect(await repo.getMediaCountForSiteVisibleTo('s1', diverId: 'b'), 1);
+      expect(await repo.getMediaCountForSiteVisibleTo('s1', diverId: null), 3);
+    },
+  );
 
   // A share given or a hide set changes which trip photos show without a
   // media or trip row being written, so every reader of them must tick.

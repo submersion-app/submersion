@@ -173,4 +173,17 @@ void main() {
     final steps = [for (final r in plan) r.read<String>('detail')];
     expect(steps.join('\n'), contains('idx_media_trip_id'));
   });
+
+  test('undatedMediaIds names the rows with no capture time', () async {
+    await db.customStatement(
+      'INSERT INTO media (id, file_path, file_type, taken_at, created_at, '
+      'updated_at) VALUES '
+      "('dated', 'a', 'photo', 5, 1, 1), ('undated', 'b', 'photo', NULL, 1, 1)",
+    );
+
+    expect(await repository.undatedMediaIds(['dated', 'undated', 'missing']), {
+      'undated',
+    });
+    expect(await repository.undatedMediaIds(const []), isEmpty);
+  });
 }

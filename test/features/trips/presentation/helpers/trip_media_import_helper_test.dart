@@ -7,7 +7,12 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_media_import_helper.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// Add photos on a trip (issue #1746): the picks are held as rows on the
 /// trip itself, deduplicated against what the trip already has.
@@ -42,6 +47,20 @@ class _Import implements MediaImportService {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Records which profile the trip's media was read for.
+class _Trips extends TripMediaRepository {
+  String? readFor;
+
+  @override
+  Future<List<MediaItem>> getMediaForTrip(
+    String tripId, {
+    String? diverId,
+  }) async {
+    readFor = diverId;
+    return const [];
+  }
 }
 
 AssetInfo _asset(String id) => AssetInfo(
@@ -100,5 +119,42 @@ void main() {
     expect(held.single.preview.tripId, 't1');
     expect(held.single.preview.diveId, isNull);
     expect(import.linkedSeen, [onTrip]);
+  });
+
+  testWidgets('the trip media Add photos dedupes against is the active '
+      "profile's, as the gallery shows it", (tester) async {
+    final trips = _Trips();
+    final session = EditSession<Trip>(
+      Trip(
+        id: 't1',
+        name: 'Red Sea',
+        startDate: DateTime(2030, 6, 1),
+        endDate: DateTime(2030, 6, 8),
+        createdAt: DateTime(2030),
+        updatedAt: DateTime(2030),
+      ),
+    );
+    addTearDown(session.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tripMediaRepositoryProvider.overrideWithValue(trips),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+        ],
+        child: MaterialApp(
+          home: Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () =>
+                  TripMediaImportHelper.tripMediaAndHeld(ref, session),
+              child: const Text('go'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+
+    expect(trips.readFor, 'me');
   });
 }
