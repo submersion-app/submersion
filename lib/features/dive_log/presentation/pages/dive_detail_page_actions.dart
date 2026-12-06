@@ -510,10 +510,7 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
         HandSetReviewSource.file,
       );
       if (replace == null) return false;
-      outcome = await orchestrator.resync(
-        dive.id,
-        replaceHandSet: replace.whereType<HandSetChange>(),
-      );
+      outcome = await orchestrator.resync(dive.id, replaceHandSet: replace);
     } catch (_) {
       // The orchestrator's enumerated skip paths never throw; only an
       // unexpected failure while reading/parsing the stored file (e.g. it

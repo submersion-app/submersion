@@ -11,6 +11,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_tank_undo_writer.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
@@ -45,6 +46,27 @@ class BulkDiveEditService {
   final _childRows = DiveChildRowRepository();
 
   AppDatabase get _db => DatabaseService.instance.database;
+
+  /// Cylinder rows per [markCylinderHandSetChanges] call, well under
+  /// SQLite's bound-variable ceiling.
+  static const _markChunk = 900;
+
+  /// Marks the cylinder values this edit changed on [before], the rows as
+  /// they were (issue #5057). A chunk at a time: each call binds one
+  /// variable per cylinder, and a whole large log's cylinders pass SQLite's
+  /// 32,766 ceiling.
+  Future<void> _markCylinderChanges(List<DiveTank> before) async {
+    for (var i = 0; i < before.length; i += _markChunk) {
+      final end = i + _markChunk < before.length
+          ? i + _markChunk
+          : before.length;
+      await markCylinderHandSetChanges(
+        _db,
+        before.sublist(i, end),
+        issueRowClock: _sync.issueRowClock,
+      );
+    }
+  }
 
   /// The sets an edit puts on its dives, in the order the ops name them: a
   /// whole set, or gear added through one, as the bulk form sends it.
@@ -227,6 +249,12 @@ class BulkDiveEditService {
       // is: only where a dive has none of its own (issue #4525).
       if (setsAdded.isNotEmpty) {
         final filledTankDiveIds = <String>{};
+        // Read after the ops above, so only what the sets fill in is
+        // compared: a cylinder value a set fills is the diver's, as the dive
+        // page's Save marks it (issue #5057).
+        final cylindersBeforeFill = await (_db.select(
+          _db.diveTanks,
+        )..where((t) => t.diveId.isIn(ids))).get();
         final applied = await _bundles.applyToDives(
           diveIds: ids,
           setIds: setsAdded,
@@ -252,6 +280,10 @@ class BulkDiveEditService {
             if (filledTankDiveIds.contains(row.diveId)) row,
         ];
         if (touched.isNotEmpty) priorTankSpecRows = touched;
+        await _markCylinderChanges([
+          for (final row in cylindersBeforeFill)
+            if (filledTankDiveIds.contains(row.diveId)) row,
+        ]);
       }
       if (tanksBefore != null) {
         final tanksAfter = await _tankUndo.tankIdsOf(ids);
@@ -494,12 +526,21 @@ class BulkDiveEditService {
             throw UnsupportedError('Use TankSpecsOp to update tanks in place');
         }
       case TankSpecsOp(:final specs, :final fields, :final slotRoles):
+        // Read here, inside the transaction, so only what this edit set is
+        // compared: a cylinder value it changes is the diver's from now on,
+        // kept by a re-parse or resync, as the dive page's Save marks it
+        // (issue #5057). Undo restores the rows, marks included. Cylinders
+        // an add or replace inserts are new, so nothing is marked there.
+        final rowsBefore = await (_db.select(
+          _db.diveTanks,
+        )..where((t) => t.diveId.isIn(ids))).get();
         await _diveRepo.bulkUpdateTankSpecs(
           ids,
           specs,
           fields,
           slotRoles: slotRoles,
         );
+        await _markCylinderChanges(rowsBefore);
       case WeightsOp(:final mode, :final weights):
         switch (mode) {
           case BulkCollectionMode.replace:

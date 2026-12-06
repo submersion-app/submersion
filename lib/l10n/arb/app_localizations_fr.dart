@@ -14312,13 +14312,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveTypes_builtIn => 'Intégré';
 
   @override
-  String get diveTypes_builtInHeader => 'Types de plongée intégrés';
-
-  @override
   String get diveTypes_custom => 'Personnalisé';
-
-  @override
-  String get diveTypes_customHeader => 'Types de plongée personnalisés';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14402,6 +14396,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" mis à jour';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'Déplacer $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Rétablir l\'ordre alphabétique';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Types de plongée triés par ordre alphabétique';
+
+  @override
+  String get diveTypes_order_undo => 'Annuler';
 
   @override
   String get divelogsImport_fetch_button => 'Récupérer le carnet';
@@ -45403,6 +45412,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'Nu';
+
+  @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
 
   @override
@@ -65414,6 +65426,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Types de plongée favoris';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Ordre des types de plongée';
 
   @override
   String get backup_restore_copyInOtherAccount =>

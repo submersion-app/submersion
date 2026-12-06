@@ -3,17 +3,20 @@ import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_order.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
-import 'package:submersion/features/dive_types/presentation/widgets/dive_type_favourite_button.dart';
+import 'package:submersion/features/dive_types/presentation/widgets/dive_type_tile.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/built_in_show_column.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
 
+/// Settings > Dive Types: every dive type, built-in and custom, in the
+/// diver's own order (issue #5418). Dragging a row's handle sets that order;
+/// the app bar's reset returns it to alphabetical.
 class DiveTypesPage extends ConsumerWidget {
   const DiveTypesPage({super.key});
 
@@ -23,6 +26,7 @@ class DiveTypesPage extends ConsumerWidget {
     final hidden = ref.watch(
       hiddenBuiltInIdsProvider(BuiltInCatalog.diveTypes),
     );
+    final order = ref.watch(diveTypeOrderProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -32,6 +36,15 @@ class DiveTypesPage extends ConsumerWidget {
           onPressed: () => context.pop(),
           tooltip: context.l10n.common_action_back,
         ),
+        actions: [
+          IconButton(
+            key: const Key('dive-types-reset'),
+            icon: const Icon(Icons.restart_alt),
+            tooltip: context.l10n.diveTypes_order_reset,
+            // Nothing to reset while the order is already alphabetical.
+            onPressed: order == null ? null : () => _reset(context, ref, order),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddDiveTypeDialog(context, ref),
@@ -44,36 +57,51 @@ class DiveTypesPage extends ConsumerWidget {
         error: (e, st) =>
             Center(child: Text('${context.l10n.common_label_error}: $e')),
         data: (diveTypes) {
-          final builtInTypes = diveTypes.where((t) => t.isBuiltIn).toList();
-          final customTypes = diveTypes.where((t) => !t.isBuiltIn).toList();
+          final l10n = context.l10n;
+          final ordered = orderDiveTypes(
+            diveTypes,
+            order,
+            idOf: (t) => t.id,
+            nameOf: (t) => t.localizedName(l10n),
+          );
+          final ids = [for (final t in ordered) t.id];
 
-          return ListView(
-            padding: kFabListPadding,
-            children: [
-              if (customTypes.isNotEmpty) ...[
-                _buildSectionHeader(
-                  context,
-                  context.l10n.diveTypes_customHeader,
-                ),
-                ...customTypes.map(
-                  (type) =>
-                      _buildDiveTypeTile(context, ref, type, canDelete: true),
-                ),
-                const Divider(),
-              ],
-              BuiltInShowColumnHeader(
-                title: context.l10n.diveTypes_builtInHeader,
-                titleStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-              ...builtInTypes.map(
-                (type) => _buildDiveTypeTile(
-                  context,
-                  ref,
-                  type,
-                  canDelete: false,
-                  isHidden: hidden.contains(type.id),
+          return CustomScrollView(
+            slivers: [
+              // Labels the Show switches on the built-in rows.
+              const SliverToBoxAdapter(child: BuiltInShowColumnHeader()),
+              SliverPadding(
+                padding: EdgeInsets.only(bottom: kFabListPadding.bottom),
+                sliver: SliverReorderableList(
+                  itemCount: ordered.length,
+                  // The first drag writes the whole list as displayed, so
+                  // every type, hidden built-ins included, keeps its place.
+                  onReorderItem: (oldIndex, newIndex) => ref
+                      .read(settingsProvider.notifier)
+                      .setDiveTypeOrder(
+                        movedDiveTypeOrder(ids, oldIndex, newIndex),
+                      ),
+                  // Not `context`: the row callbacks below must keep the
+                  // page's context, which outlives a row that a delete or a
+                  // reload unmounts before their snack bars show.
+                  itemBuilder: (_, index) {
+                    final type = ordered[index];
+                    return DiveTypeTile(
+                      key: ValueKey('dive-type-${type.id}'),
+                      diveType: type,
+                      index: index,
+                      isHidden: type.isBuiltIn && hidden.contains(type.id),
+                      onEdit: () => _showEditDiveTypeDialog(context, ref, type),
+                      onDelete: () => _confirmDelete(context, ref, type),
+                      onShownChanged: (shown) => ref
+                          .read(settingsProvider.notifier)
+                          .setBuiltInHidden(
+                            BuiltInCatalog.diveTypes,
+                            type.id,
+                            !shown,
+                          ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -83,96 +111,28 @@ class DiveTypesPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: Theme.of(context).colorScheme.primary,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDiveTypeTile(
-    BuildContext context,
-    WidgetRef ref,
-    DiveTypeEntity diveType, {
-    required bool canDelete,
-    bool isHidden = false,
-  }) {
-    // Previewed here so a diver knows what a header badge collapses their
-    // selection to: the fixed translated abbreviation for a built-in type
-    // (see builtInDiveTypeShortName), or the diver's own short name for a
-    // custom one. Hidden when there's nothing to preview -- no short name
-    // set, or (for a built-in) identical to the full name (e.g. English
-    // "Wreck").
-    final fullName = diveType.localizedName(context.l10n);
-    final builtInShort = canDelete
-        ? null
-        : builtInDiveTypeShortName(context.l10n, diveType.id);
-    final customShort = canDelete ? diveType.shortName?.trim() : null;
-    final shortName = canDelete
-        ? (customShort?.isNotEmpty == true ? customShort : null)
-        : (builtInShort == fullName ? null : builtInShort);
-
-    return ListTile(
-      // A hidden built-in stays listed so it can be shown again (issue #401).
-      // Only its text and icon dim; the switch stays usable.
-      textColor: isHidden ? Theme.of(context).disabledColor : null,
-      leading: Icon(
-        canDelete ? Icons.label_outline : Icons.label,
-        color: isHidden
-            ? Theme.of(context).disabledColor
-            : canDelete
-            ? Theme.of(context).colorScheme.secondary
-            : Theme.of(context).colorScheme.primary,
-      ),
-      title: Text(fullName),
-      subtitle: Text(
-        canDelete
-            ? context.l10n.diveTypes_custom
-            : context.l10n.diveTypes_builtIn,
-      ),
-      onTap: () => _showEditDiveTypeDialog(context, ref, diveType),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Starred types lead the dive type pickers (issue #4413); this
-          // page keeps its own order.
-          DiveTypeFavouriteButton(
-            diveTypeId: diveType.id,
-            diveTypeName: fullName,
+  /// Returns to alphabetical order, with an Undo that restores [previous].
+  void _reset(BuildContext context, WidgetRef ref, List<String> previous) {
+    ref.read(settingsProvider.notifier).resetDiveTypeOrder();
+    final l10n = context.l10n;
+    // Read through the container, not this page's ref: the snack bar
+    // outlives the page, so Undo can be tapped after the diver leaves it.
+    final container = ProviderScope.containerOf(context, listen: false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.diveTypes_order_resetDone),
+          persist: false,
+          duration: const Duration(seconds: 5),
+          action: SnackBarAction(
+            label: l10n.diveTypes_order_undo,
+            onPressed: () => container
+                .read(settingsProvider.notifier)
+                .setDiveTypeOrder(previous),
           ),
-          if (shortName != null) ...[
-            DiveTypeBadge(label: shortName),
-            if (canDelete) const SizedBox(width: 8),
-          ],
-          if (!canDelete)
-            BuiltInShowSwitch(
-              switchKey: builtInShowSwitchKey(
-                BuiltInCatalog.diveTypes,
-                diveType.id,
-              ),
-              shown: !isHidden,
-              onChanged: (shown) => ref
-                  .read(settingsProvider.notifier)
-                  .setBuiltInHidden(
-                    BuiltInCatalog.diveTypes,
-                    diveType.id,
-                    !shown,
-                  ),
-            ),
-          if (canDelete)
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _confirmDelete(context, ref, diveType),
-              tooltip: context.l10n.diveTypes_deleteTooltip,
-            ),
-        ],
-      ),
-    );
+        ),
+      );
   }
 
   Future<void> _showAddDiveTypeDialog(

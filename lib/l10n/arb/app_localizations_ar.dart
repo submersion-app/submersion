@@ -14526,13 +14526,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveTypes_builtIn => 'مدمج';
 
   @override
-  String get diveTypes_builtInHeader => 'أنواع الغوص المدمجة';
-
-  @override
   String get diveTypes_custom => 'مخصص';
-
-  @override
-  String get diveTypes_customHeader => 'أنواع الغوص المخصصة';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14616,6 +14610,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return 'تم تحديث \"$name\"';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'إعادة ترتيب $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'إعادة الترتيب الأبجدي';
+
+  @override
+  String get diveTypes_order_resetDone => 'تم ترتيب أنواع الغوص أبجديًا';
+
+  @override
+  String get diveTypes_order_undo => 'تراجع';
 
   @override
   String get divelogsImport_fetch_button => 'جلب سجل الغوص';
@@ -45929,6 +45937,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'مكشوف';
+
+  @override
   String get attrChoice_connectivity_ble => 'بلوتوث (BLE)';
 
   @override
@@ -66279,6 +66290,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'أنواع الغوص المفضلة';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder => 'ترتيب أنواع الغوص';
 
   @override
   String get backup_restore_copyInOtherAccount =>
