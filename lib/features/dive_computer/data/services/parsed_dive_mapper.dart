@@ -52,6 +52,8 @@ DownloadedDive parsedDiveToDownloaded(
   final diluent = resolveDiluentGas(tanks);
   final reportedStart = parsedDiveStartTime(parsed);
 
+  final entryFix = parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude);
+  final exitFix = parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude);
   return DownloadedDive(
     // A dive with no clock files at the moment it was downloaded, where the
     // diver can see it and correct it, rather than at the start of the
@@ -65,10 +67,10 @@ DownloadedDive parsedDiveToDownloaded(
     minTemperature: minTemp,
     maxTemperature: maxTemp,
     surfacePressure: plausibleSurfacePressureBar(parsed.surfacePressureBar),
-    entryLatitude: _validCoord(parsed.entryLatitude, parsed.entryLongitude),
-    entryLongitude: _validCoord(parsed.entryLongitude, parsed.entryLatitude),
-    exitLatitude: _validCoord(parsed.exitLatitude, parsed.exitLongitude),
-    exitLongitude: _validCoord(parsed.exitLongitude, parsed.exitLatitude),
+    entryLatitude: entryFix?.latitude,
+    entryLongitude: entryFix?.longitude,
+    exitLatitude: exitFix?.latitude,
+    exitLongitude: exitFix?.longitude,
     fingerprint: parsed.fingerprint,
     decoAlgorithm: parsed.decoAlgorithm,
     gfLow: parsed.gfLow,
@@ -134,11 +136,23 @@ DownloadedDive parsedDiveToDownloaded(
   );
 }
 
-/// Returns [value] unless it is null or part of a libdivecomputer sentinel
-/// invalid-fix pair: (0,0) or (-1,-1). [other] is the paired coordinate.
-double? _validCoord(double? value, double? other) {
-  if (value == null || other == null) return null;
-  if (value == 0.0 && other == 0.0) return null;
-  if (value == -1.0 && other == -1.0) return null;
-  return value;
+/// The fix ([latitude], [longitude]) as a usable position, or null when
+/// either is missing or not finite, when it is one of libdivecomputer's
+/// no-fix pairs, (0,0) and (-1,-1), or when it lies off the globe (latitude
+/// past 90 degrees or longitude past 180). Checked as a pair, so a bad half
+/// never leaves the other written on its own.
+({double latitude, double longitude})? parsedGpsFix(
+  double? latitude,
+  double? longitude,
+) {
+  if (latitude == null ||
+      longitude == null ||
+      !latitude.isFinite ||
+      !longitude.isFinite) {
+    return null;
+  }
+  if (latitude == 0.0 && longitude == 0.0) return null;
+  if (latitude == -1.0 && longitude == -1.0) return null;
+  if (latitude.abs() > 90 || longitude.abs() > 180) return null;
+  return (latitude: latitude, longitude: longitude);
 }

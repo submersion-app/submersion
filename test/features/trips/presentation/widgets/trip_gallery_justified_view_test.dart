@@ -13,6 +13,7 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/presentation/pages/trip_photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
+import 'package:submersion/features/trips/domain/services/trip_gallery_groups.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_gallery_dive_header.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_gallery_justified_view.dart';
@@ -73,7 +74,10 @@ void main() {
             child: Scaffold(
               body: TripGalleryJustifiedView(
                 tripId: 't',
-                mediaByDive: mediaByDive,
+                groups: buildTripGalleryGroups(
+                  dives: mediaByDive.keys.toList(),
+                  items: flat,
+                ),
               ),
             ),
           ),
@@ -162,6 +166,47 @@ void main() {
     final second = tester.getTopLeft(find.text('Dive #4 - German Channel'));
     expect(first.dy, lessThan(second.dy));
     expect(find.textContaining('1 photo'), findsNWidgets(2));
+  });
+
+  testWidgets('photos on the trip itself sit between the dives under their '
+      'day', (tester) async {
+    final morning = dive('d1', 3, DateTime(2026, 5, 3, 9), site: 'Blue Corner');
+    final afternoon = dive(
+      'd2',
+      4,
+      DateTime(2026, 5, 3, 14),
+      site: 'German Channel',
+    );
+    final lunch = MediaItem(
+      id: 'lunch',
+      tripId: 't',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.localFile,
+      localPath: p.join(Directory.systemTemp.path, 'lunch.jpg'),
+      width: 400,
+      height: 300,
+      takenAt: DateTime(2026, 5, 3, 12),
+      createdAt: DateTime(2026, 5, 3),
+      updatedAt: DateTime(2026, 5, 3),
+    );
+    await pump(tester, {
+      morning: [photo('a', 'd1', 400, 300), lunch],
+      afternoon: [
+        photo(
+          'b',
+          'd2',
+          400,
+          300,
+        ).copyWith(takenAt: DateTime(2026, 5, 3, 14, 10)),
+      ],
+    });
+
+    final first = tester.getTopLeft(find.text('Dive #3 - Blue Corner')).dy;
+    final day = tester.getTopLeft(find.textContaining('Not during a dive')).dy;
+    final second = tester.getTopLeft(find.text('Dive #4 - German Channel')).dy;
+    expect(first, lessThan(day));
+    expect(day, lessThan(second));
+    expect(find.textContaining('May 3'), findsWidgets);
   });
 
   testWidgets('tapping a header collapses and expands its dive', (

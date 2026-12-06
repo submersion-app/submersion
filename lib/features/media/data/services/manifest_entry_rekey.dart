@@ -66,17 +66,28 @@ bool keyPassedToAnotherItem(
 /// Whether [entry] cannot be the item [row] shows although both name one
 /// item: a corrected capture time changes neither the file name nor the
 /// pixel size (a turned photo swaps the two sides).
-bool _contradicts(MediaItem row, ManifestEntry entry) {
-  final name = row.originalFilename;
-  final newName = entry.filename;
+bool _contradicts(MediaItem row, ManifestEntry entry) => manifestFilesDisagree(
+  (name: row.originalFilename, width: row.width, height: row.height),
+  (name: entry.filename, width: entry.width, height: entry.height),
+);
+
+/// What a row or a manifest entry says about its file, as far as known.
+typedef ManifestFileFacts = ({String? name, int? width, int? height});
+
+/// Whether [a] and [b] cannot be one file although both name one item: a
+/// corrected capture time changes neither the file name (case aside) nor
+/// the pixel size (a turned photo swaps the two sides). What either does
+/// not know agrees with anything.
+bool manifestFilesDisagree(ManifestFileFacts a, ManifestFileFacts b) {
+  final (name, otherName) = (a.name, b.name);
   if (name != null &&
-      newName != null &&
-      name.toLowerCase() != newName.toLowerCase()) {
+      otherName != null &&
+      name.toLowerCase() != otherName.toLowerCase()) {
     return true;
   }
-  final (w, h, nw, nh) = (row.width, row.height, entry.width, entry.height);
-  if (w == null || h == null || nw == null || nh == null) return false;
-  return !((w == nw && h == nh) || (w == nh && h == nw));
+  final (w, h, ow, oh) = (a.width, a.height, b.width, b.height);
+  if (w == null || h == null || ow == null || oh == null) return false;
+  return !((w == ow && h == oh) || (w == oh && h == ow));
 }
 
 /// Pairs [stale] rows (rows of the subscription whose key the manifest no

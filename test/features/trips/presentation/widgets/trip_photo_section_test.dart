@@ -138,6 +138,75 @@ void main() {
       expect(scanPressed, isTrue);
     });
 
+    testWidgets('an empty trip offers Add photos (issue #1746)', (
+      tester,
+    ) async {
+      var addPressed = false;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            mediaCountForTripProvider('empty-trip').overrideWith((ref) {
+              return Future.value(0);
+            }),
+            tripMediaPreviewProvider('empty-trip').overrideWith((ref) {
+              return Future.value(TripMediaPreview.empty);
+            }),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TripPhotoSection(
+                tripId: 'empty-trip',
+                onScanPressed: () {},
+                onAddPressed: () => addPressed = true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Add photos'));
+      expect(addPressed, isTrue);
+    });
+
+    testWidgets('the Photos card shows Add photos and calls it', (
+      tester,
+    ) async {
+      var addPressed = false;
+      final testMedia = [_createTestMedia('1')];
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            mediaCountForTripProvider('test-trip').overrideWith((ref) {
+              return Future.value(1);
+            }),
+            tripMediaPreviewProvider('test-trip').overrideWith((ref) {
+              return Future.value(_preview(testMedia));
+            }),
+            assetThumbnailProvider('asset-1').overrideWith((ref) {
+              return Future.value(_createPlaceholderImage());
+            }),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TripPhotoSection(
+                tripId: 'test-trip',
+                onAddPressed: () => addPressed = true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add_photo_alternate_outlined));
+      expect(addPressed, isTrue);
+    });
+
     testWidgets('shows camera icon button in header when photos exist', (
       tester,
     ) async {

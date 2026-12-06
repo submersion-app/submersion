@@ -23,6 +23,7 @@ import 'package:submersion/features/media/data/services/local_bookmark_storage.d
 import 'package:submersion/features/media/data/services/local_files_diagnostics_service.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
 import 'package:submersion/features/media/data/services/local_thumbnail_cache.dart';
+import 'package:submersion/features/media/data/services/manifest_duplicate_merger.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
@@ -47,6 +48,12 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart'
+    show speciesCoverRepositoryProvider;
+import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart'
+    show identificationCropStoreProvider;
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// Singleton [PlatformGalleryResolver].
@@ -399,6 +406,34 @@ final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
     // cycles, and matching against another diver's dives would hand the
     // photo to the wrong logbook.
     activeDiverId: () => ref.read(currentDiverIdProvider),
+    // Rows earlier polls duplicated are merged by the device that polls,
+    // removed as Unlink removes them (issue #5404).
+    mergeDuplicates: (pairs) => ManifestDuplicateMerger(
+      // Inside each pair's transaction: a held delete, as a dive's sitting
+      // uses, since a final one waits for a running species analysis that
+      // writes outside the transaction. Drained once the merges commit.
+      unlink: (ids) async {
+        final unlink = ref.read(mediaUnlinkServiceProvider);
+        await (unlink.deleteMediaHeld ?? unlink.deleteMedia)(ids);
+        await ref.read(gearPhotoRepositoryProvider).clearCoversNaming(ids);
+      },
+      afterCommit: () async =>
+          ref.read(mediaUnlinkServiceProvider).drainDeletes?.call(),
+      // A dismissal carried over takes the app's tag as Species to review
+      // does, and the twin's crops named now sync (issue #4876).
+      rejectAppTag: (mediaId, speciesId) => ref
+          .read(speciesTaggingServiceProvider)
+          .rejectTag(mediaId: mediaId, speciesId: speciesId),
+      // A confirmed tag on the twin's dive links its sighting, as tagging
+      // by hand does.
+      sightingFor: (diveId, speciesId, newId) => ref
+          .read(speciesTaggingServiceProvider)
+          .sightingIdFor(diveId, speciesId, newId: newId),
+      speciesCovers: ref.read(speciesCoverRepositoryProvider),
+      gearPhotos: ref.read(gearPhotoRepositoryProvider),
+      promoteCrops: (mediaId, ids) =>
+          ref.read(identificationCropStoreProvider).promote(mediaId, ids),
+    ).merge(pairs),
   );
 });
 

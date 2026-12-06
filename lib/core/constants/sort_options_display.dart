@@ -61,6 +61,7 @@ extension EquipmentSortFieldDisplay on EquipmentSortField {
     EquipmentSortField.purchaseDate => l10n.enum_sortField_purchaseDate,
     EquipmentSortField.lastServiceDate => l10n.enum_sortField_lastServiceDate,
     EquipmentSortField.serviceDue => l10n.enum_sortField_serviceDue,
+    EquipmentSortField.hoseLength => l10n.enum_sortField_hoseLength,
   };
 }
 

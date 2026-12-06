@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/sort_options.dart';
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -70,10 +71,15 @@ class MediaLibraryRepository {
   Expression<bool> get _galleryRow => _rows.galleryRow;
 
   /// Dive-linked rows belong to their dive's diver; unlinked and site-only
-  /// rows are diver-global. Needs `dives` joined on `media.dive_id`.
-  Expression<bool> _diverScope(String? diverId) => diverId == null
-      ? const Constant(true)
-      : _db.media.diveId.isNull() | _db.dives.diverId.equals(diverId);
+  /// rows are diver-global. A photo on a trip itself (issue #1746) shows
+  /// only where its trip does: to its owner and the profiles it is shared
+  /// with, unless hidden. Needs `dives` joined on `media.dive_id`.
+  Expression<bool> _diverScope(String? diverId) {
+    if (diverId == null) return const Constant(true);
+    final m = _db.media;
+    return (m.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+        VisibilityFilter.tripMediaVisibleTo(_db, m, diverId);
+  }
 
   /// Rows attached to any of [kinds] (issue #4224), by the row's own links in
   /// [MediaAttachmentKind]'s precedence, the one `groupByDive` and the By
@@ -81,21 +87,28 @@ class MediaLibraryRepository {
   Expression<bool> _attachedToFacet(Set<MediaAttachmentKind> kinds) {
     final m = _db.media;
     final noDive = m.diveId.isNull();
+    final noTrip = m.tripId.isNull();
     final noSite = m.siteId.isNull();
     return [
       for (final kind in kinds)
         switch (kind) {
           MediaAttachmentKind.dive => m.diveId.isNotNull(),
-          MediaAttachmentKind.site => noDive & m.siteId.isNotNull(),
+          MediaAttachmentKind.trip => noDive & m.tripId.isNotNull(),
+          MediaAttachmentKind.site => noDive & noTrip & m.siteId.isNotNull(),
           MediaAttachmentKind.equipment =>
-            noDive & noSite & m.equipmentId.isNotNull(),
+            noDive & noTrip & noSite & m.equipmentId.isNotNull(),
           MediaAttachmentKind.diveCenter =>
             noDive &
+                noTrip &
                 noSite &
                 m.equipmentId.isNull() &
                 m.diveCenterId.isNotNull(),
           MediaAttachmentKind.unlinked =>
-            noDive & noSite & m.equipmentId.isNull() & m.diveCenterId.isNull(),
+            noDive &
+                noTrip &
+                noSite &
+                m.equipmentId.isNull() &
+                m.diveCenterId.isNull(),
         },
     ].reduce((a, b) => a | b);
   }
@@ -207,9 +220,14 @@ class MediaLibraryRepository {
     }
     final tripId = filter.tripId;
     if (tripId != null) {
+      // The trip's dives' photos and the photos on the trip itself (issue
+      // #1746), for the trip and its side trips.
       where =
           where &
-          (d.tripId.equals(tripId) | d.tripId.isInQuery(_sideTripIds(tripId)));
+          (d.tripId.equals(tripId) |
+              d.tripId.isInQuery(_sideTripIds(tripId)) |
+              m.tripId.equals(tripId) |
+              m.tripId.isInQuery(_sideTripIds(tripId)));
     }
     final speciesId = filter.speciesId;
     if (speciesId != null) {
@@ -394,6 +412,8 @@ class MediaLibraryRepository {
       // groups of media attached to no dive (issue #4149).
       final attached = _db.alias(_db.diveSites, 'attached_site');
       final e = _db.equipment;
+      // The row's own trip (issue #1746), for its By dive group.
+      final t = _db.trips;
       final c = _db.diveCenters;
 
       final groupKeys = libraryGroupKeys(
@@ -404,6 +424,7 @@ class MediaLibraryRepository {
         dives: d,
         attachedSites: attached,
         equipment: e,
+        trips: t,
         diveCenters: c,
       );
 
@@ -442,6 +463,7 @@ class MediaLibraryRepository {
               leftOuterJoin(s, s.id.equalsExp(d.siteId)),
               leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
               leftOuterJoin(e, e.id.equalsExp(m.equipmentId)),
+              leftOuterJoin(t, t.id.equalsExp(m.tripId)),
               leftOuterJoin(c, c.id.equalsExp(m.diveCenterId)),
             ])
             ..addColumns([
@@ -479,6 +501,7 @@ class MediaLibraryRepository {
           siteName: siteRow?.name,
           attachedSiteName: row.readTableOrNull(attached)?.name,
           attachedEquipmentName: row.readTableOrNull(e)?.name,
+          attachedTripName: row.readTableOrNull(t)?.name,
           attachedDiveCenterName: row.readTableOrNull(c)?.name,
           hasPeople: row.read(LibraryTileMarkers.hasPeople) ?? false,
           hasSpecies: row.read(LibraryTileMarkers.hasSpecies) ?? false,
@@ -691,9 +714,10 @@ class MediaLibraryRepository {
   /// a site's coordinates, or a species, tag or people tag (each filter is
   /// an EXISTS over its link table), or a time in the dive (the "not placed"
   /// facet's EXISTS over `media_enrichment`), or which gear an Equipment pick
-  /// may show (`equipment`, `equipment_shares`). Built and debounced exactly like
-  /// [watchMediaChanges]; see its notes on why a `tableUpdates` stream and
-  /// not a watched query.
+  /// may show (`equipment`, `equipment_shares`), or which trips' own photos
+  /// the profile sees (`trips`, `trip_shares`, `trip_hides`, issue #1746).
+  /// Built and debounced exactly like [watchMediaChanges]; see its notes on
+  /// why a `tableUpdates` stream and not a watched query.
   Stream<void> watchMapChanges() => _db
       .tableUpdates(
         TableUpdateQuery.onAllTables([
@@ -706,6 +730,9 @@ class MediaLibraryRepository {
           _db.mediaEnrichment,
           _db.equipment,
           _db.equipmentShares,
+          _db.trips,
+          _db.tripShares,
+          _db.tripHides,
         ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
@@ -747,8 +774,9 @@ class MediaLibraryRepository {
   /// the name of the site a dive-less row is attached to, `equipment` names
   /// an equipment-attached row's group (issue #4149), `dive_centers` a
   /// center photo's (issue #1744), `equipment_shares`
-  /// decides whose gear photos an Equipment pick shows (issue #3355), and
-  /// `tags`, `buddies`
+  /// decides whose gear photos an Equipment pick shows (issue #3355),
+  /// `trip_shares` and `trip_hides` decide which trips' own photos the
+  /// profile sees (issue #1746), and `tags`, `buddies`
   /// and `divers` decide whether a facet applies at all
   /// and who Me names. Deleting a tag or buddy already ticks through its
   /// cascade; these catch one arriving late or changing owner.
@@ -763,6 +791,8 @@ class MediaLibraryRepository {
           _db.mediaSpecies,
           _db.mediaEnrichment,
           _db.trips,
+          _db.tripShares,
+          _db.tripHides,
           _db.dives,
           _db.diveSites,
           _db.equipment,

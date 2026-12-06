@@ -124,9 +124,8 @@ void main() {
     events: [],
   );
 
-  Future<({bool profilePreserved, List<HandSetChange> handSetKept})> reparse(
-    String sourceRowId,
-  ) => service.applyParsedUpdate(
+  Future<({bool profilePreserved, List<HandSetReviewChange> handSetKept})>
+  reparse(String sourceRowId) => service.applyParsedUpdate(
     diveId: 'dive-1',
     sourceRowId: sourceRowId,
     parsed: parsedDive(),

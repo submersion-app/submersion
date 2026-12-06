@@ -13,12 +13,17 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/checklists/data/repositories/trip_checklists_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_parent_links.dart';
-import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
+import 'package:submersion/features/media/data/repositories/media_parent_cascade.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_candidate_dives.dart';
 import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart';
 import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
 import 'package:submersion/features/trips/data/repositories/liveaboard_details_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
@@ -36,8 +41,22 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 
 class TripRepository {
-  TripRepository({ItineraryDayRepository? itineraryDays})
-    : _itineraryDays = itineraryDays ?? ItineraryDayRepository();
+  /// [mediaDeletionCoordinator] is a test seam, as on `SiteRepository`:
+  /// production builds the default over the media transfer queue.
+  TripRepository({
+    ItineraryDayRepository? itineraryDays,
+    MediaDeletionCoordinator? mediaDeletionCoordinator,
+  }) : _itineraryDays = itineraryDays ?? ItineraryDayRepository(),
+       _coordinator = mediaDeletionCoordinator;
+
+  /// Deletes the photos only a deleted trip held (issue #1746).
+  final MediaDeletionCoordinator? _coordinator;
+  MediaDeletionCoordinator get _mediaDeletionCoordinator =>
+      _coordinator ??
+      MediaDeletionCoordinator(
+        mediaRepository: MediaRepository(),
+        queue: () => MediaTransferQueueRepository(),
+      );
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -344,6 +363,7 @@ class TripRepository {
       }
       _log.info('Deleting trip: $id');
       final now = DateTime.now().millisecondsSinceEpoch;
+      var mediaPlan = MediaCascadePlan.empty;
 
       await _db.transaction(() async {
         // Delete child records with non-nullable FKs first
@@ -365,6 +385,10 @@ class TripRepository {
         // A side trip's dives go back to its larger trip, and a larger
         // trip's side trips become trips of their own (issue #3658).
         await detachSideTripsForDelete(_db, _syncRepository, [id], now: now);
+        // The photos on the trip itself (issue #1746), read before the
+        // delete clears their link; a side trip's moved to its parent above.
+        mediaPlan = await planTripMediaCascade(_db, [id]);
+        await clearTripMediaLinks(_db, _syncRepository, mediaPlan);
         // Every profile's dives lose the trip, stamped and marked pending.
         await clearDiveTripLinks(_db, _syncRepository, [id], now: now);
         // Its documents go with it, tombstoned (issue #2613).
@@ -375,6 +399,11 @@ class TripRepository {
         await _syncRepository.logDeletion(entityType: 'trips', recordId: id);
       });
 
+      await applyTripMediaCascade(
+        db: _db,
+        coordinator: _mediaDeletionCoordinator,
+        plan: mediaPlan,
+      );
       SyncEventBus.notifyLocalChange();
       _log.info('Deleted trip: $id');
       return true;
@@ -529,82 +558,15 @@ class TripRepository {
     required DateTime startDate,
     required DateTime endDate,
     required String diverId,
-  }) async {
-    try {
-      _log.info('Scanning for candidate dives: $startDate - $endDate');
-      final startMs = startDate.millisecondsSinceEpoch;
-      final endMs = DateTime(
-        endDate.year,
-        endDate.month,
-        endDate.day,
-        23,
-        59,
-        59,
-        999,
-      ).millisecondsSinceEpoch;
-
-      final rows = await _db
-          .customSelect(
-            '''
-        SELECT d.id as dive_id, t.id as other_trip_id, t.name as other_trip_name
-        FROM dives d
-        LEFT JOIN trips t ON d.trip_id = t.id AND d.trip_id != ?
-        WHERE d.dive_date_time >= ? AND d.dive_date_time <= ?
-          AND d.diver_id = ?
-          AND (d.trip_id IS NULL OR d.trip_id != ?)
-          -- A side trip's dives are already the larger trip's (#3658).
-          AND (d.trip_id IS NULL OR d.trip_id NOT IN (${sideTripIdsSql('?')}))
-        ORDER BY d.dive_date_time ASC
-      ''',
-            variables: [
-              Variable.withString(tripId),
-              Variable.withInt(startMs),
-              Variable.withInt(endMs),
-              Variable.withString(diverId),
-              Variable.withString(tripId),
-              Variable.withString(tripId),
-            ],
-          )
-          .get();
-
-      if (rows.isEmpty) return [];
-
-      // The assignment dialog lists these, so a wide date range decodes samples
-      // only for a dive whose row needs them (issue #3831).
-      final diveRepository = DiveRepository();
-      final diveIds = rows.map((r) => r.data['dive_id'] as String).toList();
-      final dives = await diveRepository.getDivesByIdsWithoutSamples(diveIds);
-
-      // Build a map for quick lookup
-      final diveMap = {for (final d in dives) d.id: d};
-
-      // Build candidates, preserving order from query
-      final candidates = <DiveCandidate>[];
-      for (final row in rows) {
-        final diveId = row.data['dive_id'] as String;
-        final dive = diveMap[diveId];
-        if (dive == null) continue;
-
-        candidates.add(
-          DiveCandidate(
-            dive: dive,
-            currentTripId: row.data['other_trip_id'] as String?,
-            currentTripName: row.data['other_trip_name'] as String?,
-          ),
-        );
-      }
-
-      _log.info('Found ${candidates.length} candidate dives');
-      return candidates;
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to find candidate dives',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
+    // async, so a database that is not open fails the future rather than
+    // throwing at the call.
+  }) async => findTripCandidateDives(
+    _db,
+    tripId: tripId,
+    startDate: startDate,
+    endDate: endDate,
+    diverId: diverId,
+  );
 
   /// Batch assign multiple dives to a trip in a single transaction.
   Future<void> assignDivesToTrip(List<String> diveIds, String tripId) async {

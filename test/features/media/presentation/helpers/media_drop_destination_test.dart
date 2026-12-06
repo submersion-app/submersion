@@ -135,6 +135,33 @@ void main() {
       );
     });
 
+    test('a trip page attaches to that trip itself (issue #1746)', () {
+      expect(
+        _destinationFor(
+          'tripDetail',
+          '/trips/t1',
+          pathParameters: {'tripId': 't1'},
+          detailPaneVisible: false,
+        ),
+        const MediaDropDestination(target: TripAttachTarget('t1')),
+      );
+    });
+
+    test('the trip list attaches to the trip its pane shows', () {
+      expect(
+        _destinationFor('trips', '/trips?selected=t1'),
+        const MediaDropDestination(target: TripAttachTarget('t1')),
+      );
+      expect(
+        _destinationFor(
+          'trips',
+          '/trips?selected=t1',
+          detailPaneVisible: false,
+        ),
+        const MediaDropDestination(),
+      );
+    });
+
     test('a gear item page attaches to that item', () {
       expect(
         _destinationFor(

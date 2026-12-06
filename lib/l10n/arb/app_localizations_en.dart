@@ -22103,6 +22103,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'Not during a dive';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'Kept on the trip itself';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count trip photos to this dive',
+      one: 'Move $count trip photo to this dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'No photos found';
 
   @override
@@ -22110,11 +22127,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Unknown site';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count photos could not be matched to any dive (taken outside dive times)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'File not found';
@@ -22687,6 +22699,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Site pictures';
 
   @override
+  String get media_library_sectionTripPictures => 'Trip pictures';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Equipment pictures';
 
   @override
@@ -22715,6 +22730,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Open this site';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Trip: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Open this trip';
 
   @override
   String get media_library_equipmentHeaderHint => 'Open this equipment';
@@ -22829,6 +22852,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Unlink from site';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.';
 
@@ -22852,6 +22878,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Will be unlinked from this site when you save';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Will be unlinked from this trip when you save';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -31061,6 +31091,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Last synced $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'Kept in step by your folder\'s sync service';
 
@@ -37225,6 +37260,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Also removes $count photos kept on the trip itself. The original files are not touched.',
+      one:
+          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -37639,6 +37687,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'Scan device gallery';
+
+  @override
+  String get trips_photos_addPhotos => 'Add photos';
+
+  @override
+  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
 
   @override
   String get trips_photos_viewAll => 'View All';
@@ -42221,6 +42275,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handSetReview_resyncAction => 'Resync';
+
+  @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Cylinder $number: Gas mix';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Cylinder $number: Start pressure';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Cylinder $number: End pressure';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Cylinder $number: Volume';
+  }
 
   @override
   String get diveLog_detail_resyncSuccess =>
@@ -55083,6 +55157,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Service Due';
 
   @override
+  String get enum_sortField_hoseLength => 'Hose Length';
+
+  @override
   String get listViewMode_tooltip => 'View mode';
 
   @override
@@ -56073,6 +56150,11 @@ class AppLocalizationsEn extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date ($count $photoLabel)';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Not during a dive ($count $photoLabel)';
   }
 
   @override
@@ -64884,6 +64966,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Site';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Trip';
 
   @override
   String get media_library_filter_attachedEquipment => 'Equipment';

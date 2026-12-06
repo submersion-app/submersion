@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 
 /// What a run over many dives keeps so it can carry on after the app was
@@ -51,7 +53,13 @@ class SpeciesBatchResume extends Equatable {
     'discardDownloads': discardDownloads,
     'dives': [
       for (final d in dives)
-        {'id': d.diveId, 'items': d.items, 'toLookAt': d.toLookAt},
+        {
+          'id': d.diveId,
+          'items': d.items,
+          'toLookAt': d.toLookAt,
+          if (d.videos > 0) 'videos': d.videos,
+          'only': ?d.only?.name,
+        },
     ],
   });
 
@@ -77,7 +85,29 @@ class SpeciesBatchResume extends Equatable {
       final items = entry['items'];
       final toLookAt = entry['toLookAt'];
       if (id is! String || items is! int || toLookAt is! int) return null;
-      dives.add(PlannedDive(diveId: id, items: items, toLookAt: toLookAt));
+      // Missing in a batch kept before the passes (issue #5406): it runs
+      // both kinds per dive, as it did.
+      final videos = entry['videos'];
+      final kind = entry['only'];
+      final MediaType? only;
+      if (kind == null) {
+        only = null;
+      } else if (kind == MediaType.photo.name) {
+        only = MediaType.photo;
+      } else if (kind == MediaType.video.name) {
+        only = MediaType.video;
+      } else {
+        return null;
+      }
+      dives.add(
+        PlannedDive(
+          diveId: id,
+          items: items,
+          toLookAt: toLookAt,
+          videos: videos is int && videos > 0 ? videos : 0,
+          only: only,
+        ),
+      );
     }
     if (dives.isEmpty) return null;
     return SpeciesBatchResume(
