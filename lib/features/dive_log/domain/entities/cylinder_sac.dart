@@ -47,6 +47,11 @@ class CylinderSac extends Equatable {
   /// open-circuit breathing does (issue #4082). Null off the loop.
   final double? loopRate;
 
+  /// Bar per minute of loop time on a CCR dive, with no depth correction, as
+  /// [loopRate]. Known without the cylinder's size, so the card can show a
+  /// rate for a cylinder logged without one (issue #1908). Null off the loop.
+  final double? loopBarRate;
+
   /// Start pressure in bar
   final double? startPressure;
 
@@ -133,6 +138,7 @@ class CylinderSac extends Equatable {
     this.tankVolume,
     this.sacRate,
     this.loopRate,
+    this.loopBarRate,
     this.startPressure,
     this.endPressure,
     this.gasModel = GasModel.ideal,
@@ -174,6 +180,7 @@ class CylinderSac extends Equatable {
     double? tankVolume,
     double? sacRate,
     double? loopRate,
+    double? loopBarRate,
     double? startPressure,
     double? endPressure,
     GasModel? gasModel,
@@ -195,6 +202,7 @@ class CylinderSac extends Equatable {
       tankVolume: tankVolume ?? this.tankVolume,
       sacRate: sacRate ?? this.sacRate,
       loopRate: loopRate ?? this.loopRate,
+      loopBarRate: loopBarRate ?? this.loopBarRate,
       startPressure: startPressure ?? this.startPressure,
       endPressure: endPressure ?? this.endPressure,
       gasModel: gasModel ?? this.gasModel,
@@ -220,6 +228,7 @@ class CylinderSac extends Equatable {
     tankVolume,
     sacRate,
     loopRate,
+    loopBarRate,
     startPressure,
     endPressure,
     gasModel,

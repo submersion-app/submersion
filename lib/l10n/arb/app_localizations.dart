@@ -18062,7 +18062,7 @@ abstract class AppLocalizations {
   /// **'Transmitter readings cover {covered} of {total} min, so gas used and rates read the start and end pressures'**
   String diveLog_cylinders_partialSeries(String covered, String total);
 
-  /// Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction, e.g. "Loop use 1.8 L/min"
+  /// Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction: litres per minute, or the pressure lost per minute when the cylinder's size is unknown, e.g. "Loop use 1.8 L/min" or "Loop use 0.62 bar/min"
   ///
   /// In en, this message translates to:
   /// **'Loop use {rate}'**
