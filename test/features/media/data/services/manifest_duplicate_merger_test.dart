@@ -624,6 +624,20 @@ void main() {
       expect(await media.getMediaById('old'), isNotNull);
       expect(await species.findTag('new', 'sp_tang'), isNull);
     });
+
+    test('a twin whose file name now disagrees takes nothing', () async {
+      final p = await pair();
+      await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+      await media.updateMedia(
+        (await media.getMediaById('old'))!.copyWith(originalFilename: 'a.jpg'),
+      );
+      await media.updateMedia(p.twin.copyWith(originalFilename: 'b.jpg'));
+
+      expect(await merger.merge([p]), 0);
+
+      expect(await media.getMediaById('old'), isNotNull);
+      expect(await species.findTag('new', 'sp_tang'), isNull);
+    });
   });
 
   test('the sighting an app tag made on the missing row\'s dive goes when '

@@ -11,7 +11,8 @@ typedef ManifestDuplicate = ({MediaItem missing, MediaItem twin});
 ///
 /// Only one to one, as the re-keying of #5208: an item with exactly one
 /// missing row and exactly one active row. Anything else (two active rows,
-/// two missing ones, a row with no item id) is left as it is.
+/// two missing ones, a row with no item id) is left as it is, and so is a
+/// pair whose file name or pixel size disagree, as the re-keying leaves it.
 List<ManifestDuplicate> findManifestDuplicates(Iterable<MediaItem> rows) {
   final byItem = <String, List<MediaItem>>{};
   for (final row in rows) {
@@ -26,6 +27,7 @@ List<ManifestDuplicate> findManifestDuplicates(Iterable<MediaItem> rows) {
     final missing = group.where((r) => r.isOrphaned).toList();
     final active = group.where((r) => !r.isOrphaned).toList();
     if (missing.length != 1 || active.length != 1) continue;
+    if (_filesDisagree(missing.single, active.single)) continue;
     pairs.add((missing: missing.single, twin: active.single));
   }
   return pairs;
@@ -33,7 +35,7 @@ List<ManifestDuplicate> findManifestDuplicates(Iterable<MediaItem> rows) {
 
 /// Whether [missing] and [twin], read again now, are still the pair the
 /// poll found in [subscriptionId]: both rows of that subscription, naming
-/// the same item. A merge carries nothing between rows that stopped being
+/// the same item, with no file name or pixel size that disagree. A merge carries nothing between rows that stopped being
 /// one item's two rows since the poll read them.
 bool stillManifestDuplicate(
   MediaItem missing,
@@ -50,5 +52,10 @@ bool stillManifestDuplicate(
   }
 
   final item = itemOf(missing);
-  return item != null && item == itemOf(twin);
+  return item != null && item == itemOf(twin) && !_filesDisagree(missing, twin);
 }
+
+bool _filesDisagree(MediaItem a, MediaItem b) => manifestFilesDisagree(
+  (name: a.originalFilename, width: a.width, height: a.height),
+  (name: b.originalFilename, width: b.width, height: b.height),
+);

@@ -153,8 +153,10 @@ review is in #5404; no separate issue for this part.
    "Missing files" as before.
 2. **Duplicates are merged on the poll.** After a poll's re-keys and missing
    marks, `findManifestDuplicates` pairs each item with exactly one missing
-   and exactly one active row in the subscription. `ManifestDuplicateMerger`
-   carries over, never overwriting the twin:
+   and exactly one active row in the subscription, leaving out a pair
+   whose file name or pixel size disagree as the re-keying does
+   (`manifestFilesDisagree`, a turned photo allowed).
+   `ManifestDuplicateMerger` carries over, never overwriting the twin:
    - species tags; a confirmed tag confirms the twin's app tag of the same
      species; the sighting link only when both rows are on the same dive,
      filling a twin's tag that has none and never replacing its own. On
