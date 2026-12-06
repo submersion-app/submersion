@@ -4777,6 +4777,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
   String get certificationAgencies_merge_confirm => 'Váltás';
 
   @override

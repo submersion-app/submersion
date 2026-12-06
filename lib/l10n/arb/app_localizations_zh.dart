@@ -4523,6 +4523,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_merge_othersSeparator => '、';
+
+  @override
   String get certificationAgencies_merge_confirm => '切换';
 
   @override

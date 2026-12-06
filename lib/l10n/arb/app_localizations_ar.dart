@@ -4905,6 +4905,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_merge_othersSeparator => '، ';
+
+  @override
   String get certificationAgencies_merge_confirm => 'تبديل';
 
   @override

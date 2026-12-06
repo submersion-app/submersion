@@ -4798,6 +4798,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
   String get certificationAgencies_merge_confirm => 'Cambiar';
 
   @override

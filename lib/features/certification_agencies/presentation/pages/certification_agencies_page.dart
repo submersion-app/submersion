@@ -93,6 +93,7 @@ class _CertificationAgenciesPageState
           catalog.agencies,
           query: _query,
           group: _group,
+          labelOf: (e) => e.localizedName(l10n),
         );
         final custom = shown.yours;
         final builtIn = [...shown.builtIn, ?shown.other];

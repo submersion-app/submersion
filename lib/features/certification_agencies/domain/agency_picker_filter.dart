@@ -23,16 +23,21 @@ class AgencyPickerSections {
 /// Filters [agencies] (a catalog's picker list) by [query], matched against
 /// the acronym and the full name ignoring case and accents, and by [group].
 /// A group shows only built-ins filed under it, so custom agencies and Other
-/// appear only under All.
+/// appear only under All. [labelOf] gives the name a row shows, so a query
+/// in the diver's language finds Other by its translated name.
 AgencyPickerSections filterAgencies(
   List<AgencyEntry> agencies, {
   String query = '',
   AgencyGroup? group,
+  String Function(AgencyEntry)? labelOf,
 }) {
   final needle = _searchKey(query);
   bool matches(AgencyEntry e) {
     if (needle.isEmpty) return true;
     if (_searchKey(e.name).contains(needle)) return true;
+    if (labelOf != null && _searchKey(labelOf(e)).contains(needle)) {
+      return true;
+    }
     final full = e.builtIn?.fullName ?? '';
     return full.isNotEmpty && _searchKey(full).contains(needle);
   }

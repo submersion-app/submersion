@@ -7314,6 +7314,12 @@ abstract class AppLocalizations {
   /// **'This includes records of {names}.'**
   String certificationAgencies_merge_others(String names);
 
+  /// Between the names of other divers in the merge confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get certificationAgencies_merge_othersSeparator;
+
   /// No description provided for @certificationAgencies_merge_confirm.
   ///
   /// In en, this message translates to:

@@ -4770,6 +4770,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
   String get certificationAgencies_merge_confirm => 'Overstappen';
 
   @override

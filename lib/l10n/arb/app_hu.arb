@@ -1287,6 +1287,7 @@
   "certificationAgencies_merge_body": "{usage} átkerül a beépített {name} szervezethez, ez az egyéni szervezet pedig törlődik.",
   "certificationAgencies_merge_bodyUnused": "Ezt az egyéni szervezetet semmi sem használja. Törlődik, és mostantól a(z) {name} jelenik meg.",
   "certificationAgencies_merge_others": "Ez {names} bejegyzéseit is érinti.",
+  "certificationAgencies_merge_othersSeparator": ", ",
   "certificationAgencies_merge_confirm": "Váltás",
   "certificationAgencies_customLevelLabel": "{name} (egyéni)",
   "certificationAgencies_editor_addCertification": "Képesítés hozzáadása",

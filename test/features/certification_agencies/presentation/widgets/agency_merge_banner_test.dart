@@ -138,6 +138,18 @@ void main() {
     expect(find.text('open'), findsOneWidget, reason: 'back on the list');
   });
 
+  testWidgets('a double tap opens one confirmation', (tester) async {
+    await pump(tester, 'u-idda');
+    await tester.tap(switchAction);
+    await tester.tap(switchAction, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Switch to IDDA?'), findsOneWidget);
+
+    await tester.tap(find.text('Switch'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget, reason: 'back on the list');
+  });
+
   testWidgets('cancelling changes nothing', (tester) async {
     await insertCert('c1', 'a', 'u-idda');
     await pump(tester, 'u-idda');

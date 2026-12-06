@@ -1338,6 +1338,7 @@
   "certificationAgencies_merge_body": "{usage} は組み込みの {name} に移動し、このカスタム団体は削除されます。",
   "certificationAgencies_merge_bodyUnused": "このカスタム団体は使用されていません。削除され、今後は {name} が表示されます。",
   "certificationAgencies_merge_others": "{names} の記録も含まれます。",
+  "certificationAgencies_merge_othersSeparator": "、",
   "certificationAgencies_merge_confirm": "切り替え",
   "certificationAgencies_customLevelLabel": "{name}（カスタム）",
   "certificationAgencies_editor_addCertification": "認定を追加",

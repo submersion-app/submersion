@@ -1287,6 +1287,7 @@
   "certificationAgencies_merge_body": "{name} המובנה יקבל: {usage}. הארגון המותאם הזה יוסר.",
   "certificationAgencies_merge_bodyUnused": "שום דבר לא משתמש בארגון המותאם הזה. הוא יוסר, ומעכשיו יוצע {name}.",
   "certificationAgencies_merge_others": "זה כולל רשומות של {names}.",
+  "certificationAgencies_merge_othersSeparator": ", ",
   "certificationAgencies_merge_confirm": "מעבר",
   "certificationAgencies_customLevelLabel": "{name} (מותאם)",
   "certificationAgencies_editor_addCertification": "הוספת הסמכה",

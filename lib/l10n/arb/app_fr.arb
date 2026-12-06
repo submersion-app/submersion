@@ -1287,6 +1287,7 @@
   "certificationAgencies_merge_body": "L'organisme intégré {name} reprendra : {usage}. Cet organisme personnalisé sera supprimé.",
   "certificationAgencies_merge_bodyUnused": "Rien n'utilise cet organisme personnalisé. Il sera supprimé et {name} sera proposé désormais.",
   "certificationAgencies_merge_others": "Cela inclut des fiches de {names}.",
+  "certificationAgencies_merge_othersSeparator": ", ",
   "certificationAgencies_merge_confirm": "Passer",
   "certificationAgencies_customLevelLabel": "{name} (personnalisé)",
   "certificationAgencies_editor_addCertification": "Ajouter une certification",

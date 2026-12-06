@@ -2967,6 +2967,10 @@
       }
     }
   },
+  "certificationAgencies_merge_othersSeparator": ", ",
+  "@certificationAgencies_merge_othersSeparator": {
+    "description": "Between the names of other divers in the merge confirmation."
+  },
   "certificationAgencies_merge_confirm": "Switch",
   "certificationAgencies_customLevelLabel": "{name} (custom)",
   "@certificationAgencies_customLevelLabel": {

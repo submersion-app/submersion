@@ -4610,6 +4610,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_merge_othersSeparator => '、';
+
+  @override
   String get certificationAgencies_merge_confirm => '切り替え';
 
   @override

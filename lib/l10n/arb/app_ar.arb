@@ -1287,6 +1287,7 @@
   "certificationAgencies_merge_body": "سيُنقل {usage} إلى {name} المدمجة، وستُحذف هذه الوكالة المخصصة.",
   "certificationAgencies_merge_bodyUnused": "لا يستخدم أي شيء هذه الوكالة المخصصة. ستُحذف، وستُعرض {name} من الآن فصاعدًا.",
   "certificationAgencies_merge_others": "يشمل ذلك سجلات {names}.",
+  "certificationAgencies_merge_othersSeparator": "، ",
   "certificationAgencies_merge_confirm": "تبديل",
   "certificationAgencies_customLevelLabel": "{name} (مخصص)",
   "certificationAgencies_editor_addCertification": "إضافة شهادة",

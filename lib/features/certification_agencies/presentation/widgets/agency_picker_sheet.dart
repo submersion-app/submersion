@@ -83,7 +83,7 @@ Future<T?> _showPicker<T>(
     isScrollControlled: true,
     useSafeArea: true,
     builder: (context) => Padding(
-      // Lifted by the keyboard: the search field takes focus.
+      // Lifted by the keyboard once the diver taps the search field.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: DraggableScrollableSheet(
         initialChildSize: 0.85,
@@ -112,7 +112,7 @@ class _AgencyPickerBody extends ConsumerStatefulWidget {
 }
 
 class _AgencyPickerBodyState extends ConsumerState<_AgencyPickerBody> {
-  late final Set<String> _selected = {...widget.selected};
+  late Set<String> _selected = {...widget.selected};
   String _query = '';
   AgencyGroup? _group;
 
@@ -120,7 +120,12 @@ class _AgencyPickerBodyState extends ConsumerState<_AgencyPickerBody> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final catalog = ref.watch(certificationCatalogSyncProvider);
-    final s = filterAgencies(catalog.agencies, query: _query, group: _group);
+    final s = filterAgencies(
+      catalog.agencies,
+      query: _query,
+      group: _group,
+      labelOf: (e) => e.localizedName(l10n),
+    );
     final multi = widget.multi;
     final yours = multi ? const <AgencyEntry>[] : s.yours;
     final other = multi ? null : s.other;
@@ -237,9 +242,11 @@ class _AgencyPickerBodyState extends ConsumerState<_AgencyPickerBody> {
         secondary: leading,
         title: title,
         subtitle: subtitle,
-        onChanged: (_) => setState(() {
-          if (!_selected.remove(e.id)) _selected.add(e.id);
-        }),
+        onChanged: (_) => setState(
+          () => _selected = on
+              ? ({..._selected}..remove(e.id))
+              : {..._selected, e.id},
+        ),
       );
     }
     return ListTile(

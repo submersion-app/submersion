@@ -49,6 +49,16 @@ void main() {
     expect(filterAgencies(all, query: 'zurich').yours.single.id, 'c1');
   });
 
+  test('search also matches the label the diver sees', () {
+    String french(AgencyEntry e) =>
+        e.builtIn == CertificationAgency.other ? 'Autre' : e.name;
+    expect(filterAgencies(all, query: 'autre').other, isNull);
+    expect(
+      filterAgencies(all, query: 'autre', labelOf: french).other?.id,
+      'other',
+    );
+  });
+
   test('a group keeps its agencies and hides custom ones and other', () {
     final s = filterAgencies(all, group: AgencyGroup.technical);
     expect(builtInIds(s), containsAll(['iantd', 'utd', 'ise']));
