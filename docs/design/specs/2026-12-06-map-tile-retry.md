@@ -46,6 +46,9 @@ two things together left a hole there permanently:
 | Attempt bookkeeping | `Expando` keyed by `TileImage` | Map keyed by coordinates | Goes with the tile when the layer drops it, no cleanup or leak; a tile recreated later starts fresh, which is right. |
 | Tile deadlines | Dedicated 15/20/15 s constants | `TimeoutHttpClient` defaults (30 s) | Tiles are small and a user is looking at the hole; a shorter deadline gets the retry going sooner. |
 | Background colour of the postcard map | Unchanged | Neutral colour, skyline fallback | With the cause fixed the hole should not persist; changing the look is a separate design question. |
+| Which errors to retry | All but a 4xx refusal (408 excepted) | Every error alike | A 404/403 answers the same again, and a 429 means the server limits the client: three more requests per tile would press it harder. |
+| A map style switch | The attempt count belongs to the tile's image provider; a pending retry for the old provider is dropped | Count per tile only | flutter_map reloads the same `TileImage` through a new provider; a tile that used its retries offline would otherwise get none under the new style, and an old timer would reload a tile that already loaded. |
+| Abort a timed-out request | Not in this change | Abort through `cancelLoading` or an abortable request | `TimeoutHttpClient` abandons rather than aborts, as it does for every caller; the OS ends the socket. Worth its own change to `TimeoutHttpClient` if it shows up. |
 | Chart overlays (NOAA, seamarks) | Unchanged | Same retry | Transparent overlays leave no visible hole when a tile is missing; the basemap is what reads as broken. |
 
 ## Stress test

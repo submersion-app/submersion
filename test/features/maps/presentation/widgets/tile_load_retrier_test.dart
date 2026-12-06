@@ -3,12 +3,19 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/maps/presentation/widgets/tile_load_retrier.dart';
 
+// FMTCBrowsingError's constructor is internal to FMTC; the tests build the
+// errors its tile provider would throw.
+// ignore_for_file: invalid_use_of_internal_member
+
 /// Serves every tile from one in-memory image, failing each tile's first
-/// [failures] requests. Its images compare equal per tile, as FMTC's do, so
+/// [failures] requests. Its images compare equal per tile and style, as
+/// FMTC's do, so
 /// a failed tile's error sits in the ImageCache under the key a retry asks
 /// for again.
 class _FlakyTileProvider extends TileProvider {
@@ -22,13 +29,15 @@ class _FlakyTileProvider extends TileProvider {
 
   @override
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) =>
-      _FlakyTile(coordinates, this);
+      _FlakyTile(coordinates, options.urlTemplate, this);
 }
 
 class _FlakyTile extends ImageProvider<_FlakyTile> {
-  _FlakyTile(this.coordinates, this.provider);
+  _FlakyTile(this.coordinates, this.source, this.provider);
 
   final TileCoordinates coordinates;
+  // Part of the key, as each map style's own client is in FMTC's.
+  final String? source;
   final _FlakyTileProvider provider;
 
   @override
@@ -48,10 +57,12 @@ class _FlakyTile extends ImageProvider<_FlakyTile> {
 
   @override
   bool operator ==(Object other) =>
-      other is _FlakyTile && other.coordinates == coordinates;
+      other is _FlakyTile &&
+      other.coordinates == coordinates &&
+      other.source == source;
 
   @override
-  int get hashCode => coordinates.hashCode;
+  int get hashCode => Object.hash(coordinates, source);
 }
 
 void main() {
@@ -81,8 +92,9 @@ void main() {
   Future<void> pumpMap(
     WidgetTester tester,
     _FlakyTileProvider tiles,
-    TileLoadRetrier retrier,
-  ) async {
+    TileLoadRetrier retrier, {
+    String urlTemplate = 'https://tiles.test/{z}/{x}/{y}.png',
+  }) async {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
@@ -100,7 +112,7 @@ void main() {
               ),
               children: [
                 TileLayer(
-                  urlTemplate: 'https://tiles.test/{z}/{x}/{y}.png',
+                  urlTemplate: urlTemplate,
                   tileProvider: tiles,
                   tileDisplay: const TileDisplay.instantaneous(),
                   panBuffer: 0,
@@ -182,5 +194,62 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
 
     expect(tiles.totalRequests, before);
+  });
+
+  testWidgets('a new map style gives a failed tile its retries again', (
+    tester,
+  ) async {
+    final tiles = _FlakyTileProvider(image: image, failures: 1000);
+    final retrier = TileLoadRetrier(delays: delays);
+    addTearDown(retrier.dispose);
+    await pumpMap(tester, tiles, retrier);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+    expect(tiles.requests.values, everyElement(1 + delays.length));
+
+    // The layer reloads the same tiles through new image providers.
+    await pumpMap(
+      tester,
+      tiles,
+      retrier,
+      urlTemplate: 'https://other.test/{z}/{x}/{y}.png',
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+
+    expect(tiles.requests.values, everyElement(2 * (1 + delays.length)));
+  });
+
+  group('shouldRetry', () {
+    FMTCBrowsingError refused(int status) => FMTCBrowsingError(
+      type: FMTCBrowsingErrorType.negativeFetchResponse,
+      networkUrl: 'https://tiles.test/1/2/3.png',
+      storageSuitableUID: 'uid',
+      response: http.Response('', status),
+    );
+
+    test('a fault on the way is retried', () {
+      expect(TileLoadRetrier.shouldRetry(StateError('socket')), isTrue);
+      expect(
+        TileLoadRetrier.shouldRetry(
+          FMTCBrowsingError(
+            type: FMTCBrowsingErrorType.noConnectionDuringFetch,
+            networkUrl: 'https://tiles.test/1/2/3.png',
+            storageSuitableUID: 'uid',
+          ),
+        ),
+        isTrue,
+      );
+      expect(TileLoadRetrier.shouldRetry(refused(503)), isTrue);
+      expect(TileLoadRetrier.shouldRetry(refused(408)), isTrue);
+    });
+
+    test('a server that refused or limits the client is left alone', () {
+      expect(TileLoadRetrier.shouldRetry(refused(404)), isFalse);
+      expect(TileLoadRetrier.shouldRetry(refused(403)), isFalse);
+      expect(TileLoadRetrier.shouldRetry(refused(429)), isFalse);
+    });
   });
 }

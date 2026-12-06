@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 
 /// Loads a failed map tile again, a few times, after growing pauses
 /// (issue #5442).
@@ -28,41 +30,62 @@ class TileLoadRetrier {
 
   final List<Duration> delays;
 
-  // Per tile, so a tile's count goes with it when the layer drops it.
-  final _attempts = Expando<int>('tile retry attempts');
+  // Per tile, so a tile's count goes with it when the layer drops it. The
+  // count belongs to the image the tile was loading: a new map style hands
+  // the same tile a new provider, which starts with every retry again.
+  final _attempts = Expando<(ImageProvider, int)>('tile retry attempts');
   final _timers = <Timer>{};
   bool _disposed = false;
 
   /// The layer's error callback: schedules the failed [tile]'s next try.
   void onTileError(TileImage tile, Object error, StackTrace? stackTrace) {
-    if (_disposed) return;
-    final attempt = _attempts[tile] ?? 0;
+    if (_disposed || !shouldRetry(error)) return;
+    final image = tile.imageProvider;
+    final last = _attempts[tile];
+    final attempt = last != null && identical(last.$1, image) ? last.$2 : 0;
     if (attempt >= delays.length) return;
-    _attempts[tile] = attempt + 1;
+    _attempts[tile] = (image, attempt + 1);
     late final Timer timer;
     timer = Timer(delays[attempt], () {
       _timers.remove(timer);
-      unawaited(_retry(tile));
+      unawaited(_retry(tile, image));
     });
     _timers.add(timer);
   }
 
-  Future<void> _retry(TileImage tile) async {
-    if (_gone(tile)) return;
+  /// Whether [error] may pass: a server that refused the tile (any 4xx but
+  /// a request timeout) answers the same way again, and one that limits the
+  /// client (429) would only be pressed harder.
+  static bool shouldRetry(Object error) {
+    if (error is! FMTCBrowsingError) return true;
+    final status = error.response?.statusCode;
+    if (error.type != FMTCBrowsingErrorType.negativeFetchResponse ||
+        status == null) {
+      return true;
+    }
+    return status < 400 || status >= 500 || status == 408;
+  }
+
+  Future<void> _retry(TileImage tile, ImageProvider image) async {
+    if (_gone(tile, image)) return;
     // The ImageCache keeps the failed load under the tile's key and would
     // hand the same error straight back, so it goes first.
     try {
-      await tile.imageProvider.evict();
+      await image.evict();
     } catch (_) {
       // Nothing cached to drop; the load below still asks again.
     }
-    if (_gone(tile)) return;
+    if (_gone(tile, image)) return;
     tile.load();
   }
 
   /// A tile the layer dropped (panned away, map closed) completes its
-  /// cancel signal, and `load` would ignore it anyway.
-  bool _gone(TileImage tile) => _disposed || tile.cancelLoading.isCompleted;
+  /// cancel signal, and `load` would ignore it anyway. A tile that moved on
+  /// to another image (a new map style) is loading that one already.
+  bool _gone(TileImage tile, ImageProvider image) =>
+      _disposed ||
+      tile.cancelLoading.isCompleted ||
+      !identical(tile.imageProvider, image);
 
   /// Cancels every pending retry.
   void dispose() {
