@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/export/uddf/dialects/divemate_dialect.dart';
 import 'package:submersion/core/services/export/uddf/uddf_full_import_service.dart';
 import 'package:submersion/core/services/export/uddf/uddf_normalizer.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:xml/xml.dart';
 
 // Trimmed from a donated DiveMate 5 UDDF export (#3110): no namespace, the
@@ -289,6 +290,9 @@ void main() {
         expect(tank['model'], 'Steel 232 bar');
         expect(tank['purchaseDate'], DateTime(2020, 8, 25));
         expect(tank['notes'], 'Hydro test every 5 years');
+        expect(tank['attributes'], [
+          {'key': EquipmentAttrKeys.retailer, 'valueText': 'Some shop'},
+        ]);
         expect(tank.containsKey('serialNumber'), isFalse);
       },
     );

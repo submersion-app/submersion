@@ -30,6 +30,7 @@ import 'package:submersion/core/utils/dive_rating_scale.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
 
@@ -3342,6 +3343,14 @@ class UddfFullImportService {
       final currency = UddfImportParsers.getElementText(purchase, 'currency');
       if (currency != null && currency.isNotEmpty) {
         item['purchaseCurrency'] = currency;
+      }
+      // Equipment has no shop column; the importer files the seller under
+      // the `retailer` attribute, as the Diving Log mapper does.
+      final shop = UddfImportParsers.getElementText(purchase, 'shop');
+      if (shop != null && shop.isNotEmpty) {
+        item['attributes'] = [
+          {'key': EquipmentAttrKeys.retailer, 'valueText': shop},
+        ];
       }
     } else {
       final purchaseDateText = UddfImportParsers.getElementText(

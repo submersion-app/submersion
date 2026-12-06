@@ -29,7 +29,7 @@ with no generator, keep `foldSameName: false`.
 `_standardGearTags` lacks `tank`, a standard element of the UDDF equipment
 section. Fix: add `tank` as `EquipmentType.tank`. The generic item parser
 already reads name, manufacturer, model, serial number, purchase date and
-notes.
+notes; it now also files the purchase shop under the `retailer` attribute.
 
 ## 4. Web file import (#5439)
 
@@ -69,8 +69,14 @@ its bytes instead of a path (the batch parser already reads `bytes` first).
 - **Suunto hand-off on the web reads the pick's bytes.** The triage filtered
   Suunto files by path, which a browser pick never has, so the in-memory
   batch would have hit the same dead end there.
-- **Shop and next service date of a `<tank>` are not imported.** Equipment
-  has no field for either; inventing one is out of scope.
+- **The shop of a `<purchase>` lands in the `retailer` attribute.** Equipment
+  has no shop column, but the attribute catalogue keeps the seller under
+  `retailer`, as the Diving Log mapper already does. This applies to every
+  standard equipment element, not only `<tank>`; Submersion's own export
+  writes no `<shop>`, so round-trips are unaffected.
+- **Next service date of a `<tank>` is not imported.** Equipment stores the
+  last service and an interval, not a due date; deriving one is out of
+  scope.
 - **Web picks read in memory, not streamed.** The browser hands the file
   over as bytes anyway; there is no disk to stream to. A ZIP picked on the web
   still needs a temp directory to expand and stays out of scope.
