@@ -34,7 +34,8 @@ class SiteDiveTypesField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final diveTypes = ref.watch(diveTypesProvider).value ?? const [];
+    final loaded = ref.watch(diveTypesProvider).value;
+    final diveTypes = loaded ?? const <DiveTypeEntity>[];
     final links = ref.watch(siteTypeDiveTypeLinksProvider).value ?? const [];
     final hidden = ref.watch(
       hiddenBuiltInIdsProvider(BuiltInCatalog.diveTypes),
@@ -53,7 +54,12 @@ class SiteDiveTypesField extends ConsumerWidget {
         );
         void setOwn(Iterable<String> ids) {
           final wanted = ids.toSet();
+          final known = {for (final t in diveTypes) t.id};
           session.set(siteDiveTypeIdsField, [
+            // Ids this diver cannot see (another library member's custom
+            // types) stay as they are: only the owner of those can drop them.
+            for (final id in own ?? const <String>[])
+              if (!known.contains(id)) id,
             for (final t in diveTypes)
               if (wanted.contains(t.id)) t.id,
           ]);
@@ -68,7 +74,9 @@ class SiteDiveTypesField extends ConsumerWidget {
             FormOverline(
               label: l10n.diveSites_diveTypesHere,
               actions: [
-                if (!readOnly)
+                // Not before the dive types are read: choosing then would
+                // store an empty list.
+                if (!readOnly && loaded != null)
                   own == null
                       ? FormOverlineAction(
                           label: l10n.diveSites_diveTypesChooseForSite,

@@ -135,4 +135,16 @@ void main() {
     await DiveTypeRepository().deleteDiveType(custom.id);
     expect(await rows(), isEmpty);
   });
+
+  test('an import keeps only pairs naming types this database has', () async {
+    await repository.importLinks('d1', [
+      (siteTypeId: 'quarry', diveTypeId: 'training', linked: true),
+      (siteTypeId: 'never_imported_x1', diveTypeId: 'cave', linked: true),
+      (siteTypeId: 'wreck', diveTypeId: 'never_imported_y2', linked: true),
+    ]);
+    final all = await rows();
+    expect(all.map((r) => (r.siteTypeId, r.diveTypeId)), [
+      ('quarry', 'training'),
+    ]);
+  });
 }

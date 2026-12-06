@@ -29,6 +29,8 @@ final siteDiveTypeIdsField = EditField<DiveSite, List<String>?>(
   write: (site, ids) => ids == null
       ? site.copyWith(clearDiveTypeIds: true)
       : site.copyWith(diveTypeIds: ids),
+  // By content: every pick builds a new list, and the same ids are no edit.
+  equals: (a, b) => a == null ? b == null : b != null && listEquals(a, b),
 );
 
 /// The site's water, edited on the header block.

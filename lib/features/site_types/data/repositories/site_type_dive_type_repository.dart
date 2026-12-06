@@ -112,11 +112,25 @@ class SiteTypeDiveTypeRepository {
 
   /// Restores [diverId]'s mapping rows from an import (issue #2026), by the
   /// (site type, dive type) key: an existing row takes the imported choice,
-  /// a missing one is created. Rows the import does not name are kept.
+  /// a missing one is created. Rows the import does not name are kept. A
+  /// pair naming a type this database does not have (a custom type the
+  /// import left out) is skipped: it could never apply.
   Future<void> importLinks(
     String diverId,
-    List<({String siteTypeId, String diveTypeId, bool linked})> links,
+    List<({String siteTypeId, String diveTypeId, bool linked})> imported,
   ) async {
+    final siteTypeIds = {
+      for (final r in await _db.select(_db.siteTypes).get()) r.id,
+    };
+    final diveTypeIds = {
+      for (final r in await _db.select(_db.diveTypes).get()) r.id,
+    };
+    final links = [
+      for (final link in imported)
+        if (siteTypeIds.contains(link.siteTypeId) &&
+            diveTypeIds.contains(link.diveTypeId))
+          link,
+    ];
     if (links.isEmpty) return;
     final existing = {
       for (final row in await (_db.select(

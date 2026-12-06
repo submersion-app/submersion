@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,8 +10,11 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_dive_ty
 import 'package:submersion/features/dive_sites/presentation/editing/site_header_card_editor.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_reader_sitting.dart';
+import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 
+import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import 'site_editor_harness.dart';
 
@@ -35,6 +40,7 @@ void main() {
     WidgetTester tester, {
     List<String>? own,
     bool reader = false,
+    List<Override> overrides = const [],
   }) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1;
@@ -44,6 +50,7 @@ void main() {
       DiveSite(id: 's1', name: 'Grotto', diveTypeIds: own),
       (session) => SiteHeaderCardEditor(session: session),
       onStart: reader ? markReaderSitting : null,
+      overrides: overrides,
     );
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
@@ -81,6 +88,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(h.session.valueOf(siteDiveTypeIdsField), ['cave', 'cavern']);
+  });
+
+  testWidgets('ticking a type and unticking it again leaves nothing to save', (
+    tester,
+  ) async {
+    final h = await pump(tester, own: const ['cavern']);
+    await tester.tap(inField(find.widgetWithText(FilterChip, 'Cave')));
+    await tester.pumpAndSettle();
+    await tester.tap(inField(find.widgetWithText(FilterChip, 'Cave')));
+    await tester.pumpAndSettle();
+
+    expect(h.session.valueOf(siteDiveTypeIdsField), ['cavern']);
+    expect(h.session.isDirty, isFalse);
+  });
+
+  testWidgets('an id the diver cannot see is kept when they tick a type', (
+    tester,
+  ) async {
+    final h = await pump(tester, own: const ['owners_custom_x1', 'cave']);
+    await tester.tap(inField(find.widgetWithText(FilterChip, 'Night')));
+    await tester.pumpAndSettle();
+
+    expect(h.session.valueOf(siteDiveTypeIdsField), [
+      'owners_custom_x1',
+      'cave',
+      'night',
+    ]);
+  });
+
+  testWidgets('no choosing until the dive types have loaded', (tester) async {
+    final never = Completer<List<DiveTypeEntity>>();
+    await pump(
+      tester,
+      overrides: [diveTypesProvider.overrideWith((ref) => never.future)],
+    );
+    expect(inField(find.text('Choose for this site')), findsNothing);
   });
 
   testWidgets('Use site type defaults goes back to following', (tester) async {

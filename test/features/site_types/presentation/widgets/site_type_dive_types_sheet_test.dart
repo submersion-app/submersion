@@ -30,6 +30,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     AppSettings settings = const AppSettings(),
+    String? diverId = 'diver-1',
   }) async {
     tester.view.physicalSize = const Size(800, 2600);
     tester.view.devicePixelRatio = 1;
@@ -38,9 +39,7 @@ void main() {
       ProviderScope(
         overrides: [
           currentDiverIdProvider.overrideWith((ref) => diverIdNotifier),
-          validatedCurrentDiverIdProvider.overrideWith(
-            (ref) async => 'diver-1',
-          ),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
           settingsProvider.overrideWith(
             (ref) => MockSettingsNotifier(settings),
           ),
@@ -180,6 +179,20 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
 
+    expect(await tester.runAsync(rows), isEmpty);
+  });
+
+  testWidgets('without a diver the sheet stays open and says so', (
+    tester,
+  ) async {
+    await pump(tester, diverId: null);
+    await open(tester, 'Quarry');
+    await tester.tap(find.widgetWithText(FilterChip, 'Training'));
+    await tester.pumpAndSettle();
+    await save(tester);
+
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Dive types for Quarry'), findsOneWidget);
     expect(await tester.runAsync(rows), isEmpty);
   });
 }

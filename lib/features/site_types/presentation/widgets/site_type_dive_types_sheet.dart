@@ -189,16 +189,17 @@ class _SiteTypeDiveTypesSheetState
     setState(() => _saving = true);
     try {
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-      if (diverId != null) {
-        await ref
-            .read(siteTypeDiveTypeRepositoryProvider)
-            .setMapping(
-              diverId: diverId,
-              siteType: widget.siteType,
-              diveTypes: diveTypes,
-              selectedDiveTypeIds: selected,
-            );
-      }
+      // The mapping is a diver's own: with no active diver there is no one
+      // to store it for, which the error below says.
+      if (diverId == null) throw StateError('no active diver');
+      await ref
+          .read(siteTypeDiveTypeRepositoryProvider)
+          .setMapping(
+            diverId: diverId,
+            siteType: widget.siteType,
+            diveTypes: diveTypes,
+            selectedDiveTypeIds: selected,
+          );
       navigator.pop();
     } catch (error) {
       if (!mounted) return;
