@@ -2770,7 +2770,8 @@ class MediaRepository {
     return out;
   }
 
-  /// Moves media to [newDiveId] (also the link path for unlinked rows).
+  /// Moves media to [newDiveId] (also the link path for unlinked rows, and
+  /// for photos on a trip itself, which leave the trip).
   /// Enrichment rows are join products of media x the OLD dive's profile:
   /// stale after the move, so they are deleted with tombstones (enrichment
   /// is an HLC-synced entity) and recomputed lazily by DiveMediaEnricher
@@ -2794,8 +2795,14 @@ class MediaRepository {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db.transaction(() async {
       await _dropEnrichmentRows(mediaIds);
+      // A photo on a trip itself leaves the trip for the dive: a row is on a
+      // dive or on a trip, never both (issue #1746).
       await (_db.update(_db.media)..where((t) => t.id.isIn(mediaIds))).write(
-        MediaCompanion(diveId: Value(newDiveId), updatedAt: Value(now)),
+        MediaCompanion(
+          diveId: Value(newDiveId),
+          tripId: const Value(null),
+          updatedAt: Value(now),
+        ),
       );
       for (final id in mediaIds) {
         await _syncRepository.markRecordPending(

@@ -13,7 +13,6 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/checklists/data/repositories/trip_checklists_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_parent_links.dart';
-import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
@@ -22,6 +21,7 @@ import 'package:submersion/features/media/data/repositories/media_parent_cascade
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_candidate_dives.dart';
 import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart';
 import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
@@ -558,82 +558,13 @@ class TripRepository {
     required DateTime startDate,
     required DateTime endDate,
     required String diverId,
-  }) async {
-    try {
-      _log.info('Scanning for candidate dives: $startDate - $endDate');
-      final startMs = startDate.millisecondsSinceEpoch;
-      final endMs = DateTime(
-        endDate.year,
-        endDate.month,
-        endDate.day,
-        23,
-        59,
-        59,
-        999,
-      ).millisecondsSinceEpoch;
-
-      final rows = await _db
-          .customSelect(
-            '''
-        SELECT d.id as dive_id, t.id as other_trip_id, t.name as other_trip_name
-        FROM dives d
-        LEFT JOIN trips t ON d.trip_id = t.id AND d.trip_id != ?
-        WHERE d.dive_date_time >= ? AND d.dive_date_time <= ?
-          AND d.diver_id = ?
-          AND (d.trip_id IS NULL OR d.trip_id != ?)
-          -- A side trip's dives are already the larger trip's (#3658).
-          AND (d.trip_id IS NULL OR d.trip_id NOT IN (${sideTripIdsSql('?')}))
-        ORDER BY d.dive_date_time ASC
-      ''',
-            variables: [
-              Variable.withString(tripId),
-              Variable.withInt(startMs),
-              Variable.withInt(endMs),
-              Variable.withString(diverId),
-              Variable.withString(tripId),
-              Variable.withString(tripId),
-            ],
-          )
-          .get();
-
-      if (rows.isEmpty) return [];
-
-      // The assignment dialog lists these, so a wide date range decodes samples
-      // only for a dive whose row needs them (issue #3831).
-      final diveRepository = DiveRepository();
-      final diveIds = rows.map((r) => r.data['dive_id'] as String).toList();
-      final dives = await diveRepository.getDivesByIdsWithoutSamples(diveIds);
-
-      // Build a map for quick lookup
-      final diveMap = {for (final d in dives) d.id: d};
-
-      // Build candidates, preserving order from query
-      final candidates = <DiveCandidate>[];
-      for (final row in rows) {
-        final diveId = row.data['dive_id'] as String;
-        final dive = diveMap[diveId];
-        if (dive == null) continue;
-
-        candidates.add(
-          DiveCandidate(
-            dive: dive,
-            currentTripId: row.data['other_trip_id'] as String?,
-            currentTripName: row.data['other_trip_name'] as String?,
-          ),
-        );
-      }
-
-      _log.info('Found ${candidates.length} candidate dives');
-      return candidates;
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to find candidate dives',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
+  }) => findTripCandidateDives(
+    _db,
+    tripId: tripId,
+    startDate: startDate,
+    endDate: endDate,
+    diverId: diverId,
+  );
 
   /// Batch assign multiple dives to a trip in a single transaction.
   Future<void> assignDivesToTrip(List<String> diveIds, String tripId) async {

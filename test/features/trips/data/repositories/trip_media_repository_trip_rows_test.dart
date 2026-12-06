@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/trips/data/repositories/trip_media_repository.dart';
@@ -114,5 +115,19 @@ void main() {
     final preview = await repository.getPreview('T');
     expect(preview.byDiveId, isEmpty);
     expect(preview.byDay.keys, [DateTime.utc(2026, 4, 12)]);
+  });
+
+  test('the trip rows are found through the trip index', () async {
+    // The plan, not the rows: a query that walks every media row with no
+    // dive returns the same answer, only slower on a big library.
+    final plan = await db
+        .customSelect(
+          'EXPLAIN QUERY PLAN SELECT m.id FROM media m '
+          'WHERE ${TripMediaRepository.tripRowsSql}',
+          variables: [Variable.withString('T')],
+        )
+        .get();
+    final steps = [for (final r in plan) r.read<String>('detail')];
+    expect(steps.join('\n'), contains('idx_media_trip_id'));
   });
 }

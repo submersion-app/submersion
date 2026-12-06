@@ -135,6 +135,26 @@ void main() {
     expect(buildTripGalleryGroups(dives: [dive1], items: const []), isEmpty);
   });
 
+  test('a new earlier run on a day leaves the later run its key', () {
+    // The gallery keeps a collapsed group by its key, so a photo that
+    // arrives before the first dive must not hand the dinner run's key to
+    // another run.
+    final dinner = item('dinner', DateTime.utc(2026, 4, 12, 20));
+    final r1 = item('r1', DateTime.utc(2026, 4, 12, 9, 10), diveId: 'd1');
+    String dinnerKey(List<MediaItem> items) => buildTripGalleryGroups(
+      dives: [dive1],
+      items: items,
+    ).whereType<TripDayGalleryGroup>().last.key;
+
+    final before = dinnerKey([r1, dinner]);
+    final after = dinnerKey([
+      item('breakfast', DateTime.utc(2026, 4, 12, 7)),
+      r1,
+      dinner,
+    ]);
+    expect(after, before);
+  });
+
   test('a dive group is keyed by its dive', () {
     final groups = buildTripGalleryGroups(
       dives: [dive1],

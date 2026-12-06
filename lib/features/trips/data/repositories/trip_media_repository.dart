@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
@@ -25,8 +27,16 @@ class TripMediaRepository {
 
   /// A media row `m` on trip `?1` itself or one of its side trips, with no
   /// dive (issue #1746).
-  static final _tripRowsSql =
-      'm.dive_id IS NULL AND ${tripDivesScopeSql('m', '?1')}';
+  ///
+  /// One IN over the trip and its side trips, and the dive test kept off
+  /// the index (the unary `+`), so SQLite looks the rows up through
+  /// `idx_media_trip_id`. Written as `dive_id IS NULL AND (trip_id = ?1 OR
+  /// ...)`, it answers the dive test through `idx_media_dive_id` instead and
+  /// walks every media row with no dive.
+  @visibleForTesting
+  static final tripRowsSql =
+      'm.trip_id IN (SELECT ?1 UNION ALL ${sideTripIdsSql('?1')}) '
+      'AND +m.dive_id IS NULL';
 
   /// Writes to the one table [getPreview] reads. Narrower than
   /// [MediaRepository.watchMediaChanges] on purpose: opening a photo backfills
@@ -69,7 +79,7 @@ class TripMediaRepository {
             END AS part
           FROM media m
           WHERE m.dive_id IN (SELECT id FROM trip_dives)
-            OR ($_tripRowsSql)
+            OR ($tripRowsSql)
         ),
         ranked AS (
           SELECT g.id, g.part,
@@ -157,7 +167,7 @@ class TripMediaRepository {
           WHERE ${tripDivesScopeSql('dives', '?1')}
           $diverClause
         )
-        OR ($_tripRowsSql)
+        OR ($tripRowsSql)
         ORDER BY m.taken_at IS NULL, m.taken_at, m.id
       ''',
             variables: [

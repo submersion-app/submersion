@@ -24,17 +24,18 @@ final class DiveGalleryGroup extends TripGalleryGroup {
 }
 
 /// A run of the trip's own photos on [day] (midnight UTC of the wall-clock
-/// date). [ordinal] counts the runs on that day from 0, so two runs on one
-/// day (before the first dive, after the last) keep distinct keys.
+/// date). Keyed by its day and its first photo, so two runs on one day
+/// (before the first dive, after the last) keep distinct keys, and a run
+/// that appears ahead of another leaves that one its key.
 final class TripDayGalleryGroup extends TripGalleryGroup {
-  const TripDayGalleryGroup(this.day, super.items, {this.ordinal = 0});
+  const TripDayGalleryGroup(this.day, super.items);
 
   final DateTime day;
-  final int ordinal;
 
   @override
   String get key {
     String two(int n) => n.toString().padLeft(2, '0');
-    return 'day:${day.year}-${two(day.month)}-${two(day.day)}:$ordinal';
+    return 'day:${day.year}-${two(day.month)}-${two(day.day)}:'
+        '${items.first.id}';
   }
 }

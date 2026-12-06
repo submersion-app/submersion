@@ -42,16 +42,12 @@ List<TripGalleryGroup> buildTripGalleryGroups({
 
   final starts = [for (final dive in dives) _wall(dive.effectiveEntryTime)];
   tripRows.sort(compareMediaChronologically);
-  final ordinals = <DateTime, int>{};
   var run = <MediaItem>[];
   void close() {
     if (run.isEmpty) return;
-    final day = tripMediaDay(run.first);
-    final ordinal = ordinals[day] ?? 0;
-    ordinals[day] = ordinal + 1;
     anchored.add((
       _wall(run.first.takenAt),
-      TripDayGalleryGroup(day, run, ordinal: ordinal),
+      TripDayGalleryGroup(tripMediaDay(run.first), run),
     ));
     run = [];
   }

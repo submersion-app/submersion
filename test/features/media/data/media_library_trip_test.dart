@@ -102,6 +102,46 @@ void main() {
     );
   });
 
+  group('profiles', () {
+    setUp(() async {
+      await db.customStatement(
+        'INSERT INTO divers (id, name, created_at, updated_at) VALUES '
+        "('a', 'Ana', 0, 0), ('b', 'Ben', 0, 0)",
+      );
+      await db.customStatement("UPDATE trips SET diver_id = 'a'");
+    });
+
+    Future<List<String>> idsFor(String diverId) async => [
+      for (final e in (await repo.getPage(diverId: diverId)).entries) e.item.id,
+    ];
+
+    test("another profile's private trip keeps its photos to itself", () async {
+      expect(await idsFor('a'), contains('dinner'));
+      expect(await idsFor('b'), isNot(contains('dinner')));
+      // A row with no trip is still everyone's.
+      expect(await idsFor('b'), contains('loose'));
+    });
+
+    test(
+      'a trip shared with a profile shows that profile its photos',
+      () async {
+        await db.customStatement(
+          'INSERT INTO trip_shares (id, trip_id, diver_id, created_at) '
+          "VALUES ('s1', 't1', 'b', 0)",
+        );
+        expect(await idsFor('b'), contains('dinner'));
+      },
+    );
+
+    test('a trip the profile hid hides its photos too', () async {
+      await db.customStatement(
+        'INSERT INTO trip_hides (id, trip_id, diver_id, created_at) '
+        "VALUES ('h1', 't1', 'a', 0)",
+      );
+      expect(await idsFor('a'), isNot(contains('dinner')));
+    });
+  });
+
   test('a smart album naming an unknown kind loads', () {
     final filter = MediaLibraryFilter.fromJson({
       'attachedTo': ['trip', 'somethingNew'],

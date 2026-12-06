@@ -3157,8 +3157,7 @@ class SyncService {
               // tags and enrichment: the row and its children stay, whatever
               // else it is linked to.
               if (tripRow) continue;
-              if (tripRow ||
-                  !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+              if (!isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
                 if (heldMedia.contains(mediaId)) continue;
                 if (media != null && isUnplacedKeptMediaRow(media)) continue;
               }

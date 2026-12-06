@@ -23,22 +23,50 @@ class VisibilityFilter {
     String? diverId,
   ) {
     if (diverId == null) return;
+    query.where((t) => _tripVisibleTo(db, t, diverId));
+  }
+
+  /// The [applyToTrips] predicate over [trips].
+  static Expression<bool> _tripVisibleTo(
+    AppDatabase db,
+    $TripsTable trips,
+    String diverId,
+  ) {
     final hides = db.tripHides;
     final shares = db.tripShares;
-    query.where(
-      (t) =>
-          (t.diverId.equals(diverId) |
-              t.isShared.equals(true) |
-              t.id.isInQuery(
-                db.selectOnly(shares)
-                  ..addColumns([shares.tripId])
-                  ..where(shares.diverId.equals(diverId)),
-              )) &
-          t.id.isNotInQuery(
-            db.selectOnly(hides)
-              ..addColumns([hides.tripId])
-              ..where(hides.diverId.equals(diverId)),
-          ),
+    return (trips.diverId.equals(diverId) |
+            trips.isShared.equals(true) |
+            trips.id.isInQuery(
+              db.selectOnly(shares)
+                ..addColumns([shares.tripId])
+                ..where(shares.diverId.equals(diverId)),
+            )) &
+        trips.id.isNotInQuery(
+          db.selectOnly(hides)
+            ..addColumns([hides.tripId])
+            ..where(hides.diverId.equals(diverId)),
+        );
+  }
+
+  /// [column], a trip id on another table, names a trip that exists and
+  /// that [diverId] may see by the [applyToTrips] rule; any trip that exists
+  /// for a null [diverId]. A subquery, so the caller needs no join through
+  /// `trips`: the Library limits the photos on a trip itself with it (issue
+  /// #1746), as [visibleEquipmentIds] does gear photos.
+  static Expression<bool> visibleTripIds(
+    AppDatabase db,
+    Expression<String> column,
+    String? diverId,
+  ) {
+    final trips = db.trips;
+    return column.isInQuery(
+      db.selectOnly(trips)
+        ..addColumns([trips.id])
+        ..where(
+          diverId == null
+              ? const Constant(true)
+              : _tripVisibleTo(db, trips, diverId),
+        ),
     );
   }
 

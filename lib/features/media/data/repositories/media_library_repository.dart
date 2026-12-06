@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/sort_options.dart';
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -69,11 +70,18 @@ class MediaLibraryRepository {
   /// photo.
   Expression<bool> get _galleryRow => _rows.galleryRow;
 
-  /// Dive-linked rows belong to their dive's diver; unlinked, site-only and
-  /// trip rows (issue #1746) are diver-global. Needs `dives` joined on `media.dive_id`.
-  Expression<bool> _diverScope(String? diverId) => diverId == null
-      ? const Constant(true)
-      : _db.media.diveId.isNull() | _db.dives.diverId.equals(diverId);
+  /// Dive-linked rows belong to their dive's diver; unlinked and site-only
+  /// rows are diver-global. A photo on a trip itself (issue #1746) shows
+  /// only where its trip does: to its owner and the profiles it is shared
+  /// with, unless hidden. Needs `dives` joined on `media.dive_id`.
+  Expression<bool> _diverScope(String? diverId) {
+    if (diverId == null) return const Constant(true);
+    final m = _db.media;
+    final tripRow = m.diveId.isNull() & m.tripId.isNotNull();
+    return (m.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+        (tripRow.not() |
+            VisibilityFilter.visibleTripIds(_db, m.tripId, diverId));
+  }
 
   /// Rows attached to any of [kinds] (issue #4224), by the row's own links in
   /// [MediaAttachmentKind]'s precedence, the one `groupByDive` and the By
