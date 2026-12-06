@@ -55,9 +55,10 @@ const _emptyService = ServiceReport(
 
 /// Hands back canned photos and records which items it was asked about.
 class _FakeLoader implements InventoryPhotoLoader {
-  _FakeLoader({this.progress = const []});
+  _FakeLoader({this.progress = const [], this.broken = false});
 
   final List<(int, int)> progress;
+  final bool broken;
   final calls = <List<String>>[];
 
   @override
@@ -66,6 +67,7 @@ class _FakeLoader implements InventoryPhotoLoader {
     void Function(int done, int total)? onProgress,
   }) async {
     calls.add([for (final item in items) item.id]);
+    if (broken) throw StateError('no registry');
     for (final (done, total) in progress) {
       onProgress?.call(done, total);
     }
@@ -149,9 +151,10 @@ void main() {
     bool fail = false,
     bool cancel = false,
     List<(int, int)> progress = const [],
+    bool brokenLoader = false,
   }) async {
     final export = _FakeExport(fail: fail, cancel: cancel);
-    final loader = _FakeLoader(progress: progress);
+    final loader = _FakeLoader(progress: progress, broken: brokenLoader);
     final overrides = await getBaseOverrides();
     final container = ProviderContainer(
       overrides: [
@@ -310,6 +313,36 @@ void main() {
           .exportEquipmentInventory(options, save: false);
 
       expect(t.loader.calls, isEmpty);
+    });
+
+    test('a loader that fails still exports, without photos', () async {
+      final t = await make(brokenLoader: true);
+      await t.container
+          .read(exportNotifierProvider.notifier)
+          .exportEquipmentInventory(options, save: false);
+
+      expect(t.export.calls, ['share-inventory']);
+      expect(t.export.inventory!.photos, isEmpty);
+      expect(
+        t.container.read(exportNotifierProvider).status,
+        ExportStatus.success,
+      );
+    });
+
+    test('the photo count gives way once the photos are in', () async {
+      final t = await make(progress: [(2, 2)]);
+      final messages = <String?>[];
+      t.container.listen(
+        exportNotifierProvider,
+        (_, next) => messages.add(next.message),
+      );
+      await t.container
+          .read(exportNotifierProvider.notifier)
+          .exportEquipmentInventory(options, save: false);
+
+      final counted = messages.indexOf('Adding photos (2 of 2)...');
+      expect(counted, isNot(-1));
+      expect(messages.skip(counted + 1), contains('Building inventory...'));
     });
   });
 }
