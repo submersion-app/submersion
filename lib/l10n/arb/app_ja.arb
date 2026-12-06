@@ -13336,6 +13336,7 @@
   "attrChoice_mount_wrist": "リスト",
   "attrChoice_mount_console": "コンソール",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "むき出し",
   "attrChoice_connectivity_ble": "Bluetooth（BLE）",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "赤外線",

@@ -27559,6 +27559,10 @@
   "attrChoice_mount_wrist": "Wrist",
   "attrChoice_mount_console": "Console",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "Naked",
+  "@attrChoice_mount_naked": {
+    "description": "Mount choice for a gauge run bare on its high-pressure hose, with no boot or console"
+  },
   "attrChoice_connectivity_ble": "Bluetooth (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "Infrared",

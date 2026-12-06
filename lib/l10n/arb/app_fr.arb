@@ -12880,6 +12880,7 @@
   "attrChoice_mount_wrist": "Poignet",
   "attrChoice_mount_console": "Console",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "Nu",
   "attrChoice_connectivity_ble": "Bluetooth (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "Infrarouge",

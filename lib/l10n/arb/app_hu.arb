@@ -12880,6 +12880,7 @@
   "attrChoice_mount_wrist": "Csukló",
   "attrChoice_mount_console": "Konzol",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "Csupasz",
   "attrChoice_connectivity_ble": "Bluetooth (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "Infravörös",
