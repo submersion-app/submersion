@@ -14,7 +14,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// A card at the top of the dashboard saying demo mode is on, with the way
 /// out.
 class DemoModeDashboardCard extends ConsumerWidget {
-  const DemoModeDashboardCard({super.key});
+  const DemoModeDashboardCard({super.key, this.margin = EdgeInsets.zero});
+
+  /// Around the card, so the page lines it up with what sits beside it.
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,7 +25,7 @@ class DemoModeDashboardCard extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: margin,
       child: Card.filled(
         margin: EdgeInsets.zero,
         child: Padding(

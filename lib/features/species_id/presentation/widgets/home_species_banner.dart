@@ -9,11 +9,18 @@ import 'package:submersion/features/species_id/presentation/widgets/species_down
 /// [homeSpeciesBannerProvider] wants it; the offer itself, its tap and its
 /// dismiss are [SpeciesDownloadPrompt]'s.
 class HomeSpeciesBanner extends ConsumerWidget {
-  const HomeSpeciesBanner({super.key});
+  const HomeSpeciesBanner({super.key, this.margin = EdgeInsets.zero});
+
+  /// Around the banner while it shows; none while it is hidden, so a hidden
+  /// banner leaves no gap.
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(homeSpeciesBannerProvider)) return const SizedBox.shrink();
-    return const SpeciesDownloadPrompt(banner: true);
+    return Padding(
+      padding: margin,
+      child: const SpeciesDownloadPrompt(banner: true),
+    );
   }
 }

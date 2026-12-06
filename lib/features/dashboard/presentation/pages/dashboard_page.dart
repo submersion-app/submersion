@@ -174,39 +174,39 @@ class DashboardPage extends ConsumerWidget {
                 onRefresh: () async => _refresh(ref),
                 child: CustomScrollView(
                   slivers: [
+                    // The gap under the pinned header. The lights' hit areas
+                    // already leave most of it, so the full 12 would double
+                    // it. Each card below brings its own gap beneath it, so
+                    // a card with nothing to show takes its gap with it and
+                    // the panels always sit 12 under whatever is above them
+                    // (issue #5405).
+                    SliverToBoxAdapter(
+                      child: SizedBox(height: lights ? 2 : 12),
+                    ),
                     // Demo mode's way out heads the page (issue #4436).
-                    const SliverToBoxAdapter(child: DemoModeDashboardCard()),
+                    const SliverToBoxAdapter(
+                      child: DemoModeDashboardCard(margin: _cardMargin),
+                    ),
                     // The species model offer, for a diver who would
-                    // otherwise never hear of it (issue #4881).
-                    const SliverToBoxAdapter(child: HomeSpeciesBanner()),
+                    // otherwise never hear of it (issue #4881). A banner,
+                    // so it runs edge to edge; only its gap is the page's.
+                    const SliverToBoxAdapter(
+                      child: HomeSpeciesBanner(
+                        margin: EdgeInsets.only(bottom: Spacing.s12),
+                      ),
+                    ),
                     // New photos and videos not yet checked for species
                     // (issue #5127): an offer, never a run of its own.
                     const SliverToBoxAdapter(
-                      child: SpeciesNewMediaCard(
-                        margin: EdgeInsets.fromLTRB(
-                          Spacing.s12,
-                          Spacing.s12,
-                          Spacing.s12,
-                          0,
-                        ),
-                      ),
+                      child: SpeciesNewMediaCard(margin: _cardMargin),
                     ),
                     // Find species over many dives, while it runs (issue
                     // #5127): draws nothing otherwise.
                     const SliverToBoxAdapter(
-                      child: SpeciesBatchProgressCard(
-                        margin: EdgeInsets.fromLTRB(
-                          Spacing.s12,
-                          Spacing.s12,
-                          Spacing.s12,
-                          0,
-                        ),
-                      ),
+                      child: SpeciesBatchProgressCard(margin: _cardMargin),
                     ),
                     SliverPadding(
-                      // The lights' hit areas already leave a gap above the
-                      // first panel; the full 12 would double it.
-                      padding: EdgeInsets.fromLTRB(12, lights ? 2 : 12, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       // The first-dive panel cannot be hidden, so an empty
                       // log keeps the grid even with every panel off. With
                       // dives, no panel to show (all off, or the ones on
@@ -241,6 +241,15 @@ class DashboardPage extends ConsumerWidget {
       ),
     );
   }
+
+  /// A card above the panels: the panels' 12-point gutters, and the page's
+  /// gap below it.
+  static const _cardMargin = EdgeInsets.fromLTRB(
+    Spacing.s12,
+    0,
+    Spacing.s12,
+    Spacing.s12,
+  );
 
   static Widget _panel(HomePanelType panel) => switch (panel) {
     HomePanelType.keyNumbers => const KeyNumbersPanel(),

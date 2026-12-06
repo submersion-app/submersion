@@ -18,7 +18,9 @@ class QuickActionsCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      // Fills its grid slot like every other panel, so it lines up with the
+      // panels beside it (issue #5405).
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
