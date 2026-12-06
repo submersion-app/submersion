@@ -11,6 +11,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_sites/data/mappers/dive_site_row_mapper.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_bulk_edit_request.dart';
@@ -166,6 +167,7 @@ class BulkSiteEditService {
       typesChanged: typePlan.changed,
       actingDiverId: actingDiverId,
     );
+    _sweepIfWaterChanged(snapshot.changedColumns.values);
     SyncEventBus.notifyLocalChange();
     return snapshot;
   }
@@ -223,6 +225,7 @@ class BulkSiteEditService {
     );
 
     final written = <String>{};
+    final restored = <Set<String>>[];
     await _db.transaction(() async {
       final now = DateTime.now().millisecondsSinceEpoch;
       for (final id in s.writtenSiteIds) {
@@ -233,6 +236,7 @@ class BulkSiteEditService {
         if (!_changes(row, patch)) continue;
         await _write(id, patch, now);
         written.add(id);
+        restored.add(_changedColumns(row, patch));
       }
       await _runPlan(
         tagPlan,
@@ -256,7 +260,17 @@ class BulkSiteEditService {
       typesChanged: typePlan.changed,
       actingDiverId: actingDiverId,
     );
+    _sweepIfWaterChanged(restored);
     SyncEventBus.notifyLocalChange();
+  }
+
+  /// A dive with no water type of its own reads its site's for its SAC
+  /// metrics, so a changed site water type makes those stale, as the site
+  /// repository's own write treats it.
+  static void _sweepIfWaterChanged(Iterable<Set<String>> changedColumns) {
+    if (changedColumns.any((c) => c.contains('water_type'))) {
+      DerivedMetricsScheduler.instance.scheduleStaleSweep();
+    }
   }
 
   /// The columns [req] writes on [row]: its scalars, the code read from a
@@ -301,6 +315,9 @@ class BulkSiteEditService {
     final mirrors = (row.exitMethod ?? '').trim().isEmpty;
     final base = mirrors ? row.entryMethod : row.exitMethod;
     final (changed, merged) = _mergedMethods(base, op);
+    // Nothing for the exits to change: a mirroring site keeps mirroring,
+    // whatever its entry becomes.
+    if (!changed && mirrors) return (false, null);
     final entry = patch.entryMethod.present
         ? patch.entryMethod.value
         : row.entryMethod;
@@ -506,7 +523,16 @@ class BulkSiteEditService {
         if (tagsChanged.contains(id)) _tagsField,
         if (typesChanged.contains(id)) _typesField,
       };
-      await _stamper.stamp(id, fields, actingDiverId: actingDiverId);
+      // One site's failure must not leave the rest unstamped.
+      try {
+        await _stamper.stamp(id, fields, actingDiverId: actingDiverId);
+      } catch (error, stackTrace) {
+        _log.error(
+          'Library stamp of site $id after a bulk edit failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
     }
   }
 

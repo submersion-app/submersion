@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/services/bulk_site_edit_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_bulk_edit_request.dart';
@@ -24,6 +25,9 @@ class _StubStamper extends LibraryEditStamper {
   /// Every stamp throws, as a library store that cannot be written would.
   bool failStamps = false;
 
+  /// Sites whose stamp alone throws.
+  final failFor = <String>{};
+
   @override
   Future<bool> mayEdit(String siteId, {String? actingDiverId}) async =>
       siteId != 'lib' && !denied.contains(siteId);
@@ -34,7 +38,9 @@ class _StubStamper extends LibraryEditStamper {
     Set<String> fields, {
     String? actingDiverId,
   }) async {
-    if (failStamps) throw StateError('library store unavailable');
+    if (failStamps || failFor.contains(siteId)) {
+      throw StateError('library store unavailable');
+    }
     if (fields.isNotEmpty) stamps.add('$siteId:${fields.join(',')}');
   }
 }
@@ -617,6 +623,80 @@ void main() {
         ),
       );
       expect((await row('a')).exitMethod, 'boat,hovercraft');
+    });
+  });
+
+  group('Copilot second review', () {
+    test(
+      'a water type change sweeps derived metrics on apply and undo',
+      () async {
+        final scheduler = DerivedMetricsScheduler.instance;
+        final wasEnabled = DerivedMetricsScheduler.enabled;
+        var sweeps = 0;
+        DerivedMetricsScheduler.enabled = false;
+        scheduler.requestListener = (ids, force) {
+          if (ids.isEmpty) sweeps++;
+        };
+        addTearDown(() {
+          scheduler.requestListener = null;
+          DerivedMetricsScheduler.enabled = wasEnabled;
+        });
+        await site('a');
+        final snapshot = await service.apply(
+          const SiteBulkEditRequest(
+            siteIds: ['a'],
+            scalars: DiveSitesCompanion(waterType: Value('fresh')),
+          ),
+        );
+        expect(sweeps, 1);
+        await service.undo(snapshot);
+        expect(sweeps, 2);
+        // A region-only edit asks for none.
+        await service.apply(
+          const SiteBulkEditRequest(
+            siteIds: ['a'],
+            scalars: DiveSitesCompanion(region: Value('Baja')),
+          ),
+        );
+        expect(sweeps, 2);
+      },
+    );
+
+    test(
+      'an exit no-op on a mirrored site keeps it mirroring a new entry',
+      () async {
+        await site('a', entry: [EntryMethod.boat]);
+        await service.apply(
+          const SiteBulkEditRequest(
+            siteIds: ['a'],
+            entryMethods: SiteMethodsOp(
+              mode: SiteMethodsMode.add,
+              methods: [EntryMethod.shore],
+            ),
+            exitMethods: SiteMethodsOp(
+              mode: SiteMethodsMode.add,
+              methods: [EntryMethod.boat],
+            ),
+          ),
+        );
+        final a = await row('a');
+        expect(a.entryMethod, 'shore,boat');
+        expect(a.exitMethod, isNull);
+      },
+    );
+
+    test('one library stamp failing still stamps the other sites', () async {
+      final stamper = _StubStamper()..failFor.add('l1');
+      service = BulkSiteEditService(stamper: stamper);
+      await site('l1', region: 'One', library: 'L');
+      await site('l2', region: 'One', library: 'L');
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['l1', 'l2'],
+          scalars: DiveSitesCompanion(region: Value('Two')),
+        ),
+      );
+      expect(stamper.stamps, ['l2:region']);
     });
   });
 }
