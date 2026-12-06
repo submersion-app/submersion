@@ -124,6 +124,11 @@ class _MediaLibraryGroupedListState
       label: context.l10n.media_library_sectionEquipmentPictures,
       icon: Icons.build_outlined,
     ),
+    MediaAttachmentKind.diveCenter => MediaGroupHeaderSpec(
+      kind: MediaGroupHeaderKind.section,
+      label: context.l10n.media_library_sectionDiveCenterPictures,
+      icon: Icons.storefront_outlined,
+    ),
     MediaAttachmentKind.unlinked => MediaGroupHeaderSpec(
       kind: MediaGroupHeaderKind.section,
       label: context.l10n.media_library_unlinkedHeader,
@@ -202,6 +207,19 @@ class _MediaLibraryGroupedListState
               ),
               route: '/equipment/$equipmentId',
               hint: context.l10n.media_library_equipmentHeaderHint,
+            ),
+          ]);
+        case DiveCenterGroupHeader(:final diveCenterId, :final name):
+          headers.add([
+            ...opening(MediaAttachmentKind.diveCenter),
+            _linkHeader(
+              _named(
+                name,
+                context.l10n.media_library_diveCenterHeader,
+                context.l10n.media_library_untitledDiveCenter,
+              ),
+              route: '/dive-centers/$diveCenterId',
+              hint: context.l10n.media_library_diveCenterHeaderHint,
             ),
           ]);
       }

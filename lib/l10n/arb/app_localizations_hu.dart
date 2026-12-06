@@ -6972,7 +6972,31 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotó leválik róla. Az eredetik ott maradnak, ahol vannak.',
+      one: '1 fotó leválik róla. Az eredeti ott marad, ahol van.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Búvárközpont törlése';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Búvárközpont fotója';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Adj hozzá fotókat erről a búvárközpontról: az üzletről, a hajókról, a csapatról.';
+
+  @override
+  String get diveCenters_photos_add => 'Fotók hozzáadása';
+
+  @override
+  String get diveCenters_photos_title => 'Fotók';
 
   @override
   String get diveCenters_empty_button => 'Első búvárközpont hozzáadása';
@@ -22811,6 +22835,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Felszerelés képei';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'Búvárközpont képei';
+
+  @override
   String get media_library_diveHeaderHint => 'Merülés megnyitása';
 
   @override
@@ -22827,13 +22854,24 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Búvárközpont: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Merülőhely megnyitása';
 
   @override
   String get media_library_equipmentHeaderHint => 'Felszerelés megnyitása';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Búvárközpont megnyitása';
+
+  @override
   String get media_library_untitledEquipment => 'Névtelen felszerelés';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Névtelen búvárközpont';
 
   @override
   String get media_library_viewMode_byDive => 'Merülés szerint';
@@ -22935,6 +22973,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Leválasztás a merülőhelyről';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Eltávolítja ezt az elemet a könyvtárból a felhős másolataival és bélyegképeivel együtt, hacsak egy merülés, merülőhely vagy felszerelés még használja. Az eredeti fájlt nem érinti.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Mentéskor leválik erről a búvárközpontról';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter =>
+      'Leválasztás a búvárközpontról';
 
   @override
   String get media_viewer_unlinkFromGear => 'Leválasztás a felszerelésről';
@@ -65323,6 +65373,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_library_filter_attachedEquipment => 'Felszerelés';
 
   @override
+  String get media_library_filter_attachedDiveCenter => 'Búvárközpont';
+
+  @override
   String get media_library_filter_attachedUnlinked => 'Nem csatolt';
 
   @override
@@ -66941,6 +66994,9 @@ class AppLocalizationsHu extends AppLocalizations {
     );
     return 'Törli ezt az ellenőrzést? $_temp0 törlődik a Submersionből. Maguk a fájlok érintetlenek maradnak.';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter => 'Csatolás búvárközponthoz';
 
   @override
   String get media_import_review_linkToGear => 'Csatolás felszereléshez';

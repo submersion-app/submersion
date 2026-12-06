@@ -211,10 +211,13 @@ void main() {
   });
 
   // Issue #5122: media kept with no place stays away from a peer whose
-  // build would delete it, and goes to one that keeps it.
+  // build would delete it, and goes to one that keeps it. Issue #1744: the
+  // hold lasts until the peer knows dive center photos, so a peer between
+  // the two builds is held from too.
   for (final (schema, holds) in [
     (heldMediaSchemaVersion - 1, true),
-    (heldMediaSchemaVersion, false),
+    (centerMediaSchemaVersion - 1, true),
+    (centerMediaSchemaVersion, false),
   ]) {
     test(
       'a delta to a peer at schema $schema holds kept media: $holds',
@@ -351,7 +354,7 @@ void main() {
 
     // Updated, the phone keeps media with no place: the laptop releases
     // what it held back, which the cut copy lacks.
-    phone.engine.self = _id('P', schema: heldMediaSchemaVersion);
+    phone.engine.self = _id('P', schema: centerMediaSchemaVersion);
     laptop.engine.heldMediaReleasedRows = 1;
     hub.heal('L');
     final (lOut, _) = await session(laptop, phone, partSize: 4096);

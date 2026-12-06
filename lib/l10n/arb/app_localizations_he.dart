@@ -6837,7 +6837,31 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תמונות ינותקו ממנו. המקורות נשארים במקומם.',
+      one: 'תמונה אחת תנותק ממנו. המקור נשאר במקומו.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'למחוק מרכז צלילה';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'תמונת מרכז צלילה';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'הוסיפו תמונות של מרכז הצלילה: החנות, הסירות, הצוות.';
+
+  @override
+  String get diveCenters_photos_add => 'הוספת תמונות';
+
+  @override
+  String get diveCenters_photos_title => 'תמונות';
 
   @override
   String get diveCenters_empty_button => 'הוסף את מרכז הצלילה הראשון שלך';
@@ -22413,6 +22437,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'תמונות ציוד';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'תמונות מרכז צלילה';
+
+  @override
   String get media_library_diveHeaderHint => 'פתיחת צלילה זו';
 
   @override
@@ -22429,13 +22456,24 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'מרכז צלילה: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'פתיחת אתר זה';
 
   @override
   String get media_library_equipmentHeaderHint => 'פתיחת ציוד זה';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'פתיחת מרכז צלילה זה';
+
+  @override
   String get media_library_untitledEquipment => 'ציוד ללא שם';
+
+  @override
+  String get media_library_untitledDiveCenter => 'מרכז צלילה ללא שם';
 
   @override
   String get media_library_viewMode_byDive => 'לפי צלילה';
@@ -22536,6 +22574,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'בטל קישור לאתר';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'מסיר פריט זה מהספרייה, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם צלילה, אתר צלילה או פריט ציוד עדיין משתמשים בו. הקובץ המקורי אינו מושפע.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'ינותק ממרכז צלילה זה בעת השמירה';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'ניתוק ממרכז הצלילה';
 
   @override
   String get media_viewer_unlinkFromGear => 'בטל קישור לציוד';
@@ -64351,6 +64400,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_filter_attachedEquipment => 'ציוד';
 
   @override
+  String get media_library_filter_attachedDiveCenter => 'מרכז צלילה';
+
+  @override
   String get media_library_filter_attachedUnlinked => 'לא מקושרים';
 
   @override
@@ -65950,6 +66002,9 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return 'למחוק בדיקה זו? $_temp0 מ-Submersion. הקבצים עצמם לא ייפגעו.';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter => 'קישור למרכז צלילה';
 
   @override
   String get media_import_review_linkToGear => 'קישור לציוד';

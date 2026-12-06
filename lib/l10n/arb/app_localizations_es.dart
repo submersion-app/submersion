@@ -6995,7 +6995,32 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fotos se desvincularán de él. Los originales se quedan donde están.',
+      one: '1 foto se desvinculará de él. El original se queda donde está.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Eliminar Centro de Buceo';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Foto del centro de buceo';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Añade fotos de este centro de buceo: la tienda, los barcos, el equipo.';
+
+  @override
+  String get diveCenters_photos_add => 'Añadir fotos';
+
+  @override
+  String get diveCenters_photos_title => 'Fotos';
 
   @override
   String get diveCenters_empty_button => 'Agrega tu primer centro de buceo';
@@ -22902,6 +22927,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Imágenes del equipo';
 
   @override
+  String get media_library_sectionDiveCenterPictures =>
+      'Imágenes del centro de buceo';
+
+  @override
   String get media_library_diveHeaderHint => 'Abrir esta inmersión';
 
   @override
@@ -22918,13 +22947,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Centro de buceo: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Abrir este sitio';
 
   @override
   String get media_library_equipmentHeaderHint => 'Abrir este equipo';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Abrir este centro de buceo';
+
+  @override
   String get media_library_untitledEquipment => 'Equipo sin nombre';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Centro de buceo sin nombre';
 
   @override
   String get media_library_viewMode_byDive => 'Por inmersión';
@@ -23025,6 +23065,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Desvincular del punto de buceo';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Quita este elemento de tu biblioteca, junto con sus copias en la nube y miniaturas, salvo que una inmersión, un punto de buceo o un equipo aún lo use. Tu archivo original no se ve afectado.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Se desvinculará de este centro de buceo al guardar';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter =>
+      'Desvincular del centro de buceo';
 
   @override
   String get media_viewer_unlinkFromGear => 'Desvincular del equipo';
@@ -65751,6 +65803,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_library_filter_attachedEquipment => 'Equipo';
 
   @override
+  String get media_library_filter_attachedDiveCenter => 'Centro de buceo';
+
+  @override
   String get media_library_filter_attachedUnlinked => 'Sin vincular';
 
   @override
@@ -67389,6 +67444,10 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '¿Eliminar esta revisión? $_temp0 de Submersion. Los archivos no se tocan.';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter =>
+      'Vincular a un centro de buceo';
 
   @override
   String get media_import_review_linkToGear => 'Vincular a un equipo';

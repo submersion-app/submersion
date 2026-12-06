@@ -360,7 +360,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 416;
+  static const int currentSchemaVersion = 417;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1982,6 +1982,10 @@ class AppDatabase extends _$AppDatabase {
     // dated service clock, for the "due within N days" filter (issue #1713).
     // A local cache column, nullable, no backfill; the floor does not move.
     416,
+    // v417: media.dive_center_id and its index, a dive center's own photos
+    // (issue #1744). Nullable, no backfill; the floor does not move.
+    // Numbered 417: main holds 416.
+    417,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

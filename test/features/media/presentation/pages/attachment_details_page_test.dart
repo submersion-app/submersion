@@ -415,6 +415,7 @@ class _SlowSave extends Fake implements PhotoEditSaveService {
     ({String? id})? diveAtStart,
     String? siteAtStart,
     String? equipmentAtStart,
+    String? diveCenterAtStart,
   }) async {
     await release;
     return null;
@@ -435,5 +436,6 @@ class _GoneSave extends Fake implements PhotoEditSaveService {
     ({String? id})? diveAtStart,
     String? siteAtStart,
     String? equipmentAtStart,
+    String? diveCenterAtStart,
   }) async => throw PhotoGoneError(mediaId);
 }

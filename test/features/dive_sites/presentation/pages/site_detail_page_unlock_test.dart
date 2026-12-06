@@ -702,6 +702,7 @@ class _RecordingPhotoSave extends Fake implements PhotoEditSaveService {
     ({String? id})? diveAtStart,
     String? siteAtStart,
     String? equipmentAtStart,
+    String? diveCenterAtStart,
   }) async {
     saves.add([...changedCardIds, 'site:$siteAtStart']);
     return null;

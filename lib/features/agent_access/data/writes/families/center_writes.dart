@@ -9,6 +9,7 @@ import 'package:submersion/features/agent_access/data/writes/families/write_reac
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
+import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart'
     show DocumentOwner, DocumentOwnerKind;
@@ -137,6 +138,10 @@ class CenterWrites extends WritableEntry {
     Map<String, Set<String>> alongside = const {},
   }) async {
     final documents = await countDocuments(await deletedDocumentOwners(id));
+    // A photo only of the center goes; one a dive, site or gear item also
+    // holds stays, without the center (issue #1744).
+    final media = await DiveCenterMediaRepository()
+        .partitionMediaForDiveCenterDeletion([id]);
     // A dive the set deletes goes, rather than losing its center.
     final dives = [...?alongside['dives']];
     return DeleteReach(
@@ -147,13 +152,19 @@ class CenterWrites extends WritableEntry {
         id,
         dives,
       ),
-      records: {if (documents > 0) 'documents': documents},
+      records: {
+        if (documents > 0) 'documents': documents,
+        if (media.doomed.isNotEmpty) 'media': media.doomed.length,
+      },
       parts: await countCascaded('dive_centers', id),
-      unlinked: await countUnlinked(
-        'dive_centers',
-        id,
-        except: const {'dives', 'documents'},
-      ),
+      unlinked: {
+        ...await countUnlinked(
+          'dive_centers',
+          id,
+          except: const {'dives', 'documents', 'media'},
+        ),
+        if (media.unlinkIds.isNotEmpty) 'media': media.unlinkIds.length,
+      },
     );
   }
 
@@ -198,9 +209,11 @@ class CenterWrites extends WritableEntry {
     }
   }
 
+  /// A revert restores the center and its photos, and the photos need their
+  /// uploaded copies still there (issue #1744).
   @override
   Future<void> delete(String id, String? ownerId) =>
-      _r.centers.deleteDiveCenter(id);
+      _r.centers.deleteDiveCenter(id, holdRemoteMedia: true);
 
   /// [center] with the named values, a key sent as null cleared.
   DiveCenter _applied(DiveCenter center, Map<String, Object?> v) {

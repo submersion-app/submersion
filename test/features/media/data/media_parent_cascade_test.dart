@@ -354,6 +354,85 @@ void main() {
       expect(await isPending('gone'), isFalse);
     });
   });
+
+  group('dive center photos (issue #1744)', () {
+    Future<void> center(String id) => db
+        .into(db.diveCenters)
+        .insert(
+          DiveCentersCompanion.insert(
+            id: id,
+            name: id,
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+
+    Future<String> centerPhoto(String centerId, {String? dive}) async =>
+        (await MediaRepository().createMedia(
+          MediaItem(
+            id: '',
+            mediaType: MediaType.photo,
+            sourceType: MediaSourceType.localFile,
+            localPath: p.join('photos', 'c.jpg'),
+            originalFilename: 'c.jpg',
+            diveId: dive,
+            diveCenterId: centerId,
+            takenAt: DateTime(2026, 1, 1),
+            createdAt: DateTime(2026, 1, 1),
+            updatedAt: DateTime(2026, 1, 1),
+          ),
+        )).id;
+
+    test(
+      'planMediaCascade dooms a row whose only link is a dying center',
+      () async {
+        await center('c-dying');
+        final id = await centerPhoto('c-dying');
+
+        final plan = await planMediaCascade(
+          db,
+          const DyingMediaParents(diveCenterIds: {'c-dying'}),
+        );
+
+        expect(plan.doomed.map((m) => m.id), [id]);
+        expect(plan.survivors, isEmpty);
+      },
+    );
+
+    test(
+      'planMediaCascade keeps a center-linked row when only its dive dies',
+      () async {
+        await center('c-kept');
+        final id = await centerPhoto('c-kept', dive: 'd-dying');
+
+        final plan = await planMediaCascade(db, dying);
+
+        expect(plan.doomed, isEmpty);
+        expect(plan.survivors, hasLength(1));
+        final survivor = plan.survivors.single;
+        expect(survivor.id, id);
+        expect(survivor.diveId, 'd-dying');
+        expect(survivor.diveCenterId, isNull);
+      },
+    );
+
+    test('a survivor loses only the dying center link', () async {
+      await center('c-dying');
+      final id = await centerPhoto('c-dying', dive: 'd-kept');
+
+      final plan = await planMediaCascade(
+        db,
+        const DyingMediaParents(diveCenterIds: {'c-dying'}),
+      );
+      expect(plan.survivors.single.diveCenterId, 'c-dying');
+      await unlinkMediaFromDeletedParents(db, SyncRepository(), plan.survivors);
+
+      final after = await row(id);
+      expect(after.diveCenterId, isNull);
+      expect(after.diveId, 'd-kept');
+      expect(await isPending(id), isTrue);
+    });
+  });
 }
 
 /// Fails to mark one record pending, the way a full disk or a locked

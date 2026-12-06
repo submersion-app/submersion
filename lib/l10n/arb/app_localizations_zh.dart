@@ -6612,7 +6612,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片将与其取消关联。原始文件保留在原处。',
+      one: '1 张照片将与其取消关联。原始文件保留在原处。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => '删除潜水中心';
+
+  @override
+  String get diveCenters_photos_photoLabel => '潜水中心照片';
+
+  @override
+  String get diveCenters_photos_empty => '添加此潜水中心的照片：店面、船只、团队。';
+
+  @override
+  String get diveCenters_photos_add => '添加照片';
+
+  @override
+  String get diveCenters_photos_title => '照片';
 
   @override
   String get diveCenters_empty_button => '添加您的第一个潜水中心';
@@ -21747,6 +21770,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => '装备图片';
 
   @override
+  String get media_library_sectionDiveCenterPictures => '潜水中心图片';
+
+  @override
   String get media_library_diveHeaderHint => '打开此潜水';
 
   @override
@@ -21763,13 +21789,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return '潜水中心：$name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => '打开此潜点';
 
   @override
   String get media_library_equipmentHeaderHint => '打开此装备';
 
   @override
+  String get media_library_diveCenterHeaderHint => '打开此潜水中心';
+
+  @override
   String get media_library_untitledEquipment => '未命名装备';
+
+  @override
+  String get media_library_untitledDiveCenter => '未命名潜水中心';
 
   @override
   String get media_library_viewMode_byDive => '按潜水';
@@ -21862,6 +21899,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => '取消与潜点的关联';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      '从资料库中移除此项目及其云端副本和缩略图，除非仍有潜水、潜点或装备在使用它。原始文件不受影响。';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter => '保存时将与此潜水中心取消关联';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => '与潜水中心取消关联';
 
   @override
   String get media_viewer_unlinkFromGear => '取消与装备的关联';
@@ -61666,6 +61713,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_filter_attachedEquipment => '装备';
 
   @override
+  String get media_library_filter_attachedDiveCenter => '潜水中心';
+
+  @override
   String get media_library_filter_attachedUnlinked => '未关联';
 
   @override
@@ -63206,6 +63256,9 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '删除这条检查记录？$_temp0将从 Submersion 中移除。文件本身不受影响。';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter => '关联到潜水中心';
 
   @override
   String get media_import_review_linkToGear => '关联到装备';

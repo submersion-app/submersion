@@ -92,6 +92,25 @@ class SittingMediaWriters {
             throw UnsupportedError('a gear item sitting relinks no media'),
       );
 
+  /// A dive center's (issue #1744): as [SittingMediaWriters.forEquipment],
+  /// unlinking from the center. A row a dive, site or piece of gear still
+  /// needs keeps it; the original file is never touched.
+  ///
+  /// With [centerId], the center the sitting is on, a photo another center
+  /// has taken since is left alone. The viewer passes none: its save checks
+  /// the center itself.
+  factory SittingMediaWriters.forDiveCenter(
+    ProviderRead read, {
+    String? centerId,
+  }) => SittingMediaWriters._app(
+    read,
+    unlinkFrom: (service, ids) =>
+        service.unlinkFromDiveCenter(ids, centerId: centerId),
+    // A center's photos are not relinked from a sitting.
+    replace: (_, _, _) async =>
+        throw UnsupportedError('a dive center sitting relinks no media'),
+  );
+
   /// The library's, for the photo viewer's held Unlink opened from the
   /// library or the map (issue #5126): every link of the photo goes, and a
   /// gear cover naming it is cleared, as the library's own Unlink does.

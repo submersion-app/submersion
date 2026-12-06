@@ -30,10 +30,12 @@ enum MediaHealthFilter { missing }
 /// - [site]: no dive, `site_id` is set (a site map, a rules board). A dive
 ///   photo is never a site picture because its dive has a site.
 /// - [equipment]: no dive or site, `equipment_id` is set.
-/// - [unlinked]: none of the three.
+/// - [diveCenter]: no dive, site or gear, `dive_center_id` is set: the
+///   diver's own picture of a dive center (issue #1744).
+/// - [unlinked]: none of the four.
 ///
 /// Declared in the order the filter sheet and the active chip list them.
-enum MediaAttachmentKind { dive, site, equipment, unlinked }
+enum MediaAttachmentKind { dive, site, equipment, diveCenter, unlinked }
 
 /// Cross-dive library filter. Compiled to SQL by MediaLibraryRepository;
 /// all fields combine with AND. Phase 5 serializes this for smart albums.
@@ -334,6 +336,7 @@ class MediaLibraryEntry extends Equatable {
     this.siteName,
     this.attachedSiteName,
     this.attachedEquipmentName,
+    this.attachedDiveCenterName,
     this.hasPeople = false,
     this.hasSpecies = false,
     this.hasTimeInDive = false,
@@ -354,6 +357,10 @@ class MediaLibraryEntry extends Equatable {
   /// The name of the equipment item the row is attached to
   /// (`media.equipment_id`).
   final String? attachedEquipmentName;
+
+  /// The name of the dive center the row is a photo of
+  /// (`media.dive_center_id`, issue #1744).
+  final String? attachedDiveCenterName;
 
   /// Whether anyone (a buddy or a diver's Me tag) is tagged on the item
   /// (issue #4218).
@@ -376,6 +383,7 @@ class MediaLibraryEntry extends Equatable {
     Object? siteName = MediaLibraryFilter._undefined,
     Object? attachedSiteName = MediaLibraryFilter._undefined,
     Object? attachedEquipmentName = MediaLibraryFilter._undefined,
+    Object? attachedDiveCenterName = MediaLibraryFilter._undefined,
     bool? hasPeople,
     bool? hasSpecies,
     bool? hasTimeInDive,
@@ -397,6 +405,10 @@ class MediaLibraryEntry extends Equatable {
         attachedEquipmentName == MediaLibraryFilter._undefined
         ? this.attachedEquipmentName
         : attachedEquipmentName as String?,
+    attachedDiveCenterName:
+        attachedDiveCenterName == MediaLibraryFilter._undefined
+        ? this.attachedDiveCenterName
+        : attachedDiveCenterName as String?,
     hasPeople: hasPeople ?? this.hasPeople,
     hasSpecies: hasSpecies ?? this.hasSpecies,
     hasTimeInDive: hasTimeInDive ?? this.hasTimeInDive,
@@ -410,6 +422,7 @@ class MediaLibraryEntry extends Equatable {
     siteName,
     attachedSiteName,
     attachedEquipmentName,
+    attachedDiveCenterName,
     hasPeople,
     hasSpecies,
     hasTimeInDive,

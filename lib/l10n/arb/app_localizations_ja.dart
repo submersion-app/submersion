@@ -6717,7 +6717,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+      one: '1枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'ダイブセンターを削除';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'ダイブセンターの写真';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'このダイブセンターの写真を追加しましょう（ショップ、ボート、スタッフなど）。';
+
+  @override
+  String get diveCenters_photos_add => '写真を追加';
+
+  @override
+  String get diveCenters_photos_title => '写真';
 
   @override
   String get diveCenters_empty_button => '最初のダイブセンターを追加';
@@ -22059,6 +22083,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => '器材の写真';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'ダイブセンターの写真';
+
+  @override
   String get media_library_diveHeaderHint => 'このダイブを開く';
 
   @override
@@ -22075,13 +22102,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'ダイブセンター：$name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'このサイトを開く';
 
   @override
   String get media_library_equipmentHeaderHint => 'この器材を開く';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'このダイブセンターを開く';
+
+  @override
   String get media_library_untitledEquipment => '無題の器材';
+
+  @override
+  String get media_library_untitledDiveCenter => '無題のダイブセンター';
 
   @override
   String get media_library_viewMode_byDive => 'ダイブ別';
@@ -22180,6 +22218,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'ポイントとのリンクを解除';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'ダイブ、ダイブサイト、器材のいずれかがまだ使用していない限り、この項目をクラウドのコピーとサムネイルとともにライブラリから削除します。元のファイルには影響しません。';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter => '保存するとこのダイブセンターからリンク解除されます';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'ダイブセンターからリンク解除';
 
   @override
   String get media_viewer_unlinkFromGear => '器材とのリンクを解除';
@@ -63006,6 +63054,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_filter_attachedEquipment => '器材';
 
   @override
+  String get media_library_filter_attachedDiveCenter => 'ダイブセンター';
+
+  @override
   String get media_library_filter_attachedUnlinked => '未リンク';
 
   @override
@@ -64578,6 +64629,9 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return 'このチェックインを削除しますか？$_temp0はSubmersionから削除されます。ファイル自体は変更されません。';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter => 'ダイブセンターにリンク';
 
   @override
   String get media_import_review_linkToGear => '器材にリンク';

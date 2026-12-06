@@ -123,6 +123,15 @@ class Media extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
+  // v417: dive center photo (issue #1744). The diver's own pictures of a
+  // center (the shop, the boats, the team), linked like a site attachment.
+  // Same SET NULL semantics as [equipmentId]: the repository's deletion
+  // partition decides whether a leftover row dies or survives.
+  TextColumn get diveCenterId => text().nullable().references(
+    DiveCenters,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// The check-in (equipment_observations.id) this gear photo backs up; null
   /// for an identification photo (v352, issue #3355). No foreign key: sync

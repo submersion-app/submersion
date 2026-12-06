@@ -6883,7 +6883,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count photos will be unlinked from it. The originals stay where they are.',
+      one: '1 photo will be unlinked from it. The original stays where it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Delete Dive Center';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Dive center photo';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Add photos of this dive center: the shop, the boats, the team.';
+
+  @override
+  String get diveCenters_photos_add => 'Add photos';
+
+  @override
+  String get diveCenters_photos_title => 'Photos';
 
   @override
   String get diveCenters_empty_button => 'Add Your First Dive Center';
@@ -22573,6 +22598,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Equipment pictures';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'Dive center pictures';
+
+  @override
   String get media_library_diveHeaderHint => 'Open this dive';
 
   @override
@@ -22589,13 +22617,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Dive center: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Open this site';
 
   @override
   String get media_library_equipmentHeaderHint => 'Open this equipment';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Open this dive center';
+
+  @override
   String get media_library_untitledEquipment => 'Untitled equipment';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Untitled dive center';
 
   @override
   String get media_library_viewMode_byDive => 'By dive';
@@ -22696,6 +22735,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Unlink from site';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Will be unlinked from this dive center when you save';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Unlink from dive center';
 
   @override
   String get media_viewer_unlinkFromGear => 'Unlink from gear';
@@ -64699,6 +64749,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_library_filter_attachedEquipment => 'Equipment';
 
   @override
+  String get media_library_filter_attachedDiveCenter => 'Dive center';
+
+  @override
   String get media_library_filter_attachedUnlinked => 'Unlinked';
 
   @override
@@ -66313,6 +66366,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Delete this check-in? Its $_temp0 will be removed from Submersion. The files themselves are not touched.';
   }
+
+  @override
+  String get media_import_review_linkToDiveCenter => 'Link to dive center';
 
   @override
   String get media_import_review_linkToGear => 'Link to equipment';

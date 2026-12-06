@@ -133,6 +133,11 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    // Drag the sheet open first, as a diver would: at its opening height the
+    // tag section can lie past what the sheet has built, and ensureVisible
+    // can leave the chip under the pinned Apply bar.
+    await tester.drag(find.text('Attached to'), const Offset(0, -600));
+    await tester.pumpAndSettle();
 
     final wreck = find.byKey(const ValueKey('media_filter_tag_wreck'));
     expect(wreck, findsOneWidget);
@@ -141,10 +146,6 @@ void main() {
       findsNothing,
       reason: 'a dive-only tag',
     );
-    // Drag the sheet open first, as a diver would: at its opening height
-    // ensureVisible can leave the chip under the pinned Apply bar.
-    await tester.drag(find.text('Attached to'), const Offset(0, -600));
-    await tester.pumpAndSettle();
     await tester.ensureVisible(wreck);
     await tester.pumpAndSettle();
     await tester.tap(wreck);

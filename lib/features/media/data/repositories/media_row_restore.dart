@@ -128,6 +128,9 @@ Future<List<MediaData>> restoreMediaRows(
   final gear = await existingRowIds(db, db.equipment, {
     for (final r in rows) ?r.equipmentId,
   });
+  final centers = await existingRowIds(db, db.diveCenters, {
+    for (final r in rows) ?r.diveCenterId,
+  });
   String? kept(String? id, Set<String> existing) =>
       id != null && existing.contains(id) ? id : null;
 
@@ -141,6 +144,7 @@ Future<List<MediaData>> restoreMediaRows(
             siteId: Value(kept(row.siteId, sites)),
             signerId: Value(kept(row.signerId, buddies)),
             equipmentId: Value(kept(row.equipmentId, gear)),
+            diveCenterId: Value(kept(row.diveCenterId, centers)),
           ),
           onConflict: DoNothing<$MediaTable, MediaData>(target: const []),
         );
