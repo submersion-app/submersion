@@ -81,11 +81,11 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     // Every seed goes through formatDecimalForInput so the diver's locale
     // decides the separator and the parse half can read it back (#1091).
     // A new segment seeds at the depth it starts from, which makes it a level
-    // leg until the diver changes it.
+    // leg until the diver changes it. Unrounded here: the first build rounds
+    // it in the diver's unit, and rounding in metres first would land a feet
+    // start depth on a different whole foot (_targetMeters).
     _depthController = TextEditingController(
-      text: formatDecimalForInput(
-        (segment?.targetDepth ?? widget.startDepth).roundToDouble(),
-      ),
+      text: formatDecimalForInput(segment?.targetDepth ?? widget.startDepth),
     );
     _durationController = TextEditingController(
       text: formatDecimalForInput(
@@ -199,7 +199,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
 
               // Only meaningful when this segment actually changes depth --
               // a level leg has no travel portion for a rate to govern.
-              if (units.depthToMeters(_summaryValue(_depthController)) !=
+              if (_targetMeters(units, _summaryValue(_depthController)) !=
                   widget.startDepth)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
@@ -278,8 +278,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   /// makes that call, not this dialog.
   String _phaseSummary(UnitFormatter units) {
     final l10n = context.l10n;
-    final targetUserUnits = _summaryValue(_depthController);
-    final targetMeters = units.depthToMeters(targetUserUnits);
+    final targetMeters = _targetMeters(units, _summaryValue(_depthController));
     final durationMinutes = _summaryValue(
       _durationController,
       integer: true,
@@ -333,6 +332,15 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     );
   }
 
+  /// The target depth in metres for [depthUserUnits] in the diver's unit.
+  /// The start depth itself when the field holds it as the dialog shows it,
+  /// rounded to a whole unit, so a leg left at its start depth stays level
+  /// (100 ft is 30.48 m, which a whole foot reads back only approximately).
+  double _targetMeters(UnitFormatter units, double depthUserUnits) =>
+      depthUserUnits == units.convertDepth(widget.startDepth).roundToDouble()
+      ? widget.startDepth
+      : units.depthToMeters(depthUserUnits);
+
   /// The id a new segment is saved under, fixed for the dialog's life so the
   /// max-duration hint and the save name the same segment.
   late final String _newId = _uuid.v4();
@@ -346,7 +354,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     if (depth is! NumberValue || duration is! NumberValue) return null;
     // A hold at the surface is no part of the dive's gas.
     if (depth.value <= 0) return null;
-    final level = units.depthToMeters(depth.value) == widget.startDepth;
+    final level = _targetMeters(units, depth.value) == widget.startDepth;
     if (!level && !_splitAtConfiguredRate) return null;
     return (
       segment: _segmentFrom(units, depth.value, duration.value.toInt()),
@@ -383,7 +391,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     final existing = widget.segment;
     return PlanSegment(
       id: existing?.id ?? _newId,
-      targetDepth: units.depthToMeters(depthUserUnits),
+      targetDepth: _targetMeters(units, depthUserUnits),
       durationSeconds: durationMinutes * 60,
       tankId: _selectedTankId,
       gasMix: selectedTank.gasMix,

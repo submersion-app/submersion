@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -15,7 +16,7 @@ import '../../../../helpers/test_app.dart';
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _TestSettingsNotifier() : super(const AppSettings());
+  _TestSettingsNotifier([super.state = const AppSettings()]);
 
   @override
   Future<void> setMapStyle(MapStyle style) async =>
@@ -48,10 +49,11 @@ void main() {
   Widget dialogHarness({
     PlanSegment? segment,
     double startDepth = 0,
+    AppSettings settings = const AppSettings(),
     required ValueChanged<PlanSegment> onSave,
   }) => testApp(
     overrides: [
-      settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+      settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
     ],
     child: Builder(
       builder: (context) => Scaffold(
@@ -295,6 +297,34 @@ void main() {
 
     expect(saved!.targetDepth, 0);
   });
+
+  // The depth field shows the start depth rounded to the diver's unit; left
+  // as seeded, the new segment holds that depth exactly rather than drifting
+  // by the rounding into a slow ascent or descent.
+  for (final (label, startDepth, settings) in [
+    ('in feet', 30.48, const AppSettings(depthUnit: DepthUnit.feet)),
+    ('at a fractional metre', 21.5, const AppSettings()),
+  ]) {
+    testWidgets('a new segment seeded $label stays level', (tester) async {
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        dialogHarness(
+          startDepth: startDepth,
+          settings: settings,
+          onSave: (s) => saved = s,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      // Level: no travel to split.
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(saved!.targetDepth, startDepth);
+    });
+  }
 
   testWidgets('editing preserves the setpoint and dive-mode override', (
     tester,

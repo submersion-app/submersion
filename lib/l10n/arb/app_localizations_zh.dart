@@ -22100,11 +22100,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_search => '搜索';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return '可用 $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient => '逃生气体不足以应对最坏情况';
 
   @override
@@ -22124,13 +22119,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_issue_bailoutGasOut => '最坏情况下应急气瓶将用尽';
 
   @override
-  String plannerCanvas_bailout_usable(String liters) {
-    return '可用 $liters';
-  }
-
-  @override
-  String plannerCanvas_bailout_total(String liters) {
-    return '(总计 $liters)';
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return '可用 $usable(总计 $total)';
   }
 
   @override

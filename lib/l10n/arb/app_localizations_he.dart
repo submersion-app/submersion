@@ -22779,11 +22779,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nav_search => 'חיפוש';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'זמין $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'גז חילוץ אינו מספיק למקרה הגרוע ביותר';
 
@@ -22805,13 +22800,8 @@ class AppLocalizationsHe extends AppLocalizations {
       'מיכל ה-bailout מתרוקן במקרה הגרוע';
 
   @override
-  String plannerCanvas_bailout_usable(String liters) {
-    return 'שמיש $liters';
-  }
-
-  @override
-  String plannerCanvas_bailout_total(String liters) {
-    return '(סה\"כ $liters)';
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'שמיש $usable (סה\"כ $total)';
   }
 
   @override

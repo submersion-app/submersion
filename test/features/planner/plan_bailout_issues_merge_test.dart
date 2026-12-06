@@ -57,13 +57,16 @@ PlanOutcome _cleanOutcome() => const PlanEngine().compute(
 );
 
 void main() {
-  ProviderContainer container(BailoutOutcome? bailout) => ProviderContainer(
+  ProviderContainer container(
+    BailoutOutcome? bailout, {
+    PlanResultStatus status = PlanResultStatus.current,
+  }) => ProviderContainer(
     overrides: [
       planOutcomeProvider.overrideWithValue(_cleanOutcome()),
       selectedContingencyProvider.overrideWithValue(null),
       selectedSeriesIssuesProvider.overrideWithValue(const []),
       planShownBailoutProvider.overrideWithValue(
-        PlanResultView(value: bailout, status: PlanResultStatus.current),
+        PlanResultView(value: bailout, status: status),
       ),
     ],
   );
@@ -77,6 +80,20 @@ void main() {
     addTearDown(c.dispose);
     expect(c.read(activePlanOutcomeProvider).issues, [_bailoutIssue]);
   });
+
+  for (final status in [PlanResultStatus.updating, PlanResultStatus.failed]) {
+    test(
+      'a bailout result for an earlier revision ($status) adds no issues',
+      () {
+        final c = container(
+          _FakeBailout(const [_bailoutIssue]),
+          status: status,
+        );
+        addTearDown(c.dispose);
+        expect(c.read(activePlanOutcomeProvider).issues, isEmpty);
+      },
+    );
+  }
 
   test('no bailout leaves the plan issues as they are', () {
     final c = container(null);

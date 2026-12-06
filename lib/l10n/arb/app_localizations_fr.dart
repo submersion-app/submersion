@@ -23333,11 +23333,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nav_search => 'Rechercher';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'Disponible $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'Gaz de bailout insuffisant pour le pire cas';
 
@@ -23359,13 +23354,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Bloc de bailout vide dans le pire cas';
 
   @override
-  String plannerCanvas_bailout_usable(String liters) {
-    return 'Utilisable $liters';
-  }
-
-  @override
-  String plannerCanvas_bailout_total(String liters) {
-    return '(total $liters)';
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'Utilisable $usable (total $total)';
   }
 
   @override

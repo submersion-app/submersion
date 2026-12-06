@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/deco/deco_model.dart';
@@ -238,14 +240,17 @@ class MaxSegmentDurationSolver {
       );
     }
 
+    // A segment already longer than the cap searches up to its own length,
+    // so the answer never reads below what the field holds.
+    final cap = math.max(capMinutes, current);
     // [low] passes, [high] breaks (or is past the cap).
     var low = current;
     var lowOutcome = base;
     int? high;
     SegmentGasBreach? highBreach;
     var step = 1;
-    while (low < capMinutes) {
-      final next = (low + step).clamp(0, capMinutes);
+    while (low < cap) {
+      final next = (low + step).clamp(0, cap);
       final result = probe(next);
       if (result.breach != null) {
         high = next;
@@ -259,7 +264,7 @@ class MaxSegmentDurationSolver {
     if (high == null) {
       return MaxSegmentDuration(
         status: MaxSegmentDurationStatus.noLimit,
-        maxMinutes: capMinutes,
+        maxMinutes: cap,
         notes: _notes(base, lowOutcome),
       );
     }

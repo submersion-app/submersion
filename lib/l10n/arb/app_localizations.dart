@@ -36465,12 +36465,6 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get nav_search;
 
-  /// No description provided for @plannerCanvas_bailout_available.
-  ///
-  /// In en, this message translates to:
-  /// **'Available {liters}'**
-  String plannerCanvas_bailout_available(String liters);
-
   /// No description provided for @plannerCanvas_bailout_insufficient.
   ///
   /// In en, this message translates to:
@@ -36501,17 +36495,11 @@ abstract class AppLocalizations {
   /// **'Bailout cylinder runs empty in the worst case'**
   String get plannerCanvas_issue_bailoutGasOut;
 
-  /// No description provided for @plannerCanvas_bailout_usable.
+  /// No description provided for @plannerCanvas_bailout_usableOfTotal.
   ///
   /// In en, this message translates to:
-  /// **'Usable {liters}'**
-  String plannerCanvas_bailout_usable(String liters);
-
-  /// No description provided for @plannerCanvas_bailout_total.
-  ///
-  /// In en, this message translates to:
-  /// **'(total {liters})'**
-  String plannerCanvas_bailout_total(String liters);
+  /// **'Usable {usable} (total {total})'**
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total);
 
   /// No description provided for @plannerCanvas_bailoutInfo_title.
   ///

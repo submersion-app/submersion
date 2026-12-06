@@ -160,6 +160,19 @@ void main() {
       expect(result.status, MaxSegmentDurationStatus.noLimit);
       expect(result.maxMinutes, 30);
     });
+
+    test('a segment already past the cap reads no limit up to its own '
+        'duration, never below it', () {
+      final plan = _ocPlan(
+        tanks: [_backGas.copyWith(volume: 200.0, startPressure: 300)],
+        bottomMinutes: 40,
+      );
+      final result = const MaxSegmentDurationSolver(
+        capMinutes: 30,
+      ).solve(plan, segmentId: 'bottom');
+      expect(result.status, MaxSegmentDurationStatus.noLimit);
+      expect(result.maxMinutes, 40);
+    });
   });
 
   group('multi-level', () {

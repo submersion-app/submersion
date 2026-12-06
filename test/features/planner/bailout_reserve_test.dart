@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/bailout_reserve.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 
@@ -119,6 +122,39 @@ void main() {
 
     test('never go below zero', () {
       expect(_solve(500).usableLiters, 0);
+    });
+
+    test('a cylinder already breathed below the reserve takes nothing '
+        'from the others', () {
+      const a = DiveTank(
+        id: 'a',
+        volume: 10,
+        startPressure: 200,
+        gasMix: GasMix(o2: 21, he: 0),
+        role: TankRole.bailout,
+      );
+      const b = DiveTank(
+        id: 'b',
+        volume: 10,
+        startPressure: 200,
+        gasMix: GasMix(o2: 21, he: 0),
+        role: TankRole.bailout,
+      );
+      double liters(double bar) => gasVolume(
+        tankSizeLiters: 10,
+        pressureBar: bar,
+        o2Percent: 21,
+        hePercent: 0,
+        model: GasModel.ideal,
+      );
+      // A is down to 30 bar before the worst case; B is full.
+      final usable = bailoutUsableLiters(
+        tanks: const [a, b],
+        spentByTank: {'a': liters(200) - liters(30)},
+        reservePressure: 50,
+        model: GasModel.ideal,
+      );
+      expect(usable, closeTo(liters(200) - liters(50), 1e-6));
     });
   });
 

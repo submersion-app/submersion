@@ -73,8 +73,10 @@ class BailoutGasFigures extends StatelessWidget {
                 ),
               ),
               Text(
-                '${l10n.plannerCanvas_bailout_usable(units.formatVolume(outcome.usableLiters))} '
-                '${l10n.plannerCanvas_bailout_total(units.formatVolume(outcome.availableLiters))}',
+                l10n.plannerCanvas_bailout_usableOfTotal(
+                  units.formatVolume(outcome.usableLiters),
+                  units.formatVolume(outcome.availableLiters),
+                ),
                 style: body,
               ),
             ],

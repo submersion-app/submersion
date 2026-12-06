@@ -23184,11 +23184,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get nav_search => 'Keresés';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'Elérhető $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'A bailout gáz nem elegendő a legrosszabb esethez';
 
@@ -23210,13 +23205,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bailout palack a legrosszabb esetben kiürül';
 
   @override
-  String plannerCanvas_bailout_usable(String liters) {
-    return 'Felhasználható $liters';
-  }
-
-  @override
-  String plannerCanvas_bailout_total(String liters) {
-    return '(összesen $liters)';
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'Felhasználható $usable (összesen $total)';
   }
 
   @override

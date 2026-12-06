@@ -14795,14 +14795,6 @@
   "@nav_trips": {
     "description": "Navigation label for trips section"
   },
-  "plannerCanvas_bailout_available": "Available {liters}",
-  "@plannerCanvas_bailout_available": {
-    "placeholders": {
-      "liters": {
-        "type": "String"
-      }
-    }
-  },
   "plannerCanvas_bailout_insufficient": "Bailout gas insufficient for the worst case",
   "plannerCanvas_bailout_schedule": "Schedule from the worst case",
   "plannerCanvas_bailout_required": "Required {liters}",
@@ -14816,10 +14808,8 @@
   "plannerCanvas_issue_bailoutReserve": "Bailout cylinder below {threshold} reserve in the worst case",
   "@plannerCanvas_issue_bailoutReserve": {"placeholders": {"threshold": {"type": "String"}}},
   "plannerCanvas_issue_bailoutGasOut": "Bailout cylinder runs empty in the worst case",
-  "plannerCanvas_bailout_usable": "Usable {liters}",
-  "@plannerCanvas_bailout_usable": {"placeholders": {"liters": {"type": "String"}}},
-  "plannerCanvas_bailout_total": "(total {liters})",
-  "@plannerCanvas_bailout_total": {"placeholders": {"liters": {"type": "String"}}},
+  "plannerCanvas_bailout_usableOfTotal": "Usable {usable} (total {total})",
+  "@plannerCanvas_bailout_usableOfTotal": {"placeholders": {"usable": {"type": "String"}, "total": {"type": "String"}}},
   "plannerCanvas_bailoutInfo_title": "Bailout gas",
   "plannerCanvas_bailoutInfo_summary": "Whether the bailout gas suffices is checked for each cylinder: even when the sum fits, one cylinder can fall below the reserve. It is then marked red and listed under warnings.",
   "plannerCanvas_bailoutInfo_requiredTerm": "Required",

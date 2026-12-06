@@ -635,8 +635,12 @@ final activePlanOutcomeProvider = Provider<PlanOutcome>((ref) {
   final outcome = preview ?? ref.watch<PlanOutcome>(planOutcomeProvider);
   // The worst-case bailout's own gas issues (#5425): computed apart from the
   // plan, so they join its list here, from the bailout of the dive on screen.
-  final bailoutIssues =
-      ref.watch(planShownBailoutProvider).value?.issues ?? const [];
+  // Only a current result: one for an earlier revision would list a warning
+  // the plan as it stands may no longer have.
+  final shownBailout = ref.watch(planShownBailoutProvider);
+  final bailoutIssues = shownBailout.isMarked
+      ? const <PlanIssue>[]
+      : shownBailout.value?.issues ?? const <PlanIssue>[];
   return outcome.withIssues([...seriesIssues, ...bailoutIssues]);
 });
 

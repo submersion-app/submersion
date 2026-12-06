@@ -22420,11 +22420,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nav_search => '検索';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return '利用可能$liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient => '最悪の場合に対してベイルアウトガスが不足しています';
 
   @override
@@ -22444,13 +22439,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_issue_bailoutGasOut => '最悪の場合、ベイルアウトシリンダーが空になります';
 
   @override
-  String plannerCanvas_bailout_usable(String liters) {
-    return '使用可能 $liters';
-  }
-
-  @override
-  String plannerCanvas_bailout_total(String liters) {
-    return '(合計 $liters)';
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return '使用可能 $usable(合計 $total)';
   }
 
   @override

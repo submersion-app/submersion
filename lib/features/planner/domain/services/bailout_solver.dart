@@ -548,8 +548,8 @@ class BailoutSolver {
       worstCase: worst,
       availableLiters: availableLiters,
       usableLiters: bailoutUsableLiters(
-        availableLiters: availableLiters,
         tanks: bailoutTanks,
+        spentByTank: spentAtWorst,
         reservePressure: config.reservePressure,
         model: config.gasModel,
       ),
