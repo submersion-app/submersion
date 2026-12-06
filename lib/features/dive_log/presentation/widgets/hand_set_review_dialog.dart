@@ -241,11 +241,7 @@ String cylinderHandSetValueText(
   final extra = precise ? extraDecimals : 0;
   final text = switch ((field, value)) {
     (CylinderHandSetField.gasMix, (final double o2, final double he)) =>
-      precise
-          ? '${GasMix(o2: o2, he: he).name} '
-                '(${formatFixedForDisplay(o2, extra)}/'
-                '${formatFixedForDisplay(he, extra)})'
-          : GasMix(o2: o2, he: he).name,
+      _mixText(o2, he, precise ? extra : null),
     (
       CylinderHandSetField.startPressure || CylinderHandSetField.endPressure,
       final double bar,
@@ -311,7 +307,8 @@ String handSetFieldLabel(
 };
 
 /// [change]'s two values as the dialog shows them. When they would read the
-/// same, a depth or temperature gains decimals and a time its seconds.
+/// same, a depth or temperature gains decimals, a diluent its percentages
+/// and a time its seconds.
 ({String stored, String parsed}) handSetValueTexts(
   HandSetChange change,
   UnitFormatter units,
@@ -331,7 +328,7 @@ String handSetFieldLabel(
 
 /// [value], in [HandSetField.valueIn]'s shape, as the diver reads it, in
 /// their units; [precise] gives a depth or temperature [extraDecimals] more
-/// decimals and a time its seconds.
+/// decimals, a diluent its percentages and a time its seconds.
 String handSetValueText(
   HandSetField field,
   Object? value,
@@ -376,14 +373,26 @@ String handSetValueText(
       final int gf,
     ) =>
       '$gf%',
-    (HandSetField.diluent, (final double o2, final double he)) => GasMix(
-      o2: o2,
-      he: he,
-    ).name,
+    (HandSetField.diluent, (final double o2, final double he)) => _mixText(
+      o2,
+      he,
+      precise ? extraDecimals : null,
+    ),
     (_, null) || (HandSetField.diluent, _) => null,
     (_, final Object other) => '$other',
   };
   return text ?? l10n.diveLog_edit_row_notSet;
+}
+
+/// A mix by its name, "EAN32", and with [decimals] its percentages too,
+/// "EAN32 (32.1/0.0)" in the diver's locale: two mixes a name rounds alike
+/// must read apart.
+String _mixText(double o2, double he, int? decimals) {
+  final name = GasMix(o2: o2, he: he).name;
+  return decimals == null
+      ? name
+      : '$name (${formatFixedForDisplay(o2, decimals)}/'
+            '${formatFixedForDisplay(he, decimals)})';
 }
 
 /// [seconds] as minutes and seconds, "40:30": a value the diver typed to
