@@ -813,7 +813,30 @@ static void test_offline_sensus_clock(void) {
     free(result.events);
 }
 
+/* An offline parse fails when it cannot keep every event, so the event limit
+   must sit far above a real dive's count. A Suunto Eon stores each deco
+   warning as one 0x7e byte: 300 of them are 300 events. */
+static void test_offline_parse_keeps_hundreds_of_events(void) {
+    enum { EVENTS = 300 };
+    unsigned char recording[11 + 1 + EVENTS + 1 + 3] = {0};
+    recording[3] = 20; /* sample interval (s) */
+    unsigned int offset = 11;
+    recording[offset++] = 10; /* down 10 ft */
+    for (unsigned int i = 0; i < EVENTS; i++) recording[offset++] = 0x7e;
+    recording[offset++] = (unsigned char)-10; /* back up 10 ft */
+    recording[offset++] = 0x80; /* end marker */
+    libdc_parsed_dive_t result;
+    char error[256];
+    int status = libdc_parse_raw_dive("Suunto", "Eon", 0, recording,
+        sizeof(recording), &result, error, sizeof(error));
+    assert(status == 0);
+    assert(result.event_count == EVENTS);
+    free(result.samples);
+    free(result.events);
+}
+
 int main(void) {
+    test_offline_parse_keeps_hundreds_of_events();
     test_offline_sensus_clock();
     test_reject_incomplete_sample_walk();
     test_null_args();
