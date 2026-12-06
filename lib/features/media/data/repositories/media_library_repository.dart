@@ -17,8 +17,11 @@ import 'package:submersion/features/media/domain/entities/media_library_filter.d
 import 'package:submersion/features/media/domain/entities/media_library_grouping.dart';
 import 'package:submersion/features/media/domain/entities/media_library_sort.dart';
 import 'package:submersion/features/media/domain/entities/media_map_point.dart';
+import 'package:submersion/features/media/domain/entities/media_scrubber_entry.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_placement_resolver.dart';
+
+part 'media_library_scrubber_index.dart';
 
 /// Paginated, filtered, cross-dive media reads for the Media section.
 ///
@@ -370,6 +373,69 @@ class MediaLibraryRepository {
     MediaSortField.fileSize => _sizeKey,
   };
 
+  /// The joins, where clause, group keys and order every library read of
+  /// one query shares, so the scrubber index ([getScrubberIndex]) lists rows
+  /// in exactly [getPage]'s order (issue #5449).
+  _LibraryQueryParts _queryParts(
+    String? diverId,
+    MediaLibraryFilter filter,
+    SortState<MediaSortField> sort,
+    MediaLibraryGrouping grouping,
+  ) {
+    final m = _db.media;
+    final d = _db.dives;
+    final s = _db.diveSites;
+    // The row's own site and equipment links, for the by-dive view's
+    // groups of media attached to no dive (issue #4149).
+    final attached = _db.alias(_db.diveSites, 'attached_site');
+    final e = _db.equipment;
+    final c = _db.diveCenters;
+
+    final groupKeys = libraryGroupKeys(
+      grouping.forSort(sort.field),
+      db: _db,
+      dateDescending: groupsNewestFirst(sort.field, sort.direction),
+      dateKey: _dateKey,
+      dives: d,
+      attachedSites: attached,
+      equipment: e,
+      diveCenters: c,
+    );
+    final mode = sort.direction == SortDirection.descending
+        ? OrderingMode.desc
+        : OrderingMode.asc;
+    return _LibraryQueryParts(
+      dives: d,
+      sites: s,
+      attachedSites: attached,
+      equipment: e,
+      diveCenters: c,
+      joins: [
+        leftOuterJoin(d, d.id.equalsExp(m.diveId)),
+        leftOuterJoin(s, s.id.equalsExp(d.siteId)),
+        leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
+        leftOuterJoin(e, e.id.equalsExp(m.equipmentId)),
+        leftOuterJoin(c, c.id.equalsExp(m.diveCenterId)),
+      ],
+      groupKeys: groupKeys,
+      where: _baseWhere(diverId, filter),
+      orderBy: [
+        for (final key in groupKeys) key.ordering,
+        OrderingTerm(expression: _sortExpression(sort.field), mode: mode),
+        OrderingTerm(expression: m.id, mode: mode),
+      ],
+    );
+  }
+
+  /// Every library row of the query [getPage] walks, in its order, with only
+  /// what the Library's scrubber labels read (issue #5449).
+  Future<List<MediaScrubberEntry>> getScrubberIndex({
+    required String? diverId,
+    MediaLibraryFilter filter = MediaLibraryFilter.none,
+    SortState<MediaSortField> sort = kDefaultMediaSort,
+    MediaLibraryGrouping grouping = MediaLibraryGrouping.none,
+  }) => _readScrubberIndex(this, _queryParts(diverId, filter, sort, grouping));
+
   /// One page of library entries for [diverId] (null = all divers), ordered
   /// by [sort] (newest first by default). Pass the previous page's
   /// [MediaLibraryPageResult.nextCursor] as [after] to continue.
@@ -388,26 +454,15 @@ class MediaLibraryRepository {
   }) async {
     try {
       final m = _db.media;
-      final d = _db.dives;
-      final s = _db.diveSites;
-      // The row's own site and equipment links, for the by-dive view's
-      // groups of media attached to no dive (issue #4149).
-      final attached = _db.alias(_db.diveSites, 'attached_site');
-      final e = _db.equipment;
-      final c = _db.diveCenters;
+      final parts = _queryParts(diverId, filter, sort, grouping);
+      final d = parts.dives;
+      final s = parts.sites;
+      final attached = parts.attachedSites;
+      final e = parts.equipment;
+      final c = parts.diveCenters;
+      final groupKeys = parts.groupKeys;
 
-      final groupKeys = libraryGroupKeys(
-        grouping.forSort(sort.field),
-        db: _db,
-        dateDescending: groupsNewestFirst(sort.field, sort.direction),
-        dateKey: _dateKey,
-        dives: d,
-        attachedSites: attached,
-        equipment: e,
-        diveCenters: c,
-      );
-
-      Expression<bool> where = _baseWhere(diverId, filter);
+      var where = parts.where;
       if (after != null) {
         final sortAfter = switch (sort.field) {
           MediaSortField.dateTaken => _afterCursor(
@@ -432,29 +487,14 @@ class MediaLibraryRepository {
         where = where & _afterGroups(groupKeys, after, sortAfter);
       }
 
-      final mode = sort.direction == SortDirection.descending
-          ? OrderingMode.desc
-          : OrderingMode.asc;
-
-      final query =
-          _db.select(m).join([
-              leftOuterJoin(d, d.id.equalsExp(m.diveId)),
-              leftOuterJoin(s, s.id.equalsExp(d.siteId)),
-              leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
-              leftOuterJoin(e, e.id.equalsExp(m.equipmentId)),
-              leftOuterJoin(c, c.id.equalsExp(m.diveCenterId)),
-            ])
-            ..addColumns([
-              for (final key in groupKeys) key.expression,
-              ...LibraryTileMarkers.all,
-            ])
-            ..where(where)
-            ..orderBy([
-              for (final key in groupKeys) key.ordering,
-              OrderingTerm(expression: _sortExpression(sort.field), mode: mode),
-              OrderingTerm(expression: m.id, mode: mode),
-            ])
-            ..limit(limit + 1);
+      final query = _db.select(m).join(parts.joins)
+        ..addColumns([
+          for (final key in groupKeys) key.expression,
+          ...LibraryTileMarkers.all,
+        ])
+        ..where(where)
+        ..orderBy(parts.orderBy)
+        ..limit(limit + 1);
 
       final rows = await query.get();
       final hasMore = rows.length > limit;
