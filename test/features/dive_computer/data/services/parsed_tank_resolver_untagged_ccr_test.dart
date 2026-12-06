@@ -103,6 +103,29 @@ void main() {
     expect(roleOf(tanks, 18.0), 'bailout');
   });
 
+  test('untagged CCR: an out-of-range gas index on the first sample is '
+      'skipped, and the next gas is the diluent', () {
+    final tanks = resolveParsedTanks(
+      makeParsedDive(
+        gasMixes: threeGases(),
+        samples: [sample(0, 9), sample(5, 0), sample(1200, 1)],
+      ),
+    );
+    expect(roleOf(tanks, 10.0), 'diluent');
+    expect(roleOf(tanks, 18.0), 'bailout');
+  });
+
+  test('untagged CCR: a sample with no gas before the first named gas means '
+      'no starting gas, even after an out-of-range index', () {
+    final tanks = resolveParsedTanks(
+      makeParsedDive(
+        gasMixes: threeGases(),
+        samples: [sample(0, 9), sample(5, null), sample(1800, 1)],
+      ),
+    );
+    expect(tanks.where((t) => t.role == 'diluent'), isEmpty);
+  });
+
   test('a gas first logged after the dive started is a switch, not the '
       'diluent', () {
     // A parser that logs a gas only at the switch to bailout: the first gas

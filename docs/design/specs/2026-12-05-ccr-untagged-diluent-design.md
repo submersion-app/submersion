@@ -76,7 +76,10 @@ A CCR dive (`diveMode == 'ccr'`) where no gas mix has `usage == 2` gets an
 1. The gas logged on the dive's first sample: a rebreather dive starts on the
    loop, so the starting gas is the diluent. A gas the samples first name later
    in the dive is a switch, not the starting gas: a parser that logs a gas only
-   at a switch would otherwise make the bailout the diluent.
+   at a switch would otherwise make the bailout the diluent. A sample whose
+   gas index names no gas mix is a bad value and is skipped; a sample with no
+   gas at all (a null index) before the first named gas means the dive did not
+   start on a named gas.
 2. Otherwise, with exactly one gas mix, that gas (a CCR dive with one gas has
    only its diluent).
 3. With several gas mixes and no gas on the first sample there is nothing to

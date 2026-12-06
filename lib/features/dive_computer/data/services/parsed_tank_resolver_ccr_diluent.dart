@@ -20,7 +20,7 @@ int? _inferredDiluentGasIndex(pigeon.ParsedDive parsed) {
   if (gasMixes.any((g) => g.usage == _diluentUsage)) return null;
   final sequence = breathedGasSequence(parsed);
   final int index;
-  if (sequence.isNotEmpty && _isStartingGas(sequence.first, parsed.samples)) {
+  if (sequence.isNotEmpty && _startsOnNamedGas(parsed)) {
     index = sequence.first.gasIndex;
   } else if (gasMixes.length == 1) {
     index = 0;
@@ -31,15 +31,26 @@ int? _inferredDiluentGasIndex(pigeon.ParsedDive parsed) {
   return usage == null || usage == 0 ? index : null;
 }
 
-/// Whether [first], the first gas the samples name, was logged on the dive's
-/// first sample. A parser that names a gas only at a switch logs no gas until
-/// the diver bails out, and its first gas is then the bailout, not the gas
-/// the dive started on.
-bool _isStartingGas(BreathedGas first, List<pigeon.ProfileSample> samples) {
-  final start = samples
-      .map((s) => s.timeSeconds)
-      .reduce((a, b) => a < b ? a : b);
-  return first.timeSeconds == start;
+/// Whether the first gas the samples name was logged from the dive's start.
+/// A parser that names a gas only at a switch logs no gas (a null index)
+/// until the diver bails out, and its first gas is then the bailout, not the
+/// gas the dive started on. An index that names no gas mix is a bad value,
+/// skipped as [breathedGasSequence] skips it, so it neither starts the dive
+/// on a gas nor stops the next one from counting.
+bool _startsOnNamedGas(pigeon.ParsedDive parsed) {
+  final gasCount = parsed.gasMixes.length;
+  final ordered =
+      [for (var i = 0; i < parsed.samples.length; i++) (i, parsed.samples[i])]
+        ..sort((a, b) {
+          final byTime = a.$2.timeSeconds.compareTo(b.$2.timeSeconds);
+          return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
+        });
+  for (final (_, s) in ordered) {
+    final gasIndex = s.gasMixIndex;
+    if (gasIndex == null) return false;
+    if (gasIndex >= 0 && gasIndex < gasCount) return true;
+  }
+  return false;
 }
 
 /// `dc_usage_t` DC_USAGE_DILUENT.
