@@ -5,6 +5,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_location
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_location_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 
 /// The filter panel's place chips, any-of, plus "No location". One chip per
 /// place name, ignoring case, since the filter matches by name: two places
@@ -52,6 +53,12 @@ class EquipmentLocationFilterSection extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
+              // No location counts too: All means the row does not filter.
+              AllFilterChip(
+                key: const ValueKey('equipment_filter_location_all'),
+                selected: locationNames.isEmpty && !noLocation,
+                onClear: () => onChanged(const {}, false),
+              ),
               for (final p in places)
                 FilterChip(
                   key: ValueKey('equipment_filter_location_${p.id}'),
