@@ -643,6 +643,55 @@ void main() {
       expect(s.phase, SpeciesBatchPhase.finished);
     });
 
+    test('a card run from before the batch does not stand in for a dive '
+        'with only videos', () async {
+      // The diver looked at d2 from its card before the batch started.
+      await runs.start('d2');
+      expect(asked, ['bv']);
+
+      batch.start(SpeciesBatchPlan(dives: [planned('d1'), planned('d2')]));
+      await batch.done;
+
+      expect(asked, ['bv', 'a1', 'av', 'bv']);
+      expect(batch.state!.divesDone, 2);
+    });
+
+    test('a card run stopped before the photos were done leaves them to the '
+        'batch', () async {
+      media = {
+        ...media,
+        'd1': [item('a1', 'd1'), item('a2', 'd1'), video('av', 'd1')],
+      };
+      gate = Completer<void>();
+      unawaited(runs.start('d1'));
+      batch.start(SpeciesBatchPlan(dives: [planned('d1'), planned('d3')]));
+      await pumpEventQueue();
+      // The diver stops the card's run while a1 is looked at.
+      runs.cancel('d1');
+      gate!.complete();
+      gate = null;
+      await batch.done;
+
+      expect(asked, containsAllInOrder(['a1', 'a2', 'c1', 'av']));
+      final s = batch.state!;
+      expect(s.divesDone, 2);
+      expect(s.itemsDone, s.itemsPlanned);
+    });
+
+    test('a card run that looked at the photos but stopped in the videos '
+        'counts only the photos', () {
+      const ended = DiveSpeciesRunState(
+        diveId: 'd1',
+        phase: DiveRunPhase.cancelled,
+        total: 3,
+        done: 2,
+        summary: DiveRunSummary(photos: 2),
+      );
+      expect(cardRunCoversPhotos(ended, photos: 2), isTrue);
+      expect(cardRunCoversPhotos(ended, photos: 3), isFalse);
+      expect(cardRunCoversPhotos(null, photos: 0), isFalse);
+    });
+
     test('keeps the steps for a restart, which carries on in the same '
         'pass', () async {
       batch.start(

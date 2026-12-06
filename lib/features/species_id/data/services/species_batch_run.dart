@@ -23,6 +23,14 @@ bool cardRunCoversDive(
     ended.phase == DiveRunPhase.finished &&
     (onDeviceOnly || ended.summary.notOnDevice == 0);
 
+/// Whether a card's run the batch waited for at a dive's photo step looked
+/// at all [photos] of the step's photos, though it stopped or left a video
+/// out: the photo step is then done, and only the videos are left for the
+/// batch's video step.
+@visibleForTesting
+bool cardRunCoversPhotos(DiveSpeciesRunState? ended, {required int photos}) =>
+    ended != null && ended.summary.photos >= photos;
+
 /// What a batch needs to carry on after a restart: every dive it planned,
 /// how many of them are finished, and the choices it runs with. [dives] is
 /// the same list for the whole batch, so a store can write it once and then
@@ -88,6 +96,10 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   /// Dives a run started from their card looked at whole, photos and
   /// videos: the batch's later step for them is passed over, not run twice.
   final _doneByCard = <String>{};
+
+  /// Dives whose photo step this batch has taken: only after it can a
+  /// finished run kept for the dive be a card's run that started since.
+  final _photoStepsTaken = <String>{};
   var _onDeviceOnly = false;
   var _discardDownloads = false;
   var _fresh = false;
@@ -114,6 +126,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
     _pendingIds.clear();
     _onlyVideosLeft.clear();
     _doneByCard.clear();
+    _photoStepsTaken.clear();
   }
 
   /// Starts a batch over [plan]'s dives, in order. [onDeviceOnly] leaves
@@ -233,9 +246,13 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   /// Whether a run started from [dive]'s card after its photo step looked
   /// at the whole dive: the batch forgets the run of its own photo step, so
   /// a finished run kept for the dive now is the card's. Starting the video
-  /// step would replace it and look at the videos again.
+  /// step would replace it and look at the videos again. Never for a dive
+  /// whose photo step this batch did not take (one with only videos, or a
+  /// batch carried on in its video pass): a run kept from before the batch
+  /// says nothing about what it asked for.
   bool _cardRanSince(PlannedDive dive) =>
       dive.only == MediaType.video &&
+      _photoStepsTaken.contains(dive.diveId) &&
       cardRunCoversDive(
         _runs().stateOf(dive.diveId),
         onDeviceOnly: _onDeviceOnly,
@@ -300,14 +317,16 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       final cardCovered =
           !_startedCurrent &&
           cardRunCoversDive(ended, onDeviceOnly: _onDeviceOnly);
-      if (dive.only == MediaType.video && !_startedCurrent) {
-        if (cardCovered || _cancelled) {
-          // The card's run looked at the photos again, which the batch
-          // counted already: the dive is done, its result on the card.
-          ended = null;
-        } else {
-          // The card's run stopped early or left videos out: the batch's
-          // own video step still runs.
+      final photosCovered =
+          dive.only == MediaType.photo &&
+          !_startedCurrent &&
+          !cardCovered &&
+          cardRunCoversPhotos(ended, photos: dive.items);
+      if (dive.only != null && !_startedCurrent) {
+        if (!cardCovered && !photosCovered && !_cancelled) {
+          // The card's run stopped early or left out media the batch would
+          // fetch: the batch's own step still runs, and counts only what it
+          // looked at, not the card's run.
           _startedCurrent = true;
           await runs.start(
             dive.diveId,
@@ -319,27 +338,38 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
           );
           if (_disposed) return;
           ended = runs.stateOf(dive.diveId);
+        } else if (dive.only == MediaType.video) {
+          // The card's run looked at the photos again, which the batch
+          // counted already: the dive is done, its result on the card.
+          ended = null;
         }
       }
+      if (dive.only == MediaType.photo) _photoStepsTaken.add(dive.diveId);
       if (_startedCurrent) runs.forget(dive.diveId);
       // Only its videos are left, for the second pass; a card's run that
       // looked at all of them makes that pass needless.
       if (left > 0 && cardCovered) _doneByCard.add(dive.diveId);
       _startedCurrent = false;
       final s = state!;
-      final total = ended?.total ?? 0;
+      // A card's run that covered only the photos counts only them: the
+      // batch's video step counts the videos.
+      final total = photosCovered ? dive.items : ended?.total ?? 0;
+      final done = photosCovered ? dive.items : ended?.done ?? 0;
+      final summary = photosCovered
+          ? ended!.summary.copyWith(videos: 0)
+          : ended?.summary;
       _set(
         s.copyWith(
           // A dive counts once its last step is done.
           divesDone: s.divesDone + (left == 0 ? 1 : 0),
           // What the dive left out no longer counts towards the end.
           itemsPlanned: s.itemsPlanned - dive.items + total,
-          itemsDone: s.itemsDone + (ended?.done ?? 0),
+          itemsDone: s.itemsDone + done,
           currentDiveId: () => null,
           currentPlanned: 0,
-          summary: ended == null
+          summary: summary == null
               ? s.summary
-              : addSummaries(s.summary, ended.summary),
+              : addSummaries(s.summary, summary),
         ),
       );
     }
