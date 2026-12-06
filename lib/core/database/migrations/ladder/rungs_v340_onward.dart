@@ -535,5 +535,11 @@ extension RungsFromV340 on AppDatabase {
     // main holds 416.
     if (from < 417) await _assertMediaDiveCenterIdColumn();
     if (from < 417) await reportProgress();
+
+    // v418: dive_tanks.hand_set_fields (issue #5057), the cylinder values
+    // the diver set by hand, so a re-parse keeps them. Nullable, no
+    // backfill, re-asserted in beforeOpen; the floor does not move.
+    if (from < 418) await _assertTankHandSetFieldsColumn();
+    if (from < 418) await reportProgress();
   }
 }

@@ -34,7 +34,7 @@ class _WriteFault extends ReparseService {
   final String failingSource;
 
   @override
-  Future<({bool profilePreserved, List<HandSetChange> handSetKept})>
+  Future<({bool profilePreserved, List<HandSetReviewChange> handSetKept})>
   applyParsedUpdate({
     required String diveId,
     required String sourceRowId,
@@ -46,7 +46,7 @@ class _WriteFault extends ReparseService {
     Uint8List? rawData,
     Uint8List? rawFingerprint,
     bool registerTransmitters = true,
-    Iterable<HandSetChange> replaceHandSet = const [],
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) {
     if (sourceRowId == failingSource) throw StateError('disk full');
     return super.applyParsedUpdate(
@@ -70,7 +70,7 @@ class _CombinedDives extends ReparseService {
   _CombinedDives({required super.db});
 
   @override
-  Future<({bool profilePreserved, List<HandSetChange> handSetKept})>
+  Future<({bool profilePreserved, List<HandSetReviewChange> handSetKept})>
   applyParsedUpdate({
     required String diveId,
     required String sourceRowId,
@@ -82,7 +82,7 @@ class _CombinedDives extends ReparseService {
     Uint8List? rawData,
     Uint8List? rawFingerprint,
     bool registerTransmitters = true,
-    Iterable<HandSetChange> replaceHandSet = const [],
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) async => (profilePreserved: true, handSetKept: const <HandSetChange>[]);
 }
 
@@ -467,13 +467,16 @@ void main() {
       final changes = await batch.previewSingleDive('d1', parseFn: okParse);
 
       expect(
-        [for (final c in changes) (c.field, c.storedValue, c.parsedValue)],
+        [
+          for (final c in changes.cast<HandSetChange>())
+            (c.field, c.storedValue, c.parsedValue),
+        ],
         [(HandSetField.waterTemp, 24.0, 18.0)],
       );
       expect(await lastParsedAt('s1'), isNull);
     });
 
-    test('the preview checks raw data for unmarked edits', () async {
+    test('the preview of a dive with nothing marked parses nothing', () async {
       await addDive('d1');
       await addSource(id: 's1', diveId: 'd1');
 
@@ -487,7 +490,7 @@ void main() {
       );
 
       expect(changes, isEmpty);
-      expect(parses, 1);
+      expect(parses, 0);
     });
 
     test('the preview of a dive that fails to parse is empty', () async {

@@ -420,24 +420,19 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
   /// diver cancels. Each
   /// carries the value the diver saw, so the write replaces nothing that
   /// changed since.
-  Future<List<HandSetChange>?> _reviewHandSet(
-    List<HandSetChange> changes,
+  Future<List<HandSetReviewChange>?> _reviewHandSet(
+    List<HandSetReviewChange> changes,
     HandSetReviewSource source,
   ) async {
     // A diver who left while the preview ran is not asked: the operation
     // carries on as it would after they left, keeping every value they set.
     if (changes.isEmpty || !mounted) return const [];
-    final replace = await showHandSetReviewDialog(
+    return showHandSetReviewDialog(
       context,
       changes: changes,
       source: source,
       units: ref.read(unitFormatterProvider),
     );
-    if (replace == null) return null;
-    return [
-      for (final change in changes)
-        if (replace.contains(change.field)) change,
-    ];
   }
 
   Future<bool> _reparseDive(Dive dive) async {
@@ -515,7 +510,10 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
         HandSetReviewSource.file,
       );
       if (replace == null) return false;
-      outcome = await orchestrator.resync(dive.id, replaceHandSet: replace);
+      outcome = await orchestrator.resync(
+        dive.id,
+        replaceHandSet: replace.whereType<HandSetChange>(),
+      );
     } catch (_) {
       // The orchestrator's enumerated skip paths never throw; only an
       // unexpected failure while reading/parsing the stored file (e.g. it

@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
+    show GasMix;
 import 'package:submersion/features/dive_log/presentation/widgets/hand_set_review_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -131,7 +134,7 @@ void main() {
   });
 
   testWidgets('a value switched to Replace and back is kept', (tester) async {
-    Set<HandSetField>? result;
+    List<HandSetReviewChange>? result;
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -176,6 +179,107 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Resync'));
     await tester.pumpAndSettle();
 
-    expect(result, {HandSetField.bottomTime});
+    expect(
+      [for (final c in result!) (c as HandSetChange).field],
+      [HandSetField.bottomTime],
+    );
+  });
+
+  group('cylinder values (issue #5057)', () {
+    String cylinder(
+      CylinderHandSetField field,
+      Object? value, {
+      UnitFormatter units = metric,
+      bool precise = false,
+    }) => cylinderHandSetValueText(
+      field,
+      value,
+      units,
+      l10n,
+      workingPressureBar: 232,
+      precise: precise,
+    );
+
+    test('reads a mix by its name, and its percentages when precise', () {
+      final name = const GasMix(o2: 32).name;
+      expect(cylinder(CylinderHandSetField.gasMix, (32.0, 0.0)), name);
+      expect(
+        cylinder(CylinderHandSetField.gasMix, (32.0, 0.0), precise: true),
+        '$name (32.0/0.0)',
+      );
+    });
+
+    test('reads a pressure in the diver\'s unit', () {
+      expect(
+        cylinder(CylinderHandSetField.startPressure, 200.0),
+        metric.formatPressure(200.0),
+      );
+      const psi = UnitFormatter(AppSettings(pressureUnit: PressureUnit.psi));
+      expect(
+        cylinder(CylinderHandSetField.endPressure, 50.0, units: psi),
+        psi.formatPressure(50.0),
+      );
+    });
+
+    test('reads a missing value as not set', () {
+      expect(
+        cylinder(CylinderHandSetField.volume, null),
+        l10n.diveLog_edit_row_notSet,
+      );
+    });
+
+    testWidgets('a cylinder row is named and its replace is returned', (
+      tester,
+    ) async {
+      const mix = CylinderHandSetChange(
+        tankId: 'tank-0',
+        cylinderNumber: 2,
+        field: CylinderHandSetField.gasMix,
+        storedValue: (50.0, 0.0),
+        parsedValue: (18.0, 45.0),
+      );
+      const temp = HandSetChange(
+        field: HandSetField.waterTemp,
+        storedValue: 26.0,
+        parsedValue: 22.0,
+      );
+      List<HandSetReviewChange>? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => result = await showHandSetReviewDialog(
+                context,
+                changes: const [temp, mix],
+                source: HandSetReviewSource.computer,
+                units: metric,
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cylinder 2: gas mix'), findsOneWidget);
+      expect(
+        find.text(l10n.handSetReview_yours(const GasMix(o2: 50).name)),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('handSetChoice_cylinder2_gasMix')),
+          matching: find.text('Replace'),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Re-parse'));
+      await tester.pumpAndSettle();
+
+      expect(result, [same(mix)]);
+    });
   });
 }

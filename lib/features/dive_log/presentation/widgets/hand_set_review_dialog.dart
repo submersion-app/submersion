@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
@@ -13,17 +14,18 @@ import 'package:submersion/l10n/l10n_extension.dart';
 enum HandSetReviewSource { computer, file }
 
 /// Asks the diver, before a re-parse or resync, which of the values they set
-/// by hand to keep (issue #4909). [changes] are the values the fresh parse
-/// would replace, as `previewReparse` and `previewHandSetChanges` list them.
+/// by hand to keep (issue #4909): the dive's, and a re-parse's cylinder
+/// values too (issue #5057). [changes] are the values the fresh parse would
+/// replace, as `previewReparse` and `previewHandSetChanges` list them.
 ///
-/// Every value starts on Keep. Returns the fields the diver chose to
+/// Every value starts on Keep. Returns the changes the diver chose to
 /// replace, empty when they keep them all, or null when they cancel.
-Future<Set<HandSetField>?> showHandSetReviewDialog(
+Future<List<HandSetReviewChange>?> showHandSetReviewDialog(
   BuildContext context, {
-  required List<HandSetChange> changes,
+  required List<HandSetReviewChange> changes,
   required HandSetReviewSource source,
   required UnitFormatter units,
-}) => showDialog<Set<HandSetField>>(
+}) => showDialog<List<HandSetReviewChange>>(
   context: context,
   builder: (context) =>
       HandSetReviewDialog(changes: changes, source: source, units: units),
@@ -38,7 +40,7 @@ class HandSetReviewDialog extends StatefulWidget {
     required this.units,
   });
 
-  final List<HandSetChange> changes;
+  final List<HandSetReviewChange> changes;
   final HandSetReviewSource source;
   final UnitFormatter units;
 
@@ -47,16 +49,21 @@ class HandSetReviewDialog extends StatefulWidget {
 }
 
 class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
-  Set<HandSetField> _replace = const {};
+  /// By identity: each change is one row.
+  Set<HandSetReviewChange> _replace = Set.identity();
 
-  void _choose(HandSetField field, {required bool replace}) => setState(() {
-    _replace = replace
-        ? {..._replace, field}
-        : {
-            for (final f in _replace)
-              if (f != field) f,
-          };
-  });
+  void _choose(HandSetReviewChange change, {required bool replace}) =>
+      setState(() {
+        _replace = Set.identity()
+          ..addAll(
+            replace
+                ? [..._replace, change]
+                : [
+                    for (final c in _replace)
+                      if (!identical(c, change)) c,
+                  ],
+          );
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -78,11 +85,11 @@ class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
             for (final change in widget.changes) ...[
               const SizedBox(height: 16),
               Text(
-                handSetFieldLabel(change.field, l10n),
+                handSetReviewLabel(change, l10n),
                 style: textTheme.titleSmall,
               ),
               const SizedBox(height: 4),
-              ...switch (handSetValueTexts(change, widget.units, l10n)) {
+              ...switch (handSetReviewValueTexts(change, widget.units, l10n)) {
                 (:final stored, :final parsed) => [
                   Text(l10n.handSetReview_yours(stored)),
                   Text(
@@ -94,7 +101,7 @@ class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
               },
               const SizedBox(height: 8),
               SegmentedButton<bool>(
-                key: ValueKey('handSetChoice_${change.field.name}'),
+                key: ValueKey('handSetChoice_${handSetReviewKey(change)}'),
                 showSelectedIcon: false,
                 segments: [
                   ButtonSegment(
@@ -106,9 +113,9 @@ class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
                     label: Text(l10n.handSetReview_replace),
                   ),
                 ],
-                selected: {_replace.contains(change.field)},
+                selected: {_replace.contains(change)},
                 onSelectionChanged: (choice) =>
-                    _choose(change.field, replace: choice.single),
+                    _choose(change, replace: choice.single),
               ),
             ],
           ],
@@ -120,7 +127,10 @@ class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
           child: Text(l10n.common_action_cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(_replace),
+          onPressed: () => Navigator.of(context).pop([
+            for (final change in widget.changes)
+              if (_replace.contains(change)) change,
+          ]),
           child: Text(
             fromComputer
                 ? l10n.common_action_reparse
@@ -130,6 +140,103 @@ class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
       ],
     );
   }
+}
+
+/// A key naming [change]'s row, unique within one review: the dive field's
+/// name, or the cylinder's number and field.
+String handSetReviewKey(HandSetReviewChange change) => switch (change) {
+  final HandSetChange c => c.field.name,
+  final CylinderHandSetChange c =>
+    'cylinder${c.cylinderNumber}_${c.field.name}',
+  _ => '${identityHashCode(change)}',
+};
+
+/// The name the review gives [change]'s value.
+String handSetReviewLabel(HandSetReviewChange change, AppLocalizations l10n) =>
+    switch (change) {
+      final CylinderHandSetChange c => switch (c.field) {
+        CylinderHandSetField.gasMix => l10n.handSetReview_cylinderGasMix(
+          c.cylinderNumber,
+        ),
+        CylinderHandSetField.startPressure =>
+          l10n.handSetReview_cylinderStartPressure(c.cylinderNumber),
+        CylinderHandSetField.endPressure =>
+          l10n.handSetReview_cylinderEndPressure(c.cylinderNumber),
+        CylinderHandSetField.volume => l10n.handSetReview_cylinderVolume(
+          c.cylinderNumber,
+        ),
+      },
+      final HandSetChange c => handSetFieldLabel(c.field, l10n),
+      _ => '',
+    };
+
+/// [change]'s two values as the dialog shows them, either kind.
+({String stored, String parsed}) handSetReviewValueTexts(
+  HandSetReviewChange change,
+  UnitFormatter units,
+  AppLocalizations l10n,
+) => switch (change) {
+  final HandSetChange c => handSetValueTexts(c, units, l10n),
+  final CylinderHandSetChange c => _cylinderValueTexts(c, units, l10n),
+  _ => (stored: '', parsed: ''),
+};
+
+/// A cylinder change's two values. When they would read the same, a
+/// pressure gains a decimal and a mix shows its percentages, so a row never
+/// offers a choice between what look like equal values.
+({String stored, String parsed}) _cylinderValueTexts(
+  CylinderHandSetChange change,
+  UnitFormatter units,
+  AppLocalizations l10n,
+) {
+  String text(Object? value, {bool precise = false}) =>
+      cylinderHandSetValueText(
+        change.field,
+        value,
+        units,
+        l10n,
+        workingPressureBar: change.workingPressureBar,
+        precise: precise,
+      );
+  final stored = text(change.storedValue);
+  final parsed = text(change.parsedValue);
+  if (stored != parsed) return (stored: stored, parsed: parsed);
+  return (
+    stored: text(change.storedValue, precise: true),
+    parsed: text(change.parsedValue, precise: true),
+  );
+}
+
+/// [value], in [CylinderHandSetField.valueIn]'s shape, as the diver reads
+/// it, in their units.
+String cylinderHandSetValueText(
+  CylinderHandSetField field,
+  Object? value,
+  UnitFormatter units,
+  AppLocalizations l10n, {
+  double? workingPressureBar,
+  bool precise = false,
+}) {
+  final text = switch ((field, value)) {
+    (CylinderHandSetField.gasMix, (final double o2, final double he)) =>
+      precise
+          ? '${GasMix(o2: o2, he: he).name} '
+                '(${o2.toStringAsFixed(1)}/${he.toStringAsFixed(1)})'
+          : GasMix(o2: o2, he: he).name,
+    (
+      CylinderHandSetField.startPressure || CylinderHandSetField.endPressure,
+      final double bar,
+    ) =>
+      units.formatPressure(bar, decimals: precise ? 1 : 0),
+    (CylinderHandSetField.volume, final double liters) =>
+      units.formatTankVolume(
+        liters,
+        workingPressureBar,
+        cuftDecimals: precise ? 1 : 0,
+      ),
+    _ => null,
+  };
+  return text ?? l10n.diveLog_edit_row_notSet;
 }
 
 /// The name the dive page gives [field].

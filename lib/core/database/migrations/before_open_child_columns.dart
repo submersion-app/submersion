@@ -87,6 +87,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v382: dives.hand_set_fields (issue #4909), for the same reason.
     await _assertDiveHandSetFieldsColumn();
 
+    // v418: dive_tanks.hand_set_fields (issue #5057), for the same reason.
+    await _assertTankHandSetFieldsColumn();
+
     // v384: trip_checklist_items.equipment_id (issue #4934).
     await _assertTripChecklistEquipmentColumn();
 

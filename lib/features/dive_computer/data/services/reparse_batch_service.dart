@@ -11,6 +11,7 @@ import 'package:submersion/features/transmitters/data/services/transmitter_auto_
 import 'package:submersion/features/dive_computer/data/services/reparse_empty_parse.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
@@ -290,7 +291,7 @@ class ReparseBatchService {
   Future<({List<String> errors, int profilesPreserved})> reparseSingleDive(
     String diveId, {
     required RawDiveParseFn parseFn,
-    Iterable<HandSetChange> replaceHandSet = const [],
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) async {
     final outcome = await _reparseOne(
       diveId,
@@ -314,11 +315,14 @@ class ReparseBatchService {
   /// [reparseSingleDive] does and writes nothing. None when the dive has no
   /// raw data or a source fails to parse: the re-parse itself then reports
   /// it.
-  Future<List<HandSetChange>> previewSingleDive(
+  Future<List<HandSetReviewChange>> previewSingleDive(
     String diveId, {
     required RawDiveParseFn parseFn,
   }) async {
-    if (!await hasHandSetMarks(_db, diveId)) return const [];
+    if (!await hasHandSetMarks(_db, diveId) &&
+        !await hasCylinderHandSetMarks(_db, diveId)) {
+      return const [];
+    }
     final parsed = await _parseSources(diveId, parseFn, null);
     if (parsed.stop != null) return const [];
     return [
@@ -339,7 +343,7 @@ class ReparseBatchService {
     RawDiveParseFn parseFn,
     String? computerId, {
     String? reopenId,
-    Iterable<HandSetChange> replaceHandSet = const [],
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) async {
     final (:stop, sources: parsed) = await _parseSources(
       diveId,

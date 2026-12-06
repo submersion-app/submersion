@@ -7,4 +7,9 @@ extension DiveHandSetFieldsMigrations on AppDatabase {
   /// beforeOpen backstop can both call it.
   Future<void> _assertDiveHandSetFieldsColumn() =>
       _addColumnIfMissing('dives', 'hand_set_fields', 'TEXT');
+
+  /// `dive_tanks.hand_set_fields` (v418, issue #5057): the same marks for a
+  /// cylinder's values. Nullable, no backfill. Idempotent, like the dive's.
+  Future<void> _assertTankHandSetFieldsColumn() =>
+      _addColumnIfMissing('dive_tanks', 'hand_set_fields', 'TEXT');
 }

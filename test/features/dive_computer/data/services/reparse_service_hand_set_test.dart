@@ -100,7 +100,7 @@ void main() {
     final row = await (db.select(
       db.dives,
     )..where((t) => t.id.equals('dive-1'))).getSingle();
-    return (row: row, kept: outcome.handSetKept);
+    return (row: row, kept: outcome.handSetKept.cast<HandSetChange>());
   }
 
   test('keeps a hand-set value and writes the rest of the parse', () async {
@@ -136,13 +136,13 @@ void main() {
   });
 
   group('previewHandSetChanges', () {
-    Future<List<HandSetChange>> preview(String source) =>
-        service.previewHandSetChanges(
+    Future<List<HandSetChange>> preview(String source) async =>
+        (await service.previewHandSetChanges(
           diveId: 'dive-1',
           sourceRowId: source,
           parsed: parse,
           descriptorVendor: 'Mares',
-        );
+        )).cast<HandSetChange>();
 
     test('lists what the parse would replace and writes nothing', () async {
       final changes = await preview('src-1');
