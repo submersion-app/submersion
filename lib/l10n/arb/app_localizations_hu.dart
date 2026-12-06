@@ -3169,6 +3169,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backup_section_history => 'Előzmények';
 
   @override
+  String get backup_section_storage => 'Tárolás';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'Utolsó mentés: $time';
   }
@@ -4238,6 +4241,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART felfrissítés';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'Felfrissítés (további szervezetek)';
+
+  @override
   String get currencyRule_first_aid_24mo_name =>
       'Elsősegély és újraélesztés megújítása';
 
@@ -4781,6 +4788,89 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'Mind';
+
+  @override
+  String get certificationAgencies_group_recreational => 'Szabadidős';
+
+  @override
+  String get certificationAgencies_group_technical => 'Technikai';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'Egyéb szervezetek';
+
+  @override
+  String get certificationAgencies_group_legacy => 'Megszűnt';
+
+  @override
+  String get certificationAgencies_picker_title => 'Szervezet kiválasztása';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies =>
+      'Szervezetek kiválasztása';
+
+  @override
+  String get certificationAgencies_picker_search => 'Szervezetek keresése';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'Nincs egyező szervezet';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return 'A(z) $name mostantól beépített szervezet.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Váltás erre: $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Váltás erre: $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage átkerül a beépített $name szervezethez, ez az egyéni szervezet pedig törlődik.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Ezt az egyéni szervezetet semmi sem használja. Törlődik, és mostantól a(z) $name jelenik meg.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Ez $names bejegyzéseit is érinti.';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A(z) $count egyéni képesítése átkerül ide: $name.',
+      one: 'Az 1 egyéni képesítése átkerül ide: $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Váltás';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (egyéni)';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Képesítés hozzáadása';
 
@@ -4880,11 +4970,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_takePhoto => 'Fotó készítése';
-
-  @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Hiba a fotó kiválasztásakor: $error';
-  }
 
   @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
@@ -41780,13 +41865,49 @@ class AppLocalizationsHu extends AppLocalizations {
       'Hozzáadja a szívfrekvenciát minden merülés alatt és után, az éjszakai HRV-t és az előtte lévő alvást.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Merülések mentése az Apple Healthbe';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Az új és szerkesztett merülések búvárkodás edzésként jelennek meg az Apple Healthben és a Fitneszben. Elégetett energia nem kerül mentésre, így alig számítanak bele a Mozgás körbe.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Merülések ettől: $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Korábbi merülések mentése is';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Válaszd ki az első dátumot, amelytől merüléseket mentsünk';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Merülések mentése az Apple Healthbe: $done / $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Mentve: $saved. Kihagyva: $skipped.';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'Sikertelen: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Kinek: $name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'Egészségügyi adatait helyben, ezen az eszközön tároljuk, és soha nem osztjuk meg harmadik felekkel. A Submersion csak olvassa az Apple HealthKit adatait, és nem ír vissza adatot a HealthKitbe.';
+      'Egészségügyi adatait helyben, ezen az eszközön tároljuk, és soha nem osztjuk meg harmadik felekkel. A Submersion olvassa az Apple HealthKit adatait, és csak azokat a merüléseket írja bele, amelyeket ott mentesz.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -46141,6 +46262,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Szívfrekvencia hozzáadása az Apple Healthből';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Engedélyezd a Submersionnek az edzések mentését: Beállítások > Adatvédelem és biztonság > Egészség';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'A merülések Apple Healthbe mentéséhez iOS vagy iPadOS 17 vagy újabb szükséges';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

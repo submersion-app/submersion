@@ -3123,6 +3123,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get backup_section_history => 'היסטוריה';
 
   @override
+  String get backup_section_storage => 'אחסון';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'גיבוי אחרון: $time';
   }
@@ -4171,6 +4174,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'ריענון IART';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'ריענון (ארגונים נוספים)';
+
+  @override
   String get currencyRule_first_aid_24mo_name => 'חידוש עזרה ראשונה והחייאה';
 
   @override
@@ -4698,6 +4705,88 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'הכול';
+
+  @override
+  String get certificationAgencies_group_recreational => 'פנאי';
+
+  @override
+  String get certificationAgencies_group_technical => 'טכני';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'ארגונים נוספים';
+
+  @override
+  String get certificationAgencies_group_legacy => 'היסטוריים';
+
+  @override
+  String get certificationAgencies_picker_title => 'בחירת ארגון';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'בחירת ארגונים';
+
+  @override
+  String get certificationAgencies_picker_search => 'חיפוש ארגונים';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'אין ארגון תואם';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name הוא עכשיו ארגון מובנה.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'מעבר אל $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'לעבור אל $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$name המובנה יקבל: $usage. הארגון המותאם הזה יוסר.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'שום דבר לא משתמש בארגון המותאם הזה. הוא יוסר, ומעכשיו יוצע $name.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'זה כולל רשומות של $names.';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ההסמכות המותאמות שלה יעברו אל $name.',
+      one: 'ההסמכה המותאמת שלה תעבור אל $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
+  String get certificationAgencies_merge_confirm => 'מעבר';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (מותאם)';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification => 'הוספת הסמכה';
 
   @override
@@ -4794,11 +4883,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_takePhoto => 'צלם תמונה';
-
-  @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'שגיאה בבחירת תמונה: $error';
-  }
 
   @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
@@ -41002,13 +41086,47 @@ class AppLocalizationsHe extends AppLocalizations {
       'מוסיף את קצב הלב במהלך כל צלילה ואחריה, את ה-HRV הלילי ואת השינה שלפניה.';
 
   @override
+  String get settings_appleHealth_export_title => 'שמירת צלילות ב-Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'צלילות חדשות וערוכות הופכות לאימוני צלילה ב-Apple Health וב-Fitness. אנרגיה שנשרפה אינה נשמרת, ולכן הן תורמות מעט לטבעת התנועה.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'צלילות מ-$date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => 'שמירה גם של צלילות קודמות';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'יש לבחור את התאריך הראשון שממנו יישמרו צלילות';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'שמירה ב-Apple Health: $done מתוך $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'נשמרו: $saved. דולגו: $skipped.';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'נכשלו: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'עבור: $name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'נתוני הבריאות שלך מאוחסנים מקומית במכשיר זה ולעולם אינם משותפים עם צדדים שלישיים. Submersion רק קורא נתונים מ-Apple HealthKit ואינו כותב נתונים בחזרה ל-HealthKit.';
+      'נתוני הבריאות שלך מאוחסנים מקומית במכשיר זה ולעולם אינם משותפים עם צדדים שלישיים. Submersion קורא נתונים מ-Apple HealthKit, וכותב אליו רק את הצלילות ששמרת בו.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -45296,6 +45414,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_menu_addHeartRate => 'הוספת קצב לב מ-Apple Health';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'יש לאפשר ל-Submersion לשמור אימונים בהגדרות > פרטיות ואבטחה > בריאות';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'שמירת צלילות ב-Apple Health דורשת iOS או iPadOS 17 ואילך';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

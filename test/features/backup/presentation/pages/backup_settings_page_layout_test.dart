@@ -1,12 +1,14 @@
 // Issue #3482 phase 3: the Backups page leads with what is true (the status
 // line), then how backups run, where the copy goes, and the two actions;
-// History and the Advanced section follow (spec section 8.2).
+// Storage, Password protection and any set-aside databases follow, and
+// History comes last so a long list never hides them (issue #5412).
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/database/database.dart' show AppDatabase;
@@ -24,6 +26,7 @@ import 'package:submersion/features/backup/data/repositories/backup_preferences.
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/entities/backup_settings.dart';
+import 'package:submersion/features/backup/domain/entities/quarantined_database.dart';
 import 'package:submersion/features/backup/presentation/pages/backup_settings_page.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
@@ -148,6 +151,7 @@ void main() {
     Object? historyError,
     Object? targetError,
     Future<List<(ConnectedAccount, AccountStatus)>> Function()? rosterLoad,
+    List<QuarantinedDatabase> quarantined = const [],
   }) async {
     tester.view.physicalSize = const Size(1200, 3000);
     tester.view.devicePixelRatio = 1.0;
@@ -172,7 +176,7 @@ void main() {
           backupHistoryProvider.overrideWith(
             (ref) async => historyError == null ? history : throw historyError,
           ),
-          quarantinedDatabasesProvider.overrideWith((ref) async => const []),
+          quarantinedDatabasesProvider.overrideWith((ref) async => quarantined),
           // With a roster, the real groups provider runs on top of it.
           if (rosterLoad == null)
             accountGroupsProvider.overrideWith((ref) async => _groups)
@@ -206,9 +210,8 @@ void main() {
 
   double y(WidgetTester tester, Finder f) => tester.getTopLeft(f).dy;
 
-  testWidgets('status, schedule, copy, actions, history, then Advanced', (
-    tester,
-  ) async {
+  testWidgets('status, schedule, copy, actions, Storage, Password '
+      'protection, then History', (tester) async {
     await pumpPage(tester);
 
     final order = [
@@ -217,18 +220,69 @@ void main() {
       find.text('No copy off this device'),
       find.text('Back up now'),
       find.text('Restore from a file'),
-      find.text('History'),
-      find.text('Advanced'),
+      find.text('Storage'),
       find.textContaining('Keep the last'),
       find.text('Backup folder on this device'),
       find.text('Save a backup file'),
       find.text('Password protection'),
+      find.text('History'),
     ];
     for (final f in order) {
       expect(f, findsOneWidget, reason: '$f');
     }
     final ys = [for (final f in order) y(tester, f)];
     expect(ys, [...ys]..sort());
+    expect(find.text('Advanced'), findsNothing);
+  });
+
+  group('one divider between each group (issue #5412)', () {
+    /// The dividers drawn between the tops of [above] and [below].
+    int dividersBetween(WidgetTester tester, Finder above, Finder below) {
+      final top = y(tester, above);
+      final bottom = y(tester, below);
+      return tester
+          .widgetList<Divider>(find.byType(Divider))
+          .map((d) => tester.getTopLeft(find.byWidget(d)).dy)
+          .where((dy) => dy > top && dy < bottom)
+          .length;
+    }
+
+    testWidgets('with nothing set aside', (tester) async {
+      await pumpPage(tester);
+      expect(find.text('Set-aside databases'), findsNothing);
+      final restore = find.text('Restore from a file');
+      final storage = find.text('Storage');
+      final password = find.text('Password protection');
+      final history = find.text('History');
+      expect(dividersBetween(tester, restore, storage), 1);
+      expect(dividersBetween(tester, storage, password), 1);
+      expect(dividersBetween(tester, password, history), 1);
+    });
+
+    testWidgets('with a set-aside database', (tester) async {
+      final path = p.join('db', 'submersion.db.pre-restore.20260926T134501Z');
+      await pumpPage(
+        tester,
+        quarantined: [
+          QuarantinedDatabase(
+            path: path,
+            kind: QuarantineKind.preRestore,
+            quarantinedAt: DateTime.utc(2026, 9, 26, 13, 45, 1),
+            files: [path],
+            sizeBytes: 2048,
+            status: QuarantinedDatabaseStatus.restorable,
+            schemaVersion: 70,
+          ),
+        ],
+      );
+      final password = find.text('Password protection');
+      final setAside = find.text('Set-aside databases');
+      final history = find.text('History');
+      expect(setAside, findsOneWidget);
+      expect(y(tester, setAside), lessThan(y(tester, history)));
+      expect(dividersBetween(tester, password, setAside), 1);
+      expect(dividersBetween(tester, setAside, history), 1);
+    });
   });
 
   group('the status line and History', () {
@@ -525,7 +579,7 @@ void main() {
     });
   });
 
-  group('Advanced', () {
+  group('Storage', () {
     testWidgets('Keep the last shows whatever the schedule, and picks', (
       tester,
     ) async {

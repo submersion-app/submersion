@@ -2998,6 +2998,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_section_history => '历史记录';
 
   @override
+  String get backup_section_storage => '存储';
+
+  @override
   String backup_status_lastBackup(String time) {
     return '上次备份：$time';
   }
@@ -4012,6 +4015,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART 复习课程';
 
   @override
+  String get currencyRule_more_agencies_refresher_name => '复习课程（其他机构）';
+
+  @override
   String get currencyRule_first_aid_24mo_name => '急救与心肺复苏续证';
 
   @override
@@ -4516,6 +4522,87 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => '全部';
+
+  @override
+  String get certificationAgencies_group_recreational => '休闲';
+
+  @override
+  String get certificationAgencies_group_technical => '技术';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => '其他机构';
+
+  @override
+  String get certificationAgencies_group_legacy => '已停用';
+
+  @override
+  String get certificationAgencies_picker_title => '选择机构';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => '选择机构';
+
+  @override
+  String get certificationAgencies_picker_search => '搜索机构';
+
+  @override
+  String get certificationAgencies_picker_noMatch => '没有匹配的机构';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name 现已成为内置机构。';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return '切换到 $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return '切换到 $name？';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage 将移至内置的 $name，此自定义机构将被删除。';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return '没有内容使用此自定义机构。它将被删除，今后将提供 $name。';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return '其中包括 $names 的记录。';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其 $count 个自定义证书将移至 $name。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => '、';
+
+  @override
+  String get certificationAgencies_merge_confirm => '切换';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name（自定义）';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification => '添加证书';
 
   @override
@@ -4609,11 +4696,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_takePhoto => '拍照';
-
-  @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return '选择照片出错：$error';
-  }
 
   @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
@@ -39480,13 +39562,46 @@ class AppLocalizationsZh extends AppLocalizations {
       '添加每次潜水期间和之后的心率、夜间 HRV 以及潜水前的睡眠。';
 
   @override
+  String get settings_appleHealth_export_title => '将潜水保存到 Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      '新建和编辑的潜水会成为 Apple Health 与健身中的潜水体能训练。不会保存消耗的能量，因此对活动圆环几乎没有贡献。';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return '自 $date 起的潜水';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => '同时保存更早的潜水';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle => '选择开始保存潜水的日期';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return '正在保存到 Apple Health：$done/$total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return '已保存：$saved。已跳过：$skipped。';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return '失败：$count。';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return '用于：$name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      '您的健康数据存储在本设备上，绝不会与第三方共享。Submersion 仅从 Apple HealthKit 读取数据，不会向 HealthKit 写入任何数据。';
+      '您的健康数据存储在本设备上，绝不会与第三方共享。Submersion 从 Apple HealthKit 读取数据，只会写入你选择保存到其中的潜水。';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -43634,6 +43749,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_detail_menu_addHeartRate => '从 Apple Health 添加心率';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      '请在“设置 > 隐私与安全性 > 健康”中允许 Submersion 保存体能训练';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      '将潜水保存到 Apple Health 需要 iOS 或 iPadOS 17 或更高版本';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

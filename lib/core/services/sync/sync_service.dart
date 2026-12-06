@@ -11,6 +11,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
+import 'package:submersion/core/database/source_duration_repair.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/last_service_date_repair.dart';
 import 'package:submersion/core/database/weather_fetched_at_repair.dart';
@@ -1605,6 +1606,9 @@ class SyncService {
   /// back a method the diver cleared on another device. A peer on a catalog
   /// below the one bundled here sends a custom species the upgrade folded
   /// into a built-in row, and sightings of it (issue #5274); those fold too.
+  /// One below v419 publishes a source whose duration holds the bottom time
+  /// an importer stored before #2448 (issue #5325); that repair reads the
+  /// touched dives, ahead of the lone-download one, which reads it.
   Future<void> _repairLegacyPeerRows({Iterable<String>? touchedDiveIds}) async {
     try {
       final db = DatabaseService.instance.database;
@@ -1621,6 +1625,11 @@ class SyncService {
         db.notifyUpdates({TableUpdate.onTable(db.dives)});
       }
       if (await stampCombinedDiveSourceSlots(db, diveIds: touchedDiveIds) > 0) {
+        db.notifyUpdates({TableUpdate.onTable(db.diveDataSources)});
+      }
+      // Before the lone-download repair, which reads the duration.
+      if (await repairSourceBottomTimeDurations(db, diveIds: touchedDiveIds) >
+          0) {
         db.notifyUpdates({TableUpdate.onTable(db.diveDataSources)});
       }
       if (await repairLoneDownloadSources(db, diveIds: touchedDiveIds) > 0) {

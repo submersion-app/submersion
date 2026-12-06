@@ -104,6 +104,26 @@ void main() {
     expect(plan.items[3].block!.reason, BlockReason.duplicateRecord);
   });
 
+  // A custom agency from before IDDA was built in (issue #1648) keeps its
+  // name: sharing it is allowed, as the app's editor allows it, while a
+  // rename onto another built-in is not.
+  test('a name kept from before it was built in may be shared', () async {
+    await db.customStatement(
+      'INSERT INTO custom_certification_agencies (id, diver_id, name, '
+      'color_argb, is_shared, created_at, updated_at) '
+      'VALUES (?, ?, ?, 4278190080, 0, 0, 0)',
+      ['u-idda', kDiverA, 'IDDA'],
+    );
+
+    final plan = await h.preview([
+      updateOp('custom_agencies', 'u-idda', {'is_shared': true}),
+      updateOp('custom_agencies', 'u-idda', {'name': 'TSA'}),
+    ]);
+
+    expect(plan.items[0].block, isNull);
+    expect(plan.items[1].block!.reason, BlockReason.duplicateRecord);
+  });
+
   test(
     'a level goes under a built-in or the diver\'s own agency only',
     () async {

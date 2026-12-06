@@ -360,7 +360,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 418;
+  static const int currentSchemaVersion = 419;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1990,6 +1990,10 @@ class AppDatabase extends _$AppDatabase {
     // dive (issue #1746). Nullable, no backfill; the floor does not move.
     // Numbered 418: main took 417 (#1744).
     418,
+    // v419: a source's duration that still holds a bottom time becomes the
+    // runtime its entry and exit span (issue #5325). Data only; the floor
+    // does not move. Numbered 419: open work (#5403, #5417) claims 418.
+    419,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
