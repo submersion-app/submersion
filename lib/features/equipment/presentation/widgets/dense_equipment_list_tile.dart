@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/presentation/providers/condition_badge_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/condition_finding_text.dart';
+import 'package:submersion/features/equipment/presentation/utils/hose_length_label.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -34,6 +36,10 @@ class DenseEquipmentListTile extends ConsumerWidget {
   /// the item, which fold under its row there.
   final bool rollupInstalledParts;
 
+  /// Whether the Equipment page is sorted by hose length (issue #2149): a
+  /// hose with a length then shows it in the type column.
+  final bool showHoseLength;
+
   const DenseEquipmentListTile({
     super.key,
     required this.item,
@@ -44,6 +50,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
     this.onCheckChanged,
     this.partCount,
     this.rollupInstalledParts = false,
+    this.showHoseLength = false,
   });
 
   @override
@@ -80,6 +87,9 @@ class DenseEquipmentListTile extends ConsumerWidget {
         ? colorScheme.primaryContainer.withValues(alpha: 0.5)
         : null;
     final secondaryTextColor = colorScheme.onSurfaceVariant;
+    final hoseLength = showHoseLength
+        ? hoseLengthLabel(item, ref.watch(unitFormatterProvider), context.l10n)
+        : null;
 
     return Semantics(
       button: true,
@@ -132,7 +142,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
                 SizedBox(
                   width: 80,
                   child: Text(
-                    item.type.localizedName(context.l10n),
+                    hoseLength ?? item.type.localizedName(context.l10n),
                     style: Theme.of(
                       context,
                     ).textTheme.bodySmall?.copyWith(color: secondaryTextColor),

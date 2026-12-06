@@ -66,6 +66,7 @@ import '../../../../helpers/selection_contract.dart';
 
 part 'equipment_list_content_assembly.dart';
 part 'equipment_list_content_folds.dart';
+part 'equipment_list_content_hose_length.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -2685,6 +2686,7 @@ void main() {
 
   _foldableGroupTests();
   _assemblyViewTests();
+  _hoseLengthSortTests();
 
   group('filter panel (#1274, PR #1435 review)', () {
     final items = [
