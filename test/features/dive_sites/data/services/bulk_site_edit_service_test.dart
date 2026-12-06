@@ -630,17 +630,14 @@ void main() {
     test(
       'a water type change sweeps derived metrics on apply and undo',
       () async {
+        // The test defaults keep the scheduler off; the listener still hears
+        // every request.
         final scheduler = DerivedMetricsScheduler.instance;
-        final wasEnabled = DerivedMetricsScheduler.enabled;
         var sweeps = 0;
-        DerivedMetricsScheduler.enabled = false;
         scheduler.requestListener = (ids, force) {
           if (ids.isEmpty) sweeps++;
         };
-        addTearDown(() {
-          scheduler.requestListener = null;
-          DerivedMetricsScheduler.enabled = wasEnabled;
-        });
+        addTearDown(() => scheduler.requestListener = null);
         await site('a');
         final snapshot = await service.apply(
           const SiteBulkEditRequest(
