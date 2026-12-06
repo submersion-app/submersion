@@ -270,7 +270,7 @@ extension MediaMigrations on AppDatabase {
     );
   }
 
-  /// Idempotent DDL for the v418 media.trip_id column plus its lookup index
+  /// Idempotent DDL for the v421 media.trip_id column plus its lookup index
   /// (issue #1746): a photo's home on a trip when it belongs to no dive.
   /// Self-guards on the media table existing; no REFERENCES clause, for the
   /// same reason as [_assertMediaEquipmentIdColumn].

@@ -108,8 +108,8 @@ void main() {
       );
 
   group('the thresholds', () {
-    test('the trip rung is 418, above the kept-media and center rungs', () {
-      expect(heldTripMediaSchemaVersion, 418);
+    test('the trip rung is 421, above the kept-media and center rungs', () {
+      expect(heldTripMediaSchemaVersion, 421);
       expect(heldMediaSchemaVersion, lessThan(heldTripMediaSchemaVersion));
       expect(centerMediaSchemaVersion, lessThan(heldTripMediaSchemaVersion));
     });
@@ -144,7 +144,7 @@ void main() {
 
     test('a delete of a trip row needs a writer on the trip rung', () {
       String hlc(String device) => Hlc(1, 0, device).toString();
-      final schemas = {'a': 417, 'b': 418, 'c': 405};
+      final schemas = {'a': 420, 'b': 421, 'c': 405};
       expect(
         isDeliberateHeldMediaDelete(
           hlc('a'),
@@ -194,7 +194,7 @@ void main() {
     expect(await HeldMediaStore().heldIds(), isEmpty);
   });
 
-  test('a delete of a trip row from a v417 device is not applied', () async {
+  test('a delete of a trip row from a v420 device is not applied', () async {
     await addMedia('dinner', tripId: 't1');
     await SyncRepository().clearAllSyncRecords();
 
@@ -203,7 +203,7 @@ void main() {
     expect(await MediaRepository().getMediaById('dinner'), isNotNull);
   });
 
-  test('a delete of a trip row from a v418 device is applied', () async {
+  test('a delete of a trip row from a v421 device is applied', () async {
     await addMedia('dinner', tripId: 't1');
     await SyncRepository().clearAllSyncRecords();
 

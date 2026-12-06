@@ -14193,13 +14193,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveTypes_builtIn => 'Ingebouwd';
 
   @override
-  String get diveTypes_builtInHeader => 'Ingebouwde duiktypes';
-
-  @override
   String get diveTypes_custom => 'Aangepast';
-
-  @override
-  String get diveTypes_customHeader => 'Aangepaste duiktypes';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14283,6 +14277,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" bijgewerkt';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$name verplaatsen';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Terug naar alfabetische volgorde';
+
+  @override
+  String get diveTypes_order_resetDone => 'Duiktypes alfabetisch gesorteerd';
+
+  @override
+  String get diveTypes_order_undo => 'Ongedaan maken';
 
   @override
   String get divelogsImport_fetch_button => 'Logboek ophalen';
@@ -42686,6 +42694,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get handSetReview_resyncAction => 'Opnieuw synchroniseren';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Fles $number: gasmengsel';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Fles $number: begindruk';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Fles $number: einddruk';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Fles $number: volume';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Duik bijgewerkt vanuit het originele bestand';
 
@@ -45033,6 +45061,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'Kaal';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
@@ -64932,6 +64963,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favoriete duiktypes';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder => 'Volgorde van duiktypes';
 
   @override
   String get backup_restore_copyInOtherAccount =>

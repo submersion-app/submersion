@@ -3889,7 +3889,7 @@ class SyncService {
       // A dive center's own photo (issue #1744).
       (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
       (field: 'signerId', parent: 'buddies', nullable: true),
-      // v418: the trip a photo belongs to with no dive (issue #1746).
+      // v421: the trip a photo belongs to with no dive (issue #1746).
       (field: 'tripId', parent: 'trips', nullable: true),
     ],
     // All three nullable (onDelete: KeyAction.setNull): the recording

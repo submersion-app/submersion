@@ -14246,13 +14246,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveTypes_builtIn => 'Beépített';
 
   @override
-  String get diveTypes_builtInHeader => 'Beépített merülés típusok';
-
-  @override
   String get diveTypes_custom => 'Egyedi';
-
-  @override
-  String get diveTypes_customHeader => 'Egyedi merülés típusok';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14336,6 +14330,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" frissítve';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$name áthelyezése';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Visszaállítás betűrendbe';
+
+  @override
+  String get diveTypes_order_resetDone => 'Merülés típusok betűrendbe rendezve';
+
+  @override
+  String get diveTypes_order_undo => 'Visszavonás';
 
   @override
   String get divelogsImport_fetch_button => 'Napló letöltése';
@@ -42724,6 +42732,26 @@ class AppLocalizationsHu extends AppLocalizations {
   String get handSetReview_resyncAction => 'Újraszinkronizálás';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return '$number. palack: gázkeverék';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return '$number. palack: kezdőnyomás';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return '$number. palack: végnyomás';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return '$number. palack: térfogat';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'A merülés frissítve az eredeti fájlból';
 
@@ -45053,6 +45081,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'Csupasz';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
@@ -64961,6 +64992,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Kedvenc merülés típusok';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Merülés típusok sorrendje';
 
   @override
   String get backup_restore_copyInOtherAccount =>

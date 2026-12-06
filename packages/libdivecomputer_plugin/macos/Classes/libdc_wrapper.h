@@ -337,7 +337,9 @@ libdc_clock_sync_status_t libdc_sync_device_clock(struct dc_device_t *device,
                                                    int requested,
                                                    int download_succeeded);
 
-#define LIBDC_MAX_EVENTS 256
+// A safety bound, not a dive's real count: an offline re-parse fails rather
+// than keep part of a dive's events, so this sits far above any recording.
+#define LIBDC_MAX_EVENTS 16384
 
 // Plausible surface pressure: a 6000 m altitude lake to a record sea-level high.
 // The Dart importers apply the same window (lib/core/constants/

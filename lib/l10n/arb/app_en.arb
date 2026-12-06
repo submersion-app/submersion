@@ -8812,9 +8812,7 @@
   "diveTypes_addTooltip": "Add dive type",
   "diveTypes_appBar_title": "Dive Types",
   "diveTypes_builtIn": "Built-in",
-  "diveTypes_builtInHeader": "Built-in Dive Types",
   "diveTypes_custom": "Custom",
-  "diveTypes_customHeader": "Custom Dive Types",
   "diveTypes_deleteDialog_content": "Are you sure you want to delete \"{name}\"?",
   "diveTypes_deleteDialog_title": "Delete Dive Type?",
   "diveTypes_deleteTooltip": "Delete dive type",
@@ -8838,6 +8836,14 @@
   "diveTypes_snackbar_errorDeleting": "Error deleting dive type: {error}",
   "diveTypes_snackbar_errorUpdating": "Error updating dive type: {error}",
   "diveTypes_snackbar_updated": "Updated \"{name}\"",
+  "diveTypes_order_dragHandle": "Reorder {name}",
+  "@diveTypes_order_dragHandle": {"description": "Dive Types page: screen reader label of a row's drag handle", "placeholders": {"name": {"type": "String"}}},
+  "diveTypes_order_reset": "Reset to alphabetical",
+  "@diveTypes_order_reset": {"description": "Dive Types page: app bar button that returns the dive types to alphabetical order"},
+  "diveTypes_order_resetDone": "Dive types sorted alphabetically",
+  "@diveTypes_order_resetDone": {"description": "Dive Types page: snack bar shown after the dive types return to alphabetical order"},
+  "diveTypes_order_undo": "Undo",
+  "@diveTypes_order_undo": {"description": "Dive Types page: snack bar action that restores the order a reset replaced"},
   "@diveTypes_snackbar_errorUpdating": {
     "placeholders": {
       "error": {
@@ -25947,6 +25953,14 @@
   "@handSetReview_replace": {"description": "Replace the diver's value with the new reading (issue #4909)"},
   "handSetReview_resyncAction": "Resync",
   "@handSetReview_resyncAction": {"description": "Button that runs a resync after the hand-set values dialog (issue #4909)"},
+  "handSetReview_cylinderGasMix": "Cylinder {number}: Gas mix",
+  "@handSetReview_cylinderGasMix": {"description": "A cylinder's gas mix the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderStartPressure": "Cylinder {number}: Start pressure",
+  "@handSetReview_cylinderStartPressure": {"description": "A cylinder's start pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderEndPressure": "Cylinder {number}: End pressure",
+  "@handSetReview_cylinderEndPressure": {"description": "A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderVolume": "Cylinder {number}: Volume",
+  "@handSetReview_cylinderVolume": {"description": "A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
   "diveLog_detail_resyncSuccess": "Dive updated from the original file",
   "@diveLog_detail_resyncSuccess": {
     "description": "Snackbar shown after a successful resync"
@@ -27579,6 +27593,10 @@
   "attrChoice_mount_wrist": "Wrist",
   "attrChoice_mount_console": "Console",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "Naked",
+  "@attrChoice_mount_naked": {
+    "description": "Mount choice for a gauge run bare on its high-pressure hose, with no boot or console"
+  },
   "attrChoice_connectivity_ble": "Bluetooth (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "Infrared",
@@ -38890,6 +38908,8 @@
   "@settings_conflict_field_hiddenBuiltInIds": {"description": "Sync conflict dialog label for the built-in dive types, roles, site types, service types and checklists a diver hid from the pickers"},
   "settings_conflict_field_favouriteDiveTypeIds": "Favorite dive types",
   "@settings_conflict_field_favouriteDiveTypeIds": {"description": "Sync conflict dialog label for the dive types a diver starred to list first in the pickers"},
+  "settings_conflict_field_diveTypeOrder": "Dive type order",
+  "@settings_conflict_field_diveTypeOrder": {"description": "Sync conflict dialog label for the diver's own order of dive types"},
   "backup_restore_copyInOtherAccount": "This backup's only copy is in another account. Choose that account for the backup copy, then try again.",
   "@backup_restore_copyInOtherAccount": {"description": "Restore failed because the backup's only copy is in a cloud account the backup copy no longer goes to"},
   "settings_accounts_usage_backups": "Backup copies",

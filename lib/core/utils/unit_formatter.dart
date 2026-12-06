@@ -321,14 +321,19 @@ class UnitFormatter {
   /// Imperial shows rated gas capacity, rounded to [cuftDecimals]. A tenth of
   /// a cubic foot is below the accuracy of the ideal-gas fallback, so whole
   /// numbers are the default there. [cuftDecimals] does not affect metric.
+  ///
+  /// [literDecimals], when given, replaces [tankVolumeLiterDecimals] for
+  /// metric, so two volumes that read alike can be told apart. It does not
+  /// affect imperial.
   String formatTankVolume(
     double? volumeLiters,
     double? workingPressureBar, {
     double? ratedCapacityCuft,
     int cuftDecimals = 0,
+    int? literDecimals,
   }) {
     if (volumeLiters == null) return '--';
-    return '${_formatTankVolumeValue(volumeLiters, workingPressureBar, ratedCapacityCuft: ratedCapacityCuft, cuftDecimals: cuftDecimals)} ${settings.volumeUnit.symbol}';
+    return '${_formatTankVolumeValue(volumeLiters, workingPressureBar, ratedCapacityCuft: ratedCapacityCuft, cuftDecimals: cuftDecimals, literDecimals: literDecimals)} ${settings.volumeUnit.symbol}';
   }
 
   /// [formatTankVolume] without the trailing unit symbol or the leading "~"
@@ -346,6 +351,7 @@ class UnitFormatter {
     double? workingPressureBar, {
     double? ratedCapacityCuft,
     int cuftDecimals = 0,
+    int? literDecimals,
   }) {
     if (settings.volumeUnit == VolumeUnit.cubicFeet) {
       // Try to use manufacturer's rated cuft, either passed directly
@@ -377,7 +383,9 @@ class UnitFormatter {
     // For liters, show the physical volume the cylinder is named by
     return localiseDecimalText(
       _trimTrailingZeros(
-        volumeLiters.toStringAsFixed(tankVolumeLiterDecimals(volumeLiters)),
+        volumeLiters.toStringAsFixed(
+          literDecimals ?? tankVolumeLiterDecimals(volumeLiters),
+        ),
       ),
     );
   }

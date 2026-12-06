@@ -2354,6 +2354,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     );
     final diveTypeListVisibilityPredicate =
         watchDiveTypeListVisibilityPredicate(ref);
+    final diveTypeIdOrder = watchDiveTypeIdOrder(ref);
 
     // Load full Dive objects when the active card shows a field DiveSummary
     // does not carry. A compact slot can name any field too (#3229).
@@ -2421,6 +2422,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         diveTypeLabelResolver: diveTypeLabelResolver,
         diveTypeShortLabelResolver: diveTypeShortLabelResolver,
         diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
+        diveTypeIdOrder: diveTypeIdOrder,
         fullDive: fullDiveLookup[dive.id],
         // The flat index, not a position within the section: the badge
         // numbers dives by their place in the whole list.

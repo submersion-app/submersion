@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v418: media.trip_id, a photo's home on a trip (issue #1746).
+/// Schema v421: media.trip_id, a photo's home on a trip (issue #1746).
 /// Nullable, no backfill, so the sync floor holds.
 void main() {
   NativeDatabase dbAt(int version, {bool withColumn = false}) =>
@@ -29,20 +29,20 @@ void main() {
               .getSingle())
           .data['trip_id'];
 
-  test('v418 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(418));
-    expect(AppDatabase.migrationVersions, contains(418));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(418));
+  test('v421 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(421));
+    expect(AppDatabase.migrationVersions, contains(421));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(421));
   });
 
-  test('upgrading from v417 adds a null trip_id', () async {
-    final db = AppDatabase(dbAt(417));
+  test('upgrading from v420 adds a null trip_id', () async {
+    final db = AppDatabase(dbAt(420));
     addTearDown(db.close);
     expect(await storedTripId(db), isNull);
   });
 
   test('the index exists', () async {
-    final db = AppDatabase(dbAt(417));
+    final db = AppDatabase(dbAt(420));
     addTearDown(db.close);
     await storedTripId(db);
     final rows = await db
@@ -54,7 +54,7 @@ void main() {
   });
 
   test('a database already carrying the column keeps its values', () async {
-    final db = AppDatabase(dbAt(417, withColumn: true));
+    final db = AppDatabase(dbAt(420, withColumn: true));
     addTearDown(db.close);
     expect(await storedTripId(db), 't1');
   });

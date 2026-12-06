@@ -140,7 +140,7 @@ class Media extends Table {
   /// reader treats an id with no check-in as none.
   TextColumn get observationId => text().nullable()();
 
-  /// v418: the trip this photo belongs to when it belongs to no dive
+  /// v421: the trip this photo belongs to when it belongs to no dive
   /// (issue #1746): dinner with buddies, the boat ride out. A row with a
   /// trip has no dive. Same SET NULL semantics as [equipmentId]: the trip
   /// deletion cascade decides whether a leftover row dies or survives.

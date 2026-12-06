@@ -40,9 +40,9 @@ const int centerMediaSchemaVersion = 417;
 
 /// The first schema whose builds know `media.trip_id` (issue #1746): older
 /// builds read a row on a trip and nothing else as unlinked and sweep it.
-/// The hold switches on while any device is below it. Numbered 418: main
-/// took 417 for the dive center link (#1744).
-const int heldTripMediaSchemaVersion = 418;
+/// The hold switches on while any device is below it. Numbered 421: main
+/// took 417 for the dive center link (#1744) and 418 to 420 since.
+const int heldTripMediaSchemaVersion = 421;
 
 /// The sync entities that belong to one media row, keyed by `mediaId`. Held
 /// with their row: a build before v1.8.5 drops a child whose row is missing,

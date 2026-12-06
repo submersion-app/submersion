@@ -87,7 +87,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v382: dives.hand_set_fields (issue #4909), for the same reason.
     await _assertDiveHandSetFieldsColumn();
 
-    // v418: media.trip_id (issue #1746). Every media read selects the whole
+    // v418: dive_tanks.hand_set_fields (issue #5057), for the same reason.
+    await _assertTankHandSetFieldsColumn();
+    // v421: media.trip_id (issue #1746). Every media read selects the whole
     // row, for the same reason as the tank columns.
     await _assertMediaTripIdColumn();
 

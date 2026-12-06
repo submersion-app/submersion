@@ -14069,13 +14069,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveTypes_builtIn => 'Built-in';
 
   @override
-  String get diveTypes_builtInHeader => 'Built-in Dive Types';
-
-  @override
   String get diveTypes_custom => 'Custom';
-
-  @override
-  String get diveTypes_customHeader => 'Custom Dive Types';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14159,6 +14153,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return 'Updated \"$name\"';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'Reorder $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Reset to alphabetical';
+
+  @override
+  String get diveTypes_order_resetDone => 'Dive types sorted alphabetically';
+
+  @override
+  String get diveTypes_order_undo => 'Undo';
 
   @override
   String get divelogsImport_fetch_button => 'Fetch Logbook';
@@ -42264,6 +42272,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get handSetReview_resyncAction => 'Resync';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Cylinder $number: Gas mix';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Cylinder $number: Start pressure';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Cylinder $number: End pressure';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Cylinder $number: Volume';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Dive updated from the original file';
 
@@ -44584,6 +44612,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'Naked';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
@@ -64335,6 +64366,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favorite dive types';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder => 'Dive type order';
 
   @override
   String get backup_restore_copyInOtherAccount =>

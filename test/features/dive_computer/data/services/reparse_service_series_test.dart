@@ -8,6 +8,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_computer/data/services/libdc_sample_units.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart';
@@ -164,6 +165,289 @@ void main() {
   // ---------------------------------------------------------------------------
   // Tests
   // ---------------------------------------------------------------------------
+
+  test(
+    'pre-v357 demoted edit with explicit editor history survives reparse',
+    () async {
+      await seedDive();
+      final original = await profileSeries.insertSeries(
+        diveId: 'dive-1',
+        sourceId: 'src-1',
+        computerId: 'comp-1',
+        isPrimary: true,
+        now: 200,
+        samples: const [ProfileSample(timestamp: 60, depth: 10)],
+      );
+      final edit = await profileSeries.insertSeries(
+        diveId: 'dive-1',
+        sourceId: 'src-1',
+        parentSeriesId: original,
+        revisionKind: 'Edit: profile_editor',
+        isPrimary: false,
+        now: 300,
+        samples: const [ProfileSample(timestamp: 60, depth: 75)],
+      );
+      expect(await profileSeries.parentSeriesIdOf(edit), original);
+      await apply(makeParsedDive());
+      expect(
+        (await profileSeries.getSeriesById(edit))?.samples.single.depth,
+        75,
+      );
+      expect(await profileSeries.parentSeriesIdOf(edit), original);
+      expect(
+        (await profileSeries.getSeriesById(original))?.samples.single.depth,
+        10,
+      );
+    },
+  );
+  test(
+    'marked first edit keeps its recorded parent on identical reparse',
+    () async {
+      await seedDive();
+      await apply(makeParsedDive());
+      final original = (await profileSeries.getIdentitiesForDive(
+        'dive-1',
+      )).single.id;
+      await profileSeries.demoteAll('dive-1');
+      final edit = await profileSeries.insertSeries(
+        diveId: 'dive-1',
+        sourceId: 'src-1',
+        parentSeriesId: original,
+        revisionKind: 'Edit: profile_editor',
+        isEdit: true,
+        isPrimary: true,
+        now: 300,
+        samples: const [ProfileSample(timestamp: 60, depth: 75)],
+      );
+      expect(await profileSeries.parentSeriesIdOf(edit), original);
+      await apply(makeParsedDive());
+      await apply(makeParsedDive());
+      expect(await profileSeries.parentSeriesIdOf(edit), original);
+      expect(await profileSeries.getIdentitiesForDive('dive-1'), hasLength(2));
+      expect((await profileSeries.getSeriesById(edit))?.isPrimary, true);
+    },
+  );
+  test(
+    'secondary reparse keeps the chosen original ahead of its demoted edit',
+    () async {
+      await seedDive();
+      await insertComputer('comp-2');
+      await insertSource(
+        id: 'src-2',
+        diveId: 'dive-1',
+        computerId: 'comp-2',
+        isPrimary: false,
+      );
+      await profileSeries.insertSeries(
+        diveId: 'dive-1',
+        sourceId: 'src-1',
+        computerId: 'comp-1',
+        isEdit: false,
+        samples: const [ProfileSample(timestamp: 60, depth: 5)],
+      );
+      final original = await profileSeries.insertSeries(
+        diveId: 'dive-1',
+        sourceId: 'src-2',
+        computerId: 'comp-2',
+        isPrimary: false,
+        isEdit: false,
+        activatedAt: const Value(300),
+        samples: const [ProfileSample(timestamp: 60, depth: 10)],
+      );
+      final edit = await profileSeries.insertSeries(
+        diveId: 'dive-1',
+        sourceId: 'src-2',
+        parentSeriesId: original,
+        isPrimary: false,
+        isEdit: true,
+        activatedAt: const Value(200),
+        samples: const [ProfileSample(timestamp: 60, depth: 75)],
+      );
+      await service.applyParsedUpdate(
+        diveId: 'dive-1',
+        sourceRowId: 'src-2',
+        parsed: makeParsedDive(),
+        descriptorVendor: 'Shearwater',
+        descriptorProduct: 'Perdix',
+        descriptorModel: 42,
+        libdivecomputerVersion: '0.8.0',
+      );
+      final winners = await profileSeries.promoteWinnerOwnedBy(
+        'dive-1',
+        sourceId: 'src-2',
+        computerId: 'comp-2',
+      );
+      expect(winners, [original]);
+      expect(await profileSeries.parentSeriesIdOf(edit), original);
+    },
+  );
+
+  group('tank preservation', () {
+    Future<void> seedTanks() async {
+      await seedDive();
+      await db.customStatement(
+        "UPDATE dive_data_sources SET raw_data = X'010203'",
+      );
+      await db
+          .into(db.diveTanks)
+          .insert(
+            const DiveTanksCompanion(
+              id: Value('tank-0'),
+              diveId: Value('dive-1'),
+              computerId: Value('comp-1'),
+              sourceTankIndex: Value(0),
+              tankOrder: Value(0),
+              o2Percent: Value(32),
+              startPressure: Value(215),
+            ),
+          );
+      await db
+          .into(db.diveTanks)
+          .insert(
+            const DiveTanksCompanion(
+              id: Value('stage'),
+              diveId: Value('dive-1'),
+              tankOrder: Value(1),
+              tankName: Value('My stage'),
+            ),
+          );
+      await tankSeries.insertSeries(
+        diveId: 'dive-1',
+        tankId: 'tank-0',
+        computerId: 'comp-1',
+        samples: const [TankPressureSample(timestamp: 15, pressure: 180)],
+      );
+    }
+
+    pigeon.ParsedDive reading({bool pressure = true}) => makeParsedDive(
+      tanks: [
+        pigeon.TankInfo(
+          index: 0,
+          gasMixIndex: 0,
+          startPressureBar: pressure ? 200 : null,
+        ),
+      ],
+      gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21, hePercent: 0)],
+      samples: [
+        pigeon.ProfileSample(
+          timeSeconds: 0,
+          depthMeters: 1,
+          pressureBar: pressure ? 200 : null,
+          tankIndex: 0,
+        ),
+      ],
+    );
+
+    test('reassigned readings stay on the named cylinder', () async {
+      await seedTanks();
+      await TankPressureRepository(database: db).exchangeTankSources(
+        diveId: 'dive-1',
+        tankIdA: 'tank-0',
+        tankIdB: 'stage',
+      );
+      await apply(reading());
+      final rows = await db.select(db.diveTanks).get();
+      expect(rows.map((t) => t.id), unorderedEquals(['stage', 'tank-0']));
+      final stage = rows.singleWhere((t) => t.id == 'stage');
+      expect(stage.tankName, 'My stage');
+      expect(stage.sourceTankIndex, 0);
+      expect(
+        (await tankSeries.getSeriesForDive('dive-1')).single.tankId,
+        'stage',
+      );
+    });
+
+    test('readings only in the samples stay on the named cylinder', () async {
+      // No start pressure in the tank header: the samples alone carry the
+      // readings the diver moved to their own cylinder.
+      await seedTanks();
+      await TankPressureRepository(database: db).exchangeTankSources(
+        diveId: 'dive-1',
+        tankIdA: 'tank-0',
+        tankIdB: 'stage',
+      );
+      await apply(
+        makeParsedDive(
+          tanks: [pigeon.TankInfo(index: 0, gasMixIndex: 0)],
+          gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21, hePercent: 0)],
+          samples: [
+            for (final (t, depth, bar) in [
+              (0, 1.0, 200.0),
+              (60, 10.0, 190.0),
+              (120, 1.0, 180.0),
+            ])
+              pigeon.ProfileSample(
+                timeSeconds: t,
+                depthMeters: depth,
+                pressureBar: bar,
+                tankIndex: 0,
+              ),
+          ],
+        ),
+      );
+      final rows = await db.select(db.diveTanks).get();
+      expect(rows.map((t) => t.id), unorderedEquals(['stage', 'tank-0']));
+      final stage = rows.singleWhere((t) => t.id == 'stage');
+      expect(stage.tankName, 'My stage');
+      expect(stage.sourceTankIndex, 0);
+      expect(
+        (await tankSeries.getSeriesForDive('dive-1')).single.tankId,
+        'stage',
+      );
+    });
+
+    test(
+      'an unmarked cylinder takes the parse and its series is replaced',
+      () async {
+        // A parser fix reads 21% and 200 bar where the old parse stored 32%
+        // and 215: with no mark from the diver's Save, the fix lands (#5057).
+        await seedTanks();
+        await apply(reading());
+        final row = await (db.select(
+          db.diveTanks,
+        )..where((t) => t.id.equals('tank-0'))).getSingle();
+        expect(row.o2Percent, 21);
+        expect(row.startPressure, 200);
+        final series = (await tankSeries.getSeriesForDive('dive-1')).single;
+        expect(series.samples.map((s) => (s.timestamp, s.pressure)), [
+          (0, 200),
+        ]);
+      },
+    );
+
+    test(
+      'a parse without a computer cylinder drops it, its switch and series',
+      () async {
+        await seedTanks();
+        await (db.update(
+          db.diveTanks,
+        )..where((t) => t.id.equals('stage'))).write(
+          const DiveTanksCompanion(
+            computerId: Value('comp-1'),
+            sourceTankIndex: Value(1),
+          ),
+        );
+        await db
+            .into(db.gasSwitches)
+            .insert(
+              GasSwitchesCompanion(
+                id: const Value('sw'),
+                diveId: const Value('dive-1'),
+                tankId: const Value('stage'),
+                timestamp: const Value(40),
+                createdAt: Value(nowMs),
+              ),
+            );
+        await apply(reading(pressure: false));
+        expect(
+          (await db.select(db.diveTanks).get()).map((t) => t.id),
+          isNot(contains('stage')),
+        );
+        expect(await db.select(db.gasSwitches).get(), isEmpty);
+        expect(await tankSeries.getSeriesForDive('dive-1'), isEmpty);
+      },
+    );
+  });
 
   test(
     'applyParsedUpdate replaces the computer series with the parsed samples, '

@@ -1,0 +1,113 @@
+import 'package:submersion/core/constants/app_enums.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
+
+/// Dive Log's per-cylinder System selector (#5279).
+///
+/// The first cylinder's code is `Logbook.SupplyType` and every other
+/// cylinder's is its `Tank.SupplyType`. A System describes one cylinder, so a
+/// dive's mode comes from all of them together: a rebreather dive often lists
+/// its bailout first and the rebreather's cylinder after it.
+///
+/// Codes 1 to 6 were checked against the app's selector on a Dive Log 4.2.0
+/// export; 0 (open circuit), 1 and 2 also match Subsurface's Diving Log
+/// importer, so the Windows program shares the mapping. DiveMate gives
+/// `Tank.SupplyType` its own meaning and is read by `DiveMateValues` instead.
+abstract final class DivingLogCylinderSystems {
+  static const _scr = 1;
+  static const _ccr = 2;
+  static const _pscr = 3;
+  static const _sidemount = 4;
+  static const _surface = 5;
+  static const _bailout = 6;
+
+  /// The O2 share at or above which a CCR cylinder is the oxygen supply.
+  /// Dive Log marks both of a rebreather's cylinders CCR without saying
+  /// which is which; the oxygen cylinder is pure or nearly so, and a
+  /// diluent is air, nitrox or trimix well below this.
+  static const _oxygenSupplyMinO2Percent = 80.0;
+
+  /// Sets [dive]'s mode and its cylinders' roles from their System codes,
+  /// and returns note lines for the codes no field can hold.
+  ///
+  /// The mode is set only when nothing else has: a computer that logged the
+  /// dive in gauge mode keeps that. Bailout does not make a dive a
+  /// rebreather dive on its own, since open circuit divers carry one too.
+  static List<String> apply(Map<String, dynamic> dive, DivingLogRawDive raw) {
+    final logbookCode = int.tryParse(raw.supplyType?.trim() ?? '');
+    // Cylinder 0 is the Logbook row's, whose own SupplyType is the dive's.
+    // A variant that also lists it in Tank may leave that row's code blank.
+    final codes = [
+      for (final t in raw.tanks)
+        t.systemCode ?? (t.tankId == 0 ? logbookCode : null),
+    ];
+    // Whether cylinder 0 carries the Logbook code, so its role and note are
+    // already that cylinder's. A Tank row 0 with a code of its own does not.
+    final logbookOnTank = [
+      for (var i = 0; i < raw.tanks.length; i++)
+        if (raw.tanks[i].tankId == 0) codes[i],
+    ].contains(logbookCode);
+    // The Logbook code counts even when a Tank row 0 has a code of its own:
+    // it is the dive's System, and the one Subsurface reads the mode from.
+    final allCodes = [...codes, logbookCode];
+
+    final mode = allCodes.contains(_ccr)
+        ? DiveMode.ccr
+        : allCodes.any((c) => c == _scr || c == _pscr)
+        ? DiveMode.scr
+        : null;
+    if (mode != null && dive['diveMode'] == null) {
+      dive['diveMode'] = mode.name;
+    }
+
+    final notes = <String>[];
+    final tanks = dive['tanks'] as List<Map<String, dynamic>>? ?? const [];
+    var sidemount = 0;
+    for (var i = 0; i < codes.length && i < tanks.length; i++) {
+      final role = _role(codes[i], raw.tanks[i].o2Percent, sidemount);
+      if (role == TankRole.sidemountLeft || role == TankRole.sidemountRight) {
+        sidemount++;
+      }
+      if (role != null) tanks[i]['role'] = role.name;
+      final unmapped = _unmapped(codes[i]);
+      if (unmapped != null) notes.add('Cylinder ${i + 1} system$unmapped');
+    }
+    if (!logbookOnTank) {
+      // No cylinder carries this code, so a role it names has nowhere to go.
+      final unmapped = switch (logbookCode) {
+        _bailout => ': Bailout',
+        _sidemount => ': Sidemount',
+        _ => _unmapped(logbookCode),
+      };
+      if (unmapped != null) notes.add('System$unmapped');
+    }
+    return notes;
+  }
+
+  /// The role a code names, or null to keep the importer's default.
+  ///
+  /// Dive Log records that a cylinder is sidemount but not on which side,
+  /// so the first is taken as left and the rest as right, as DiveMate's are.
+  static TankRole? _role(int? code, double? o2Percent, int sidemountIndex) =>
+      switch (code) {
+        _bailout => TankRole.bailout,
+        _sidemount =>
+          sidemountIndex == 0
+              ? TankRole.sidemountLeft
+              : TankRole.sidemountRight,
+        _ccr =>
+          (o2Percent ?? 21.0) >= _oxygenSupplyMinO2Percent
+              ? TankRole.oxygenSupply
+              : TankRole.diluent,
+        _ => null,
+      };
+
+  /// The note text after "system" for a code nothing else keeps, or null.
+  /// PSCR imports as SCR, which does not say passive; surface supply has
+  /// no field; an unknown code is kept as recorded rather than guessed.
+  static String? _unmapped(int? code) => switch (code) {
+    null || 0 || _scr || _ccr || _sidemount || _bailout => null,
+    _pscr => ': PSCR',
+    _surface => ': Surface',
+    _ => ' (Dive Log): $code',
+  };
+}

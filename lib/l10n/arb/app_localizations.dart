@@ -22402,23 +22402,11 @@ abstract class AppLocalizations {
   /// **'Built-in'**
   String get diveTypes_builtIn;
 
-  /// No description provided for @diveTypes_builtInHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Built-in Dive Types'**
-  String get diveTypes_builtInHeader;
-
   /// No description provided for @diveTypes_custom.
   ///
   /// In en, this message translates to:
   /// **'Custom'**
   String get diveTypes_custom;
-
-  /// No description provided for @diveTypes_customHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Dive Types'**
-  String get diveTypes_customHeader;
 
   /// No description provided for @diveTypes_deleteDialog_content.
   ///
@@ -22539,6 +22527,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updated \"{name}\"'**
   String diveTypes_snackbar_updated(Object name);
+
+  /// Dive Types page: screen reader label of a row's drag handle
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {name}'**
+  String diveTypes_order_dragHandle(String name);
+
+  /// Dive Types page: app bar button that returns the dive types to alphabetical order
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to alphabetical'**
+  String get diveTypes_order_reset;
+
+  /// Dive Types page: snack bar shown after the dive types return to alphabetical order
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types sorted alphabetically'**
+  String get diveTypes_order_resetDone;
+
+  /// Dive Types page: snack bar action that restores the order a reset replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get diveTypes_order_undo;
 
   /// No description provided for @divelogsImport_fetch_button.
   ///
@@ -66916,6 +66928,30 @@ abstract class AppLocalizations {
   /// **'Resync'**
   String get handSetReview_resyncAction;
 
+  /// A cylinder's gas mix the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: Gas mix'**
+  String handSetReview_cylinderGasMix(int number);
+
+  /// A cylinder's start pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: Start pressure'**
+  String handSetReview_cylinderStartPressure(int number);
+
+  /// A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: End pressure'**
+  String handSetReview_cylinderEndPressure(int number);
+
+  /// A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: Volume'**
+  String handSetReview_cylinderVolume(int number);
+
   /// Snackbar shown after a successful resync
   ///
   /// In en, this message translates to:
@@ -70766,6 +70802,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HUD'**
   String get attrChoice_mount_hud;
+
+  /// Mount choice for a gauge run bare on its high-pressure hose, with no boot or console
+  ///
+  /// In en, this message translates to:
+  /// **'Naked'**
+  String get attrChoice_mount_naked;
 
   /// No description provided for @attrChoice_connectivity_ble.
   ///
@@ -102118,6 +102160,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorite dive types'**
   String get settings_conflict_field_favouriteDiveTypeIds;
+
+  /// Sync conflict dialog label for the diver's own order of dive types
+  ///
+  /// In en, this message translates to:
+  /// **'Dive type order'**
+  String get settings_conflict_field_diveTypeOrder;
 
   /// Restore failed because the backup's only copy is in a cloud account the backup copy no longer goes to
   ///

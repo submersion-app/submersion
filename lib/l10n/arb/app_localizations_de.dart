@@ -14274,13 +14274,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveTypes_builtIn => 'Integriert';
 
   @override
-  String get diveTypes_builtInHeader => 'Integrierte Tauchgangstypen';
-
-  @override
   String get diveTypes_custom => 'Benutzerdefiniert';
-
-  @override
-  String get diveTypes_customHeader => 'Benutzerdefinierte Tauchgangstypen';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14364,6 +14358,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" aktualisiert';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$name verschieben';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Alphabetisch zurücksetzen';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Tauchgangstypen alphabetisch sortiert';
+
+  @override
+  String get diveTypes_order_undo => 'Rückgängig';
 
   @override
   String get divelogsImport_fetch_button => 'Logbuch abrufen';
@@ -42876,6 +42885,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get handSetReview_resyncAction => 'Synchronisieren';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Flasche $number: Gasgemisch';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Flasche $number: Anfangsdruck';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Flasche $number: Enddruck';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Flasche $number: Volumen';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Tauchgang aus der Originaldatei aktualisiert';
 
@@ -45228,6 +45257,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'Nackt';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
@@ -65189,6 +65221,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favorisierte Tauchgangstypen';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Reihenfolge der Tauchgangstypen';
 
   @override
   String get backup_restore_copyInOtherAccount =>

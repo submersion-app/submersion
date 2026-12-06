@@ -13566,13 +13566,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveTypes_builtIn => '内置';
 
   @override
-  String get diveTypes_builtInHeader => '内置潜水类型';
-
-  @override
   String get diveTypes_custom => '自定义';
-
-  @override
-  String get diveTypes_customHeader => '自定义潜水类型';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -13653,6 +13647,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '已更新“$name”';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '重新排序 $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => '恢复字母顺序';
+
+  @override
+  String get diveTypes_order_resetDone => '潜水类型已按字母顺序排列';
+
+  @override
+  String get diveTypes_order_undo => '撤销';
 
   @override
   String get divelogsImport_fetch_button => '获取日志';
@@ -40375,6 +40383,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get handSetReview_resyncAction => '重新同步';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return '气瓶 $number：混合气';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return '气瓶 $number：初始压力';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return '气瓶 $number：最终压力';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return '气瓶 $number：容积';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => '潜水记录已根据原始文件更新';
 
   @override
@@ -42594,6 +42622,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => '裸装';
 
   @override
   String get attrChoice_connectivity_ble => '蓝牙 (BLE)';
@@ -61315,6 +61346,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_favouriteDiveTypeIds => '收藏的潜水类型';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder => '潜水类型顺序';
 
   @override
   String get backup_restore_copyInOtherAccount =>
