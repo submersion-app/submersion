@@ -224,6 +224,20 @@ void main() {
     expect({for (final g in groups) g.diveId}, {'d1', 'd2'});
   });
 
+  test('a missing file\'s tags and suggestions are still reviewed: with no '
+      'twin to merge into, nowhere else answers them (issue #5404)', () async {
+    await DatabaseService.instance.database.customStatement(
+      "UPDATE media SET is_orphaned = 1 WHERE id IN ('p1', 'p2')",
+    );
+
+    final dive = await review.load(
+      const DiveReviewScope('d1'),
+      withSuggestions: true,
+    );
+    expect(dive.single.tagged, hasLength(1));
+    expect(dive.single.suggested, hasLength(1));
+  });
+
   test('with the feature off, tags only', () async {
     final groups = await review.load(
       const DiveReviewScope('d1'),

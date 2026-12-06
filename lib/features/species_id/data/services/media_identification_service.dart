@@ -17,6 +17,7 @@ import 'package:submersion/features/species_id/data/services/background_holds.da
 import 'package:submersion/features/species_id/data/services/crop_naming.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
+import 'package:submersion/features/species_id/data/services/species_item_timing.dart';
 import 'package:submersion/features/species_id/data/services/video_crop_capper.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -602,6 +603,15 @@ class MediaIdentificationService {
   /// Returns whether [job] should go back in the queue: a video stopped
   /// between chunks for other work.
   Future<bool> _process(_Job job) async {
+    // Each step timed in the debug log (issue #5406).
+    return SpeciesItemTiming.run(
+      job.item.id,
+      () => _processItem(job),
+      outcome: () => job.outcome.name,
+    );
+  }
+
+  Future<bool> _processItem(_Job job) async {
     final item = job.item;
     final generation = job.generation;
     // Asked for in a logbook since closed: the item is not this one's.
@@ -641,6 +651,7 @@ class MediaIdentificationService {
       }
       final manifest = pack.pack.manifest;
       final cell = _regionCell(manifest, job.location);
+      SpeciesItemTiming.current?.step('pack');
 
       final run = await _identifications.runFor(item.id);
       final madeHere = await _madeHere(run);
@@ -681,6 +692,7 @@ class MediaIdentificationService {
             ], classifierId: manifest.classifier.embeddingId);
       final embeddingsPresent =
           namesCurrent || storedEmbeddings.length == undecided.length;
+      SpeciesItemTiming.current?.step('prepare');
       var putBack = false;
       if (video) {
         putBack = await _refreshVideo(
@@ -728,7 +740,9 @@ class MediaIdentificationService {
       }
       if (_databaseGeneration() != generation) return false;
       await reconcile(item.id);
+      SpeciesItemTiming.current?.step('reconcile');
       await _settled(job);
+      SpeciesItemTiming.current?.step('settled');
       return putBack;
     } on Object catch (e) {
       _log.debug('Could not identify marine life in ${item.id}', error: e);
@@ -747,6 +761,7 @@ class MediaIdentificationService {
     var stored = storedBefore;
     final item = job.item;
     final image = await (job.resolveImage ?? _resolveImage)(item);
+    SpeciesItemTiming.current?.step('resolve');
     if (image == null) {
       job.outcome = RunItemOutcome.unreadable;
       return;
@@ -762,6 +777,7 @@ class MediaIdentificationService {
     } finally {
       _armIdleUnload();
     }
+    SpeciesItemTiming.current?.step('analyse');
     final results = await nameCrops(pack, [
       for (final d in analysis.detections)
         (
@@ -771,6 +787,7 @@ class MediaIdentificationService {
               : d.pixelHeight,
         ),
     ], cell);
+    SpeciesItemTiming.current?.step('name');
     final now = _now().toUtc();
     final fresh = <MediaIdentification>[];
     final byId = <String, VisionDetection>{};
@@ -832,6 +849,7 @@ class MediaIdentificationService {
       insert: carried.insert,
       deleteIds: carried.deleteIds,
     );
+    SpeciesItemTiming.current?.step('storeRun');
     // Rows first: a crop or embedding that fails to write leaves a row the
     // next opening sees as incomplete, and analyses again.
     await _embeddings.delete(carried.deleteIds);
@@ -839,6 +857,7 @@ class MediaIdentificationService {
     await _embeddings.put({
       for (final i in carried.insert) i.id: byId[i.id]!.embedding,
     }, classifierId: manifest.classifier.embeddingId);
+    SpeciesItemTiming.current?.step('embeddings');
     for (final i in carried.insert) {
       await _crops.write(
         item.id,
@@ -848,6 +867,7 @@ class MediaIdentificationService {
       );
     }
     await _crops.markAnalysed(item.id);
+    SpeciesItemTiming.current?.step('crops(${carried.insert.length})');
   }
 
   /// Runs the models over [image]. Models the system unloaded behind the

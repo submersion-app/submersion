@@ -4,11 +4,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/data/services/species_batch_resume_store.dart';
+import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch_resume.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
@@ -72,6 +74,8 @@ void main() {
   group('the batch and its progress', () {
     late Completer<void> gate;
     late List<String> operations;
+    // What the next item asked comes to; one at a time.
+    var nextOutcome = RunItemOutcome.done;
     late ProviderContainer container;
     late Directory dir;
 
@@ -80,6 +84,7 @@ void main() {
       dir = await Directory.systemTemp.createTemp('species_batch_providers');
       gate = Completer<void>();
       operations = [];
+      nextOutcome = RunItemOutcome.done;
       container = ProviderContainer(
         overrides: [
           speciesBatchResumeStoreProvider.overrideWithValue(
@@ -97,7 +102,9 @@ void main() {
                   (exists: true, site: null, entry: null),
               request: (_, _) async {
                 await gate.future;
-                return RunItemOutcome.done;
+                final outcome = nextOutcome;
+                nextOutcome = RunItemOutcome.done;
+                return outcome;
               },
               cancel: (_) {},
               applyAll: (_, _) async => 0,
@@ -183,6 +190,36 @@ void main() {
       gate.complete();
       await batch.done;
       expect(await store.read(), isNull);
+    });
+
+    test('a running batch holds auto sync, but not while its dive waits for '
+        'the device to cool down (issue #5406)', () async {
+      final holds = container.read(autoSyncHoldsProvider);
+      final batch = container.read(speciesBatchRunProvider.notifier);
+      batch.start(
+        const SpeciesBatchPlan(
+          dives: [PlannedDive(diveId: 'd1', items: 1, toLookAt: 1)],
+        ),
+      );
+      await untilRunning();
+      expect(holds.isHeld, isTrue);
+
+      nextOutcome = RunItemOutcome.tooHot;
+      gate.complete();
+      for (var i = 0; i < 200; i++) {
+        final run = container.read(diveSpeciesRunProvider)['d1'];
+        if (run?.pauseReason == DiveRunPause.tooHot) break;
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(
+        container.read(diveSpeciesRunProvider)['d1']?.pauseReason,
+        DiveRunPause.tooHot,
+      );
+      expect(holds.isHeld, isFalse);
+
+      batch.resume();
+      await batch.done;
+      expect(holds.isHeld, isFalse);
     });
 
     test('at the start, a batch kept in this logbook carries on', () async {
