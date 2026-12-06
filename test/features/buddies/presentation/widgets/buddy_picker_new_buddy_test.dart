@@ -51,6 +51,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     Map<String, List<Certification>> certs = const {},
+    bool certsFail = false,
   }) async {
     tester.view.physicalSize = const Size(640, 1400);
     tester.view.devicePixelRatio = 1.0;
@@ -105,7 +106,11 @@ void main() {
           buddySearchWithDiveCountProvider.overrideWith(
             (ref, query) async => const <BuddyWithDiveCount>[],
           ),
-          allBuddyCertificationsProvider.overrideWith((ref) async => certs),
+          allBuddyCertificationsProvider.overrideWith(
+            (ref) async => certsFail
+                ? throw StateError('certifications unreadable')
+                : certs,
+          ),
         ],
       ),
     );
@@ -235,6 +240,17 @@ void main() {
       tester.getCenter(find.text('Instructor')).dy,
       lessThan(tester.getCenter(find.text('Buddy')).dy),
     );
+  });
+
+  testWidgets('certifications that cannot be read still open the role '
+      'sheet', (tester) async {
+    await pump(tester, certsFail: true);
+    await search(tester, 'Jane Doe');
+    await addNewBuddy(tester);
+    await tester.tap(find.text('save buddy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select Role for Jane Doe'), findsOneWidget);
   });
 
   testWidgets('dismissing the role sheet leaves the buddy off the dive', (
