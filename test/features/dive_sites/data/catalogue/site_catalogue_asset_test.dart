@@ -371,7 +371,11 @@ void main() {
   });
 
   test('the version sidecar is the hash of the file', () {
-    final hash = sha256.convert(catalogueFile.readAsBytesSync()).toString();
+    final text = catalogueFile
+        .readAsStringSync()
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n');
+    final hash = sha256.convert(utf8.encode(text)).toString();
 
     expect(versionFile.readAsStringSync(), hash);
   });
