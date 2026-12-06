@@ -70579,7 +70579,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ha egy ilyen típusú merülőhelyet egy merüléshez rendelsz, az itt bejelölt merülési típusok hozzáadódnak. A saját merülési típusokkal rendelkező hely ezeket használja helyettük.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'Névegyezés';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Névegyezés: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

@@ -20474,7 +20474,7 @@
   "siteTypes_addsNoDiveTypes": "לא מוסיף סוגי צלילה",
   "siteTypes_mappingSheet_title": "סוגי צלילה עבור {name}",
   "siteTypes_mappingSheet_hint": "שיוך אתר מסוג זה לצלילה מוסיף את סוגי הצלילה המסומנים כאן. אתר עם סוגי צלילה משלו משתמש בהם במקום זאת.",
-  "siteTypes_mappingSheet_matchesByName": "תואם לפי שם",
+  "siteTypes_mappingSheet_matchesByName": "תואם לפי שם: {names}",
   "siteTypes_mappingSheet_hiddenType": "{name} (מוסתר)",
   "diveSites_diveTypesHere": "סוגי צלילה כאן",
   "diveSites_diveTypesFromSiteTypes": "מסוגי האתר: {names}",

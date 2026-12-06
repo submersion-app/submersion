@@ -117,6 +117,8 @@ class PlacesSeeder implements DemoSeeder {
     final sites = SiteRepository();
     final features = SiteFeatureRepository();
     var i = 0;
+    // The first freshwater site is the training platform.
+    var platformPlaced = false;
     for (final s in ctx.plan.sites) {
       final dest = destOfSite[s.id]!;
       final types = destinationSiteTypes[dest.key]!;
@@ -151,7 +153,8 @@ class PlacesSeeder implements DemoSeeder {
         classification: SiteClassification(
           typeIds: [
             type,
-            if (dest.freshwater && i == 0) 'demo-site-type-lake-platform',
+            // The created id: createSiteType appends a suffix to the slug.
+            if (dest.freshwater && !platformPlaced) platform.id,
           ],
           tagIds: [
             if (type == 'wreck') ctx.tags['Wreck']!,
@@ -179,6 +182,7 @@ class PlacesSeeder implements DemoSeeder {
           );
         }
       }
+      if (dest.freshwater) platformPlaced = true;
       i++;
     }
 

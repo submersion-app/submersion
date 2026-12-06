@@ -66552,7 +66552,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '将此类型的潜点分配给潜水时，会添加此处勾选的潜水类型。拥有自己潜水类型的潜点会改用其自己的类型。';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => '名称匹配';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return '名称匹配：$names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

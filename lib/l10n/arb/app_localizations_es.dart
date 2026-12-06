@@ -71056,7 +71056,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Al asignar a una inmersión un sitio de este tipo, se añaden los tipos de inmersión marcados aquí. Un sitio con sus propios tipos de inmersión usa esos en su lugar.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'Coincide por nombre';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Coincide por nombre: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

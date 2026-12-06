@@ -20474,7 +20474,7 @@
   "siteTypes_addsNoDiveTypes": "لا يضيف أنواع غوص",
   "siteTypes_mappingSheet_title": "أنواع الغوص لـ {name}",
   "siteTypes_mappingSheet_hint": "عند تعيين موقع من هذا النوع لغطسة، تضاف أنواع الغوص المحددة هنا. الموقع الذي له أنواع غوص خاصة به يستخدمها بدلاً من ذلك.",
-  "siteTypes_mappingSheet_matchesByName": "مطابق بالاسم",
+  "siteTypes_mappingSheet_matchesByName": "مطابق بالاسم: {names}",
   "siteTypes_mappingSheet_hiddenType": "{name} (مخفي)",
   "diveSites_diveTypesHere": "أنواع الغوص هنا",
   "diveSites_diveTypesFromSiteTypes": "من أنواع الموقع: {names}",

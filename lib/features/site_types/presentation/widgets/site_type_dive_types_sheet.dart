@@ -144,8 +144,9 @@ class _SiteTypeDiveTypesSheetState
                   const SizedBox(width: Spacing.s4),
                   Expanded(
                     child: Text(
-                      '${l10n.siteTypes_mappingSheet_matchesByName}: '
-                      '${matchedNames.join(', ')}',
+                      l10n.siteTypes_mappingSheet_matchesByName(
+                        matchedNames.join(', '),
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

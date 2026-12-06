@@ -20473,7 +20473,7 @@
   "siteTypes_addsNoDiveTypes": "ダイビングタイプを追加しない",
   "siteTypes_mappingSheet_title": "{name} のダイビングタイプ",
   "siteTypes_mappingSheet_hint": "このタイプのサイトをダイブに割り当てると、ここでチェックしたダイビングタイプが追加されます。独自のダイビングタイプを持つサイトでは、そちらが使われます。",
-  "siteTypes_mappingSheet_matchesByName": "名前が一致",
+  "siteTypes_mappingSheet_matchesByName": "名前が一致：{names}",
   "siteTypes_mappingSheet_hiddenType": "{name}（非表示）",
   "diveSites_diveTypesHere": "ここでのダイビングタイプ",
   "diveSites_diveTypesFromSiteTypes": "サイトタイプから: {names}",

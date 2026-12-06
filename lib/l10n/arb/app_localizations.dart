@@ -110540,11 +110540,11 @@ abstract class AppLocalizations {
   /// **'Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.'**
   String get siteTypes_mappingSheet_hint;
 
-  /// No description provided for @siteTypes_mappingSheet_matchesByName.
+  /// Mapping sheet: the dive types a site type matches by name, as a comma-separated list
   ///
   /// In en, this message translates to:
-  /// **'Matches by name'**
-  String get siteTypes_mappingSheet_matchesByName;
+  /// **'Matches by name: {names}'**
+  String siteTypes_mappingSheet_matchesByName(String names);
 
   /// A hidden dive type shown in a picker because it is still selected
   ///

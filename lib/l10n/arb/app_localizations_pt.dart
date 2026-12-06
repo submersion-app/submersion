@@ -70989,7 +70989,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Atribuir um local deste tipo a um mergulho adiciona os tipos de mergulho marcados aqui. Um local com os seus próprios tipos de mergulho usa esses em vez disso.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'Mesmo nome';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Mesmo nome: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

@@ -20474,7 +20474,7 @@
   "siteTypes_addsNoDiveTypes": "Não adiciona tipos de mergulho",
   "siteTypes_mappingSheet_title": "Tipos de mergulho para {name}",
   "siteTypes_mappingSheet_hint": "Atribuir um local deste tipo a um mergulho adiciona os tipos de mergulho marcados aqui. Um local com os seus próprios tipos de mergulho usa esses em vez disso.",
-  "siteTypes_mappingSheet_matchesByName": "Mesmo nome",
+  "siteTypes_mappingSheet_matchesByName": "Mesmo nome: {names}",
   "siteTypes_mappingSheet_hiddenType": "{name} (oculto)",
   "diveSites_diveTypesHere": "Tipos de mergulho aqui",
   "diveSites_diveTypesFromSiteTypes": "Dos tipos de local: {names}",

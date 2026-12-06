@@ -20474,7 +20474,7 @@
   "siteTypes_addsNoDiveTypes": "不添加潜水类型",
   "siteTypes_mappingSheet_title": "{name} 的潜水类型",
   "siteTypes_mappingSheet_hint": "将此类型的潜点分配给潜水时，会添加此处勾选的潜水类型。拥有自己潜水类型的潜点会改用其自己的类型。",
-  "siteTypes_mappingSheet_matchesByName": "名称匹配",
+  "siteTypes_mappingSheet_matchesByName": "名称匹配：{names}",
   "siteTypes_mappingSheet_hiddenType": "{name}（已隐藏）",
   "diveSites_diveTypesHere": "此处的潜水类型",
   "diveSites_diveTypesFromSiteTypes": "来自潜点类型：{names}",

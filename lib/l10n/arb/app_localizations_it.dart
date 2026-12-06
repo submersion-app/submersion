@@ -71025,7 +71025,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Assegnare a un’immersione un sito di questo tipo aggiunge i tipi di immersione spuntati qui. Un sito con tipi di immersione propri usa invece quelli.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'Stesso nome';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Stesso nome: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

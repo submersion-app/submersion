@@ -70875,7 +70875,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wird einem Tauchgang ein Tauchplatz dieses Typs zugewiesen, werden die hier markierten Tauchgangsarten hinzugefügt. Ein Tauchplatz mit eigenen Tauchgangsarten verwendet stattdessen diese.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'Namensgleich';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Namensgleich: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

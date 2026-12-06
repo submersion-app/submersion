@@ -69571,7 +69571,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'שיוך אתר מסוג זה לצלילה מוסיף את סוגי הצלילה המסומנים כאן. אתר עם סוגי צלילה משלו משתמש בהם במקום זאת.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'תואם לפי שם';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'תואם לפי שם: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

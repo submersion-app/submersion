@@ -70600,7 +70600,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Als je een duikstek van dit type aan een duik koppelt, worden de hier aangevinkte duiktypen toegevoegd. Een duikstek met eigen duiktypen gebruikt die in plaats daarvan.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'Zelfde naam';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Zelfde naam: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

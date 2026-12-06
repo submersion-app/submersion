@@ -71153,7 +71153,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Associer un site de ce type à une plongée ajoute les types de plongée cochés ici. Un site qui a ses propres types de plongée utilise plutôt ceux-ci.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'Même nom';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Même nom : $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

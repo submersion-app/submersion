@@ -68090,7 +68090,9 @@ class AppLocalizationsJa extends AppLocalizations {
       'このタイプのサイトをダイブに割り当てると、ここでチェックしたダイビングタイプが追加されます。独自のダイビングタイプを持つサイトでは、そちらが使われます。';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => '名前が一致';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return '名前が一致：$names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

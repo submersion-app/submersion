@@ -20474,7 +20474,7 @@
   "siteTypes_addsNoDiveTypes": "Non aggiunge tipi di immersione",
   "siteTypes_mappingSheet_title": "Tipi di immersione per {name}",
   "siteTypes_mappingSheet_hint": "Assegnare a un’immersione un sito di questo tipo aggiunge i tipi di immersione spuntati qui. Un sito con tipi di immersione propri usa invece quelli.",
-  "siteTypes_mappingSheet_matchesByName": "Stesso nome",
+  "siteTypes_mappingSheet_matchesByName": "Stesso nome: {names}",
   "siteTypes_mappingSheet_hiddenType": "{name} (nascosto)",
   "diveSites_diveTypesHere": "Tipi di immersione qui",
   "diveSites_diveTypesFromSiteTypes": "Dai tipi di sito: {names}",

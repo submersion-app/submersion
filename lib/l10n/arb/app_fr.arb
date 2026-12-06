@@ -20474,7 +20474,7 @@
   "siteTypes_addsNoDiveTypes": "N’ajoute aucun type de plongée",
   "siteTypes_mappingSheet_title": "Types de plongée pour {name}",
   "siteTypes_mappingSheet_hint": "Associer un site de ce type à une plongée ajoute les types de plongée cochés ici. Un site qui a ses propres types de plongée utilise plutôt ceux-ci.",
-  "siteTypes_mappingSheet_matchesByName": "Même nom",
+  "siteTypes_mappingSheet_matchesByName": "Même nom : {names}",
   "siteTypes_mappingSheet_hiddenType": "{name} (masqué)",
   "diveSites_diveTypesHere": "Types de plongée ici",
   "diveSites_diveTypesFromSiteTypes": "Des types de site : {names}",

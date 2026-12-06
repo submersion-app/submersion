@@ -20474,7 +20474,7 @@
   "siteTypes_addsNoDiveTypes": "Voegt geen duiktypen toe",
   "siteTypes_mappingSheet_title": "Duiktypen voor {name}",
   "siteTypes_mappingSheet_hint": "Als je een duikstek van dit type aan een duik koppelt, worden de hier aangevinkte duiktypen toegevoegd. Een duikstek met eigen duiktypen gebruikt die in plaats daarvan.",
-  "siteTypes_mappingSheet_matchesByName": "Zelfde naam",
+  "siteTypes_mappingSheet_matchesByName": "Zelfde naam: {names}",
   "siteTypes_mappingSheet_hiddenType": "{name} (verborgen)",
   "diveSites_diveTypesHere": "Duiktypen hier",
   "diveSites_diveTypesFromSiteTypes": "Uit de stektypen: {names}",

@@ -20474,7 +20474,7 @@
   "siteTypes_addsNoDiveTypes": "Nem ad hozzá merülési típust",
   "siteTypes_mappingSheet_title": "Merülési típusok ehhez: {name}",
   "siteTypes_mappingSheet_hint": "Ha egy ilyen típusú merülőhelyet egy merüléshez rendelsz, az itt bejelölt merülési típusok hozzáadódnak. A saját merülési típusokkal rendelkező hely ezeket használja helyettük.",
-  "siteTypes_mappingSheet_matchesByName": "Névegyezés",
+  "siteTypes_mappingSheet_matchesByName": "Névegyezés: {names}",
   "siteTypes_mappingSheet_hiddenType": "{name} (rejtett)",
   "diveSites_diveTypesHere": "Merülési típusok itt",
   "diveSites_diveTypesFromSiteTypes": "A helytípusokból: {names}",

@@ -72168,7 +72168,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'عند تعيين موقع من هذا النوع لغطسة، تضاف أنواع الغوص المحددة هنا. الموقع الذي له أنواع غوص خاصة به يستخدمها بدلاً من ذلك.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'مطابق بالاسم';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'مطابق بالاسم: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {

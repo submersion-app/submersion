@@ -69949,7 +69949,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.';
 
   @override
-  String get siteTypes_mappingSheet_matchesByName => 'Matches by name';
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Matches by name: $names';
+  }
 
   @override
   String siteTypes_mappingSheet_hiddenType(String name) {
