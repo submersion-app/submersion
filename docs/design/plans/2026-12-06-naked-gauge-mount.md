@@ -6,7 +6,7 @@
 
 **Architecture:** A second catalog definition for instruments reuses the key `mount` with an in-order superset of the shared choices. The key-only lookup (`defFor('mount')`) is pinned to that superset, and the agent write validator checks choices against the item type's own definition.
 
-**Tech Stack:** Flutter, Dart, flutter_test, ARB localization (25 locales).
+**Tech Stack:** Flutter, Dart, flutter_test, ARB localization (12 app locales).
 
 **Spec:** `docs/design/specs/2026-12-06-naked-gauge-mount-design.md`
 
@@ -88,7 +88,7 @@ Run: `flutter test test/features/agent_access/data/writes/families/equipment_ite
 ### Task 3: Label in every locale
 
 **Files:**
-- Modify: `lib/l10n/arb/app_*.arb` (25 files): `attrChoice_mount_naked` after `attrChoice_mount_hud`
+- Modify: `lib/l10n/arb/app_*.arb` (the 12 app locales): `attrChoice_mount_naked` after `attrChoice_mount_hud`
 - Modify: `lib/features/equipment/presentation/utils/equipment_attribute_l10n.dart`: `'mount_naked' => l10n.attrChoice_mount_naked`
 - Regenerate: `flutter gen-l10n`
 - Test: `test/features/equipment/domain/equipment_attribute_catalog_test.dart`

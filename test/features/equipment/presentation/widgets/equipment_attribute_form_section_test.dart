@@ -566,4 +566,29 @@ void main() {
       expect(changed?.valueUnit, 'cubicFeet');
     },
   );
+
+  testWidgets('a computer still opens with a naked mount carried over from an '
+      'instrument (issue #1808)', (tester) async {
+    // A type change keeps every attribute the new type also offers, so an
+    // SPG retyped as a computer arrives with Mount = naked, a choice the
+    // computer does not list.
+    String? cleared;
+    await pumpSection(
+      tester,
+      type: EquipmentType.computer,
+      values: {
+        'mount': EquipmentAttribute.curated(
+          equipmentId: '',
+          key: 'mount',
+        ).copyWith(valueText: 'naked'),
+      },
+      onChanged: (_) {},
+      onCleared: (key) => cleared = key,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('attr-field-mount')), findsOneWidget);
+    // The stray value shows as no value; nothing is written until the
+    // diver picks a mount.
+    expect(cleared, isNull);
+  });
 }
