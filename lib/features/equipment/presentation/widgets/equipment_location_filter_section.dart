@@ -38,7 +38,11 @@ class EquipmentLocationFilterSection extends ConsumerWidget {
       byName.putIfAbsent(key, () => p);
     }
     final places = byName.values.toList();
-    if (places.isEmpty && !noLocation) return const SizedBox.shrink();
+    // A held place that has since gone still needs the row, so All can clear
+    // it.
+    if (places.isEmpty && locationNames.isEmpty && !noLocation) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 24),
       child: Column(

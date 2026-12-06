@@ -82,6 +82,19 @@ void main() {
       expect(calls.single.$2, isFalse);
     });
 
+    testWidgets('a held place with none left keeps the row', (tester) async {
+      final calls = await _pump(
+        tester,
+        places: const [],
+        locationNames: {'Gone'},
+      );
+      expect(_allSelected(tester), isFalse);
+      await tester.tap(find.byKey(_allKey));
+      await tester.pump();
+      expect(calls.single.$1, isEmpty);
+      expect(calls.single.$2, isFalse);
+    });
+
     testWidgets('the section and its chip stay hidden with no places', (
       tester,
     ) async {

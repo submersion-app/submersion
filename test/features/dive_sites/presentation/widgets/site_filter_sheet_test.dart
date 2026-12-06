@@ -408,6 +408,25 @@ void main() {
         expect(container.read(siteFilterProvider).tagIds, isEmpty);
       });
 
+      testWidgets('a held tag keeps the row with no site tags left', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          withSiteTag: false,
+          filter: const SiteFilterState(tagIds: {'gone'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isFalse);
+        await tester.tap(find.byKey(tagAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).tagIds, isEmpty);
+      });
+
       testWidgets('no All chip when there are no site tags', (tester) async {
         _useTallSurface(tester);
         final container = await classificationContainer(withSiteTag: false);

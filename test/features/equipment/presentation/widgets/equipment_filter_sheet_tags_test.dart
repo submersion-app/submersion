@@ -163,6 +163,25 @@ void main() {
     expect(container.read(equipmentFilterProvider).tagIds, isEmpty);
   });
 
+  testWidgets('a held tag with no tags left keeps the All chip', (
+    tester,
+  ) async {
+    const allKey = ValueKey('equipment_filter_tag_all');
+    final container = await open(
+      tester,
+      tags: const [],
+      filter: const EquipmentFilterState(tagIds: {'gone'}),
+    );
+
+    await tester.ensureVisible(find.byKey(allKey));
+    await tester.tap(find.byKey(allKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('equipment_filter_apply')));
+    await tester.pumpAndSettle();
+
+    expect(container.read(equipmentFilterProvider).tagIds, isEmpty);
+  });
+
   testWidgets('no equipment tags hides the group', (tester) async {
     await open(tester, tags: [night]);
 

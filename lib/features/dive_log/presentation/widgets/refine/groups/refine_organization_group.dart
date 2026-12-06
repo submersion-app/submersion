@@ -66,7 +66,9 @@ class RefineOrganizationGroup extends ConsumerWidget {
                   for (final tag in everyTag)
                     if (tag.appliesTo(TagScope.dives)) tag,
                 ];
-                if (tags.isEmpty) {
+                // A held tag that has since gone still needs the row, so All
+                // can clear it.
+                if (tags.isEmpty && draft.tagIds.isEmpty) {
                   return Text(
                     l10n.diveLog_filter_noTagsYet,
                     style: const TextStyle(fontStyle: FontStyle.italic),

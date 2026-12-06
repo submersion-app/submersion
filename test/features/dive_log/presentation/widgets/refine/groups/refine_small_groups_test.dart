@@ -438,6 +438,20 @@ void main() {
       expect(_allSelected(tester, kRefineTagAllChipKey), isTrue);
     });
 
+    testWidgets('a held tag with no dive tags left keeps the All chip', (
+      tester,
+    ) async {
+      final h = await pumpGroup(
+        tester,
+        (d, on) => RefineOrganizationGroup(draft: d, onChanged: on),
+        initial: const DiveFilterState(tagIds: ['gone']),
+      );
+      expect(_allSelected(tester, kRefineTagAllChipKey), isFalse);
+      await tester.tap(find.byKey(kRefineTagAllChipKey));
+      await tester.pump();
+      expect(h.draft.tagIds, isEmpty);
+    });
+
     testWidgets('stars, switches; the same star clears', (tester) async {
       final h = await pumpGroup(
         tester,
