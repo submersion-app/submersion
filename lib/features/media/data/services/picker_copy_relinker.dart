@@ -29,6 +29,9 @@ class GalleryNamedAsset {
     required this.name,
     required this.createDateTime,
     required this.isPhotoOrVideo,
+    this.width,
+    this.height,
+    this.durationSeconds,
   });
 
   final String id;
@@ -42,6 +45,29 @@ class GalleryNamedAsset {
   /// When the library dates the asset (local time, as photo_manager gives
   /// it).
   final DateTime createDateTime;
+
+  /// The asset's pixel size and a video's length, where the library knows
+  /// them (0 or null when it does not).
+  final int? width;
+  final int? height;
+  final int? durationSeconds;
+}
+
+/// Whether [asset] has the shape [item] recorded: the same pixel size,
+/// either way round (a turned photo), and for a video the same length to
+/// within a second of rounding. A value either side does not know is not
+/// held against the match.
+bool _sameShape(GalleryNamedAsset asset, MediaItem item) {
+  bool known(int? v) => v != null && v > 0;
+  final w = item.width, h = item.height;
+  final aw = asset.width, ah = asset.height;
+  if (known(w) && known(h) && known(aw) && known(ah)) {
+    final same = (w == aw && h == ah) || (w == ah && h == aw);
+    if (!same) return false;
+  }
+  final d = item.durationSeconds, ad = asset.durationSeconds;
+  if (known(d) && known(ad) && (d! - ad!).abs() > 1) return false;
+  return true;
 }
 
 /// Finds photo library assets by exact file name.
@@ -82,6 +108,9 @@ class MediaStoreNameSearch implements GalleryNameSearch {
           isPhotoOrVideo:
               asset.type == pm.AssetType.image ||
               asset.type == pm.AssetType.video,
+          width: asset.width,
+          height: asset.height,
+          durationSeconds: asset.duration,
         ),
     ];
   }
@@ -98,10 +127,16 @@ class MediaStoreNameSearch implements GalleryNameSearch {
 /// (issue #5063) and any capture-time correction the diver applied, while
 /// Android dates a video by when it was saved, a clip's length later. So
 /// the library is asked for the file name, and the one asset of that name
-/// dated within [_window] of the row becomes the row's pointer through the
+/// dated within [_window] of the row, with the pixel size and clip length
+/// the row recorded, becomes the row's pointer through the
 /// move, keeping its id, caption, tags and species findings. The move is
 /// refused for a row whose dive already links that photo, re-added after the
 /// copy went: the dead row then stays as it is rather than show it twice.
+///
+/// The row keeps no record of which app the pick came from: the same cache
+/// path held a Drive or document pick. The size and length check is what
+/// keeps such a row off a different library file that shares its name and
+/// day.
 ///
 /// A search that looked and found nothing is remembered for the session,
 /// so a dead row does not query the library on every render.
@@ -149,7 +184,8 @@ class PickerCopyRelinker {
       for (final asset in await _search.assetsNamed(name))
         if (asset.isPhotoOrVideo &&
             asset.name.toLowerCase() == name.toLowerCase() &&
-            asset.createDateTime.difference(item.takenAt).abs() <= window)
+            asset.createDateTime.difference(item.takenAt).abs() <= window &&
+            _sameShape(asset, item))
           asset,
     ];
     if (matches.length != 1) {

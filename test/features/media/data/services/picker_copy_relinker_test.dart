@@ -34,13 +34,20 @@ void main() {
   final start = DateTime.utc(2026, 12, 3, 10);
   final saved = DateTime(2026, 12, 3, 11, 1, 46);
 
-  MediaItem row({String? name = 'VID_20261203_100000.mp4'}) => MediaItem(
+  MediaItem row({
+    String? name = 'VID_20261203_100000.mp4',
+    int? width = 1920,
+    int? height = 1080,
+    int? durationSeconds = 106,
+  }) => MediaItem(
     id: 'v1',
     mediaType: MediaType.video,
     sourceType: MediaSourceType.localFile,
     localPath: '/data/user/0/app.submersion/cache/file_picker/1733/VID_1.mp4',
     originalFilename: name,
-    durationSeconds: 106,
+    width: width,
+    height: height,
+    durationSeconds: durationSeconds,
     takenAt: start,
     createdAt: start,
     updatedAt: start,
@@ -83,12 +90,60 @@ void main() {
     DateTime at, {
     String? name,
     bool isPhotoOrVideo = true,
+    int width = 1920,
+    int height = 1080,
+    int durationSeconds = 106,
   }) => GalleryNamedAsset(
     id: id,
     name: name ?? 'VID_20261203_100000.mp4',
     createDateTime: at,
     isPhotoOrVideo: isPhotoOrVideo,
+    width: width,
+    height: height,
+    durationSeconds: durationSeconds,
   );
+
+  group('a file of that name and day must also have its shape', () {
+    // A pre-#5400 row keeps no record of where it was picked from: the same
+    // cache path holds a Drive or document pick. A different file of the
+    // same name is told apart by its pixels and its length.
+    test('other dimensions are another file', () async {
+      final data = await relinker(
+        _FakeNames([named('42', saved, width: 1280, height: 720)]),
+      ).relink(row());
+
+      expect(data, isNull);
+      expect(moves, isEmpty);
+    });
+
+    test('another length is another clip', () async {
+      final data = await relinker(
+        _FakeNames([named('42', saved, durationSeconds: 30)]),
+      ).relink(row());
+
+      expect(data, isNull);
+      expect(moves, isEmpty);
+    });
+
+    test('a turned photo and a second of rounding still match', () async {
+      final data = await relinker(
+        _FakeNames([
+          named('42', saved, width: 1080, height: 1920, durationSeconds: 107),
+        ]),
+      ).relink(row());
+
+      expect(data, isA<BytesData>());
+      expect(moves, [('v1', '42')]);
+    });
+
+    test('a row that never read its shape is matched by name', () async {
+      final data = await relinker(
+        _FakeNames([named('42', saved, width: 1280, height: 720)]),
+      ).relink(row(width: null, height: null, durationSeconds: null));
+
+      expect(data, isA<BytesData>());
+    });
+  });
 
   test('the photo with its name is served and the row moved onto it', () async {
     // Minutes apart (the clip's length, the time zone): still the one.
