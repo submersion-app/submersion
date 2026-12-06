@@ -73,6 +73,7 @@ void main() {
     final outcome = _outcome();
     await tester.pumpWidget(
       testApp(
+        locale: const Locale('en'),
         child: BailoutGasFigures(outcome: outcome, units: _units),
       ),
     );
@@ -87,6 +88,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       testApp(
+        locale: const Locale('en'),
         child: BailoutGasFigures(outcome: _outcome(), units: _units),
       ),
     );

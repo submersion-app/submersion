@@ -6,8 +6,9 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 
 /// Whether a worst-case bailout cylinder breaks the plan's reserve (#5425):
-/// it was breathed and ends below [reservePressure], or its use exceeds its
-/// own fill (#3190). A cylinder with no start pressure has nothing to read.
+/// it was breathed and ends below [reservePressure] or at 0 bar, which the
+/// main plan also calls empty, or its use exceeds its own fill (#3190). A
+/// cylinder with no start pressure has nothing to read.
 bool bailoutBreaksReserve({
   required double litersUsed,
   required double? totalLiters,
@@ -17,8 +18,15 @@ bool bailoutBreaksReserve({
   if (totalLiters != null && litersUsed > totalLiters) return true;
   return litersUsed > 0 &&
       remainingPressure != null &&
-      remainingPressure < reservePressure;
+      (remainingPressure <= 0 || remainingPressure < reservePressure);
 }
+
+/// Whether a worst-case bailout cylinder runs dry: breathed down to 0 bar
+/// or beyond its fill, the main plan's gas-out rule.
+bool _bailoutRunsDry(PlanTankUsage usage) =>
+    usage.litersUsed > 0 &&
+    ((usage.totalLiters != null && usage.litersUsed > usage.totalLiters!) ||
+        (usage.remainingPressure != null && usage.remainingPressure! <= 0));
 
 /// The bailout gas usable before the reserve (#5425), summed per cylinder:
 /// what each of [tanks] still holds after [spentByTank] (keyed by tank id),
@@ -49,7 +57,8 @@ double bailoutUsableLiters({
   return usable;
 }
 
-/// One issue per worst-case bailout cylinder that runs dry (critical) or
+/// One issue per worst-case bailout cylinder that runs dry, down to 0 bar or
+/// past its fill (critical), or
 /// ends below [reservePressure] (alert), timed at [worstCaseRuntimeSeconds],
 /// the instant the loop is assumed to fail (#5425).
 List<PlanIssue> bailoutGasIssues({
@@ -60,7 +69,7 @@ List<PlanIssue> bailoutGasIssues({
   return [
     for (final usage in usages)
       if (usage.remainingPressure case final remaining?)
-        if (usage.totalLiters != null && usage.litersUsed > usage.totalLiters!)
+        if (_bailoutRunsDry(usage))
           PlanIssue(
             type: PlanIssueType.bailoutGasOut,
             severity: PlanIssueSeverity.critical,

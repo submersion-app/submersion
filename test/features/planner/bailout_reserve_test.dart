@@ -192,6 +192,51 @@ void main() {
       expect(_solve(left - 10).issues, isEmpty);
     });
 
+    group('a cylinder breathed down to exactly 0 bar with no reserve', () {
+      const usage = PlanTankUsage(
+        tankId: 'bo',
+        litersUsed: 1000,
+        totalLiters: 1000,
+        remainingPressure: 0,
+        percentUsed: 100,
+        reserveViolation: true,
+      );
+
+      test('breaks the reserve, as the main plan calls 0 bar empty', () {
+        expect(
+          bailoutBreaksReserve(
+            litersUsed: 1000,
+            totalLiters: 1000,
+            remainingPressure: 0,
+            reservePressure: 0,
+          ),
+          isTrue,
+        );
+      });
+
+      test('raises the critical gas-out, not the reserve alert', () {
+        final issue = bailoutGasIssues(
+          usages: const [usage],
+          reservePressure: 0,
+          worstCaseRuntimeSeconds: 600,
+        ).single;
+        expect(issue.type, PlanIssueType.bailoutGasOut);
+        expect(issue.severity, PlanIssueSeverity.critical);
+      });
+    });
+
+    test('an unbreathed cylinder at 0 bar breaks nothing', () {
+      expect(
+        bailoutBreaksReserve(
+          litersUsed: 0,
+          totalLiters: 0,
+          remainingPressure: 0,
+          reservePressure: 0,
+        ),
+        isFalse,
+      );
+    });
+
     test('lower values are the worse ones for both types', () {
       expect(PlanIssueType.bailoutReserveViolation.lowerValueIsWorse, isTrue);
       expect(PlanIssueType.bailoutGasOut.lowerValueIsWorse, isTrue);

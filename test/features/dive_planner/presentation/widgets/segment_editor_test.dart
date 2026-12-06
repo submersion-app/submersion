@@ -34,6 +34,7 @@ void main() {
     double startDepth = 0,
     ValueChanged<PlanSegment>? onSave,
   }) => testApp(
+    locale: const Locale('en'),
     overrides: [
       settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
     ],
@@ -52,6 +53,7 @@ void main() {
     AppSettings settings = const AppSettings(),
     required ValueChanged<PlanSegment> onSave,
   }) => testApp(
+    locale: const Locale('en'),
     overrides: [
       settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
     ],
@@ -91,6 +93,7 @@ void main() {
       PlanSegment? segment,
       ValueChanged<PlanSegment>? onSave,
     }) => testApp(
+      locale: const Locale('en'),
       overrides: [
         settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
       ],
@@ -122,6 +125,7 @@ void main() {
       PlanSegment? saved;
       await tester.pumpWidget(
         testApp(
+          locale: const Locale('en'),
           overrides: [
             settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
           ],
@@ -367,6 +371,7 @@ void main() {
       double startDepth = 0,
       void Function(MaxDurationRequest)? onRequest,
     }) => testApp(
+      locale: const Locale('en'),
       overrides: [
         settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
         maxSegmentDurationProvider.overrideWith((ref, request) async {

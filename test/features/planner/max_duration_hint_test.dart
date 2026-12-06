@@ -28,6 +28,7 @@ Widget _harness(
   ValueChanged<int>? onApply,
   MaxDurationRequest? request,
 }) => testApp(
+  locale: const Locale('en'),
   overrides: [
     maxSegmentDurationProvider.overrideWith((ref, _) async => result),
   ],
@@ -185,6 +186,7 @@ void main() {
   testWidgets('nothing for a segment that holds no time', (tester) async {
     await tester.pumpWidget(
       testApp(
+        locale: const Locale('en'),
         child: MaxDurationHint(
           request: null,
           currentMinutes: 20,
