@@ -50,64 +50,71 @@ ProfileAnalysis _overlayAnalysis() => ProfileAnalysis(
   durationSeconds: _n * 30,
 );
 
-void main() {
-  testWidgets('NDL reads deco without a stop where the band holds none', (
-    tester,
-  ) async {
-    List<TooltipRow>? rows;
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SizedBox(
-              width: 1200,
-              height: 300,
-              child: DiveProfileChart(
-                profile: _profile(),
-                ndlCurve: _ndl,
-                decoStopCurve: _stops,
-                overlays: [
-                  ChartSourceOverlay(
-                    sourceId: 'src-b',
-                    name: 'Overlay',
-                    color: Colors.purple,
-                    computerId: 'comp-b',
-                    points: _profile(),
-                    analysis: _overlayAnalysis(),
-                  ),
-                ],
-                tooltipPresentation: TooltipPresentation.external,
-                onTooltipData: (r) => rows = r,
-              ),
+Future<Map<String, String> Function(int)> _pump(
+  WidgetTester tester, {
+  bool decoIsPlanned = true,
+  ProfileAnalysis? overlay,
+}) async {
+  List<TooltipRow>? rows;
+  await tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            width: 1200,
+            height: 300,
+            child: DiveProfileChart(
+              profile: _profile(),
+              ndlCurve: _ndl,
+              decoStopCurve: _stops,
+              decoIsPlanned: decoIsPlanned,
+              overlays: [
+                ChartSourceOverlay(
+                  sourceId: 'src-b',
+                  name: 'Overlay',
+                  color: Colors.purple,
+                  computerId: 'comp-b',
+                  points: _profile(),
+                  analysis: overlay ?? _overlayAnalysis(),
+                ),
+              ],
+              tooltipPresentation: TooltipPresentation.external,
+              onTooltipData: (r) => rows = r,
             ),
           ),
         ),
       ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return (index) {
+    final data = tester.widget<LineChart>(find.byType(LineChart).first).data;
+    final depthBar = data.lineBarsData.first;
+    data.lineTouchData.touchCallback!(
+      FlPanDownEvent(DragDownDetails()),
+      LineTouchResponse(
+        touchLocation: Offset.zero,
+        touchChartCoordinate: Offset.zero,
+        lineBarSpots: <TouchLineBarSpot>[
+          TouchLineBarSpot(depthBar, 0, depthBar.spots[index], 0),
+        ],
+      ),
     );
-    await tester.pumpAndSettle();
+    return {for (final r in rows!) r.label: r.value};
+  };
+}
+
+void main() {
+  testWidgets('NDL reads deco without a stop where the band holds none', (
+    tester,
+  ) async {
+    final touch = await _pump(tester);
     final l10n = AppLocalizations.of(
       tester.element(find.byType(DiveProfileChart)),
     );
-
-    Map<String, String> touch(int index) {
-      final data = tester.widget<LineChart>(find.byType(LineChart).first).data;
-      final depthBar = data.lineBarsData.first;
-      data.lineTouchData.touchCallback!(
-        FlPanDownEvent(DragDownDetails()),
-        LineTouchResponse(
-          touchLocation: Offset.zero,
-          touchChartCoordinate: Offset.zero,
-          lineBarSpots: <TouchLineBarSpot>[
-            TouchLineBarSpot(depthBar, 0, depthBar.spots[index], 0),
-          ],
-        ),
-      );
-      return {for (final r in rows!) r.label: r.value};
-    }
-
     final ndl = l10n.diveLog_tooltip_ndl;
     final overlayNdl = '$ndl · Overlay';
 
@@ -119,4 +126,24 @@ void main() {
     expect(withStop[ndl], l10n.diveLog_playbackStats_deco);
     expect(withStop[overlayNdl], l10n.diveLog_playbackStats_deco);
   });
+
+  // A computer's band is empty also where it was in deco and named no stop,
+  // and a computer's NDL in deco says nothing of the plan's stops.
+  for (final (name, overlay) in [
+    ('stops', _overlayAnalysis().copyWith(decoStopsFromComputer: true)),
+    ('NDL', _overlayAnalysis().copyWith(recordedNdlCurve: _ndl)),
+  ]) {
+    testWidgets('NDL reads deco without the plan where the computer\'s $name '
+        'are drawn', (tester) async {
+      final touch = await _pump(tester, decoIsPlanned: false, overlay: overlay);
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(DiveProfileChart)),
+      );
+      final ndl = l10n.diveLog_tooltip_ndl;
+
+      final noStop = touch(10);
+      expect(noStop[ndl], l10n.diveLog_playbackStats_deco);
+      expect(noStop['$ndl · Overlay'], l10n.diveLog_playbackStats_deco);
+    });
+  }
 }

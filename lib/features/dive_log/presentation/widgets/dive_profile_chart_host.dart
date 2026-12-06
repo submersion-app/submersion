@@ -475,6 +475,7 @@ class DiveProfileChartHost extends ConsumerWidget {
         labelCeilingAsCalculated:
             analysis?.computerStopsWithCalculatedCeiling ?? false,
         hasComputerStopInfo: analysis?.hasComputerStopInfo,
+        decoIsPlanned: analysis?.decoIsPlanned ?? true,
         recordedComputerMetrics: analysis?.recordedComputerMetrics,
         ascentRates: analysis?.ascentRates,
         events: chartEvents,

@@ -315,6 +315,15 @@ class ProfileAnalysis {
   /// included; null when no computer data was looked at.
   final bool? hasComputerStopInfo;
 
+  /// True when [decoStopCurve] is the computer's, not the ascent plan's.
+  final bool decoStopsFromComputer;
+
+  /// Whether a spent NDL over an empty [decoStopCurve] is the ascent plan
+  /// clearing the ceiling on the way up (#5296): the NDL and the stops are
+  /// both the calculation's. A computer's band is empty also where it was in
+  /// deco and named no stop, and its NDL says nothing of the plan's stops.
+  bool get decoIsPlanned => recordedNdlCurve == null && !decoStopsFromComputer;
+
   /// The calculated stops when [decoStopCurve] is the computer's but the
   /// computer recorded no stops; null otherwise. Never drawn.
   final List<double>? decoStopFallback;
@@ -478,6 +487,7 @@ class ProfileAnalysis {
     this.ppO2FromSensorAverage = false,
     this.computerStopsWithCalculatedCeiling = false,
     this.hasComputerStopInfo,
+    this.decoStopsFromComputer = false,
     this.decoStopFallback,
     this.recordedComputerMetrics,
     this.recordedNdlCurve,
@@ -594,6 +604,7 @@ class ProfileAnalysis {
     bool? ppO2FromSensorAverage,
     bool? computerStopsWithCalculatedCeiling,
     bool? hasComputerStopInfo,
+    bool? decoStopsFromComputer,
     List<double>? decoStopFallback,
     Set<ComputerMetric>? recordedComputerMetrics,
     List<int?>? recordedNdlCurve,
@@ -652,6 +663,9 @@ class ProfileAnalysis {
           computerStopsWithCalculatedCeiling ??
           this.computerStopsWithCalculatedCeiling,
       hasComputerStopInfo: hasComputerStopInfo ?? this.hasComputerStopInfo,
+      decoStopsFromComputer:
+          decoStopsFromComputer ??
+          (clearRecordedCurves ? false : this.decoStopsFromComputer),
       decoStopFallback: decoStopFallback ?? this.decoStopFallback,
       recordedComputerMetrics:
           recordedComputerMetrics ?? this.recordedComputerMetrics,

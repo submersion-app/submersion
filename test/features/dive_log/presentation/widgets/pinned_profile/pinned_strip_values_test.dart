@@ -255,6 +255,74 @@ void main() {
       expect(v.deco, isA<NoStopDecoSlot>());
     });
 
+    group('with the computer\'s stops drawn', () {
+      ProfileAnalysis computer({
+        required List<double> stops,
+        required List<DecoStatus> statuses,
+      }) => analysis.copyWith(
+        ndlCurve: [600, 600, -1, -1, 600],
+        decoStopCurve: stops,
+        decoStopsFromComputer: true,
+        decoStatuses: statuses,
+      );
+      final plannedStop = [
+        for (var i = 0; i < 5; i++)
+          _status(
+            ndl: -1,
+            stops: const [DecoStop(depthMeters: 9, durationSeconds: 120)],
+          ),
+      ];
+
+      test("shows the computer's stop, not the plan's", () {
+        final v = pinnedStripValuesAt(
+          chartProfile: profile,
+          analysis: computer(stops: [0, 0, 6, 6, 0], statuses: plannedStop),
+          cursorIndex: 2,
+        )!;
+        final stop = v.deco as StopSlot;
+        expect(stop.depthMeters, 6);
+        expect(stop.durationSeconds, isNull);
+      });
+
+      test('shows the computer\'s stop where the plan holds none', () {
+        final v = pinnedStripValuesAt(
+          chartProfile: profile,
+          analysis: computer(
+            stops: [0, 0, 6, 6, 0],
+            statuses: [for (var i = 0; i < 5; i++) _status()],
+          ),
+          cursorIndex: 2,
+        )!;
+        expect((v.deco as StopSlot).depthMeters, 6);
+      });
+
+      test("no stop in the computer's band is unknown, not the plan's", () {
+        for (final statuses in [
+          plannedStop,
+          [for (var i = 0; i < 5; i++) _status(ndl: -1)],
+        ]) {
+          final v = pinnedStripValuesAt(
+            chartProfile: profile,
+            analysis: computer(stops: [0, 0, 0, 0, 0], statuses: statuses),
+            cursorIndex: 2,
+          )!;
+          expect(v.deco, isA<UnknownDecoSlot>());
+        }
+      });
+    });
+
+    test('in deco with no stop and the computer\'s NDL is unknown', () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(
+          recordedNdlCurve: [600, 600, -1, -1, 600],
+          decoStatuses: [for (var i = 0; i < 5; i++) _status(ndl: -1)],
+        ),
+        cursorIndex: 2,
+      )!;
+      expect(v.deco, isA<UnknownDecoSlot>());
+    });
+
     test('no analysis: time and depth only, ppO2 null, deco unknown', () {
       final v = pinnedStripValuesAt(
         chartProfile: profile,
@@ -448,6 +516,16 @@ void main() {
       );
       final rows = pinnedStripTooltipRows(v, metric, l10n, hidesStops: true);
       expect(labels(rows), ['Time', 'Depth', 'ppO2', 'Ceiling']);
+    });
+
+    test('a computer\'s stop shows its depth alone', () {
+      const v = PinnedStripValues(
+        runtimeSeconds: 61,
+        depthMeters: 6,
+        ppO2Bar: 0.8,
+        deco: StopSlot(depthMeters: 6),
+      );
+      expect(values(pinnedStripTooltipRows(v, metric, l10n))[3], '6m');
     });
 
     test('a stop shows its depth and rounded-up minutes', () {

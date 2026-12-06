@@ -30,10 +30,12 @@ class NdlSlot extends DecoSlot {
 }
 
 class StopSlot extends DecoSlot {
-  const StopSlot({required this.depthMeters, required this.durationSeconds});
+  const StopSlot({required this.depthMeters, this.durationSeconds});
 
   final double depthMeters;
-  final int durationSeconds;
+
+  /// Null for a computer's stop: the computer records how deep, not how long.
+  final int? durationSeconds;
 }
 
 /// Past the no-deco limit, but the ascent plan holds no stop (#5296).
@@ -96,8 +98,9 @@ PinnedStripValues? pinnedStripValuesAt({
 
 /// The deco slot at [index]. NDL is read from the analysis's NDL curve, the
 /// one the strip draws its NDL line from (which carries the computer's own
-/// NDL where the dive has one), so the readout follows the line; the stop is
-/// read from the model's status, the only source of a stop's duration.
+/// NDL where the dive has one), so the readout follows the line. The stop is
+/// the band's: the computer's depth where its stops are drawn, else the
+/// model's status, the only source of a stop's duration.
 /// Where the strip draws no NDL ([hidesNdl], or a gap in the computer's
 /// readings) the limit is unknown rather than the model's (#5299).
 DecoSlot _decoSlotAt(
@@ -110,6 +113,14 @@ DecoSlot _decoSlotAt(
   if (ndl != null && ndl > 0) return NdlSlot(ndl);
   final unknownNdl =
       ndl == null && (hidesNdl || analysis?.recordedNdlCurve != null);
+  // With the computer's stops drawn, the stop is the computer's, as the band
+  // shows it, never the plan's.
+  final computerStops = analysis?.decoStopsFromComputer ?? false;
+  if (computerStops) {
+    final band = analysis!.decoStopCurve;
+    final depth = index < band.length ? band[index] : 0.0;
+    if (depth > 0) return StopSlot(depthMeters: depth);
+  }
   final statuses = analysis?.decoStatuses;
   if (statuses == null || index >= statuses.length) {
     return const UnknownDecoSlot();
@@ -122,11 +133,16 @@ DecoSlot _decoSlotAt(
     if (ndl == null) return NdlSlot(status.ndlSeconds);
     return ndl >= 0 ? NdlSlot(ndl) : const UnknownDecoSlot();
   }
+  if (computerStops) return const UnknownDecoSlot();
   // A stop held only to switch gas is not one, as the band reads it.
   final stop = status.decoStops
       .where((stop) => !stop.isGasSwitchOnly)
       .firstOrNull;
-  if (stop == null) return const NoStopDecoSlot();
+  if (stop == null) {
+    return analysis!.decoIsPlanned
+        ? const NoStopDecoSlot()
+        : const UnknownDecoSlot();
+  }
   return StopSlot(
     depthMeters: stop.depthMeters,
     durationSeconds: stop.durationSeconds,
@@ -195,7 +211,8 @@ List<TooltipRow> pinnedStripTooltipRows(
             label: l10n.diveLog_tooltip_decoStop,
             value: [
               units.formatDepth(depthMeters, decimals: 0),
-              l10n.diveLog_deco_minutesValue(_ceilMinutes(durationSeconds)),
+              if (durationSeconds != null)
+                l10n.diveLog_deco_minutesValue(_ceilMinutes(durationSeconds)),
             ].join(' · '),
             bulletColor: decoStopBandColor,
           ),

@@ -345,6 +345,11 @@ class DiveProfileChart extends ConsumerStatefulWidget {
   /// when unknown.
   final bool? hasComputerStopInfo;
 
+  /// Whether the active source's NDL and stops are both the calculation's,
+  /// so a spent NDL over an empty stop curve reads as no stop needed
+  /// ([ProfileAnalysis.decoIsPlanned]).
+  final bool decoIsPlanned;
+
   /// The lines the active source's computer recorded; null when unknown.
   final Set<ComputerMetric>? recordedComputerMetrics;
 
@@ -903,6 +908,7 @@ class DiveProfileChart extends ConsumerStatefulWidget {
     this.decoStopCurve,
     this.labelCeilingAsCalculated = false,
     this.hasComputerStopInfo,
+    this.decoIsPlanned = true,
     this.recordedComputerMetrics,
     this.ascentRates,
     this.events,
@@ -2466,7 +2472,8 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       if (ndl == null) {
         ndlValue = '-';
       } else if (ndl < 0) {
-        ndlValue = _noStopAt(_activeDecoStops, spot.spotIndex)
+        ndlValue =
+            widget.decoIsPlanned && _noStopAt(_activeDecoStops, spot.spotIndex)
             ? l10n.diveLog_tooltip_ndlDecoNoStop
             : l10n.diveLog_playbackStats_deco;
       } else if (ndl < 3600) {
@@ -2495,7 +2502,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         if (ndl == null) {
           overlayNdlValue = '-';
         } else if (ndl < 0) {
-          overlayNdlValue = _noStopAt(_overlayDecoStops(overlay), idx)
+          overlayNdlValue =
+              (overlay.analysis?.decoIsPlanned ?? false) &&
+                  _noStopAt(_overlayDecoStops(overlay), idx)
               ? l10n.diveLog_tooltip_ndlDecoNoStop
               : l10n.diveLog_playbackStats_deco;
         } else if (ndl < 3600) {
@@ -6074,7 +6083,8 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   }
 
   /// Whether [stops] is known at [index] and holds no stop there: past the
-  /// NDL, the ascent itself clears the ceiling (#5296).
+  /// NDL, the ascent itself clears the ceiling (#5296). Only for a source
+  /// whose NDL and stops are planned ([ProfileAnalysis.decoIsPlanned]).
   bool _noStopAt(List<double>? stops, int index) =>
       stops != null && index < stops.length && stops[index] <= 0;
 
