@@ -142,13 +142,25 @@ class ScratchKeeper {
   }
 
   /// The library assets [diveId] already links: the Gallery tab and the
-  /// Files tab leave those out, and so does Keep.
-  Future<Set<String>> _readGalleryIds(String diveId) async =>
-      await _galleryIdsOnDive?.call(diveId) ??
-      {
-        for (final row in await _media.getGalleryLinksForDive(diveId))
-          ?row.platformAssetId,
-      };
+  /// Files tab leave those out, and so does Keep. Empty when they cannot be
+  /// read, as in the Files tab: that only lets a duplicate through, where a
+  /// failure would stop every file in the keep.
+  Future<Set<String>> _readGalleryIds(String diveId) async {
+    try {
+      return await _galleryIdsOnDive?.call(diveId) ??
+          {
+            for (final row in await _media.getGalleryLinksForDive(diveId))
+              ?row.platformAssetId,
+          };
+    } on Object catch (error, stackTrace) {
+      _log.warning(
+        'Could not read the photos dive $diveId links',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const {};
+    }
+  }
 
   Future<String> _keepOne(
     MediaItem item,

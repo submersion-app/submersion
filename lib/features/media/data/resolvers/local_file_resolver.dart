@@ -252,11 +252,15 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// failed. Rows that share a key share every input that resolution reads.
   ///
   /// Falls back to the row id when neither pointer is set, so rows that
-  /// cannot resolve anything never share one another's result.
+  /// cannot resolve anything never share one another's result. An Android
+  /// picker cache copy adds the row id too: once the copy is gone, the
+  /// library search reads the row itself (its name, date and dive), so two
+  /// rows on one copy no longer have the same answer (issue #5400).
   static String _gateKey(MediaItem item) {
     final path = item.localPath ?? item.filePath ?? '';
     final ref = item.bookmarkRef ?? '';
     if (path.isEmpty && ref.isEmpty) return item.id;
+    if (isPickerCacheCopy(path)) return '$path\u0000$ref\u0000${item.id}';
     // NUL separator: it cannot occur in a filesystem path or a keychain
     // ref, so no (path, ref) pair can collide with a different pair.
     return '$path\u0000$ref';

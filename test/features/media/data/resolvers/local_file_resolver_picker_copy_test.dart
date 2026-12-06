@@ -21,8 +21,12 @@ const _cachePath =
 void main() {
   final recovered = BytesData(bytes: Uint8List.fromList([7]));
 
-  MediaItem row({String path = _cachePath, String origin = 'me'}) => MediaItem(
-    id: 'v1',
+  MediaItem row({
+    String id = 'v1',
+    String path = _cachePath,
+    String origin = 'me',
+  }) => MediaItem(
+    id: id,
     mediaType: MediaType.video,
     sourceType: MediaSourceType.localFile,
     localPath: path,
@@ -99,5 +103,31 @@ void main() {
 
     expect((data as UnavailableData).kind, UnavailableKind.notFound);
     expect(relinked, isEmpty);
+  });
+
+  test('rows on one cache copy are each searched for', () async {
+    // The search reads the row (its dive, name and date), not only the
+    // path, so one row's answer is not another's: v1's dive already has
+    // the photo again and stays dead, v2's moves.
+    final resolver = LocalFileResolver(
+      bookmarkStorage: _NullBookmarkStorage(),
+      platform: LocalMediaPlatform(),
+      readsContentUris: () => true,
+      localDeviceId: () async => 'me',
+      relinkPickerCopy: (item) async {
+        relinked.add(item.id);
+        await Future<void>.delayed(Duration.zero);
+        return item.id == 'v2' ? recovered : null;
+      },
+    );
+
+    final results = await Future.wait([
+      resolver.resolve(row()),
+      resolver.resolve(row(id: 'v2')),
+    ]);
+
+    expect((results[0] as UnavailableData).kind, UnavailableKind.notFound);
+    expect(results[1], recovered);
+    expect(relinked, unorderedEquals(['v1', 'v2']));
   });
 }

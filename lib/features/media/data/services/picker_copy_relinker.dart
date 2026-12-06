@@ -12,15 +12,35 @@ const _log = LoggerService('pickerCopyRelinker');
 /// Moves [item] onto library asset [assetId] through [repository], only while
 /// the row still points at the picker copy the search was for: where the
 /// resolver read it, `localPath`, else `filePath`.
+///
+/// [linkedOnDive] answers the library assets the row's dive links as this
+/// device knows them. The repository sees only the ids rows store, and a
+/// photo re-added on another device stores that device's id (#885), so it
+/// is asked first: the dead row stays rather than show the photo twice. A
+/// list that cannot be read leaves the repository's own check.
 Future<bool> relinkPickerRow(
   MediaRepository repository,
   MediaItem item,
-  String assetId,
-) => repository.relinkToGalleryAsset(
-  item.id,
-  assetId: assetId,
-  fromPath: item.localPath ?? item.filePath ?? '',
-);
+  String assetId, {
+  Future<Set<String>> Function(String diveId)? linkedOnDive,
+}) async {
+  final diveId = item.diveId;
+  if (diveId != null && linkedOnDive != null) {
+    try {
+      if ((await linkedOnDive(diveId)).contains(assetId)) return false;
+    } on Object catch (error) {
+      _log.warning(
+        'Could not read the photos dive $diveId links',
+        error: error,
+      );
+    }
+  }
+  return repository.relinkToGalleryAsset(
+    item.id,
+    assetId: assetId,
+    fromPath: item.localPath ?? item.filePath ?? '',
+  );
+}
 
 /// A photo library asset found by its file name.
 class GalleryNamedAsset {
@@ -96,7 +116,9 @@ class MediaStoreNameSearch implements GalleryNameSearch {
       // still needs exactly one within a day of the row.
       end: 500,
       filterOption: pm.CustomFilter.sql(
-        where: '_display_name = $literal AND media_type IN (1, 3)',
+        // NOCASE, as the match below compares names.
+        where:
+            '_display_name = $literal COLLATE NOCASE AND media_type IN (1, 3)',
       ),
     );
     return [
@@ -127,16 +149,18 @@ class MediaStoreNameSearch implements GalleryNameSearch {
 /// (issue #5063) and any capture-time correction the diver applied, while
 /// Android dates a video by when it was saved, a clip's length later. So
 /// the library is asked for the file name, and the one asset of that name
-/// dated within [_window] of the row, with the pixel size and clip length
-/// the row recorded, becomes the row's pointer through the
+/// dated within [_window] of the row (and of the row's pixel size and clip
+/// length, where it recorded them) becomes the row's pointer through the
 /// move, keeping its id, caption, tags and species findings. The move is
 /// refused for a row whose dive already links that photo, re-added after the
 /// copy went: the dead row then stays as it is rather than show it twice.
 ///
 /// The row keeps no record of which app the pick came from: the same cache
-/// path held a Drive or document pick. The size and length check is what
-/// keeps such a row off a different library file that shares its name and
-/// day.
+/// path held a Drive or document pick. The size and length check keeps such
+/// a row off a different library file that shares its name and day, but
+/// only where the row recorded them: in practice a photo's EXIF pixel size.
+/// A picked video recorded neither (its metadata read gives no size or
+/// length), so a video is matched by name and day alone.
 ///
 /// A search that looked and found nothing is remembered for the session,
 /// so a dead row does not query the library on every render.

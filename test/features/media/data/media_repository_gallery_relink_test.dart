@@ -2,7 +2,6 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
-import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/picker_copy_relinker.dart';
@@ -56,7 +55,7 @@ void main() {
     ]);
   });
   tearDown(() async {
-    DatabaseService.instance.resetForTesting();
+    await tearDownTestDatabase();
     SyncClock.instance.reset();
   });
 
@@ -201,6 +200,45 @@ void main() {
       expect(after['source_type'], MediaSourceType.localFile.name);
       expect(after['local_path'], _cachePath);
     });
+
+    test('a link made on another device counts too', () async {
+      // That device stored its own id for the photo (#885); this device
+      // resolves it to '42', so moving the dead row would show it twice.
+      await seed(otherDive: 'd2');
+      final asked = <String>[];
+      final item = (await repo.getMediaById(id))!;
+
+      final moved = await relinkPickerRow(
+        repo,
+        item,
+        '42',
+        linkedOnDive: (diveId) async {
+          asked.add(diveId);
+          return {'42'};
+        },
+      );
+
+      expect(moved, isFalse);
+      expect(asked, ['d1']);
+      expect((await row())['source_type'], MediaSourceType.localFile.name);
+    });
+
+    test(
+      'an unreadable list of the dive\'s links does not stop the move',
+      () async {
+        await seed(otherDive: 'd2');
+        final item = (await repo.getMediaById(id))!;
+
+        final moved = await relinkPickerRow(
+          repo,
+          item,
+          '42',
+          linkedOnDive: (_) async => throw StateError('resolver'),
+        );
+
+        expect(moved, isTrue);
+      },
+    );
 
     test('another dive\'s link of it does not count', () async {
       await seed(otherDive: 'd2');

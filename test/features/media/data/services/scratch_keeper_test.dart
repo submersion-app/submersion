@@ -345,6 +345,19 @@ void main() {
       expect(reads, 1);
     });
 
+    test('a failed read of the dive\'s links keeps every file', () async {
+      // Not knowing what the dive links only lets a duplicate through, as
+      // in the Files tab: it never stops the keep.
+      final keeper = galleryKeeper(
+        galleryIdsOnDive: (_) async => throw StateError('database busy'),
+      );
+
+      final result = await keeper.keep([a], const DiveAttachTarget('d1'), {});
+
+      expect(result.keptIds.keys, [a]);
+      expect(result.failures, isEmpty);
+    });
+
     test('is kept on another dive', () async {
       await galleryKeeper().keep([a], const DiveAttachTarget('d1'), {});
 

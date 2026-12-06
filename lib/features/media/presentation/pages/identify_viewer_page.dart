@@ -107,6 +107,11 @@ Future<IdentifyPicks> pickIdentifyItems(WidgetRef ref) async {
     for (final file in picked)
       if (file.path case final path?) (file: file, path: path),
   ];
+  // Without photo access a library pick can only keep its cache copy. Asked
+  // first, as the Files tab asks, so the prompt does not wait on the reads.
+  if (withPaths.any((pick) => pickedFromLibrary(pick.file))) {
+    await ensurePhotoAccess(ref.read(photoPickerServiceProvider));
+  }
   // Read one file at a time, as before: a video's metadata read is not
   // small. The library lookups are only platform calls, so they run
   // together.
@@ -114,10 +119,6 @@ Future<IdentifyPicks> pickIdentifyItems(WidgetRef ref) async {
     for (final pick in withPaths)
       await identifyItemFromPick(extractor, pick.path),
   ];
-  // Without photo access a library pick can only keep its cache copy.
-  if (withPaths.any((pick) => pickedFromLibrary(pick.file))) {
-    await ensurePhotoAccess(ref.read(photoPickerServiceProvider));
-  }
   final assetIds = await Future.wait([
     for (final pick in withPaths)
       link.assetIdFor(pickedContentUri(pick.file), name: pick.file.name),

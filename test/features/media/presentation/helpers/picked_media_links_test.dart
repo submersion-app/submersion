@@ -60,7 +60,7 @@ void main() {
     });
 
     test('is null for a pick on any other platform', () {
-      expect(pickedContentUri(FakePlatformFile('/tmp/VID_1.mp4')), isNull);
+      expect(pickedContentUri(FakePlatformFile(_desktopPath)), isNull);
     });
   });
 

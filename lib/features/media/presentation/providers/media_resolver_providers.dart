@@ -212,8 +212,19 @@ final pickerCopyRelinkerProvider = Provider<PickerCopyRelinker>(
     search: const MediaStoreNameSearch(),
     permission: ref.watch(photoPickerServiceProvider).currentPermission,
     reader: const PhotoManagerAssetReader(),
-    relink: (item, assetId) =>
-        relinkPickerRow(ref.read(mediaRepositoryProvider), item, assetId),
+    relink: (item, assetId) => relinkPickerRow(
+      ref.read(mediaRepositoryProvider),
+      item,
+      assetId,
+      // Rows linked on another device carry that device's asset id (#885).
+      linkedOnDive: (diveId) async => ref
+          .read(linkedGalleryAssetsProvider)
+          .idsOnThisDevice(
+            await ref
+                .read(mediaRepositoryProvider)
+                .getGalleryLinksForDive(diveId),
+          ),
+    ),
   ),
 );
 
