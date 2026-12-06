@@ -23,23 +23,28 @@ moved the dive to a different site, or gave its site a location:
 | Another located site before, dive has weather, the sitting did not touch the weather | ask before the write: replace with the weather at the new site, or keep |
 | Same, but the sitting changed a weather field | no question, fill empty fields only: the diver has just curated the weather |
 
-- **Replace** writes every value the archive returned over the stored one
-  (wind speed and direction, cloud cover, precipitation, humidity, weather
-  code), as the manual "Fetch weather" does after its confirmation. Air
+- **Replace** sets the fetched columns (wind speed and direction, cloud
+  cover, precipitation, humidity, weather code) to what the archive returned
+  for the new site, a missing value clearing the old one, so the dive never
+  carries a mix of both sites under one stamp. Air
   temperature and surface pressure stay filled-if-empty, as everywhere else:
   they are often the dive computer's own readings. The description is never
   touched (the provider has no prose). Source and fetch time are stamped.
+  An hour the archive has no values for yet counts as unavailable: nothing
+  is written.
 - **Keep** leaves every value as it is and still fills the empty ones.
 - A failed fetch (offline, API error) is logged and nothing else: the save has
   already gone through and must never read as failed.
 
 ## Where
 
-- `saveSitting` (`dive_detail_page_editing.dart`) asks the question before the
-  write, from `session.stored` and `session.working`, and hands the answer to
-  `DiveSittingFollowUp.run` as `replaceWeather`.
+- The page's `beforeSave()` hook (`dive_detail_page_editing.dart`) asks the
+  question before the sitting is frozen for the write, from `session.stored`
+  and `session.working`, and leaves the answer in the session;
+  `saveSitting` hands it to `DiveSittingFollowUp.run` as `replaceWeather`.
+  A save that did not ask (none other than Save asks) keeps the weather.
 - `DiveSittingFollowUp.run` starts the fetch after the commit, not waited for,
-  next to the tide step, through a new injectable `diveWeatherFillProvider`
+  next to the tide step, through a new injectable `diveWeatherFetchProvider`
   (as `diveTideRecordProvider`), so tests stand in for the network.
 - The decision rules live as pure functions in a new small file
   `dive_site_weather.dart`, next to the dialog, so they are tested on their own.
@@ -90,6 +95,18 @@ moved the dive to a different site, or gave its site a location:
     the follow-up invalidates `diveProvider` for that dive once the write
     succeeded. Alternative rejected: awaiting the fetch inside the save, which
     would hold the save open for the length of a network call.
+12. **A new dive's weather stays with the create path.** `NewDiveAfterCreate`
+    fetches it once, and only when the diver gave none; the create save runs
+    the same follow-up with `fetchSiteWeather: false`, so there is no second
+    fetch racing the first or filling gaps in weather the diver typed.
+13. **A replace checks the dive is still where it was fetched for.** The
+    fetch is not waited for, so a later save may have moved the dive again.
+    Inside its transaction the replace compares the stored site and entry
+    time with the ones the fetch used and writes nothing when they differ;
+    that later save fetches its own.
+14. **Only the fetched columns decide the question.** A dive whose only
+    weather is the diver's description is not asked about: replace never
+    touches the description, so both answers would do the same.
 
 ## Tests
 

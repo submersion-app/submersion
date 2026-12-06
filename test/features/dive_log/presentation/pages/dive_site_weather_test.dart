@@ -123,6 +123,19 @@ void main() {
       );
     });
 
+    test('does not ask for a dive whose only weather is its description', () {
+      // Replace never touches the diver's own words: there is nothing a
+      // replace would change, so nothing to ask.
+      final described = dive.copyWith(weatherDescription: 'sunny, calm');
+      expect(
+        shouldAskToReplaceWeather(
+          stored: described.copyWith(site: located),
+          working: described.copyWith(site: otherLocated),
+        ),
+        isFalse,
+      );
+    });
+
     test('does not ask when the old site had no location', () {
       expect(
         shouldAskToReplaceWeather(

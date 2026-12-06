@@ -356,8 +356,11 @@ When you move a dive that already has weather from one site with coordinates to
 another, saving first asks **Weather for the new site?**:
 
 - **Replace** fetches the weather at the new site and writes it over the stored
-  wind, cloud cover, precipitation, humidity and weather code. **Air Temp** and
-  **Surface Pressure** are kept, as they often come from your dive computer.
+  wind, cloud cover, precipitation, humidity and weather code; a value the
+  archive has none for is cleared rather than left from the old site. **Air
+  Temp** and **Surface Pressure** are kept, as they often come from your dive
+  computer. If the archive has no weather for that hour yet, nothing changes
+  and you are told so.
 - **Keep** leaves the weather as it is and only fills fields that are empty.
 
 If you changed weather fields in the same edit, Submersion does not ask and only

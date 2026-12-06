@@ -23,13 +23,16 @@ void main() {
   late AppDatabase db;
   late DiveRepository repository;
   late int status;
+  late bool emptyHours;
 
   String payload() {
     final times = [
       for (var h = 0; h < 24; h++)
         '2024-06-15T${h.toString().padLeft(2, '0')}:00',
     ];
-    List<Object> each(Object v) => [for (var _ in times) v];
+    List<Object?> each(Object v) => [
+      for (var _ in times) emptyHours ? null : v,
+    ];
     return jsonEncode({
       'hourly': {
         'time': times,
@@ -49,6 +52,7 @@ void main() {
     db = await setUpTestDatabase();
     repository = DiveRepository();
     status = 200;
+    emptyHours = false;
     final now = DateTime.now().millisecondsSinceEpoch;
     await db
         .into(db.diveSites)
@@ -122,6 +126,17 @@ void main() {
       expect(stored.weatherSource, WeatherSource.openMeteo.name);
     },
   );
+
+  test('an hour the archive has no values for replaces nothing', () async {
+    // The archive answers for the last days with empty hours: a replace
+    // would clear the old site's weather and stamp it as fetched.
+    emptyHours = true;
+    expect(await fetch(replace: true), isFalse);
+    final stored = await row();
+    expect(stored.windSpeed, 1.0);
+    expect(stored.weatherSource, isNull);
+    expect(stored.weatherFetchedAt, isNull);
+  });
 
   test('an archive that cannot answer writes nothing', () async {
     status = 500;

@@ -11,6 +11,7 @@ void main() {
   late DiveRepository repository;
   late AppDatabase db;
   final fetchedAt = DateTime.utc(2024, 5, 1, 12);
+  final entry = DateTime.utc(2024, 5, 1, 9);
 
   setUp(() async {
     db = await setUpTestDatabase();
@@ -31,7 +32,7 @@ void main() {
         .insert(
           DivesCompanion.insert(
             id: id,
-            diveDateTime: now,
+            diveDateTime: entry.millisecondsSinceEpoch,
             createdAt: now,
             updatedAt: now,
             windSpeed: weather.windSpeed,
@@ -70,6 +71,8 @@ void main() {
 
     final wrote = await repository.replaceDiveConditions(
       'd1',
+      fetchedForSiteId: null,
+      fetchedForEntryTime: entry,
       windSpeed: 5.5,
       windDirection: CurrentDirection.southEast,
       cloudCover: CloudCover.clear,
@@ -99,6 +102,8 @@ void main() {
 
     await repository.replaceDiveConditions(
       'd1',
+      fetchedForSiteId: null,
+      fetchedForEntryTime: entry,
       windSpeed: 5.5,
       airTemp: 29.5,
       surfacePressure: 1.011,
@@ -117,6 +122,8 @@ void main() {
 
     await repository.replaceDiveConditions(
       'd1',
+      fetchedForSiteId: null,
+      fetchedForEntryTime: entry,
       airTemp: 29.5,
       surfacePressure: 1.011,
       source: WeatherSource.openMeteo,
@@ -128,11 +135,15 @@ void main() {
     expect(row.surfacePressure, 1.011);
   });
 
-  test('a value the fetch did not return keeps the stored one', () async {
+  test('a value the fetch did not return is cleared, not kept', () async {
+    // Replace means the new site's weather: a column the archive had
+    // nothing for must not keep the old site's value under the new stamp.
     await insertDive('d1', weather: stored);
 
     await repository.replaceDiveConditions(
       'd1',
+      fetchedForSiteId: null,
+      fetchedForEntryTime: entry,
       windSpeed: 5.5,
       source: WeatherSource.openMeteo,
       fetchedAt: fetchedAt,
@@ -140,14 +151,52 @@ void main() {
 
     final row = await readRow('d1');
     expect(row.windSpeed, 5.5);
-    expect(row.precipitation, 'rain');
-    expect(row.humidity, 90.0);
-    expect(row.weatherCode, 61);
+    expect(row.windDirection, isNull);
+    expect(row.cloudCover, isNull);
+    expect(row.precipitation, isNull);
+    expect(row.humidity, isNull);
+    expect(row.weatherCode, isNull);
+  });
+
+  test('a dive moved to another site meanwhile writes nothing', () async {
+    await insertDive('d1', weather: stored);
+
+    final wrote = await repository.replaceDiveConditions(
+      'd1',
+      fetchedForSiteId: 'site-b',
+      fetchedForEntryTime: entry,
+      windSpeed: 5.5,
+      source: WeatherSource.openMeteo,
+      fetchedAt: fetchedAt,
+    );
+
+    expect(wrote, isFalse);
+    final row = await readRow('d1');
+    expect(row.windSpeed, 1.5);
+    expect(row.weatherSource, 'manual');
+  });
+
+  test('a dive whose entry time changed meanwhile writes nothing', () async {
+    await insertDive('d1', weather: stored);
+
+    final wrote = await repository.replaceDiveConditions(
+      'd1',
+      fetchedForSiteId: null,
+      fetchedForEntryTime: entry.add(const Duration(hours: 1)),
+      windSpeed: 5.5,
+      source: WeatherSource.openMeteo,
+      fetchedAt: fetchedAt,
+    );
+
+    expect(wrote, isFalse);
+    expect((await readRow('d1')).windSpeed, 1.5);
   });
 
   test('a dive that is gone writes nothing', () async {
     final wrote = await repository.replaceDiveConditions(
       'missing',
+      fetchedForSiteId: null,
+      fetchedForEntryTime: entry,
       windSpeed: 5.5,
       source: WeatherSource.openMeteo,
       fetchedAt: fetchedAt,

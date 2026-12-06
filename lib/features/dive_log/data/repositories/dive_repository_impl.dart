@@ -1604,14 +1604,18 @@ class DiveRepository {
   /// Replaces a dive's weather with fetched conditions, for a dive the diver
   /// moved to another site and asked to have the weather there (#5427).
   ///
-  /// Every value the fetch returned overwrites the stored one; a value it did
-  /// not return keeps the stored one. Air temperature and surface pressure
-  /// are only filled when empty, as the manual fetch does: they are often the
-  /// dive computer's own readings. The description is never touched. The
-  /// source and fetch time are always stamped. Returns whether the dive was
-  /// there to write.
+  /// The fetched columns (wind, direction, cloud, precipitation, humidity,
+  /// code) are set to what the fetch returned, a missing value clearing the
+  /// stored one. Air temperature and surface pressure are only filled when
+  /// empty, as the manual fetch does: they are often the dive computer's own
+  /// readings. The description is never touched. The source and fetch time
+  /// are stamped with the write. Writes nothing when the dive is gone, or
+  /// when it no longer has [fetchedForSiteId] and [fetchedForEntryTime]
+  /// (saved again meanwhile). Returns whether it wrote.
   Future<bool> replaceDiveConditions(
     String diveId, {
+    required String? fetchedForSiteId,
+    required DateTime fetchedForEntryTime,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1629,21 +1633,30 @@ class DiveRepository {
           _db.dives,
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
+        // Saved again since the fetch was asked for, at another site or
+        // time: this weather is for a place the dive is no longer at.
+        if (row.siteId != fetchedForSiteId ||
+            (row.entryTime ?? row.diveDateTime) !=
+                fetchedForEntryTime.millisecondsSinceEpoch) {
+          return false;
+        }
 
-        Value<T> put<T extends Object>(T? incoming) =>
-            incoming == null ? const Value.absent() : Value(incoming);
         Value<T> fill<T extends Object>(T? current, T? incoming) =>
-            current == null ? put(incoming) : const Value.absent();
+            current == null && incoming != null
+            ? Value(incoming)
+            : const Value.absent();
 
         final now = DateTime.now().millisecondsSinceEpoch;
         await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
           DivesCompanion(
-            windSpeed: put(windSpeed),
-            windDirection: put(windDirection?.name),
-            cloudCover: put(cloudCover?.name),
-            precipitation: put(precipitation?.name),
-            humidity: put(humidity),
-            weatherCode: put(weatherCode),
+            // The new site's weather whole: a column the archive had
+            // nothing for is cleared, not left with the old site's value.
+            windSpeed: Value(windSpeed),
+            windDirection: Value(windDirection?.name),
+            cloudCover: Value(cloudCover?.name),
+            precipitation: Value(precipitation?.name),
+            humidity: Value(humidity),
+            weatherCode: Value(weatherCode),
             airTemp: fill(row.airTemp, airTemp),
             surfacePressure: fill(row.surfacePressure, surfacePressure),
             weatherSource: Value(source.name),

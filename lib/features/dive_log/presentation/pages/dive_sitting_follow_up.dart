@@ -228,7 +228,9 @@ class DiveSittingFollowUp {
   /// [buddyIds] the buddies it had before and after, [skippedRouteIds] the
   /// routes it could not link, [planLinksAdopted] the plan links it moved,
   /// [sitesLocated] the locations it gave sites. [replaceWeather] is the
-  /// diver's answer to [askToReplaceWeather], asked before the write.
+  /// diver's answer to [askToReplaceWeather], asked before the write;
+  /// [fetchSiteWeather] false leaves the weather alone (a new dive, whose
+  /// weather the create path fetches).
   Future<void> run({
     required Dive before,
     required Dive after,
@@ -240,6 +242,7 @@ class DiveSittingFollowUp {
     List<(String, String?)> planLinksAdopted = const [],
     Map<String, GeoPoint> sitesLocated = const {},
     bool replaceWeather = false,
+    bool fetchSiteWeather = true,
   }) async {
     await _guarded(
       'name the stretched trip',
@@ -299,7 +302,9 @@ class DiveSittingFollowUp {
         ),
       );
     }
-    _fetchSiteWeather(before, after, sitesLocated, replace: replaceWeather);
+    if (fetchSiteWeather) {
+      _fetchSiteWeather(before, after, sitesLocated, replace: replaceWeather);
+    }
     await _refreshCards(
       before,
       after,

@@ -88,6 +88,7 @@ void main() {
     required Dive after,
     Map<String, GeoPoint> sitesLocated = const {},
     bool replaceWeather = false,
+    bool fetchSiteWeather = true,
   }) async {
     await f.run(
       before: before,
@@ -97,6 +98,7 @@ void main() {
       mediaAfterCommit: const [],
       sitesLocated: sitesLocated,
       replaceWeather: replaceWeather,
+      fetchSiteWeather: fetchSiteWeather,
     );
     await tester.pump();
   }
@@ -111,6 +113,23 @@ void main() {
     expect(fetches.single.$1.id, 'dive-1');
     expect(fetches.single.$2, here);
     expect(fetches.single.$3, isFalse);
+  });
+
+  testWidgets('a new dive leaves its weather to the create path', (
+    tester,
+  ) async {
+    // NewDiveAfterCreate fetches a new dive's weather, and only when the
+    // diver gave it none: a second fetch here would race it and fill gaps
+    // in weather the diver typed.
+    final f = await followUp(tester);
+    await run(
+      tester,
+      f,
+      before: dive,
+      after: dive.copyWith(site: located),
+      fetchSiteWeather: false,
+    );
+    expect(fetches, isEmpty);
   });
 
   testWidgets('the diver asked to replace: the weather is replaced', (

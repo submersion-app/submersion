@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/presentation/pages/new_dive_after_create.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The session note holding the diver's answer to [askToReplaceWeather],
+/// asked before the save and read by it.
+const replaceSiteWeatherKey = 'dive.replaceSiteWeather';
 
 /// What a saved sitting does with the weather of a dive it moved to a
 /// located site (#5427).
@@ -63,9 +67,21 @@ bool shouldAskToReplaceWeather({required Dive stored, required Dive working}) {
   final now = working.site;
   if (was == null || now == null || was.id == now.id) return false;
   if (was.location == null || now.location == null) return false;
-  if (!NewDiveAfterCreate.hasWeather(stored)) return false;
+  if (!hasReplaceableWeather(stored)) return false;
   return !_weatherEdited(stored, working);
 }
+
+/// Whether [dive] holds weather a replace would overwrite: the fetched
+/// columns. The diver's own description is never replaced, so a dive with
+/// only that has nothing to ask about.
+bool hasReplaceableWeather(Dive dive) =>
+    dive.windSpeed != null ||
+    dive.windDirection != null ||
+    dive.cloudCover != null ||
+    dive.precipitation != null ||
+    dive.humidity != null ||
+    dive.weatherCode != null ||
+    dive.weatherFetchedAt != null;
 
 bool _weatherEdited(Dive stored, Dive working) =>
     stored.windSpeed != working.windSpeed ||
@@ -134,11 +150,17 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
           date: dive.dateTime,
           entryTime: dive.effectiveEntryTime,
         );
-    if (data == null) return false;
+    // An hour the archive has no values for yet (the last days) answers
+    // with an empty reading: that replaces nothing.
+    if (data == null || !_replacesAnything(data)) return false;
+    // A later save may have moved the dive again while this was fetched:
+    // the repository then writes nothing, and that save fetches its own.
     await ref
         .read(diveRepositoryProvider)
         .replaceDiveConditions(
           dive.id,
+          fetchedForSiteId: dive.site?.id,
+          fetchedForEntryTime: dive.effectiveEntryTime,
           windSpeed: data.windSpeed,
           windDirection: data.windDirection,
           cloudCover: data.cloudCover,
@@ -153,3 +175,14 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
     return true;
   },
 );
+
+/// Whether [data] holds any of the columns a replace writes. Air
+/// temperature and pressure are only ever filled, so a reading with nothing
+/// else would clear the dive's weather and put nothing in its place.
+bool _replacesAnything(WeatherData data) =>
+    data.windSpeed != null ||
+    data.windDirection != null ||
+    data.cloudCover != null ||
+    data.precipitation != null ||
+    data.humidity != null ||
+    data.weatherCode != null;
