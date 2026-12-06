@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
@@ -198,4 +199,44 @@ void main() {
       }
     });
   }
+
+  // A failed pick says what happened in the diver's words, never the raw
+  // exception (the #5422 snackbar read "Bad state: This implementation of
+  // ImagePickerPlatform requires a cameraDelegate ...").
+  testWidgets('a camera that cannot open says so, without the raw error', (
+    tester,
+  ) async {
+    final pick = await _pump(
+      tester,
+      (source) async =>
+          throw PlatformException(code: 'camera_access_denied', message: 'x'),
+    );
+
+    await tester.tap(find.text('pick'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.certifications_edit_photo_takePhoto));
+    await tester.pumpAndSettle();
+
+    expect(await pick.photo, isNull);
+    expect(find.text(l.common_camera_unavailable), findsOneWidget);
+    expect(find.textContaining('camera_access_denied'), findsNothing);
+  });
+
+  testWidgets('a pick that fails says so, without the raw error', (
+    tester,
+  ) async {
+    final pick = await _pump(
+      tester,
+      (source) async => throw StateError('picker exploded'),
+    );
+
+    await tester.tap(find.text('pick'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.certifications_edit_photo_chooseFromGallery));
+    await tester.pumpAndSettle();
+
+    expect(await pick.photo, isNull);
+    expect(find.text(l.common_photo_pickFailed), findsOneWidget);
+    expect(find.textContaining('picker exploded'), findsNothing);
+  });
 }

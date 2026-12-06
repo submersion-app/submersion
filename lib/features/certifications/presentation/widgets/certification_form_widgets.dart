@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
@@ -110,15 +112,30 @@ Future<Uint8List?> pickCertificationCardPhoto(
       return null;
     }
     return encoded.bytes;
-  } catch (e) {
+  } catch (e, stackTrace) {
+    // The raw error goes to the log, never to the diver: a snackbar once read
+    // "Bad state: This implementation of ImagePickerPlatform requires a
+    // cameraDelegate" (issue #5422). Only a camera failure (a denied
+    // permission, image_picker's camera_access_denied) has a camera story.
+    _log.error(
+      'Could not pick a certification card photo',
+      error: e,
+      stackTrace: stackTrace,
+    );
     messenger.showSnackBar(
       SnackBar(
-        content: Text(l10n.certifications_edit_snackBar_errorPhoto('$e')),
+        content: Text(
+          e is PlatformException && source == ImageSource.camera
+              ? l10n.common_camera_unavailable
+              : l10n.common_photo_pickFailed,
+        ),
       ),
     );
     return null;
   }
 }
+
+const _log = LoggerService('CertificationCardPhoto');
 
 /// One side of the card: its photo with a remove button, or a place to add
 /// one.

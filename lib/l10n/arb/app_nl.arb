@@ -1316,7 +1316,6 @@
   "certifications_edit_photo_chooseFromGallery": "Kies uit galerij",
   "certifications_edit_photo_removeTooltip": "{label}-foto verwijderen",
   "certifications_edit_photo_takePhoto": "Foto maken",
-  "certifications_edit_snackBar_errorPhoto": "Fout bij kiezen van foto: {error}",
   "certifications_edit_validation_certificationOrTitleRequired": "Kies een certificering of voer een titel in",
   "certifications_list_button_retry": "Opnieuw proberen",
   "certifications_list_empty_button": "Voeg je eerste certificering toe",

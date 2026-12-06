@@ -5003,11 +5003,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'Prendre une photo';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Erreur de sélection de la photo : $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'Choisissez une certification ou saisissez un titre';
 
