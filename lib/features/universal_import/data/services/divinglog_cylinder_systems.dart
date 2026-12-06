@@ -41,7 +41,9 @@ abstract final class DivingLogCylinderSystems {
         t.systemCode ?? (t.tankId == 0 ? logbookCode : null),
     ];
     final logbookOnTank = raw.tanks.any((t) => t.tankId == 0);
-    final allCodes = [...codes, if (!logbookOnTank) logbookCode];
+    // The Logbook code counts even when a Tank row 0 has a code of its own:
+    // it is the dive's System, and the one Subsurface reads the mode from.
+    final allCodes = [...codes, logbookCode];
 
     final mode = allCodes.contains(_ccr)
         ? DiveMode.ccr
@@ -65,7 +67,12 @@ abstract final class DivingLogCylinderSystems {
       if (unmapped != null) notes.add('Cylinder ${i + 1} system$unmapped');
     }
     if (!logbookOnTank) {
-      final unmapped = _unmapped(logbookCode);
+      // No cylinder carries this code, so a role it names has nowhere to go.
+      final unmapped = switch (logbookCode) {
+        _bailout => ': Bailout',
+        _sidemount => ': Sidemount',
+        _ => _unmapped(logbookCode),
+      };
       if (unmapped != null) notes.add('System$unmapped');
     }
     return notes;

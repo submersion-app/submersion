@@ -199,6 +199,37 @@ void main() {
     expect(_roles(dive), ['bailout', 'oxygenSupply']);
   });
 
+  test('the Logbook system sets the mode even when Tank row 0 has its own '
+      'code', () async {
+    final dive = await _dive(
+      _logbook(
+        primarySystem: '2',
+        primaryO2: 21,
+        primaryInTankTable: true,
+        primaryTankRowSystem: 0,
+        extras: [(o2: 32, system: 6)],
+      ),
+    );
+    expect(dive['diveMode'], 'ccr');
+    expect(_roles(dive), [null, 'bailout']);
+  });
+
+  for (final (code, label) in [('6', 'Bailout'), ('4', 'Sidemount')]) {
+    test('a $label system with no cylinder to carry it is kept in the '
+        'notes', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: code,
+          primaryO2: null,
+          extras: [(o2: 32, system: 0)],
+        ),
+      );
+      expect(dive['diveMode'], isNull);
+      expect(_roles(dive), [null]);
+      expect(dive['notes'], 'System: $label');
+    });
+  }
+
   test('gauge mode from the computer settings is kept', () async {
     final dive = await _dive(
       _logbook(
