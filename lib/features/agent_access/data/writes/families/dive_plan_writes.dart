@@ -224,8 +224,8 @@ class DivePlanWrites extends WritableEntry {
   }
 
   /// Whose plan this is, for its summary and its planned dive: [ownerId],
-  /// which a create and a plan in a series have, else the active diver, as
-  /// the planner computes a plan on its own.
+  /// the diver who saved it (issue #4074), else the active diver for a plan
+  /// saved before plans had owners, as the planner computes one.
   Future<String?> _plannedOwner(String? ownerId) async =>
       ownerId ?? await _r.activeDiverId?.call();
 

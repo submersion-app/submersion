@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' as db;
-import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/divers/data/repositories/diver_owned_rows.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
@@ -55,8 +54,8 @@ void main() {
     await addDiver('diver-b');
   });
 
-  tearDown(() {
-    DatabaseService.instance.resetForTesting();
+  tearDown(() async {
+    await tearDownTestDatabase();
   });
 
   group('savePlan owner', () {
@@ -97,6 +96,12 @@ void main() {
       await repository.savePlan(captured);
 
       expect(await storedOwner('p1'), 'diver-a');
+    });
+    test('a first save naming a deleted diver is saved unowned', () async {
+      final stored = await repository.savePlan(plan('p1', diverId: 'gone'));
+
+      expect(await storedOwner('p1'), isNull);
+      expect(stored.diverId, isNull);
     });
   });
 
