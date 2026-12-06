@@ -152,7 +152,8 @@ review is in #5404; no separate issue for this part.
    and exactly one active row in the subscription. `ManifestDuplicateMerger`
    carries over, never overwriting the twin:
    - species tags; a confirmed tag confirms the twin's app tag of the same
-     species; the sighting link only when both rows are on the same dive;
+     species; the sighting link only when both rows are on the same dive,
+     filling a twin's tag that has none and never replacing its own;
    - people by the rule every writer keeps (`isDuplicatePersonTag`): a
      person or video moment the twin lacks is added, and a box only fills a
      tag of the twin's that has none; tags and gear;
@@ -164,8 +165,10 @@ review is in #5404; no separate issue for this part.
      Species to review does. The crops of identifications named now are
      moved to sync.
    Each pair is read again and merged in its own transaction, the missing
-   row removed through Unlink's path, all as one History entry "Repaired
-   media links".
+   row removed through Unlink's path as a held delete (a final one waits
+   for a running species analysis, which writes outside the transaction),
+   all as one History entry "Repaired media links". The held deletes are
+   drained once the merges commit.
 
 ### Decisions
 

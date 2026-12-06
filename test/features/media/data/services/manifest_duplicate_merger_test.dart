@@ -467,6 +467,90 @@ void main() {
     expect((await media.getMediaById('new'))!.caption, isNull);
   });
 
+  group('sighting links on the same dive', () {
+    setUp(
+      () => insertTestSighting(id: 's1', diveId: 'd1', speciesId: 'sp_tang'),
+    );
+
+    test('fill the twin\'s confirmed tag that has none', () async {
+      final p = await pair(twinDive: 'd1');
+      await species.addTag(
+        mediaId: 'old',
+        speciesId: 'sp_tang',
+        sightingId: 's1',
+      );
+      await species.addTag(mediaId: 'new', speciesId: 'sp_tang');
+
+      await merger.merge([p]);
+
+      expect((await species.findTag('new', 'sp_tang'))!.sightingId, 's1');
+    });
+
+    test('fill the twin\'s app tag that has none, with the mark of the '
+        'sighting the app made', () async {
+      final p = await pair(twinDive: 'd1');
+      await species.addTag(
+        mediaId: 'old',
+        speciesId: 'sp_tang',
+        sightingId: 's1',
+        unconfirmed: true,
+        createdSighting: true,
+      );
+      await species.addTag(
+        mediaId: 'new',
+        speciesId: 'sp_tang',
+        unconfirmed: true,
+      );
+
+      await merger.merge([p]);
+
+      final tag = (await species.findTag('new', 'sp_tang'))!;
+      expect(tag.sightingId, 's1');
+      expect(tag.createdSighting, isTrue);
+    });
+
+    test('leave a link the twin has', () async {
+      await insertTestSighting(id: 's2', diveId: 'd1', speciesId: 'sp_tang');
+      final p = await pair(twinDive: 'd1');
+      await species.addTag(
+        mediaId: 'old',
+        speciesId: 'sp_tang',
+        sightingId: 's1',
+      );
+      await species.addTag(
+        mediaId: 'new',
+        speciesId: 'sp_tang',
+        sightingId: 's2',
+        unconfirmed: true,
+      );
+
+      await merger.merge([p]);
+
+      final tag = (await species.findTag('new', 'sp_tang'))!;
+      expect(tag.sightingId, 's2');
+      expect(tag.unconfirmed, isFalse);
+    });
+  });
+
+  test('the held deletes are drained once, after the merges commit', () async {
+    final events = <String>[];
+    final draining = ManifestDuplicateMerger(
+      unlink: (ids) async {
+        events.add('unlink ${ids.join()}');
+        await MediaRepository().deleteMultipleMedia(ids);
+      },
+      afterCommit: () async => events.add('drain'),
+    );
+    final p = await pair();
+
+    expect(await draining.merge([p]), 1);
+    expect(events, ['unlink old', 'drain']);
+
+    events.clear();
+    expect(await draining.merge(const []), 0);
+    expect(events, isEmpty);
+  });
+
   test('nothing to merge writes nothing', () async {
     await changeLog.settleAll();
     await db.customStatement('DELETE FROM change_log_operations');

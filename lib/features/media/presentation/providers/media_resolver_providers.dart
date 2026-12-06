@@ -47,6 +47,7 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart'
     show identificationCropStoreProvider;
@@ -404,8 +405,16 @@ final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
     // Rows earlier polls duplicated are merged by the device that polls,
     // removed as Unlink removes them (issue #5404).
     mergeDuplicates: (pairs) => ManifestDuplicateMerger(
-      unlink: (ids) =>
-          ref.read(mediaUnlinkServiceProvider).unlinkEverywhere(ids),
+      // Inside each pair's transaction: a held delete, as a dive's sitting
+      // uses, since a final one waits for a running species analysis that
+      // writes outside the transaction. Drained once the merges commit.
+      unlink: (ids) async {
+        final unlink = ref.read(mediaUnlinkServiceProvider);
+        await (unlink.deleteMediaHeld ?? unlink.deleteMedia)(ids);
+        await ref.read(gearPhotoRepositoryProvider).clearCoversNaming(ids);
+      },
+      afterCommit: () async =>
+          ref.read(mediaUnlinkServiceProvider).drainDeletes?.call(),
       // A dismissal carried over takes the app's tag as Species to review
       // does, and the twin's crops named now sync (issue #4876).
       rejectAppTag: (mediaId, speciesId) => ref

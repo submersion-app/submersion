@@ -63,6 +63,7 @@ String mergedPersonTagId(String twinId, String person, int? positionMs) =>
 class ManifestDuplicateMerger {
   ManifestDuplicateMerger({
     required Future<void> Function(List<String> mediaIds) unlink,
+    Future<void> Function()? afterCommit,
     Future<void> Function(String mediaId, String speciesId)? rejectAppTag,
     Future<void> Function(String mediaId, List<String> identificationIds)?
     promoteCrops,
@@ -74,6 +75,7 @@ class ManifestDuplicateMerger {
     MediaIdentificationRepository? identifications,
     AppDatabase? Function()? database,
   }) : _unlink = unlink,
+       _afterCommit = afterCommit,
        _promoteCrops = promoteCrops,
        _media = media ?? MediaRepository(),
        _species = species ?? MediaSpeciesRepository(),
@@ -101,7 +103,14 @@ class ManifestDuplicateMerger {
   /// analysed from the same photo, so the same animal's boxes nearly match.
   static const sameAnimalOverlap = 0.5;
 
+  /// Removes the missing rows inside a pair's transaction, so it must be a
+  /// delete that can still roll back and never waits on work writing
+  /// outside it (a held delete, as a dive's sitting uses).
   final Future<void> Function(List<String> mediaIds) _unlink;
+
+  /// Runs once the merges have committed, when any row was removed: lets
+  /// the media store take what the held deletes queued.
+  final Future<void> Function()? _afterCommit;
 
   /// Removes the app's tag of a species, with what it created, as
   /// dismissing it on Species to review does.
@@ -153,6 +162,14 @@ class ManifestDuplicateMerger {
         return count;
       },
     );
+    final afterCommit = _afterCommit;
+    if (afterCommit != null && merged > 0) {
+      try {
+        await afterCommit();
+      } on Object catch (e) {
+        _log.debug('Could not drain the merged rows\' deletes', error: e);
+      }
+    }
     // Files, so only once the rows they belong to are written for good.
     final promote = _promoteCrops;
     if (promote != null) {
@@ -203,23 +220,38 @@ class ManifestDuplicateMerger {
   }) async {
     for (final tag in await _species.getTagsForMedia(missing.id)) {
       final had = await _species.findTag(twin.id, tag.speciesId);
+      // The sighting link means something only on the dive it was made on.
+      final carried = sameDive ? tag.sightingId : null;
       if (had == null) {
         await _species.addTag(
           id: mergedSpeciesTagId(twin.id, tag.speciesId),
           mediaId: twin.id,
           speciesId: tag.speciesId,
-          sightingId: sameDive ? tag.sightingId : null,
+          sightingId: carried,
           unconfirmed: tag.unconfirmed,
-          createdSighting: sameDive && tag.createdSighting,
+          createdSighting: carried != null && tag.createdSighting,
           createdSpecies: tag.createdSpecies,
         );
-      } else if (had.unconfirmed && !tag.unconfirmed) {
+        continue;
+      }
+      // The twin's own link stays; the missing row's fills one it lacks.
+      final linked = had.sightingId ?? carried;
+      if (had.unconfirmed && !tag.unconfirmed) {
         await _species.confirmTag(
           mediaId: twin.id,
           speciesId: tag.speciesId,
-          sightingId: sameDive ? tag.sightingId : null,
+          sightingId: had.sightingId == null ? carried : null,
         );
-      } else if (had.unconfirmed && tag.unconfirmed) {
+        continue;
+      }
+      if (had.sightingId == null && carried != null) {
+        await _species.setTagSighting(
+          mediaId: twin.id,
+          speciesId: tag.speciesId,
+          sightingId: carried,
+        );
+      }
+      if (had.unconfirmed && tag.unconfirmed) {
         // Both are the app's: what the missing row's tag created goes with
         // the twin's, so rejecting it there takes that too.
         await _species.handOverCreatedMarks(
@@ -228,7 +260,7 @@ class ManifestDuplicateMerger {
           sighting:
               tag.createdSighting &&
               tag.sightingId != null &&
-              had.sightingId == tag.sightingId,
+              linked == tag.sightingId,
           species: tag.createdSpecies,
         );
       }
