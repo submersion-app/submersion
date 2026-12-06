@@ -456,7 +456,7 @@ class DivingLogDbReader {
     final selectList = caps.selectList('Tank', [
       ..._tankColumns,
       'Tanktype',
-      if (isDiveMate) ..._diveMateTankColumns,
+      if (isDiveMate) ..._diveMateTankColumns else 'SupplyType',
     ]);
     final table = caps.actualTable('Tank')!;
     final tankId = caps.actualColumn('Tank', 'TankID');
@@ -483,6 +483,7 @@ class DivingLogDbReader {
           o2Percent: rowDouble(row, 'O2'),
           hePercent: rowDouble(row, 'He'),
           isDouble: (rowInt(row, 'DblTank') ?? 0) > 0,
+          systemCode: isDiveMate ? null : rowInt(row, 'SupplyType'),
           diveMate: isDiveMate
               ? DiveMateTankExtras(
                   name: rowString(row, 'Name'),
