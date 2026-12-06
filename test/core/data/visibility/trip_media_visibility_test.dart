@@ -1,0 +1,97 @@
+import 'package:drift/drift.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
+import 'package:submersion/core/database/database.dart';
+
+import '../../../helpers/test_database.dart';
+
+/// A photo on a trip itself (issue #1746) shows to a profile only where its
+/// trip does: owned, shared with everyone or with that profile, and not
+/// hidden. Every other row passes. Both forms, Drift and raw SQL, agree.
+void main() {
+  late AppDatabase db;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    await db.customStatement(
+      'INSERT INTO divers (id, name, created_at, updated_at) VALUES '
+      "('a', 'Ana', 0, 0), ('b', 'Ben', 0, 0), ('c', 'Cy', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO trips (id, name, start_date, end_date, diver_id, '
+      'is_shared, created_at, updated_at) VALUES '
+      "('own', 'Own', 0, 1, 'a', 0, 0, 0), "
+      "('all', 'All', 0, 1, 'a', 1, 0, 0), "
+      "('hid', 'Hidden', 0, 1, 'b', 0, 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO trip_shares (id, trip_id, diver_id, created_at) '
+      "VALUES ('s', 'own', 'c', 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO trip_hides (id, trip_id, diver_id, created_at) '
+      "VALUES ('h', 'hid', 'b', 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+      "VALUES ('dv', 0, 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO media (id, file_path, file_type, created_at, updated_at, '
+      'trip_id, dive_id) VALUES '
+      "('m-own', 'a', 'photo', 1, 1, 'own', NULL), "
+      "('m-all', 'b', 'photo', 1, 1, 'all', NULL), "
+      "('m-hid', 'c', 'photo', 1, 1, 'hid', NULL), "
+      "('m-loose', 'd', 'photo', 1, 1, NULL, NULL), "
+      "('m-dive', 'e', 'photo', 1, 1, NULL, 'dv')",
+    );
+  });
+  tearDown(tearDownTestDatabase);
+
+  Future<Set<String>> drift(String? diverId) async {
+    final m = db.media;
+    final rows =
+        await (db.selectOnly(m)
+              ..addColumns([m.id])
+              ..where(VisibilityFilter.tripMediaVisibleTo(db, m, diverId)))
+            .get();
+    return {for (final r in rows) r.read(m.id)!};
+  }
+
+  Future<Set<String>> sql(String diverId) async {
+    final rows = await db
+        .customSelect(
+          'SELECT m.id AS id FROM media m '
+          'WHERE ${VisibilityFilter.tripMediaVisibleSql('m', '?')}',
+          variables: [Variable.withString(diverId)],
+        )
+        .get();
+    return {for (final r in rows) r.read<String>('id')};
+  }
+
+  const everyone = {'m-loose', 'm-dive', 'm-all'};
+
+  for (final (name, read) in [
+    ('Drift', (String d) => drift(d)),
+    ('SQL', (String d) => sql(d)),
+  ]) {
+    group(name, () {
+      test('the owner sees its trip photos', () async {
+        expect(await read('a'), {...everyone, 'm-own'});
+      });
+
+      test('a profile it is shared with sees them', () async {
+        expect(await read('c'), {...everyone, 'm-own'});
+      });
+
+      test('a profile that hid the trip does not', () async {
+        expect(await read('b'), everyone);
+      });
+    });
+  }
+
+  test('no profile sees everything', () async {
+    expect(await drift(null), {...everyone, 'm-own', 'm-hid'});
+  });
+}

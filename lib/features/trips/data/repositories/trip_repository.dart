@@ -388,6 +388,7 @@ class TripRepository {
         // The photos on the trip itself (issue #1746), read before the
         // delete clears their link; a side trip's moved to its parent above.
         mediaPlan = await planTripMediaCascade(_db, [id]);
+        await clearTripMediaLinks(_db, _syncRepository, mediaPlan);
         // Every profile's dives lose the trip, stamped and marked pending.
         await clearDiveTripLinks(_db, _syncRepository, [id], now: now);
         // Its documents go with it, tombstoned (issue #2613).
@@ -400,7 +401,6 @@ class TripRepository {
 
       await applyTripMediaCascade(
         db: _db,
-        sync: _syncRepository,
         coordinator: _mediaDeletionCoordinator,
         plan: mediaPlan,
       );
@@ -558,7 +558,9 @@ class TripRepository {
     required DateTime startDate,
     required DateTime endDate,
     required String diverId,
-  }) => findTripCandidateDives(
+    // async, so a database that is not open fails the future rather than
+    // throwing at the call.
+  }) async => findTripCandidateDives(
     _db,
     tripId: tripId,
     startDate: startDate,

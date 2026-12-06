@@ -77,10 +77,8 @@ class MediaLibraryRepository {
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
     final m = _db.media;
-    final tripRow = m.diveId.isNull() & m.tripId.isNotNull();
     return (m.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
-        (tripRow.not() |
-            VisibilityFilter.visibleTripIds(_db, m.tripId, diverId));
+        VisibilityFilter.tripMediaVisibleTo(_db, m, diverId);
   }
 
   /// Rows attached to any of [kinds] (issue #4224), by the row's own links in

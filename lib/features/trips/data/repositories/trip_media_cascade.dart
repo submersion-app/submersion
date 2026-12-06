@@ -24,27 +24,48 @@ Future<MediaCascadePlan> planTripMediaCascade(
   List<String> tripIds,
 ) => planMediaCascade(db, DyingMediaParents(tripIds: tripIds.toSet()));
 
-/// Applies [plan] after the deletion commits, never inside it: the
-/// coordinator's queue lives in another database. Failures are logged, not
-/// rethrown, as for a diver: the trip is gone and cannot be restored, and a
-/// doomed row the delete misses is recoverable (the orphan sweep collects
-/// it).
+/// Clears the dying trips' links from the photos on them, inside the
+/// deleting transaction and before the trips go, so no row is left naming a
+/// deleted trip whatever happens after the commit. An upgraded database adds
+/// `trip_id` with no foreign key, so the trips' delete clears nothing there
+/// (issue #1746).
+///
+/// A survivor's link is cleared, stamped and marked pending, so peers take
+/// the unlink. A doomed row's is cleared with no stamp, as SET NULL would:
+/// it dies after the commit ([applyTripMediaCascade]), and should that
+/// delete not run, the row is linked to nothing and the orphan sweep
+/// collects it.
+Future<void> clearTripMediaLinks(
+  AppDatabase db,
+  SyncRepository sync,
+  MediaCascadePlan plan,
+) async {
+  await unlinkMediaFromDeletedParents(db, sync, plan.survivors);
+  final tripIds = plan.parents.tripIds.toList();
+  for (var i = 0; i < tripIds.length; i += mediaCascadeIdChunk) {
+    final chunk = tripIds.sublist(
+      i,
+      i + mediaCascadeIdChunk < tripIds.length
+          ? i + mediaCascadeIdChunk
+          : tripIds.length,
+    );
+    await (db.update(db.media)..where((m) => m.tripId.isIn(chunk))).write(
+      const MediaCompanion(tripId: Value(null)),
+    );
+  }
+}
+
+/// Deletes the rows [plan] dooms after the deletion commits, never inside
+/// it: the coordinator's queue lives in another database. Failures are
+/// logged, not rethrown, as for a diver: the trip is gone and cannot be
+/// restored, and a doomed row the delete misses is recoverable (the orphan
+/// sweep collects it, its trip link already cleared by
+/// [clearTripMediaLinks]).
 Future<void> applyTripMediaCascade({
   required AppDatabase db,
-  required SyncRepository sync,
   required MediaDeletionCoordinator coordinator,
   required MediaCascadePlan plan,
 }) async {
-  try {
-    await unlinkMediaFromDeletedParents(db, sync, plan.survivors);
-  } catch (e, stackTrace) {
-    _log.error(
-      'Deleted a trip, but could not publish the unlinks of its photos',
-      error: e,
-      stackTrace: stackTrace,
-    );
-  }
-
   final List<MediaItem> doomed;
   try {
     doomed = await recheckDoomed(db, plan);

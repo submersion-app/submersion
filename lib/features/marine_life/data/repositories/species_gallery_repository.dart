@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -97,8 +98,10 @@ class SpeciesGalleryRepository {
         AND sc.identification_id IS NULL
         AND sc.media_id IS NOT NULL
         AND (m.dive_id IS NULL OR d.diver_id = ?)
+        AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}
     ''',
           variables: [
+            Variable.withString(diverId),
             Variable.withString(diverId),
             Variable.withString(diverId),
           ],
@@ -120,7 +123,8 @@ class SpeciesGalleryRepository {
   }) async {
     final diverClause = diverId == null
         ? ''
-        : 'AND (m.dive_id IS NULL OR d.diver_id = ?)';
+        : 'AND (m.dive_id IS NULL OR d.diver_id = ?) '
+              'AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}';
     final speciesClause = speciesId == null
         ? ''
         : 'AND mi.decided_species_id = ?';
@@ -174,7 +178,11 @@ class SpeciesGalleryRepository {
       ORDER BY taken_at DESC, id ASC
     ''',
           variables: [
-            if (diverId != null) Variable.withString(diverId),
+            // The dive and the trip halves of the diver clause.
+            if (diverId != null) ...[
+              Variable.withString(diverId),
+              Variable.withString(diverId),
+            ],
             if (speciesId != null) Variable.withString(speciesId),
             if (lifeListOnly && diverId != null) Variable.withString(diverId),
             if (coverOf != null) Variable.withString(coverOf),

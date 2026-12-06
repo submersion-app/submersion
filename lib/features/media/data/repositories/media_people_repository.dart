@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -311,7 +312,8 @@ class MediaPeopleRepository {
 
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
-    return _db.media.diveId.isNull() | _db.dives.diverId.equals(diverId);
+    return (_db.media.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+        VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId);
   }
 
   Future<bool> _isVideo(String mediaId) async {

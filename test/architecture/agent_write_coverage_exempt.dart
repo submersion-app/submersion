@@ -497,6 +497,7 @@ final exempt = <String, String>{
   // step of the trip delete an agent already makes.
   for (final method in const [
     'lib/features/trips/data/repositories/trip_media_cascade.dart:applyTripMediaCascade',
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:clearTripMediaLinks',
   ])
     method: 'a deletion cascade step of deleteTrip, not a write of its own',
 };

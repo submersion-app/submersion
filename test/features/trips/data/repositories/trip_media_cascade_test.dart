@@ -117,6 +117,25 @@ void main() {
     expect(await isTombstoned(id), isTrue);
   });
 
+  test('with no trip foreign key and a failed delete, no photo is left on '
+      'the deleted trip', () async {
+    // An upgraded database adds trip_id with no foreign key, so nothing
+    // clears it when the trip goes; the post-commit delete may not run.
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+    await trip('t1');
+    await site('s1');
+    final doomed = await photo(tripId: 't1');
+    final kept = await photo(tripId: 't1', siteId: 's1');
+    await TripRepository(
+      mediaDeletionCoordinator: _FailingCoordinator(),
+    ).deleteTrip('t1');
+
+    // The trip-only photo has no link left, so the orphan sweep collects it.
+    expect((await read(doomed))?.tripId, isNull);
+    expect((await read(kept))!.tripId, isNull);
+    expect(await isPending(kept), isTrue);
+  });
+
   test('a trip photo with a site survives with trip_id cleared and a pending '
       'mark', () async {
     await trip('t1');
@@ -215,4 +234,21 @@ void main() {
     // Deleted with its parent, the side trip's photos go too.
     expect(await countTripOnlyMedia(db, ['t1', 'c']), 3);
   });
+}
+
+/// A coordinator whose delete fails, as a crash after the commit would leave
+/// it undone.
+class _FailingCoordinator extends MediaDeletionCoordinator {
+  _FailingCoordinator()
+    : super(
+        mediaRepository: MediaRepository(),
+        queue: () => throw StateError('no queue'),
+      );
+
+  @override
+  Future<void> deleteMediaItems(
+    List<MediaItem> items, {
+    bool Function(MediaData row)? keepIf,
+    bool holdRemoteDelete = false,
+  }) => throw StateError('the delete did not run');
 }

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -224,7 +225,10 @@ class MediaSpeciesRepository {
       final mine =
           _db.selectOnly(m).join([leftOuterJoin(d, d.id.equalsExp(m.diveId))])
             ..addColumns([m.id])
-            ..where(m.diveId.isNull() | d.diverId.equals(diverId));
+            ..where(
+              (m.diveId.isNull() | d.diverId.equals(diverId)) &
+                  VisibilityFilter.tripMediaVisibleTo(_db, m, diverId),
+            );
       query.where((t) => t.mediaId.isInQuery(mine));
     }
     return (await query.get()).map(_tagFromRow).toList();
@@ -535,7 +539,8 @@ class MediaSpeciesRepository {
   }) async {
     if (speciesIds != null && speciesIds.isEmpty) return const {};
     final diverClause = diverId != null
-        ? 'AND (m.dive_id IS NULL OR d.diver_id = ?)'
+        ? 'AND (m.dive_id IS NULL OR d.diver_id = ?) '
+              'AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}'
         : '';
     final speciesClause = speciesIds == null
         ? ''
@@ -557,7 +562,11 @@ class MediaSpeciesRepository {
       ) WHERE rn = 1
     ''',
           variables: [
-            if (diverId != null) Variable.withString(diverId),
+            // The dive and the trip halves of the diver clause.
+            if (diverId != null) ...[
+              Variable.withString(diverId),
+              Variable.withString(diverId),
+            ],
             ...?speciesIds?.map(Variable.withString),
           ],
         )
@@ -613,7 +622,8 @@ class MediaSpeciesRepository {
 
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
-    return _db.media.diveId.isNull() | _db.dives.diverId.equals(diverId);
+    return (_db.media.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+        VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId);
   }
 
   Future<MediaSpecy?> _findTag(String mediaId, String speciesId) =>
