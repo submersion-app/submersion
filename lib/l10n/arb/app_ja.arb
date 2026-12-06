@@ -922,7 +922,7 @@
   "backup_retention_removedOld": "{count, plural, other{古いバックアップを {count} 件削除しました}}",
   "backup_schedule_retention_preMigrationNote": "アプリ更新前のバックアップは数えません。最新の {count} 件が保持されます。",
   "backup_section_history": "履歴",
-  "backup_section_storage": "保存",
+  "backup_section_storage": "ストレージ",
   "backup_status_lastBackup": "前回のバックアップ：{time}",
   "backup_time_daysAgo": "{count}日前",
   "backup_time_hoursAgo": "{count}時間前",

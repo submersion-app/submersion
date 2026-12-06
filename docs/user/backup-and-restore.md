@@ -33,7 +33,8 @@ it, in order:
 - **Back up now** makes a backup straight away. It asks for an optional note
   first.
 - **Restore from a file** (see below).
-- **History**, then **Advanced**.
+- **Storage**, **Password protection**, **Set-aside databases** (only when
+  a restore set one aside), and **History** last.
 
 ## The copy off this device
 
@@ -89,26 +90,16 @@ every device that shares your library.
 
 Without sync, the backup is simply restored and the choice is not shown.
 
-## History
-
-**History** lists your backups, each with its date, dive and site counts, and
-size. From the list you can restore or delete a backup, and **Pin backup** keeps
-one from being removed automatically. Unpinned backups are cleaned up according
-to **Keep the last {n} backups**.
-
-A backup whose only copy is in an account the copy no longer goes to stays in
-the list. Deleting it leaves that copy where it is, and restoring it asks you
-to choose that account for the copy first.
-
-## Advanced
+## Storage
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
 | **Keep the last {n} backups** | 5, 10, 15, 20 or 30; older unpinned backups are removed. Lowering the number lists the backups that would go and removes them right away once you confirm; **Cancel** keeps the old number. Backups saved before an app upgrade are not counted (see below). Shows how much space your backups use. | 10 |
 | **Backup folder on this device** | **Default location**, or a folder you choose with **Change**; **Use default** goes back. Choosing a folder never turns the copy off, and both can be on. | Default location |
 | **Save a backup file** | A sheet with an optional note, **Save to a folder** (a folder, a cloud drive or a connected disk) and **Share** (the system share sheet; not on Windows and Linux). | |
-| **Password protection** | Encrypts backup files (see below). | Off |
-| **Set-aside databases** | Database copies a restore set aside, when there are any. | |
+
+**Set-aside databases** appears below **Password protection** only when a
+restore set a database copy aside.
 
 Automatic backups are off until you turn them on.
 
@@ -128,6 +119,17 @@ stays a plain copy of your database.
 
 Backup encryption is separate from [end-to-end encryption](encrypted-sync.md) of
 your synced library and from the database encryption in **App Security**.
+
+## History
+
+**History** lists your backups, each with its date, dive and site counts, and
+size. From the list you can restore or delete a backup, and **Pin backup** keeps
+one from being removed automatically. Unpinned backups are cleaned up according
+to **Keep the last {n} backups**.
+
+A backup whose only copy is in an account the copy no longer goes to stays in
+the list. Deleting it leaves that copy where it is, and restoring it asks you
+to choose that account for the copy first.
 
 ## Automatic backup before app upgrades
 

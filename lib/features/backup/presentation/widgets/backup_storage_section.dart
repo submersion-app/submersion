@@ -32,8 +32,10 @@ class BackupStorageSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Spaced like the Password protection and History headings, the
+        // groups it now sits beside on the page (issue #5412).
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: buildSettingsSectionHeader(
             context,
             l10n.backup_section_storage,

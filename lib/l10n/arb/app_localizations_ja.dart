@@ -3057,7 +3057,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_section_history => '履歴';
 
   @override
-  String get backup_section_storage => '保存';
+  String get backup_section_storage => 'ストレージ';
 
   @override
   String backup_status_lastBackup(String time) {
