@@ -344,6 +344,8 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     final depth = readNumber(_depthController.text);
     final duration = readNumber(_durationController.text, integer: true);
     if (depth is! NumberValue || duration is! NumberValue) return null;
+    // A hold at the surface is no part of the dive's gas.
+    if (depth.value <= 0) return null;
     final level = units.depthToMeters(depth.value) == widget.startDepth;
     if (!level && !_splitAtConfiguredRate) return null;
     return (

@@ -7,6 +7,8 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_editor.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
+import 'package:submersion/features/planner/domain/services/max_segment_duration.dart';
+import 'package:submersion/features/planner/presentation/providers/max_segment_duration_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -327,5 +329,74 @@ void main() {
     expect(saved!.diveModeOverride, PlanMode.oc);
     expect(saved!.id, 's1');
     expect(saved!.order, 3);
+  });
+
+  group('max duration hint (#5426)', () {
+    Widget hintHarness({
+      required PlanSegment? segment,
+      double startDepth = 0,
+      void Function(MaxDurationRequest)? onRequest,
+    }) => testApp(
+      overrides: [
+        settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        maxSegmentDurationProvider.overrideWith((ref, request) async {
+          onRequest?.call(request);
+          return const MaxSegmentDuration(
+            status: MaxSegmentDurationStatus.found,
+            maxMinutes: 42,
+            limit: SegmentGasBreach(SegmentGasLimit.reserve, 't1'),
+          );
+        }),
+      ],
+      child: SegmentEditor(
+        segment: segment,
+        startDepth: startDepth,
+        availableTanks: const [tank],
+        onSave: (_) {},
+      ),
+    );
+
+    const level = PlanSegment(
+      id: 's1',
+      targetDepth: 20,
+      durationSeconds: 600,
+      tankId: 't1',
+      gasMix: GasMix(),
+    );
+
+    testWidgets('a level segment shows the maximum and Apply fills it in', (
+      tester,
+    ) async {
+      MaxDurationRequest? asked;
+      await tester.pumpWidget(
+        hintHarness(
+          segment: level,
+          startDepth: 20,
+          onRequest: (r) => asked = r,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(asked!.segment.id, 's1');
+      expect(asked!.isNew, isFalse);
+      expect(find.textContaining('Max. 42 min'), findsOneWidget);
+
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(controllerAt(tester, 1).text, '42');
+    });
+
+    testWidgets('a leg stretched across a depth change shows none', (
+      tester,
+    ) async {
+      await tester.pumpWidget(hintHarness(segment: level));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Max.'), findsNothing);
+    });
+
+    testWidgets('a new segment at the surface shows none', (tester) async {
+      await tester.pumpWidget(hintHarness(segment: null));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Max.'), findsNothing);
+    });
   });
 }
