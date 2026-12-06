@@ -117,6 +117,31 @@ void main() {
     expect(notifier.autoRuns, [true]);
   });
 
+  test('an auto sync queued behind the one in flight when the hold is taken '
+      'waits too', () async {
+    final (container, notifier) = await makeContainer();
+    notifier.debugQueueSync(auto: true);
+
+    final hold = container.read(autoSyncHoldsProvider).hold();
+    expect(notifier.debugQueuedSyncAuto, isNull);
+    await pastDebounce();
+    expect(notifier.autoRuns, isEmpty);
+
+    hold.release();
+    await pastDebounce();
+    expect(notifier.autoRuns, [true]);
+  });
+
+  test('a queued run with a manual press among its requests is left to run '
+      'when the hold is taken', () async {
+    final (container, notifier) = await makeContainer();
+    notifier.debugQueueSync(auto: false);
+
+    final hold = container.read(autoSyncHoldsProvider).hold();
+    addTearDown(hold.release);
+    expect(notifier.debugQueuedSyncAuto, isFalse);
+  });
+
   test('releasing a hold with nothing changed syncs nothing', () async {
     final (container, notifier) = await makeContainer();
     final hold = container.read(autoSyncHoldsProvider).hold();

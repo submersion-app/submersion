@@ -947,11 +947,16 @@ class SyncNotifier extends StateNotifier<SyncState> {
     if (mounted && state.status == SyncStatus.error) _scheduleAutoSync();
   }
 
-  /// A hold taken while a change's sync waited out its debounce: that sync
-  /// is deferred with the rest, not run into the work that took the hold.
+  /// A hold taken while a change's sync waited out its debounce, or while an
+  /// auto sync was queued behind the one in flight: that sync is deferred
+  /// with the rest, not run into the work that took the hold. A queued run
+  /// with a manual press among its requests is left to run.
   void _deferArmedAutoSync() {
-    if (!(_autoSyncTimer?.isActive ?? false)) return;
+    final armed = _autoSyncTimer?.isActive ?? false;
+    final queuedAuto = _queuedSyncAuto == true;
+    if (!armed && !queuedAuto) return;
     _autoSyncTimer?.cancel();
+    if (queuedAuto) _queuedSyncAuto = null;
     _held.defer();
   }
 
@@ -2260,3 +2265,17 @@ final dropboxAuthDataProvider = FutureProvider<DropboxAuthData?>((ref) async {
 final dropboxConfiguredProvider = Provider<bool>(
   (ref) => dropboxAppKey.isNotEmpty,
 );
+
+/// The queue behind a sync in flight, for tests of what an auto sync hold
+/// does with it (issue #5406). An extension, so the notifier's stand-ins in
+/// tests need not implement it.
+@visibleForTesting
+extension SyncNotifierQueueForTesting on SyncNotifier {
+  /// Queues a run behind the one in flight, as a request landing mid-sync
+  /// does.
+  void debugQueueSync({required bool auto}) => _queueSync(auto: auto);
+
+  /// The run queued behind the one in flight, if any (see
+  /// [SyncNotifier._queuedSyncAuto]).
+  bool? get debugQueuedSyncAuto => _queuedSyncAuto;
+}

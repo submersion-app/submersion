@@ -556,9 +556,14 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     if (!settings.autoSyncEnabled || !settings.syncOnResume) return;
     // A species run over the logbook holds auto sync (issue #5406): coming
     // back to the app asks for a sync like a change does, run at the hold's
-    // interval or once it is released.
+    // interval or once it is released. Shared libraries are not written by
+    // that work, so their changes are still pulled now.
     if (ref.read(autoSyncHoldsProvider).isHeld) {
       ref.read(syncStateProvider.notifier).requestAutoSync();
+      await ref
+          .read(sharedLibrarySyncProvider.notifier)
+          .syncAll(auto: true)
+          .catchError((Object _) {});
       return;
     }
     await _syncAll();
