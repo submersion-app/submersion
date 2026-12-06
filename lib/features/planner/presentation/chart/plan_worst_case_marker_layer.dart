@@ -312,9 +312,8 @@ List<String> worstCaseCardLines(
     l10n.plannerCanvas_bailout_required(
       units.formatVolume(worstCase.litersRequired),
     ),
-    l10n.plannerCanvas_bailout_available(
-      units.formatVolume(worstCase.availableLiters),
-    ),
+    '${l10n.plannerCanvas_bailout_usable(units.formatVolume(worstCase.usableLiters))} '
+        '${l10n.plannerCanvas_bailout_total(units.formatVolume(worstCase.availableLiters))}',
     if (!worstCase.sufficient) l10n.plannerCanvas_bailout_insufficient,
   ];
 }

@@ -23276,6 +23276,54 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'Bailout-Flasche im schlimmsten Fall unter $threshold Reserve';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'Bailout-Flasche wird im schlimmsten Fall leer';
+
+  @override
+  String plannerCanvas_bailout_usable(String liters) {
+    return 'Nutzbar $liters';
+  }
+
+  @override
+  String plannerCanvas_bailout_total(String liters) {
+    return '(gesamt $liters)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Bailout-Gas';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'Ob das Bailout-Gas reicht, wird für jede Flasche einzeln geprüft: Auch wenn die Summe reicht, kann eine einzelne Flasche unter die Reserve fallen. Sie wird dann rot markiert und unter den Warnungen aufgeführt.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Benötigt';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'Gas für den Notaufstieg im schlimmsten Fall: Der Kreislauf fällt im ungünstigsten Moment aus, danach folgen die Hyperkapnie-Phase (falls aktiv) und der Aufstieg auf offenem System mit dem AMV unter Stress, inklusive Deko-Stopps.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Nutzbar';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'Inhalt aller Bailout-Flaschen abzüglich der Reserve von $reserve pro Flasche (Einrichtung, Gas, Reserve).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Gesamt';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'Voller Inhalt aller Bailout-Flaschen, bis sie leer sind.';
+
+  @override
   String get plannerCanvas_bailout_title => 'Bailout (offener Kreislauf)';
 
   @override
@@ -40900,6 +40948,76 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get divePlanner_segmentEditor_splitAtRateHint =>
       'Reise mit der konfigurierten Rate, der Rest der Dauer als Haltezeit';
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Max. $minutes min ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Übernehmen';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'Maximale Dauer wird berechnet …';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'Gasgrenze bereits überschritten ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'Keine Gasgrenze innerhalb von $minutes min';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'Für die maximale Dauer brauchen die Flaschen Fülldruck und Volumen';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'Die maximale Dauer konnte nicht berechnet werden';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'leer';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'Mindestgas';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'Umkehrdruck';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'Reserve';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'Bailout-Reserve';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'Bei dieser Dauer: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS über 100 %';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS hoch';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU hoch';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT hoch';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'Deko-Pflicht';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Segment bearbeiten';

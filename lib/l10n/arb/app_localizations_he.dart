@@ -22796,6 +22796,54 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'מיכל ה-bailout מתחת לרזרבה של $threshold במקרה הגרוע';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'מיכל ה-bailout מתרוקן במקרה הגרוע';
+
+  @override
+  String plannerCanvas_bailout_usable(String liters) {
+    return 'שמיש $liters';
+  }
+
+  @override
+  String plannerCanvas_bailout_total(String liters) {
+    return '(סה\"כ $liters)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'גז bailout';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'הספיקות של גז ה-bailout נבדקת לכל מיכל בנפרד: גם אם הסכום מספיק, מיכל בודד עלול לרדת מתחת לרזרבה. הוא מסומן אז באדום ומופיע באזהרות.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'נדרש';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'הגז שעלייה החירום צריכה במקרה הגרוע: המעגל כושל ברגע הגרוע ביותר, ואחריו שלב ההיפרקפניה (אם מופעל) והעלייה במעגל פתוח בקצב נשימה תחת לחץ, כולל עצירות דקומפרסיה.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'שמיש';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'תכולת כל מיכלי ה-bailout פחות רזרבה של $reserve בכל מיכל (הגדרה, גז, רזרבה).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'סה\"כ';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'התכולה המלאה של כל מיכלי ה-bailout, עד להתרוקנות.';
+
+  @override
   String get plannerCanvas_bailout_title => 'חילוץ (מעגל פתוח)';
 
   @override
@@ -39993,6 +40041,75 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get divePlanner_segmentEditor_splitAtRateHint =>
       'נסיעה בקצב המוגדר, שאר משך הזמן כזמן שהייה';
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'מקס׳ $minutes דק׳ ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'החל';
+
+  @override
+  String get divePlanner_maxDuration_computing => 'מחשב את משך הזמן המרבי…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'מגבלת הגז כבר נחצתה ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'אין מגבלת גז בתוך $minutes דק׳';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'משך הזמן המרבי דורש לחץ התחלתי ונפח במיכלים';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'לא ניתן היה לחשב את משך הזמן המרבי';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'ריק';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'גז מינימלי';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'לחץ חזרה';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'רזרבה';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'רזרבת bailout';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'במשך זה: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS מעל 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS גבוה';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU גבוה';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT גבוה';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'נדרשת דקומפרסיה';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'עריכת קטע';

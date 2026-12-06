@@ -22436,6 +22436,52 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return '最悪の場合、ベイルアウトシリンダーが$thresholdのリザーブを下回ります';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut => '最悪の場合、ベイルアウトシリンダーが空になります';
+
+  @override
+  String plannerCanvas_bailout_usable(String liters) {
+    return '使用可能 $liters';
+  }
+
+  @override
+  String plannerCanvas_bailout_total(String liters) {
+    return '(合計 $liters)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'ベイルアウトガス';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'ベイルアウトガスが足りるかはシリンダーごとに確認します。合計が足りていても、1本がリザーブを下回ることがあります。その場合は赤で表示され、警告に表示されます。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => '必要量';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      '最悪の場合に緊急浮上に必要なガス:最悪のタイミングでループが故障し、その後の高炭酸ガス血症フェーズ(有効な場合)とストレス時の呼吸量でのオープンサーキット浮上、減圧停止を含みます。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => '使用可能';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'すべてのベイルアウトシリンダーの内容量から、各シリンダーの$reserveのリザーブを差し引いた量(設定、ガス、リザーブ)。';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => '合計';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total => 'すべてのベイルアウトシリンダーの空になるまでの全内容量。';
+
+  @override
   String get plannerCanvas_bailout_title => 'ベイルアウト（オープンサーキット）';
 
   @override
@@ -39192,6 +39238,73 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get divePlanner_segmentEditor_splitAtRateHint =>
       '設定した速度で移動し、残りの時間を滞在時間とします';
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return '最大 $minutes 分($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => '適用';
+
+  @override
+  String get divePlanner_maxDuration_computing => '最大時間を計算中…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'ガスの限界をすでに超えています($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return '$minutes 分以内にガスの限界はありません';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown => '最大時間にはシリンダーの充填圧と容量が必要です';
+
+  @override
+  String get divePlanner_maxDuration_failed => '最大時間を計算できませんでした';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit、$cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => '空';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'ミニマムガス';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'ターンプレッシャー';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'リザーブ';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'ベイルアウトリザーブ';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'この時間では: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS 100%超';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS 高';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU 高';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT 高';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => '減圧が必要';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'セグメントを編集';

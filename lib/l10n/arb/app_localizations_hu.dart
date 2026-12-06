@@ -23201,6 +23201,54 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'A bailout palack a legrosszabb esetben $threshold tartalék alá kerül';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'A bailout palack a legrosszabb esetben kiürül';
+
+  @override
+  String plannerCanvas_bailout_usable(String liters) {
+    return 'Felhasználható $liters';
+  }
+
+  @override
+  String plannerCanvas_bailout_total(String liters) {
+    return '(összesen $liters)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Bailout gáz';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'Azt, hogy a bailout gáz elegendő-e, palackonként ellenőrizzük: ha az összeg elég is, egy palack a tartalék alá kerülhet. Ekkor pirossal jelöljük, és a figyelmeztetések között szerepel.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Szükséges';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'A vészfelszálláshoz szükséges gáz a legrosszabb esetben: a kör a legrosszabb pillanatban meghibásodik, ezt követi a hiperkapnia szakasz (ha be van kapcsolva) és a nyitott rendszerű felszállás stressz alatti fogyasztással, a dekompressziós megállókkal együtt.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Felhasználható';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'Az összes bailout palack tartalma, palackonként $reserve tartalékkal csökkentve (Beállítás, Gáz, Tartalék).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Összesen';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'Az összes bailout palack teljes tartalma, kiürülésig.';
+
+  @override
   String get plannerCanvas_bailout_title => 'Bailout (nyitott rendszer)';
 
   @override
@@ -40754,6 +40802,76 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get divePlanner_segmentEditor_splitAtRateHint =>
       'Utazás a beállított sebességgel, a fennmaradó idő tartózkodási időként';
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Max. $minutes perc ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Alkalmaz';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'A maximális időtartam számítása…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'A gázhatár már túllépve ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'Nincs gázhatár $minutes percen belül';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'A maximális időtartamhoz a palackoknak töltőnyomás és térfogat kell';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'A maximális időtartamot nem sikerült kiszámítani';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'üres';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'minimális gáz';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'fordulási nyomás';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'tartalék';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'bailout tartalék';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'Ennél az időtartamnál: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS 100% felett';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS magas';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU magas';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT magas';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'dekompresszió szükséges';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Szegmens szerkesztése';

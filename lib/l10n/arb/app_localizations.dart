@@ -36489,6 +36489,78 @@ abstract class AppLocalizations {
   /// **'Required {liters}'**
   String plannerCanvas_bailout_required(String liters);
 
+  /// No description provided for @plannerCanvas_issue_bailoutReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout cylinder below {threshold} reserve in the worst case'**
+  String plannerCanvas_issue_bailoutReserve(String threshold);
+
+  /// No description provided for @plannerCanvas_issue_bailoutGasOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout cylinder runs empty in the worst case'**
+  String get plannerCanvas_issue_bailoutGasOut;
+
+  /// No description provided for @plannerCanvas_bailout_usable.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable {liters}'**
+  String plannerCanvas_bailout_usable(String liters);
+
+  /// No description provided for @plannerCanvas_bailout_total.
+  ///
+  /// In en, this message translates to:
+  /// **'(total {liters})'**
+  String plannerCanvas_bailout_total(String liters);
+
+  /// No description provided for @plannerCanvas_bailoutInfo_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout gas'**
+  String get plannerCanvas_bailoutInfo_title;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the bailout gas suffices is checked for each cylinder: even when the sum fits, one cylinder can fall below the reserve. It is then marked red and listed under warnings.'**
+  String get plannerCanvas_bailoutInfo_summary;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_requiredTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get plannerCanvas_bailoutInfo_requiredTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_required.
+  ///
+  /// In en, this message translates to:
+  /// **'The gas the emergency ascent needs in the worst case: the loop fails at the worst moment, then the hypercapnia phase (if enabled) and the open-circuit ascent at the stressed breathing rate, decompression stops included.'**
+  String get plannerCanvas_bailoutInfo_required;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_usableTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable'**
+  String get plannerCanvas_bailoutInfo_usableTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_usable.
+  ///
+  /// In en, this message translates to:
+  /// **'The content of all bailout cylinders less the {reserve} reserve in each (Setup, Gas, Reserve).'**
+  String plannerCanvas_bailoutInfo_usable(String reserve);
+
+  /// No description provided for @plannerCanvas_bailoutInfo_totalTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get plannerCanvas_bailoutInfo_totalTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_total.
+  ///
+  /// In en, this message translates to:
+  /// **'The full content of all bailout cylinders, down to empty.'**
+  String get plannerCanvas_bailoutInfo_total;
+
   /// No description provided for @plannerCanvas_bailout_title.
   ///
   /// In en, this message translates to:
@@ -63849,6 +63921,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Travel at the configured rate, the rest of the duration as hold time'**
   String get divePlanner_segmentEditor_splitAtRateHint;
+
+  /// No description provided for @divePlanner_maxDuration_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. {minutes} min ({limit})'**
+  String divePlanner_maxDuration_found(String minutes, String limit);
+
+  /// No description provided for @divePlanner_maxDuration_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get divePlanner_maxDuration_apply;
+
+  /// No description provided for @divePlanner_maxDuration_computing.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out the maximum duration…'**
+  String get divePlanner_maxDuration_computing;
+
+  /// No description provided for @divePlanner_maxDuration_exceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas limit already exceeded ({limit})'**
+  String divePlanner_maxDuration_exceeded(String limit);
+
+  /// No description provided for @divePlanner_maxDuration_noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No gas limit within {minutes} min'**
+  String divePlanner_maxDuration_noLimit(String minutes);
+
+  /// No description provided for @divePlanner_maxDuration_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum duration needs a start pressure and a size on the cylinders'**
+  String get divePlanner_maxDuration_unknown;
+
+  /// No description provided for @divePlanner_maxDuration_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum duration could not be worked out'**
+  String get divePlanner_maxDuration_failed;
+
+  /// No description provided for @divePlanner_maxDuration_limitOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit}, {cylinder}'**
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder);
+
+  /// No description provided for @divePlanner_maxDuration_limitGasOut.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get divePlanner_maxDuration_limitGasOut;
+
+  /// No description provided for @divePlanner_maxDuration_limitMinGas.
+  ///
+  /// In en, this message translates to:
+  /// **'minimum gas'**
+  String get divePlanner_maxDuration_limitMinGas;
+
+  /// No description provided for @divePlanner_maxDuration_limitTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'turn pressure'**
+  String get divePlanner_maxDuration_limitTurn;
+
+  /// No description provided for @divePlanner_maxDuration_limitReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'reserve'**
+  String get divePlanner_maxDuration_limitReserve;
+
+  /// No description provided for @divePlanner_maxDuration_limitBailoutReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'bailout reserve'**
+  String get divePlanner_maxDuration_limitBailoutReserve;
+
+  /// No description provided for @divePlanner_maxDuration_notes.
+  ///
+  /// In en, this message translates to:
+  /// **'At this duration: {notes}'**
+  String divePlanner_maxDuration_notes(String notes);
+
+  /// No description provided for @divePlanner_maxDuration_noteCnsCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'CNS over 100%'**
+  String get divePlanner_maxDuration_noteCnsCritical;
+
+  /// No description provided for @divePlanner_maxDuration_noteCnsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'CNS high'**
+  String get divePlanner_maxDuration_noteCnsWarning;
+
+  /// No description provided for @divePlanner_maxDuration_noteOtu.
+  ///
+  /// In en, this message translates to:
+  /// **'OTU high'**
+  String get divePlanner_maxDuration_noteOtu;
+
+  /// No description provided for @divePlanner_maxDuration_noteEsot.
+  ///
+  /// In en, this message translates to:
+  /// **'ESOT high'**
+  String get divePlanner_maxDuration_noteEsot;
+
+  /// No description provided for @divePlanner_maxDuration_noteDeco.
+  ///
+  /// In en, this message translates to:
+  /// **'decompression required'**
+  String get divePlanner_maxDuration_noteDeco;
 
   /// No description provided for @divePlanner_segmentEditor_editTitle.
   ///

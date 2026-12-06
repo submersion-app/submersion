@@ -23350,6 +23350,54 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'Bloc de bailout sous la réserve de $threshold dans le pire cas';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'Bloc de bailout vide dans le pire cas';
+
+  @override
+  String plannerCanvas_bailout_usable(String liters) {
+    return 'Utilisable $liters';
+  }
+
+  @override
+  String plannerCanvas_bailout_total(String liters) {
+    return '(total $liters)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Gaz de bailout';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'La suffisance du gaz de bailout est vérifiée bloc par bloc : même si la somme suffit, un bloc peut passer sous la réserve. Il est alors marqué en rouge et listé dans les avertissements.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Nécessaire';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'Le gaz nécessaire à la remontée d\'urgence dans le pire cas : la boucle tombe en panne au pire moment, puis la phase d\'hypercapnie (si activée) et la remontée en circuit ouvert à la consommation sous stress, paliers compris.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Utilisable';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'Le contenu de tous les blocs de bailout moins la réserve de $reserve de chacun (Configuration, Gaz, Réserve).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Total';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'Le contenu complet de tous les blocs de bailout, jusqu\'à vide.';
+
+  @override
   String get plannerCanvas_bailout_title => 'Bailout (circuit ouvert)';
 
   @override
@@ -41084,6 +41132,78 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get divePlanner_segmentEditor_splitAtRateHint =>
       'Déplacement à la vitesse configurée, le reste de la durée en palier';
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Max. $minutes min ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Appliquer';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'Calcul de la durée maximale…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'Limite de gaz déjà dépassée ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'Aucune limite de gaz dans les $minutes min';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'La durée maximale nécessite une pression de départ et un volume sur les blocs';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'La durée maximale n\'a pas pu être calculée';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'vide';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'gaz minimum';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'pression de demi-tour';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'réserve';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve =>
+      'réserve de bailout';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'À cette durée : $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical =>
+      'CNS au-dessus de 100 %';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS élevé';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU élevé';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT élevé';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'décompression obligatoire';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Modifier le segment';

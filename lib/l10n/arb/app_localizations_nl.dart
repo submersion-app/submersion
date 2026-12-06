@@ -23166,6 +23166,54 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'Bailoutfles in het slechtste geval onder de reserve van $threshold';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'Bailoutfles raakt in het slechtste geval leeg';
+
+  @override
+  String plannerCanvas_bailout_usable(String liters) {
+    return 'Bruikbaar $liters';
+  }
+
+  @override
+  String plannerCanvas_bailout_total(String liters) {
+    return '(totaal $liters)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Bailoutgas';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'Of het bailoutgas volstaat, wordt per fles gecontroleerd: ook als de som volstaat, kan één fles onder de reserve zakken. Die wordt dan rood gemarkeerd en bij de waarschuwingen vermeld.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Nodig';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'Het gas dat de noodopstijging in het slechtste geval nodig heeft: de loop valt op het slechtste moment uit, daarna volgen de hypercapniefase (indien actief) en de opstijging op open circuit met het verbruik onder stress, decostops inbegrepen.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Bruikbaar';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'De inhoud van alle bailoutflessen min de reserve van $reserve per fles (Instellingen, Gas, Reserve).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Totaal';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'De volledige inhoud van alle bailoutflessen, tot ze leeg zijn.';
+
+  @override
   String get plannerCanvas_bailout_title => 'Bailout (open circuit)';
 
   @override
@@ -40716,6 +40764,76 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get divePlanner_segmentEditor_splitAtRateHint =>
       'Reizen met de geconfigureerde snelheid, de rest van de duur als hangtijd';
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Max. $minutes min ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Toepassen';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'Maximale duur wordt berekend…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'Gaslimiet al overschreden ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'Geen gaslimiet binnen $minutes min';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'Voor de maximale duur hebben de flessen een vuldruk en een volume nodig';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'De maximale duur kon niet worden berekend';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'leeg';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'minimumgas';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'keerdruk';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'reserve';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'bailoutreserve';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'Bij deze duur: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS boven 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS hoog';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU hoog';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT hoog';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'decompressieplicht';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Segment bewerken';
