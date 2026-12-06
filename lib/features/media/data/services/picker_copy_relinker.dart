@@ -80,7 +80,7 @@ class PickerCopyRelinker {
     required GalleryNameSearch search,
     required Future<PhotoPermissionStatus> Function() permission,
     required GalleryAssetReader reader,
-    required Future<void> Function(String mediaId, String assetId) relink,
+    required Future<void> Function(MediaItem item, String assetId) relink,
   }) : _search = search,
        _permission = permission,
        _reader = reader,
@@ -89,7 +89,7 @@ class PickerCopyRelinker {
   final GalleryNameSearch _search;
   final Future<PhotoPermissionStatus> Function() _permission;
   final GalleryAssetReader _reader;
-  final Future<void> Function(String mediaId, String assetId) _relink;
+  final Future<void> Function(MediaItem item, String assetId) _relink;
 
   /// Rows the library was searched for this session and did not hold.
   final Set<String> _missed = {};
@@ -139,7 +139,7 @@ class PickerCopyRelinker {
       return null;
     }
     try {
-      await _relink(item.id, assetId);
+      await _relink(item, assetId);
       _log.info('Moved media ${item.id} onto library photo $assetId');
     } on Object catch (error, stackTrace) {
       // The photo still shows; the next read searches again and retries.

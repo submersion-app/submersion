@@ -70,8 +70,8 @@ void main() {
     search: names,
     permission: () async => permission,
     reader: library,
-    relink: (mediaId, assetId) async {
-      moves.add((mediaId, assetId));
+    relink: (item, assetId) async {
+      moves.add((item.id, assetId));
       if (moveThrows != null) throw moveThrows;
     },
   );

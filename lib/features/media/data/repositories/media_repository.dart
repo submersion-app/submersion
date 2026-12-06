@@ -2526,12 +2526,15 @@ class MediaRepository {
   /// file was file_picker's Android cache copy, cleared since, and whose
   /// photo a library search found again. The row keeps its id, so its
   /// caption, tags, enrichment and species findings stay with it; the orphan
-  /// flag lifts. A row that is no longer a local file (relinked meanwhile)
-  /// is left alone. Sync-safe like [convertToCloudBacked]: only the pointer
+  /// flag lifts. A row that no longer points at [fromPath], the picker copy
+  /// the search was for, is left alone: relinked meanwhile, or repointed at
+  /// another file by the diver or a repair. [fromPath] is matched where the
+  /// resolver read it, `localPath`, else `filePath`. Sync-safe like [convertToCloudBacked]: only the pointer
   /// columns are written. Returns whether the row moved.
   Future<bool> relinkToGalleryAsset(
     String mediaId, {
     required String assetId,
+    required String fromPath,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final moved = await _db.transaction(() async {
@@ -2539,7 +2542,9 @@ class MediaRepository {
           await (_db.update(_db.media)..where(
                 (t) =>
                     t.id.equals(mediaId) &
-                    t.sourceType.equals(MediaSourceType.localFile.name),
+                    t.sourceType.equals(MediaSourceType.localFile.name) &
+                    (t.localPath.equals(fromPath) |
+                        (t.localPath.isNull() & t.filePath.equals(fromPath))),
               ))
               .write(
                 MediaCompanion(

@@ -212,9 +212,14 @@ final pickerCopyRelinkerProvider = Provider<PickerCopyRelinker>(
     search: const MediaStoreNameSearch(),
     permission: ref.read(photoPickerServiceProvider).currentPermission,
     reader: const PhotoManagerAssetReader(),
-    relink: (mediaId, assetId) => ref
+    // Only while the row still points at the copy the search was for.
+    relink: (item, assetId) => ref
         .read(mediaRepositoryProvider)
-        .relinkToGalleryAsset(mediaId, assetId: assetId),
+        .relinkToGalleryAsset(
+          item.id,
+          assetId: assetId,
+          fromPath: item.localPath ?? item.filePath ?? '',
+        ),
   ),
 );
 

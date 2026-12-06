@@ -62,7 +62,11 @@ void main() {
     final before = await row();
     await Future<void>.delayed(const Duration(milliseconds: 2));
 
-    final moved = await repo.relinkToGalleryAsset(id, assetId: '42');
+    final moved = await repo.relinkToGalleryAsset(
+      id,
+      assetId: '42',
+      fromPath: _cachePath,
+    );
 
     final after = await row();
     expect(moved, isTrue);
@@ -91,9 +95,50 @@ void main() {
       [id],
     );
 
-    final moved = await repo.relinkToGalleryAsset(id, assetId: '42');
+    final moved = await repo.relinkToGalleryAsset(
+      id,
+      assetId: '42',
+      fromPath: _cachePath,
+    );
 
     expect(moved, isFalse);
     expect((await row())['platform_asset_id'], '7');
+  });
+
+  test('leaves a row repointed at another file alone', () async {
+    // Repaired meanwhile to a file the diver chose: still a local file, but
+    // no longer the picker copy the search was for.
+    await db.customStatement(
+      "UPDATE media SET local_path = '/storage/emulated/0/DCIM/VID_1.mp4' "
+      'WHERE id = ?',
+      [id],
+    );
+
+    final moved = await repo.relinkToGalleryAsset(
+      id,
+      assetId: '42',
+      fromPath: _cachePath,
+    );
+
+    expect(moved, isFalse);
+    final after = await row();
+    expect(after['local_path'], '/storage/emulated/0/DCIM/VID_1.mp4');
+    expect(after['source_type'], MediaSourceType.localFile.name);
+  });
+
+  test('matches a picker path kept only in file_path', () async {
+    await db.customStatement(
+      'UPDATE media SET local_path = NULL WHERE id = ?',
+      [id],
+    );
+
+    final moved = await repo.relinkToGalleryAsset(
+      id,
+      assetId: '42',
+      fromPath: _cachePath,
+    );
+
+    expect(moved, isTrue);
+    expect((await row())['platform_asset_id'], '42');
   });
 }
