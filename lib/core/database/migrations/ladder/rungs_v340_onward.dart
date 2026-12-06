@@ -559,5 +559,11 @@ extension RungsFromV340 on AppDatabase {
     // beforeOpen. The floor does not move.
     if (from < 420) await _assertDiveTypeOrderColumn();
     if (from < 420) await reportProgress();
+
+    // v421 (issue #1746): media.trip_id, a photo's home on a trip. Nullable,
+    // no backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 421: main holds 418 to 420.
+    if (from < 421) await _assertMediaTripIdColumn();
+    if (from < 421) await reportProgress();
   }
 }

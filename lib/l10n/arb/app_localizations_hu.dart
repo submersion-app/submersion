@@ -22331,6 +22331,24 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'Nem merülés közben';
+
+  @override
+  String get media_scanResults_offDiveSubtitle =>
+      'Magánál az utazásnál maradnak';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count utazásfotó áthelyezése ehhez a merüléshez',
+      one: '$count utazásfotó áthelyezése ehhez a merüléshez',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'Nem találhatók fotók';
 
   @override
@@ -22338,11 +22356,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Ismeretlen merülőhely';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count fotó nem volt hozzárendelhető egyetlen merüléshez sem (a merülési időkön kívül készült)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound =>
@@ -22925,6 +22938,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Merülőhely képei';
 
   @override
+  String get media_library_sectionTripPictures => 'Utazás képei';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Felszerelés képei';
 
   @override
@@ -22953,6 +22969,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Merülőhely megnyitása';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Utazás: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Utazás megnyitása';
 
   @override
   String get media_library_equipmentHeaderHint => 'Felszerelés megnyitása';
@@ -23068,6 +23092,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Leválasztás a merülőhelyről';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Leválasztás az utazásról';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'Eltávolítja ezt az elemet a könyvtárból a felhős másolataival és bélyegképeivel együtt, hacsak egy merülés, merülőhely vagy felszerelés még használja. Az eredeti fájlt nem érinti.';
 
@@ -23092,6 +23119,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Mentéskor leválik erről a merülőhelyről';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Mentéskor leválik erről az utazásról';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -37643,6 +37674,19 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Az utazásnál tárolt $count fotót is eltávolítja. Az eredeti fájlok érintetlenek maradnak.',
+      one:
+          'Az utazásnál tárolt $count fotót is eltávolítja. Az eredeti fájl érintetlen marad.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -38056,6 +38100,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'Eszköz galéria átnézés';
+
+  @override
+  String get trips_photos_addPhotos => 'Fotók hozzáadása';
+
+  @override
+  String get trips_photos_dropUnlockHint =>
+      'Oldd fel az utazás zárolását, hogy fotókat adhass hozzá.';
 
   @override
   String get trips_photos_viewAll => 'Összes megtekintése';
@@ -56628,6 +56679,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Nem merülés közben ($count $photoLabel)';
+  }
+
+  @override
   String get trips_gallery_thumbnail_photo =>
       'Fotó indexkép. Koppints a teljes képernyős megtekintéshez';
 
@@ -65540,6 +65596,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Merülőhely';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Utazás';
 
   @override
   String get media_library_filter_attachedEquipment => 'Felszerelés';

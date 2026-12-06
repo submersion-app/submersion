@@ -160,6 +160,11 @@ class DiveCenterMediaRepository {
     return (doomed: doomed, unlinkIds: unlinkIds);
   }
 
+  /// A link besides the center's: a dive, site, gear item, or the trip the
+  /// photo is on itself (issue #1746).
   static bool _otherLink(MediaData row) =>
-      row.diveId != null || row.siteId != null || row.equipmentId != null;
+      row.diveId != null ||
+      row.siteId != null ||
+      row.equipmentId != null ||
+      row.tripId != null;
 }

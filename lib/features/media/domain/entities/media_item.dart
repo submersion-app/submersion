@@ -89,6 +89,10 @@ class MediaItem extends Equatable {
   /// The gear check-in this photo backs up (issue #3355); null for an
   /// identification photo. May name a check-in this device does not have.
   final String? observationId;
+
+  /// The trip this item belongs to when it belongs to no dive (issue
+  /// #1746). Never set together with [diveId].
+  final String? tripId;
   final String? platformAssetId;
   final String? filePath;
   final String? originalFilename;
@@ -168,6 +172,7 @@ class MediaItem extends Equatable {
     this.equipmentId,
     this.diveCenterId,
     this.observationId,
+    this.tripId,
     this.platformAssetId,
     this.filePath,
     this.originalFilename,
@@ -337,6 +342,7 @@ class MediaItem extends Equatable {
     Object? equipmentId = _undefined,
     Object? diveCenterId = _undefined,
     Object? observationId = _undefined,
+    Object? tripId = _undefined,
     Object? platformAssetId = _undefined,
     Object? filePath = _undefined,
     Object? originalFilename = _undefined,
@@ -396,6 +402,7 @@ class MediaItem extends Equatable {
       observationId: observationId == _undefined
           ? this.observationId
           : observationId as String?,
+      tripId: tripId == _undefined ? this.tripId : tripId as String?,
       platformAssetId: platformAssetId == _undefined
           ? this.platformAssetId
           : platformAssetId as String?,
@@ -510,6 +517,7 @@ class MediaItem extends Equatable {
     equipmentId,
     diveCenterId,
     observationId,
+    tripId,
     platformAssetId,
     filePath,
     originalFilename,

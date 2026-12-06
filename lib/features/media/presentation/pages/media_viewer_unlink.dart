@@ -3,11 +3,16 @@ part of 'media_viewer_page.dart';
 /// The viewer's Unlink (issue #5126): its name, the strip over a photo whose
 /// Unlink is held, and what the viewer does once the unlink is saved.
 extension _ViewerUnlink on _MediaViewerPageState {
-  /// What the Unlink action is called for [scope].
-  String _unlinkLabelFor(BuildContext context, ViewerUnlinkScope scope) {
+  /// What the Unlink action is called for [scope] on [item].
+  String _unlinkLabelFor(
+    BuildContext context,
+    ViewerUnlinkScope scope,
+    MediaItem item,
+  ) {
     final l10n = context.l10n;
-    return switch (scope) {
+    return switch (viewerUnlinkLabelScope(scope, item)) {
       ViewerUnlinkScope.dive => l10n.media_viewer_unlinkFromDive,
+      ViewerUnlinkScope.trip => l10n.media_viewer_unlinkFromTrip,
       ViewerUnlinkScope.site => l10n.media_viewer_unlinkFromSite,
       ViewerUnlinkScope.gear => l10n.media_viewer_unlinkFromGear,
       ViewerUnlinkScope.diveCenter => l10n.media_viewer_unlinkFromDiveCenter,
@@ -15,11 +20,16 @@ extension _ViewerUnlink on _MediaViewerPageState {
     };
   }
 
-  /// What the strip says will happen at Save for [scope].
-  String _unlinkHeldMessageFor(BuildContext context, ViewerUnlinkScope scope) {
+  /// What the strip says will happen at Save for [scope] on [item].
+  String _unlinkHeldMessageFor(
+    BuildContext context,
+    ViewerUnlinkScope scope,
+    MediaItem item,
+  ) {
     final l10n = context.l10n;
-    return switch (scope) {
+    return switch (viewerUnlinkLabelScope(scope, item)) {
       ViewerUnlinkScope.dive => l10n.media_viewer_unlinkHeldDive,
+      ViewerUnlinkScope.trip => l10n.media_viewer_unlinkHeldTrip,
       ViewerUnlinkScope.site => l10n.media_viewer_unlinkHeldSite,
       ViewerUnlinkScope.gear => l10n.media_viewer_unlinkHeldGear,
       ViewerUnlinkScope.diveCenter => l10n.media_viewer_unlinkHeldDiveCenter,
@@ -31,10 +41,11 @@ extension _ViewerUnlink on _MediaViewerPageState {
   /// bottom panel when that is shown; nothing otherwise.
   Widget? _unlinkStrip(BuildContext context, {required bool panelShown}) {
     final scope = unlinkScope;
-    if (scope == null || !photoUnlinkHeld) return null;
+    final item = photoSitting?.stored.item;
+    if (scope == null || item == null || !photoUnlinkHeld) return null;
     return PositionedUnlinkStrip(
       bottom: (panelShown ? _bottomPanelHeight : 0) + 16,
-      message: _unlinkHeldMessageFor(context, scope),
+      message: _unlinkHeldMessageFor(context, scope, item),
       onUndo: photoUnlinkUndo,
     );
   }

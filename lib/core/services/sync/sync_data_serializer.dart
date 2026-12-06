@@ -10495,6 +10495,12 @@ class SyncDataSerializer {
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'trips':
+        // The photos on the trip itself (issue #1746) lose it, unstamped, as
+        // ON DELETE SET NULL does: an upgraded database adds media.trip_id
+        // with no foreign key, so a photo the deleting peer never saw would
+        // keep naming the trip, hidden from every profile and never swept.
+        await (_db.update(_db.media)..where((m) => m.tripId.equals(recordId)))
+            .write(const MediaCompanion(tripId: Value(null)));
         await (_db.delete(_db.trips)..where((t) => t.id.equals(recordId))).go();
         return;
       case 'liveaboardDetails':

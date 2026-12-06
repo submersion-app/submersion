@@ -59,7 +59,10 @@ Widget _host(
 
 class _StubMediaRepository extends MediaRepository {
   @override
-  Future<List<MediaItem>> getMediaForSite(String siteId) async => const [];
+  Future<List<MediaItem>> getMediaForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async => const [];
 }
 
 class _SavingNotifier extends SiteMediaListNotifier {

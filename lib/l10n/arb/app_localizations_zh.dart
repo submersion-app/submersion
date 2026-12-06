@@ -21288,6 +21288,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => '非潜水期间';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => '保留在行程本身';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '将 $count 张行程照片移到此潜水',
+      one: '将 $count 张行程照片移到此潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => '无照片已找到';
 
   @override
@@ -21295,11 +21312,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => '未知潜水点';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count 张照片无法匹配到任何潜水记录（拍摄时间在潜水时间之外）';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => '未找到文件';
@@ -21857,6 +21869,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_sectionSitePictures => '潜点图片';
 
   @override
+  String get media_library_sectionTripPictures => '行程图片';
+
+  @override
   String get media_library_sectionEquipmentPictures => '装备图片';
 
   @override
@@ -21885,6 +21900,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => '打开此潜点';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return '行程：$name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => '打开此行程';
 
   @override
   String get media_library_equipmentHeaderHint => '打开此装备';
@@ -21991,6 +22014,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_viewer_unlinkFromSite => '取消与潜点的关联';
 
   @override
+  String get media_viewer_unlinkFromTrip => '取消与行程的关联';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       '从资料库中移除此项目及其云端副本和缩略图，除非仍有潜水、潜点或装备在使用它。原始文件不受影响。';
 
@@ -22011,6 +22037,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkHeldSite => '保存时将取消与此潜点的关联';
+
+  @override
+  String get media_viewer_unlinkHeldTrip => '保存时将取消与此行程的关联';
 
   @override
   String get media_viewer_unlinkHeldGear => '保存时将取消与此装备的关联';
@@ -35589,6 +35618,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '同时移除保存在行程本身的 $count 张照片。原始文件不受影响。',
+      one: '同时移除保存在行程本身的 $count 张照片。原始文件不受影响。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -35979,6 +36019,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => '扫描设备图库';
+
+  @override
+  String get trips_photos_addPhotos => '添加照片';
+
+  @override
+  String get trips_photos_dropUnlockHint => '请先解锁此行程，再添加照片。';
 
   @override
   String get trips_photos_viewAll => '查看全部';
@@ -53429,6 +53475,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return '非潜水期间（$count $photoLabel）';
+  }
+
+  @override
   String get trips_gallery_thumbnail_photo => '照片缩略图。点按以全屏查看';
 
   @override
@@ -61873,6 +61924,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => '潜点';
+
+  @override
+  String get media_library_filter_attachedTrip => '行程';
 
   @override
   String get media_library_filter_attachedEquipment => '装备';

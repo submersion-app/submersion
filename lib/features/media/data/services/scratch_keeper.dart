@@ -140,6 +140,10 @@ class ScratchKeeper {
               SiteAttachTarget(:final siteId) => siteId,
               _ => null,
             },
+            tripId: switch (target) {
+              TripAttachTarget(:final tripId) => tripId,
+              _ => null,
+            },
             retainInLibrary: target is UnplacedAttachTarget,
           ),
         );

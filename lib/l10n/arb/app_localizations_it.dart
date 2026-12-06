@@ -22431,6 +22431,23 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'Fuori dalle immersioni';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'Restano nel viaggio stesso';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sposta $count foto del viaggio in questa immersione',
+      one: 'Sposta $count foto del viaggio in questa immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'Nessuna foto trovata';
 
   @override
@@ -22438,11 +22455,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Sito sconosciuto';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count foto non corrispondono a nessuna immersione (scattate al di fuori dei tempi di immersione)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'File non trovato';
@@ -23028,6 +23040,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Immagini del sito';
 
   @override
+  String get media_library_sectionTripPictures => 'Immagini del viaggio';
+
+  @override
   String get media_library_sectionEquipmentPictures =>
       'Immagini dell\'attrezzatura';
 
@@ -23058,6 +23073,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Apri questo sito';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Viaggio: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Apri questo viaggio';
 
   @override
   String get media_library_equipmentHeaderHint => 'Apri questa attrezzatura';
@@ -23174,6 +23197,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Scollega dal sito';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Scollega dal viaggio';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'Rimuove questo elemento dalla libreria, con le copie nel cloud e le miniature, a meno che un\'immersione, un sito o un\'attrezzatura lo usi ancora. Il file originale non viene toccato.';
 
@@ -23198,6 +23224,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Verrà scollegato da questo sito al salvataggio';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Verrà scollegato da questo viaggio al salvataggio';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -37861,6 +37891,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rimuove anche $count foto tenute nel viaggio stesso. I file originali non vengono toccati.',
+      one:
+          'Rimuove anche $count foto tenuta nel viaggio stesso. Il file originale non viene toccato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -38285,6 +38328,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'Scansiona galleria del dispositivo';
+
+  @override
+  String get trips_photos_addPhotos => 'Aggiungi foto';
+
+  @override
+  String get trips_photos_dropUnlockHint =>
+      'Sblocca questo viaggio per aggiungervi foto.';
 
   @override
   String get trips_photos_viewAll => 'Visualizza tutte';
@@ -56962,6 +57012,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Fuori dalle immersioni ($count $photoLabel)';
+  }
+
+  @override
   String get trips_gallery_thumbnail_photo =>
       'Miniatura foto. Tocca per visualizzare a schermo intero';
 
@@ -65935,6 +65990,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Sito';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Viaggio';
 
   @override
   String get media_library_filter_attachedEquipment => 'Attrezzatura';

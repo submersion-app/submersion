@@ -35037,6 +35037,24 @@ abstract class AppLocalizations {
   /// **'Link {count} photos'**
   String media_scanResults_linkCountButton(Object count);
 
+  /// No description provided for @media_scanResults_offDiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not during a dive'**
+  String get media_scanResults_offDiveTitle;
+
+  /// No description provided for @media_scanResults_offDiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on the trip itself'**
+  String get media_scanResults_offDiveSubtitle;
+
+  /// No description provided for @media_scanResults_moveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move {count} trip photo to this dive} other{Move {count} trip photos to this dive}}'**
+  String media_scanResults_moveSubtitle(int count);
+
   /// No description provided for @media_scanResults_noPhotosFound.
   ///
   /// In en, this message translates to:
@@ -35054,12 +35072,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown site'**
   String get media_scanResults_unknownSite;
-
-  /// No description provided for @media_scanResults_unmatchedWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} photos could not be matched to any dive (taken outside dive times)'**
-  String media_scanResults_unmatchedWarning(Object count);
 
   /// No description provided for @media_unavailablePlaceholder_fileNotFound.
   ///
@@ -36045,6 +36057,12 @@ abstract class AppLocalizations {
   /// **'Site pictures'**
   String get media_library_sectionSitePictures;
 
+  /// No description provided for @media_library_sectionTripPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip pictures'**
+  String get media_library_sectionTripPictures;
+
   /// By-dive view section heading above the groups of media attached to an equipment item but to no dive or site
   ///
   /// In en, this message translates to:
@@ -36092,6 +36110,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open this site'**
   String get media_library_siteHeaderHint;
+
+  /// By-dive view header for media on a trip itself, with no dive
+  ///
+  /// In en, this message translates to:
+  /// **'Trip: {name}'**
+  String media_library_tripHeader(String name);
+
+  /// No description provided for @media_library_tripHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this trip'**
+  String get media_library_tripHeaderHint;
 
   /// Accessibility hint for the by-dive view's equipment group header, which opens the equipment item
   ///
@@ -36255,6 +36285,12 @@ abstract class AppLocalizations {
   /// **'Unlink from site'**
   String get media_viewer_unlinkFromSite;
 
+  /// No description provided for @media_viewer_unlinkFromTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from trip'**
+  String get media_viewer_unlinkFromTrip;
+
   /// No description provided for @media_viewer_unlinkConfirmDiveCenterBody.
   ///
   /// In en, this message translates to:
@@ -36296,6 +36332,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will be unlinked from this site when you save'**
   String get media_viewer_unlinkHeldSite;
+
+  /// No description provided for @media_viewer_unlinkHeldTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this trip when you save'**
+  String get media_viewer_unlinkHeldTrip;
 
   /// Strip over an item whose unlink from its gear item is held until the diver saves.
   ///
@@ -59415,6 +59457,12 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete \"{name}\"? This will remove the trip but keep the dives.'**
   String trips_detail_dialog_deleteContent(Object name);
 
+  /// No description provided for @trips_delete_photosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Also removes {count} photo kept on the trip itself. The original file is not touched.} other{Also removes {count} photos kept on the trip itself. The original files are not touched.}}'**
+  String trips_delete_photosNote(int count);
+
   /// Delete confirmation line for a trip with side trips
   ///
   /// In en, this message translates to:
@@ -60002,6 +60050,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan device gallery'**
   String get trips_photos_tooltip_scan;
+
+  /// No description provided for @trips_photos_addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get trips_photos_addPhotos;
+
+  /// No description provided for @trips_photos_dropUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this trip to add photos.'**
+  String get trips_photos_dropUnlockHint;
 
   /// No description provided for @trips_photos_viewAll.
   ///
@@ -89163,6 +89223,12 @@ abstract class AppLocalizations {
     Object photoLabel,
   );
 
+  /// No description provided for @trips_gallery_daySection_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not during a dive ({count} {photoLabel})'**
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel);
+
   /// No description provided for @trips_gallery_thumbnail_photo.
   ///
   /// In en, this message translates to:
@@ -102844,6 +102910,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Site'**
   String get media_library_filter_attachedSite;
+
+  /// No description provided for @media_library_filter_attachedTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get media_library_filter_attachedTrip;
 
   /// Attached to filter choice: media attached to an equipment item and to no dive or site
   ///

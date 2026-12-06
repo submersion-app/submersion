@@ -107,14 +107,16 @@ void main() {
     },
   );
 
-  test('it goes out once every peer is at v417', () async {
+  // One hold covers every kind, so it lifts once every peer is on the
+  // newest rung, the trip photos' (issue #1746).
+  test('it goes out once every peer is past every held kind', () async {
     final cloud = await withDeviceAt(centerMediaSchemaVersion - 1);
     await centerPhoto('shop');
     await sync(cloud);
     await restampPeerWriterSchemaVersion(
       cloud,
       'old',
-      writerSchemaVersion: centerMediaSchemaVersion,
+      writerSchemaVersion: heldTripMediaSchemaVersion,
     );
 
     await sync(cloud);
