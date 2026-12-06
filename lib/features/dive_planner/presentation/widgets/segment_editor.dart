@@ -79,6 +79,12 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   /// one entry in the list, the same authored duration either way.
   late bool _splitAtConfiguredRate;
 
+  /// Whether the diver has typed in the depth or duration field. Until
+  /// then the segment's own values stand, not the rounded ones the fields
+  /// show (#5431).
+  bool _depthEdited = false;
+  bool _durationEdited = false;
+
   @override
   void initState() {
     super.initState();
@@ -121,18 +127,6 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   }) => switch (readNumber(controller.text, integer: integer)) {
     NumberValue(:final value) => value,
     NumberBlank() || NumberInvalid() => 0,
-  };
-
-  /// A field's value for saving. Blank is 0 (a surface target, or an
-  /// instantaneous leg), as before; unreadable text never gets here because
-  /// [_save] validates first.
-  double _savedValue(
-    TextEditingController controller, {
-    bool integer = false,
-  }) => switch (readNumber(controller.text, integer: integer)) {
-    NumberValue(:final value) => value,
-    NumberBlank() => 0,
-    NumberInvalid() => 0, // unreachable: validate() blocked the save
   };
 
   @override
@@ -185,7 +179,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
                       units.depthSymbol,
                     ),
                   ),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() => _depthEdited = true),
                 ),
                 const SizedBox(height: 16),
 
@@ -196,7 +190,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
                   decoration: InputDecoration(
                     labelText: context.l10n.divePlanner_segmentEditor_duration,
                   ),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() => _durationEdited = true),
                 ),
 
                 // Only meaningful when this segment actually changes depth --
@@ -282,12 +276,8 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   /// makes that call, not this dialog.
   String _phaseSummary(UnitFormatter units) {
     final l10n = context.l10n;
-    final targetUserUnits = _summaryValue(_depthController);
-    final targetMeters = units.depthToMeters(targetUserUnits);
-    final durationMinutes = _summaryValue(
-      _durationController,
-      integer: true,
-    ).toInt();
+    final targetMeters = _targetMeters(units);
+    final durationSeconds = _durationSeconds();
     final startDisplay = units.formatDepth(widget.startDepth, decimals: 0);
     final targetDisplay = units.formatDepth(targetMeters, decimals: 0);
 
@@ -305,7 +295,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
         metres: targetMeters - widget.startDepth,
         ratePerMinute: rate,
       );
-      final holdSeconds = durationMinutes * 60 - travelSeconds;
+      final holdSeconds = durationSeconds - travelSeconds;
       final rateText = _formatRate(units, rate);
       final travel = formatMinutesSeconds(travelSeconds);
       if (holdSeconds <= 0) {
@@ -343,9 +333,9 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
 
     // A rate needs a duration to divide by; without one the leg is an
     // instantaneous depth change and only its direction is known.
-    final rateDisplay = durationMinutes > 0
+    final rateDisplay = durationSeconds > 0
         ? units.formatDepthRate(
-            (targetMeters - widget.startDepth).abs() / durationMinutes,
+            (targetMeters - widget.startDepth).abs() / (durationSeconds / 60),
             decimals: 1,
           )
         : null;
@@ -374,9 +364,31 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
           );
   }
 
-  /// The target depth in meters as the depth field currently reads.
-  double _targetMeters(UnitFormatter units) =>
-      units.depthToMeters(_summaryValue(_depthController));
+  /// The target depth in meters (#5431).
+  ///
+  /// The field shows a whole number in the diver's unit, so reading it back
+  /// would move an untouched 23.4 m to 23 m, or an imperial 60 m to 60.05 m.
+  /// Until the diver edits the field, the segment's own depth stands. Typed,
+  /// a value that is exactly how the start depth is shown means the start
+  /// depth itself, so a level leg stays level in any unit.
+  double _targetMeters(UnitFormatter units) {
+    if (!_depthEdited) return widget.segment?.targetDepth ?? widget.startDepth;
+    final typed = _summaryValue(_depthController);
+    if (typed == units.convertDepth(widget.startDepth).roundToDouble()) {
+      return widget.startDepth;
+    }
+    return units.depthToMeters(typed);
+  }
+
+  /// The duration in seconds (#5431): the segment's own, to the second,
+  /// until the diver edits the field, which takes whole minutes. A logged
+  /// dive taken into the planner or a DPV mission carries seconds the field
+  /// cannot show.
+  int _durationSeconds() {
+    final segment = widget.segment;
+    if (!_durationEdited && segment != null) return segment.durationSeconds;
+    return _summaryValue(_durationController, integer: true).toInt() * 60;
+  }
 
   /// The rate a rate-split leg in this direction is flown at, in m/min.
   double _configuredRate({required bool descending}) =>
@@ -418,18 +430,14 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
       (t) => t.id == _selectedTankId,
     );
 
-    // Parse values in user's units and convert to meters for storage
-    final depthUserUnits = _savedValue(_depthController);
-    final durationMinutes = _savedValue(
-      _durationController,
-      integer: true,
-    ).toInt();
-
+    // validate() has passed, so a field reads as its number or, blank, as 0
+    // (a surface target, or an instantaneous leg). An untouched field keeps
+    // the segment's exact value rather than the rounded one it shows (#5431).
     final existing = widget.segment;
     final segment = PlanSegment(
       id: existing?.id ?? _uuid.v4(),
-      targetDepth: units.depthToMeters(depthUserUnits),
-      durationSeconds: durationMinutes * 60,
+      targetDepth: _targetMeters(units),
+      durationSeconds: _durationSeconds(),
       tankId: _selectedTankId,
       gasMix: selectedTank.gasMix,
       // Carried through rather than dropped: the old editor rebuilt the

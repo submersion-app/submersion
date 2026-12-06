@@ -36,6 +36,21 @@ neither the rate nor what happens to the remaining time.
 | Rate of 0 (not reachable from the rate settings) | Summary falls back to the average line | Special message | `travelSeconds` returns 0 for it; the split then degenerates, and the old line is no worse than before. |
 | Old strings `splitAtRate` / `splitAtRateHint` | Removed, replaced by the new keys in all languages | Keep and reword | Their wording ("configured rate", "travel") is the problem; unused keys would only drift. |
 
+## Rounding on open (#5431)
+
+The editor's fields show the depth as a whole number in the diver's unit and
+the duration in whole minutes. Read back, an untouched 23.4 m became 23 m, an
+imperial 60 m became 60.05 m (so a level leg read as a depth change and showed
+the rate checkbox), and a 2:30 duration from a logged dive or a DPV mission
+was saved as 2:00 and summarised from 2:00.
+
+| Question | Chosen | Rejected | Why |
+|---|---|---|---|
+| Untouched fields | Keep the segment's exact depth and seconds until the diver types in the field | Show decimals / seconds in the fields | Fixes every reader (level check, summary, save) at one point without changing the input format. |
+| A typed value equal to how the start depth is shown | Means the start depth itself (level, saved exactly) | Tolerance of half a unit | Exact match with the shown value keeps a deliberate 0.4 m change; a tolerance would swallow it. |
+| `m:ss` in the duration field, decimals in the depth field | Not in this PR | Do it now | A separate input-format question with its own UX trade-offs; the bug is fixed without it. |
+| Configured rate of 0 shows "Descend at 0m/min" | Left as is | Hide the checkbox | Not reachable from the rate settings; the summary already falls back. |
+
 ## Out of scope
 
 The split itself (rounding of travel seconds, stretching) is unchanged.

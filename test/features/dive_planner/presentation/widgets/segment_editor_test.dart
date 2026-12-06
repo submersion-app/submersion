@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -13,7 +14,7 @@ import '../../../../helpers/test_app.dart';
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _TestSettingsNotifier() : super(const AppSettings());
+  _TestSettingsNotifier([super.state = const AppSettings()]);
 
   @override
   Future<void> setMapStyle(MapStyle style) async =>
@@ -31,10 +32,11 @@ void main() {
     double startDepth = 0,
     double descentRate = 18,
     double ascentRate = 9,
+    AppSettings settings = const AppSettings(),
     ValueChanged<PlanSegment>? onSave,
   }) => testApp(
     overrides: [
-      settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+      settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
     ],
     child: SegmentEditor(
       segment: segment,
@@ -50,10 +52,11 @@ void main() {
   Widget dialogHarness({
     PlanSegment? segment,
     double startDepth = 0,
+    AppSettings settings = const AppSettings(),
     required ValueChanged<PlanSegment> onSave,
   }) => testApp(
     overrides: [
-      settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+      settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
     ],
     child: Builder(
       builder: (context) => Scaffold(
@@ -501,6 +504,135 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('rounding on open (#5431)', () {
+    const imperial = AppSettings(depthUnit: DepthUnit.feet);
+
+    PlanSegment seg({
+      required double depth,
+      required int seconds,
+      bool split = false,
+    }) => PlanSegment(
+      id: 's1',
+      targetDepth: depth,
+      durationSeconds: seconds,
+      tankId: 't1',
+      gasMix: const GasMix(),
+      splitAtConfiguredRate: split,
+    );
+
+    testWidgets('a level leg after a metric depth stays level in feet', (
+      tester,
+    ) async {
+      // 60 m shows as 197 ft, which reads back as 60.05 m.
+      await tester.pumpWidget(
+        harness(
+          segment: seg(depth: 60, seconds: 600),
+          startDepth: 60,
+          settings: imperial,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Level at 197ft'), findsOneWidget);
+      expect(find.byType(Checkbox), findsNothing);
+    });
+
+    testWidgets('a level leg at a fractional depth stays level', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(segment: seg(depth: 23.4, seconds: 600), startDepth: 23.4),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Level at 23m'), findsOneWidget);
+      expect(find.byType(Checkbox), findsNothing);
+    });
+
+    testWidgets('saving untouched keeps the exact depth and duration', (
+      tester,
+    ) async {
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        dialogHarness(
+          segment: seg(depth: 23.4, seconds: 150),
+          startDepth: 12,
+          onSave: (s) => saved = s,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(saved!.targetDepth, 23.4, reason: 'used to save 23');
+      expect(saved!.durationSeconds, 150, reason: 'used to save 120');
+    });
+
+    testWidgets('an edited field is still written as typed', (tester) async {
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        dialogHarness(
+          segment: seg(depth: 23.4, seconds: 150),
+          startDepth: 12,
+          onSave: (s) => saved = s,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, '25');
+      await tester.enterText(find.byType(TextField).at(1), '4');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(saved!.targetDepth, 25);
+      expect(saved!.durationSeconds, 240);
+    });
+
+    testWidgets('the split summary uses the real duration in seconds', (
+      tester,
+    ) async {
+      // 30 m at 18 m/min is 100 s of travel; 150 - 100 leaves a 50 s hold.
+      await tester.pumpWidget(
+        harness(segment: seg(depth: 30, seconds: 150, split: true)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Descent 0m → 30m at 18m/min (1:40 min), then 0:50 min at 30m',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('typing the start depth as shown makes the leg level, and '
+        'saves the exact start depth', (tester) async {
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        dialogHarness(
+          segment: seg(depth: 30, seconds: 600),
+          startDepth: 60,
+          settings: imperial,
+          onSave: (s) => saved = s,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, '197');
+      await tester.pumpAndSettle();
+      expect(find.text('Level at 197ft'), findsOneWidget);
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(saved!.targetDepth, 60, reason: 'used to save 60.05 m');
     });
   });
 }
