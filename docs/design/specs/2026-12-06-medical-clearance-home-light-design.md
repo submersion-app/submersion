@@ -64,7 +64,10 @@ change.
   countries never ask for one, so a standing prompt would be noise.
 - Tap opens `/documents/<id>` for that clearance.
 - The diver's own medical clearances leave the Documents light, so one
-  warning never shows twice. Buddy-filed clearances stay in it.
+  warning never shows twice. Buddy-filed clearances stay in it. Until the
+  Medical light has its clearance (the query is loading or failed), the
+  diver's own clearances stay in the Documents light, so a lapse is never
+  silenced.
 - Dates go through the diver's date format (`UnitFormatter.formatDate`).
 
 ### Phone and desktop

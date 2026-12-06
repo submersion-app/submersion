@@ -125,6 +125,7 @@ ProviderContainer makeContainer({
   FlightWindowStatus? flightWindow,
   Future<List<(Document, DocumentExpiryStatus)>> Function(Ref ref)?
   attentionDocuments,
+  Document? medicalClearance,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -160,7 +161,9 @@ ProviderContainer makeContainer({
       attentionDocumentsProvider.overrideWith(
         attentionDocuments ?? (ref) async => const [],
       ),
-      currentMedicalClearanceProvider.overrideWith((ref) async => null),
+      currentMedicalClearanceProvider.overrideWith(
+        (ref) async => medicalClearance,
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -291,6 +294,24 @@ void main() {
       expect(gauges.lastBackupTime, isNull);
       expect(gauges.syncEnabled, isFalse);
       expect(gauges.dataQualityFindings, 0);
+      expect(gauges.medicalClearance, isNull);
+    });
+
+    test('carries the diver\'s current medical clearance (#4994)', () async {
+      final clearance = Document(
+        id: 'mc',
+        diverId: 'd1',
+        owner: const DocumentOwner.personal(),
+        type: DocumentType.medicalClearance,
+        expiryDate: DateTime(2030),
+        createdAt: _t0,
+        updatedAt: _t0,
+      );
+      final container = makeContainer(medicalClearance: clearance);
+      container.listen(currentMedicalClearanceProvider, (_, _) {});
+      await container.read(currentMedicalClearanceProvider.future);
+      final gauges = await container.read(dashboardGaugesProvider.future);
+      expect(gauges.medicalClearance, clearance);
     });
 
     test('surfaces every attention source', () async {
