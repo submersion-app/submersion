@@ -31,10 +31,10 @@ double? eventDepthAtTime<T>(
     return depth(after);
   }
 
-  // Interpolate between the two points
+  // Interpolate between the two points. Neither is at [timestamp] here, so
+  // [before] is strictly earlier than [after] and the span is never zero.
   if (before != null && after != null) {
     final timeDelta = time(after) - time(before);
-    if (timeDelta == 0) return depth(before);
     final fraction = (timestamp - time(before)) / timeDelta;
     return depth(before) + (depth(after) - depth(before)) * fraction;
   }

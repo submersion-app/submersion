@@ -5,11 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/change_log/change_log_rewrites.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
+import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
+import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
+import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
@@ -405,6 +409,101 @@ void main() {
     final plan = await service.planOperation(operationId);
     await service.execute(plan, includeChangedSince: false);
 
+    expect(await profile(), shifted);
+  });
+
+  // The earlier recording's activation and its replacement's removal are
+  // one change: whichever side cannot be undone holds the other, or the
+  // dive would be left with two live strands of one computer, or none.
+  test(
+    'a blocked side of a re-parse\'s profile swap holds the other',
+    () async {
+      await addComputer('c1');
+      await addSource('s1', computerId: 'c1', isPrimary: true);
+      final recording = await addSeries(
+        's1',
+        computerId: 'c1',
+        isPrimary: true,
+      );
+      await profileSeries.insertSeries(
+        diveId: 'dive',
+        sourceId: 's1',
+        isPrimary: false,
+        isEdit: true,
+        parentSeriesId: recording,
+        revisionKind: 'edit',
+        samples: const [ProfileSample(timestamp: 0, depth: 3)],
+        now: 1000,
+      );
+      await forget();
+      await ReparseBatchService(
+        reparse,
+      ).run(['dive'], parseFn: (_, _, _, _) async => parsed());
+      final plan = await ChangeLogRevertService(
+        afterDiveWrites: (_) {},
+      ).planOperation(await reparseOperation());
+      final activation = plan.items.singleWhere(
+        (i) => i.event.recordId == recording && i.column == 'is_primary',
+      );
+      final removal = plan.items.singleWhere(
+        (i) => i.event.table == 'dive_profile_series' && i.removesRecord,
+      );
+      final planner = ChangeLogRecordPlanner(
+        db,
+        repository,
+        await ChangeLogDependencyIndex.load(db),
+        changeLogRewrittenColumns,
+      );
+
+      final heldByRemoval = await planner.pairProfileActivations(
+        [activation],
+        [removal.copyWith(block: ChangeLogBlock.inUse)],
+      );
+      expect(heldByRemoval.edits.single.block, ChangeLogBlock.inUse);
+
+      final heldByActivation = await planner.pairProfileActivations(
+        [activation.copyWith(block: ChangeLogBlock.rewritten)],
+        [removal],
+      );
+      expect(heldByActivation.removals.single.block, ChangeLogBlock.inUse);
+      expect(heldByActivation.edits.single.block, ChangeLogBlock.rewritten);
+    },
+  );
+
+  // A later change shifted the series the re-parse wrote, so bringing back
+  // the one it replaced is a change since too: a revert of only what did
+  // not change keeps both as they are.
+  test('the replaced series counts as changed since when its replacement '
+      'did', () async {
+    await addComputer('c1');
+    await addSource('s1', computerId: 'c1', isPrimary: true);
+    final recording = await addSeries('s1', computerId: 'c1', isPrimary: true);
+    await forget();
+
+    await ReparseBatchService(
+      reparse,
+    ).run(['dive'], parseFn: (_, _, _, _) async => parsed());
+    final operationId = await reparseOperation();
+    await ChangeLogScope.bulk(
+      db,
+      label: ChangeLogLabels.removeSource,
+      body: () => db.customStatement(
+        'UPDATE dive_profile_series SET start_timestamp = start_timestamp + 60',
+      ),
+    );
+    await repository.settleAll();
+    final shifted = await profile();
+
+    final service = ChangeLogRevertService(afterDiveWrites: (_) {});
+    final plan = await service.planOperation(operationId);
+    final restore = plan.items.singleWhere(
+      (i) =>
+          i.event.table == 'dive_profile_series' &&
+          i.event.recordId == recording &&
+          i.restoresRecord,
+    );
+    expect(restore.changedSince, isTrue);
+    await service.execute(plan, includeChangedSince: false);
     expect(await profile(), shifted);
   });
 

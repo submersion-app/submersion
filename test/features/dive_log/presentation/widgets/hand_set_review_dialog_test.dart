@@ -247,6 +247,38 @@ void main() {
       expect(pair.stored, isNot(pair.parsed));
     });
 
+    test('names each cylinder value by its cylinder', () {
+      CylinderHandSetChange change(CylinderHandSetField field) =>
+          CylinderHandSetChange(
+            tankId: 'tank-0',
+            cylinderNumber: 3,
+            field: field,
+            storedValue: null,
+            parsedValue: null,
+          );
+      expect(
+        [
+          for (final field in CylinderHandSetField.values)
+            handSetReviewLabel(change(field), l10n),
+        ],
+        [
+          'Cylinder 3: Gas mix',
+          'Cylinder 3: Start pressure',
+          'Cylinder 3: End pressure',
+          'Cylinder 3: Volume',
+        ],
+      );
+    });
+
+    test('a change of a kind the review does not know gets a key of its '
+        'own and no label', () {
+      final a = _UnknownChange();
+      final b = _UnknownChange();
+      expect(handSetReviewKey(a), isNot(handSetReviewKey(b)));
+      expect(handSetReviewKey(a), handSetReviewKey(a));
+      expect(handSetReviewLabel(a, l10n), isEmpty);
+    });
+
     test('reads a missing value as not set', () {
       expect(
         cylinder(CylinderHandSetField.volume, null),
@@ -367,4 +399,13 @@ void main() {
       expect(result, [same(second)]);
     });
   });
+}
+
+/// A change of a kind a newer version might add.
+class _UnknownChange extends HandSetReviewChange {
+  @override
+  Object? get storedValue => 1;
+
+  @override
+  Object? get parsedValue => 2;
 }
