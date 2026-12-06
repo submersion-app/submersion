@@ -271,7 +271,9 @@ void main() {
       );
       await tester.tap(
         find.descendant(
-          of: find.byKey(const ValueKey('handSetChoice_cylinder2_gasMix')),
+          of: find.byKey(
+            const ValueKey('handSetChoice_cylinder_tank-0_gasMix'),
+          ),
           matching: find.text('Replace'),
         ),
       );
@@ -280,6 +282,63 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(result, [same(mix)]);
+    });
+
+    testWidgets('two cylinders sharing a number get rows of their own', (
+      tester,
+    ) async {
+      // A legacy import can store two cylinders at one order, so both read
+      // as cylinder 1.
+      const first = CylinderHandSetChange(
+        tankId: 'tank-a',
+        cylinderNumber: 1,
+        field: CylinderHandSetField.gasMix,
+        storedValue: (50.0, 0.0),
+        parsedValue: (32.0, 0.0),
+      );
+      const second = CylinderHandSetChange(
+        tankId: 'tank-b',
+        cylinderNumber: 1,
+        field: CylinderHandSetField.gasMix,
+        storedValue: (100.0, 0.0),
+        parsedValue: (80.0, 0.0),
+      );
+      List<HandSetReviewChange>? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => result = await showHandSetReviewDialog(
+                context,
+                changes: const [first, second],
+                source: HandSetReviewSource.computer,
+                units: metric,
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Cylinder 1: Gas mix'), findsNWidgets(2));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey('handSetChoice_cylinder_tank-b_gasMix'),
+          ),
+          matching: find.text('Replace'),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Re-parse'));
+      await tester.pumpAndSettle();
+
+      expect(result, [same(second)]);
     });
   });
 }

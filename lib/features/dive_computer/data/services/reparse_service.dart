@@ -631,6 +631,7 @@ class ReparseService {
       await _loadMatcher(),
       computerId: computerId,
     );
+    final sampled = _sampledTankIndices(parsed);
     final matches = pairReparsedTanks(
       stored: stored,
       parsed: [
@@ -641,7 +642,9 @@ class ReparseService {
             o2Percent: tank.o2Percent,
             hePercent: tank.hePercent,
             transmitter:
-                tank.startPressure != null || tank.transmitterSerial != null,
+                tank.startPressure != null ||
+                tank.transmitterSerial != null ||
+                sampled.contains(tank.index),
           ),
       ],
       computerId: computerId,
@@ -673,8 +676,9 @@ class ReparseService {
   /// Throws, before anything is written, when replaying the archive gave a
   /// profile that cannot be whole: times that run backwards, a depth that is
   /// not a number, or no depth at all where the source or the recording it
-  /// would replace has some. A shorter profile is not refused: a parser fix
-  /// can rightly trim one.
+  /// would replace has some. A dive with no stored recording is checked too,
+  /// since the parse still writes its source's and dive's depths. A shorter
+  /// profile is not refused: a parser fix can rightly trim one.
   Future<void> _checkProfileCoverage(
     pigeon.ParsedDive parsed,
     List<ProfileSeriesIdentity> series,
@@ -694,7 +698,6 @@ class ReparseService {
             ))
           s.id,
     };
-    if (recordings.isEmpty) return;
     const incompleteProfile = FormatException(
       'The parser returned an incomplete profile. The dive was left unchanged.',
     );
@@ -709,6 +712,7 @@ class ReparseService {
     }
     if (hasDepth) return;
     if ((source.maxDepth ?? 0) > 0) throw incompleteProfile;
+    if (recordings.isEmpty) return;
     // The source's summary can be missing (an older import), so ask the
     // recordings themselves; their stored maximum needs no samples decoded.
     final deepest = db.diveProfileSeries.maxDepth.max();
@@ -1432,6 +1436,7 @@ class ReparseService {
     // [pairReparsedTanks]): a row's source index wins, with the pre-v200
     // fallback to its order, corrected by the series this source wrote and
     // then by start pressure where the order is ambiguous (issue #5151).
+    final sampled = _sampledTankIndices(parsed);
     final matches = pairReparsedTanks(
       stored: existingTanks,
       parsed: [
@@ -1442,7 +1447,9 @@ class ReparseService {
             o2Percent: tank.o2Percent,
             hePercent: tank.hePercent,
             transmitter:
-                tank.startPressure != null || tank.transmitterSerial != null,
+                tank.startPressure != null ||
+                tank.transmitterSerial != null ||
+                sampled.contains(tank.index),
           ),
       ],
       computerId: computerId,
@@ -1567,13 +1574,21 @@ class ReparseService {
     );
 
     // Then the cylinders of unused open-circuit gases go, after the claim has
-    // seen them, except one whose own row the diver edited. A row the diver
-    // added in the editor reaches a dropped index only through the order
-    // fallback and is left alone below.
+    // seen them, except one whose own row the diver edited, or set a value
+    // on by hand: a marked value that equals the parse reads as the
+    // importer's, so only the mark tells (#5057). A row the diver added in
+    // the editor reaches a dropped index only through the order fallback and
+    // is left alone below.
+    final marked = {
+      for (final tank in parsedTanks)
+        if (matches[tank.index] case final row?
+            when HandSetMarks.decode(row.handSetFields).isNotEmpty)
+          tank.index,
+    };
     final unused = omitUnusedOcGases
         ? dropUnusedOcGases(
             claim.tanks,
-            keep: {...unusedRows.edited, ...switchNamed},
+            keep: {...unusedRows.edited, ...switchNamed, ...marked},
           )
         : (tanks: claim.tanks, dropped: const <int>{});
 
@@ -1836,6 +1851,21 @@ class ReparseService {
   /// parsed summary lacks them (air-integrated transmitters store pressure
   /// in the sample stream, not the tank header), by parsed tank index. Only
   /// the missing end is set; a cylinder with no clean reading is absent.
+  /// The parsed cylinders the samples carry pressure readings for, so one
+  /// whose tank header reports none still counts as read, not gas-only.
+  static Set<int> _sampledTankIndices(pigeon.ParsedDive parsed) => {
+    for (final MapEntry(key: index, value: points) in groupPressuresByTank([
+      for (final s in parsed.samples)
+        (
+          timeSeconds: s.timeSeconds,
+          pressureBar: s.pressureBar,
+          tankIndex: s.tankIndex,
+          tankPressuresBar: s.tankPressuresBar,
+        ),
+    ]).entries)
+      if (points.isNotEmpty) index,
+  };
+
   Map<int, ({double? start, double? end})> _backfilledEndpoints(
     pigeon.ParsedDive parsed,
   ) {

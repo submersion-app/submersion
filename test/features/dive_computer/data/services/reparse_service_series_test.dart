@@ -357,6 +357,45 @@ void main() {
       );
     });
 
+    test('readings only in the samples stay on the named cylinder', () async {
+      // No start pressure in the tank header: the samples alone carry the
+      // readings the diver moved to their own cylinder.
+      await seedTanks();
+      await TankPressureRepository(database: db).exchangeTankSources(
+        diveId: 'dive-1',
+        tankIdA: 'tank-0',
+        tankIdB: 'stage',
+      );
+      await apply(
+        makeParsedDive(
+          tanks: [pigeon.TankInfo(index: 0, gasMixIndex: 0)],
+          gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21, hePercent: 0)],
+          samples: [
+            for (final (t, depth, bar) in [
+              (0, 1.0, 200.0),
+              (60, 10.0, 190.0),
+              (120, 1.0, 180.0),
+            ])
+              pigeon.ProfileSample(
+                timeSeconds: t,
+                depthMeters: depth,
+                pressureBar: bar,
+                tankIndex: 0,
+              ),
+          ],
+        ),
+      );
+      final rows = await db.select(db.diveTanks).get();
+      expect(rows.map((t) => t.id), unorderedEquals(['stage', 'tank-0']));
+      final stage = rows.singleWhere((t) => t.id == 'stage');
+      expect(stage.tankName, 'My stage');
+      expect(stage.sourceTankIndex, 0);
+      expect(
+        (await tankSeries.getSeriesForDive('dive-1')).single.tankId,
+        'stage',
+      );
+    });
+
     test(
       'an unmarked cylinder takes the parse and its series is replaced',
       () async {
