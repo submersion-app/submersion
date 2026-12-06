@@ -99,6 +99,23 @@ void main() {
     expect(stale, isNull);
   });
 
+  test(
+    'a stale kept rendition is not served though an original exists',
+    () async {
+      await keep(version: 2000);
+
+      final stale = await lookup.find(
+        _item(
+          uploaded: DateTime(2026),
+          compressed: DateTime.fromMillisecondsSinceEpoch(3000),
+        ),
+        thumbnail: false,
+      );
+
+      expect(stale, isNull);
+    },
+  );
+
   test("a video's thumbnail is its kept poster", () async {
     await keep();
     await keep(thumb: true);

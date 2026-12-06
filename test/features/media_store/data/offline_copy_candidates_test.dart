@@ -261,6 +261,22 @@ void main() {
     expect(counter.selects, 1);
   });
 
+  test('changes emits when a thumbnail arrives on an existing row', () async {
+    await row(id: 'r1');
+    final events = <void>[];
+    final sub = candidates.changes().listen(events.add);
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+    final before = events.length;
+
+    await (db.update(db.media)..where((t) => t.id.equals('r1'))).write(
+      const MediaCompanion(remoteThumbUploadedAt: Value(77)),
+    );
+    await pumpEventQueue();
+
+    expect(events.length, greaterThan(before));
+  });
+
   test('changes emits when a row arrives', () async {
     final events = <void>[];
     final sub = candidates.changes().listen(events.add);

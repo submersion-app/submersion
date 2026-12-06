@@ -200,6 +200,8 @@ class OfflineCopyCandidates {
         '''
       SELECT COUNT(*) AS n, MAX(remote_uploaded_at) AS up,
         MAX(remote_compressed_uploaded_at) AS cup, MAX(created_at) AS created,
+        MAX(remote_thumb_uploaded_at) AS tup, COUNT(remote_thumb_uploaded_at)
+          AS thumbs,
         MAX(remote_store_id) AS store, SUM(is_orphaned) AS orphans
       FROM media WHERE content_hash IS NOT NULL''',
         readsFrom: {_db.media},

@@ -360,7 +360,7 @@ void main() {
   test('a partial download is resumed from its length', () async {
     final item = await video();
     await (await kept.partialFile(
-      item.hash,
+      '${item.hash}.o',
     )).writeAsBytes(item.bytes.sublist(0, 8));
 
     await keeper.reconcile();
@@ -387,7 +387,7 @@ void main() {
     await keeper.reconcile();
 
     expect(keeper.current.hold, KeeperHold.lowStorage);
-    expect(await kept.partialHashes(), {item.hash});
+    expect(await kept.partialHashes(), {'${item.hash}.o'});
     expect(await kept.keptHashes(), isEmpty);
     expect(await failures.find(item.hash), isNull);
   });
@@ -587,16 +587,54 @@ void main() {
     expect(stuck.current.hold, KeeperHold.noStore);
   });
 
-  test('with no store, copies whose rows are all gone are removed', () async {
-    final gone = _Item([4, 5, 6]);
-    await kept.put(gone.hash, await source(gone.bytes), thumb: false);
+  test(
+    'with no store nothing is removed, not even copies no row names',
+    () async {
+      final gone = _Item([4, 5, 6]);
+      await kept.put(gone.hash, await source(gone.bytes), thumb: false);
+      final item = await video();
+      await kept.put(item.hash, await source(item.bytes), thumb: false);
+      hasStore = false;
+
+      await keeper.reconcile();
+
+      expect(await kept.keptHashes(), {gone.hash, item.hash});
+    },
+  );
+
+  test("a rendition's partial is never resumed as the original", () async {
     final item = await video();
-    await kept.put(item.hash, await source(item.bytes), thumb: false);
-    hasStore = false;
+    await (await kept.partialFile(
+      '${item.hash}.r500',
+    )).writeAsBytes([1, 2, 3, 4, 5, 6, 7, 8]);
 
     await keeper.reconcile();
 
-    expect(await kept.keptHashes(), {item.hash});
+    expect(store.starts, [0]);
+    expect(
+      await (await kept.find(item.hash, thumb: false))!.readAsBytes(),
+      item.bytes,
+    );
+    expect(await kept.partialHashes(), isEmpty);
+  });
+
+  test('a thumbnail that failed on the network is tried again', () async {
+    final item = await video(thumb: true);
+    await kept.put(
+      item.hash,
+      await source(item.bytes),
+      thumb: false,
+      extension: 'mov',
+    );
+    store.failNextWith = const MediaStoreException(
+      'timeout',
+      kind: MediaStoreErrorKind.transient,
+    );
+
+    await keeper.reconcile();
+    await keeper.reconcile();
+
+    expect(await kept.find(item.hash, thumb: true), isNotNull);
   });
 
   test('an item already cached is kept with no connection', () async {

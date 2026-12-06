@@ -150,13 +150,10 @@ class OfflineCopiesKeeper {
       onTimeout: () => null,
     );
     if (runtime == null) {
-      // No store, no reconcile: nothing is fetched, and nothing that could
-      // still play is removed. A copy no media row names any more can never
-      // be shown, so it goes.
-      final types = await _candidates.typesOfHashes();
-      for (final hash in await _kept.keptHashes()) {
-        if (!types.containsKey(hash)) await _kept.remove(hash);
-      }
+      // No store, no reconcile: nothing is fetched and nothing is removed.
+      // A store that is only unreachable for now (credentials locked, an
+      // account being reconnected, a library mid-restore) must not cost the
+      // diver a copy.
       _emit(const OfflineCopiesStatus(hold: KeeperHold.noStore));
       return;
     }
@@ -231,6 +228,19 @@ class OfflineCopiesKeeper {
     );
   }
 
+  /// The partial download's name: the hash and which object it holds (the
+  /// original, or the rendition by its upload stamp), so a resume never
+  /// appends one object's bytes to another's.
+  static String _partialName(KeepCandidate c) => c.rendition
+      ? '${c.contentHash}.r${c.storeStamp?.millisecondsSinceEpoch ?? 0}'
+      : '${c.contentHash}.o';
+
+  /// The hash a partial download belongs to.
+  static String _hashOfPartial(String name) {
+    final dot = name.indexOf('.');
+    return dot < 0 ? name : name.substring(0, dot);
+  }
+
   /// Whether [c] needs downloading: nothing kept, a kept rendition where the
   /// store now has the original, or a kept rendition older than the store's.
   /// A kept original (no source version) is never fetched again.
@@ -269,7 +279,7 @@ class OfflineCopiesKeeper {
     if (space == null) return null;
     final floor = max(2 * _gib, space.total ~/ 20);
     final size = await _sizeOf(store, candidate);
-    final partial = await _kept.partialFile(candidate.contentHash);
+    final partial = await _kept.partialFile(_partialName(candidate));
     final held = await partial.exists() ? await partial.length() : 0;
     final needed = max(0, (size ?? 0) - held);
     if (space.free - needed < floor) {
@@ -342,13 +352,14 @@ class OfflineCopiesKeeper {
     _emit(
       OfflineCopiesStatus(running: true, currentName: name, currentBytes: 0),
     );
-    final partial = await _kept.partialFile(hash);
+    final partialName = _partialName(c);
+    final partial = await _kept.partialFile(partialName);
     try {
       await _download(runtime.store, _objectKey(c), partial);
       if (!c.rendition &&
           (await sha256OfFile(partial)).hash.toLowerCase() !=
               hash.toLowerCase()) {
-        await _kept.discardPartial(hash);
+        await _kept.discardPartial(partialName);
         await _failures.record(
           c,
           KeptCopyErrorKind.hashMismatch,
@@ -357,7 +368,7 @@ class OfflineCopiesKeeper {
         return _Outcome.failed;
       }
       if (!await _wants(c.type)) {
-        await _kept.discardPartial(hash);
+        await _kept.discardPartial(partialName);
         return _Outcome.cancelled;
       }
       await _kept.put(
@@ -370,13 +381,13 @@ class OfflineCopiesKeeper {
       await _failures.clear(hash);
       return _Outcome.kept;
     } on DownloadCancelled {
-      if (!await _wants(c.type)) await _kept.discardPartial(hash);
+      if (!await _wants(c.type)) await _kept.discardPartial(partialName);
       return _Outcome.cancelled;
     } on Object catch (e) {
       if (_isNoSpace(e)) return _Outcome.lowStorage;
       final notFound =
           e is MediaStoreException && e.kind == MediaStoreErrorKind.notFound;
-      if (notFound) await _kept.discardPartial(hash);
+      if (notFound) await _kept.discardPartial(partialName);
       await _failures.record(
         c,
         notFound ? KeptCopyErrorKind.notFound : KeptCopyErrorKind.transient,
@@ -431,7 +442,11 @@ class OfflineCopiesKeeper {
       return true;
     } on Object catch (e) {
       _log.info('No offline thumbnail for $hash', error: e);
-      _thumbMisses.add(hash);
+      // Only a thumbnail the store does not have is left alone; a network or
+      // account failure is tried again on a later pass.
+      if (e is MediaStoreException && e.kind == MediaStoreErrorKind.notFound) {
+        _thumbMisses.add(hash);
+      }
       await _kept.discardPartial('$hash$_thumbSuffix');
       return false;
     }
@@ -444,11 +459,17 @@ class OfflineCopiesKeeper {
       if (!hashes.contains(hash)) await _kept.remove(hash);
     }
     await _failures.keepOnly(hashes);
+    // A partial of an object no longer wanted, or of another variant of a
+    // wanted one (a rendition since replaced, or upgraded to the original),
+    // can never be resumed.
+    final live = {
+      for (final c in wanted) ...[
+        _partialName(c),
+        '${c.contentHash}$_thumbSuffix',
+      ],
+    };
     for (final name in await _kept.partialHashes()) {
-      final hash = name.endsWith(_thumbSuffix)
-          ? name.substring(0, name.length - _thumbSuffix.length)
-          : name;
-      if (!hashes.contains(hash)) await _kept.discardPartial(name);
+      if (!live.contains(name)) await _kept.discardPartial(name);
     }
     await _sweepDaily();
   }
@@ -470,10 +491,9 @@ class OfflineCopiesKeeper {
       if (types[hash] == type) await _kept.remove(hash);
     }
     for (final name in await _kept.partialHashes()) {
-      final hash = name.endsWith(_thumbSuffix)
-          ? name.substring(0, name.length - _thumbSuffix.length)
-          : name;
-      if (types[hash] == type) await _kept.discardPartial(name);
+      if (types[_hashOfPartial(name)] == type) {
+        await _kept.discardPartial(name);
+      }
     }
   }
 

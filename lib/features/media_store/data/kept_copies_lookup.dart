@@ -57,7 +57,6 @@ class KeptCopiesLookup {
           final version = full.sourceVersion;
           final storeVersion = item.remoteCompressedUploadedAt;
           if (version != null &&
-              item.remoteUploadedAt == null &&
               storeVersion != null &&
               version < storeVersion.millisecondsSinceEpoch) {
             return null;

@@ -51,10 +51,11 @@ class DeviceStorageHandler: NSObject {
                 result(FlutterError(code: "io", message: "no total capacity", details: nil))
                 return
             }
-            let important = values.volumeAvailableCapacityForImportantUsage ?? 0
-            let free = important > 0
-                ? Int(important)
-                : (values.volumeAvailableCapacity ?? 0)
+            // A negative important-usage value is the system saying the
+            // volume is already below safe capacity: keep it, so the keeper
+            // holds, and fall back only when the value is unavailable.
+            let free = values.volumeAvailableCapacityForImportantUsage.map { Int($0) }
+                ?? (values.volumeAvailableCapacity ?? 0)
             result(["free": free, "total": total])
         } catch {
             result(FlutterError(code: "io", message: error.localizedDescription, details: nil))
