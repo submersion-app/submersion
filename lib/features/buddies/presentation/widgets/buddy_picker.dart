@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -364,6 +365,8 @@ class _MeChip extends ConsumerWidget {
     );
   }
 }
+
+final _log = LoggerService.forClass(BuddyPicker);
 
 class _BuddySelectionSheet extends ConsumerStatefulWidget {
   final List<BuddyWithRole> selectedBuddies;
@@ -762,12 +765,31 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
       '/buddies/new',
       extra: name.isEmpty ? null : NewBuddySeed(name: name).toRouteExtra(),
     );
-    if (created == null) return;
+    if (created == null || !mounted) return;
     ref.invalidate(allBuddiesProvider);
     ref.invalidate(allBuddiesWithDiveCountProvider);
-    if (!mounted) return;
     _clearSearch();
-    _showRoleSelectorForBuddy(context, created, const []);
+    // The page can save certifications with the buddy; read them so the
+    // role sheet floats their professional roles, as a row tap does.
+    final certs = await _certificationsOf(created.id);
+    if (!mounted) return;
+    _showRoleSelectorForBuddy(context, created, certs);
+  }
+
+  /// [buddyId]'s certifications, read fresh (the list just changed), or
+  /// none when they cannot be read: the role sheet then keeps its order.
+  Future<List<Certification>> _certificationsOf(String buddyId) async {
+    try {
+      final all = await ref.read(allBuddyCertificationsProvider.future);
+      return all[buddyId] ?? const [];
+    } catch (error, stackTrace) {
+      _log.warning(
+        'No certifications for a new buddy\'s role sheet',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
   }
 
   void _removeBuddy(String buddyId) {

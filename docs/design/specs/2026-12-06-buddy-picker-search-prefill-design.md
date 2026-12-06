@@ -34,7 +34,7 @@ buddy in the picker to put them on the dive. This is the buddy counterpart of
    from contacts' does, so it is an edit: cancelling the untouched form asks
    "Discard changes?". This matches sites since the #4527 editor rework.
 3. **Auto-add (dive edit sheet only).** When the new-buddy page pops a created
-   buddy, the sheet opens the role selector for that buddy ("Select role for
+   buddy, the sheet opens the role selector for that buddy ("Select Role for
    <name>"), exactly as tapping an unselected row does. Choosing adds the buddy
    with that role (Buddy when the choice is empty). Dismissing it leaves the
    buddy created but not on the dive. The search is cleared so the full list

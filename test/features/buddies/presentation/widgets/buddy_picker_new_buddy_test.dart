@@ -7,6 +7,8 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
@@ -46,7 +48,10 @@ void main() {
     changes = [];
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Map<String, List<Certification>> certs = const {},
+  }) async {
     tester.view.physicalSize = const Size(640, 1400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -100,7 +105,7 @@ void main() {
           buddySearchWithDiveCountProvider.overrideWith(
             (ref, query) async => const <BuddyWithDiveCount>[],
           ),
-          allBuddyCertificationsProvider.overrideWith((ref) async => {}),
+          allBuddyCertificationsProvider.overrideWith((ref) async => certs),
         ],
       ),
     );
@@ -190,6 +195,46 @@ void main() {
     final added = changes.single.single;
     expect(added.buddy.id, 'new');
     expect(added.roles.map((r) => r.id), [DiveRole.builtInBuddy().id]);
+  });
+
+  testWidgets('a buddy created with an instructor card gets Instructor '
+      'first in the role sheet', (tester) async {
+    await pump(
+      tester,
+      certs: {
+        'new': [
+          Certification(
+            id: 'cert-1',
+            buddyId: 'new',
+            name: 'Instructor',
+            agency: CertificationAgency.padi.name,
+            level: CertificationLevel.instructor.name,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ],
+      },
+    );
+    await search(tester, 'Jane Doe');
+    await addNewBuddy(tester);
+    await tester.tap(find.text('save buddy'));
+    await tester.pumpAndSettle();
+
+    final instructorTile = find.ancestor(
+      of: find.text('Instructor'),
+      matching: find.byType(ListTile),
+    );
+    expect(
+      find.descendant(
+        of: instructorTile,
+        matching: find.byIcon(Icons.workspace_premium),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getCenter(find.text('Instructor')).dy,
+      lessThan(tester.getCenter(find.text('Buddy')).dy),
+    );
   });
 
   testWidgets('dismissing the role sheet leaves the buddy off the dive', (
