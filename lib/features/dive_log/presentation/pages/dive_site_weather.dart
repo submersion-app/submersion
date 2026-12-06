@@ -134,14 +134,8 @@ typedef DiveWeatherFetch =
 
 final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
   (ref) => (dive, location, {required replace}) async {
-    if (!replace) {
-      // Reads the dive as stored, so it sees the site the save wrote,
-      // skips a dive with no gap, and fills only empty columns.
-      final result = await ref
-          .read(bulkConditionsServiceProvider)
-          .run(diveIds: {dive.id});
-      return result.unavailable == 0;
-    }
+    // A fill has nothing to do for a dive with every column set.
+    if (!replace && !_hasGap(dive)) return true;
     final data = await ref
         .read(weatherServiceProvider)
         .fetchWeather(
@@ -150,31 +144,62 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
           date: dive.dateTime,
           entryTime: dive.effectiveEntryTime,
         );
-    // An hour the archive has no values for yet (the last days) answers
-    // with an empty reading: that replaces nothing.
-    if (data == null || !_replacesAnything(data)) return false;
+    if (data == null) return false;
     // A later save may have moved the dive again while this was fetched:
     // the repository then writes nothing, and that save fetches its own.
-    await ref
-        .read(diveRepositoryProvider)
-        .replaceDiveConditions(
-          dive.id,
-          fetchedForSiteId: dive.site?.id,
-          fetchedForEntryTime: dive.effectiveEntryTime,
-          windSpeed: data.windSpeed,
-          windDirection: data.windDirection,
-          cloudCover: data.cloudCover,
-          precipitation: data.precipitation,
-          humidity: data.humidity,
-          weatherCode: data.weatherCode,
-          airTemp: data.airTemp,
-          surfacePressure: data.surfacePressure,
-          source: WeatherSource.openMeteo,
-          fetchedAt: DateTime.now(),
-        );
+    final fetchedFor = (
+      siteId: dive.site?.id,
+      entryTime: dive.effectiveEntryTime,
+    );
+    final repository = ref.read(diveRepositoryProvider);
+    if (!replace) {
+      await repository.fillDiveConditions(
+        dive.id,
+        fetchedFor: fetchedFor,
+        windSpeed: data.windSpeed,
+        windDirection: data.windDirection,
+        cloudCover: data.cloudCover,
+        precipitation: data.precipitation,
+        humidity: data.humidity,
+        weatherCode: data.weatherCode,
+        airTemp: data.airTemp,
+        surfacePressure: data.surfacePressure,
+        source: WeatherSource.openMeteo,
+        fetchedAt: DateTime.now(),
+      );
+      return true;
+    }
+    // An hour the archive has no values for yet (the last days) answers
+    // with an empty reading: that replaces nothing.
+    if (!_replacesAnything(data)) return false;
+    await repository.replaceDiveConditions(
+      dive.id,
+      fetchedFor: fetchedFor,
+      windSpeed: data.windSpeed,
+      windDirection: data.windDirection,
+      cloudCover: data.cloudCover,
+      precipitation: data.precipitation,
+      humidity: data.humidity,
+      weatherCode: data.weatherCode,
+      airTemp: data.airTemp,
+      surfacePressure: data.surfacePressure,
+      source: WeatherSource.openMeteo,
+      fetchedAt: DateTime.now(),
+    );
     return true;
   },
 );
+
+/// Whether the saved [dive] has a weather column a fill could still set.
+bool _hasGap(Dive dive) =>
+    dive.windSpeed == null ||
+    dive.windDirection == null ||
+    dive.cloudCover == null ||
+    dive.precipitation == null ||
+    dive.humidity == null ||
+    dive.weatherCode == null ||
+    dive.airTemp == null ||
+    dive.surfacePressure == null;
 
 /// Whether [data] holds any of the columns a replace writes. Air
 /// temperature and pressure are only ever filled, so a reading with nothing

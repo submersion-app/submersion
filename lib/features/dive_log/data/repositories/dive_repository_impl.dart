@@ -149,6 +149,10 @@ part 'dive_repository_surface_intervals.dart';
 ///
 /// [dateTime] is the dive's wall clock (entry time when recorded, otherwise the
 /// dive date), used to pick the hour to sample from the archive response.
+/// The site and entry time a weather fetch was made for: a write of its
+/// result checks the dive is still there (#5427).
+typedef WeatherFetchedFor = ({String? siteId, DateTime entryTime});
+
 typedef ConditionsCandidate = ({
   String id,
   DateTime dateTime,
@@ -1510,9 +1514,12 @@ class DiveRepository {
   ///
   /// The provenance stamp is only applied when the dive carries no
   /// [WeatherSource] yet, so hand-entered weather is never relabelled as
-  /// provider data. Returns whether anything was written.
+  /// provider data. With [fetchedFor], nothing is written when the dive is no
+  /// longer at that site and entry time. Returns whether anything was
+  /// written.
   Future<bool> fillDiveConditions(
     String diveId, {
+    WeatherFetchedFor? fetchedFor,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1530,6 +1537,9 @@ class DiveRepository {
           _db.dives,
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
+        if (fetchedFor != null && !_stillFetchedFor(row, fetchedFor)) {
+          return false;
+        }
 
         Value<T> fill<T extends Object>(T? current, T? incoming) =>
             current == null && incoming != null
@@ -1601,6 +1611,14 @@ class DiveRepository {
     }
   }
 
+  /// Whether [row] is still at the site and entry time a weather fetch was
+  /// made for. A dive saved again since, at another site or time, would be
+  /// given weather for a place it is no longer at (#5427).
+  bool _stillFetchedFor(Dive row, WeatherFetchedFor fetchedFor) =>
+      row.siteId == fetchedFor.siteId &&
+      (row.entryTime ?? row.diveDateTime) ==
+          fetchedFor.entryTime.millisecondsSinceEpoch;
+
   /// Replaces a dive's weather with fetched conditions, for a dive the diver
   /// moved to another site and asked to have the weather there (#5427).
   ///
@@ -1610,12 +1628,11 @@ class DiveRepository {
   /// empty, as the manual fetch does: they are often the dive computer's own
   /// readings. The description is never touched. The source and fetch time
   /// are stamped with the write. Writes nothing when the dive is gone, or
-  /// when it no longer has [fetchedForSiteId] and [fetchedForEntryTime]
-  /// (saved again meanwhile). Returns whether it wrote.
+  /// when it is no longer where [fetchedFor] says (saved again meanwhile).
+  /// Returns whether it wrote.
   Future<bool> replaceDiveConditions(
     String diveId, {
-    required String? fetchedForSiteId,
-    required DateTime fetchedForEntryTime,
+    required WeatherFetchedFor fetchedFor,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1633,13 +1650,7 @@ class DiveRepository {
           _db.dives,
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
-        // Saved again since the fetch was asked for, at another site or
-        // time: this weather is for a place the dive is no longer at.
-        if (row.siteId != fetchedForSiteId ||
-            (row.entryTime ?? row.diveDateTime) !=
-                fetchedForEntryTime.millisecondsSinceEpoch) {
-          return false;
-        }
+        if (!_stillFetchedFor(row, fetchedFor)) return false;
 
         Value<T> fill<T extends Object>(T? current, T? incoming) =>
             current == null && incoming != null

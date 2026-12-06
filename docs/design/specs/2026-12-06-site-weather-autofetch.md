@@ -48,9 +48,11 @@ moved the dive to a different site, or gave its site a location:
   (as `diveTideRecordProvider`), so tests stand in for the network.
 - The decision rules live as pure functions in a new small file
   `dive_site_weather.dart`, next to the dialog, so they are tested on their own.
-- Fill reuses `BulkConditionsService.run(diveIds: {id})`: it reads the dive as
-  stored (the site and any location the sitting wrote are committed by then),
-  skips planned dives and dives with no gap, and fills empty columns only.
+- Fill fetches through `WeatherService` for the saved dive (skipped when it
+  has no gap) and writes with `DiveRepository.fillDiveConditions`, which fills
+  empty columns only. `BulkConditionsService` is not reused: it reads the
+  dive's place afresh and cannot hand the write the place it fetched for
+  (decision 13).
 - Replace adds `DiveRepository.replaceDiveConditions`, a targeted column update
   in one transaction with the sync marker, beside `fillDiveConditions`.
   `WeatherRepository.fetchAndSaveWeather` is not reused: it rewrites the whole
@@ -99,11 +101,20 @@ moved the dive to a different site, or gave its site a location:
     fetches it once, and only when the diver gave none; the create save runs
     the same follow-up with `fetchSiteWeather: false`, so there is no second
     fetch racing the first or filling gaps in weather the diver typed.
-13. **A replace checks the dive is still where it was fetched for.** The
+13. **A write checks the dive is still where it was fetched for.** The
     fetch is not waited for, so a later save may have moved the dive again.
-    Inside its transaction the replace compares the stored site and entry
-    time with the ones the fetch used and writes nothing when they differ;
-    that later save fetches its own.
+    Inside its transaction the fill or replace compares the stored site and
+    entry time with the ones the fetch used (`WeatherFetchedFor`) and writes
+    nothing when they differ; that later save fetches its own. Without it a
+    fill would put the old site's weather into the new site's empty columns,
+    and the new site's own fill would then find no gap.
+15. **A replace keeps the description but stamps Open-Meteo, as the manual
+    fetch does.** The environment card shows a stored description only when
+    the source is not Open-Meteo, because older fetches stored generated
+    prose there; the manual "Fetch weather" (`applyFetchedWeather`) already
+    leaves a typed description in place under an Open-Meteo stamp. Changing
+    that display rule touches the manual fetch as well and is left out of
+    this change.
 14. **Only the fetched columns decide the question.** A dive whose only
     weather is the diver's description is not asked about: replace never
     touches the description, so both answers would do the same.

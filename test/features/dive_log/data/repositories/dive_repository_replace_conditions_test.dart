@@ -71,8 +71,7 @@ void main() {
 
     final wrote = await repository.replaceDiveConditions(
       'd1',
-      fetchedForSiteId: null,
-      fetchedForEntryTime: entry,
+      fetchedFor: (siteId: null, entryTime: entry),
       windSpeed: 5.5,
       windDirection: CurrentDirection.southEast,
       cloudCover: CloudCover.clear,
@@ -102,8 +101,7 @@ void main() {
 
     await repository.replaceDiveConditions(
       'd1',
-      fetchedForSiteId: null,
-      fetchedForEntryTime: entry,
+      fetchedFor: (siteId: null, entryTime: entry),
       windSpeed: 5.5,
       airTemp: 29.5,
       surfacePressure: 1.011,
@@ -122,8 +120,7 @@ void main() {
 
     await repository.replaceDiveConditions(
       'd1',
-      fetchedForSiteId: null,
-      fetchedForEntryTime: entry,
+      fetchedFor: (siteId: null, entryTime: entry),
       airTemp: 29.5,
       surfacePressure: 1.011,
       source: WeatherSource.openMeteo,
@@ -142,8 +139,7 @@ void main() {
 
     await repository.replaceDiveConditions(
       'd1',
-      fetchedForSiteId: null,
-      fetchedForEntryTime: entry,
+      fetchedFor: (siteId: null, entryTime: entry),
       windSpeed: 5.5,
       source: WeatherSource.openMeteo,
       fetchedAt: fetchedAt,
@@ -163,8 +159,7 @@ void main() {
 
     final wrote = await repository.replaceDiveConditions(
       'd1',
-      fetchedForSiteId: 'site-b',
-      fetchedForEntryTime: entry,
+      fetchedFor: (siteId: 'site-b', entryTime: entry),
       windSpeed: 5.5,
       source: WeatherSource.openMeteo,
       fetchedAt: fetchedAt,
@@ -181,8 +176,10 @@ void main() {
 
     final wrote = await repository.replaceDiveConditions(
       'd1',
-      fetchedForSiteId: null,
-      fetchedForEntryTime: entry.add(const Duration(hours: 1)),
+      fetchedFor: (
+        siteId: null,
+        entryTime: entry.add(const Duration(hours: 1)),
+      ),
       windSpeed: 5.5,
       source: WeatherSource.openMeteo,
       fetchedAt: fetchedAt,
@@ -195,8 +192,7 @@ void main() {
   test('a dive that is gone writes nothing', () async {
     final wrote = await repository.replaceDiveConditions(
       'missing',
-      fetchedForSiteId: null,
-      fetchedForEntryTime: entry,
+      fetchedFor: (siteId: null, entryTime: entry),
       windSpeed: 5.5,
       source: WeatherSource.openMeteo,
       fetchedAt: fetchedAt,
