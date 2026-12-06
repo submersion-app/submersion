@@ -181,7 +181,7 @@ const String kSeedBuiltInCurrencyRulesSql = '''
       365, 185, '[]', '[]', 'currencyRule_iart_refresher_advisory'
     UNION ALL SELECT 'more_agencies_refresher', 'Refresher (more agencies)',
       'activity',
-      '["idea","sei","snsi","pss","nase","andi","ise","protec","utd","itda","diwa","tsa","nacd","nssCds","cdaa","cdg","scd","vdht","auf","befosFebras","bnaua","cbpds","cdp","dsf","faas","fadas","fassas","fcas","fedas","fedasub","fedecas","fedepasa","fedesub","fipsas","fmas","fmpas","fpas","fshzh","kdpCmas","nob","saa","susv","tssf","tsvo","vdst","acdci","adip","anmp","ausi","ddi","esa","fias","hsa","iac","iahd","idda","ssac","nasds","ymcaScuba","dsat","pdic"]',
+      '["idea","sei","snsi","pss","nase","andi","ise","protec","utd","itda","diwa","tsa","nacd","nssCds","cdaa","cdg","scd","vdht","auf","befosFebras","bnaua","cbpds","cdp","dsf","faas","fadas","fassas","fcas","fedas","fedasub","fedecas","fedepasa","fvas","fipsas","fmas","frmpas","fpas","fshzh","kdpCmas","nob","saa","susv","tssf","tsvo","vdst","acdci","adip","anmp","ausi","ddi","esa","fias","hsa","iac","iahd","idda","ssac","nasds","ymcaScuba","dsat","pdic"]',
       '["openWater","advancedOpenWater","rescue","masterDiver","diveGuide","diveMaster","assistantInstructor","instructor","masterInstructor","courseDirector","nitrox","advancedNitrox","decompression","extendedRange","trimix","advancedTrimix","cavern","cave","rebreather","cmas1StarDiver","cmas2StarDiver","cmas3StarDiver","cmas4StarDiver","cmas3StarDiverAssistantInstructor","cmas4StarDiverAssistantInstructor","cmas1StarInstructor","cmas2StarInstructor","cmas3StarInstructor"]',
       365, 185, '[]', '[]', 'currencyRule_generic_refresher_advisory'
     UNION ALL SELECT 'first_aid_24mo', 'First aid and CPR renewal',

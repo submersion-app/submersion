@@ -119,7 +119,10 @@ const Map<CertificationAgency, _Info> _directory = {
   CertificationAgency.scd: ('Swiss Cave Diving', _tech),
   CertificationAgency.vdht: ('Verband Deutscher Höhlentaucher', _tech),
   CertificationAgency.auf: ('Australian Underwater Federation', _cmas),
-  CertificationAgency.befosFebras: ('Royal Belgian Diving Federation', _cmas),
+  CertificationAgency.befosFebras: (
+    'CMAS Belgium (Royal Belgian Diving Federation)',
+    _cmas,
+  ),
   CertificationAgency.bnaua: (
     'Bulgarian National Association of Underwater Activity',
     _cmas,
@@ -163,8 +166,8 @@ const Map<CertificationAgency, _Info> _directory = {
     'Federación Deportiva Peruana de Actividades Subacuáticas',
     _cmas,
   ),
-  CertificationAgency.fedesub: (
-    'Federación Deportiva Nacional de Actividades Subacuáticas',
+  CertificationAgency.fvas: (
+    'Federación Venezolana de Actividades Subacuáticas',
     _cmas,
   ),
   CertificationAgency.fipsas: (
@@ -175,8 +178,8 @@ const Map<CertificationAgency, _Info> _directory = {
     'Federación Mexicana de Actividades Subacuáticas',
     _cmas,
   ),
-  CertificationAgency.fmpas: (
-    'Fédération Marocaine de Plongée et Activités Subaquatiques',
+  CertificationAgency.frmpas: (
+    'Fédération Royale Marocaine de Plongée et Activités Subaquatiques',
     _cmas,
   ),
   CertificationAgency.fpas: (
@@ -199,7 +202,7 @@ const Map<CertificationAgency, _Info> _directory = {
   ),
   CertificationAgency.ausi: ('Associated Underwater Scuba Instructors', _other),
   CertificationAgency.ddi: ('Disabled Divers International', _other),
-  CertificationAgency.esa: ('European Scuba Agency', _other),
+  CertificationAgency.esa: ('Eco Scuba Agency', _other),
   CertificationAgency.fias: ('Federazione Italiana Attività Subacquee', _other),
   CertificationAgency.hsa: ('Handicapped Scuba Association', _other),
   CertificationAgency.iac: ('International Aquanautic Club', _other),

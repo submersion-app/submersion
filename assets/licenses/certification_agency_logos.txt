@@ -34,7 +34,7 @@ CDG (Cave Diving Group): cavedivinggroup.org.uk
 SCD (Swiss Cave Diving): swiss-cave-diving.ch
 VDHT (Verband Deutscher Höhlentaucher): vdht.eu
 AUF (Australian Underwater Federation): auf.com.au
-BEFOS-FEBRAS (Royal Belgian Diving Federation, CMAS Belgium): cmas.be
+BEFOS-FEBRAS (CMAS Belgium, Royal Belgian Diving Federation): cmas.be
 BNAUA (Bulgarian National Association of Underwater Activity): bnaua.org
 CBPDS (Confederação Brasileira de Pesca e Desportos Subaquáticos): cbpds.org.br
 DSF (Dansk Sportsdykker Forbund): sportsdykning.dk
@@ -43,7 +43,7 @@ FEDAS (Federación Española de Actividades Subacuáticas): fedas.es
 FEDEPASA (Federación Deportiva Peruana de Actividades Subacuáticas): fedepasa.org
 FIPSAS (Federazione Italiana Pesca Sportiva e Attività Subacquee): fipsas.it
 FMAS (Federación Mexicana de Actividades Subacuáticas): fmas.org.mx
-FMPAS (Fédération Royale Marocaine de Plongée et Activités Subaquatiques): frmpas.org
+FRMPAS (Fédération Royale Marocaine de Plongée et Activités Subaquatiques): frmpas.org
 FPAS (Federação Portuguesa de Actividades Subaquáticas): fpas.pt
 KDP/CMAS (Komisja Działalności Podwodnej PTTK): cmas.pl
 NOB (Nederlandse Onderwatersport Bond): onderwatersport.org
@@ -53,7 +53,7 @@ TSSF (Turkish Underwater Sports Federation): tssf.gov.tr
 TSVÖ (Tauchsportverband Österreichs): tsvoe.at
 VDST (Verband Deutscher Sporttaucher): vdst.de
 ANMP (Association Nationale des Moniteurs de Plongée): anmp-plongee.com
-ESA (European Scuba Agency): esaweb.net
+ESA (Eco Scuba Agency): esaweb.net
 FIAS (Federazione Italiana Attività Subacquee): fias.it
 IAC (International Aquanautic Club): diveiac.com
 IAHD (International Association for Handicapped Divers): iahd.org

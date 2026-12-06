@@ -33,7 +33,7 @@ recoloured so they read on the white tile.
 | FEDEPASA | fedepasa.org/wp-content/uploads/2023/04/LOGO-FEDEPASA.png | 173586 | as published |
 | FIPSAS | fipsas.it/wp-content/uploads/2025/10/Logo-FIPSAS.png | 235507 | roundel |
 | FMAS | fmas.org.mx/wp-content/uploads/2020/07/FMAS-VERTICAL-1.png | 46295 | as published |
-| FMPAS | frmpas.org/frmpas_logo.png | 350427 | may sit on a dark square |
+| FRMPAS | frmpas.org/frmpas_logo.png | 350427 | may sit on a dark square |
 | FPAS | fpas.pt/wp-content/uploads/2024/12/Logo_Fpas.png | 1035610 | downscale |
 | KDP/CMAS | cmas.pl/wp-content/uploads/2023/12/KDP-PTTK-logo.jpg | 71611 | white JPEG: trim |
 | NOB | onderwatersport.org/wp-content/themes/nob/includes/img/logo-staand.png | 37108 | may sit on grey |
@@ -76,7 +76,7 @@ SNSI's yellow was deepened so it reads on white.
 | FEDASUB | Only a 124x124 white mark. |
 | FEDECAS | Only 203x133, served from Google Drive. |
 | NASDS | The only mark belongs to a German company of the same name; its tie to the original NASDS is unconfirmed. |
-| FEDESUB | No Venezuelan FEDESUB site; CMAS lists FVAS for Venezuela. |
+| FVAS | Only a banner and a 124x124 icon at fvas.com.ve. |
 
 ## No official logo found (13)
 
@@ -85,11 +85,17 @@ DSAT (no published mark), PDIC (site now serves SEI), ITDA, DIWA (site
 gone), TSA (logo is HTML text), FSHZH (site gone), FADAS, FASSAS, FCAS and
 CDP (not in the current CMAS directory).
 
-## Naming questions found on the way
+## Names corrected on the way
+
+Found while searching, and fixed in the same pull request before any build
+stored these ids:
 
 - Morocco's federation is now FRMPAS (Fédération Royale Marocaine de
-  Plongée et Activités Subaquatiques).
-- ESA's site now calls itself "Eco Scuba Agency".
-- BEFOS-FEBRAS presents itself as "CMAS Belgium".
-- CMAS lists Venezuela's member as FVAS, not FEDESUB; the FEDESUB found is
-  Chile's.
+  Plongée et Activités Subaquatiques): the id is `frmpas`, not `fmpas`.
+- Venezuela's CMAS member is FVAS (Federación Venezolana de Actividades
+  Subacuáticas), per the CMAS directory; the issue's "FEDESUB" matched only
+  Chile's federation. The id is `fvas`.
+- ESA's site calls it the Eco Scuba Agency; that is its full name now.
+- BEFOS-FEBRAS presents itself as CMAS Belgium. The acronym stays, as older
+  cards print it, and the full name reads "CMAS Belgium (Royal Belgian Diving
+  Federation)" so a search for either finds it.

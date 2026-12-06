@@ -77,10 +77,29 @@ void main() {
   });
 
   test('agencies without a bundled file have no logo', () {
-    expect(CertificationAgency.vdst.logoAsset, isNull);
-    expect(CertificationAgency.vdst.logoSize, isNull);
-    expect(CertificationAgency.vdst.hasLogo, isFalse);
+    expect(CertificationAgency.itda.logoAsset, isNull);
+    expect(CertificationAgency.itda.logoSize, isNull);
+    expect(CertificationAgency.itda.hasLogo, isFalse);
     expect(CertificationAgency.padi.hasLogo, isTrue);
+  });
+
+  // Checked against each body's own site and the CMAS directory.
+  test('agencies carry the names they use today', () {
+    expect(CertificationAgency.frmpas.displayName, 'FRMPAS');
+    expect(
+      CertificationAgency.frmpas.fullName,
+      'Fédération Royale Marocaine de Plongée et Activités Subaquatiques',
+    );
+    expect(CertificationAgency.fvas.displayName, 'FVAS');
+    expect(
+      CertificationAgency.fvas.fullName,
+      'Federación Venezolana de Actividades Subacuáticas',
+    );
+    expect(CertificationAgency.esa.fullName, 'Eco Scuba Agency');
+    expect(
+      CertificationAgency.befosFebras.fullName,
+      'CMAS Belgium (Royal Belgian Diving Federation)',
+    );
   });
 
   test('a new agency takes its first group colour', () {
