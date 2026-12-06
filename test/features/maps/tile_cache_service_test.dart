@@ -162,6 +162,9 @@ void main() {
       // tile, and the other is handed a transparent tile as a success: no
       // error, no retry, a blank hole for good (issue #5442).
       expect((provider as NetworkTileProvider).abortObsoleteRequests, isFalse);
+      // A failure reaches the layer's retrier instead of turning into a
+      // transparent tile.
+      expect(provider.silenceExceptions, isFalse);
     });
 
     test('a different loading strategy is a different cache key', () {

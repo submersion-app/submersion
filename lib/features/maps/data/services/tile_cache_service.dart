@@ -396,6 +396,9 @@ class TileCacheService {
           // Retries a transient 5xx as flutter_map's own client does.
           httpClient: RetryClient(_httpClientFor(urlTemplate)),
           abortObsoleteRequests: false,
+          // A failure must reach the layer's error callback, so the map can
+          // load the tile again; silenced, it would draw a transparent tile.
+          silenceExceptions: false,
         );
 
   /// One HTTP client per tile URL template, shared by every provider this
