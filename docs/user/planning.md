@@ -94,6 +94,19 @@ and right-click (or long press) for a gas menu. With a point selected, the arrow
 keys change its depth (up and down) or its time by a minute (left and right),
 and Delete removes it.
 
+When you edit a segment that holds time at its depth (a level stretch, or a
+descent or ascent with **Use configured rate**), the editor shows the longest
+duration it can take before a gas limit is reached, for example *Max. 37 min
+(reserve, Tx 18/45)*, and **Apply** puts it in the duration field. The whole
+plan is recomputed for every minute it tries, so the segments after this one,
+the extra decompression and, on a rebreather, the worst-case bailout all count.
+The limits are the reserve at the end of the dive, the minimum gas and, if you
+set a turn rule, the turn pressure as you leave the bottom, and on a rebreather
+the reserve in every bailout cylinder. CNS, OTU, ESOT and a new decompression
+obligation do not shorten it; they are listed as a note. On a multi-level dive,
+open the segment you want to extend. If a gas limit is already broken, the
+editor says which one instead.
+
 For a quick start, choose **Quick Plan** from the menu: give a depth (5 to
 40 m, default 18) and a bottom time (up to 120 minutes, default 45), and it
 replaces the segments with a simple square dive. The bottom time counts from
@@ -154,7 +167,10 @@ options on a dive's own page in the dive log.
   injection rate on SCR, and your RMV scaled by the pSCR ratio on pSCR.
 - **Bailout (open circuit)**, on a CCR plan, works out the worst-case bailout:
   when it happens, how long the ascent takes, and whether your bailout gas
-  covers it.
+  covers it. **Required** is what that ascent breathes, **Usable** what your
+  bailout cylinders hold above the reserve, and **total** their full content.
+  Each bailout cylinder must keep the reserve on its own: one that ends below
+  it is marked red and raises a warning, even when the sum would do.
 - **Contingencies** recompute the dive deeper, longer, and both, and with each
   deco or stage gas lost. Select one to preview it on the chart; every headline
   figure switches to it.
@@ -173,7 +189,7 @@ The planner warns about:
 | CNS | At 80%, or critical at 100% |
 | OTU | Above 850 for the day, or above the REPEX limit for the run of consecutive diving days the dive joins (1400 for two days, 2660 for seven) |
 | ESOT | Above the DMAC 35 cap for the dive's day in its run of diving days (660 on the first day, 500 on days 2 to 5, 450 after), or a run longer than its highest day allows. A run past 7 days gives a note to see a diving medical advisor rather than a warning |
-| Gas supply | A cylinder running empty, a reserve broken, or a cylinder ending below its minimum gas |
+| Gas supply | A cylinder running empty, a reserve broken, or a cylinder ending below its minimum gas; on a rebreather also a bailout cylinder that the worst-case bailout leaves below the reserve or breathes empty |
 | Missing gas | An open-circuit deco dive with no deco gas, or a rebreather deco dive with no bailout gas |
 | Bailout gas | A rebreather plan deeper than the maximum operating depth of every bailout gas, or bailout gases that turn hypoxic on the way to the surface. These do not stop a plan being diveable |
 | Diluent MOD | A diluent breathed deeper than its maximum operating depth |
