@@ -849,6 +849,7 @@
   "backup_schedule_retention_preMigrationNote": "Les sauvegardes faites avant une mise à jour de l'app ne sont pas comptées ; les {count} dernières sont conservées.",
   "backup_schedule_retention_footprint": "{count} sauvegardes occupent actuellement {size}",
   "backup_section_history": "Historique",
+  "backup_section_storage": "Stockage",
   "backup_status_lastBackup": "Dernière sauvegarde : {time}",
   "backup_time_daysAgo": "il y a {count}j",
   "backup_time_hoursAgo": "il y a {count}h",

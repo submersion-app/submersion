@@ -1919,6 +1919,8 @@
   "backup_schedule_retention_preMigrationNote": "Backups taken before an app update are not counted; the last {count} are kept.",
   "@backup_schedule_retention_preMigrationNote": {"placeholders": {"count": {"type": "int"}}},
   "backup_section_history": "History",
+  "backup_section_storage": "Storage",
+  "@backup_section_storage": {"description": "Backups page: heading above how many backups to keep, the backup folder and saving a backup file (issue #5412)"},
   "backup_status_lastBackup": "Last backup: {time}",
   "@backup_status_lastBackup": {
     "placeholders": {

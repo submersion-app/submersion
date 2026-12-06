@@ -3160,6 +3160,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get backup_section_history => 'Geschiedenis';
 
   @override
+  String get backup_section_storage => 'Opslag';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'Laatste back-up: $time';
   }

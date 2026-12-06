@@ -7,20 +7,18 @@ import 'package:submersion/features/backup/domain/entities/backup_type.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/cross_device_retention_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_actions.dart';
-import 'package:submersion/features/backup/presentation/widgets/backup_encryption_section.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_retention_dialog.dart';
 import 'package:submersion/features/backup/presentation/widgets/cross_device_retention_actions.dart';
-import 'package:submersion/features/backup/presentation/widgets/quarantined_databases_section.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
-/// The controls a diver rarely needs, each with its page and dialogs
-/// unchanged (spec section 8.2): how many backups to keep, the backup
-/// folder on this device, saving a backup file, password protection and
-/// set-aside databases.
-class BackupAdvancedSection extends ConsumerWidget {
-  const BackupAdvancedSection({super.key});
+/// Storage (issue #5412): how many backups to keep, whether that counts
+/// every device's, the backup folder on this device and saving a backup
+/// file, each with its dialogs unchanged. Password protection and set-aside
+/// databases follow as groups of their own on the Backups page.
+class BackupStorageSection extends ConsumerWidget {
+  const BackupStorageSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,7 +36,7 @@ class BackupAdvancedSection extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
           child: buildSettingsSectionHeader(
             context,
-            l10n.settings_data_header_advanced,
+            l10n.backup_section_storage,
           ),
         ),
         ListTile(
@@ -106,9 +104,6 @@ class BackupAdvancedSection extends ConsumerWidget {
             onTap: () => saveBackupFile(tileContext, ref),
           ),
         ),
-        const BackupEncryptionSection(),
-        // Renders nothing when a restore set nothing aside (issue #1923).
-        const QuarantinedDatabasesSection(),
       ],
     );
   }

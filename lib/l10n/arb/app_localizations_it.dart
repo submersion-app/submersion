@@ -3182,6 +3182,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backup_section_history => 'Cronologia';
 
   @override
+  String get backup_section_storage => 'Archiviazione';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'Ultimo backup: $time';
   }

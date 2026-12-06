@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- New key `backup_section_storage`, English value "Storage", added to all 25 ARB files next to `backup_section_history` (each ARB is feature-grouped).
+- New key `backup_section_storage`, English value "Storage", added to all 12 ARB files next to `backup_section_history` (each ARB is feature-grouped).
 - `settings_data_header_advanced` is not changed or removed (Data and Photos pages use it).
 - No row, dialog or behaviour inside any group changes. Browser page unchanged.
 

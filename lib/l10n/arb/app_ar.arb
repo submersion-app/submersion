@@ -849,6 +849,7 @@
   "backup_schedule_retention_preMigrationNote": "لا تُحتسب النسخ الاحتياطية المأخوذة قبل تحديث التطبيق؛ يُحتفظ بآخر {count} منها.",
   "backup_schedule_retention_footprint": "تشغل {count} نسخة احتياطية حالياً {size}",
   "backup_section_history": "السجل",
+  "backup_section_storage": "التخزين",
   "backup_status_lastBackup": "آخر نسخة: {time}",
   "backup_time_daysAgo": "منذ {count} يوم",
   "backup_time_hoursAgo": "منذ {count} ساعة",

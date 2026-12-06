@@ -849,6 +849,7 @@
   "backup_schedule_retention_preMigrationNote": "Back-ups van vóór een app-update tellen niet mee; de laatste {count} worden bewaard.",
   "backup_schedule_retention_footprint": "{count} back-ups gebruiken momenteel {size}",
   "backup_section_history": "Geschiedenis",
+  "backup_section_storage": "Opslag",
   "backup_status_lastBackup": "Laatste back-up: {time}",
   "backup_time_daysAgo": "{count}d geleden",
   "backup_time_hoursAgo": "{count}u geleden",

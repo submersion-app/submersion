@@ -4811,6 +4811,12 @@ abstract class AppLocalizations {
   /// **'History'**
   String get backup_section_history;
 
+  /// Backups page: heading above how many backups to keep, the backup folder and saving a backup file (issue #5412)
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get backup_section_storage;
+
   /// No description provided for @backup_status_lastBackup.
   ///
   /// In en, this message translates to:

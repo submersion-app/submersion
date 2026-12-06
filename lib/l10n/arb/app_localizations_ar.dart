@@ -3283,6 +3283,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backup_section_history => 'السجل';
 
   @override
+  String get backup_section_storage => 'التخزين';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'آخر نسخة: $time';
   }

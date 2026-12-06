@@ -3123,6 +3123,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get backup_section_history => 'היסטוריה';
 
   @override
+  String get backup_section_storage => 'אחסון';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'גיבוי אחרון: $time';
   }

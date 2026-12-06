@@ -3174,6 +3174,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backup_section_history => 'Verlauf';
 
   @override
+  String get backup_section_storage => 'Speicher';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'Letzte Sicherung: $time';
   }

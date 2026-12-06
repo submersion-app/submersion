@@ -875,6 +875,7 @@
   "backup_schedule_retention_preMigrationNote": "Sicherungen vor einem App-Update werden nicht mitgezählt; die letzten {count} bleiben erhalten.",
   "backup_schedule_retention_footprint": "{count} Sicherungen belegen derzeit {size}",
   "backup_section_history": "Verlauf",
+  "backup_section_storage": "Speicher",
   "backup_status_lastBackup": "Letzte Sicherung: {time}",
   "backup_time_daysAgo": "vor {count}T",
   "backup_time_hoursAgo": "vor {count}Std",

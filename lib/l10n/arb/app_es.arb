@@ -849,6 +849,7 @@
   "backup_schedule_retention_preMigrationNote": "Las copias hechas antes de una actualización de la app no se cuentan; se conservan las últimas {count}.",
   "backup_schedule_retention_footprint": "{count} copias ocupan actualmente {size}",
   "backup_section_history": "Historial",
+  "backup_section_storage": "Almacenamiento",
   "backup_status_lastBackup": "Última copia: {time}",
   "backup_time_daysAgo": "hace {count}d",
   "backup_time_hoursAgo": "hace {count}h",
