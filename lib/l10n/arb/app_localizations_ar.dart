@@ -43399,6 +43399,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get handSetReview_resyncAction => 'إعادة المزامنة';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'أسطوانة $number: خليط الغاز';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'أسطوانة $number: الضغط الابتدائي';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'أسطوانة $number: الضغط النهائي';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'أسطوانة $number: الحجم';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => 'تم تحديث الغطسة من الملف الأصلي';
 
   @override

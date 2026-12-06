@@ -42513,6 +42513,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get handSetReview_resyncAction => 'Opnieuw synchroniseren';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Fles $number: gasmengsel';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Fles $number: begindruk';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Fles $number: einddruk';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Fles $number: volume';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Duik bijgewerkt vanuit het originele bestand';
 

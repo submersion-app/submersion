@@ -66682,6 +66682,30 @@ abstract class AppLocalizations {
   /// **'Resync'**
   String get handSetReview_resyncAction;
 
+  /// A cylinder's gas mix the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: gas mix'**
+  String handSetReview_cylinderGasMix(int number);
+
+  /// A cylinder's start pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: start pressure'**
+  String handSetReview_cylinderStartPressure(int number);
+
+  /// A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: end pressure'**
+  String handSetReview_cylinderEndPressure(int number);
+
+  /// A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: volume'**
+  String handSetReview_cylinderVolume(int number);
+
   /// Snackbar shown after a successful resync
   ///
   /// In en, this message translates to:

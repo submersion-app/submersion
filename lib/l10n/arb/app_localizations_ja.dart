@@ -40935,6 +40935,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get handSetReview_resyncAction => '再同期';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'タンク$number：混合ガス';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'タンク$number：開始圧';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'タンク$number：終了圧';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'タンク$number：容量';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => '元のファイルからダイブを更新しました';
 
   @override

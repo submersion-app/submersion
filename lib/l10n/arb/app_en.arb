@@ -25806,6 +25806,14 @@
   "@handSetReview_replace": {"description": "Replace the diver's value with the new reading (issue #4909)"},
   "handSetReview_resyncAction": "Resync",
   "@handSetReview_resyncAction": {"description": "Button that runs a resync after the hand-set values dialog (issue #4909)"},
+  "handSetReview_cylinderGasMix": "Cylinder {number}: gas mix",
+  "@handSetReview_cylinderGasMix": {"description": "A cylinder's gas mix the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderStartPressure": "Cylinder {number}: start pressure",
+  "@handSetReview_cylinderStartPressure": {"description": "A cylinder's start pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderEndPressure": "Cylinder {number}: end pressure",
+  "@handSetReview_cylinderEndPressure": {"description": "A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderVolume": "Cylinder {number}: volume",
+  "@handSetReview_cylinderVolume": {"description": "A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
   "diveLog_detail_resyncSuccess": "Dive updated from the original file",
   "@diveLog_detail_resyncSuccess": {
     "description": "Snackbar shown after a successful resync"
