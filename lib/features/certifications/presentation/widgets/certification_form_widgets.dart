@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -25,9 +24,13 @@ import 'package:submersion/shared/widgets/app_date_picker.dart';
 typedef CertificationPhotoSource =
     Future<({Uint8List bytes, String name})?> Function(ImageSource source);
 
-/// Asks for the camera or the gallery, picks a card photo and encodes it
-/// as a stored card image; null when the diver backs out, or when it cannot
-/// be used, which a snackbar says. Stops at demo mode's seal first.
+/// Picks a card photo and encodes it as a stored card image; null when the
+/// diver backs out, or when it cannot be used, which a snackbar says. Stops
+/// at demo mode's seal first.
+///
+/// A phone asks for the camera or the gallery. Desktop and web go straight
+/// to the file chooser: image_picker has no camera there without a
+/// cameraDelegate, and ImageSource.camera throws (issue #5422).
 Future<Uint8List?> pickCertificationCardPhoto(
   BuildContext context, {
   CertificationPhotoSource? pickOverride,
@@ -35,28 +38,36 @@ Future<Uint8List?> pickCertificationCardPhoto(
   if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) return null;
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  final source = await showModalBottomSheet<ImageSource>(
-    context: context,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.camera_alt),
-            title: Text(context.l10n.certifications_edit_photo_takePhoto),
-            onTap: () => Navigator.pop(context, ImageSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library),
-            title: Text(
-              context.l10n.certifications_edit_photo_chooseFromGallery,
+  // defaultTargetPlatform rather than dart:io's Platform: web-safe, and
+  // overridable in tests, as the profile photo sheet does.
+  final canUseCamera =
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
+  final source = canUseCamera
+      ? await showModalBottomSheet<ImageSource>(
+          context: context,
+          builder: (context) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.camera_alt),
+                  title: Text(context.l10n.certifications_edit_photo_takePhoto),
+                  onTap: () => Navigator.pop(context, ImageSource.camera),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library),
+                  title: Text(
+                    context.l10n.certifications_edit_photo_chooseFromGallery,
+                  ),
+                  onTap: () => Navigator.pop(context, ImageSource.gallery),
+                ),
+              ],
             ),
-            onTap: () => Navigator.pop(context, ImageSource.gallery),
           ),
-        ],
-      ),
-    ),
-  );
+        )
+      : ImageSource.gallery;
   if (source == null) return null;
 
   try {

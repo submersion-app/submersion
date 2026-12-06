@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -135,4 +135,67 @@ void main() {
     expect(find.text(l.profilePhoto_error_undecodable), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  // image_picker has no camera on macOS, Windows, Linux or web without a
+  // cameraDelegate, so ImageSource.camera threw there (issue #5422).
+  for (final platform in [
+    TargetPlatform.macOS,
+    TargetPlatform.windows,
+    TargetPlatform.linux,
+  ]) {
+    testWidgets('on ${platform.name} the pick opens the file chooser at once, '
+        'never the camera', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        final sources = <ImageSource>[];
+        final pick = await _pump(tester, (source) async {
+          sources.add(source);
+          return null;
+        });
+
+        await tester.tap(find.text('pick'));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l.certifications_edit_photo_takePhoto), findsNothing);
+        expect(
+          find.text(l.certifications_edit_photo_chooseFromGallery),
+          findsNothing,
+        );
+        expect(sources, [ImageSource.gallery]);
+        expect(await pick.photo, isNull);
+        expect(tester.takeException(), isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('on ${platform.name} the sheet offers the camera', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        final sources = <ImageSource>[];
+        final pick = await _pump(tester, (source) async {
+          sources.add(source);
+          return null;
+        });
+
+        await tester.tap(find.text('pick'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(l.certifications_edit_photo_chooseFromGallery),
+          findsOneWidget,
+        );
+        await tester.tap(find.text(l.certifications_edit_photo_takePhoto));
+        await tester.pumpAndSettle();
+
+        expect(sources, [ImageSource.camera]);
+        expect(await pick.photo, isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
 }
