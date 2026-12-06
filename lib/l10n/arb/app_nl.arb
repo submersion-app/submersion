@@ -20463,5 +20463,19 @@
   "insights_spending_empty": "Nog geen kosten vastgelegd. Voeg ze toe op het tabblad Kosten van een reis of bij de Details van een duik.",
   "insights_spending_error": "Duikuitgaven konden niet worden geladen",
   "diveCenters_prices_diveCountTooMany": "Een pakket omvat hoogstens {max} duiken",
-  "trips_costs_estimate_divesTooMany": "Voer {max} duiken of minder in"
+  "trips_costs_estimate_divesTooMany": "Voer {max} duiken of minder in",
+  "settings_conflict_field_linked": "Gekoppeld",
+  "settings_conflict_field_siteDiveTypeIds": "Duiktypen hier",
+  "siteTypes_addsDiveTypes": "Voegt {names} toe",
+  "siteTypes_addsNoDiveTypes": "Voegt geen duiktypen toe",
+  "siteTypes_mappingSheet_title": "Duiktypen voor {name}",
+  "siteTypes_mappingSheet_hint": "Als je een duikstek van dit type aan een duik koppelt, worden de hier aangevinkte duiktypen toegevoegd. Een duikstek met eigen duiktypen gebruikt die in plaats daarvan.",
+  "siteTypes_mappingSheet_matchesByName": "Zelfde naam",
+  "siteTypes_mappingSheet_hiddenType": "{name} (verborgen)",
+  "diveSites_diveTypesHere": "Duiktypen hier",
+  "diveSites_diveTypesFromSiteTypes": "Uit de stektypen: {names}",
+  "diveSites_diveTypesNoneFromSiteTypes": "Geen uit de stektypen",
+  "diveSites_diveTypesChooseForSite": "Kiezen voor deze stek",
+  "diveSites_diveTypesUseDefaults": "Standaard van de stektypen gebruiken",
+  "diveSites_diveTypesNoneFromSite": "Geen duiktypen van deze stek"
 }

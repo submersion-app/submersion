@@ -110,6 +110,49 @@ class SiteTypeDiveTypeRepository {
     }
   }
 
+  /// Restores [diverId]'s mapping rows from an import (issue #2026), by the
+  /// (site type, dive type) key: an existing row takes the imported choice,
+  /// a missing one is created. Rows the import does not name are kept.
+  Future<void> importLinks(
+    String diverId,
+    List<({String siteTypeId, String diveTypeId, bool linked})> links,
+  ) async {
+    if (links.isEmpty) return;
+    final existing = {
+      for (final row in await (_db.select(
+        _db.siteTypeDiveTypes,
+      )..where((t) => t.diverId.equals(diverId))).get())
+        (row.siteTypeId, row.diveTypeId): row,
+    };
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _db.transaction(() async {
+      for (final link in links) {
+        final row = existing[(link.siteTypeId, link.diveTypeId)];
+        if (row != null && row.linked == link.linked) continue;
+        final id = row?.id ?? _uuid.v4();
+        await _db
+            .into(_db.siteTypeDiveTypes)
+            .insertOnConflictUpdate(
+              SiteTypeDiveTypesCompanion(
+                id: Value(id),
+                diverId: Value(diverId),
+                siteTypeId: Value(link.siteTypeId),
+                diveTypeId: Value(link.diveTypeId),
+                linked: Value(link.linked),
+                createdAt: Value(row?.createdAt ?? now),
+                updatedAt: Value(now),
+              ),
+            );
+        await _syncRepository.markRecordPending(
+          entityType: 'siteTypeDiveTypes',
+          recordId: id,
+          localUpdatedAt: now,
+        );
+      }
+    });
+    SyncEventBus.notifyLocalChange();
+  }
+
   static SiteTypeDiveTypeLink _toEntity(SiteTypeDiveTypeRow row) =>
       SiteTypeDiveTypeLink(
         id: row.id,

@@ -66513,4 +66513,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '请输入不超过 $max 次潜水';
   }
+
+  @override
+  String get settings_conflict_field_linked => '已关联';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => '此处的潜水类型';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return '添加 $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => '不添加潜水类型';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return '$name 的潜水类型';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      '将此类型的潜点分配给潜水时，会添加此处勾选的潜水类型。拥有自己潜水类型的潜点会改用其自己的类型。';
+
+  @override
+  String get siteTypes_mappingSheet_matchesByName => '名称匹配';
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name（已隐藏）';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => '此处的潜水类型';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return '来自潜点类型：$names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => '潜点类型未提供';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => '为此潜点选择';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => '使用潜点类型默认值';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => '此潜点不添加潜水类型';
 }

@@ -20463,5 +20463,19 @@
   "insights_spending_empty": "لا توجد تكاليف مسجلة بعد. أضفها في تبويب التكاليف للرحلة أو في تفاصيل الغطسة.",
   "insights_spending_error": "تعذّر تحميل الإنفاق على الغوص",
   "diveCenters_prices_diveCountTooMany": "تغطي الباقة {max} غطسة كحد أقصى",
-  "trips_costs_estimate_divesTooMany": "أدخل {max} غطسة أو أقل"
+  "trips_costs_estimate_divesTooMany": "أدخل {max} غطسة أو أقل",
+  "settings_conflict_field_linked": "مرتبط",
+  "settings_conflict_field_siteDiveTypeIds": "أنواع الغوص هنا",
+  "siteTypes_addsDiveTypes": "يضيف {names}",
+  "siteTypes_addsNoDiveTypes": "لا يضيف أنواع غوص",
+  "siteTypes_mappingSheet_title": "أنواع الغوص لـ {name}",
+  "siteTypes_mappingSheet_hint": "عند تعيين موقع من هذا النوع لغطسة، تضاف أنواع الغوص المحددة هنا. الموقع الذي له أنواع غوص خاصة به يستخدمها بدلاً من ذلك.",
+  "siteTypes_mappingSheet_matchesByName": "مطابق بالاسم",
+  "siteTypes_mappingSheet_hiddenType": "{name} (مخفي)",
+  "diveSites_diveTypesHere": "أنواع الغوص هنا",
+  "diveSites_diveTypesFromSiteTypes": "من أنواع الموقع: {names}",
+  "diveSites_diveTypesNoneFromSiteTypes": "لا شيء من أنواع الموقع",
+  "diveSites_diveTypesChooseForSite": "اختر لهذا الموقع",
+  "diveSites_diveTypesUseDefaults": "استخدم إعدادات أنواع الموقع",
+  "diveSites_diveTypesNoneFromSite": "لا أنواع غوص من هذا الموقع"
 }

@@ -70561,4 +70561,56 @@ class AppLocalizationsNl extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Voer $max duiken of minder in';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Gekoppeld';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Duiktypen hier';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Voegt $names toe';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Voegt geen duiktypen toe';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Duiktypen voor $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Als je een duikstek van dit type aan een duik koppelt, worden de hier aangevinkte duiktypen toegevoegd. Een duikstek met eigen duiktypen gebruikt die in plaats daarvan.';
+
+  @override
+  String get siteTypes_mappingSheet_matchesByName => 'Zelfde naam';
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (verborgen)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Duiktypen hier';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Uit de stektypen: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'Geen uit de stektypen';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Kiezen voor deze stek';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Standaard van de stektypen gebruiken';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'Geen duiktypen van deze stek';
 }

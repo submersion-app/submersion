@@ -20463,5 +20463,19 @@
   "insights_spending_empty": "尚未记录费用。请在行程的“费用”标签或潜水的“详情”中添加。",
   "insights_spending_error": "无法加载潜水支出",
   "diveCenters_prices_diveCountTooMany": "一个套餐最多包含 {max} 次潜水",
-  "trips_costs_estimate_divesTooMany": "请输入不超过 {max} 次潜水"
+  "trips_costs_estimate_divesTooMany": "请输入不超过 {max} 次潜水",
+  "settings_conflict_field_linked": "已关联",
+  "settings_conflict_field_siteDiveTypeIds": "此处的潜水类型",
+  "siteTypes_addsDiveTypes": "添加 {names}",
+  "siteTypes_addsNoDiveTypes": "不添加潜水类型",
+  "siteTypes_mappingSheet_title": "{name} 的潜水类型",
+  "siteTypes_mappingSheet_hint": "将此类型的潜点分配给潜水时，会添加此处勾选的潜水类型。拥有自己潜水类型的潜点会改用其自己的类型。",
+  "siteTypes_mappingSheet_matchesByName": "名称匹配",
+  "siteTypes_mappingSheet_hiddenType": "{name}（已隐藏）",
+  "diveSites_diveTypesHere": "此处的潜水类型",
+  "diveSites_diveTypesFromSiteTypes": "来自潜点类型：{names}",
+  "diveSites_diveTypesNoneFromSiteTypes": "潜点类型未提供",
+  "diveSites_diveTypesChooseForSite": "为此潜点选择",
+  "diveSites_diveTypesUseDefaults": "使用潜点类型默认值",
+  "diveSites_diveTypesNoneFromSite": "此潜点不添加潜水类型"
 }

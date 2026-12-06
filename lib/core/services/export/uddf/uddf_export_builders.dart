@@ -52,6 +52,7 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -168,6 +169,10 @@ class UddfExportBuilders {
           builder,
           siteTypeIds: siteTypeIds,
           tagIds: tagIds,
+        );
+        UddfSiteClassificationWriters.writeSiteDiveTypes(
+          builder,
+          site.diveTypeIds,
         );
         UddfSiteFeatureWriters.writeSiteFeatures(builder, siteFeatures);
       },
@@ -772,6 +777,7 @@ class UddfExportBuilders {
     List<Tag>? tags,
     List<DiveTypeEntity>? customDiveTypes,
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     List<DiveRole>? customDiveRoles,
     List<DiveComputer>? diveComputers,
     List<EquipmentSet>? equipmentSets,
@@ -856,6 +862,7 @@ class UddfExportBuilders {
         (tags?.isNotEmpty ?? false) ||
         (customDiveTypes?.isNotEmpty ?? false) ||
         (customSiteTypes?.any((t) => !t.isBuiltIn) ?? false) ||
+        (siteTypeDiveTypeLinks?.isNotEmpty ?? false) ||
         (customDiveRoles?.isNotEmpty ?? false) ||
         (diveComputers?.isNotEmpty ?? false) ||
         (equipmentSets?.isNotEmpty ?? false) ||
@@ -1314,6 +1321,12 @@ class UddfExportBuilders {
             UddfSiteClassificationWriters.writeCustomSiteTypeDefinitions(
               builder,
               customSiteTypes ?? const [],
+            );
+
+            // The diver's site type to dive type mapping (issue #2026).
+            UddfSiteClassificationWriters.writeSiteTypeDiveTypeLinks(
+              builder,
+              siteTypeDiveTypeLinks ?? const [],
             );
 
             // Custom Dive Types (no UDDF equivalent - UDDF has fixed types)

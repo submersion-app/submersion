@@ -70947,4 +70947,59 @@ class AppLocalizationsPt extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Insira $max mergulhos ou menos';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Vinculado';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds =>
+      'Tipos de mergulho aqui';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Adiciona $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Não adiciona tipos de mergulho';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tipos de mergulho para $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Atribuir um local deste tipo a um mergulho adiciona os tipos de mergulho marcados aqui. Um local com os seus próprios tipos de mergulho usa esses em vez disso.';
+
+  @override
+  String get siteTypes_mappingSheet_matchesByName => 'Mesmo nome';
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (oculto)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tipos de mergulho aqui';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Dos tipos de local: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes =>
+      'Nenhum dos tipos de local';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Escolher para este local';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Usar os padrões dos tipos de local';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Nenhum tipo de mergulho deste local';
 }

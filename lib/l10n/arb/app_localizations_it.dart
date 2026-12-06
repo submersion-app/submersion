@@ -70983,4 +70983,58 @@ class AppLocalizationsIt extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Inserisci al massimo $max immersioni';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Collegato';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds =>
+      'Tipi di immersione qui';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Aggiunge $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Non aggiunge tipi di immersione';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tipi di immersione per $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Assegnare a un’immersione un sito di questo tipo aggiunge i tipi di immersione spuntati qui. Un sito con tipi di immersione propri usa invece quelli.';
+
+  @override
+  String get siteTypes_mappingSheet_matchesByName => 'Stesso nome';
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (nascosto)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tipi di immersione qui';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Dai tipi di sito: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'Nessuno dai tipi di sito';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Scegli per questo sito';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Usa i predefiniti dei tipi di sito';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Nessun tipo di immersione da questo sito';
 }

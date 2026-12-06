@@ -20588,5 +20588,19 @@
   "insights_spending_empty": "Noch keine Kosten erfasst. Füge sie im Kosten-Tab einer Reise oder in den Details eines Tauchgangs hinzu.",
   "insights_spending_error": "Tauchausgaben konnten nicht geladen werden",
   "diveCenters_prices_diveCountTooMany": "Ein Paket umfasst höchstens {max} Tauchgänge",
-  "trips_costs_estimate_divesTooMany": "Höchstens {max} Tauchgänge eingeben"
+  "trips_costs_estimate_divesTooMany": "Höchstens {max} Tauchgänge eingeben",
+  "settings_conflict_field_linked": "Verknüpft",
+  "settings_conflict_field_siteDiveTypeIds": "Tauchgangsarten hier",
+  "siteTypes_addsDiveTypes": "Fügt {names} hinzu",
+  "siteTypes_addsNoDiveTypes": "Fügt keine Tauchgangsarten hinzu",
+  "siteTypes_mappingSheet_title": "Tauchgangsarten für {name}",
+  "siteTypes_mappingSheet_hint": "Wird einem Tauchgang ein Tauchplatz dieses Typs zugewiesen, werden die hier markierten Tauchgangsarten hinzugefügt. Ein Tauchplatz mit eigenen Tauchgangsarten verwendet stattdessen diese.",
+  "siteTypes_mappingSheet_matchesByName": "Namensgleich",
+  "siteTypes_mappingSheet_hiddenType": "{name} (ausgeblendet)",
+  "diveSites_diveTypesHere": "Tauchgangsarten hier",
+  "diveSites_diveTypesFromSiteTypes": "Aus den Tauchplatztypen: {names}",
+  "diveSites_diveTypesNoneFromSiteTypes": "Keine aus den Tauchplatztypen",
+  "diveSites_diveTypesChooseForSite": "Für diesen Tauchplatz wählen",
+  "diveSites_diveTypesUseDefaults": "Vorgaben der Tauchplatztypen verwenden",
+  "diveSites_diveTypesNoneFromSite": "Keine Tauchgangsarten von diesem Tauchplatz"
 }

@@ -376,4 +376,35 @@ void main() {
       expect(site.openingHours, hours);
     });
   });
+
+  group('dive types here (issue #2026)', () {
+    test('a site reads its own list into its document', () {
+      const own = DiveSite(id: 's1', name: 'Dos Ojos', diveTypeIds: ['cave']);
+      expect(SiteDocumentBridge.fieldValue(own, 'diveTypeIds'), '["cave"]');
+      const follows = DiveSite(id: 's2', name: 'Reef');
+      expect(SiteDocumentBridge.fieldValue(follows, 'diveTypeIds'), isNull);
+    });
+
+    test('a document writes the list into the library row', () async {
+      final doc = SiteDocument(
+        id: 's9',
+        fields: {'name': 'Dos Ojos', 'diveTypeIds': '["cave","cavern"]'},
+        clocks: allClocks(),
+      );
+      await bridge.apply(doc, libraryId: 'L', vocabularyDiverId: 'd1');
+      final site = (await SiteRepository().getSiteById('s9'))!;
+      expect(site.diveTypeIds, ['cave', 'cavern']);
+    });
+
+    test('a malformed list from another member is stored as none', () async {
+      final doc = SiteDocument(
+        id: 's9',
+        fields: {'name': 'Dos Ojos', 'diveTypeIds': 'oops'},
+        clocks: allClocks(),
+      );
+      await bridge.apply(doc, libraryId: 'L', vocabularyDiverId: 'd1');
+      final site = (await SiteRepository().getSiteById('s9'))!;
+      expect(site.diveTypeIds, isNull);
+    });
+  });
 }

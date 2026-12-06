@@ -72129,4 +72129,55 @@ class AppLocalizationsAr extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'أدخل $max غطسة أو أقل';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'مرتبط';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'أنواع الغوص هنا';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'يضيف $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'لا يضيف أنواع غوص';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'أنواع الغوص لـ $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'عند تعيين موقع من هذا النوع لغطسة، تضاف أنواع الغوص المحددة هنا. الموقع الذي له أنواع غوص خاصة به يستخدمها بدلاً من ذلك.';
+
+  @override
+  String get siteTypes_mappingSheet_matchesByName => 'مطابق بالاسم';
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (مخفي)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'أنواع الغوص هنا';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'من أنواع الموقع: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'لا شيء من أنواع الموقع';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'اختر لهذا الموقع';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'استخدم إعدادات أنواع الموقع';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'لا أنواع غوص من هذا الموقع';
 }
