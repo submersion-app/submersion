@@ -143,11 +143,11 @@ class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
 }
 
 /// A key naming [change]'s row, unique within one review: the dive field's
-/// name, or the cylinder's number and field.
+/// name, or the cylinder's row id and field. Not the cylinder's number: a
+/// legacy import can store two cylinders at one order, which then share it.
 String handSetReviewKey(HandSetReviewChange change) => switch (change) {
   final HandSetChange c => c.field.name,
-  final CylinderHandSetChange c =>
-    'cylinder${c.cylinderNumber}_${c.field.name}',
+  final CylinderHandSetChange c => 'cylinder_${c.tankId}_${c.field.name}',
   _ => '${identityHashCode(change)}',
 };
 

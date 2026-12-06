@@ -198,6 +198,29 @@ void main() {
     expect((await db.select(db.dives).getSingle()).maxDepth, 31.5);
   });
 
+  test('refuses a flat profile on a dive with no stored recording when the '
+      'source records a depth', () async {
+    await db.customStatement('DELETE FROM dive_profile_series');
+    final flat = parsedWith(
+      durationSeconds: 2880,
+      maxDepthMeters: 0,
+      samples: [
+        for (final t in [0, 600, 2880])
+          pigeon.ProfileSample(timeSeconds: t, depthMeters: 0),
+      ],
+    );
+    final result = await service.reparseDive(
+      'dive-1',
+      parseFn: returning(flat),
+    );
+    expect(result.errors, isNotEmpty);
+    expect(await profileSeries.getSeriesForDive('dive-1'), isEmpty);
+    final source = await db.select(db.diveDataSources).getSingle();
+    expect(source.maxDepth, 31.5);
+    expect(source.lastParsedAt, isNull);
+    expect((await db.select(db.dives).getSingle()).maxDepth, 31.5);
+  });
+
   test(
     'keeps a stored GPS fix when the parse reads one outside the globe',
     () async {
