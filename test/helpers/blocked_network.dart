@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_hosts.dart';
+import 'redirect_following.dart';
 
 /// Whether [host] is this machine: `localhost` or a name under `.localhost`,
 /// a loopback address such as 127.0.0.1, ::1 or ::ffff:127.0.0.1 (as text, an
@@ -136,7 +137,8 @@ String Function(Uri) _guardedProxy([String Function(Uri)? chosen]) => (uri) {
 
 /// A real [HttpClient] that answers declared fake hosts (fake_hosts.dart) from
 /// memory, and otherwise can only reach this machine. A caller that sets its
-/// own findProxy cannot lift the refusal.
+/// own findProxy cannot lift the refusal. It follows redirects itself
+/// (redirect_following.dart), so each hop is routed the same way.
 class _RoutingHttpClient implements HttpClient {
   _RoutingHttpClient(this._inner) {
     _inner.findProxy = _guardedProxy();
@@ -145,7 +147,11 @@ class _RoutingHttpClient implements HttpClient {
   final HttpClient _inner;
 
   @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) =>
+  Future<HttpClientRequest> openUrl(String method, Uri url) async =>
+      RedirectFollowingRequest(await _openHop(method, url), _openHop);
+
+  /// One request to [url] that does not follow redirects on its own.
+  Future<HttpClientRequest> _openHop(String method, Uri url) =>
       isFakeHost(url.host)
       ? Future.value(FakeHostClientRequest(method, url))
       : _inner.openUrl(method, url);
