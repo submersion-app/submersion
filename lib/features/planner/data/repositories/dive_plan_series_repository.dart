@@ -129,7 +129,9 @@ class DivePlanSeriesRepository {
             db.DivePlansCompanion(
               seriesId: Value(series.id),
               seriesIndex: Value(i),
-              diverId: owner == null ? const Value.absent() : Value(owner),
+              // Every dive shares the series' owner, none included, so the
+              // saved plans list keeps or leaves out a series whole.
+              diverId: Value(owner),
               diveName: Value(dive.name),
               fixedStart: Value(dive.fixedStart),
               settingOverrides: Value(_encodeGroups(dive.settingOverrides)),
@@ -149,7 +151,7 @@ class DivePlanSeriesRepository {
             dive.copyWith(
               // Carrying the owner just written, so the series returned is
               // the series as stored.
-              plan: owner == null ? plan : plan.copyWith(diverId: owner),
+              plan: plan.copyWith(diverId: owner, clearDiverId: owner == null),
               sourceTankIds: sources,
               pinnedTankIds: pinned,
             ),

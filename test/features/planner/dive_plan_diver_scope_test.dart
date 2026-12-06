@@ -168,6 +168,35 @@ void main() {
       expect(await storedOwner('s-1'), isNull);
     });
 
+    test('a plan saved into an unowned series takes its owner, none', () async {
+      await repository.savePlan(plan('owned', diverId: 'diver-a'));
+      final series = DivePlanSeriesRepository(plans: repository);
+
+      final stored = await series.saveSeries(
+        StoredSeries(
+          id: 'shared',
+          name: 'Shared day',
+          dives: [StoredSeriesDive(plan: plan('owned', diverId: 'diver-a'))],
+        ),
+      );
+
+      expect(stored.diverId, isNull);
+      expect(await storedOwner('owned'), isNull);
+      expect(stored.dives.single.plan.diverId, isNull);
+    });
+
+    test('a series saved before plans were scoped keeps its owner on its '
+        'plans, so other profiles do not list it', () async {
+      // As #3565 stored a series: its diver on the series and every plan.
+      await saveSeries(diverId: 'diver-a');
+
+      final forA = await repository.getAllPlanSummaries(diverId: 'diver-a');
+      final forB = await repository.getAllPlanSummaries(diverId: 'diver-b');
+
+      expect(forA.map((s) => s.id), ['s-1']);
+      expect(forB, isEmpty);
+    });
+
     test('a first save naming a deleted diver is saved unowned', () async {
       await saveSeries(diverId: 'gone');
 
