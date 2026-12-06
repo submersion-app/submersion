@@ -9,6 +9,8 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
     // Nothing acts on an item not yet created (plan 11, call 3).
     if (_creating) return const SizedBox.shrink();
     final canDelete = _isOwner(ref);
+    // Loaded before the menu opens, which reads it for the suggestion.
+    ref.watch(equipmentCatalogueProvider);
     final canTransfer = _canTransfer(ref);
     return PopupMenuButton<String>(
       key: const ValueKey('equipment-detail-overflow'),
@@ -18,8 +20,30 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
         context,
         canDelete: canDelete,
         canTransfer: canTransfer,
+        canSuggest: _canSuggestToCatalogue(ref),
       ),
     );
+  }
+
+  /// A model the catalogue does not name (issue #5301): an item with a
+  /// brand and model and no live link, whether never linked, linked to a
+  /// record this copy lacks, or renamed away from its record, and whose
+  /// names name no record of its type (one that does is not missing; its
+  /// offer line links it).
+  bool _canSuggestToCatalogue(WidgetRef ref) {
+    if ((stored.brand?.trim().isEmpty ?? true) ||
+        (stored.model?.trim().isEmpty ?? true)) {
+      return false;
+    }
+    final id = stored.catalogueId;
+    final catalogue = ref.read(equipmentCatalogueProvider).value;
+    if (catalogue == null) return id == null;
+    if (catalogue.resolve(stored.type, stored.brand, stored.model) != null) {
+      return false;
+    }
+    return id == null ||
+        catalogue.byId(id) == null ||
+        catalogueIdAfterRename(stored, catalogue) != id;
   }
 
   /// Open in Connections is for everyone who can see the item, a sharee
@@ -29,6 +53,7 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
     BuildContext context, {
     required bool canDelete,
     required bool canTransfer,
+    required bool canSuggest,
   }) {
     final operationsAvailable = recordOperationsAvailable(host.editController);
     return [
@@ -46,6 +71,16 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
           contentPadding: EdgeInsets.zero,
         ),
       ),
+      // A model the catalogue lacks (issue #5301).
+      if (canSuggest)
+        PopupMenuItem(
+          value: 'suggest-catalogue',
+          child: ListTile(
+            leading: const Icon(Icons.add_comment_outlined),
+            title: Text(context.l10n.equipment_catalogueSuggest_menu),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
       // Transfer and Delete are whole-record operations, under the lock.
       if (canTransfer || canDelete)
         ...recordOperationMenuCaption<String>(context, host.editController),
@@ -88,6 +123,8 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
         );
       case 'clone':
         context.push('/equipment/new?cloneFrom=$equipmentId');
+      case 'suggest-catalogue':
+        await suggestCatalogueModel(context, ref, item: stored);
       case 'transfer':
         await _operation(() => _transfer(context, ref));
       case 'delete':

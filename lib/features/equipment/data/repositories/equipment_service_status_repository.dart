@@ -4,9 +4,14 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 
-/// One item's cached verdict: a `ServiceClockSeverity` name and the worst
-/// clock's date trigger, epoch ms, when it has one.
-typedef ServiceStatusEntry = ({String severity, int? dueDate});
+/// One item's cached verdict: a `ServiceClockSeverity` name, the worst
+/// clock's date trigger, and the earliest date trigger across all of its
+/// clocks (issue #1713), both epoch ms when there is one.
+typedef ServiceStatusEntry = ({
+  String severity,
+  int? dueDate,
+  int? soonestDueDate,
+});
 
 /// The local service-due cache (`equipment_service_status`, v242): each
 /// active item's worst severity for the active diver, as the engine last
@@ -68,7 +73,8 @@ class EquipmentServiceStatusRepository {
       for (final e in byId.entries)
         if (live.contains(e.key) &&
             (existing[e.key]?.severity != e.value.severity ||
-                existing[e.key]?.dueDate != e.value.dueDate))
+                existing[e.key]?.dueDate != e.value.dueDate ||
+                existing[e.key]?.soonestDueDate != e.value.soonestDueDate))
           e.key: e.value,
     };
     if (stale.isEmpty && changed.isEmpty) return;
@@ -86,6 +92,7 @@ class EquipmentServiceStatusRepository {
             equipmentId: e.key,
             severity: e.value.severity,
             dueDate: Value(e.value.dueDate),
+            soonestDueDate: Value(e.value.soonestDueDate),
             computedAt: computedAt,
           ),
           mode: InsertMode.insertOrReplace,

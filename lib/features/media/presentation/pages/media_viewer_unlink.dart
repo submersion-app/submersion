@@ -10,6 +10,7 @@ extension _ViewerUnlink on _MediaViewerPageState {
       ViewerUnlinkScope.dive => l10n.media_viewer_unlinkFromDive,
       ViewerUnlinkScope.site => l10n.media_viewer_unlinkFromSite,
       ViewerUnlinkScope.gear => l10n.media_viewer_unlinkFromGear,
+      ViewerUnlinkScope.diveCenter => l10n.media_viewer_unlinkFromDiveCenter,
       ViewerUnlinkScope.library => l10n.media_viewer_unlink,
     };
   }
@@ -21,6 +22,7 @@ extension _ViewerUnlink on _MediaViewerPageState {
       ViewerUnlinkScope.dive => l10n.media_viewer_unlinkHeldDive,
       ViewerUnlinkScope.site => l10n.media_viewer_unlinkHeldSite,
       ViewerUnlinkScope.gear => l10n.media_viewer_unlinkHeldGear,
+      ViewerUnlinkScope.diveCenter => l10n.media_viewer_unlinkHeldDiveCenter,
       ViewerUnlinkScope.library => l10n.media_viewer_unlinkHeldLibrary,
     };
   }

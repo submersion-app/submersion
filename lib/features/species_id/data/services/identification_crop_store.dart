@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/services/export/shared/export_file_name.dart'
+    show isWindowsReservedName;
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_crop_repository.dart';
 
@@ -59,7 +62,11 @@ class IdentificationCropStore {
   Future<File> fileFor(String mediaId, String identificationId) async {
     _checkId(mediaId);
     _checkId(identificationId);
-    return File(p.join((await root()).path, mediaId, '$identificationId.jpg'));
+    final mediaSegment = _segmentForId(mediaId);
+    final identificationSegment = _segmentForId(identificationId);
+    return File(
+      p.join((await root()).path, mediaSegment, '$identificationSegment.jpg'),
+    );
   }
 
   /// The crop of [identificationId] on [mediaId] here: its file, else the
@@ -119,7 +126,9 @@ class IdentificationCropStore {
 
   Future<File> _markerFor(String mediaId) async {
     _checkId(mediaId);
-    return File(p.join((await root()).path, mediaId, _analysedMarker));
+    return File(
+      p.join((await root()).path, _segmentForId(mediaId), _analysedMarker),
+    );
   }
 
   /// Moves the file crops of [identificationIds], identifications that are
@@ -189,7 +198,7 @@ class IdentificationCropStore {
     // hold hundreds of identifications.
     final files = _files
         ? (await cropIdsIn(
-            Directory(p.join((await root()).path, mediaId)),
+            Directory(p.join((await root()).path, _segmentForId(mediaId))),
           )).toSet()
         : const <String>{};
     final present = <String>{};
@@ -231,7 +240,7 @@ class IdentificationCropStore {
     if (!await base.exists()) return const [];
     return [
       await for (final entity in base.list(followLinks: false))
-        if (entity is Directory) p.basename(entity.path),
+        if (entity is Directory) _idFromSegment(p.basename(entity.path)),
     ];
   }
 
@@ -246,7 +255,7 @@ class IdentificationCropStore {
     final base = await root();
     for (final mediaId in mediaIds) {
       _checkId(mediaId);
-      final dir = Directory(p.join(base.path, mediaId));
+      final dir = Directory(p.join(base.path, _segmentForId(mediaId)));
       if (await dir.exists()) await dir.delete(recursive: true);
       _changed(mediaId);
     }
@@ -297,7 +306,9 @@ class IdentificationCropStore {
     final base = (await root()).path;
     final found = <String, List<String>>{};
     for (final mediaId in mediaIds) {
-      final ids = await cropIdsIn(Directory(p.join(base, mediaId)));
+      final ids = await cropIdsIn(
+        Directory(p.join(base, _segmentForId(mediaId))),
+      );
       if (ids.isNotEmpty) found[mediaId] = ids;
     }
     return found;
@@ -311,7 +322,7 @@ class IdentificationCropStore {
       return [
         await for (final entity in dir.list(followLinks: false))
           if (entity is File && p.extension(entity.path) == '.jpg')
-            p.basenameWithoutExtension(entity.path),
+            _idFromSegment(p.basenameWithoutExtension(entity.path)),
       ];
     } on FileSystemException {
       return const [];
@@ -344,6 +355,68 @@ class IdentificationCropStore {
         id.contains(p.separator)) {
       throw ArgumentError.value(id, 'id', 'not a safe file name');
     }
+  }
+
+  static final _portableSegment = RegExp(r'^[A-Za-z0-9._-]+$');
+  static final _tildeSegment = RegExp(r'^~[A-Za-z0-9._-]+$');
+  static final _hexSegment = RegExp(r'^~(?:[0-9a-f]{2})+$');
+
+  /// The file or folder name of [id]: the id itself when it is a portable
+  /// name everywhere, else `~` and its UTF-8 bytes in lowercase hex (see
+  /// [_encoded]). A `~` id that no other id encodes to, in any case, such
+  /// as a stray folder named `~61`, keeps its own name too, so every name
+  /// [_idFromSegment] reads leads back to the same file or folder.
+  static String _segmentForId(String id) {
+    if (_tildeSegment.hasMatch(id) &&
+        !id.endsWith('.') &&
+        _decodedName(id.toLowerCase()) == null) {
+      return id;
+    }
+    return _encoded(id);
+  }
+
+  /// [id] itself when it is a portable name everywhere, else `~` and its
+  /// UTF-8 bytes in lowercase hex. A scratch media id (`scratch:<uuid>`)
+  /// holds a colon, which Windows refuses in a name, and Windows refuses
+  /// device names such as `NUL` or `COM1` with any extension. Hex, not
+  /// base64, because the Windows and macOS file systems ignore case, and
+  /// two base64 names can differ only in case. `~` is not portable here,
+  /// so a `~` name is only ever an encoding or a name kept as it is.
+  static String _encoded(String id) {
+    if (_portableSegment.hasMatch(id) &&
+        !id.endsWith('.') &&
+        !isWindowsReservedName(id.split('.').first)) {
+      return id;
+    }
+    final hex = StringBuffer('~');
+    for (final byte in utf8.encode(id)) {
+      hex.write(byte.toRadixString(16).padLeft(2, '0'));
+    }
+    return hex.toString();
+  }
+
+  /// The id a [_segmentForId] name stands for. Any other name is the id
+  /// itself.
+  static String _idFromSegment(String segment) =>
+      _decodedName(segment) ?? segment;
+
+  /// The id whose [_segmentForId] name is the encoded [segment], or null
+  /// when there is none: `~61` decodes to `a`, which is stored as `a`, so
+  /// `~61` is no encoding. Each call decodes a name half as long, so the
+  /// two functions calling each other always end.
+  static String? _decodedName(String segment) {
+    if (!_hexSegment.hasMatch(segment)) return null;
+    final bytes = [
+      for (var i = 1; i < segment.length; i += 2)
+        int.parse(segment.substring(i, i + 2), radix: 16),
+    ];
+    final String id;
+    try {
+      id = utf8.decode(bytes);
+    } on FormatException {
+      return null;
+    }
+    return _segmentForId(id) == segment ? id : null;
   }
 }
 

@@ -26,6 +26,11 @@ class EquipmentServiceStatus extends Table {
 
   /// The worst clock's date trigger, epoch ms, when it has one.
   IntColumn get dueDate => integer().nullable()();
+
+  /// The earliest date trigger across all of the item's clocks, epoch ms,
+  /// when any has one (v416, issue #1713). The worst clock can be a dive or
+  /// hour clock with no date while a dated one falls due first.
+  IntColumn get soonestDueDate => integer().nullable()();
   IntColumn get computedAt => integer()();
 
   @override

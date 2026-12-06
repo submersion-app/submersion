@@ -15,7 +15,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_around_centredOn => '中心';
 
   @override
-  String get connections_around_hops => 'ホップ数';
+  String get connections_around_hops => '範囲';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countステップ',
+      one: '$countステップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => '直接';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -85,7 +99,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_caption_thicker => '線が太いほどダイブ本数が多いことを表します。';
 
   @override
-  String get connections_editor_kinds => '種類';
+  String get connections_editor_kinds => '表示';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -93,15 +107,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'リンク';
+  String get connections_editor_links => 'つなぐ';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '共通のダイブ$count本以上',
-      one: '共通のダイブ1本以上',
+      other: '共通のダイブが$count本以上ある場合のみ',
+      one: '共通のダイブが1本以上ある場合のみ',
     );
     return '$_temp0';
   }
@@ -111,6 +125,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'カスタムマップ';
+
+  @override
+  String get connections_editor_buildTitle => '自分で作成';
 
   @override
   String get connections_filter_allFilters => 'すべてのフィルター';
@@ -128,7 +145,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_mode_around => '1つの項目を中心に';
 
   @override
-  String get connections_mode_map => 'マップ全体';
+  String get connections_mode_map => 'すべて';
+
+  @override
+  String get connections_appearance_subtitle => '色、レイアウト、ラベル、線';
+
+  @override
+  String get connections_appearance_title => '外観';
+
+  @override
+  String get connections_mode_aroundHint => 'バディ、サイト、トリップなど1つを中心にマップを表示します。';
+
+  @override
+  String get connections_mode_mapHint => 'バディ、サイト、トリップ、器材のつながりを示す既成のマップです。';
+
+  @override
+  String get connections_whatToShow_title => '表示する内容';
 
   @override
   String get connections_preset_centers => 'ダイブセンターと人';
@@ -161,7 +193,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_preset_where => '誰がどこで潜ったか';
 
   @override
-  String get connections_presets_title => 'プリセット';
+  String get connections_presetInfo_gearRoad => '器材と、持って行ったトリップ、利用したダイブセンターです。';
+
+  @override
+  String get connections_presetInfo_reef => 'サイト、生物、そこでのダイブの種類です。';
+
+  @override
+  String get connections_presetInfo_travel => 'バディ、トリップ、サイトをすべてつなげます。';
+
+  @override
+  String get connections_presetInfo_centers => 'ダイブセンターと、そこで一緒に潜ったバディです。';
+
+  @override
+  String get connections_presetInfo_gear => '同じダイブで使った器材です。';
+
+  @override
+  String get connections_presetInfo_life => 'サイトと、そこで見た生物です。';
+
+  @override
+  String get connections_presetInfo_trips => 'バディと、一緒に行ったトリップです。';
+
+  @override
+  String get connections_presetInfo_where => 'バディと、一緒に潜ったサイトです。';
+
+  @override
+  String get connections_presetInfo_circle => '一緒に潜ったバディ同士です。';
 
   @override
   String get connections_savedMap_badge => '保存済みマップ';
@@ -268,9 +324,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => '新しさ';
-
-  @override
-  String get connections_display_title => '表示';
 
   @override
   String get connections_layout_title => 'レイアウト';
@@ -1531,6 +1584,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_geofenceEditor_save => 'ジオフェンスを保存';
+
+  @override
+  String get equipment_geofenceEditor_radiusHandle => 'ドラッグして半径を変更';
 
   @override
   String get equipment_sets_defaultBadge => 'デフォルト';
@@ -5642,9 +5698,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_tooltip_relayout => 'レイアウトし直す';
 
   @override
-  String get connections_tooltip_showWholeWeb => 'マップ全体に戻る';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6664,7 +6717,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+      one: '1枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'ダイブセンターを削除';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'ダイブセンターの写真';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'このダイブセンターの写真を追加しましょう（ショップ、ボート、スタッフなど）。';
+
+  @override
+  String get diveCenters_photos_add => '写真を追加';
+
+  @override
+  String get diveCenters_photos_title => '写真';
 
   @override
   String get diveCenters_empty_button => '最初のダイブセンターを追加';
@@ -17077,6 +17154,70 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'まもなく期限';
 
   @override
+  String get equipment_list_filterServiceDueWithin => '期限まで…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日以内に期限',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日以内にメンテナンス期限の器材',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '期限切れ、または今後$count日以内に期限のものはありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => '期限まで';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => '日数';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '期限切れの器材と、今後$count日以内に期限日がある器材。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return '$minから$maxまでの整数を入力してください';
+  }
+
+  @override
   String get equipment_list_filterServiceOverdue => '期限切れ';
 
   @override
@@ -21942,6 +22083,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => '器材の写真';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'ダイブセンターの写真';
+
+  @override
   String get media_library_diveHeaderHint => 'このダイブを開く';
 
   @override
@@ -21958,13 +22102,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'ダイブセンター：$name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'このサイトを開く';
 
   @override
   String get media_library_equipmentHeaderHint => 'この器材を開く';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'このダイブセンターを開く';
+
+  @override
   String get media_library_untitledEquipment => '無題の器材';
+
+  @override
+  String get media_library_untitledDiveCenter => '無題のダイブセンター';
 
   @override
   String get media_library_viewMode_byDive => 'ダイブ別';
@@ -22063,6 +22218,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'ポイントとのリンクを解除';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'ダイブ、ダイブサイト、器材のいずれかがまだ使用していない限り、この項目をクラウドのコピーとサムネイルとともにライブラリから削除します。元のファイルには影響しません。';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter => '保存するとこのダイブセンターからリンク解除されます';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'ダイブセンターからリンク解除';
 
   @override
   String get media_viewer_unlinkFromGear => '器材とのリンクを解除';
@@ -29698,6 +29863,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => '今後表示しない';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => '設定する';
 
   @override
   String get settings_speciesId_intro =>
@@ -58924,6 +59092,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_history_device_anotherDevice => '別の端末';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
+    );
+    return '$date、$_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => '次の月';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label、ピン留め済み';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => '前の月';
+
+  @override
+  String get backup_history_view_calendar => 'カレンダー';
+
+  @override
+  String get backup_history_view_list => 'リスト';
+
+  @override
   String get backup_history_device_thisDevice => 'この端末';
 
   @override
@@ -60748,6 +60955,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_equipment_serviceDue => 'メンテナンス期限';
 
   @override
+  String get query_equipment_serviceDueInDays => 'メンテナンス期限まで（日）';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => '期限間近';
 
   @override
@@ -62299,6 +62509,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return '保存先: $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'Google ドライブには表示されない Submersion 専用のアプリフォルダにあります。履歴から復元できます。';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'iCloud Drive には表示されない Submersion 専用の iCloud フォルダにあります。履歴から復元できます。';
+
+  @override
   String get settings_backups_addCopyAccount => '別のアカウントにもコピー';
 
   @override
@@ -62829,6 +63052,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => '器材';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'ダイブセンター';
 
   @override
   String get media_library_filter_attachedUnlinked => '未リンク';
@@ -64405,6 +64631,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'ダイブセンターにリンク';
+
+  @override
   String get media_import_review_linkToGear => '器材にリンク';
 
   @override
@@ -65310,11 +65539,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '線が太いほど、その線で結ばれた2点が共有するダイブが多いことを示します。';
 
   @override
-  String get info_term_hops_label => 'ホップ数';
+  String get info_term_hops_label => '範囲';
 
   @override
   String get info_term_hops_body =>
-      '選んだ点から何本のつながり先まで表示するかを示します。1ホップでは直接のつながりだけを表示します。';
+      'マップが中心からどこまで広がるかを示します。直接では中心と同じダイブにあるものを、2ステップではさらにそれらと同じダイブにあるものを表示します。';
 
   @override
   String get info_term_lastStop_label => '最終停止';
@@ -66746,6 +66975,239 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get equipment_catalogue_nothingToFill =>
       '値はすでにこのモデルと一致しています。リンクすると、器材ページにメーカーのリンクが表示されます。';
+
+  @override
+  String get equipment_catalogueBrowser_title => '器材カタログ';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'モデルを選択';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'カタログを見る';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => '種類';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type（$count）';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'メーカー';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'すべてのメーカー';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'モデルを検索';
+
+  @override
+  String get equipment_catalogueBrowser_sort => '並べ替え';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => '名前';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => '昇順';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count モデル',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · $date のカタログ';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return '$type に一致するモデルはありません。';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'モデルを提案';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind => 'モデルが見つかりませんか？提案してください';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'このデバイスでは器材カタログを利用できません。';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return '比較（$count）';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit => '比較できるのは 4 モデルまでです。';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return '$name を比較';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => '所有器材にあり';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt => 'モデルを選ぶと詳細が表示されます。';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return '所有器材にあり：$name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '所有器材に $count 点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => '仕様';
+
+  @override
+  String get equipment_catalogueModel_noSpecs => 'このモデルの仕様はまだカタログにありません。';
+
+  @override
+  String get equipment_catalogueModel_aliases => '別名';
+
+  @override
+  String get equipment_catalogueModel_links => 'メーカーのページ';
+
+  @override
+  String get equipment_catalogueModel_sources => '出典';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return '$publisher による';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return '提供：$fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => '出典ページ';
+
+  @override
+  String get equipment_catalogueModel_similar => '類似モデル';
+
+  @override
+  String get equipment_catalogueModel_addToGear => '所有器材に追加';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => '欲しいものに追加';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection => '修正を提案';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'このモデルを使用';
+
+  @override
+  String get equipment_catalogueModel_notFound => 'このモデルはこのデバイスのカタログにありません。';
+
+  @override
+  String get equipment_catalogueModel_browse => 'カタログを見る';
+
+  @override
+  String get equipment_catalogueCompare_title => 'モデルを比較';
+
+  @override
+  String get equipment_catalogueCompare_notListed => '記載なし';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return '$name を比較から外す';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough => '比較するモデルを 2 つ以上選んでください。';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle => '修正を提案';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => 'モデルを提案';
+
+  @override
+  String get equipment_catalogueSuggest_field => '項目';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'その他';
+
+  @override
+  String get equipment_catalogueSuggest_current => '現在の値';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => '提案する値';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => '単位も入力してください';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired => '提案する値を入力してください';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => 'メーカーを入力してください';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'モデルを入力してください';
+
+  @override
+  String get equipment_catalogueSuggest_specs => '含める仕様';
+
+  @override
+  String get equipment_catalogueSuggest_source => '出典リンク';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'メーカーが公開している場所。カタログはメーカー自身のページと資料のみを採用し、販売店やレビューは対象外です。';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'メモ';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'これはご自身のアカウントから GitHub に公開で投稿されます：';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'GitHub で開く';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'カタログに提案';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => 'カタログで見る';
 
   @override
   String get equipment_manufacturer_title => 'メーカー情報';

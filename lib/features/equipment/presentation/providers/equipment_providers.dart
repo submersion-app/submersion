@@ -452,6 +452,10 @@ final equipmentTripCountProvider = FutureProvider.family<int, String>((
 /// Each item is bucketed by its WORST clock, so it appears under exactly one
 /// severity. That is what lets the home strip's counted chips promise a
 /// number and land on a list with that many rows in it.
+///
+/// Takes the fixed severities only: [ServiceDueFilter.withinDays] is a
+/// window the list answers through its query (#1713), and
+/// [matchesServiceDue] throws for it.
 final serviceDueEquipmentProvider =
     FutureProvider.family<List<EquipmentItem>, ServiceDueFilter>((
       ref,
@@ -466,7 +470,9 @@ final serviceDueEquipmentProvider =
       ];
     });
 
-/// Whether a clock of [severity] belongs in the [filter]'s list.
+/// Whether a clock of [severity] belongs in the [filter]'s list. Serves the
+/// fixed severities only: [ServiceDueFilter.withinDays] is a window the
+/// diver picks, which the list answers through its query, not a severity.
 bool matchesServiceDue(
   ServiceDueFilter filter,
   ServiceClockSeverity severity,
@@ -474,6 +480,9 @@ bool matchesServiceDue(
   ServiceDueFilter.any => severity != ServiceClockSeverity.ok,
   ServiceDueFilter.overdue => severity == ServiceClockSeverity.overdue,
   ServiceDueFilter.dueSoon => severity == ServiceClockSeverity.dueSoon,
+  ServiceDueFilter.withinDays => throw UnsupportedError(
+    'The windowed service-due view is a query, not a severity',
+  ),
 };
 
 /// Equipment search provider

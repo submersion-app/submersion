@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
@@ -304,28 +305,32 @@ List<ActiveLegendEntry> activeLegendEntries(
   );
   addPerSource(
     LegendMetric.ndl,
-    config.hasNdlData,
+    config.hasNdlData &&
+        !config.hiddenActiveComputerMetrics.contains(ComputerMetric.ndl),
     state.showNdl,
     l10n.diveLog_legend_label_ndl,
     palette.colorOf(ProfileMetric.ndl),
   );
   addPerSource(
     LegendMetric.tts,
-    config.hasTtsData,
+    config.hasTtsData &&
+        !config.hiddenActiveComputerMetrics.contains(ComputerMetric.tts),
     state.showTts,
     l10n.diveLog_legend_label_tts,
     palette.colorOf(ProfileMetric.tts),
   );
   addPerSource(
     LegendMetric.gtr,
-    config.hasGtrData,
+    config.hasGtrData &&
+        !config.hiddenActiveComputerMetrics.contains(ComputerMetric.gtr),
     state.showGtr,
     l10n.diveLog_legend_label_gtr,
     palette.colorOf(ProfileMetric.gtr),
   );
   addPerSource(
     LegendMetric.cns,
-    config.hasCnsData,
+    config.hasCnsData &&
+        !config.hiddenActiveComputerMetrics.contains(ComputerMetric.cns),
     state.showCns,
     l10n.diveLog_legend_label_cns,
     palette.colorOf(ProfileMetric.cns),

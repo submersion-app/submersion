@@ -37,6 +37,7 @@ import 'package:submersion/features/dive_log/domain/services/computer_cns_extrac
 import 'package:submersion/features/dive_log/domain/services/deco_stop_windows.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_time_remaining.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_event_mapper.dart';
+import 'package:submersion/features/dive_log/domain/services/recorded_reading_gaps.dart';
 import 'package:submersion/features/dive_log/presentation/providers/analysis_settings_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -617,20 +618,28 @@ bool _isKnownDecoType(int? decoType) =>
 /// Many computers log CNS only every few samples (the OSTC family on every
 /// Nth one), and a sample without a reading is not the computer saying CNS
 /// changed: CNS moves over minutes. So each sample holds the last computer
-/// reading, and only the samples before the first reading take the
-/// [calculated] value. Filling every gap from [calculated] instead would make
-/// the curve step between two models wherever they disagree (#2545).
-List<double> _overlayComputerCns(
-  List<DiveProfilePoint> profile,
-  List<double>? calculated,
-) {
+/// reading, and the samples before the first reading are empty. Filling every
+/// gap from the calculation instead would make the curve step between two
+/// models wherever they disagree (#2545).
+List<double?> _heldComputerCns(List<DiveProfilePoint> profile) {
   double? held;
-  return List<double>.generate(profile.length, (i) {
+  return List<double?>.generate(profile.length, (i) {
     held = profile[i].cns ?? held;
-    return held ??
-        (calculated != null && i < calculated.length ? calculated[i] : 0.0);
+    return held;
   });
 }
+
+/// [recorded] with its empty samples taken from [calculated].
+List<T> _filled<T extends num>(
+  List<T?> recorded,
+  List<T>? calculated,
+  T zero,
+) => List<T>.generate(
+  recorded.length,
+  (i) =>
+      recorded[i] ??
+      (calculated != null && i < calculated.length ? calculated[i] : zero),
+);
 
 /// Overlays computer-reported decompression data onto a calculated
 /// [ProfileAnalysis].
@@ -641,7 +650,9 @@ List<double> _overlayComputerCns(
 /// those values take priority over the Buhlmann-calculated values. Points
 /// without computer data fall back to the calculated values, except that a
 /// computer NDL sample at a deco stop reads as in deco, and that the deco stops
-/// are calculated only when the computer's stops are unknown.
+/// are calculated only when the computer's stops are unknown. The profile
+/// draws NDL, TTS and CNS without that fallback, from
+/// [ProfileAnalysis.recordedNdlCurve] and its siblings.
 ///
 /// The deco stop band ([decoStopSource]) resolves against the incoming
 /// (calculated) [ProfileAnalysis.decoStopCurve] rather than against the
@@ -689,11 +700,15 @@ List<double> _overlayComputerCns(
   final useNdl =
       ndlSource == MetricDataSource.computer &&
       (hasComputerNdl || hasComputerDeco);
+  // With deco flags and no NDL numbers the options grey out DC and show Calc
+  // whatever the diver saved, so the profile draws the calculated NDL with
+  // those flags either way (#5299). The figures keep following [ndlSource].
+  final flagOnlyNdl = !hasComputerNdl && hasComputerDeco;
   final useCeiling =
       ceilingSource == MetricDataSource.computer && hasComputerCeiling;
   final useTts = ttsSource == MetricDataSource.computer && hasComputerTts;
-  final useCns =
-      cnsSource == MetricDataSource.computer && hasComputerCns(profile);
+  final hasComputerCnsData = hasComputerCns(profile);
+  final useCns = cnsSource == MetricDataSource.computer && hasComputerCnsData;
   final useGtr = gtrSource == MetricDataSource.computer && hasComputerGtr;
   // Resolved independently of useCeiling: the deco stop band must not be
   // dragged along when the user picks "computer" for the ceiling line alone.
@@ -731,7 +746,28 @@ List<double> _overlayComputerCns(
     gtrActual: useGtr ? MetricDataSource.computer : MetricDataSource.calculated,
   );
 
-  analysis = analysis.copyWith(hasComputerStopInfo: hasComputerStopInfo);
+  final deco = [for (final p in profile) _isComputerDecoSample(p)];
+  final calculatedNdlWithFlags = flagOnlyNdl
+      ? _filled(
+          [for (final d in deco) d ? _ndlInDeco : null],
+          analysis.ndlCurve,
+          0,
+        )
+      : null;
+
+  analysis = analysis.copyWith(
+    hasComputerStopInfo: hasComputerStopInfo,
+    recordedNdlCurve: calculatedNdlWithFlags,
+    // An analysis overlaid before must not keep its DC lines here.
+    clearRecordedCurves: true,
+    recordedComputerMetrics: {
+      // A deco flag alone holds no NDL figure to draw.
+      if (hasComputerNdl) ComputerMetric.ndl,
+      if (hasComputerTts) ComputerMetric.tts,
+      if (hasComputerCnsData) ComputerMetric.cns,
+      if (hasComputerGtr) ComputerMetric.gtr,
+    },
+  );
 
   if (!useNdl &&
       !useCeiling &&
@@ -754,22 +790,29 @@ List<double> _overlayComputerCns(
     return (_withDecoStopsSplitOut(analysis, profile), sourceInfo);
   }
 
+  final recordedNdl = useNdl && hasComputerNdl
+      ? List<int?>.generate(profile.length, (i) {
+          final ndl = profile[i].ndl;
+          return deco[i] && (ndl == null || ndl <= 0) ? _ndlInDeco : ndl;
+        })
+      : null;
+  final recordedTts = useTts
+      ? List<int?>.generate(profile.length, (i) => profile[i].tts)
+      : null;
+  final recordedCns = useCns ? _heldComputerCns(profile) : null;
+
+  // The profile draws short gaps held, the figures fill them from the
+  // calculation as before.
+  final timestamps = [for (final p in profile) p.timestamp];
   final overlaid = analysis.copyWith(
+    // Without one positive reading the stored NDLs are zero placeholders, so
+    // only the deco flag is taken into the filled curve.
     ndlCurve: useNdl
-        ? List<int>.generate(profile.length, (i) {
-            final ndl = profile[i].ndl;
-            if (_isComputerDecoSample(profile[i]) &&
-                (ndl == null || ndl <= 0)) {
-              return _ndlInDeco;
-            }
-            final calculated = i < analysis.ndlCurve.length
-                ? analysis.ndlCurve[i]
-                : 0;
-            // Without one positive reading the stored NDLs are zero
-            // placeholders, not readings, so only the deco flag is taken.
-            return hasComputerNdl ? ndl ?? calculated : calculated;
-          })
+        ? calculatedNdlWithFlags ?? _filled(recordedNdl!, analysis.ndlCurve, 0)
         : null,
+    recordedNdlCurve: recordedNdl == null
+        ? null
+        : holdShortReadingGaps(recordedNdl, timestamps),
     ceilingCurve: useCeiling
         ? List<double>.generate(
             profile.length,
@@ -789,17 +832,16 @@ List<double> _overlayComputerCns(
             (i) => profile[i].ceiling ?? 0.0,
           )
         : null,
-    ttsCurve: useTts
-        ? List<int>.generate(profile.length, (i) {
-            final computerTts = profile[i].tts;
-            if (computerTts != null) return computerTts;
-            if (analysis.ttsCurve != null && i < analysis.ttsCurve!.length) {
-              return analysis.ttsCurve![i];
-            }
-            return 0;
-          })
+    ttsCurve: recordedTts != null
+        ? _filled(recordedTts, analysis.ttsCurve, 0)
         : null,
-    cnsCurve: useCns ? _overlayComputerCns(profile, analysis.cnsCurve) : null,
+    recordedTtsCurve: recordedTts == null
+        ? null
+        : holdShortReadingGaps(recordedTts, timestamps),
+    cnsCurve: recordedCns != null
+        ? _filled(recordedCns, analysis.cnsCurve, 0.0)
+        : null,
+    recordedCnsCurve: recordedCns,
     // The computer's GTR verbatim: a null sample stays blank rather than
     // borrowing the calculated value, because this source exists to show
     // what the diver's display actually read.

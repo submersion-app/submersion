@@ -92,6 +92,17 @@ class BondPolicyTest {
         assertFalse(BondPolicy.requiresProactiveBond("CRESSI", "Goa"))
     }
 
+    // Divesoft pairs its computers through its own app and tells owners not
+    // to pair through the system prompt (issue #5394). Neither darwin nor
+    // Subsurface bonds, so Android must not raise the prompt either. Both
+    // libdivecomputer products, Freedom and Liberty, are covered.
+    @Test
+    fun divesoftIsExemptFromProactiveBonding() {
+        assertFalse(BondPolicy.requiresProactiveBond("Divesoft", "Freedom"))
+        assertFalse(BondPolicy.requiresProactiveBond("Divesoft", "Liberty"))
+        assertFalse(BondPolicy.requiresProactiveBond(" DIVESOFT ", "Freedom"))
+    }
+
     @Test
     fun otherVendorsStillRequireProactiveBonding() {
         assertTrue(BondPolicy.requiresProactiveBond("Oceanic", "Geo 4.0"))

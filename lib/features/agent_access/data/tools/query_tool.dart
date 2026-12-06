@@ -54,8 +54,8 @@ class QueryTool implements AgentTool {
       '100" means feet for a diver who logs in feet; add a unit suffix (m, ft, '
       'c, f, bar, psi, kg, lb, min) to be explicit. An empty query matches '
       'everything. include_summaries adds a compact row per record. '
-      'serviceDue and nextServiceDue are evaluated for the named diver when '
-      'the query runs. $kDocumentDateRule';
+      'serviceDue, nextServiceDue and serviceDueInDays are evaluated for the '
+      'named diver when the query runs. $kDocumentDateRule';
 
   @override
   Map<String, Object?> get inputSchema => {

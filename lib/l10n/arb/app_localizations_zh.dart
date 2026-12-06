@@ -15,7 +15,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_around_centredOn => '中心';
 
   @override
-  String get connections_around_hops => '跳数';
+  String get connections_around_hops => '范围';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 步',
+      one: '$count 步',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => '直接';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -84,7 +98,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_caption_thicker => '线越粗表示潜水越多。';
 
   @override
-  String get connections_editor_kinds => '类型';
+  String get connections_editor_kinds => '显示';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -92,15 +106,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => '连线';
+  String get connections_editor_links => '连接';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '至少 $count 次共同潜水',
-      one: '至少 1 次共同潜水',
+      other: '仅限至少有 $count 次共同潜水的',
+      one: '仅限至少有 1 次共同潜水的',
     );
     return '$_temp0';
   }
@@ -110,6 +124,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connections_editor_title => '自定义图谱';
+
+  @override
+  String get connections_editor_buildTitle => '自行创建';
 
   @override
   String get connections_filter_allFilters => '全部筛选';
@@ -127,7 +144,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_mode_around => '围绕单个条目';
 
   @override
-  String get connections_mode_map => '完整图谱';
+  String get connections_mode_map => '全部';
+
+  @override
+  String get connections_appearance_subtitle => '颜色、布局、标签、连线';
+
+  @override
+  String get connections_appearance_title => '外观';
+
+  @override
+  String get connections_mode_aroundHint => '以某个潜伴、潜点、行程或其他内容为中心显示图谱。';
+
+  @override
+  String get connections_mode_mapHint => '现成的图谱，展示潜伴、潜点、行程和装备之间的联系。';
+
+  @override
+  String get connections_whatToShow_title => '显示内容';
 
   @override
   String get connections_preset_centers => '潜店与人';
@@ -160,7 +192,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_preset_where => '谁在哪里潜水';
 
   @override
-  String get connections_presets_title => '预设';
+  String get connections_presetInfo_gearRoad => '装备、它随行的行程以及你合作过的潜店。';
+
+  @override
+  String get connections_presetInfo_reef => '潜点、物种以及你在那里的潜水类型。';
+
+  @override
+  String get connections_presetInfo_travel => '潜伴、行程和潜点，全部相连。';
+
+  @override
+  String get connections_presetInfo_centers => '潜店以及你在那里一起潜水的潜伴。';
+
+  @override
+  String get connections_presetInfo_gear => '在同一次潜水中使用的装备。';
+
+  @override
+  String get connections_presetInfo_life => '潜点以及你在那里见到的物种。';
+
+  @override
+  String get connections_presetInfo_trips => '你的潜伴以及你们一起去过的行程。';
+
+  @override
+  String get connections_presetInfo_where => '你的潜伴以及你们一起潜过的潜点。';
+
+  @override
+  String get connections_presetInfo_circle => '一起潜过水的潜伴。';
 
   @override
   String get connections_savedMap_badge => '已保存的图谱';
@@ -267,9 +323,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => '新近程度';
-
-  @override
-  String get connections_display_title => '显示';
 
   @override
   String get connections_layout_title => '布局';
@@ -1510,6 +1563,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_geofenceEditor_save => '保存地理围栏';
+
+  @override
+  String get equipment_geofenceEditor_radiusHandle => '拖动以更改半径';
 
   @override
   String get equipment_sets_defaultBadge => '默认';
@@ -5543,9 +5599,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_tooltip_relayout => '重新排列';
 
   @override
-  String get connections_tooltip_showWholeWeb => '返回完整图谱';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6559,7 +6612,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片将与其取消关联。原始文件保留在原处。',
+      one: '1 张照片将与其取消关联。原始文件保留在原处。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => '删除潜水中心';
+
+  @override
+  String get diveCenters_photos_photoLabel => '潜水中心照片';
+
+  @override
+  String get diveCenters_photos_empty => '添加此潜水中心的照片：店面、船只、团队。';
+
+  @override
+  String get diveCenters_photos_add => '添加照片';
+
+  @override
+  String get diveCenters_photos_title => '照片';
 
   @override
   String get diveCenters_empty_button => '添加您的第一个潜水中心';
@@ -16851,6 +16927,70 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => '即将到期';
 
   @override
+  String get equipment_list_filterServiceDueWithin => '到期时间…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天内到期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天内需保养的装备',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '没有逾期或在未来 $count 天内到期的装备。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => '到期时间';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => '天数';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '逾期的装备，以及在未来 $count 天内有到期日期的装备。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return '请输入 $min 到 $max 之间的整数';
+  }
+
+  @override
   String get equipment_list_filterServiceOverdue => '已逾期';
 
   @override
@@ -21630,6 +21770,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => '装备图片';
 
   @override
+  String get media_library_sectionDiveCenterPictures => '潜水中心图片';
+
+  @override
   String get media_library_diveHeaderHint => '打开此潜水';
 
   @override
@@ -21646,13 +21789,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return '潜水中心：$name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => '打开此潜点';
 
   @override
   String get media_library_equipmentHeaderHint => '打开此装备';
 
   @override
+  String get media_library_diveCenterHeaderHint => '打开此潜水中心';
+
+  @override
   String get media_library_untitledEquipment => '未命名装备';
+
+  @override
+  String get media_library_untitledDiveCenter => '未命名潜水中心';
 
   @override
   String get media_library_viewMode_byDive => '按潜水';
@@ -21745,6 +21899,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => '取消与潜点的关联';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      '从资料库中移除此项目及其云端副本和缩略图，除非仍有潜水、潜点或装备在使用它。原始文件不受影响。';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter => '保存时将与此潜水中心取消关联';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => '与潜水中心取消关联';
 
   @override
   String get media_viewer_unlinkFromGear => '取消与装备的关联';
@@ -29250,6 +29414,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => '不再显示';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => '设置';
 
   @override
   String get settings_speciesId_intro => '为照片和视频中的生物建议物种。在此设备上运行，照片和视频绝不会离开设备。';
@@ -57643,6 +57810,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_history_device_anotherDevice => '其他设备';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个备份',
+      one: '1 个备份',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个备份',
+      one: '1 个备份',
+    );
+    return '$date，$_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => '下个月';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label，已置顶';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => '上个月';
+
+  @override
+  String get backup_history_view_calendar => '日历';
+
+  @override
+  String get backup_history_view_list => '列表';
+
+  @override
   String get backup_history_device_thisDevice => '此设备';
 
   @override
@@ -59437,6 +59643,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_equipment_serviceDue => '需要维护';
 
   @override
+  String get query_equipment_serviceDueInDays => '距保养到期（天）';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => '即将到期';
 
   @override
@@ -60966,6 +61175,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return '位于 $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      '位于 Submersion 的私有应用文件夹中，Google 云端硬盘不会显示它。可从历史记录中恢复。';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      '位于 Submersion 的私有 iCloud 文件夹中，iCloud 云盘不会显示它。可从历史记录中恢复。';
+
+  @override
   String get settings_backups_addCopyAccount => '同时复制到另一个账户';
 
   @override
@@ -61489,6 +61711,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => '装备';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => '潜水中心';
 
   @override
   String get media_library_filter_attachedUnlinked => '未关联';
@@ -63033,6 +63258,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => '关联到潜水中心';
+
+  @override
   String get media_import_review_linkToGear => '关联到装备';
 
   @override
@@ -63895,10 +64123,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_weightedEdges_body => '连线越粗，表示它连接的两点共同参与的潜水越多。';
 
   @override
-  String get info_term_hops_label => '跳数';
+  String get info_term_hops_label => '范围';
 
   @override
-  String get info_term_hops_body => '视图从所选点向外延伸的连线层数。一跳只显示其直接连接。';
+  String get info_term_hops_body =>
+      '图谱从中心向外延伸的范围。直接显示与其有共同潜水的条目；2 步还会加入与这些条目有共同潜水的条目。';
 
   @override
   String get info_term_lastStop_label => '最后停留';
@@ -65216,6 +65445,237 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get equipment_catalogue_nothingToFill =>
       '你的数值已与此型号一致。关联后，装备页面会显示制造商链接。';
+
+  @override
+  String get equipment_catalogueBrowser_title => '装备目录';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => '选择型号';
+
+  @override
+  String get equipment_catalogueBrowser_menu => '浏览目录';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => '类型';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type（$count）';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => '制造商';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => '任意制造商';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => '搜索型号';
+
+  @override
+  String get equipment_catalogueBrowser_sort => '排序';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => '名称';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => '从低到高';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个型号',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · $date 的目录';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return '$type 中没有匹配的型号。';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => '建议一个型号';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind => '找不到你的型号？建议添加';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable => '此设备上无法使用装备目录。';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return '比较（$count）';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit => '最多可比较四个型号。';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return '比较 $name';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => '在你的装备中';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt => '选择一个型号以查看详情。';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return '在你的装备中：$name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你的装备中有 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => '规格';
+
+  @override
+  String get equipment_catalogueModel_noSpecs => '目录中还没有此型号的规格。';
+
+  @override
+  String get equipment_catalogueModel_aliases => '又称';
+
+  @override
+  String get equipment_catalogueModel_links => '制造商页面';
+
+  @override
+  String get equipment_catalogueModel_sources => '来源';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return '来自$publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return '提供$fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => '来源页面';
+
+  @override
+  String get equipment_catalogueModel_similar => '相似型号';
+
+  @override
+  String get equipment_catalogueModel_addToGear => '添加到我的装备';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => '添加到想要';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection => '建议更正';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => '使用此型号';
+
+  @override
+  String get equipment_catalogueModel_notFound => '此设备上的目录中没有此型号。';
+
+  @override
+  String get equipment_catalogueModel_browse => '浏览目录';
+
+  @override
+  String get equipment_catalogueCompare_title => '比较型号';
+
+  @override
+  String get equipment_catalogueCompare_notListed => '未列出';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return '将 $name 移出比较';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough => '请至少选择两个型号进行比较。';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle => '建议更正';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => '建议一个型号';
+
+  @override
+  String get equipment_catalogueSuggest_field => '字段';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => '其他';
+
+  @override
+  String get equipment_catalogueSuggest_current => '当前值';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => '建议值';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => '请注明单位';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired => '请输入建议值';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => '请输入制造商';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => '请输入型号';
+
+  @override
+  String get equipment_catalogueSuggest_specs => '要包含的规格';
+
+  @override
+  String get equipment_catalogueSuggest_source => '来源链接';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      '制造商发布此信息的位置。目录只采用制造商自己的页面和文档，不采用商店或评测。';
+
+  @override
+  String get equipment_catalogueSuggest_note => '备注';
+
+  @override
+  String get equipment_catalogueSuggest_preview => '这将从你自己的帐户公开发布到 GitHub：';
+
+  @override
+  String get equipment_catalogueSuggest_open => '在 GitHub 上打开';
+
+  @override
+  String get equipment_catalogueSuggest_menu => '建议加入目录';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => '在目录中查看';
 
   @override
   String get equipment_manufacturer_title => '制造商信息';

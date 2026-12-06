@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
@@ -19,11 +20,11 @@ void main() {
   tearDown(() => db.close());
 
   test('a value naming a build folder is found', () async {
-    await db.customStatement(
-      "UPDATE divers SET notes = 'at /build/box/photos/reef.jpg'",
-    );
+    final folder = p.absolute('build', 'box');
+    final photo = p.join(folder, 'photos', 'reef.jpg');
+    await db.customStatement('UPDATE divers SET notes = ?', ['at $photo']);
 
-    expect(await MachinePathCheck.run(db, ['/build/box']), ['divers.notes']);
+    expect(await MachinePathCheck.run(db, [folder]), ['divers.notes']);
   });
 
   test('a filesystem root is never a folder to look for', () async {

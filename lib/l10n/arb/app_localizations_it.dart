@@ -15,7 +15,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get connections_around_centredOn => 'Centrata su';
 
   @override
-  String get connections_around_hops => 'Passi';
+  String get connections_around_hops => 'Portata';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passi',
+      one: '$count passo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Diretto';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -97,7 +111,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le linee più spesse indicano più immersioni.';
 
   @override
-  String get connections_editor_kinds => 'Tipi';
+  String get connections_editor_kinds => 'Mostra';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -105,15 +119,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Collegamenti';
+  String get connections_editor_links => 'Collega';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Almeno $count immersioni in comune',
-      one: 'Almeno 1 immersione in comune',
+      other: 'Solo dove condividono almeno $count immersioni',
+      one: 'Solo dove condividono almeno 1 immersione',
     );
     return '$_temp0';
   }
@@ -123,6 +137,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Mappa personalizzata';
+
+  @override
+  String get connections_editor_buildTitle => 'Crea la tua';
 
   @override
   String get connections_filter_allFilters => 'Tutti i filtri';
@@ -140,7 +157,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get connections_mode_around => 'Attorno a un elemento';
 
   @override
-  String get connections_mode_map => 'Mappa completa';
+  String get connections_mode_map => 'Tutto';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'Colore, disposizione, etichette, linee';
+
+  @override
+  String get connections_appearance_title => 'Aspetto';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Centra la mappa su un compagno, un sito, un viaggio o altro.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Mappe pronte di come si collegano i tuoi compagni, siti, viaggi e attrezzatura.';
+
+  @override
+  String get connections_whatToShow_title => 'Cosa mostrare';
 
   @override
   String get connections_preset_centers => 'Centri e persone';
@@ -173,7 +208,40 @@ class AppLocalizationsIt extends AppLocalizations {
   String get connections_preset_where => 'Chi si immerge dove';
 
   @override
-  String get connections_presets_title => 'Predefiniti';
+  String get connections_presetInfo_gearRoad =>
+      'L\'attrezzatura, i viaggi in cui è venuta e i diving center.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Siti, specie e i tipi di immersione che hai fatto lì.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Compagni, viaggi e siti, tutti collegati.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'I diving center e i compagni con cui ti sei immerso lì.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'Attrezzatura usata nelle stesse immersioni.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'I siti e le specie che hai visto lì.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'I tuoi compagni e i viaggi che avete fatto insieme.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'I tuoi compagni e i siti dove vi siete immersi insieme.';
+
+  @override
+  String get connections_presetInfo_circle =>
+      'Compagni che si sono immersi insieme.';
 
   @override
   String get connections_savedMap_badge => 'Mappa salvata';
@@ -280,9 +348,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Attualità';
-
-  @override
-  String get connections_display_title => 'Visualizzazione';
 
   @override
   String get connections_layout_title => 'Disposizione';
@@ -1576,6 +1641,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get equipment_geofenceEditor_save => 'Salva geofence';
+
+  @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Trascina per modificare il raggio';
 
   @override
   String get equipment_sets_defaultBadge => 'Predefinito';
@@ -5870,9 +5939,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get connections_tooltip_relayout => 'Ridisponi';
 
   @override
-  String get connections_tooltip_showWholeWeb => 'Torna alla mappa completa';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6925,7 +6991,32 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count foto verranno scollegate. Gli originali restano dove sono.',
+      one: '1 foto verrà scollegata. L\'originale resta dov\'è.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Eliminare Centro Immersioni';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Foto del centro immersioni';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Aggiungi foto di questo centro immersioni: il negozio, le barche, lo staff.';
+
+  @override
+  String get diveCenters_photos_add => 'Aggiungi foto';
+
+  @override
+  String get diveCenters_photos_title => 'Foto';
 
   @override
   String get diveCenters_empty_button =>
@@ -17692,6 +17783,77 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'In scadenza';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'In scadenza entro…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In scadenza entro $count giorni',
+      one: 'In scadenza entro 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'attrezzatura con manutenzione entro $count giorni',
+      one: 'attrezzatura con manutenzione entro 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Niente è scaduto o in scadenza nei prossimi $count giorni.',
+      one: 'Niente è scaduto o in scadenza il prossimo giorno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'In scadenza entro';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni',
+      one: '1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Giorni';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Attrezzatura scaduta, più tutto ciò con una data nei prossimi $count giorni.',
+      one:
+          'Attrezzatura scaduta, più tutto ciò con una data nel prossimo giorno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Inserisci un numero intero da $min a $max';
+  }
+
+  @override
   String get equipment_list_filterServiceOverdue => 'Scaduta';
 
   @override
@@ -22776,6 +22938,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Immagini dell\'attrezzatura';
 
   @override
+  String get media_library_sectionDiveCenterPictures =>
+      'Immagini del centro immersioni';
+
+  @override
   String get media_library_diveHeaderHint => 'Apri questa immersione';
 
   @override
@@ -22792,13 +22958,25 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Centro immersioni: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Apri questo sito';
 
   @override
   String get media_library_equipmentHeaderHint => 'Apri questa attrezzatura';
 
   @override
+  String get media_library_diveCenterHeaderHint =>
+      'Apri questo centro immersioni';
+
+  @override
   String get media_library_untitledEquipment => 'Attrezzatura senza nome';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Centro immersioni senza nome';
 
   @override
   String get media_library_viewMode_byDive => 'Per immersione';
@@ -22900,6 +23078,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Scollega dal sito';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Rimuove questo elemento dalla libreria, con le copie nel cloud e le miniature, a meno che un\'immersione, un sito o un\'attrezzatura lo usi ancora. Il file originale non viene toccato.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Verrà scollegato da questo centro immersioni al salvataggio';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter =>
+      'Scollega dal centro immersioni';
 
   @override
   String get media_viewer_unlinkFromGear => 'Scollega dall\'attrezzatura';
@@ -31053,6 +31243,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => 'Non mostrare più';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => 'Configura';
 
   @override
   String get settings_speciesId_intro =>
@@ -61484,6 +61677,45 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'Altro dispositivo';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backup',
+      one: '1 backup',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backup',
+      one: '1 backup',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'Mese successivo';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, fissato';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'Mese precedente';
+
+  @override
+  String get backup_history_view_calendar => 'Calendario';
+
+  @override
+  String get backup_history_view_list => 'Elenco';
+
+  @override
   String get backup_history_device_thisDevice => 'Questo dispositivo';
 
   @override
@@ -63363,6 +63595,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_equipment_serviceDue => 'Manutenzione prevista';
 
   @override
+  String get query_equipment_serviceDueInDays =>
+      'Manutenzione dovuta tra (giorni)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'In scadenza';
 
   @override
@@ -64954,6 +65190,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'In $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'Nella cartella privata di Submersion, che Google Drive non mostra. Ripristina da Cronologia.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'Nella cartella iCloud privata di Submersion, che iCloud Drive non mostra. Ripristina da Cronologia.';
+
+  @override
   String get settings_backups_addCopyAccount =>
       'Copia anche in un altro account';
 
@@ -65516,6 +65765,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'Attrezzatura';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Centro immersioni';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Non collegati';
@@ -67156,6 +67408,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter =>
+      'Collega a un centro immersioni';
+
+  @override
   String get media_import_review_linkToGear => 'Collega a un\'attrezzatura';
 
   @override
@@ -68092,11 +68348,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Una linea più spessa significa più immersioni condivise dai due punti che unisce.';
 
   @override
-  String get info_term_hops_label => 'Salti';
+  String get info_term_hops_label => 'Portata';
 
   @override
   String get info_term_hops_body =>
-      'Quanti legami dal punto scelto raggiunge la vista. Un salto mostra solo le connessioni dirette.';
+      'Fin dove arriva la mappa dal suo centro. Diretto mostra ciò che condivide un\'immersione con esso; 2 passi aggiunge ciò che condivide un\'immersione con quelli.';
 
   @override
   String get info_term_lastStop_label => 'Ultima sosta';
@@ -69585,6 +69841,253 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get equipment_catalogue_nothingToFill =>
       'I tuoi valori corrispondono già a questo modello. Collegandolo, la pagina dell\'attrezzatura mostra i link del produttore.';
+
+  @override
+  String get equipment_catalogueBrowser_title => 'Catalogo attrezzatura';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'Scegli un modello';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'Sfoglia il catalogo';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => 'Tipo';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'Produttore';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'Qualsiasi produttore';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'Cerca modelli';
+
+  @override
+  String get equipment_catalogueBrowser_sort => 'Ordina';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => 'Nome';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => 'Dal più basso';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modelli',
+      one: '$count modello',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · catalogo del $date';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'Nessun modello corrisponde in $type.';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'Suggerisci un modello';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind =>
+      'Non trovi il tuo modello? Suggeriscilo';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'Il catalogo attrezzatura non è disponibile su questo dispositivo.';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return 'Confronta ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit =>
+      'Puoi confrontare fino a quattro modelli.';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return 'Confronta $name';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => 'Nella tua attrezzatura';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt =>
+      'Scegli un modello per vederne i dettagli.';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return 'Nella tua attrezzatura: $name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementi nella tua attrezzatura',
+      one: '$count elemento nella tua attrezzatura',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => 'Caratteristiche';
+
+  @override
+  String get equipment_catalogueModel_noSpecs =>
+      'Il catalogo non ha ancora caratteristiche per questo modello.';
+
+  @override
+  String get equipment_catalogueModel_aliases => 'Noto anche come';
+
+  @override
+  String get equipment_catalogueModel_links => 'Pagine del produttore';
+
+  @override
+  String get equipment_catalogueModel_sources => 'Fonti';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return 'Da $publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return 'Fornisce $fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => 'Pagina della fonte';
+
+  @override
+  String get equipment_catalogueModel_similar => 'Modelli simili';
+
+  @override
+  String get equipment_catalogueModel_addToGear =>
+      'Aggiungi alla mia attrezzatura';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => 'Aggiungi ai desiderati';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection =>
+      'Suggerisci una correzione';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'Usa questo modello';
+
+  @override
+  String get equipment_catalogueModel_notFound =>
+      'Questo modello non è nel catalogo di questo dispositivo.';
+
+  @override
+  String get equipment_catalogueModel_browse => 'Sfoglia il catalogo';
+
+  @override
+  String get equipment_catalogueCompare_title => 'Confronta modelli';
+
+  @override
+  String get equipment_catalogueCompare_notListed => 'Non indicato';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return 'Rimuovi $name dal confronto';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough =>
+      'Scegli almeno due modelli da confrontare.';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle =>
+      'Suggerisci una correzione';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle =>
+      'Suggerisci un modello';
+
+  @override
+  String get equipment_catalogueSuggest_field => 'Campo';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'Altro';
+
+  @override
+  String get equipment_catalogueSuggest_current => 'Valore attuale';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => 'Valore suggerito';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => 'Indica l\'unità';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired =>
+      'Inserisci un valore suggerito';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired =>
+      'Inserisci il produttore';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'Inserisci il modello';
+
+  @override
+  String get equipment_catalogueSuggest_specs => 'Caratteristiche da includere';
+
+  @override
+  String get equipment_catalogueSuggest_source => 'Link alla fonte';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'Dove lo pubblica il produttore. Il catalogo accetta solo pagine e documenti del produttore, non negozi o recensioni.';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'Nota';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'Questo viene pubblicato su GitHub, dal tuo account:';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'Apri su GitHub';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'Suggerisci per il catalogo';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => 'Vedi nel catalogo';
 
   @override
   String get equipment_manufacturer_title => 'Dal produttore';

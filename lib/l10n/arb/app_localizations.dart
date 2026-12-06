@@ -133,8 +133,20 @@ abstract class AppLocalizations {
   /// No description provided for @connections_around_hops.
   ///
   /// In en, this message translates to:
-  /// **'Hops'**
+  /// **'Reach'**
   String get connections_around_hops;
+
+  /// No description provided for @connections_reach_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} step} other{{count} steps}}'**
+  String connections_reach_steps(int count);
+
+  /// No description provided for @connections_reach_direct.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get connections_reach_direct;
 
   /// No description provided for @connections_around_kindChip.
   ///
@@ -247,7 +259,7 @@ abstract class AppLocalizations {
   /// No description provided for @connections_editor_kinds.
   ///
   /// In en, this message translates to:
-  /// **'Kinds'**
+  /// **'Show'**
   String get connections_editor_kinds;
 
   /// No description provided for @connections_editor_link.
@@ -259,13 +271,13 @@ abstract class AppLocalizations {
   /// No description provided for @connections_editor_links.
   ///
   /// In en, this message translates to:
-  /// **'Links'**
+  /// **'Connect'**
   String get connections_editor_links;
 
   /// No description provided for @connections_editor_minShared.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{At least 1 shared dive} other{At least {count} shared dives}}'**
+  /// **'{count, plural, =1{Only where they share at least {count} dive} other{Only where they share at least {count} dives}}'**
   String connections_editor_minShared(int count);
 
   /// No description provided for @connections_editor_saveAsMap.
@@ -279,6 +291,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom map'**
   String get connections_editor_title;
+
+  /// No description provided for @connections_editor_buildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own'**
+  String get connections_editor_buildTitle;
 
   /// No description provided for @connections_filter_allFilters.
   ///
@@ -307,14 +325,44 @@ abstract class AppLocalizations {
   /// No description provided for @connections_mode_around.
   ///
   /// In en, this message translates to:
-  /// **'Around one entity'**
+  /// **'Around one'**
   String get connections_mode_around;
 
   /// No description provided for @connections_mode_map.
   ///
   /// In en, this message translates to:
-  /// **'Whole map'**
+  /// **'Everything'**
   String get connections_mode_map;
+
+  /// No description provided for @connections_appearance_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color, layout, labels, lines'**
+  String get connections_appearance_subtitle;
+
+  /// No description provided for @connections_appearance_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get connections_appearance_title;
+
+  /// No description provided for @connections_mode_aroundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre the map on one buddy, site, trip or anything else.'**
+  String get connections_mode_aroundHint;
+
+  /// No description provided for @connections_mode_mapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made maps of how your buddies, sites, trips and gear connect.'**
+  String get connections_mode_mapHint;
+
+  /// No description provided for @connections_whatToShow_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What to show'**
+  String get connections_whatToShow_title;
 
   /// No description provided for @connections_preset_centers.
   ///
@@ -376,11 +424,59 @@ abstract class AppLocalizations {
   /// **'Who dives where'**
   String get connections_preset_where;
 
-  /// No description provided for @connections_presets_title.
+  /// No description provided for @connections_presetInfo_gearRoad.
   ///
   /// In en, this message translates to:
-  /// **'Presets'**
-  String get connections_presets_title;
+  /// **'Gear, the trips it went on and the centers you dived with.'**
+  String get connections_presetInfo_gearRoad;
+
+  /// No description provided for @connections_presetInfo_reef.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites, marine life and the kinds of dive you did there.'**
+  String get connections_presetInfo_reef;
+
+  /// No description provided for @connections_presetInfo_travel.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies, trips and sites, all linked.'**
+  String get connections_presetInfo_travel;
+
+  /// No description provided for @connections_presetInfo_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centers and the buddies you dived with there.'**
+  String get connections_presetInfo_centers;
+
+  /// No description provided for @connections_presetInfo_gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear you used on the same dives.'**
+  String get connections_presetInfo_gear;
+
+  /// No description provided for @connections_presetInfo_life.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites and the marine life you saw there.'**
+  String get connections_presetInfo_life;
+
+  /// No description provided for @connections_presetInfo_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddies and the trips you took together.'**
+  String get connections_presetInfo_trips;
+
+  /// No description provided for @connections_presetInfo_where.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddies and the sites you dived together.'**
+  String get connections_presetInfo_where;
+
+  /// No description provided for @connections_presetInfo_circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies who dived together.'**
+  String get connections_presetInfo_circle;
 
   /// No description provided for @connections_savedMap_badge.
   ///
@@ -525,12 +621,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recency'**
   String get connections_highlight_recency;
-
-  /// No description provided for @connections_display_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Display'**
-  String get connections_display_title;
 
   /// No description provided for @connections_layout_title.
   ///
@@ -2463,6 +2553,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save geofence'**
   String get equipment_geofenceEditor_save;
+
+  /// No description provided for @equipment_geofenceEditor_radiusHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize the radius'**
+  String get equipment_geofenceEditor_radiusHandle;
 
   /// No description provided for @equipment_sets_defaultBadge.
   ///
@@ -9115,12 +9211,6 @@ abstract class AppLocalizations {
   /// **'Lay out again'**
   String get connections_tooltip_relayout;
 
-  /// No description provided for @connections_tooltip_showWholeWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to the whole map'**
-  String get connections_tooltip_showWholeWeb;
-
   /// No description provided for @connections_filterBar_edges.
   ///
   /// In en, this message translates to:
@@ -10722,11 +10812,41 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete \"{name}\"?'**
   String diveCenters_dialog_deleteMessage(Object name);
 
+  /// No description provided for @diveCenters_dialog_deletePhotosUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo will be unlinked from it. The original stays where it is.} other{{count} photos will be unlinked from it. The originals stay where they are.}}'**
+  String diveCenters_dialog_deletePhotosUnlinked(int count);
+
   /// No description provided for @diveCenters_dialog_deleteTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete Dive Center'**
   String get diveCenters_dialog_deleteTitle;
+
+  /// No description provided for @diveCenters_photos_photoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center photo'**
+  String get diveCenters_photos_photoLabel;
+
+  /// No description provided for @diveCenters_photos_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos of this dive center: the shop, the boats, the team.'**
+  String get diveCenters_photos_empty;
+
+  /// No description provided for @diveCenters_photos_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get diveCenters_photos_add;
+
+  /// No description provided for @diveCenters_photos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get diveCenters_photos_title;
 
   /// No description provided for @diveCenters_empty_button.
   ///
@@ -28027,6 +28147,60 @@ abstract class AppLocalizations {
   /// **'Due Soon'**
   String get equipment_list_filterServiceDueSoon;
 
+  /// Equipment filter sheet status chip: service due within a number of days the diver picks
+  ///
+  /// In en, this message translates to:
+  /// **'Due Within…'**
+  String get equipment_list_filterServiceDueWithin;
+
+  /// Active equipment filter chip: overdue gear plus gear due for service within count days
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Due within 1 day} other{Due within {count} days}}'**
+  String equipment_list_filterServiceDueWithinDays(int count);
+
+  /// Empty equipment list: what the due-within filter looked for, after 'No'
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{equipment due for service within 1 day} other{equipment due for service within {count} days}}'**
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count);
+
+  /// Empty equipment list subtitle for the due-within filter
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing is overdue or due in the next day.} other{Nothing is overdue or due in the next {count} days.}}'**
+  String equipment_list_emptyState_serviceNoneDueWithin(int count);
+
+  /// Equipment filter sheet: heading over the due-within window presets and field
+  ///
+  /// In en, this message translates to:
+  /// **'Due within'**
+  String get equipment_filter_serviceDueWithin_title;
+
+  /// Equipment filter sheet: a preset due-within window chip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String equipment_filter_serviceDueWithin_presetDays(int count);
+
+  /// Equipment filter sheet: label of the number field for the due-within window
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get equipment_filter_serviceDueWithin_fieldLabel;
+
+  /// Equipment filter sheet: what the due-within view lists
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Overdue gear, plus anything with a date due in the next day.} other{Overdue gear, plus anything with a date due in the next {count} days.}}'**
+  String equipment_filter_serviceDueWithin_hint(int count);
+
+  /// Equipment filter sheet: error under an invalid due-within window, naming the smallest and largest window in days
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from {min} to {max}'**
+  String equipment_filter_serviceDueWithin_error(int min, int max);
+
   /// No description provided for @equipment_list_filterServiceOverdue.
   ///
   /// In en, this message translates to:
@@ -35739,6 +35913,12 @@ abstract class AppLocalizations {
   /// **'Equipment pictures'**
   String get media_library_sectionEquipmentPictures;
 
+  /// No description provided for @media_library_sectionDiveCenterPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center pictures'**
+  String get media_library_sectionDiveCenterPictures;
+
   /// Accessibility hint for the by-dive group header, which opens the dive
   ///
   /// In en, this message translates to:
@@ -35763,6 +35943,12 @@ abstract class AppLocalizations {
   /// **'Equipment: {name}'**
   String media_library_equipmentHeader(String name);
 
+  /// By-dive view header for media attached to a dive center but to no dive, site or gear
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center: {name}'**
+  String media_library_diveCenterHeader(String name);
+
   /// Accessibility hint for the by-dive view's site group header, which opens the site
   ///
   /// In en, this message translates to:
@@ -35775,11 +35961,23 @@ abstract class AppLocalizations {
   /// **'Open this equipment'**
   String get media_library_equipmentHeaderHint;
 
+  /// No description provided for @media_library_diveCenterHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this dive center'**
+  String get media_library_diveCenterHeaderHint;
+
   /// Name used in the by-dive view's equipment header when the item has no name
   ///
   /// In en, this message translates to:
   /// **'Untitled equipment'**
   String get media_library_untitledEquipment;
+
+  /// No description provided for @media_library_untitledDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled dive center'**
+  String get media_library_untitledDiveCenter;
 
   /// Library view mode: grouped by dive
   ///
@@ -35918,6 +36116,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink from site'**
   String get media_viewer_unlinkFromSite;
+
+  /// No description provided for @media_viewer_unlinkConfirmDiveCenterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmDiveCenterBody;
+
+  /// No description provided for @media_viewer_unlinkHeldDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this dive center when you save'**
+  String get media_viewer_unlinkHeldDiveCenter;
+
+  /// No description provided for @media_viewer_unlinkFromDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from dive center'**
+  String get media_viewer_unlinkFromDiveCenter;
 
   /// Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save.
   ///
@@ -49121,6 +49337,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t show again'**
   String get speciesId_downloadPrompt_dismiss;
+
+  /// The button on the species model download prompt that opens Settings > Species identification, where the model is downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get speciesId_downloadPrompt_setUp;
 
   /// No description provided for @settings_speciesId_intro.
   ///
@@ -96040,6 +96262,48 @@ abstract class AppLocalizations {
   /// **'Another device'**
   String get backup_history_device_anotherDevice;
 
+  /// Heading above the backups of the day selected in the backup calendar: the date, then how many backups it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {count, plural, =1{1 backup} other{{count} backups}}'**
+  String backup_calendar_dayHeading(String date, int count);
+
+  /// Screen reader label of a day in the backup calendar: the date and how many backups were made that day.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {count, plural, =1{1 backup} other{{count} backups}}'**
+  String backup_calendar_dayLabel(String date, int count);
+
+  /// Tooltip of the arrow that shows the next month in the backup calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get backup_calendar_nextMonth;
+
+  /// Screen reader label of a backup calendar day that holds a pinned backup: the day's label (date and backup count), then that it is pinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, pinned'**
+  String backup_calendar_dayLabelPinned(String label);
+
+  /// Tooltip of the arrow that shows the previous month in the backup calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get backup_calendar_previousMonth;
+
+  /// Segment of the backup history switch that shows the backups on a month calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get backup_history_view_calendar;
+
+  /// Segment of the backup history switch that shows the backups as a list.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get backup_history_view_list;
+
   /// Shown on a backup history row made by the device the app is running on.
   ///
   /// In en, this message translates to:
@@ -99087,6 +99351,12 @@ abstract class AppLocalizations {
   /// **'Service due'**
   String get query_equipment_serviceDue;
 
+  /// Field label in the query builder: whole days until the item's soonest dated service clock
+  ///
+  /// In en, this message translates to:
+  /// **'Service due in (days)'**
+  String get query_equipment_serviceDueInDays;
+
   /// Service verdict value in the query builder
   ///
   /// In en, this message translates to:
@@ -101651,6 +101921,24 @@ abstract class AppLocalizations {
   /// **'Also copy to {account}'**
   String settings_backups_alsoCopyTo(String account);
 
+  /// Backups page: under a copy row, the folder in that account where backup copies are kept (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In {folder}'**
+  String settings_backups_copyFolder(String folder);
+
+  /// Backups page: under a Google Drive copy row, says the copies are in the app's private Drive folder, which Drive never lists, and are restored from the History section (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In Submersion\'s private app folder, which Google Drive does not list. Restore from History.'**
+  String get settings_backups_copyHiddenGoogleDrive;
+
+  /// Backups page: under an iCloud copy row, says the copies are in the app's private iCloud folder, which iCloud Drive never lists, and are restored from the History section (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In Submersion\'s private iCloud folder, which iCloud Drive does not list. Restore from History.'**
+  String get settings_backups_copyHiddenICloud;
+
   /// Backups page: adds an extra account each backup is also copied to
   ///
   /// In en, this message translates to:
@@ -102316,6 +102604,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equipment'**
   String get media_library_filter_attachedEquipment;
+
+  /// No description provided for @media_library_filter_attachedDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center'**
+  String get media_library_filter_attachedDiveCenter;
 
   /// Attached to filter choice: media attached to nothing
   ///
@@ -104668,6 +104962,12 @@ abstract class AppLocalizations {
   /// **'Delete this check-in? Its {count, plural, =1{photo} other{{count} photos}} will be removed from Submersion. The files themselves are not touched.'**
   String equipment_photos_deleteCheckInWithPhotos(int count);
 
+  /// No description provided for @media_import_review_linkToDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to dive center'**
+  String get media_import_review_linkToDiveCenter;
+
   /// No description provided for @media_import_review_linkToGear.
   ///
   /// In en, this message translates to:
@@ -106213,13 +106513,13 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_hops_label.
   ///
   /// In en, this message translates to:
-  /// **'Hops'**
+  /// **'Reach'**
   String get info_term_hops_label;
 
   /// No description provided for @info_term_hops_body.
   ///
   /// In en, this message translates to:
-  /// **'How many links away from the chosen point the view reaches. One hop shows its direct connections only.'**
+  /// **'How far the map reaches from its centre. Direct shows what shares a dive with it; 2 steps adds what shares a dive with those.'**
   String get info_term_hops_body;
 
   /// No description provided for @info_term_lastStop_label.
@@ -108427,6 +108727,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your values already match this model. Linking it shows the manufacturer\'s links on the gear page.'**
   String get equipment_catalogue_nothingToFill;
+
+  /// No description provided for @equipment_catalogueBrowser_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment catalogue'**
+  String get equipment_catalogueBrowser_title;
+
+  /// No description provided for @equipment_catalogueBrowser_pickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model'**
+  String get equipment_catalogueBrowser_pickTitle;
+
+  /// No description provided for @equipment_catalogueBrowser_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse catalogue'**
+  String get equipment_catalogueBrowser_menu;
+
+  /// No description provided for @equipment_catalogueBrowser_typeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get equipment_catalogueBrowser_typeLabel;
+
+  /// No description provided for @equipment_catalogueBrowser_typeOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} ({count})'**
+  String equipment_catalogueBrowser_typeOption(String type, int count);
+
+  /// No description provided for @equipment_catalogueBrowser_makerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maker'**
+  String get equipment_catalogueBrowser_makerLabel;
+
+  /// No description provided for @equipment_catalogueBrowser_makerAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any maker'**
+  String get equipment_catalogueBrowser_makerAny;
+
+  /// No description provided for @equipment_catalogueBrowser_searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search models'**
+  String get equipment_catalogueBrowser_searchHint;
+
+  /// No description provided for @equipment_catalogueBrowser_sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get equipment_catalogueBrowser_sort;
+
+  /// No description provided for @equipment_catalogueBrowser_sortByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get equipment_catalogueBrowser_sortByName;
+
+  /// No description provided for @equipment_catalogueBrowser_sortLowToHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Low to high'**
+  String get equipment_catalogueBrowser_sortLowToHigh;
+
+  /// No description provided for @equipment_catalogueBrowser_modelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} model} other{{count} models}}'**
+  String equipment_catalogueBrowser_modelCount(int count);
+
+  /// No description provided for @equipment_catalogueBrowser_header.
+  ///
+  /// In en, this message translates to:
+  /// **'{models} · catalogue of {date}'**
+  String equipment_catalogueBrowser_header(String models, String date);
+
+  /// No description provided for @equipment_catalogueBrowser_noMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No models match in {type}.'**
+  String equipment_catalogueBrowser_noMatch(String type);
+
+  /// No description provided for @equipment_catalogueBrowser_suggestModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a model'**
+  String get equipment_catalogueBrowser_suggestModel;
+
+  /// No description provided for @equipment_catalogueBrowser_cantFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find your model? Suggest it'**
+  String get equipment_catalogueBrowser_cantFind;
+
+  /// No description provided for @equipment_catalogueBrowser_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The equipment catalogue isn\'t available on this device.'**
+  String get equipment_catalogueBrowser_unavailable;
+
+  /// No description provided for @equipment_catalogueBrowser_compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare ({count})'**
+  String equipment_catalogueBrowser_compare(int count);
+
+  /// No description provided for @equipment_catalogueBrowser_compareLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can compare up to four models.'**
+  String get equipment_catalogueBrowser_compareLimit;
+
+  /// No description provided for @equipment_catalogueBrowser_compareTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare {name}'**
+  String equipment_catalogueBrowser_compareTick(String name);
+
+  /// No description provided for @equipment_catalogueBrowser_inYourGear.
+  ///
+  /// In en, this message translates to:
+  /// **'In your gear'**
+  String get equipment_catalogueBrowser_inYourGear;
+
+  /// No description provided for @equipment_catalogueBrowser_choosePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model to see its details.'**
+  String get equipment_catalogueBrowser_choosePrompt;
+
+  /// No description provided for @equipment_catalogueBrowser_specPair.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {value}'**
+  String equipment_catalogueBrowser_specPair(String label, String value);
+
+  /// No description provided for @equipment_catalogueModel_makerAndType.
+  ///
+  /// In en, this message translates to:
+  /// **'{maker} · {type}'**
+  String equipment_catalogueModel_makerAndType(String maker, String type);
+
+  /// No description provided for @equipment_catalogueModel_inYourGearOne.
+  ///
+  /// In en, this message translates to:
+  /// **'In your gear: {name}'**
+  String equipment_catalogueModel_inYourGearOne(String name);
+
+  /// No description provided for @equipment_catalogueModel_inYourGearMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} item in your gear} other{{count} items in your gear}}'**
+  String equipment_catalogueModel_inYourGearMany(int count);
+
+  /// No description provided for @equipment_catalogueModel_itemWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {status}'**
+  String equipment_catalogueModel_itemWithStatus(String name, String status);
+
+  /// No description provided for @equipment_catalogueModel_specs.
+  ///
+  /// In en, this message translates to:
+  /// **'Specs'**
+  String get equipment_catalogueModel_specs;
+
+  /// No description provided for @equipment_catalogueModel_noSpecs.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue has no specs for this model yet.'**
+  String get equipment_catalogueModel_noSpecs;
+
+  /// No description provided for @equipment_catalogueModel_aliases.
+  ///
+  /// In en, this message translates to:
+  /// **'Also known as'**
+  String get equipment_catalogueModel_aliases;
+
+  /// No description provided for @equipment_catalogueModel_links.
+  ///
+  /// In en, this message translates to:
+  /// **'Maker\'s pages'**
+  String get equipment_catalogueModel_links;
+
+  /// No description provided for @equipment_catalogueModel_sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get equipment_catalogueModel_sources;
+
+  /// No description provided for @equipment_catalogueModel_sourceUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'From {publisher}'**
+  String equipment_catalogueModel_sourceUndated(String publisher);
+
+  /// No description provided for @equipment_catalogueModel_sourceFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives {fields}'**
+  String equipment_catalogueModel_sourceFields(String fields);
+
+  /// No description provided for @equipment_catalogueModel_sourcePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Source page'**
+  String get equipment_catalogueModel_sourcePage;
+
+  /// No description provided for @equipment_catalogueModel_similar.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar models'**
+  String get equipment_catalogueModel_similar;
+
+  /// No description provided for @equipment_catalogueModel_addToGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my gear'**
+  String get equipment_catalogueModel_addToGear;
+
+  /// No description provided for @equipment_catalogueModel_addToWanted.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to wanted'**
+  String get equipment_catalogueModel_addToWanted;
+
+  /// No description provided for @equipment_catalogueModel_suggestCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a correction'**
+  String get equipment_catalogueModel_suggestCorrection;
+
+  /// No description provided for @equipment_catalogueModel_useThisModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this model'**
+  String get equipment_catalogueModel_useThisModel;
+
+  /// No description provided for @equipment_catalogueModel_notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This model isn\'t in the catalogue on this device.'**
+  String get equipment_catalogueModel_notFound;
+
+  /// No description provided for @equipment_catalogueModel_browse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the catalogue'**
+  String get equipment_catalogueModel_browse;
+
+  /// No description provided for @equipment_catalogueCompare_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare models'**
+  String get equipment_catalogueCompare_title;
+
+  /// No description provided for @equipment_catalogueCompare_notListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed'**
+  String get equipment_catalogueCompare_notListed;
+
+  /// No description provided for @equipment_catalogueCompare_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the comparison'**
+  String equipment_catalogueCompare_remove(String name);
+
+  /// No description provided for @equipment_catalogueCompare_notEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least two models to compare.'**
+  String get equipment_catalogueCompare_notEnough;
+
+  /// No description provided for @equipment_catalogueSuggest_correctionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a correction'**
+  String get equipment_catalogueSuggest_correctionTitle;
+
+  /// No description provided for @equipment_catalogueSuggest_newModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a model'**
+  String get equipment_catalogueSuggest_newModelTitle;
+
+  /// No description provided for @equipment_catalogueSuggest_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Field'**
+  String get equipment_catalogueSuggest_field;
+
+  /// No description provided for @equipment_catalogueSuggest_somethingElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get equipment_catalogueSuggest_somethingElse;
+
+  /// No description provided for @equipment_catalogueSuggest_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current value'**
+  String get equipment_catalogueSuggest_current;
+
+  /// No description provided for @equipment_catalogueSuggest_suggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested value'**
+  String get equipment_catalogueSuggest_suggested;
+
+  /// No description provided for @equipment_catalogueSuggest_suggestedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Include its unit'**
+  String get equipment_catalogueSuggest_suggestedHelp;
+
+  /// No description provided for @equipment_catalogueSuggest_suggestedRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a suggested value'**
+  String get equipment_catalogueSuggest_suggestedRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_makerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the maker'**
+  String get equipment_catalogueSuggest_makerRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_modelRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the model'**
+  String get equipment_catalogueSuggest_modelRequired;
+
+  /// No description provided for @equipment_catalogueSuggest_specs.
+  ///
+  /// In en, this message translates to:
+  /// **'Specs to include'**
+  String get equipment_catalogueSuggest_specs;
+
+  /// No description provided for @equipment_catalogueSuggest_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source link'**
+  String get equipment_catalogueSuggest_source;
+
+  /// No description provided for @equipment_catalogueSuggest_sourceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the maker publishes it. The catalogue takes the maker\'s own pages and documents, not shops or reviews.'**
+  String get equipment_catalogueSuggest_sourceHelp;
+
+  /// No description provided for @equipment_catalogueSuggest_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get equipment_catalogueSuggest_note;
+
+  /// No description provided for @equipment_catalogueSuggest_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'This is posted publicly on GitHub, from your own account:'**
+  String get equipment_catalogueSuggest_preview;
+
+  /// No description provided for @equipment_catalogueSuggest_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on GitHub'**
+  String get equipment_catalogueSuggest_open;
+
+  /// No description provided for @equipment_catalogueSuggest_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest for the catalogue'**
+  String get equipment_catalogueSuggest_menu;
+
+  /// No description provided for @equipment_catalogueSuggest_viewInCatalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'View in catalogue'**
+  String get equipment_catalogueSuggest_viewInCatalogue;
 
   /// No description provided for @equipment_manufacturer_title.
   ///

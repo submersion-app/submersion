@@ -572,6 +572,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   'equipment_service_status': {
     'due_date': 'The worst clock\'s date trigger, epoch ms, when it has one',
     'severity': 'A `ServiceClockSeverity` name: ok, dueSoon or overdue',
+    'soonest_due_date': 'The earliest date trigger across all of the item\'s clocks, epoch ms, when any has one',
   },
   'equipment_set_cylinder_configs': {
     'sort_order': 'Position among the set\'s cylinder configurations',
@@ -632,6 +633,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'compressed_level': 'Adjustable upload quality: a compressed rendition, keyed by the original\'s content hash, may be uploaded instead of the original',
     'content_hash': 'Media store - content identity + upload confirmation stamps',
     'display_size': '\'large\' or \'tile\'',
+    'dive_center_id': 'dive center photo',
     'duration_seconds': 'For videos',
     'equipment_id': 'equipment attachment',
     'file_type': 'photo, video, instructor_signature',

@@ -54,6 +54,8 @@ mixin _DiveCenterDetailPageEditing
       owner: DocumentOwner(DocumentOwnerKind.diveCenter, session.stored.id),
       cardId: DiveCenterCardId.documents.name,
     );
+    // The center's own photos (issue #1744), held until Save.
+    holdDiveCenterPhotos(session, container.read);
   }
 
   /// Writes the sitting through the centre's save service: its changed
@@ -62,14 +64,20 @@ mixin _DiveCenterDetailPageEditing
   Future<void> saveSitting(EditSession<DiveCenter> session) async {
     // Read before the write: the page can be gone by the time it is done.
     final service = ref.read(diveCenterEditSaveServiceProvider);
-    final result = await service.save(
-      centerId: session.stored.id,
-      apply: session.applyTo,
-      changedCardIds: session.changedCardIds,
-      alsoWrite: session.hasHeldWrites ? session.runHeldWrites : null,
-      alsoWriteIsAChange: session.hasHeldChanges,
+    // A failed write takes back what the photo writes did outside the
+    // database (issue #1744).
+    final result = await undoMediaOnFailure(
+      session,
+      () => service.save(
+        centerId: session.stored.id,
+        apply: session.applyTo,
+        changedCardIds: session.changedCardIds,
+        alsoWrite: session.hasHeldWrites ? session.runHeldWrites : null,
+        alsoWriteIsAChange: session.hasHeldChanges,
+      ),
     );
     justSavedRecord = result?.after ?? session.working;
+    await diveCenterPhotosAfterCommit(session);
   }
 
   @override

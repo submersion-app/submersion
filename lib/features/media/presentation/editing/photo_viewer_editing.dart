@@ -238,6 +238,11 @@ mixin PhotoViewerEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   /// unlocked, where Unlink unlinks from it: one moved since is not saved.
   String? _gearAtUnlock;
 
+  /// The dive center the sitting's photo was one of when it was unlocked,
+  /// where Unlink unlinks from it (issue #1744): one moved since is not
+  /// saved.
+  String? _centerAtUnlock;
+
   void unlockPhoto(PhotoRecord stored) {
     _diveAtUnlock = (id: stored.item.diveId);
     // A site's own media is held to its site too (issue #5126): one moved
@@ -247,6 +252,9 @@ mixin PhotoViewerEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
         : null;
     _gearAtUnlock = unlinkScope == ViewerUnlinkScope.gear
         ? stored.item.equipmentId
+        : null;
+    _centerAtUnlock = unlinkScope == ViewerUnlinkScope.diveCenter
+        ? stored.item.diveCenterId
         : null;
     photoEditController.unlock(stored);
   }
@@ -437,6 +445,7 @@ mixin PhotoViewerEditing<W extends ConsumerStatefulWidget> on ConsumerState<W> {
         diveAtStart: _diveAtUnlock,
         siteAtStart: _siteAtUnlock,
         equipmentAtStart: _gearAtUnlock,
+        diveCenterAtStart: _centerAtUnlock,
       ),
     );
     // The write is committed. What a relink left for now (the upload of
