@@ -216,6 +216,24 @@ void main() {
       );
     });
 
+    test('undated clearances created together keep the higher id', () {
+      final same = DateTime(2026, 5);
+      expect(
+        ownCurrentClearance([
+          doc('b', created: same),
+          doc('a', created: same),
+        ])?.id,
+        'b',
+      );
+      expect(
+        ownCurrentClearance([
+          doc('a', created: same),
+          doc('b', created: same),
+        ])?.id,
+        'b',
+      );
+    });
+
     test('a dated clearance outranks a newer undated one', () {
       expect(
         ownCurrentClearance([
