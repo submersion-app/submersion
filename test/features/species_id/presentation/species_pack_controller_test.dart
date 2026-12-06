@@ -28,10 +28,12 @@ class _Client extends SpeciesPackManifestClient {
   SpeciesPackManifest? manifest;
   Object? failure;
   void Function()? onFetch;
+  Completer<void>? gate;
 
   @override
   Future<SpeciesPackManifest?> fetch() async {
     onFetch?.call();
+    await gate?.future;
     if (failure != null) throw failure!;
     return manifest;
   }
@@ -669,6 +671,22 @@ void main() {
       expect(renames, 1);
     });
 
+    test('removing during a check ends not installed', () async {
+      await controller().refresh();
+      await controller().download();
+      client.gate = Completer<void>();
+      final check = controller().refresh();
+      await pumpEventQueue();
+
+      final removed = controller().remove();
+      await pumpEventQueue();
+      client.gate!.complete();
+      client.gate = null;
+      await Future.wait([check, removed]);
+
+      expect(state(), isA<PackNotInstalled>());
+    });
+
     test('a check asked for during another waits for it', () async {
       var fetches = 0;
       client.onFetch = () => fetches++;
@@ -739,6 +757,16 @@ void main() {
         now: () => morning.add(const Duration(hours: 25)),
       );
       expect(fetches, 2);
+    });
+
+    test('a check stored ahead of the clock is due', () async {
+      await installPack();
+      await prefs.setInt(
+        SettingsKeys.speciesPackLastCheck,
+        morning.add(const Duration(days: 300)).millisecondsSinceEpoch,
+      );
+      await controller().checkInBackground(now: () => morning);
+      expect(fetches, 1);
     });
 
     test('a failed fetch is not remembered', () async {

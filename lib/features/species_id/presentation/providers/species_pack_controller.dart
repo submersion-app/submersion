@@ -131,6 +131,14 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
 
   Future<void>? _refreshing;
 
+  /// [refresh] after something changed the pack: a check already under way
+  /// read the pack before the change, so it is waited out and a new one
+  /// run.
+  Future<void> _refreshAfterChange() async {
+    await _refreshing;
+    await refresh();
+  }
+
   Future<void> _guardedRefresh() async {
     try {
       await _refresh();
@@ -235,9 +243,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       final prefs = ref.read(sharedPreferencesProvider);
       final at = now();
       final last = prefs.getInt(SettingsKeys.speciesPackLastCheck);
-      if (last != null &&
-          at.difference(DateTime.fromMillisecondsSinceEpoch(last)) <
-              backgroundInterval) {
+      // A stored time ahead of the clock (the clock was set back) is due.
+      final since = last == null
+          ? null
+          : at.difference(DateTime.fromMillisecondsSinceEpoch(last));
+      if (since != null && !since.isNegative && since < backgroundInterval) {
         return;
       }
       await refresh();
@@ -348,7 +358,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         // Not a failure: back to what the page showed before, with what
         // was downloaded kept for a resume.
         state = const PackChecking();
-        await refresh();
+        await _refreshAfterChange();
         return;
       }
       state = PackFailed(reason: e.reason, bytes: total);
@@ -423,7 +433,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final store = ref.read(speciesPackStoreProvider);
     await ref.read(mediaIdentificationServiceProvider).changePack(store.remove);
     ref.invalidate(installedSpeciesPackProvider);
-    await refresh();
+    await _refreshAfterChange();
   }
 
   Future<bool> _hasPartial(String packVersion) async {
