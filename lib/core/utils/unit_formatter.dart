@@ -428,6 +428,18 @@ class UnitFormatter {
   /// 1.3 L/min of VO2 would retype as about 1.42 (issue #4660).
   int get loopFlowDecimals => rmvDecimals + 1;
 
+  /// Decimals a CCR cylinder's loop pressure rate is shown with: one place
+  /// finer than SAC, since a small O2 bottle drops about 0.33 bar/min and a
+  /// diluent less, which SAC's precision would round to 0.3 and 0.0 (issue
+  /// #1908).
+  int get loopPressureRateDecimals => sacDecimals + 1;
+
+  /// A CCR cylinder's loop use in bar/min, in the pressure unit: "1.20
+  /// bar/min" or "17.4 psi/min".
+  String formatLoopPressureRate(double barPerMin) =>
+      '${formatFixedForDisplay(convertSac(barPerMin), loopPressureRateDecimals)} '
+      '$sacSymbol';
+
   /// "1.5 bar/min" or "21 psi/min".
   String formatSac(double barPerMin) =>
       '${formatFixedForDisplay(convertSac(barPerMin), sacDecimals)} $sacSymbol';
