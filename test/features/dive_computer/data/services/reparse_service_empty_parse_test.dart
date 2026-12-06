@@ -222,6 +222,54 @@ void main() {
   });
 
   test(
+    'refuses a flat profile from a primary source that shares its computer '
+    'with another archived source, which still writes the dive summary',
+    () async {
+      // A second archived source on the same computer means neither owns
+      // the profile strand, but the primary still writes the dive's depths.
+      final importedAt = DateTime.fromMillisecondsSinceEpoch(nowMs);
+      await db
+          .into(db.diveDataSources)
+          .insert(
+            DiveDataSourcesCompanion(
+              id: const Value('src-2'),
+              diveId: const Value('dive-1'),
+              computerId: const Value('comp-1'),
+              isPrimary: const Value(false),
+              sourceFormat: const Value('dive_computer'),
+              maxDepth: const Value(31.5),
+              descriptorVendor: const Value('Mares'),
+              descriptorProduct: const Value('Smart'),
+              descriptorModel: const Value(16),
+              rawData: Value(Uint8List.fromList([4, 5, 6])),
+              importedAt: Value(importedAt),
+              createdAt: Value(importedAt),
+            ),
+          );
+      final flat = parsedWith(
+        durationSeconds: 2880,
+        maxDepthMeters: 0,
+        samples: [
+          for (final t in [0, 600, 2880])
+            pigeon.ProfileSample(timeSeconds: t, depthMeters: 0),
+        ],
+      );
+      final result = await service.reparseDive(
+        'dive-1',
+        parseFn: returning(flat),
+      );
+      expect(result.errors, isNotEmpty);
+      final dive = await db.select(db.dives).getSingle();
+      expect(dive.maxDepth, 31.5);
+      expect(dive.avgDepth, 18.2);
+      final primary = await (db.select(
+        db.diveDataSources,
+      )..where((t) => t.id.equals('src-1'))).getSingle();
+      expect(primary.maxDepth, 31.5);
+    },
+  );
+
+  test(
     'keeps a stored GPS fix when the parse reads one outside the globe',
     () async {
       await db.customStatement(
