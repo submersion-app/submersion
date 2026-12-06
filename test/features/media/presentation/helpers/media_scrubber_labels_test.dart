@@ -21,6 +21,8 @@ MediaScrubberEntry _e(
   int? number,
   String? site,
   DateTime? diveDate,
+  String? tripId,
+  String? trip,
   String? siteId,
   String? attachedSite,
   String? equipmentId,
@@ -36,6 +38,8 @@ MediaScrubberEntry _e(
   diveNumber: number,
   siteName: site,
   diveDateTime: diveDate,
+  tripId: tripId,
+  attachedTripName: trip,
   siteId: siteId,
   attachedSiteName: attachedSite,
   equipmentId: equipmentId,
@@ -143,6 +147,18 @@ void main() {
       expect(
         detail(dived, MediaScrubberView.byDive),
         _units.formatDate(DateTime.utc(2025, 6, 10)),
+      );
+      // A trip's own photos group under the trip, before any site.
+      expect(
+        value(
+          _e('t', tripId: 't1', trip: 'Bonaire 2025', siteId: 's1'),
+          MediaScrubberView.byDive,
+        ),
+        l10n.media_library_tripHeader('Bonaire 2025'),
+      );
+      expect(
+        value(_e('t', tripId: 't1'), MediaScrubberView.byDive),
+        l10n.media_library_filter_trip,
       );
       expect(
         value(

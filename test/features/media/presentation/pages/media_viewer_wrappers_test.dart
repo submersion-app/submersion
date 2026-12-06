@@ -223,7 +223,7 @@ void main() {
         tester
             .widget<MediaViewerPage>(find.byType(MediaViewerPage))
             .unlinkScope,
-        ViewerUnlinkScope.dive,
+        ViewerUnlinkScope.trip,
       );
     });
 

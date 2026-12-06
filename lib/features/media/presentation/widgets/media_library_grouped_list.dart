@@ -104,6 +104,11 @@ class _MediaLibraryGroupedListState
     MediaAttachmentKind kind,
   ) => switch (kind) {
     MediaAttachmentKind.dive => null,
+    MediaAttachmentKind.trip => MediaGroupHeaderSpec(
+      kind: MediaGroupHeaderKind.section,
+      label: context.l10n.media_library_sectionTripPictures,
+      icon: Icons.luggage_outlined,
+    ),
     MediaAttachmentKind.site => MediaGroupHeaderSpec(
       kind: MediaGroupHeaderKind.section,
       label: context.l10n.media_library_sectionSitePictures,
@@ -171,6 +176,19 @@ class _MediaLibraryGroupedListState
               _diveHeaderLabel(context, units, header),
               route: '/dives/$diveId',
               hint: context.l10n.media_library_diveHeaderHint,
+            ),
+          ]);
+        case TripGroupHeader(:final tripId, :final tripName):
+          headers.add([
+            ...opening(MediaAttachmentKind.trip),
+            _linkHeader(
+              _named(
+                tripName,
+                context.l10n.media_library_tripHeader,
+                context.l10n.media_library_filter_trip,
+              ),
+              route: '/trips/$tripId',
+              hint: context.l10n.media_library_tripHeaderHint,
             ),
           ]);
         case SiteGroupHeader(:final siteId, :final siteName):

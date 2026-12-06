@@ -14193,13 +14193,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveTypes_builtIn => 'Ingebouwd';
 
   @override
-  String get diveTypes_builtInHeader => 'Ingebouwde duiktypes';
-
-  @override
   String get diveTypes_custom => 'Aangepast';
-
-  @override
-  String get diveTypes_customHeader => 'Aangepaste duiktypes';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14283,6 +14277,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" bijgewerkt';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$name verplaatsen';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Terug naar alfabetische volgorde';
+
+  @override
+  String get diveTypes_order_resetDone => 'Duiktypes alfabetisch gesorteerd';
+
+  @override
+  String get diveTypes_order_undo => 'Ongedaan maken';
 
   @override
   String get divelogsImport_fetch_button => 'Logboek ophalen';
@@ -22286,6 +22294,23 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'Niet tijdens een duik';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'Blijven bij de reis zelf';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reisfoto\'s naar deze duik verplaatsen',
+      one: '$count reisfoto naar deze duik verplaatsen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'Geen foto\'s gevonden';
 
   @override
@@ -22293,11 +22318,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Onbekende duikstek';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count foto\'s konden niet aan een duik worden gekoppeld (gemaakt buiten duiktijden)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound =>
@@ -22882,6 +22902,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Afbeeldingen van duikstekken';
 
   @override
+  String get media_library_sectionTripPictures => 'Afbeeldingen van reizen';
+
+  @override
   String get media_library_sectionEquipmentPictures =>
       'Afbeeldingen van uitrusting';
 
@@ -22912,6 +22935,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Deze duikstek openen';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Reis: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Deze reis openen';
 
   @override
   String get media_library_equipmentHeaderHint => 'Deze uitrusting openen';
@@ -23026,6 +23057,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Ontkoppelen van duikstek';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Ontkoppelen van reis';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'Verwijdert dit item uit je bibliotheek, met de cloudkopieën en miniaturen, tenzij een duik, duikstek of uitrustingsstuk het nog gebruikt. Je originele bestand blijft ongemoeid.';
 
@@ -23049,6 +23083,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Wordt bij opslaan ontkoppeld van deze duikstek';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Wordt bij opslaan ontkoppeld van deze reis';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -31370,6 +31408,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Laatst gesynchroniseerd $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'Bijgehouden door de synchronisatiedienst van je map';
 
@@ -37590,6 +37633,19 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Verwijdert ook $count foto\'s die bij de reis zelf horen. De originele bestanden blijven onaangeroerd.',
+      one:
+          'Verwijdert ook $count foto die bij de reis zelf hoort. Het originele bestand blijft onaangeroerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -38009,6 +38065,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'Apparaatgalerij scannen';
+
+  @override
+  String get trips_photos_addPhotos => 'Foto\'s toevoegen';
+
+  @override
+  String get trips_photos_dropUnlockHint =>
+      'Ontgrendel deze reis om er foto\'s aan toe te voegen.';
 
   @override
   String get trips_photos_viewAll => 'Alles bekijken';
@@ -42636,6 +42699,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get handSetReview_resyncAction => 'Opnieuw synchroniseren';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Fles $number: gasmengsel';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Fles $number: begindruk';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Fles $number: einddruk';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Fles $number: volume';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Duik bijgewerkt vanuit het originele bestand';
 
@@ -44983,6 +45066,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'Kaal';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
@@ -55545,6 +55631,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Service nodig';
 
   @override
+  String get enum_sortField_hoseLength => 'Slanglengte';
+
+  @override
   String get listViewMode_tooltip => 'Weergavemodus';
 
   @override
@@ -56567,6 +56656,11 @@ class AppLocalizationsNl extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date ($count $photoLabel)';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Niet tijdens een duik ($count $photoLabel)';
   }
 
   @override
@@ -64879,6 +64973,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Favoriete duiktypes';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'Volgorde van duiktypes';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'De enige kopie van deze back-up staat in een ander account. Kies dat account voor de back-upkopie en probeer het opnieuw.';
 
@@ -65488,6 +65585,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Duikstek';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Reis';
 
   @override
   String get media_library_filter_attachedEquipment => 'Uitrusting';

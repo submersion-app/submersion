@@ -15,6 +15,8 @@ class MediaScrubberEntry extends Equatable {
     this.diveNumber,
     this.diveDateTime,
     this.siteName,
+    this.tripId,
+    this.attachedTripName,
     this.siteId,
     this.attachedSiteName,
     this.equipmentId,
@@ -42,6 +44,10 @@ class MediaScrubberEntry extends Equatable {
   /// The dive's site name.
   final String? siteName;
 
+  /// The trip the row itself is attached to, and its name (issue #1746).
+  final String? tripId;
+  final String? attachedTripName;
+
   /// The site the row itself is attached to, and its name.
   final String? siteId;
   final String? attachedSiteName;
@@ -66,6 +72,8 @@ class MediaScrubberEntry extends Equatable {
     Object? diveNumber = _undefined,
     Object? diveDateTime = _undefined,
     Object? siteName = _undefined,
+    Object? tripId = _undefined,
+    Object? attachedTripName = _undefined,
     Object? siteId = _undefined,
     Object? attachedSiteName = _undefined,
     Object? equipmentId = _undefined,
@@ -84,6 +92,10 @@ class MediaScrubberEntry extends Equatable {
         ? this.diveDateTime
         : diveDateTime as DateTime?,
     siteName: siteName == _undefined ? this.siteName : siteName as String?,
+    tripId: tripId == _undefined ? this.tripId : tripId as String?,
+    attachedTripName: attachedTripName == _undefined
+        ? this.attachedTripName
+        : attachedTripName as String?,
     siteId: siteId == _undefined ? this.siteId : siteId as String?,
     attachedSiteName: attachedSiteName == _undefined
         ? this.attachedSiteName
@@ -113,6 +125,8 @@ class MediaScrubberEntry extends Equatable {
     diveNumber,
     diveDateTime,
     siteName,
+    tripId,
+    attachedTripName,
     siteId,
     attachedSiteName,
     equipmentId,

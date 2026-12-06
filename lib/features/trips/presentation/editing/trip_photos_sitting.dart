@@ -15,10 +15,12 @@ void holdTripPhotos(EditSession<Trip> session, ProviderRead read) =>
       cardId: TripCardId.photos.name,
     );
 
-/// The photos [session]'s scans hold, as the grid shows them.
-List<MediaItem> heldTripPhotos(EditSession<Trip> session) => [
-  for (final a in sittingMedia(session).added) a.preview,
-];
+/// The photos [session]'s scans hold, as the grid shows them: those added,
+/// and stored trip photos moved to a dive (issue #1746), on that dive.
+List<MediaItem> heldTripPhotos(EditSession<Trip> session) {
+  final held = sittingMedia(session);
+  return [for (final a in held.added) a.preview, ...held.moved.values];
+}
 
 /// Takes held photo [id] back off.
 void takeOutHeldPhoto(EditSession<Trip> session, String id) =>
@@ -28,8 +30,8 @@ void takeOutHeldPhoto(EditSession<Trip> session, String id) =>
 /// and the diver took out again takes its photos with it.
 void takeOutHeldPhotosOfDive(EditSession<Trip> session, String diveId) {
   final ids = {
-    for (final a in sittingMedia(session).added)
-      if (a.preview.diveId == diveId) a.preview.id,
+    for (final p in heldTripPhotos(session))
+      if (p.diveId == diveId) p.id,
   };
   if (ids.isNotEmpty) unlinkMediaInSitting(session, ids);
 }

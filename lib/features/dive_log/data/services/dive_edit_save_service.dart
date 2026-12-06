@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart' show Variable;
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/change_log/record_sitting_writer.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
@@ -70,10 +72,19 @@ class DiveEditSaveService {
         final rowBefore = await (_db.select(
           _db.dives,
         )..where((t) => t.id.equals(diveId))).getSingle();
+        final tanksBefore = await (_db.select(
+          _db.diveTanks,
+        )..where((t) => t.diveId.equals(diveId))).get();
         await _diveRepo.updateDive(merged);
         // The computer-written values this sitting changed are the diver's
-        // from now on: a re-parse or resync keeps them (issue #4909).
+        // from now on: a re-parse or resync keeps them (issue #4909), and a
+        // re-parse keeps a cylinder's the same way (issue #5057).
         await markHandSetChanges(_db, [rowBefore]);
+        await markCylinderHandSetChanges(
+          _db,
+          tanksBefore,
+          issueRowClock: SyncRepository(database: _db).issueRowClock,
+        );
         // Only a save that touched the trip moves its dates: a dive saved
         // for something else leaves a trip it sits outside of alone, so a
         // date the diver set by hand is never reopened.

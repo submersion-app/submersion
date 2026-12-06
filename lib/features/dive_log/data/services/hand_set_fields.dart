@@ -191,8 +191,23 @@ Set<HandSetField> changedHandSetFields(Dive before, Dive after) => {
     if (field.valueIn(before) != field.valueIn(after)) field,
 };
 
-/// A value the diver set by hand that a parse would have replaced.
-class HandSetChange {
+/// A value the diver set by hand that a parse would have replaced: one of
+/// the dive's ([HandSetChange]) or of one of its cylinders'
+/// (`CylinderHandSetChange`, issue #5057). A single-dive re-parse lists both
+/// for review and passes back the ones the diver chose to replace.
+abstract class HandSetReviewChange {
+  const HandSetReviewChange();
+
+  /// The value as stored, the diver's.
+  Object? get storedValue;
+
+  /// What the parse would write in its place.
+  Object? get parsedValue;
+}
+
+/// A value of the dive the diver set by hand that a parse would have
+/// replaced.
+class HandSetChange extends HandSetReviewChange {
   const HandSetChange({
     required this.field,
     required this.storedValue,
@@ -202,9 +217,11 @@ class HandSetChange {
   final HandSetField field;
 
   /// The value as stored, the diver's, in [HandSetField.valueIn]'s shape.
+  @override
   final Object? storedValue;
 
   /// What the parse would write in its place.
+  @override
   final Object? parsedValue;
 }
 

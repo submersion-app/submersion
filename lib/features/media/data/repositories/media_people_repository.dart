@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -89,6 +90,7 @@ class MediaPeopleRepository {
     String? diverId,
     FaceBox? box,
     Duration? videoPosition,
+    String? id,
   }) async {
     if ((buddyId == null) == (diverId == null)) {
       throw ArgumentError('A tag names exactly one of buddyId and diverId');
@@ -115,12 +117,15 @@ class MediaPeopleRepository {
       return moved;
     }
 
-    final id = _uuid.v4();
+    // A caller that writes the same tag on several devices (a merge every
+    // polling device makes, issue #5404) gives it one id, so sync folds the
+    // copies into one row rather than keeping a tag per device.
+    final tagId = id ?? _uuid.v4();
     await _db
         .into(_db.mediaPeople)
         .insert(
           MediaPeopleCompanion(
-            id: Value(id),
+            id: Value(tagId),
             mediaId: Value(mediaId),
             buddyId: Value(buddyId),
             diverId: Value(diverId),
@@ -135,13 +140,13 @@ class MediaPeopleRepository {
         );
     await _syncRepository.markRecordPending(
       entityType: _entityType,
-      recordId: id,
+      recordId: tagId,
       localUpdatedAt: now,
     );
     SyncEventBus.notifyLocalChange();
     final at = DateTime.fromMillisecondsSinceEpoch(now);
     return MediaPersonTag(
-      id: id,
+      id: tagId,
       mediaId: mediaId,
       buddyId: buddyId,
       diverId: diverId,
@@ -311,7 +316,8 @@ class MediaPeopleRepository {
 
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
-    return _db.media.diveId.isNull() | _db.dives.diverId.equals(diverId);
+    return (_db.media.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+        VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId);
   }
 
   Future<bool> _isVideo(String mediaId) async {

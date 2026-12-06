@@ -89,6 +89,7 @@ void main() {
     String? diveId,
     String? siteId,
     String? equipmentId,
+    String? tripId,
   }) async {
     await mediaRepo.createMedia(
       MediaItem(
@@ -101,6 +102,7 @@ void main() {
         diveId: diveId,
         siteId: siteId,
         equipmentId: equipmentId,
+        tripId: tripId,
         isFavorite: favorite,
         takenAt: TripMediaScanner.toWallClockUtc(takenAt),
         createdAt: DateTime(2026, 1, 1),
@@ -148,6 +150,20 @@ void main() {
     await insertMedia('site-a', DateTime(2025, 5, 1), siteId: 'site-2');
     await insertMedia('site-b', DateTime(2025, 5, 1), siteId: 'site-2');
     await insertMedia('gear-a', DateTime(2025, 3, 3), equipmentId: 'gear-1');
+    await db
+        .into(db.trips)
+        .insert(
+          TripsCompanion(
+            id: const Value('trip-1'),
+            diverId: const Value('d1'),
+            name: const Value('Bonaire 2025'),
+            startDate: Value(epoch),
+            endDate: Value(epoch),
+            createdAt: Value(epoch),
+            updatedAt: Value(epoch),
+          ),
+        );
+    await insertMedia('trip-a', DateTime(2025, 4, 2), tripId: 'trip-1');
     await insertMedia('loose-a', DateTime(2024, 12, 31, 23, 59));
     await insertMedia('loose-b', DateTime(2026, 1, 1), name: '9 lives.jpg');
   });
@@ -215,6 +231,8 @@ void main() {
 
     expect(byId['site-a']!.siteId, 'site-2');
     expect(byId['site-a']!.attachedSiteName, 'Salt Pier');
+    expect(byId['trip-a']!.tripId, 'trip-1');
+    expect(byId['trip-a']!.attachedTripName, 'Bonaire 2025');
     // A gear-only photo is not a library row without the Attached facet.
     expect(byId.containsKey('gear-a'), isFalse);
     expect(byId['loose-a']!.diveId, isNull);

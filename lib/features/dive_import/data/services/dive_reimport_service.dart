@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_import/data/services/restored_source_at
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart'
     as codec;
@@ -104,14 +105,14 @@ class DiveReimportService {
   final TankPressureRepository _tankPressureRepository;
   final MissingComputerAttacher _missingComputers;
 
-  /// Values the diver set by hand stay, unless named in [replaceHandSet]
-  /// (issue #4909), the fields the diver chose the file's value for after
-  /// [previewHandSetChanges].
+  /// Values the diver set by hand stay, the dive's (issue #4909) and its
+  /// cylinders' (issue #5057), unless named in [replaceHandSet], the values
+  /// the diver chose the file's value for after [previewHandSetChanges].
   Future<DiveReimportResult> applyReimport({
     required String diveId,
     required Map<String, dynamic> diveData,
     required DateTime now,
-    Iterable<HandSetChange> replaceHandSet = const [],
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) async {
     final diveRow = await (db.select(
       db.dives,
@@ -138,18 +139,7 @@ class DiveReimportService {
         }
       }
 
-      // Same ownership rule as `ReparseService` (#1164/#1177), and the same
-      // multi-source gate it puts on events/switches/pressure -- extended
-      // here to the profile too. A file import writes its samples with no
-      // source_id and no computer_id, so unlike a computer re-parse there is
-      // no identity to scope the delete by: on a dive with a second source
-      // the only safe move is to leave the strand alone. A dive with no
-      // provenance rows at all has nothing to protect.
-      final isMultiSource = sourceRows.length > 1;
-      final ownsStrand =
-          primary != null && sourceOwnsProfileStrand(primary, sourceRows);
-      final ownsEverything =
-          sourceRows.isEmpty || (ownsStrand && !isMultiSource);
+      final ownsEverything = _ownsEverything(sourceRows);
       profilePreserved = !ownsEverything;
       primarySource = primary;
 
@@ -168,7 +158,7 @@ class DiveReimportService {
           )..where((t) => t.id.equals(diveId))).getSingle(),
           diveData: fileData,
           now: now,
-          replaceHandSet: replaceHandSet,
+          replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
         );
       }
 
@@ -178,6 +168,7 @@ class DiveReimportService {
           diveData: fileData,
           rawDiveData: diveData,
           now: now,
+          replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
 
         await _replaceGasSwitches(
@@ -373,12 +364,14 @@ class DiveReimportService {
   }
 
   /// The values the diver set by hand on [diveId] that applying [diveData]
-  /// would replace, each with the file's value, in [HandSetField] order
-  /// (issue #4909). Writes nothing.
+  /// would replace, each with the file's value: the dive's in [HandSetField]
+  /// order (issue #4909), then its cylinders' in the file's order (issue
+  /// #5057). Writes nothing.
   ///
   /// Reads as [applyReimport] writes: the dive's values are written only
-  /// for a dive with a primary source or none at all.
-  Future<List<HandSetChange>> previewHandSetChanges({
+  /// for a dive with a primary source or none at all, its cylinders' only
+  /// for a dive this source owns whole.
+  Future<List<HandSetReviewChange>> previewHandSetChanges({
     required String diveId,
     required Map<String, dynamic> diveData,
   }) async {
@@ -386,19 +379,64 @@ class DiveReimportService {
       db.dives,
     )..where((t) => t.id.equals(diveId))).getSingleOrNull();
     if (diveRow == null) return const [];
-    if (HandSetMarks.decode(diveRow.handSetFields).isEmpty) return const [];
     final sourceRows = await (db.select(
       db.diveDataSources,
     )..where((t) => t.diveId.equals(diveId))).get();
-    if (sourceRows.isNotEmpty && !sourceRows.any((r) => r.isPrimary)) {
-      return const [];
-    }
-    final companion = await _diveRowCompanion(
+    final writesDive = sourceRows.isEmpty || sourceRows.any((r) => r.isPrimary);
+    return [
+      if (writesDive && HandSetMarks.decode(diveRow.handSetFields).isNotEmpty)
+        ...keepHandSetFields(
+          await _diveRowCompanion(
+            diveId: diveId,
+            diveData: diveData,
+            now: DateTime.now(),
+          ),
+          diveRow,
+        ).kept,
+      if (_ownsEverything(sourceRows))
+        ...await _previewCylinderChanges(diveId: diveId, diveData: diveData),
+    ];
+  }
+
+  /// The cylinder values the diver set by hand that [_carryOverTanks] would
+  /// replace with [diveData]'s, pairing the cylinders as it does.
+  Future<List<CylinderHandSetChange>> _previewCylinderChanges({
+    required String diveId,
+    required Map<String, dynamic> diveData,
+  }) async {
+    if (!await hasCylinderHandSetMarks(db, diveId)) return const [];
+    final fileData = deglitchDiveTankPressures(diveData);
+    final tanksData = _tanksDataOf(fileData);
+    final pairing = await pairResyncTanks(
+      db,
       diveId: diveId,
-      diveData: diveData,
-      now: DateTime.now(),
+      tanksData: tanksData,
+      rawDiveData: diveData,
     );
-    return keepHandSetFields(companion, diveRow).kept;
+    return [
+      for (var i = 0; i < tanksData.length; i++)
+        if (pairing.matched[i] case final row?)
+          ...keepCylinderHandSetFields(
+            _fileCylinderValues(tanksData[i]),
+            row,
+            cylinderNumber: pairing.cylinderNumberOf(row),
+          ).kept,
+    ];
+  }
+
+  /// Whether the file's source owns the whole dive: its profile, events,
+  /// gas switches and cylinders. Same ownership rule as `ReparseService`
+  /// (#1164/#1177), and the same multi-source gate it puts on events,
+  /// switches and pressure, extended here to the profile too. A file import
+  /// writes its samples with no source_id and no computer_id, so unlike a
+  /// computer re-parse there is no identity to scope the delete by: on a
+  /// dive with a second source the only safe move is to leave the strand
+  /// alone. A dive with no provenance rows at all has nothing to protect.
+  bool _ownsEverything(List<DiveDataSourcesData> sourceRows) {
+    if (sourceRows.isEmpty) return true;
+    if (sourceRows.length > 1) return false;
+    final only = sourceRows.single;
+    return only.isPrimary && sourceOwnsProfileStrand(only, sourceRows);
   }
 
   /// The dive row values [diveData] gives [diveId] (see [_updateDiveRow]).
@@ -495,72 +533,26 @@ class DiveReimportService {
   /// makes a wrong delete take its pressures and gas switches with it. A
   /// stale extra tank is visible and the diver can remove it; a deleted real
   /// one is silent and gone.
+  ///
+  /// A cylinder value the diver set by hand stays, unless named in
+  /// [replaceCylinders] (issue #5057).
   Future<_ParsedTanks> _carryOverTanks({
     required String diveId,
     required Map<String, dynamic> diveData,
     required Map<String, dynamic> rawDiveData,
     required DateTime now,
+    required Iterable<CylinderHandSetChange> replaceCylinders,
   }) async {
-    final tanksData =
-        (diveData['tanks'] as List?)?.cast<Map<String, dynamic>>() ??
-        const <Map<String, dynamic>>[];
-
-    // tank_order ties are real: a parser that emits no `order` had every one
-    // of its tanks written at 0, so insertion order is the only thing left to
-    // tell them apart, and it is the order the import wrote them in.
-    final existing =
-        await (db.select(db.diveTanks)
-              ..where((t) => t.diveId.equals(diveId))
-              ..orderBy([
-                (t) => OrderingTerm.asc(t.tankOrder),
-                (t) => OrderingTerm.asc(db.diveTanks.rowId),
-              ]))
-            .get();
-
-    final serials = [
-      for (final t in tanksData)
-        normalizeTransmitterSerial(t['transmitterSerial'] as String?),
-    ];
-    final starts = storedStartCandidates(
-      rawDiveData: rawDiveData,
+    final tanksData = _tanksDataOf(diveData);
+    final pairing = await pairResyncTanks(
+      db,
+      diveId: diveId,
       tanksData: tanksData,
+      rawDiveData: rawDiveData,
     );
-
-    final matched = List<DiveTank?>.filled(tanksData.length, null);
-    final claimed = <String>{};
-
-    for (var i = 0; i < tanksData.length; i++) {
-      final order = tanksData[i]['order'];
-      if (order is! int) continue;
-      for (final row in existing) {
-        if (row.tankOrder != order || claimed.contains(row.id)) continue;
-        // Subsurface and MacDive number tanks by file position, and the
-        // editor renumbers cylinders when one is removed: an order is taken
-        // only where nothing says the row is another cylinder (#4665).
-        if (contradictsStoredCylinder(row, serials[i], starts[i])) break;
-        matched[i] = row;
-        claimed.add(row.id);
-        break;
-      }
-    }
-
-    final unclaimed = [
-      for (final row in existing)
-        if (!claimed.contains(row.id)) row,
-    ];
-    final placed = pairUnorderedTanks(
-      fileIndexes: [
-        for (var i = 0; i < tanksData.length; i++)
-          if (matched[i] == null) i,
-      ],
-      rows: unclaimed,
-      serials: serials,
-      starts: starts,
-    );
-    for (final MapEntry(key: i, value: row) in placed.entries) {
-      matched[i] = row;
-    }
-    final storedLeftUnplaced = unclaimed.length > placed.length;
+    final matched = pairing.matched;
+    final serials = pairing.serials;
+    final starts = pairing.starts;
 
     final idsByIndex = <String?>[];
     for (var i = 0; i < tanksData.length; i++) {
@@ -587,22 +579,16 @@ class DiveReimportService {
       final row = matched[i];
       if (row != null) {
         idsByIndex.add(row.id);
+        final guarded = keepCylinderHandSetFields(
+          _fileCylinderValues(t),
+          row,
+          cylinderNumber: pairing.cylinderNumberOf(row),
+          replace: replaceCylinders,
+        );
         await (db.update(
           db.diveTanks,
         )..where((tank) => tank.id.equals(row.id))).write(
-          DiveTanksCompanion(
-            startPressure: startPressure != null
-                ? Value(startPressure)
-                : const Value.absent(),
-            endPressure: endPressure != null
-                ? Value(endPressure)
-                : const Value.absent(),
-            o2Percent: o2Percent != null
-                ? Value(o2Percent)
-                : const Value.absent(),
-            hePercent: hePercent != null
-                ? Value(hePercent)
-                : const Value.absent(),
+          guarded.companion.copyWith(
             usageDuration: usageSeconds != null
                 ? Value(usageSeconds)
                 : const Value.absent(),
@@ -631,12 +617,14 @@ class DiveReimportService {
                 : const Value.absent(),
           ),
         );
+        // Stamps the row's clock too, so a peer's older copy cannot put
+        // back a mark this write took away.
         await _syncRepository.markRecordPending(
           entityType: 'diveTanks',
           recordId: row.id,
           localUpdatedAt: now.millisecondsSinceEpoch,
         );
-      } else if (storedLeftUnplaced) {
+      } else if (pairing.storedLeftUnplaced) {
         // No stored cylinder is known to be this tank, and one is left that
         // might be: write nothing to either, and add no copy.
         idsByIndex.add(null);
@@ -670,6 +658,27 @@ class DiveReimportService {
     }
 
     return _ParsedTanks.from(tanksData: tanksData, idsByIndex: idsByIndex);
+  }
+
+  /// The file's cylinders in [diveData], as a parser writes them.
+  static List<Map<String, dynamic>> _tanksDataOf(
+    Map<String, dynamic> diveData,
+  ) =>
+      (diveData['tanks'] as List?)?.cast<Map<String, dynamic>>() ??
+      const <Map<String, dynamic>>[];
+
+  /// The values a stored cylinder takes from [tank], the file's: its
+  /// pressures and gas mix, each left as stored where the file has none.
+  static DiveTanksCompanion _fileCylinderValues(Map<String, dynamic> tank) {
+    final startPressure = _asDouble(tank['startPressure']);
+    final endPressure = _asDouble(tank['endPressure']);
+    final gasMix = tank['gasMix'];
+    return DiveTanksCompanion(
+      startPressure: Value.absentIfNull(startPressure),
+      endPressure: Value.absentIfNull(endPressure),
+      o2Percent: gasMix is GasMix ? Value(gasMix.o2) : const Value.absent(),
+      hePercent: gasMix is GasMix ? Value(gasMix.he) : const Value.absent(),
+    );
   }
 
   /// Full replace when `gasSwitches` is present (no stable key to match

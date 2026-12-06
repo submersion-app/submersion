@@ -117,6 +117,10 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
   /// downloaded only to look (issue #5127).
   final _discardDownloads = <String>{};
   final _operationOf = <String, Future<String> Function()>{};
+
+  /// The queued or running dives whose run looks at one kind only: a step
+  /// of a run over many dives (issue #5406).
+  final _onlyOf = <String, MediaType>{};
   final _finished = <String, Completer<void>>{};
   String? _current;
   String? _currentItem;
@@ -144,17 +148,19 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     bool onDeviceOnly = false,
     bool discardDownloads = false,
     Future<String> Function()? operationId,
+    MediaType? only,
   }) {
     final existing = _finished[diveId];
     if (existing != null && !existing.isCompleted) return existing.future;
     final done = Completer<void>();
     _finished[diveId] = done;
     _queue.add(diveId);
+    if (only != null) _onlyOf[diveId] = only;
     if (fresh) _fresh.add(diveId);
     if (onDeviceOnly) _onDeviceOnly.add(diveId);
     if (discardDownloads) _discardDownloads.add(diveId);
     if (operationId != null) _operationOf[diveId] = operationId;
-    _set(DiveSpeciesRunState(diveId: diveId));
+    _set(DiveSpeciesRunState(diveId: diveId, fresh: fresh));
     if (_current == null) unawaited(_drain());
     return done.future;
   }
@@ -182,6 +188,7 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
       _onDeviceOnly.remove(diveId);
       _discardDownloads.remove(diveId);
       _operationOf.remove(diveId);
+      _onlyOf.remove(diveId);
       _set(state[diveId]!.copyWith(phase: DiveRunPhase.cancelled));
       _finished[diveId]?.complete();
       return;
@@ -259,14 +266,17 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     final onDeviceOnly = _onDeviceOnly.remove(diveId);
     final discard = _discardDownloads.remove(diveId);
     final operationId = _operationOf.remove(diveId);
+    final only = _onlyOf.remove(diveId);
     final generation = _generation();
     var where = await _diveLocation(diveId);
     final all = await _mediaForDive(diveId);
     final ordered = [
-      for (final m in all)
-        if (m.mediaType == MediaType.photo) m,
-      for (final m in all)
-        if (m.mediaType == MediaType.video) m,
+      if (only != MediaType.video)
+        for (final m in all)
+          if (m.mediaType == MediaType.photo) m,
+      if (only != MediaType.photo)
+        for (final m in all)
+          if (m.mediaType == MediaType.video) m,
     ];
     // Asked now, not when the run was planned: media added since, or an
     // original the system moved to the cloud meanwhile, follow the
@@ -280,13 +290,19 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
         ? await _onDeviceAmong(ordered, upToDate: current)
         : ordered;
     final notOnDevice = ordered.length - items.length;
+    int videosIn(List<MediaItem> among) =>
+        among.where((m) => m.mediaType == MediaType.video).length;
     var refusedHere = 0;
-    var s = (state[diveId] ?? DiveSpeciesRunState(diveId: diveId)).copyWith(
-      phase: DiveRunPhase.running,
-      total: items.length,
-      done: 0,
-      summary: DiveRunSummary(notOnDevice: notOnDevice),
-    );
+    var s = (state[diveId] ?? DiveSpeciesRunState(diveId: diveId, fresh: fresh))
+        .copyWith(
+          phase: DiveRunPhase.running,
+          total: items.length,
+          done: 0,
+          summary: DiveRunSummary(
+            notOnDevice: notOnDevice,
+            videosNotOnDevice: videosIn(ordered) - videosIn(items),
+          ),
+        );
     _set(s);
     final looked = <RunAppliedItem>[];
     // A fresh run asks each video afresh once: its fresh start is stored
@@ -385,18 +401,18 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
         if (outcome == RunItemOutcome.done) {
           looked.add((mediaId: item.id, isVideo: video));
         }
+        // Gone, unreachable, or failed to download: could not be opened.
+        final unreadable =
+            outcome == RunItemOutcome.unreadable ||
+            outcome == RunItemOutcome.failed;
         s = s.copyWith(
           done: index + 1,
           summary: s.summary.copyWith(
             photos: s.summary.photos + (video ? 0 : 1),
             videos: s.summary.videos + (video ? 1 : 0),
-            // Gone, unreachable, or failed to download: could not be opened.
-            unreadable:
-                s.summary.unreadable +
-                (outcome == RunItemOutcome.unreadable ||
-                        outcome == RunItemOutcome.failed
-                    ? 1
-                    : 0),
+            unreadable: s.summary.unreadable + (unreadable ? 1 : 0),
+            videosUnreadable:
+                s.summary.videosUnreadable + (unreadable && video ? 1 : 0),
           ),
         );
         _set(s);

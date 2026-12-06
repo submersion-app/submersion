@@ -7,6 +7,7 @@ class _LibraryQueryParts {
     required this.sites,
     required this.attachedSites,
     required this.equipment,
+    required this.trips,
     required this.diveCenters,
     required this.joins,
     required this.groupKeys,
@@ -20,6 +21,9 @@ class _LibraryQueryParts {
   /// The sites a row is attached to itself, aliased beside its dive's site.
   final $DiveSitesTable attachedSites;
   final $EquipmentTable equipment;
+
+  /// The trip a row is attached to itself (issue #1746).
+  final $TripsTable trips;
   final $DiveCentersTable diveCenters;
   final List<Join> joins;
   final List<LibraryGroupKey> groupKeys;
@@ -44,6 +48,8 @@ _LibraryQueryParts _libraryQueryParts(
   // groups of media attached to no dive (issue #4149).
   final attached = repo._db.alias(repo._db.diveSites, 'attached_site');
   final e = repo._db.equipment;
+  // The row's own trip (issue #1746), for its By dive group.
+  final t = repo._db.trips;
   final c = repo._db.diveCenters;
 
   final groupKeys = libraryGroupKeys(
@@ -54,6 +60,7 @@ _LibraryQueryParts _libraryQueryParts(
     dives: d,
     attachedSites: attached,
     equipment: e,
+    trips: t,
     diveCenters: c,
   );
   final mode = sort.direction == SortDirection.descending
@@ -64,12 +71,14 @@ _LibraryQueryParts _libraryQueryParts(
     sites: s,
     attachedSites: attached,
     equipment: e,
+    trips: t,
     diveCenters: c,
     joins: [
       leftOuterJoin(d, d.id.equalsExp(m.diveId)),
       leftOuterJoin(s, s.id.equalsExp(d.siteId)),
       leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
       leftOuterJoin(e, e.id.equalsExp(m.equipmentId)),
+      leftOuterJoin(t, t.id.equalsExp(m.tripId)),
       leftOuterJoin(c, c.id.equalsExp(m.diveCenterId)),
     ],
     groupKeys: groupKeys,
@@ -106,6 +115,8 @@ Future<List<MediaScrubberEntry>> _readScrubberIndex(
         d.diveNumber,
         d.diveDateTime,
         parts.sites.name,
+        m.tripId,
+        parts.trips.name,
         m.siteId,
         parts.attachedSites.name,
         m.equipmentId,
@@ -132,6 +143,8 @@ Future<List<MediaScrubberEntry>> _readScrubberIndex(
           // Wall-clock-as-UTC, as getPage reads it.
           diveDateTime: utc(row.read(d.diveDateTime)),
           siteName: row.read(parts.sites.name),
+          tripId: row.read(m.tripId),
+          attachedTripName: row.read(parts.trips.name),
           siteId: row.read(m.siteId),
           attachedSiteName: row.read(parts.attachedSites.name),
           equipmentId: row.read(m.equipmentId),

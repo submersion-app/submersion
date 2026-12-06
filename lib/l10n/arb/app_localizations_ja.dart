@@ -13745,13 +13745,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveTypes_builtIn => '組み込み';
 
   @override
-  String get diveTypes_builtInHeader => '組み込みのダイブタイプ';
-
-  @override
   String get diveTypes_custom => 'カスタム';
-
-  @override
-  String get diveTypes_customHeader => 'カスタムダイブタイプ';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -13832,6 +13826,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '「$name」を更新しました';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$nameを並べ替え';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'アルファベット順に戻す';
+
+  @override
+  String get diveTypes_order_resetDone => 'ダイブタイプをアルファベット順に並べ替えました';
+
+  @override
+  String get diveTypes_order_undo => '元に戻す';
 
   @override
   String get divelogsImport_fetch_button => 'ログブックを取得';
@@ -21589,6 +21597,23 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'ダイビング以外';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'トリップそのものに保存';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップの写真$count枚をこのダイビングに移動',
+      one: 'トリップの写真$count枚をこのダイビングに移動',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => '写真が見つかりません';
 
   @override
@@ -21596,11 +21621,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => '不明なサイト';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count枚の写真はどのダイブにも照合できませんでした（ダイブ時間外に撮影）';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'ファイルが見つかりません';
@@ -22162,6 +22182,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionSitePictures => 'サイトの写真';
 
   @override
+  String get media_library_sectionTripPictures => 'トリップの写真';
+
+  @override
   String get media_library_sectionEquipmentPictures => '器材の写真';
 
   @override
@@ -22190,6 +22213,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'このサイトを開く';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'トリップ：$name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'このトリップを開く';
 
   @override
   String get media_library_equipmentHeaderHint => 'この器材を開く';
@@ -22302,6 +22333,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'ポイントとのリンクを解除';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'トリップとのリンクを解除';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'ダイブ、ダイブサイト、器材のいずれかがまだ使用していない限り、この項目をクラウドのコピーとサムネイルとともにライブラリから削除します。元のファイルには影響しません。';
 
@@ -22322,6 +22356,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkHeldSite => '保存するとこのポイントとのリンクが解除されます';
+
+  @override
+  String get media_viewer_unlinkHeldTrip => '保存するとこのトリップとのリンクが解除されます';
 
   @override
   String get media_viewer_unlinkHeldGear => '保存するとこの器材とのリンクが解除されます';
@@ -30182,6 +30219,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return '最終同期：$when';
+  }
+
+  @override
   String get settings_data_sync_status_folder => 'フォルダーの同期サービスで同期しています';
 
   @override
@@ -36141,6 +36183,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップそのものに保存された写真$count枚も削除されます。元のファイルは変更されません。',
+      one: 'トリップそのものに保存された写真$count枚も削除されます。元のファイルは変更されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -36547,6 +36600,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => '端末のギャラリーをスキャン';
+
+  @override
+  String get trips_photos_addPhotos => '写真を追加';
+
+  @override
+  String get trips_photos_dropUnlockHint => '写真を追加するには、このトリップのロックを解除してください。';
 
   @override
   String get trips_photos_viewAll => 'すべて表示';
@@ -41050,6 +41109,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get handSetReview_resyncAction => '再同期';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'タンク$number：混合ガス';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'タンク$number：開始圧';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'タンク$number：終了圧';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'タンク$number：容量';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => '元のファイルからダイブを更新しました';
 
   @override
@@ -43322,6 +43401,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'むき出し';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth（BLE）';
@@ -53642,6 +53724,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_sortField_serviceDue => 'メンテナンス期限';
 
   @override
+  String get enum_sortField_hoseLength => 'ホースの長さ';
+
+  @override
   String get listViewMode_tooltip => '表示モード';
 
   @override
@@ -54598,6 +54683,11 @@ class AppLocalizationsJa extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date（$count $photoLabel）';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'ダイビング以外（$count $photoLabel）';
   }
 
   @override
@@ -62600,6 +62690,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_favouriteDiveTypeIds => 'お気に入りのダイブの種類';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'ダイブタイプの順序';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'このバックアップの唯一のコピーは別のアカウントにあります。バックアップコピー用にそのアカウントを選択してから、もう一度お試しください。';
 
@@ -63172,6 +63265,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'サイト';
+
+  @override
+  String get media_library_filter_attachedTrip => 'トリップ';
 
   @override
   String get media_library_filter_attachedEquipment => '器材';

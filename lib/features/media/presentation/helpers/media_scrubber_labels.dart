@@ -238,12 +238,14 @@ DateTime _dayOf(DateTime at) => DateTime.utc(at.year, at.month, at.day);
 Object _groupKey(MediaScrubberEntry e) {
   final kind = mediaGroupKindOf(
     diveId: e.diveId,
+    tripId: e.tripId,
     siteId: e.siteId,
     equipmentId: e.equipmentId,
     diveCenterId: e.diveCenterId,
   );
   return switch (kind) {
     MediaGroupKind.dive => (kind, e.diveId),
+    MediaGroupKind.trip => (kind, e.tripId),
     MediaGroupKind.site => (kind, e.siteId),
     MediaGroupKind.equipment => (kind, e.equipmentId),
     MediaGroupKind.diveCenter => (kind, e.diveCenterId),
@@ -271,12 +273,18 @@ String _groupLabel(
 ) {
   final kind = mediaGroupKindOf(
     diveId: e.diveId,
+    tripId: e.tripId,
     siteId: e.siteId,
     equipmentId: e.equipmentId,
     diveCenterId: e.diveCenterId,
   );
   return switch (kind) {
     MediaGroupKind.dive => _diveLabel(e, units, l10n),
+    MediaGroupKind.trip => mediaNamedGroupLabel(
+      e.attachedTripName,
+      l10n.media_library_tripHeader,
+      l10n.media_library_filter_trip,
+    ),
     MediaGroupKind.site => mediaNamedGroupLabel(
       e.attachedSiteName,
       l10n.media_library_siteHeader,

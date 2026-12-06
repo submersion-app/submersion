@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
@@ -96,7 +98,7 @@ class PlannedDiveFillService {
       final atSurfacing = await _import.loadTrimTankPressureAtSurfacing(
         planned.diverId,
       );
-      final mergedTanks = _mergeTanks(planned.tanks, [
+      final (tanks: mergedTanks, :replaced) = _mergeTanks(planned.tanks, [
         for (final tank in dive.tanks)
           tank.endPressureFor(atSurfacing: atSurfacing),
       ]);
@@ -157,6 +159,13 @@ class PlannedDiveFillService {
         if (dive.decoAlgorithm != null) HandSetField.decoAlgorithm,
         if (dive.decoConservatism != null) HandSetField.decoConservatism,
       });
+      // And a planned cylinder's pressures the download reported are the
+      // computer's too (issue #5057).
+      await clearCylinderHandSetMarks(
+        db,
+        replaced,
+        issueRowClock: SyncRepository(database: db).issueRowClock,
+      );
 
       // 3. Attach the download to this dive by id: profile, pressures,
       //    switches, events, the data source with its fingerprint, and the
@@ -222,12 +231,14 @@ class PlannedDiveFillService {
   /// (0.5 percent), receive the downloaded pressures; unmatched downloaded
   /// tanks are appended with fresh ids, since updateDive rejects blank ones,
   /// keeping the role the computer resolved.
-  List<DiveTank> _mergeTanks(
-    List<DiveTank> planned,
-    List<DownloadedTank> downloaded,
-  ) {
+  ///
+  /// [replaced] names, by planned tank id, the values the download wrote
+  /// over the plan's.
+  ({List<DiveTank> tanks, Map<String, Set<CylinderHandSetField>> replaced})
+  _mergeTanks(List<DiveTank> planned, List<DownloadedTank> downloaded) {
     final remaining = [...downloaded];
     final merged = <DiveTank>[];
+    final replaced = <String, Set<CylinderHandSetField>>{};
     for (final tank in planned) {
       DownloadedTank? hit;
       final wantedSerial = normalizeTransmitterSerial(tank.transmitterSerial);
@@ -251,6 +262,10 @@ class PlannedDiveFillService {
         continue;
       }
       remaining.remove(hit);
+      replaced[tank.id] = {
+        if (hit.startPressure != null) CylinderHandSetField.startPressure,
+        if (hit.endPressure != null) CylinderHandSetField.endPressure,
+      };
       merged.add(
         tank.copyWith(
           startPressure: hit.startPressure ?? tank.startPressure,
@@ -280,6 +295,6 @@ class PlannedDiveFillService {
         ),
       );
     }
-    return merged;
+    return (tanks: merged, replaced: replaced);
   }
 }

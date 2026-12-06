@@ -7,6 +7,8 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_owner
 import 'package:submersion/features/equipment/presentation/widgets/equipment_owner_chip.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/status_colors.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/equipment/presentation/utils/hose_length_label.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
@@ -75,6 +77,10 @@ class EquipmentListTile extends ConsumerWidget {
   /// taking the start side's place.
   final EdgeInsetsGeometry? margin;
 
+  /// Whether the Equipment page is sorted by hose length (issue #2149): a
+  /// hose with a length then shows it in place of its type word.
+  final bool showHoseLength;
+
   const EquipmentListTile({
     super.key,
     required this.item,
@@ -90,11 +96,17 @@ class EquipmentListTile extends ConsumerWidget {
     this.hideParentId,
     this.rollupInstalledParts = false,
     this.margin,
+    this.showHoseLength = false,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    // Watched only under the hose length sort, so the other sorts never
+    // rebuild on a unit change they do not show.
+    final hoseLength = showHoseLength
+        ? hoseLengthLabel(item, ref.watch(unitFormatterProvider), context.l10n)
+        : null;
     // The rollup (issue #1487): a due part lights its assembly, and the
     // badge names the part. An ok rollup is no badge, as before.
     final rollup = ref
@@ -210,6 +222,7 @@ class EquipmentListTile extends ConsumerWidget {
               source == BadgeSource.finding ? null : worstClock,
               source == BadgeSource.finding ? finding : null,
               firmwareUpdate: hasFirmwareUpdate(ref, item.id),
+              hoseLength: hoseLength,
             ),
           ),
         ),
@@ -222,13 +235,14 @@ class EquipmentListTile extends ConsumerWidget {
     RollupClock? worstClock,
     ConditionBadge? finding, {
     bool firmwareUpdate = false,
+    String? hoseLength,
   }) {
     final theme = Theme.of(context);
 
     // Every label here is one line: the column is width-capped, and the
     // tile also caps its trailing height, so a wrapped label would overflow.
     final typeLabel = Text(
-      item.type.localizedName(context.l10n),
+      hoseLength ?? item.type.localizedName(context.l10n),
       style: theme.textTheme.bodySmall?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),

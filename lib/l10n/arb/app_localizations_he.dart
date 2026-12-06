@@ -13975,13 +13975,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveTypes_builtIn => 'מובנה';
 
   @override
-  String get diveTypes_builtInHeader => 'סוגי צלילה מובנים';
-
-  @override
   String get diveTypes_custom => 'מותאם';
-
-  @override
-  String get diveTypes_customHeader => 'סוגי צלילה מותאמים';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14065,6 +14059,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" עודכן';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'שינוי מיקום של $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'איפוס לסדר אלפביתי';
+
+  @override
+  String get diveTypes_order_resetDone => 'סוגי הצלילה מוינו לפי סדר אלפביתי';
+
+  @override
+  String get diveTypes_order_undo => 'ביטול';
 
   @override
   String get divelogsImport_fetch_button => 'הורדת היומן';
@@ -21937,6 +21945,23 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'לא במהלך צלילה';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'נשמרות בטיול עצמו';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'העבר $count תמונות טיול לצלילה זו',
+      one: 'העבר $count תמונת טיול לצלילה זו',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'לא נמצאו תמונות';
 
   @override
@@ -21944,11 +21969,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'אתר לא ידוע';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return 'לא ניתן היה להתאים $count תמונות לאף צלילה (צולמו מחוץ לזמני צלילה)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'הקובץ לא נמצא';
@@ -22518,6 +22538,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_sectionSitePictures => 'תמונות אתר';
 
   @override
+  String get media_library_sectionTripPictures => 'תמונות טיול';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'תמונות ציוד';
 
   @override
@@ -22546,6 +22569,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'פתיחת אתר זה';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'טיול: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'פתיחת טיול זה';
 
   @override
   String get media_library_equipmentHeaderHint => 'פתיחת ציוד זה';
@@ -22660,6 +22691,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'בטל קישור לאתר';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'בטל קישור לטיול';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'מסיר פריט זה מהספרייה, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם צלילה, אתר צלילה או פריט ציוד עדיין משתמשים בו. הקובץ המקורי אינו מושפע.';
 
@@ -22681,6 +22715,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkHeldSite => 'הקישור לאתר זה יבוטל בשמירה';
+
+  @override
+  String get media_viewer_unlinkHeldTrip => 'הקישור לטיול זה יבוטל בשמירה';
 
   @override
   String get media_viewer_unlinkHeldGear => 'הקישור לפריט ציוד זה יבוטל בשמירה';
@@ -30789,6 +30826,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'סנכרון אחרון: $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'שירות הסנכרון של התיקייה שלך שומר עליה מעודכנת';
 
@@ -36908,6 +36950,18 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'מסיר גם $count תמונות השמורות בטיול עצמו. הקבצים המקוריים לא משתנים.',
+      one: 'מסיר גם $count תמונה השמורה בטיול עצמו. הקובץ המקורי לא משתנה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -37322,6 +37376,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'סרוק גלריית מכשיר';
+
+  @override
+  String get trips_photos_addPhotos => 'הוסף תמונות';
+
+  @override
+  String get trips_photos_dropUnlockHint =>
+      'בטל את נעילת הטיול כדי להוסיף לו תמונות.';
 
   @override
   String get trips_photos_viewAll => 'הצג הכל';
@@ -41883,6 +41944,26 @@ class AppLocalizationsHe extends AppLocalizations {
   String get handSetReview_resyncAction => 'סנכרן מחדש';
 
   @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'בלון $number: תערובת גז';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'בלון $number: לחץ התחלתי';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'בלון $number: לחץ סופי';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'בלון $number: נפח';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess => 'הצלילה עודכנה מהקובץ המקורי';
 
   @override
@@ -44177,6 +44258,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'חשוף';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
@@ -54700,6 +54784,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_sortField_serviceDue => 'טיפול נדרש';
 
   @override
+  String get enum_sortField_hoseLength => 'אורך הצינור';
+
+  @override
   String get listViewMode_tooltip => 'מצב תצוגה';
 
   @override
@@ -55731,6 +55818,11 @@ class AppLocalizationsHe extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date ($count $photoLabel)';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'לא במהלך צלילה ($count $photoLabel)';
   }
 
   @override
@@ -63921,6 +64013,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'סוגי צלילה מועדפים';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'סדר סוגי הצלילה';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'העותק היחיד של הגיבוי הזה נמצא בחשבון אחר. בחרו בחשבון הזה לעותק הגיבוי ונסו שוב.';
 
@@ -64521,6 +64616,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'אתר';
+
+  @override
+  String get media_library_filter_attachedTrip => 'טיול';
 
   @override
   String get media_library_filter_attachedEquipment => 'ציוד';

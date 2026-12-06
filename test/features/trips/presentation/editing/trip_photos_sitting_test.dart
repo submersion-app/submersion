@@ -6,7 +6,9 @@ import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_trip_links.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
@@ -60,6 +62,8 @@ void main() {
         replace: (_, _, _) async {},
         drainDeletes: () async {},
         enqueueUpload: uploads.add,
+        moveToDive: (diveByMediaId) =>
+            moveTripMediaToDive(db, SyncRepository(), diveByMediaId),
       ),
       cardId: 'photos',
     );
@@ -198,5 +202,77 @@ void main() {
 
     expect(await storedPhotoIds(), isEmpty);
     expect(uploads, isEmpty);
+  });
+  test('scan holds trip rows with tripId and no diveId, written at Save '
+      '(issue #1746)', () async {
+    final session = await open();
+    addMediaToSitting(session, [
+      HeldMediaRow((
+        item: photo('dinner', 'x').copyWith(diveId: null, tripId: 't1'),
+        enrichment: null,
+      )),
+    ]);
+
+    expect(heldTripPhotos(session).single.tripId, 't1');
+    await save(session);
+
+    final row = (await MediaRepository().getMediaById('dinner'))!;
+    expect(row.tripId, 't1');
+    expect(row.diveId, isNull);
+  });
+
+  test('a held move shows the photo on its dive until Save and writes at '
+      'Save (issue #1746)', () async {
+    await db.customStatement(
+      'INSERT INTO dives (id, dive_date_time, trip_id, created_at, '
+      "updated_at) VALUES ('d1', 0, 't1', 0, 0)",
+    );
+    final stored = await MediaRepository().createMedia(
+      photo('kept', 'x').copyWith(diveId: null, tripId: 't1'),
+    );
+    final session = await open();
+
+    moveMediaToDiveInSitting(session, {stored: 'd1'});
+
+    expect(session.changedCardIds, {'photos'});
+    final shown = heldTripPhotos(session).single;
+    expect(shown.diveId, 'd1');
+    expect(shown.tripId, isNull);
+    expect((await MediaRepository().getMediaById('kept'))!.diveId, isNull);
+
+    await save(session);
+
+    final row = (await MediaRepository().getMediaById('kept'))!;
+    expect(row.diveId, 'd1');
+    expect(row.tripId, isNull);
+  });
+
+  test('a held move taken out is not written', () async {
+    final stored = await MediaRepository().createMedia(
+      photo('kept', 'x').copyWith(diveId: null, tripId: 't1'),
+    );
+    final session = await open();
+    moveMediaToDiveInSitting(session, {stored: 'd1'});
+
+    takeOutHeldPhoto(session, 'kept');
+
+    expect(heldTripPhotos(session), isEmpty);
+    expect(session.changedCardIds, isEmpty);
+  });
+
+  test('a move supersedes an earlier unlink of the same photo', () async {
+    final stored = await MediaRepository().createMedia(
+      photo('kept', 'x').copyWith(diveId: null, tripId: 't1'),
+    );
+    final session = await open();
+    unlinkMediaInSitting(session, {'kept'});
+    expect(sittingMedia(session).unlinked, {'kept'});
+
+    moveMediaToDiveInSitting(session, {stored: 'd1'});
+
+    // Save runs unlinks before moves: a pending unlink would delete the
+    // row the move then cannot find.
+    expect(sittingMedia(session).unlinked, isEmpty);
+    expect(sittingMedia(session).moved.keys, {'kept'});
   });
 }

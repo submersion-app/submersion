@@ -1,9 +1,11 @@
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_trip_links.dart';
 
 /// What an unlink actually did, so the caller can report it.
 ///
@@ -188,6 +190,72 @@ class MediaUnlinkService {
       deleted: split.deletable.length,
       keptLinked: split.keptIds.length,
     );
+  }
+
+  /// The trip twin of [unlinkFromSite] (issue #1746): rows a dive, site or
+  /// gear item still links keep their row with the trip cleared, the rest
+  /// leave the library through the same destructive path.
+  Future<void> unlinkFromTrip(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    final db = DatabaseService.instance.database;
+    final split = await partitionForTripUnlink(db, mediaIds);
+    if (split.keptIds.isNotEmpty) {
+      await unlinkMediaFromTrip(db, SyncRepository(), split.keptIds);
+    }
+    if (split.deletable.isNotEmpty) await deleteMedia(split.deletable);
+  }
+
+  /// The trip viewer's and the trip sitting's Unlink (issue #1746): each of
+  /// [mediaIds] leaves its home on the trip, a dive photo its dive
+  /// ([unlinkFromDive]) and a photo on the trip itself the trip
+  /// ([unlinkFromTrip]).
+  Future<void> unlinkFromTripPhotos(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    final rows = [
+      for (final id in mediaIds) ?await repository.getMediaById(id),
+    ];
+    final onTrip = [
+      for (final r in rows)
+        if (r.diveId == null && r.tripId != null) r.id,
+    ];
+    final onDive = [
+      for (final r in rows)
+        if (r.diveId != null) r.id,
+    ];
+    if (onDive.isNotEmpty) await unlinkFromDive(onDive);
+    if (onTrip.isNotEmpty) await unlinkFromTrip(onTrip);
+  }
+
+  /// [idsWithUserMetadataAtRisk] for the trip viewer's Unlink
+  /// ([unlinkFromTripPhotos]): a dive photo the dive unlink would delete,
+  /// or a trip photo the trip unlink would delete, with details saved only
+  /// in Submersion.
+  Future<Set<String>> idsWithUserMetadataAtRiskForTripPhotos(
+    List<String> mediaIds,
+  ) async {
+    if (mediaIds.isEmpty) return {};
+    final rows = [
+      for (final id in mediaIds) ?await repository.getMediaById(id),
+    ];
+    final onDive = [
+      for (final r in rows)
+        if (r.diveId != null) r.id,
+    ];
+    final onTrip = [
+      for (final r in rows)
+        if (r.diveId == null && r.tripId != null) r.id,
+    ];
+    final deletable = [
+      if (onDive.isNotEmpty)
+        ...(await repository.partitionForDiveUnlink(onDive)).deletable,
+      if (onTrip.isNotEmpty)
+        ...(await partitionForTripUnlink(
+          DatabaseService.instance.database,
+          onTrip,
+        )).deletable,
+    ];
+    if (deletable.isEmpty) return {};
+    return repository.idsWithUserMetadata(deletable);
   }
 
   /// The dive center twin of [unlinkFromSite] (issue #1744): rows a dive,
