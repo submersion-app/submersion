@@ -1,0 +1,41 @@
+import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/species_id/data/services/pack_species_renamer.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+final _log = LoggerService.forClass(PackSpeciesRenamer);
+
+/// Renames the diver's species still named in a pack candidate's English
+/// name to its name in the app's language (issue #5448), with the
+/// installed pack's names. Run at app start and after the names arrive.
+/// Does nothing without a pack, without names, or in English, and never
+/// throws.
+Future<void> renamePackSpeciesIn(ProviderContainer container) async {
+  if (!marineLifeIdEnabled) return;
+  try {
+    final language = l10nForLocaleTag(
+      container.read(localeProvider),
+    ).localeName;
+    if (language == 'en') return;
+    final store = container.read(speciesPackStoreProvider);
+    final pack = await store.installed();
+    if (pack == null) return;
+    final names = await store.readNames(pack);
+    if (names.byKey.isEmpty) return;
+    final renamed =
+        await PackSpeciesRenamer(
+          species: container.read(speciesRepositoryProvider),
+        ).rename(
+          candidates: await store.readCandidates(pack),
+          names: names,
+          languageCode: language,
+        );
+    if (renamed > 0) _log.info('Named $renamed species in $language');
+  } on Object catch (e) {
+    _log.warning('Could not name species in the app\'s language', error: e);
+  }
+}

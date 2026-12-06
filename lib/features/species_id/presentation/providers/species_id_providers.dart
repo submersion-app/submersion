@@ -52,6 +52,7 @@ import 'package:submersion/features/species_id/domain/services/naming_levels.dar
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
 
 /// Marine life identification (issue #4668).
 
@@ -318,7 +319,8 @@ Future<void> sweepIdentificationOrphansAtLaunch(
 /// The marine life steps at app start, one after another (issue #4876):
 /// the orphan sweep first, so the crop backfill never moves a crop of
 /// media the sweep is purging into the logbook and publishes it again;
-/// then the naming bars, then the backfill. Never throws.
+/// then the naming bars, then the backfill, and last the pack species'
+/// names. Never throws.
 Future<void> runIdentificationLaunchSteps(ProviderContainer container) async {
   // Fixed before anything can start a scan (issue #5334): a scan begun
   // from here on is one this version carries on.
@@ -330,6 +332,9 @@ Future<void> runIdentificationLaunchSteps(ProviderContainer container) async {
   await backfillNamedCropsAtLaunch(container);
   await trimVideoCropsAtLaunch(container);
   await resumeUnfinishedScansAtLaunch(container);
+  // Species still named in a pack candidate's English name take the name
+  // for the app's language (issue #5448).
+  await renamePackSpeciesIn(container);
 }
 
 /// Trims every video this device analysed down to the crops it keeps

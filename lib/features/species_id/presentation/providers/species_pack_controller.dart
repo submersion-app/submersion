@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -10,6 +11,7 @@ import 'package:submersion/features/species_id/domain/entities/species_pack_mani
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
 
 /// Where the model pack stands on this device, for the settings page.
 sealed class SpeciesPackState {
@@ -159,6 +161,8 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
           names: names,
         );
         ref.invalidate(installedSpeciesPackProvider);
+        // New names: the species still named in English take them now.
+        if (names != null) unawaited(renamePackSpeciesIn(ref.container));
       } on PackDownloadException catch (e) {
         // Taken at the next check: the names file is all it would download.
         _log.warning('Could not download the pack names', error: e);
