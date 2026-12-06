@@ -107,9 +107,9 @@ enum CertificationAgency {
     return null;
   }
 
-  /// The bundled logo for this agency (issue #5349), or null for [other]
-  /// and the agencies added in issue #1648, which have none yet. Every file
-  /// is a full-colour mark made to sit on white.
+  /// The bundled logo for this agency (issues #5349 and #1648), or null for
+  /// [other] and the agencies that publish no usable logo. Every file is a
+  /// full-colour mark made to sit on white.
   String? get logoAsset =>
       hasLogo ? 'assets/certification_agencies/$name.png' : null;
 
@@ -135,6 +135,46 @@ enum CertificationAgency {
     CertificationAgency.acuc => const Size(397, 171),
     CertificationAgency.dan => const Size(512, 107),
     CertificationAgency.iart => const Size(302, 216),
+    // Issue #1648; see docs/design/findings/2026-12-05-agency-logo-sources.md.
+    CertificationAgency.idea => const Size(312, 512),
+    CertificationAgency.sei => const Size(512, 200),
+    CertificationAgency.snsi => const Size(210, 62),
+    CertificationAgency.pss => const Size(200, 200),
+    CertificationAgency.nase => const Size(198, 198),
+    CertificationAgency.andi => const Size(456, 112),
+    CertificationAgency.ise => const Size(445, 436),
+    CertificationAgency.utd => const Size(512, 204),
+    CertificationAgency.nacd => const Size(512, 338),
+    CertificationAgency.nssCds => const Size(421, 79),
+    CertificationAgency.cdg => const Size(417, 512),
+    CertificationAgency.scd => const Size(512, 512),
+    CertificationAgency.vdht => const Size(512, 317),
+    CertificationAgency.auf => const Size(512, 485),
+    CertificationAgency.befosFebras => const Size(352, 512),
+    CertificationAgency.bnaua => const Size(442, 261),
+    CertificationAgency.cbpds => const Size(511, 512),
+    CertificationAgency.dsf => const Size(512, 492),
+    CertificationAgency.faas => const Size(512, 197),
+    CertificationAgency.fedas => const Size(512, 468),
+    CertificationAgency.fedepasa => const Size(512, 161),
+    CertificationAgency.fipsas => const Size(512, 511),
+    CertificationAgency.fmas => const Size(452, 344),
+    CertificationAgency.fmpas => const Size(420, 512),
+    CertificationAgency.fpas => const Size(512, 497),
+    CertificationAgency.kdpCmas => const Size(301, 512),
+    CertificationAgency.nob => const Size(355, 512),
+    CertificationAgency.saa => const Size(510, 512),
+    CertificationAgency.susv => const Size(173, 246),
+    CertificationAgency.tssf => const Size(512, 512),
+    CertificationAgency.tsvo => const Size(512, 122),
+    CertificationAgency.vdst => const Size(392, 512),
+    CertificationAgency.anmp => const Size(278, 130),
+    CertificationAgency.esa => const Size(512, 168),
+    CertificationAgency.fias => const Size(512, 173),
+    CertificationAgency.iac => const Size(512, 297),
+    CertificationAgency.iahd => const Size(283, 69),
+    CertificationAgency.idda => const Size(211, 64),
+    CertificationAgency.ssac => const Size(291, 86),
     _ => null,
   };
 
