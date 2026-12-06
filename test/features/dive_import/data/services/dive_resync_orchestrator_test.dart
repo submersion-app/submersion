@@ -5,6 +5,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/dive_resync_orchestrator.dart';
 import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
@@ -310,11 +311,68 @@ void main() {
       final changes = await orchestrator.previewHandSetChanges('dive-1');
 
       expect(
-        [for (final c in changes) (c.field, c.storedValue, c.parsedValue)],
+        [
+          for (final c in changes.cast<HandSetChange>())
+            (c.field, c.storedValue, c.parsedValue),
+        ],
         [(HandSetField.maxDepth, 19.0, 18.2)],
       );
       expect((await stored()).runtime, isNull);
     });
+
+    test(
+      'the preview reads the file for a dive with only a cylinder marked',
+      () async {
+        await seedDiveWithSource(
+          dateTime: dateTime,
+          maxDepth: 19.0,
+          bottomTimeSeconds: 40 * 60,
+          importedFileId: 'file-uddf',
+        );
+        await db
+            .into(db.diveTanks)
+            .insert(
+              DiveTanksCompanion.insert(
+                id: 'tank-0',
+                diveId: 'dive-1',
+                tankOrder: const Value(0),
+                startPressure: const Value(200),
+                endPressure: const Value(60),
+                handSetFields: const Value('["endPressure"]'),
+              ),
+            );
+        final orchestrator = DiveResyncOrchestrator(
+          db: db,
+          importedFiles: _FakeImportedFiles({'file-uddf': Uint8List(0)}),
+          parserFor: (_) => _FakeParser(
+            ImportPayload(
+              entities: {
+                ImportEntityType.dives: [
+                  {
+                    'dateTime': dateTime,
+                    'maxDepth': 19.0,
+                    'duration': const Duration(minutes: 41),
+                    'tanks': [
+                      {'order': 0, 'startPressure': 200.0, 'endPressure': 50.0},
+                    ],
+                  },
+                ],
+              },
+            ),
+          ),
+        );
+
+        final changes = await orchestrator.previewHandSetChanges('dive-1');
+
+        expect(
+          [
+            for (final c in changes.cast<CylinderHandSetChange>())
+              (c.field, c.storedValue, c.parsedValue),
+          ],
+          [(CylinderHandSetField.endPressure, 60.0, 50.0)],
+        );
+      },
+    );
 
     test('a resync takes the file\'s value where the diver chose it', () async {
       final orchestrator = await markedDive();

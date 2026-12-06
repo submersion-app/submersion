@@ -11,6 +11,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/dive_resync_orchestrator.dart';
 import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_resync_providers.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_detail_page.dart';
@@ -33,27 +34,29 @@ class _FakeDiveResyncOrchestrator extends DiveResyncOrchestrator {
 
   final DiveResyncOutcome outcome;
 
-  /// What the preview reports the resync would replace (issue #4909).
-  final List<HandSetChange> handSetChanges;
+  /// What the preview reports the resync would replace (issues #4909 and
+  /// #5057).
+  final List<HandSetReviewChange> handSetChanges;
 
-  /// The fields each resync was told to replace.
-  final replacedFields = <Set<HandSetField>>[];
+  /// The values each resync was told to replace.
+  final replaced = <List<HandSetReviewChange>>[];
 
   /// Holds the resync open until completed.
   final Completer<void>? gate;
   final resyncedDiveIds = <String>[];
 
   @override
-  Future<List<HandSetChange>> previewHandSetChanges(String diveId) async =>
-      handSetChanges;
+  Future<List<HandSetReviewChange>> previewHandSetChanges(
+    String diveId,
+  ) async => handSetChanges;
 
   @override
   Future<DiveResyncOutcome> resync(
     String diveId, {
-    Iterable<HandSetChange> replaceHandSet = const [],
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) async {
     resyncedDiveIds.add(diveId);
-    replacedFields.add({for (final c in replaceHandSet) c.field});
+    replaced.add(replaceHandSet.toList());
     await gate?.future;
     return outcome;
   }
@@ -67,13 +70,14 @@ class _ThrowingDiveResyncOrchestrator extends DiveResyncOrchestrator {
   _ThrowingDiveResyncOrchestrator({required super.db});
 
   @override
-  Future<List<HandSetChange>> previewHandSetChanges(String diveId) async =>
-      const [];
+  Future<List<HandSetReviewChange>> previewHandSetChanges(
+    String diveId,
+  ) async => const [];
 
   @override
   Future<DiveResyncOutcome> resync(
     String diveId, {
-    Iterable<HandSetChange> replaceHandSet = const [],
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) {
     throw const FormatException('truncated UDDF payload');
   }
@@ -167,7 +171,7 @@ void main() {
     bool embedded = false,
     Locale locale = const Locale('en'),
     Completer<void>? gate,
-    List<HandSetChange> handSetChanges = const [],
+    List<HandSetReviewChange> handSetChanges = const [],
   }) async {
     final orchestrator = _FakeDiveResyncOrchestrator(
       db: db,
@@ -221,8 +225,40 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Resync'));
     await tester.pumpAndSettle();
 
-    expect(orchestrator.replacedFields, [<HandSetField>{}]);
+    expect(orchestrator.replaced, [isEmpty]);
     expect(find.text('Dive updated from the original file'), findsOneWidget);
+  });
+
+  // A cylinder value set by hand (issue #5057): the diver corrected the
+  // back gas to trimix 18/45 where the file says EAN50.
+  testWidgets('a cylinder value the diver chose the file for reaches resync', (
+    tester,
+  ) async {
+    const mix = CylinderHandSetChange(
+      tankId: 'tank-0',
+      cylinderNumber: 1,
+      field: CylinderHandSetField.gasMix,
+      storedValue: (18.0, 45.0),
+      parsedValue: (50.0, 0.0),
+    );
+    final orchestrator = await pumpDetail(tester, handSetChanges: const [mix]);
+
+    await tapResync(tester);
+
+    expect(find.text('Cylinder 1: Gas mix'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('handSetChoice_cylinder1_gasMix')),
+        matching: find.text('Replace'),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Resync'));
+    await tester.pumpAndSettle();
+
+    expect(orchestrator.replaced, [
+      [same(mix)],
+    ]);
   });
 
   testWidgets('leaving while it runs still refreshes the dive', (tester) async {
