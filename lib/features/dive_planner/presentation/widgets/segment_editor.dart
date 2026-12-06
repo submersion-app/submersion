@@ -278,8 +278,12 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     final l10n = context.l10n;
     final targetMeters = _targetMeters(units);
     final durationSeconds = _durationSeconds();
-    final startDisplay = units.formatDepth(widget.startDepth, decimals: 0);
-    final targetDisplay = units.formatDepth(targetMeters, decimals: 0);
+    final decimals = _summaryDepthDecimals(units, targetMeters);
+    final startDisplay = units.formatDepth(
+      widget.startDepth,
+      decimals: decimals,
+    );
+    final targetDisplay = units.formatDepth(targetMeters, decimals: decimals);
 
     if (targetMeters == widget.startDepth) {
       return l10n.divePlanner_segmentEditor_derivedLevel(targetDisplay);
@@ -368,26 +372,53 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   ///
   /// The field shows a whole number in the diver's unit, so reading it back
   /// would move an untouched 23.4 m to 23 m, or an imperial 60 m to 60.05 m.
-  /// Until the diver edits the field, the segment's own depth stands. Typed,
-  /// a value that is exactly how the start depth is shown means the start
-  /// depth itself, so a level leg stays level in any unit.
+  /// Until the diver edits the field, the segment's own depth stands.
+  /// Typed as a whole number, a value that is exactly how the segment's own
+  /// depth or the start depth is shown means that exact depth, so typing
+  /// the shown value back changes nothing and a level leg stays level in
+  /// any unit. A typed decimal ("23.0") is taken as typed, and a blank field
+  /// is the surface, as it always was.
   double _targetMeters(UnitFormatter units) {
-    if (!_depthEdited) return widget.segment?.targetDepth ?? widget.startDepth;
-    final typed = _summaryValue(_depthController);
-    if (typed == units.convertDepth(widget.startDepth).roundToDouble()) {
-      return widget.startDepth;
+    final own = widget.segment?.targetDepth ?? widget.startDepth;
+    if (!_depthEdited) return own;
+    final text = _depthController.text;
+    final typed = switch (readNumber(text)) {
+      NumberValue(:final value) => value,
+      // Blank is the surface; unreadable text shows its own error and
+      // never gets saved, so 0 only feeds the summary meanwhile.
+      NumberBlank() || NumberInvalid() => null,
+    };
+    if (typed == null) return 0;
+    if (!text.contains(RegExp('[.,]'))) {
+      for (final exact in [own, widget.startDepth]) {
+        if (typed == units.convertDepth(exact).roundToDouble()) return exact;
+      }
     }
     return units.depthToMeters(typed);
   }
 
   /// The duration in seconds (#5431): the segment's own, to the second,
-  /// until the diver edits the field, which takes whole minutes. A logged
-  /// dive taken into the planner or a DPV mission carries seconds the field
-  /// cannot show.
+  /// until the diver changes the minutes the field shows. A logged dive
+  /// taken into the planner or a DPV mission carries seconds the field
+  /// cannot show, and typing the shown minutes back keeps them.
   int _durationSeconds() {
     final segment = widget.segment;
-    if (!_durationEdited && segment != null) return segment.durationSeconds;
-    return _summaryValue(_durationController, integer: true).toInt() * 60;
+    final minutes = _summaryValue(_durationController, integer: true).toInt();
+    if (segment != null &&
+        (!_durationEdited || minutes == segment.durationSeconds ~/ 60)) {
+      return segment.durationSeconds;
+    }
+    return minutes * 60;
+  }
+
+  /// Decimals for the summary's depths: none, unless the start and the
+  /// target differ by less than one shown unit, which would otherwise read
+  /// "Descent 23m → 23m".
+  int _summaryDepthDecimals(UnitFormatter units, double targetMeters) {
+    if (targetMeters == widget.startDepth) return 0;
+    final start = units.formatDepth(widget.startDepth, decimals: 0);
+    final target = units.formatDepth(targetMeters, decimals: 0);
+    return start == target ? 1 : 0;
   }
 
   /// The rate a rate-split leg in this direction is flown at, in m/min.

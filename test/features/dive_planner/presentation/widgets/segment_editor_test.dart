@@ -634,5 +634,85 @@ void main() {
       await tester.pumpAndSettle();
       expect(saved!.targetDepth, 60, reason: 'used to save 60.05 m');
     });
+
+    testWidgets('a change smaller than one shown unit shows a decimal', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(segment: seg(depth: 23.4, seconds: 600), startDepth: 23),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Descent 23.0m → 23.4m'), findsOneWidget);
+    });
+
+    testWidgets('a cleared depth is the surface, even from a start depth '
+        'that rounds to 0', (tester) async {
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        dialogHarness(
+          segment: seg(depth: 6, seconds: 120),
+          startDepth: 0.4,
+          onSave: (s) => saved = s,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, '');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(saved!.targetDepth, 0);
+    });
+
+    testWidgets('typing the shown values back keeps the exact ones', (
+      tester,
+    ) async {
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        dialogHarness(
+          segment: seg(depth: 23.4, seconds: 150),
+          startDepth: 12,
+          onSave: (s) => saved = s,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, '24');
+      await tester.enterText(find.byType(TextField).at(1), '3');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '23');
+      await tester.enterText(find.byType(TextField).at(1), '2');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(saved!.targetDepth, 23.4);
+      expect(saved!.durationSeconds, 150);
+    });
+
+    testWidgets('a typed decimal is taken as typed, not snapped to the '
+        'start depth', (tester) async {
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        dialogHarness(
+          segment: seg(depth: 30, seconds: 600),
+          startDepth: 23.4,
+          onSave: (s) => saved = s,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, '23.0');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(saved!.targetDepth, 23);
+    });
   });
 }

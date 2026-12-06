@@ -47,7 +47,9 @@ was saved as 2:00 and summarised from 2:00.
 | Question | Chosen | Rejected | Why |
 |---|---|---|---|
 | Untouched fields | Keep the segment's exact depth and seconds until the diver types in the field | Show decimals / seconds in the fields | Fixes every reader (level check, summary, save) at one point without changing the input format. |
-| A typed value equal to how the start depth is shown | Means the start depth itself (level, saved exactly) | Tolerance of half a unit | Exact match with the shown value keeps a deliberate 0.4 m change; a tolerance would swallow it. |
+| A typed whole number equal to how the segment's own depth or the start depth is shown | Means that exact depth (typing the shown value back changes nothing; a level leg stays level) | Tolerance of half a unit | An exact match with the shown value keeps a deliberate change; a tolerance would swallow one. A typed decimal ("23.0") is taken as typed, so an exact whole target stays reachable. A blank field stays the surface. |
+| Typing the shown minutes back | Keeps the segment's seconds | Write whole minutes | Same rule as the depth; a typed "2" over a shown 2 is no change. |
+| Start and target differ by less than one shown unit | Summary shows one decimal ("23.0m → 23.4m") | "23m → 23m" | The leg really changes depth; the line says so. A plan saved before this fix at 60.05 m after 60 m therefore shows "196.9ft → 197.0ft": honest about the stored value. |
 | `m:ss` in the duration field, decimals in the depth field | Not in this PR | Do it now | A separate input-format question with its own UX trade-offs; the bug is fixed without it. |
 | Configured rate of 0 shows "Descend at 0m/min" | Left as is | Hide the checkbox | Not reachable from the rate settings; the summary already falls back. |
 
