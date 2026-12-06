@@ -1,0 +1,309 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
+import 'package:submersion/features/dive_sites/data/services/bulk_site_edit_service.dart';
+import 'package:submersion/features/dive_sites/domain/entities/site_bulk_edit_request.dart';
+import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
+import 'package:submersion/shared/bulk_edit/bulk_membership_editor.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// Every site may be edited but 'lib', a library site the profile only
+/// reads. Records each stamp instead of reaching a library store.
+class _StubStamper extends LibraryEditStamper {
+  final stamps = <String>[];
+
+  @override
+  Future<bool> mayEdit(String siteId, {String? actingDiverId}) async =>
+      siteId != 'lib';
+
+  @override
+  Future<void> stamp(
+    String siteId,
+    Set<String> fields, {
+    String? actingDiverId,
+  }) async {
+    if (fields.isNotEmpty) stamps.add('$siteId:${fields.join(',')}');
+  }
+}
+
+const _ts = 1000;
+
+void main() {
+  late AppDatabase db;
+  late BulkSiteEditService service;
+  late SiteClassificationRepository classification;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    classification = SiteClassificationRepository();
+    service = BulkSiteEditService(stamper: _StubStamper());
+  });
+  tearDown(tearDownTestDatabase);
+
+  Future<void> site(
+    String id, {
+    String? country,
+    String? countryCode,
+    String? region,
+    String? city,
+    String? hazards,
+    List<EntryMethod> entry = const [],
+    String? library,
+  }) => db
+      .into(db.diveSites)
+      .insert(
+        DiveSitesCompanion.insert(
+          id: id,
+          name: 'Site $id',
+          country: Value(country),
+          countryCode: Value(countryCode),
+          region: Value(region),
+          city: Value(city),
+          hazards: Value(hazards),
+          entryMethod: Value(encodeEntryMethods(entry)),
+          sharedLibraryId: Value(library),
+          createdAt: _ts,
+          updatedAt: _ts,
+        ),
+      );
+
+  Future<void> tag(String id) => db
+      .into(db.tags)
+      .insert(
+        TagsCompanion.insert(
+          id: id,
+          name: 'Tag $id',
+          createdAt: _ts,
+          updatedAt: _ts,
+        ),
+      );
+
+  Future<void> type(String id) => db
+      .into(db.siteTypes)
+      .insert(
+        SiteTypesCompanion.insert(
+          id: id,
+          name: 'Type $id',
+          createdAt: _ts,
+          updatedAt: _ts,
+        ),
+      );
+
+  Future<DiveSite> row(String id) =>
+      (db.select(db.diveSites)..where((t) => t.id.equals(id))).getSingle();
+
+  test('apply sets region on every site and leaves city alone', () async {
+    await site('a', region: 'Old', city: 'La Paz');
+    await site('b', city: 'Cabo');
+    await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a', 'b'],
+        scalars: DiveSitesCompanion(region: Value('Baja')),
+      ),
+    );
+    expect((await row('a')).region, 'Baja');
+    expect((await row('b')).region, 'Baja');
+    expect((await row('a')).city, 'La Paz');
+    expect((await row('b')).city, 'Cabo');
+  });
+
+  test('blank country clears country and its code', () async {
+    await site('a', country: 'Mexico', countryCode: 'MX');
+    await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a'],
+        scalars: DiveSitesCompanion(country: Value(null)),
+        countryChanged: true,
+      ),
+    );
+    final a = await row('a');
+    expect(a.country, isNull);
+    expect(a.countryCode, isNull);
+  });
+
+  test('a changed country takes its code from countryCodeOnSave', () async {
+    await site('a', country: 'Belize', countryCode: 'BZ');
+    await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a'],
+        scalars: DiveSitesCompanion(country: Value('Mexico')),
+        countryChanged: true,
+      ),
+    );
+    final a = await row('a');
+    expect(a.country, 'Mexico');
+    expect(a.countryCode, 'MX');
+  });
+
+  test('entry methods add merges per site', () async {
+    await site('a', entry: [EntryMethod.boat]);
+    await site('b', entry: [EntryMethod.shore, EntryMethod.ladder]);
+    await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a', 'b'],
+        entryMethods: SiteMethodsOp(
+          mode: SiteMethodsMode.add,
+          methods: [EntryMethod.shore],
+        ),
+      ),
+    );
+    // Stored in canonical (declaration) order, whatever order they came in.
+    expect(decodeEntryMethods((await row('a')).entryMethod), [
+      EntryMethod.shore,
+      EntryMethod.boat,
+    ]);
+    expect(decodeEntryMethods((await row('b')).entryMethod), [
+      EntryMethod.shore,
+      EntryMethod.ladder,
+    ]);
+  });
+
+  test('an unchanged site is not written', () async {
+    await site('a', region: 'Baja');
+    await site('b', region: 'Other');
+    await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a', 'b'],
+        scalars: DiveSitesCompanion(region: Value('Baja')),
+      ),
+    );
+    expect((await row('a')).updatedAt, _ts);
+    expect((await row('b')).updatedAt, isNot(_ts));
+  });
+
+  test(
+    'tags on all adds to sites without it, off all removes it, left as is is untouched',
+    () async {
+      await site('a');
+      await site('b');
+      await tag('on');
+      await tag('off');
+      await tag('keep');
+      await classification.addTagsToSites({
+        'a': ['off', 'keep'],
+        'b': ['on'],
+      });
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a', 'b'],
+          tags: MembershipDelta(['on'], ['off']),
+        ),
+      );
+      final tags = await classification.getTagIdsBySite(['a', 'b']);
+      expect(tags['a']!.toSet(), {'on', 'keep'});
+      expect(tags['b']!.toSet(), {'on'});
+    },
+  );
+
+  test('types follow the same rules as tags', () async {
+    await site('a');
+    await site('b');
+    await type('custom-reef');
+    await type('custom-wall');
+    await classification.addTypesToSites({
+      'a': ['custom-wall'],
+    });
+    await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a', 'b'],
+        types: MembershipDelta(['custom-reef'], ['custom-wall']),
+      ),
+    );
+    final types = await classification.getTypeIdsBySite(['a', 'b']);
+    expect(types['a'], ['custom-reef']);
+    expect(types['b'], ['custom-reef']);
+  });
+
+  test(
+    'partitionEditable skips a library site the profile may not edit',
+    () async {
+      await site('a');
+      await site('lib', library: 'L');
+      final parts = await service.partitionEditable(['a', 'lib']);
+      expect(parts.editable, ['a']);
+      expect(parts.skipped, ['lib']);
+    },
+  );
+
+  test("undo restores each site's own prior region and tags", () async {
+    await site('a', region: 'One');
+    await site('b', region: 'Two');
+    await tag('t');
+    await classification.addTagsToSites({
+      'a': ['t'],
+    });
+    final snapshot = await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a', 'b'],
+        scalars: DiveSitesCompanion(region: Value(null)),
+        tags: MembershipDelta([], ['t']),
+      ),
+    );
+    expect((await row('a')).region, isNull);
+    await service.undo(snapshot);
+    expect((await row('a')).region, 'One');
+    expect((await row('b')).region, 'Two');
+    final tags = await classification.getTagIdsBySite(['a', 'b']);
+    expect(tags['a'], ['t']);
+    expect(tags['b'] ?? const <String>[], isEmpty);
+  });
+
+  test('undo keeps a later change to another column', () async {
+    await site('a', region: 'One');
+    final snapshot = await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a'],
+        scalars: DiveSitesCompanion(region: Value('Two')),
+      ),
+    );
+    await (db.update(db.diveSites)..where((t) => t.id.equals('a'))).write(
+      const DiveSitesCompanion(hazards: Value('Current')),
+    );
+    await service.undo(snapshot);
+    final a = await row('a');
+    expect(a.region, 'One');
+    expect(a.hazards, 'Current');
+  });
+
+  test(
+    'a library site the profile may edit is stamped after the write',
+    () async {
+      final stamper = _StubStamper();
+      service = BulkSiteEditService(stamper: stamper);
+      await site('ed', region: 'One', library: 'L');
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['ed'],
+          scalars: DiveSitesCompanion(region: Value('Two')),
+        ),
+      );
+      expect(stamper.stamps, ['ed:region']);
+    },
+  );
+
+  test('apply and undo each fire one local change notification', () async {
+    await site('a', region: 'One');
+    var count = 0;
+    final sub = SyncEventBus.changes.listen((_) => count++);
+    addTearDown(sub.cancel);
+    final snapshot = await service.apply(
+      const SiteBulkEditRequest(
+        siteIds: ['a'],
+        scalars: DiveSitesCompanion(region: Value('Two')),
+      ),
+    );
+    await pumpEventQueue();
+    expect(count, 1);
+    await service.undo(snapshot);
+    await pumpEventQueue();
+    expect(count, 2);
+  });
+}
