@@ -18,26 +18,23 @@ int? _inferredDiluentGasIndex(pigeon.ParsedDive parsed) {
   final gasMixes = parsed.gasMixes;
   if (parsed.diveMode != 'ccr' || gasMixes.isEmpty) return null;
   if (gasMixes.any((g) => g.usage == _diluentUsage)) return null;
-  final sequence = breathedGasSequence(parsed);
-  final int index;
-  if (sequence.isNotEmpty && _startsOnNamedGas(parsed)) {
-    index = sequence.first.gasIndex;
-  } else if (gasMixes.length == 1) {
-    index = 0;
-  } else {
-    return null;
-  }
+  final index = _startingGasIndex(parsed) ?? (gasMixes.length == 1 ? 0 : null);
+  if (index == null) return null;
   final usage = gasMixes[index].usage;
   return usage == null || usage == 0 ? index : null;
 }
 
-/// Whether the first gas the samples name was logged from the dive's start.
-/// A parser that names a gas only at a switch logs no gas (a null index)
-/// until the diver bails out, and its first gas is then the bailout, not the
-/// gas the dive started on. An index that names no gas mix is a bad value,
-/// skipped as [breathedGasSequence] skips it, so it neither starts the dive
-/// on a gas nor stops the next one from counting.
-bool _startsOnNamedGas(pigeon.ParsedDive parsed) {
+/// The gas-list position of the gas [parsed] was logged on from the dive's
+/// start, or null when its samples name none there.
+///
+/// The samples are read in time order, ties in their original order, as
+/// [breathedGasSequence] reads them. A parser that names a gas only at a
+/// switch logs no gas (a null index) until the diver bails out, and its first
+/// gas is then the bailout, not the gas the dive started on, so a sample with
+/// no gas before the first named one means there is no starting gas. An index
+/// that names no gas mix is a bad value, skipped as [breathedGasSequence]
+/// skips it, so it neither names the starting gas nor stops the next one.
+int? _startingGasIndex(pigeon.ParsedDive parsed) {
   final gasCount = parsed.gasMixes.length;
   final ordered =
       [for (var i = 0; i < parsed.samples.length; i++) (i, parsed.samples[i])]
@@ -47,10 +44,10 @@ bool _startsOnNamedGas(pigeon.ParsedDive parsed) {
         });
   for (final (_, s) in ordered) {
     final gasIndex = s.gasMixIndex;
-    if (gasIndex == null) return false;
-    if (gasIndex >= 0 && gasIndex < gasCount) return true;
+    if (gasIndex == null) return null;
+    if (gasIndex >= 0 && gasIndex < gasCount) return gasIndex;
   }
-  return false;
+  return null;
 }
 
 /// `dc_usage_t` DC_USAGE_DILUENT.

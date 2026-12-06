@@ -290,6 +290,7 @@ void main() {
     expect(tanks.firstWhere((t) => t.index == 0).role, isNot('diluent'));
     final bailoutGas = tanks.where((t) => t.o2Percent == 18.0);
     expect(bailoutGas, isNotEmpty);
+    expect(bailoutGas.every((t) => t.role == 'bailout'), isTrue);
     expect(bailoutGas.every((t) => !t.unusedOcGas), isTrue);
   });
 

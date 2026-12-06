@@ -551,8 +551,8 @@ int? _resolveTankGasIndex(
       return oxygenGasIndex >= 0 ? oxygenGasIndex : null;
     case 2: // DC_USAGE_DILUENT
       // The computer's own link, else the diluent actually breathed. Only
-      // when the computer tagged no gas as a diluent do the generic rules
-      // below apply.
+      // when no gas is a diluent, tagged by the computer or inferred (issue
+      // #1801), do the generic rules below apply.
       final diluent = linked ?? _breathedDiluentIndex(samples, gasMixes);
       if (diluent != null) return diluent;
   }

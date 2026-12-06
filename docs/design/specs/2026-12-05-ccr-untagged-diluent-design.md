@@ -7,8 +7,11 @@ after it takes out every gas the computer tagged as diluent or oxygen
 (`dc_gasmix_t.usage`). That works when the parser tags the diluent. The audit
 for #1801 found eight parsers that report CCR dives and tag no gas at all, so on
 their dives the diluent is the leanest gas in the ranking and becomes
-**Bailout**, and the real bottom bailout becomes **Stage**. This change makes the
-roles right for those computers too.
+**Bailout**, and the real bottom bailout becomes **Stage**. This change finds
+the diluent on those computers and ranks the gases they report with no tank
+record. A gas a computer reports on a linked tank record of its own (Atomics
+lists every gas that way) still takes the open-circuit threshold, as it does
+on every computer; only its diluent is corrected.
 
 ## Audit result
 
@@ -49,7 +52,11 @@ recorded in `docs/design/findings/2026-12-05-ccr-gas-usage-audit.md`.
 - No migration or backfill. New downloads get the new roles. A re-parse
   keeps a stored role it cannot tell from one the diver chose, and the old
   ranking's Bailout on a diluent is one of those, so existing dives keep their
-  cylinder roles; only the dive's diluent field is recomputed.
+  cylinder roles; the dive's diluent field is recomputed. With the diver's
+  switch to omit unused open-circuit gases on, a re-parse also applies the
+  #3668 cleanup to these dives, which it skipped while no diluent was known:
+  a never-breathed bailout gas's row that the importer wrote is removed, and
+  one the diver edited is kept.
 - Never label a gas Diluent on a guess when nothing points to it (see the
   multi-gas case below).
 
@@ -101,7 +108,11 @@ cools on the loop too, and Halcyon reports its bailout transmitters with no tag
 and no link. On a dive with such a pressure-only transmitter the inferred
 diluent does not switch on the unused-bailout skip either, so the bailout gas
 that transmitter really holds is never dropped as unused (decided in review).
-A tank with its own usage tag keeps it.
+A tank with its own usage tag keeps it. When a pressure-only transmitter is
+credited the inferred diluent's gas (DiveSystem iDive reports its tank record
+that way too), it keeps the open-circuit threshold role, so no cylinder is
+Diluent and the dive's diluent field stays empty; the other gases are still
+ranked.
 
 ### McLean Extreme parser patch (fork)
 
