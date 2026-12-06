@@ -138,6 +138,9 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:applyImportedMetadata',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:deleteComputerReading',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:fillDiveConditions',
+    // Writes fetched weather for a dive moved to another site (#5427); an
+    // agent writes the same columns through the dive's own update.
+    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:replaceDiveConditions',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:fillNotesIfEmpty',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:insertProfileEvents',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveAdditionalComputerReading',
