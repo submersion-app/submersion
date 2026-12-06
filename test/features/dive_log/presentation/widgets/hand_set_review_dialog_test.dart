@@ -221,6 +221,32 @@ void main() {
       );
     });
 
+    test('volumes that read alike show another decimal', () {
+      // 11.12 L and 11.14 L both read 11.1 L; a metric diver needs to see
+      // which is which to choose (the retry raised only cubic feet).
+      final pair = handSetReviewValueTexts(
+        const CylinderHandSetChange(
+          tankId: 'tank-0',
+          cylinderNumber: 1,
+          field: CylinderHandSetField.volume,
+          storedValue: 11.12,
+          parsedValue: 11.14,
+          workingPressureBar: 232,
+        ),
+        metric,
+        l10n,
+      );
+      expect(
+        pair.stored,
+        metric.formatTankVolume(11.12, 232, literDecimals: 2),
+      );
+      expect(
+        pair.parsed,
+        metric.formatTankVolume(11.14, 232, literDecimals: 2),
+      );
+      expect(pair.stored, isNot(pair.parsed));
+    });
+
     test('reads a missing value as not set', () {
       expect(
         cylinder(CylinderHandSetField.volume, null),
