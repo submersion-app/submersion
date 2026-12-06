@@ -47,6 +47,21 @@ void main() {
     expect(pair.stored, isNot(pair.parsed));
   });
 
+  test('diluents that read alike show their percentages', () {
+    final pair = handSetValueTexts(
+      const HandSetChange(
+        field: HandSetField.diluent,
+        storedValue: (32.1, 0.0),
+        parsedValue: (32.4, 0.0),
+      ),
+      metric,
+      l10n,
+    );
+    final name = const GasMix(o2: 32).name;
+    expect(pair.stored, '$name (32.1/0.0)');
+    expect(pair.parsed, '$name (32.4/0.0)');
+  });
+
   test('times that read alike show their seconds', () {
     final stored = DateTime.utc(2026, 3, 1, 9, 30, 0);
     final parsed = DateTime.utc(2026, 3, 1, 9, 30, 20);
