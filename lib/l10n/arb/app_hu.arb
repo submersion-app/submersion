@@ -849,6 +849,7 @@
   "backup_schedule_retention_preMigrationNote": "Az alkalmazásfrissítés előtt készült mentések nem számítanak bele; az utolsó {count} megmarad.",
   "backup_schedule_retention_footprint": "{count} mentés jelenleg {size} helyet foglal",
   "backup_section_history": "Előzmények",
+  "backup_section_storage": "Tárolás",
   "backup_status_lastBackup": "Utolsó mentés: {time}",
   "backup_time_daysAgo": "{count} napja",
   "backup_time_hoursAgo": "{count} órája",

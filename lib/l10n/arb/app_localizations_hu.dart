@@ -3169,6 +3169,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backup_section_history => 'Előzmények';
 
   @override
+  String get backup_section_storage => 'Tárolás';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'Utolsó mentés: $time';
   }

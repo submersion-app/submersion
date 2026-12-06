@@ -849,6 +849,7 @@
   "backup_schedule_retention_preMigrationNote": "גיבויים שנוצרו לפני עדכון האפליקציה אינם נספרים; {count} האחרונים נשמרים.",
   "backup_schedule_retention_footprint": "{count} גיבויים תופסים כעת {size}",
   "backup_section_history": "היסטוריה",
+  "backup_section_storage": "אחסון",
   "backup_status_lastBackup": "גיבוי אחרון: {time}",
   "backup_time_daysAgo": "לפני {count} ימים",
   "backup_time_hoursAgo": "לפני {count} שעות",

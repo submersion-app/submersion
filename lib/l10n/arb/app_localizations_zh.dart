@@ -2998,6 +2998,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_section_history => '历史记录';
 
   @override
+  String get backup_section_storage => '存储';
+
+  @override
   String backup_status_lastBackup(String time) {
     return '上次备份：$time';
   }

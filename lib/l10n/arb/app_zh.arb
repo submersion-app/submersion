@@ -929,6 +929,7 @@
   "backup_schedule_retention_preMigrationNote": "应用更新前创建的备份不计入;保留最近 {count} 个。",
   "backup_schedule_retention_footprint": "{count} 个备份当前占用 {size}",
   "backup_section_history": "历史记录",
+  "backup_section_storage": "存储",
   "backup_status_lastBackup": "上次备份：{time}",
   "backup_time_daysAgo": "{count}天前",
   "backup_time_hoursAgo": "{count}小时前",
