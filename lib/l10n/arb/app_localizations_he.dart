@@ -4885,11 +4885,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'צלם תמונה';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'שגיאה בבחירת תמונה: $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'יש לבחור הסמכה או להזין כותרת';
 
