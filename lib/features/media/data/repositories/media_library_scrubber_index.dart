@@ -27,6 +27,61 @@ class _LibraryQueryParts {
   final List<OrderingTerm> orderBy;
 }
 
+/// The joins, where clause, group keys and order every library read of
+/// one query shares, so the scrubber index ([getScrubberIndex]) lists rows
+/// in exactly [getPage]'s order (issue #5449).
+_LibraryQueryParts _libraryQueryParts(
+  MediaLibraryRepository repo,
+  String? diverId,
+  MediaLibraryFilter filter,
+  SortState<MediaSortField> sort,
+  MediaLibraryGrouping grouping,
+) {
+  final m = repo._db.media;
+  final d = repo._db.dives;
+  final s = repo._db.diveSites;
+  // The row's own site and equipment links, for the by-dive view's
+  // groups of media attached to no dive (issue #4149).
+  final attached = repo._db.alias(repo._db.diveSites, 'attached_site');
+  final e = repo._db.equipment;
+  final c = repo._db.diveCenters;
+
+  final groupKeys = libraryGroupKeys(
+    grouping.forSort(sort.field),
+    db: repo._db,
+    dateDescending: groupsNewestFirst(sort.field, sort.direction),
+    dateKey: repo._dateKey,
+    dives: d,
+    attachedSites: attached,
+    equipment: e,
+    diveCenters: c,
+  );
+  final mode = sort.direction == SortDirection.descending
+      ? OrderingMode.desc
+      : OrderingMode.asc;
+  return _LibraryQueryParts(
+    dives: d,
+    sites: s,
+    attachedSites: attached,
+    equipment: e,
+    diveCenters: c,
+    joins: [
+      leftOuterJoin(d, d.id.equalsExp(m.diveId)),
+      leftOuterJoin(s, s.id.equalsExp(d.siteId)),
+      leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
+      leftOuterJoin(e, e.id.equalsExp(m.equipmentId)),
+      leftOuterJoin(c, c.id.equalsExp(m.diveCenterId)),
+    ],
+    groupKeys: groupKeys,
+    where: repo._baseWhere(diverId, filter),
+    orderBy: [
+      for (final key in groupKeys) key.ordering,
+      OrderingTerm(expression: repo._sortExpression(sort.field), mode: mode),
+      OrderingTerm(expression: m.id, mode: mode),
+    ],
+  );
+}
+
 /// Reads the scrubber index: [parts]' rows in [parts]' order, with only the
 /// columns the labels read, so a library of tens of thousands stays one
 /// light query.
