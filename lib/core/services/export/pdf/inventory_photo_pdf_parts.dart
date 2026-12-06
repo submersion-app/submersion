@@ -73,7 +73,8 @@ pw.Widget inventoryCoverCell(
 /// when no printed item has a photo.
 ///
 /// Each row of photos is its own widget, so the page may break between two
-/// rows; an item's heading is kept with its first row.
+/// rows; an item's heading is kept with its first row in an
+/// [pw.Inseparable], since a [pw.Column] alone may be split across pages.
 List<pw.Widget> inventoryPhotoSection({
   required AppLocalizations l10n,
   required InventoryReport report,
@@ -89,9 +90,20 @@ List<pw.Widget> inventoryPhotoSection({
           (row: row, photos: photos),
     ];
     if (shown.isEmpty) continue;
-    widgets.add(groupHeading(groupTitle(group), null));
-    for (final entry in shown) {
-      widgets.addAll(_itemBlock(l10n, entry.row, entry.photos, images));
+    for (final (index, entry) in shown.indexed) {
+      widgets.addAll(
+        _itemBlock(
+          l10n,
+          entry.row,
+          entry.photos,
+          images,
+          // The group's heading rides with its first item, so it is never
+          // left alone at the foot of a page.
+          groupHeading: index == 0
+              ? groupHeading(groupTitle(group), null)
+              : null,
+        ),
+      );
     }
   }
   if (widgets.isEmpty) return const [];
@@ -111,8 +123,9 @@ List<pw.Widget> _itemBlock(
   AppLocalizations l10n,
   ReportRow row,
   InventoryItemPhotos photos,
-  InventoryPdfImages images,
-) {
+  InventoryPdfImages images, {
+  pw.Widget? groupHeading,
+}) {
   final item = row.item;
   final make = [
     ?item.brand,
@@ -158,9 +171,11 @@ List<pw.Widget> _itemBlock(
       ),
   ];
   return [
-    pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [heading, rows.first],
+    pw.Inseparable(
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [?groupHeading, heading, rows.first],
+      ),
     ),
     ...rows.skip(1),
     if (photos.leftOut > 0)

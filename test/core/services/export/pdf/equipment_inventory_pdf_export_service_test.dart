@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/export/pdf/equipment_inventory_pdf_export_service.dart';
 import 'package:submersion/core/services/export/pdf/equipment_report_pdf_parts.dart';
+import 'package:submersion/core/services/export/pdf/inventory_photo_pdf_parts.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_location
 import 'package:submersion/features/equipment/domain/reports/inventory_photos.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../../../helpers/pdf_roboto.dart';
 import '../../../../helpers/pdf_text.dart';
@@ -335,6 +337,30 @@ void main() {
       expect(section, contains('Primary regulator'));
       expect(section, contains('Apeks XTX50'));
       expect(section, contains('SN-4471'));
+    });
+
+    test('a heading never leaves its first photos', () {
+      final wing = _item('Wing', serial: 'HC-30-552');
+      final report = _report([
+        reg,
+        wing,
+      ]).withPhotos({reg.id: _photos(4), wing.id: _photos(1)});
+      final section = inventoryPhotoSection(
+        l10n: AppLocalizationsEn(),
+        report: report,
+        groupTitle: (group) => 'Group',
+        images: InventoryPdfImages(),
+      );
+
+      // The title, then per item an unsplittable block (the group heading
+      // rides in the first one) and its further rows. Nothing else stands
+      // alone where the page could break under it.
+      expect(section.whereType<pw.Inseparable>(), hasLength(2));
+      expect(
+        section.skip(1).first,
+        isA<pw.Inseparable>(),
+        reason: 'the group heading rides with its first item',
+      );
     });
   });
 }
