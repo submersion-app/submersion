@@ -251,5 +251,14 @@ void main() {
       expect(TileLoadRetrier.shouldRetry(refused(403)), isFalse);
       expect(TileLoadRetrier.shouldRetry(refused(429)), isFalse);
     });
+
+    test('refusals through the network provider count too (the web)', () {
+      NetworkImageLoadException overNetwork(int status) =>
+          NetworkImageLoadException(statusCode: status, uri: Uri());
+
+      expect(TileLoadRetrier.shouldRetry(overNetwork(404)), isFalse);
+      expect(TileLoadRetrier.shouldRetry(overNetwork(429)), isFalse);
+      expect(TileLoadRetrier.shouldRetry(overNetwork(503)), isTrue);
+    });
   });
 }

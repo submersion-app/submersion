@@ -55,14 +55,20 @@ class TileLoadRetrier {
 
   /// Whether [error] may pass: a server that refused the tile (any 4xx but
   /// a request timeout) answers the same way again, and one that limits the
-  /// client (429) would only be pressed harder.
+  /// client (429) would only be pressed harder. The status comes from the
+  /// caching provider's error, or from flutter_map's network provider's
+  /// where there is no cache (the web).
   static bool shouldRetry(Object error) {
-    if (error is! FMTCBrowsingError) return true;
-    final status = error.response?.statusCode;
-    if (error.type != FMTCBrowsingErrorType.negativeFetchResponse ||
-        status == null) {
-      return true;
-    }
+    final status = switch (error) {
+      FMTCBrowsingError(
+        type: FMTCBrowsingErrorType.negativeFetchResponse,
+        :final response,
+      ) =>
+        response?.statusCode,
+      NetworkImageLoadException(:final statusCode) => statusCode,
+      _ => null,
+    };
+    if (status == null) return true;
     return status < 400 || status >= 500 || status == 408;
   }
 

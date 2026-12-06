@@ -25,11 +25,15 @@ const double kNoaaChartMinZoom = 8;
 /// Seamarks from [kSeamarkMinZoom] in, with no upper limit: past
 /// OpenSeaMap's last zoom the layer stretches it, so it never vanishes before
 /// the map stops zooming.
-TileLayer seamarkTileLayer() => TileLayer(
+///
+/// [errorTileCallback] is the map's tile retrier (issue #5442).
+TileLayer seamarkTileLayer({ErrorTileCallBack? errorTileCallback}) => TileLayer(
   urlTemplate: kSeamarkUrlTemplate,
   userAgentPackageName: 'app.submersion',
   minZoom: kSeamarkMinZoom,
   maxNativeZoom: _seamarkMaxNativeZoom,
+  errorTileCallback: errorTileCallback,
+  evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
   tileProvider: TileCacheService.instance.tileProviderFor(
     urlTemplate: kSeamarkUrlTemplate,
   ),
@@ -49,19 +53,26 @@ const double kNoaaChartOverDepthOpacity = 0.6;
 /// whole layer is composited at once, so tiles overlapping mid-zoom never
 /// darken, and the tile layer is built once and handed down as a child, so
 /// following the camera rebuilds only the opacity, never the tiles.
-Widget noaaChartTileLayer({required DepthUnit unit, required bool overDepth}) =>
-    _NoaaChartOpacity(
-      overDepth: overDepth,
-      child: TileLayer(
-        wmsOptions: noaaChartWmsOptions(unit: unit),
-        userAgentPackageName: 'app.submersion',
-        minZoom: kNoaaChartMinZoom,
-        maxNativeZoom: kNoaaChartMaxNativeZoom,
-        tileProvider: TileCacheService.instance.tileProviderFor(
-          urlTemplate: noaaChartCacheKey(unit),
-        ),
-      ),
-    );
+///
+/// [errorTileCallback] is the map's tile retrier (issue #5442).
+Widget noaaChartTileLayer({
+  required DepthUnit unit,
+  required bool overDepth,
+  ErrorTileCallBack? errorTileCallback,
+}) => _NoaaChartOpacity(
+  overDepth: overDepth,
+  child: TileLayer(
+    wmsOptions: noaaChartWmsOptions(unit: unit),
+    userAgentPackageName: 'app.submersion',
+    minZoom: kNoaaChartMinZoom,
+    maxNativeZoom: kNoaaChartMaxNativeZoom,
+    errorTileCallback: errorTileCallback,
+    evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
+    tileProvider: TileCacheService.instance.tileProviderFor(
+      urlTemplate: noaaChartCacheKey(unit),
+    ),
+  ),
+);
 
 class _NoaaChartOpacity extends StatelessWidget {
   const _NoaaChartOpacity({required this.overDepth, required this.child});

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/retry.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -392,7 +393,8 @@ class TileCacheService {
   TileProvider tileProviderFor({required String urlTemplate}) => isInitialized
       ? getTileProvider(urlTemplate: urlTemplate)
       : NetworkTileProvider(
-          httpClient: _httpClientFor(urlTemplate),
+          // Retries a transient 5xx as flutter_map's own client does.
+          httpClient: RetryClient(_httpClientFor(urlTemplate)),
           abortObsoleteRequests: false,
         );
 
@@ -486,8 +488,10 @@ class TileCacheService {
         ' cause=${original.runtimeType}: ${_describeError(original)}',
       );
     }
-    // An offline miss is expected; anything else is a real problem.
-    if (error.type == FMTCBrowsingErrorType.noConnectionDuringFetch) {
+    // An offline miss, or a tile past its deadline on a weak network, is
+    // expected; anything else is a real problem.
+    if (error.type == FMTCBrowsingErrorType.noConnectionDuringFetch ||
+        original is TimeoutException) {
       _log.info(details.toString());
     } else {
       _log.warning(details.toString());

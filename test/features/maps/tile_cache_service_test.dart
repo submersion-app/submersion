@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -348,6 +350,22 @@ void main() {
           contains('url=https://tile.example/4/5/6.png'),
         ),
       );
+    });
+
+    test('logs a tile past its deadline at info: a weak network', () async {
+      final entry = await logFrom(() {
+        TileCacheService.handleTileError(
+          FMTCBrowsingError(
+            type: FMTCBrowsingErrorType.unknownFetchException,
+            networkUrl: 'https://tile.example/4/5/6.png',
+            storageSuitableUID: 'uid',
+            originalError: TimeoutException('deadline'),
+          ),
+        );
+      });
+
+      expect(entry.level, LogLevel.info);
+      expect(entry.message, contains('TimeoutException'));
     });
 
     test(

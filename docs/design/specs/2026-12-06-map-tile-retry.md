@@ -67,7 +67,12 @@ two things together left a hole there permanently:
 | A map style switch | The attempt count belongs to the tile's image provider; a pending retry for the old provider is dropped | Count per tile only | flutter_map reloads the same `TileImage` through a new provider; a tile that used its retries offline would otherwise get none under the new style, and an old timer would reload a tile that already loaded. |
 | Abort a timed-out request | Not in this change | Abort through `cancelLoading` or an abortable request | `TimeoutHttpClient` abandons rather than aborts, as it does for every caller; the OS ends the socket. Worth its own change to `TimeoutHttpClient` if it shows up. |
 | Aborted shared loads | Never abort (`abortObsoleteRequests: false`) | Give each map its own provider key; patch flutter_map | The abort is what poisons a shared load. A request for a tile already off screen finishes and fills the cache, which the FMTC provider on native platforms has always done anyway (it does not support cancelling). |
-| Chart overlays (NOAA, seamarks) | Unchanged | Same retry | Transparent overlays leave no visible hole when a tile is missing; the basemap is what reads as broken. |
+| Chart overlays (NOAA, seamarks) | Same retrier and evicting strategy | Basemap only | The tile deadline now applies to them too, and a slow NOAA export that misses it would otherwise stay missing on a still map. |
+| 5xx without the cache | `RetryClient` over the deadline client | Bare deadline client | flutter_map's default provider retried transient 5xx through `RetryClient`; layers without the retrier (the geofence map) keep that. |
+| Timeouts in the debug log | Info level, like an offline miss | Warning | A weak network would otherwise fill the log with a warning per tile and retry. |
+| Browser connection queue without aborts | Accepted | Abort only on the web | The tile servers speak HTTP/2, which multiplexes requests over one connection; there is no six-per-host queue for obsolete requests to clog. |
+| Two maps retrying one shared failed tile | Accepted: the tile may be requested twice in a round | Track in-flight keys | Rare (both maps must fail the same tile) and bounded by the retry cap. |
+| A retry whose `evict` fails | Accepted: that tile gets no further retries | Schedule the next attempt without the error callback | Evicting from the ImageCache does not fail in practice; the moving-map eviction still covers it. |
 
 ## Stress test
 
@@ -93,4 +98,8 @@ two things together left a hole there permanently:
 - `submersion_map_layers_test.dart`: basemap layers carry the error callback
   and the evicting strategy.
 - `tile_cache_service_test.dart`: the browse provider's client has the tile
-  deadlines.
+  deadlines; without the cache the network provider does not abort; a
+  timed-out tile is logged at info.
+- `tile_load_retrier_test.dart` also covers 4xx refusals from flutter_map's
+  network provider (the web), and `submersion_map_layers_test.dart` the
+  chart overlays.

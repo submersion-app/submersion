@@ -19,8 +19,8 @@ export 'package:submersion/features/maps/domain/map_overlay_scope.dart';
 ///
 /// One widget for every map, so layer order, the native-zoom cap that keeps
 /// Esri Ocean placeholders out of the cache, and the rule that thumbnails
-/// show the basemap alone live in one place (issue #5356). A basemap tile
-/// that fails is loaded again a few times (issue #5442).
+/// show the basemap alone live in one place (issue #5356). A tile that
+/// fails, basemap or chart, is loaded again a few times (issue #5442).
 class SubmersionMapLayers extends ConsumerStatefulWidget {
   const SubmersionMapLayers({
     super.key,
@@ -95,8 +95,13 @@ class _SubmersionMapLayersState extends ConsumerState<SubmersionMapLayers> {
         basemap(MapTileConfig.urlTemplate(style)),
         if (labels != null) basemap(labels),
         if (overlays != MapOverlayScope.none) const DepthContoursLayer(),
-        if (noaa) noaaChartTileLayer(unit: depthUnit, overDepth: depth),
-        if (seamarks) seamarkTileLayer(),
+        if (noaa)
+          noaaChartTileLayer(
+            unit: depthUnit,
+            overDepth: depth,
+            errorTileCallback: _retrier.onTileError,
+          ),
+        if (seamarks) seamarkTileLayer(errorTileCallback: _retrier.onTileError),
       ],
     );
   }
