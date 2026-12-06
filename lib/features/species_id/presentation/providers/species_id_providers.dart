@@ -332,9 +332,9 @@ Future<void> runIdentificationLaunchSteps(ProviderContainer container) async {
   await backfillNamedCropsAtLaunch(container);
   await trimVideoCropsAtLaunch(container);
   await resumeUnfinishedScansAtLaunch(container);
-  // Species still named in a pack candidate's English name take the name
-  // for the app's language (issue #5448).
-  await renamePackSpeciesIn(container);
+  // Names republished for the installed pack, then species still named in
+  // a pack candidate's English name take the app's language's (#5448).
+  await namePackSpeciesAtLaunch(container);
 }
 
 /// Trims every video this device analysed down to the crops it keeps

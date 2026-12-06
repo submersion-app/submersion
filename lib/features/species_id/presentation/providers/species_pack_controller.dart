@@ -12,6 +12,7 @@ import 'package:submersion/features/species_id/domain/entities/vision_analysis.d
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Where the model pack stands on this device, for the settings page.
 sealed class SpeciesPackState {
@@ -97,6 +98,9 @@ final speciesPackDownloaderProvider = Provider<SpeciesPackDownloader>(
 class SpeciesPackController extends Notifier<SpeciesPackState> {
   SpeciesPackManifest? _published;
   var _cancelled = false;
+
+  /// Whether the last check read the published manifest.
+  var _fetched = false;
   final _log = LoggerService.forClass(SpeciesPackController);
 
   /// A download or install is under way: the page coming back must not
@@ -135,8 +139,10 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final store = ref.read(speciesPackStoreProvider);
     var installed = await store.installed();
     SpeciesPackManifest? published;
+    _fetched = false;
     try {
       published = await ref.read(speciesPackManifestClientProvider).fetch();
+      _fetched = true;
     } on PackDownloadException catch (e) {
       if (installed == null) {
         state = e.reason == PackDownloadFailure.unsupportedFormat
@@ -148,8 +154,8 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     _published = published;
 
     // A manifest republished for the installed pack, with only its naming
-    // levels, their precision or its credits changed, is taken in place:
-    // the files are the same, so nothing is downloaded (issue #4721).
+    // levels, their precision, its credits or its names changed, is taken
+    // in place: at most the names file is downloaded (issues #4721, #5448).
     if (installed != null &&
         published != null &&
         installed.manifest.adoptableFrom(published, engine: engineName)) {
@@ -197,6 +203,43 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       );
     }
   }
+
+  /// How often [checkInBackground] reads the published manifest.
+  static const backgroundInterval = Duration(hours: 24);
+
+  /// Checks the published pack at app start, at most once a
+  /// [backgroundInterval], when a pack is installed (issue #5448), so names
+  /// and levels republished for it arrive without the diver opening its
+  /// page. As [refresh] does, it takes a republished manifest in place and
+  /// notes a newer pack as an update; it never downloads a new pack.
+  /// Never throws.
+  Future<void> checkInBackground({DateTime Function() now = _now}) async {
+    if (_busy) return;
+    try {
+      if (await ref.read(speciesPackStoreProvider).installed() == null) {
+        return;
+      }
+      final prefs = ref.read(sharedPreferencesProvider);
+      final at = now();
+      final last = prefs.getInt(SettingsKeys.speciesPackLastCheck);
+      if (last != null &&
+          at.difference(DateTime.fromMillisecondsSinceEpoch(last)) <
+              backgroundInterval) {
+        return;
+      }
+      await refresh();
+      if (_fetched) {
+        await prefs.setInt(
+          SettingsKeys.speciesPackLastCheck,
+          at.millisecondsSinceEpoch,
+        );
+      }
+    } on Object catch (e) {
+      _log.warning('Could not check the marine life model', error: e);
+    }
+  }
+
+  static DateTime _now() => DateTime.now();
 
   /// The names file [published] lists, downloaded and verified beside
   /// [installed] when it is not the one installed (issue #5448); null when

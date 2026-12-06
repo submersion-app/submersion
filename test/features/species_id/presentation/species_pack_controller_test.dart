@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_downloader.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
@@ -24,9 +26,11 @@ class _Client extends SpeciesPackManifestClient {
 
   SpeciesPackManifest? manifest;
   Object? failure;
+  void Function()? onFetch;
 
   @override
   Future<SpeciesPackManifest?> fetch() async {
+    onFetch?.call();
     if (failure != null) throw failure!;
     return manifest;
   }
@@ -155,6 +159,7 @@ void main() {
   late _Downloader downloader;
   late _Store store;
   late _Service service;
+  late SharedPreferences prefs;
   late ProviderContainer container;
 
   ProviderContainer makeContainer() => ProviderContainer(
@@ -164,6 +169,7 @@ void main() {
       speciesPackDownloaderProvider.overrideWithValue(downloader),
       speciesPackStoreProvider.overrideWithValue(store),
       mediaIdentificationServiceProvider.overrideWithValue(service),
+      sharedPreferencesProvider.overrideWithValue(prefs),
     ],
   );
 
@@ -188,6 +194,8 @@ void main() {
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('pack_controller');
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
     engine = FakeEngine();
     client = _Client()..manifest = _manifest();
     downloader = _Downloader();
@@ -632,6 +640,72 @@ void main() {
       expect(store.adopted, 0);
       expect(store.current!.manifest.naming.levels, isEmpty);
       expect((state() as PackInstalled).updateBytes, isNull);
+    });
+  });
+
+  // Issue #5448: names reach a device that never opens the pack's page.
+  group('the background check', () {
+    final morning = DateTime.utc(2026, 12, 6, 8);
+    var fetches = 0;
+
+    setUp(() {
+      fetches = 0;
+      client.onFetch = () => fetches++;
+    });
+
+    Future<void> installPack() async {
+      await controller().refresh();
+      await controller().download();
+      fetches = 0;
+    }
+
+    test('with no pack installed fetches nothing', () async {
+      await controller().checkInBackground(now: () => morning);
+      expect(fetches, 0);
+      expect(prefs.getInt(SettingsKeys.speciesPackLastCheck), isNull);
+    });
+
+    test('checks and remembers when', () async {
+      await installPack();
+      await controller().checkInBackground(now: () => morning);
+      expect(fetches, 1);
+      expect(
+        prefs.getInt(SettingsKeys.speciesPackLastCheck),
+        morning.millisecondsSinceEpoch,
+      );
+    });
+
+    test('checks at most once a day', () async {
+      await installPack();
+      await controller().checkInBackground(now: () => morning);
+      await controller().checkInBackground(
+        now: () => morning.add(const Duration(hours: 23)),
+      );
+      expect(fetches, 1);
+      await controller().checkInBackground(
+        now: () => morning.add(const Duration(hours: 25)),
+      );
+      expect(fetches, 2);
+    });
+
+    test('a failed fetch is not remembered', () async {
+      await installPack();
+      client.failure = const PackDownloadException(PackDownloadFailure.network);
+      await controller().checkInBackground(now: () => morning);
+      expect(prefs.getInt(SettingsKeys.speciesPackLastCheck), isNull);
+    });
+
+    test('a newer pack is offered, never downloaded', () async {
+      await installPack();
+      final installs = store.installs;
+      downloader.downloaded.clear();
+      client.manifest = _manifest(version: '2026.12.1');
+
+      await controller().checkInBackground(now: () => morning);
+
+      expect(downloader.downloaded, isEmpty);
+      expect(store.installs, installs);
+      expect((state() as PackInstalled).updateBytes, isNotNull);
     });
   });
 }

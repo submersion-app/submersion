@@ -5,9 +5,21 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/services/pack_species_renamer.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 final _log = LoggerService.forClass(PackSpeciesRenamer);
+
+/// The pack's names at app start (issue #5448): the once-a-day check for a
+/// republished manifest, which brings names a device with the pack lacks,
+/// then the rename of species still named in English. Never throws.
+Future<void> namePackSpeciesAtLaunch(ProviderContainer container) async {
+  if (!marineLifeIdEnabled) return;
+  await container
+      .read(speciesPackControllerProvider.notifier)
+      .checkInBackground();
+  await renamePackSpeciesIn(container);
+}
 
 /// Renames the diver's species still named in a pack candidate's English
 /// name to its name in the app's language (issue #5448), with the
