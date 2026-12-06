@@ -438,7 +438,7 @@ class UddfExportBuilders {
         }
 
         // Tank data (complete tank information)
-        writeTankData(builder, dive);
+        writeTankData(builder, dive, includeHandSetFields: true);
 
         // Rebreather configuration (CCR/SCR data)
         UddfRebreatherWriters.writeConfiguration(builder, dive);
@@ -2068,10 +2068,16 @@ class UddfExportBuilders {
   /// [includeIdentity] false leaves out what identifies the diver's own
   /// cylinder (its name and air-integration transmitter serial), for a
   /// dives-only share without gear; the dive data is written either way.
+  ///
+  /// [includeHandSetFields] writes the values the diver set by hand (issue
+  /// #5057), for the full backup only: they say who set the values, so a
+  /// file shared with other people leaves them out, as it leaves out the
+  /// dive's own.
   static void writeTankData(
     XmlBuilder builder,
     Dive dive, {
     bool includeIdentity = true,
+    bool includeHandSetFields = false,
   }) {
     for (final tank in dive.tanks) {
       builder.element(
@@ -2147,7 +2153,9 @@ class UddfExportBuilders {
           // without them a restored dive's next re-parse or resync would
           // overwrite those values.
           final handSetFields = tank.handSetFields;
-          if (handSetFields != null && handSetFields.isNotEmpty) {
+          if (includeHandSetFields &&
+              handSetFields != null &&
+              handSetFields.isNotEmpty) {
             builder.element('handsetfields', nest: handSetFields);
           }
         },

@@ -23,11 +23,15 @@ void main() {
     tanks: tanks,
   );
 
-  List<XmlElement> tankElements(Dive dive) {
+  List<XmlElement> tankElements(Dive dive, {bool backup = true}) {
     final builder = XmlBuilder();
     builder.element(
       'root',
-      nest: () => UddfExportBuilders.writeTankData(builder, dive),
+      nest: () => UddfExportBuilders.writeTankData(
+        builder,
+        dive,
+        includeHandSetFields: backup,
+      ),
     );
     return builder
         .buildDocument()
@@ -54,6 +58,17 @@ void main() {
       '["endPressure","gasMix"]',
     );
     expect(tanks.last.findElements('handsetfields'), isEmpty);
+  });
+
+  // A shared file goes to other people: the marks say who set the values,
+  // and the dive's own marks stay out of it too.
+  test('a dives-only share writes no cylinder marks', () {
+    final tanks = tankElements(
+      makeDive([const DiveTank(id: 't1', handSetFields: '["gasMix"]')]),
+      backup: false,
+    );
+
+    expect(tanks.single.findElements('handsetfields'), isEmpty);
   });
 
   test('a backup carrying a cylinder\'s handsetfields reads it back', () async {
@@ -119,9 +134,13 @@ void main() {
             ),
           );
 
-      final dive = await DiveRepository().getDiveById('dive-1');
+      final repo = DiveRepository();
+      final dive = await repo.getDiveById('dive-1');
+      // The backup reads its dives through the list mapper.
+      final listed = await repo.getAllDives();
 
       expect(dive!.tanks.single.handSetFields, '["gasMix"]');
+      expect(listed.single.tanks.single.handSetFields, '["gasMix"]');
     });
 
     test('a restored dive keeps its cylinder marks', () async {

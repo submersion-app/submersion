@@ -218,6 +218,45 @@ void main() {
     },
   );
 
+  // A file import whose parser gave no order stored every cylinder at 0:
+  // each is numbered by its place, as the dive page numbers it.
+  test('cylinders that share an order are numbered by their place', () async {
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('back'))).write(
+      const DiveTanksCompanion(handSetFields: Value('["gasMix"]')),
+    );
+    await db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion.insert(
+            id: 'stage',
+            diveId: diveId,
+            tankOrder: const Value(0),
+            startPressure: const Value(180),
+            o2Percent: const Value(21),
+            hePercent: const Value(35),
+            handSetFields: const Value('["gasMix"]'),
+          ),
+        );
+
+    final changes = await service.previewHandSetChanges(
+      diveId: diveId,
+      diveData: {
+        'tanks': [
+          {'startPressure': 200.0, 'gasMix': const GasMix(o2: 50)},
+          {'startPressure': 180.0, 'gasMix': const GasMix(o2: 32)},
+        ],
+      },
+    );
+
+    expect(
+      [
+        for (final c in changes.cast<CylinderHandSetChange>())
+          (c.tankId, c.cylinderNumber),
+      ],
+      [('back', 1), ('stage', 2)],
+    );
+  });
+
   test('dive and cylinder changes are listed together, dive first', () async {
     await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
       const DivesCompanion(
