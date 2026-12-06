@@ -137,8 +137,9 @@ class BulkSiteEditService {
 
     final snapshot = SiteBulkEditSnapshot(
       priorRows: {for (final id in patches.keys) id: prior[id]!},
-      writtenColumns: {
-        for (final p in patches.values) ...p.toColumns(false).keys,
+      changedColumns: {
+        for (final e in patches.entries)
+          e.key: _changedColumns(prior[e.key]!, e.value),
       },
       writtenSiteIds: patches.keys.toSet(),
       tagChangedSiteIds: tagPlan.changed,
@@ -183,7 +184,13 @@ class BulkSiteEditService {
       ...s.typeChangedSiteIds,
     }.toList();
     if (touched.isEmpty) return;
-    final before = await _rows(touched);
+    // As apply does: a library site the profile may no longer edit keeps
+    // what it holds, rather than diverge from its library.
+    final editable = (await partitionEditable(
+      touched,
+      actingDiverId: actingDiverId,
+    )).editable;
+    final before = await _rows(editable);
     final live = before.keys.toList();
     final liveTags = await _existing(_db.tags, s.touchedTagIds);
     final liveTypes = await _existing(_db.siteTypes, s.touchedTypeIds);
@@ -217,7 +224,7 @@ class BulkSiteEditService {
         final row = before[id];
         final prior = s.priorRows[id];
         if (row == null || prior == null) continue;
-        final patch = _restoreFor(prior, s.writtenColumns);
+        final patch = _restoreFor(prior, s.changedColumns[id] ?? const {});
         if (!_changes(row, patch)) continue;
         await _write(id, patch, now);
         written.add(id);
@@ -308,6 +315,21 @@ class BulkSiteEditService {
       exitMethod: pick('exit_method', prior.exitMethod),
     );
   }
+
+  /// The columns of [patch] whose value differs from [row]'s.
+  static Set<String> _changedColumns(DiveSite row, DiveSitesCompanion patch) {
+    final stored = row.toColumns(false);
+    return {
+      for (final e in patch.toColumns(false).entries)
+        if (_valueOf(stored[e.key]) != _valueOf(e.value)) e.key,
+    };
+  }
+
+  static Object? _valueOf(Expression<Object>? e) => switch (e) {
+    Variable(:final value) => value,
+    Constant(:final value) => value,
+    _ => null,
+  };
 
   /// Whether [patch] would change any stored column of [row].
   static bool _changes(DiveSite row, DiveSitesCompanion patch) =>

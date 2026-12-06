@@ -18,9 +18,12 @@ import '../../../../helpers/test_database.dart';
 class _StubStamper extends LibraryEditStamper {
   final stamps = <String>[];
 
+  /// Sites whose library the profile can no longer edit.
+  final denied = <String>{};
+
   @override
   Future<bool> mayEdit(String siteId, {String? actingDiverId}) async =>
-      siteId != 'lib';
+      siteId != 'lib' && !denied.contains(siteId);
 
   @override
   Future<void> stamp(
@@ -337,6 +340,45 @@ void main() {
       await service.undo(snapshot);
       expect((await row('a')).country, 'Honduras');
       expect((await row('b')).country, 'Belize');
+    });
+
+    test('undo keeps a sync change in a column it left unchanged on a '
+        'site', () async {
+      await site('a', country: 'Mexico', countryCode: 'MX', region: 'One');
+      await site('b', country: 'Belize', countryCode: 'BZ');
+      final snapshot = await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a', 'b'],
+          scalars: DiveSitesCompanion(
+            country: Value('Mexico'),
+            region: Value('Baja'),
+          ),
+          countryChanged: true,
+        ),
+      );
+      await (db.update(db.diveSites)..where((t) => t.id.equals('a'))).write(
+        const DiveSitesCompanion(country: Value('Honduras')),
+      );
+      await service.undo(snapshot);
+      final a = await row('a');
+      expect(a.region, 'One');
+      expect(a.country, 'Honduras');
+      expect((await row('b')).country, 'Belize');
+    });
+
+    test('undo leaves a library site the profile may no longer edit', () async {
+      final stamper = _StubStamper();
+      service = BulkSiteEditService(stamper: stamper);
+      await site('ed', region: 'One', library: 'L');
+      final snapshot = await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['ed'],
+          scalars: DiveSitesCompanion(region: Value('Two')),
+        ),
+      );
+      stamper.denied.add('ed');
+      await service.undo(snapshot);
+      expect((await row('ed')).region, 'Two');
     });
 
     test('undo survives a site and a tag deleted after the edit', () async {

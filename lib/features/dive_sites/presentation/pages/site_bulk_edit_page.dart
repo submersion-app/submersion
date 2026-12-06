@@ -192,7 +192,11 @@ class _SiteBulkEditPageState extends ConsumerState<SiteBulkEditPage> {
       builder: (context, snapshot) {
         final loaded = snapshot.connectionState == ConnectionState.done;
         final failed = snapshot.hasError;
-        final count = loaded ? _editable.length : widget.siteIds.length;
+        // The selection until the editable sites are known, and when none
+        // is: the page then explains why, under the count the diver chose.
+        final count = loaded && _editable.isNotEmpty
+            ? _editable.length
+            : widget.siteIds.length;
         final canSave = loaded && !failed && _editable.isNotEmpty;
         // A save in flight finishes before the page may close, so its Undo
         // is always offered.

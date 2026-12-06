@@ -73,12 +73,17 @@ class SiteBulkEditRequest {
 }
 
 /// What a bulk site edit needs to be undone: the row of each site it
-/// wrote as it was, the columns it wrote (Drift names, such as
-/// `country_code`), and the tag and type links of the ids it touched.
+/// wrote as it was, the columns whose value it changed on each (Drift names,
+/// such as `country_code`), and the tag and type links of the ids it
+/// touched.
 class SiteBulkEditSnapshot {
   /// The rows of [writtenSiteIds] before the edit.
   final Map<String, DiveSite> priorRows;
-  final Set<String> writtenColumns;
+
+  /// Per written site, the columns whose stored value the edit changed. A
+  /// column it wrote with the value already there is not among them, so
+  /// undo never puts it back over a later change.
+  final Map<String, Set<String>> changedColumns;
 
   /// The sites whose row the edit wrote; a site it would not have changed
   /// is not among them, and undo leaves it alone.
@@ -99,7 +104,7 @@ class SiteBulkEditSnapshot {
 
   const SiteBulkEditSnapshot({
     this.priorRows = const {},
-    this.writtenColumns = const {},
+    this.changedColumns = const {},
     this.writtenSiteIds = const {},
     this.tagChangedSiteIds = const {},
     this.typeChangedSiteIds = const {},

@@ -180,6 +180,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('siteBulk_save')), findsNothing);
+    expect(find.text('Edit 1 site'), findsOneWidget);
   });
 
   testWidgets('Save with nothing switched on says so and writes nothing', (
