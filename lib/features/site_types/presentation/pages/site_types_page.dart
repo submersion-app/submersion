@@ -3,6 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/site_types/presentation/widgets/site_type_dive_types_sheet.dart';
+import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
+import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
+import 'package:submersion/features/dive_log/presentation/utils/dive_type_autofill.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
@@ -27,6 +31,24 @@ class SiteTypesPage extends ConsumerWidget {
     );
     final stats = ref.watch(siteTypeStatisticsProvider).value ?? const [];
     final siteCounts = {for (final s in stats) s.siteType.id: s.siteCount};
+    // What each type adds under the diver's mapping (issue #2026).
+    final diveTypes = ref.watch(diveTypesProvider).value;
+    final links = ref.watch(siteTypeDiveTypeLinksProvider).value;
+    String? adds(SiteTypeEntity type) {
+      if (diveTypes == null || links == null) return null;
+      final ids = mappedDiveTypeIds(
+        siteType: type,
+        diveTypes: diveTypes,
+        links: links,
+      );
+      final names = [
+        for (final t in diveTypes)
+          if (ids.contains(t.id)) t.localizedName(l10n),
+      ];
+      return names.isEmpty
+          ? l10n.siteTypes_addsNoDiveTypes
+          : l10n.siteTypes_addsDiveTypes(names.join(', '));
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -52,7 +74,13 @@ class SiteTypesPage extends ConsumerWidget {
               if (custom.isNotEmpty) ...[
                 _header(context, l10n.siteTypes_custom),
                 for (final type in custom)
-                  _tile(context, ref, type, siteCounts[type.id] ?? 0),
+                  _tile(
+                    context,
+                    ref,
+                    type,
+                    siteCounts[type.id] ?? 0,
+                    adds: adds(type),
+                  ),
                 const Divider(),
               ],
               BuiltInShowColumnHeader(
@@ -68,6 +96,7 @@ class SiteTypesPage extends ConsumerWidget {
                   type,
                   siteCounts[type.id] ?? 0,
                   isHidden: hidden.contains(type.id),
+                  adds: adds(type),
                 ),
             ],
           );
@@ -92,6 +121,7 @@ class SiteTypesPage extends ConsumerWidget {
     SiteTypeEntity type,
     int siteCount, {
     bool isHidden = false,
+    String? adds,
   }) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
@@ -108,7 +138,9 @@ class SiteTypesPage extends ConsumerWidget {
             : colorScheme.secondary,
       ),
       title: Text(type.localizedName(l10n)),
-      subtitle: Text(l10n.siteTypes_siteCount(siteCount)),
+      subtitle: Text([l10n.siteTypes_siteCount(siteCount), ?adds].join(' · ')),
+      // Which dive types the type adds (issue #2026).
+      onTap: () => showSiteTypeDiveTypesSheet(context, type),
       trailing: type.isBuiltIn
           ? BuiltInShowSwitch(
               switchKey: builtInShowSwitchKey(
