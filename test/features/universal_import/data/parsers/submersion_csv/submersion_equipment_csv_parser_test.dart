@@ -355,4 +355,65 @@ void main() {
       expect(_attr(_byName(items, 'battery'), 'color')['valueText'], 'Red');
     },
   );
+
+  // Issue #1808: a choice the row's type does not list comes back as the
+  // diver's own field, after the row's other attributes, so a `custom:` field
+  // of the same name still wins, as it does for a stray colour.
+  group('choice values the row type does not list', () {
+    EquipmentItem mounted(String id, EquipmentType type, String extra) =>
+        EquipmentItem(
+          id: id,
+          name: id,
+          type: type,
+          attributes: [
+            EquipmentAttribute(
+              id: '$id-marker',
+              equipmentId: id,
+              key: 'marker',
+              isCustom: true,
+              valueText: extra,
+            ),
+          ],
+        );
+
+    Future<List<Map<String, dynamic>>> parse(String csv) async =>
+        (await const SubmersionEquipmentCsvParser().parse(
+          _bytes(csv),
+        )).entitiesOf(ImportEntityType.equipment);
+
+    test('a naked mount stays a choice on an SPG and a custom field on a '
+        'computer', () async {
+      final csv = CsvEquipmentWriter(CsvExportUnits.metric)
+          .write([
+            mounted('spg', EquipmentType.instrument, 'a'),
+            mounted('computer', EquipmentType.computer, 'b'),
+          ])
+          .replaceAll('marker=a', 'mount=naked')
+          .replaceAll('marker=b', 'mount=naked');
+      final items = await parse(csv);
+      expect(_attr(_byName(items, 'spg'), 'mount'), {
+        'key': 'mount',
+        'isCustom': false,
+        'valueText': 'naked',
+        'valueNum': null,
+      });
+      expect(_attr(_byName(items, 'computer'), 'mount'), {
+        'key': 'mount',
+        'isCustom': true,
+        'valueText': 'naked',
+        'valueNum': null,
+      });
+    });
+
+    test(
+      'a computer row\'s own custom:mount wins over a stray choice',
+      () async {
+        final csv = CsvEquipmentWriter(CsvExportUnits.metric)
+            .write([mounted('computer', EquipmentType.computer, 'b')])
+            .replaceAll('marker=b', 'mount=naked; custom:mount=Clip');
+        final items = await parse(csv);
+        expect(_attr(_byName(items, 'computer'), 'mount')['valueText'], 'Clip');
+      },
+    );
+  });
 }

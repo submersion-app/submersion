@@ -28,7 +28,7 @@ import 'package:submersion/features/backup/presentation/providers/backup_copy_pr
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/cross_device_retention_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/quarantined_database_providers.dart';
-import 'package:submersion/features/backup/presentation/widgets/backup_advanced_section.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_storage_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -156,7 +156,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: SingleChildScrollView(child: BackupAdvancedSection()),
+            body: SingleChildScrollView(child: BackupStorageSection()),
           ),
         ),
       ),
@@ -175,6 +175,16 @@ void main() {
   bool has(String name) => cloud.bytesOf(name) != null;
 
   setUp(() => cloud = FakeCloudStorageProvider());
+
+  // Issue #5412: the rows sit under a heading that says what they are, and
+  // Password protection and set-aside databases are groups of their own on
+  // the page rather than part of this section.
+  testWidgets('heads its rows Storage and holds only them', (tester) async {
+    await pump(tester);
+    expect(find.text('Storage'), findsOneWidget);
+    expect(find.text('Advanced'), findsNothing);
+    expect(find.text('Password protection'), findsNothing);
+  });
 
   testWidgets('no switch without a cloud copy', (tester) async {
     await pump(tester, target: const NoCopy());
@@ -667,7 +677,7 @@ void main() {
       await tester.pumpAndSettle();
       // The change starts after the picker opened, so the tile was enabled.
       ProviderScope.containerOf(
-        tester.element(find.byType(BackupAdvancedSection)),
+        tester.element(find.byType(BackupStorageSection)),
       ).read(crossDeviceRetentionBusyProvider.notifier).set(true);
       await tester.tap(find.text('20').last);
       await tester.pumpAndSettle();
@@ -689,7 +699,7 @@ void main() {
       await tester.tap(find.text('5').last);
       await tester.pump();
       final busy = ProviderScope.containerOf(
-        tester.element(find.byType(BackupAdvancedSection)),
+        tester.element(find.byType(BackupStorageSection)),
       ).read(crossDeviceRetentionBusyProvider.notifier);
       busy.set(true);
       addTearDown(() => busy.set(false));

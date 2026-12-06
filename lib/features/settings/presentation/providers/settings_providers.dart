@@ -83,6 +83,13 @@ class SettingsKeys {
   static const String healthMetricsDiver = 'health_metrics_diver';
   static const String healthImportWatermark = 'health_import_watermark_ms';
   static const String healthReviewAnnounced = 'health_review_announced';
+  // Save dives to Apple Health (issue #2931), device-local: the diver the
+  // switch is bound to, and the first day it saves, as wall-clock-UTC millis.
+  static const String healthExportDiver = 'health_export_diver';
+  static const String healthExportSince = 'health_export_since_ms';
+  // Which dives this device saved to Apple Health (issue #2931): a JSON map
+  // of dive id to workout and sync version.
+  static const String healthExportRecords = 'health_export_records';
   // Device-local: remind about drafts left waiting for a download.
   static const String draftDownloadReminder = 'draft_download_reminder';
   // Firmware update checks (issue #5104), device-local: whether this device
@@ -765,6 +772,10 @@ class AppSettings implements UnitFormatterSettings {
   /// pickers (issue #4413). Ids that match no type are ignored.
   final Set<String> favouriteDiveTypeIds;
 
+  /// This diver's own order of dive types, as dive type ids (issue #5418).
+  /// Null means alphabetical by the name shown on screen.
+  final List<String>? diveTypeOrder;
+
   /// Whether synthesized ("(est.)") tank pressure lines are drawn on the dive
   /// profile at all. Off means the estimate is never built, so no legend chip,
   /// tooltip row, or chart-options entry appears for it (issue #731).
@@ -1110,6 +1121,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultShowTrim = false,
     this.defaultShowDecoZone = false,
     this.favouriteDiveTypeIds = const {},
+    this.diveTypeOrder,
     this.defaultShowEstimatedTankPressure = true,
     this.defaultShowAscentRateLine = false,
     // Notification defaults
@@ -1369,6 +1381,8 @@ class AppSettings implements UnitFormatterSettings {
     bool? defaultShowTrim,
     bool? defaultShowDecoZone,
     Set<String>? favouriteDiveTypeIds,
+    List<String>? diveTypeOrder,
+    bool clearDiveTypeOrder = false,
     bool? defaultShowEstimatedTankPressure,
     bool? defaultShowAscentRateLine,
     bool? notificationsEnabled,
@@ -1642,6 +1656,9 @@ class AppSettings implements UnitFormatterSettings {
       defaultShowTrim: defaultShowTrim ?? this.defaultShowTrim,
       defaultShowDecoZone: defaultShowDecoZone ?? this.defaultShowDecoZone,
       favouriteDiveTypeIds: favouriteDiveTypeIds ?? this.favouriteDiveTypeIds,
+      diveTypeOrder: clearDiveTypeOrder
+          ? null
+          : (diveTypeOrder ?? this.diveTypeOrder),
       defaultShowEstimatedTankPressure:
           defaultShowEstimatedTankPressure ??
           this.defaultShowEstimatedTankPressure,
@@ -2764,6 +2781,17 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     if (identical(next, s.favouriteDiveTypeIds)) return s;
     return s.copyWith(favouriteDiveTypeIds: next);
   });
+
+  /// Sets this diver's own order of dive types (issue #5418), as dive type
+  /// ids in order.
+  Future<void> setDiveTypeOrder(List<String> ids) {
+    final copy = List<String>.unmodifiable(ids);
+    return _update((s) => s.copyWith(diveTypeOrder: copy));
+  }
+
+  /// Returns the dive types to alphabetical order (issue #5418).
+  Future<void> resetDiveTypeOrder() =>
+      _update((s) => s.copyWith(clearDiveTypeOrder: true));
 
   Future<void> setApplyDefaultTankToImports(bool value) =>
       _update((s) => s.copyWith(applyDefaultTankToImports: value));

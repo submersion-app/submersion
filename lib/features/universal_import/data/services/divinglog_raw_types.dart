@@ -142,6 +142,12 @@ class DivingLogRawTank {
   /// imported volume doubles.
   final bool isDouble;
 
+  /// `Tank.SupplyType`, the cylinder's System in Dive Log (#5279), as
+  /// `DivingLogCylinderSystems` reads it. Null for the first cylinder taken
+  /// from `Logbook`, whose code is the dive's own `SupplyType`, and for a
+  /// DiveMate row, whose code lives in [diveMate].
+  final int? systemCode;
+
   /// DiveMate's extra columns, null for a Diving Log row.
   final DiveMateTankExtras? diveMate;
 
@@ -155,6 +161,7 @@ class DivingLogRawTank {
     this.o2Percent,
     this.hePercent,
     this.isDouble = false,
+    this.systemCode,
     this.diveMate,
   });
 }

@@ -4811,6 +4811,12 @@ abstract class AppLocalizations {
   /// **'History'**
   String get backup_section_history;
 
+  /// Backups page: heading above how many backups to keep, the backup folder and saving a backup file (issue #5412)
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get backup_section_storage;
+
   /// No description provided for @backup_status_lastBackup.
   ///
   /// In en, this message translates to:
@@ -6399,6 +6405,12 @@ abstract class AppLocalizations {
   /// **'IART refresher'**
   String get currencyRule_iart_refresher_name;
 
+  /// No description provided for @currencyRule_more_agencies_refresher_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresher (more agencies)'**
+  String get currencyRule_more_agencies_refresher_name;
+
   /// Name of the built-in first aid and CPR renewal currency rule
   ///
   /// In en, this message translates to:
@@ -7308,6 +7320,126 @@ abstract class AppLocalizations {
   /// **'Shared by {name}'**
   String certificationAgencies_sharedBy(String name);
 
+  /// No description provided for @certificationAgencies_group_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get certificationAgencies_group_all;
+
+  /// No description provided for @certificationAgencies_group_recreational.
+  ///
+  /// In en, this message translates to:
+  /// **'Recreational'**
+  String get certificationAgencies_group_recreational;
+
+  /// No description provided for @certificationAgencies_group_technical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical'**
+  String get certificationAgencies_group_technical;
+
+  /// No description provided for @certificationAgencies_group_cmas.
+  ///
+  /// In en, this message translates to:
+  /// **'CMAS'**
+  String get certificationAgencies_group_cmas;
+
+  /// No description provided for @certificationAgencies_group_otherAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Other agencies'**
+  String get certificationAgencies_group_otherAgencies;
+
+  /// No description provided for @certificationAgencies_group_legacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Legacy'**
+  String get certificationAgencies_group_legacy;
+
+  /// No description provided for @certificationAgencies_picker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose agency'**
+  String get certificationAgencies_picker_title;
+
+  /// No description provided for @certificationAgencies_picker_chooseAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose agencies'**
+  String get certificationAgencies_picker_chooseAgencies;
+
+  /// No description provided for @certificationAgencies_picker_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search agencies'**
+  String get certificationAgencies_picker_search;
+
+  /// No description provided for @certificationAgencies_picker_noMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No agency matches'**
+  String get certificationAgencies_picker_noMatch;
+
+  /// No description provided for @certificationAgencies_merge_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now a built-in agency.'**
+  String certificationAgencies_merge_banner(String name);
+
+  /// No description provided for @certificationAgencies_merge_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}'**
+  String certificationAgencies_merge_action(String name);
+
+  /// No description provided for @certificationAgencies_merge_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {name}?'**
+  String certificationAgencies_merge_title(String name);
+
+  /// No description provided for @certificationAgencies_merge_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{usage} will move to the built-in {name}, and this custom agency will be removed.'**
+  String certificationAgencies_merge_body(String usage, String name);
+
+  /// No description provided for @certificationAgencies_merge_bodyUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing uses this custom agency. It will be removed, and {name} is offered from now on.'**
+  String certificationAgencies_merge_bodyUnused(String name);
+
+  /// No description provided for @certificationAgencies_merge_others.
+  ///
+  /// In en, this message translates to:
+  /// **'This includes records of {names}.'**
+  String certificationAgencies_merge_others(String names);
+
+  /// No description provided for @certificationAgencies_merge_levels.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Its 1 custom certification moves to {name}.} other{Its {count} custom certifications move to {name}.}}'**
+  String certificationAgencies_merge_levels(int count, String name);
+
+  /// Between the names of other divers in the merge confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get certificationAgencies_merge_othersSeparator;
+
+  /// No description provided for @certificationAgencies_merge_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get certificationAgencies_merge_confirm;
+
+  /// No description provided for @certificationAgencies_customLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (custom)'**
+  String certificationAgencies_customLevelLabel(String name);
+
   /// No description provided for @certificationAgencies_editor_addCertification.
   ///
   /// In en, this message translates to:
@@ -7445,12 +7577,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take Photo'**
   String get certifications_edit_photo_takePhoto;
-
-  /// No description provided for @certifications_edit_snackBar_errorPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Error picking photo: {error}'**
-  String certifications_edit_snackBar_errorPhoto(Object error);
 
   /// No description provided for @certifications_edit_validation_certificationOrTitleRequired.
   ///
@@ -22276,23 +22402,11 @@ abstract class AppLocalizations {
   /// **'Built-in'**
   String get diveTypes_builtIn;
 
-  /// No description provided for @diveTypes_builtInHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Built-in Dive Types'**
-  String get diveTypes_builtInHeader;
-
   /// No description provided for @diveTypes_custom.
   ///
   /// In en, this message translates to:
   /// **'Custom'**
   String get diveTypes_custom;
-
-  /// No description provided for @diveTypes_customHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Dive Types'**
-  String get diveTypes_customHeader;
 
   /// No description provided for @diveTypes_deleteDialog_content.
   ///
@@ -22413,6 +22527,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updated \"{name}\"'**
   String diveTypes_snackbar_updated(Object name);
+
+  /// Dive Types page: screen reader label of a row's drag handle
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {name}'**
+  String diveTypes_order_dragHandle(String name);
+
+  /// Dive Types page: app bar button that returns the dive types to alphabetical order
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to alphabetical'**
+  String get diveTypes_order_reset;
+
+  /// Dive Types page: snack bar shown after the dive types return to alphabetical order
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types sorted alphabetically'**
+  String get diveTypes_order_resetDone;
+
+  /// Dive Types page: snack bar action that restores the order a reset replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get diveTypes_order_undo;
 
   /// No description provided for @divelogsImport_fetch_button.
   ///
@@ -65425,6 +65563,54 @@ abstract class AppLocalizations {
   /// **'Adds heart rate during and after each dive, overnight HRV and the sleep before it.'**
   String get settings_appleHealth_metrics_subtitle;
 
+  /// No description provided for @settings_appleHealth_export_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Save dives to Apple Health'**
+  String get settings_appleHealth_export_title;
+
+  /// No description provided for @settings_appleHealth_export_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.'**
+  String get settings_appleHealth_export_subtitle;
+
+  /// Under the Save dives to Apple Health switch: the first date saved
+  ///
+  /// In en, this message translates to:
+  /// **'Dives from {date}'**
+  String settings_appleHealth_export_since(String date);
+
+  /// No description provided for @settings_appleHealth_backfill_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Also save earlier dives'**
+  String get settings_appleHealth_backfill_title;
+
+  /// No description provided for @settings_appleHealth_backfill_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the first date to save dives from'**
+  String get settings_appleHealth_backfill_subtitle;
+
+  /// No description provided for @settings_appleHealth_backfill_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving dives to Apple Health: {done} of {total}'**
+  String settings_appleHealth_backfill_progress(int done, int total);
+
+  /// No description provided for @settings_appleHealth_backfill_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {saved}. Skipped: {skipped}.'**
+  String settings_appleHealth_backfill_done(int saved, int skipped);
+
+  /// Added after the saved and skipped counts when saving earlier dives to Apple Health, when Health refused some of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {count}.'**
+  String settings_appleHealth_backfill_failed(int count);
+
   /// Under an Apple Health switch: the diver whose dives it writes to
   ///
   /// In en, this message translates to:
@@ -65434,7 +65620,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_dataSources_appleHealth_privacy.
   ///
   /// In en, this message translates to:
-  /// **'Your health data is stored locally on this device and is never shared with third parties. Submersion only reads data from Apple HealthKit and does not write any data back to HealthKit.'**
+  /// **'Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.'**
   String get settings_dataSources_appleHealth_privacy;
 
   /// No description provided for @settings_dataSources_appleHealth_poweredBy.
@@ -70533,6 +70719,12 @@ abstract class AppLocalizations {
   /// **'HUD'**
   String get attrChoice_mount_hud;
 
+  /// Mount choice for a gauge run bare on its high-pressure hose, with no boot or console
+  ///
+  /// In en, this message translates to:
+  /// **'Naked'**
+  String get attrChoice_mount_naked;
+
   /// No description provided for @attrChoice_connectivity_ble.
   ///
   /// In en, this message translates to:
@@ -72585,6 +72777,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add heart rate from Apple Health'**
   String get diveLog_detail_menu_addHeartRate;
+
+  /// No description provided for @diveLog_appleHealth_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Submersion to save workouts in Settings > Privacy & Security > Health'**
+  String get diveLog_appleHealth_denied;
+
+  /// No description provided for @diveLog_appleHealth_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving dives to Apple Health needs iOS or iPadOS 17 or later'**
+  String get diveLog_appleHealth_unavailable;
 
   /// No description provided for @diveLog_detail_linkedIncidents.
   ///
@@ -101866,6 +102070,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favorite dive types'**
   String get settings_conflict_field_favouriteDiveTypeIds;
+
+  /// Sync conflict dialog label for the diver's own order of dive types
+  ///
+  /// In en, this message translates to:
+  /// **'Dive type order'**
+  String get settings_conflict_field_diveTypeOrder;
 
   /// Restore failed because the backup's only copy is in a cloud account the backup copy no longer goes to
   ///

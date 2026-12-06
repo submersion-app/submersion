@@ -105,6 +105,7 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
     final labelResolver = watchDiveTypeLabelResolver(ref, l10n);
     final shortLabelResolver = watchDiveTypeShortLabelResolver(ref, l10n);
     final visibility = watchDiveTypeListVisibilityPredicate(ref);
+    final typeOrder = watchDiveTypeIdOrder(ref);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,6 +132,7 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
               diveTypeLabelResolver: labelResolver,
               diveTypeShortLabelResolver: shortLabelResolver,
               diveTypeListVisibilityPredicate: visibility,
+              diveTypeIdOrder: typeOrder,
               onTap: () => _openDive(summary.id),
             ),
           ),

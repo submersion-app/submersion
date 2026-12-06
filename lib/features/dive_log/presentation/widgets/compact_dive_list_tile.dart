@@ -98,6 +98,11 @@ class CompactDiveListTile extends ConsumerWidget {
   /// (issue #1269 follow-up). When omitted, every type is shown.
   final DiveTypeListVisibilityPredicate? diveTypeListVisibilityPredicate;
 
+  /// Sorts the dive's type ids into the diver's own order of dive types for
+  /// the badge row (issue #5418). When omitted, badges keep the order the
+  /// types were added to the dive.
+  final DiveTypeIdOrder? diveTypeIdOrder;
+
   const CompactDiveListTile({
     super.key,
     required this.diveId,
@@ -128,6 +133,7 @@ class CompactDiveListTile extends ConsumerWidget {
     this.diveTypeLabelResolver,
     this.diveTypeShortLabelResolver,
     this.diveTypeListVisibilityPredicate,
+    this.diveTypeIdOrder,
   });
 
   /// Whether the configurable slots have a source to read from.
@@ -392,8 +398,9 @@ class CompactDiveListTile extends ConsumerWidget {
     final stat1HasValue = _statHasValue(stat1Field, units);
     final stat2HasValue = _statHasValue(stat2Field, units);
 
+    final storedTypeIds = summary?.diveTypeIds ?? const <String>[];
     final diveTypeLabels = [
-      for (final id in summary?.diveTypeIds ?? const <String>[])
+      for (final id in diveTypeIdOrder?.call(storedTypeIds) ?? storedTypeIds)
         if (diveTypeListVisibilityPredicate?.call(id) ?? true)
           (diveTypeShortLabelResolver ?? Dive.diveTypeDisplayName)(id),
     ];

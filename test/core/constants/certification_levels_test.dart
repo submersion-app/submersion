@@ -269,4 +269,46 @@ void main() {
       expect(CertificationLevel.fromId('Open Water'), isNull);
     });
   });
+
+  group('borrowed ladders (issue #1648)', () {
+    List<CertificationLevel> ladder(CertificationAgency a) =>
+        CertificationLevelCatalog.ladderFor(a);
+
+    test('a CMAS federation borrows the CMAS star ladder', () {
+      expect(
+        ladder(CertificationAgency.vdst),
+        ladder(CertificationAgency.cmas),
+      );
+    });
+
+    test('a technical-only agency borrows the tech ladder', () {
+      expect(
+        ladder(CertificationAgency.utd),
+        ladder(CertificationAgency.iantd),
+      );
+    });
+
+    test('anything else borrows the recreational ladder', () {
+      expect(
+        ladder(CertificationAgency.nase),
+        ladder(CertificationAgency.padi),
+      );
+      expect(ladder(CertificationAgency.hsa), ladder(CertificationAgency.padi));
+      expect(
+        ladder(CertificationAgency.dsat),
+        ladder(CertificationAgency.padi),
+      );
+    });
+
+    test('agencies with their own ladder keep it', () {
+      expect(
+        ladder(CertificationAgency.ffessm),
+        contains(CertificationLevel.ffessmN1),
+      );
+      expect(
+        ladder(CertificationAgency.gue),
+        isNot(ladder(CertificationAgency.iantd)),
+      );
+    });
+  });
 }
