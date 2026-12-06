@@ -127,6 +127,28 @@ void main() {
       expect(await tankMarks(), {'t1': '["volume"]', 't2': '["volume"]'});
     });
 
+    // A large log's selection holds more cylinders than one statement can
+    // bind, so the marks are written a chunk at a time.
+    test('marks every cylinder of a large selection', () async {
+      await db.batch((batch) {
+        batch.insertAll(db.diveTanks, [
+          for (var i = 0; i < 1000; i++)
+            DiveTanksCompanion.insert(
+              id: 'extra-$i',
+              diveId: 'd1',
+              volume: const Value(12),
+            ),
+        ]);
+      });
+
+      await setSpecs(const domain.DiveTank(id: 'spec', volume: 15), {
+        TankSpecField.volume,
+      });
+
+      final marks = (await tankMarks()).values.toSet();
+      expect(marks, {'["volume"]'});
+    });
+
     test('a value no parse writes marks nothing', () async {
       await setSpecs(const domain.DiveTank(id: 'spec', name: 'Primary'), {
         TankSpecField.name,

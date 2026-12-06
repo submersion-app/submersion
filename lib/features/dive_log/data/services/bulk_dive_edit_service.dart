@@ -47,6 +47,10 @@ class BulkDiveEditService {
 
   AppDatabase get _db => DatabaseService.instance.database;
 
+  /// Cylinder rows per [markCylinderHandSetChanges] call, well under
+  /// SQLite's bound-variable ceiling.
+  static const _markChunk = 900;
+
   /// The sets an edit puts on its dives, in the order the ops name them: a
   /// whole set, or gear added through one, as the bulk form sends it.
   static List<String> _setsAdded(BulkEditRequest req) {
@@ -509,11 +513,20 @@ class BulkDiveEditService {
           fields,
           slotRoles: slotRoles,
         );
-        await markCylinderHandSetChanges(
-          _db,
-          rowsBefore,
-          issueRowClock: _sync.issueRowClock,
-        );
+        // A chunk at a time: each call binds one variable per cylinder, and
+        // a whole large log's cylinders pass SQLite's 32,766 ceiling.
+        for (var i = 0; i < rowsBefore.length; i += _markChunk) {
+          await markCylinderHandSetChanges(
+            _db,
+            rowsBefore.sublist(
+              i,
+              i + _markChunk < rowsBefore.length
+                  ? i + _markChunk
+                  : rowsBefore.length,
+            ),
+            issueRowClock: _sync.issueRowClock,
+          );
+        }
       case WeightsOp(:final mode, :final weights):
         switch (mode) {
           case BulkCollectionMode.replace:
