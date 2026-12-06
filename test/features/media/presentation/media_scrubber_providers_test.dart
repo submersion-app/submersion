@@ -44,6 +44,10 @@ class _SeededLibraryNotifier extends StateNotifier<MediaLibraryState>
 
 class _IndexRepo implements MediaLibraryRepository {
   int reads = 0;
+  final changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> watchLibraryChanges() => changes.stream;
 
   @override
   Future<List<MediaScrubberEntry>> getScrubberIndex({
@@ -133,6 +137,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
+      addTearDown(repo.changes.close);
       container.listen(mediaScrubberIndexProvider, (_, _) {});
     }
 
@@ -172,6 +177,29 @@ void main() {
       await container.read(mediaScrubberIndexProvider.future);
       expect(repo.reads, 2);
     });
+
+    // The index lists the whole library, so a change past the loaded rows
+    // (an older photo imported, a favourite set far down) must refetch it
+    // although the loaded rows, and so the revision, stay the same.
+    test(
+      'a library change refetches the index without a new revision',
+      () async {
+        start(
+          MediaLibraryState(
+            entries: [for (var i = 0; i < 50; i++) _entry('r$i')],
+            nextCursor: const MediaLibraryCursor(sortKey: 1, id: 'r49'),
+            revision: 2,
+          ),
+        );
+        await container.read(mediaScrubberIndexProvider.future);
+        expect(repo.reads, 1);
+
+        repo.changes.add(null);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await container.read(mediaScrubberIndexProvider.future);
+        expect(repo.reads, 2);
+      },
+    );
 
     test('the index names the notifier it was read for', () async {
       start(

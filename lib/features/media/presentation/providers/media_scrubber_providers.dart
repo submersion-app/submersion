@@ -40,14 +40,12 @@ final mediaScrubberIndexRunnerProvider =
       (ref) => LatestOnlyRunner<MediaScrubberIndex>(),
     );
 
-// no-tick: refetches on every library reload via the library's revision,
-// which follows the library's own change ticks.
 /// Every row the Library shows, in its order, for the Library's scrubber
 /// (issue #5449).
 ///
-/// Refetched whenever a reload from the top changes the rows, which already
-/// covers diver, filter, sort and view changes (each builds a new notifier)
-/// and the library's table ticks. Empty for a library under
+/// Refetched on every library change tick, and whenever a reload from the
+/// top changes the loaded rows, which covers diver, filter, sort and view
+/// changes (each builds a new notifier). Empty for a library under
 /// [mediaScrubberMinEntries] photos with none left to load, and until the
 /// first page has landed (revision 0).
 final mediaScrubberIndexProvider =
@@ -70,6 +68,11 @@ final mediaScrubberIndexProvider =
       final sort = ref.read(mediaLibrarySortProvider);
       final grouping = mediaLibraryEffectiveGrouping(ref);
       final repo = ref.read(mediaLibraryRepositoryProvider);
+      // The index lists the whole library, not just the loaded rows the
+      // revision follows: a change past them (an older photo imported, a
+      // favourite set far down) must refetch it too. The runner keeps a burst
+      // of ticks to at most two reads.
+      ref.invalidateSelfWhen(repo.watchLibraryChanges());
       return ref
           .read(mediaScrubberIndexRunnerProvider)
           .run(
