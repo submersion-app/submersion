@@ -109,6 +109,10 @@ depth and duration and start later, so their gas and the extra deco count.
 | Worst-case instant | the bailout's existing worst case (most liters) is checked per cylinder | per-cylinder worst instant | one schedule per plan, same as the chart and table show |
 | Search cost | exponential + binary search in the background runner | linear minute steps | 10-15 probes instead of up to 600 |
 | Already broken | message naming the limit, no maximum | offer a shorter duration | the issue asks for the maximum; shortening is the warnings' job |
+| Breach elsewhere in the plan | also "already exceeded", naming the limit and cylinder | ignore breaches the segment does not cause | a plan that already breaks a limit has no safe maximum; the message says where |
+| Usable bailout gas | summed per cylinder, each floored at 0 | total less every cylinder's reserve | a cylinder already below its reserve must not take gas from the others |
+| Stale bailout result | its issues join the warnings only while current | keep the last result's issues | a warning the plan as it stands may no longer have |
+| Level in feet | a depth left at the start depth as displayed saves the exact start depth | exact metre comparison | 100 ft is 30.48 m; whole-foot rounding would turn a level leg into a slow ascent |
 
 ## Stress test
 
