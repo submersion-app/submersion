@@ -44,7 +44,7 @@
   - `tapping it while ticked does nothing` : counter == 0.
   - `uses the French label` with `locale: Locale('fr')`: `find.text('Tous')`.
 - [ ] **Step 2: Run** `flutter test test/shared/widgets/all_filter_chip_test.dart`. Expected: FAIL, file does not exist.
-- [ ] **Step 3: Add the key** `common_filter_all` beside `common_action_*` keys in `app_en.arb` with an `@` description ("Leading chip of a multi-select filter row; ticked when the row filters nothing, tapping it clears the row"), and translations: ar الكل, de Alle, es Todos, fr Tous, he הכל, hu Mind, it Tutti, ja すべて, nl Alle, pt Todos, zh 全部 (check each against the locale's existing `*_filter_all` values and match them). Then `flutter gen-l10n`.
+- [ ] **Step 3: Add the key** `common_filter_all` beside `common_action_*` keys in `app_en.arb` with an `@` description ("Leading chip of a multi-select filter row; ticked when the row filters nothing, tapping it clears the row"), and translations: ar الكل, de Alle, es Todos, fr Tous, he הכול, hu Összes, it Tutti, ja すべて, nl Alle, pt Todos, zh 全部 (check each against the locale's existing `*_filter_all` values and match them). Then `flutter gen-l10n`.
 - [ ] **Step 4: Implement** `AllFilterChip`: a `FilterChip` whose `onSelected: (on) { if (on) onClear(); }`.
 - [ ] **Step 5: Run** the test file. Expected: PASS.
 - [ ] **Step 6: Commit** `feat(shared): add an All chip for multi-select filter rows`.
