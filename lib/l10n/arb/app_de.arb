@@ -19066,6 +19066,7 @@
   "preDive_start_allTemplatesHidden": "Alle Checklisten sind ausgeblendet. Unter {path} wieder einblenden.",
   "settings_conflict_field_hiddenBuiltInIds": "Ausgeblendete integrierte Einträge",
   "settings_conflict_field_favouriteDiveTypeIds": "Favorisierte Tauchgangstypen",
+  "settings_conflict_field_diveTypeOrder": "Reihenfolge der Tauchgangstypen",
   "backup_restore_copyInOtherAccount": "Die einzige Kopie dieser Sicherung liegt in einem anderen Konto. Wähle dieses Konto für die Sicherungskopie und versuche es erneut.",
   "settings_accounts_usage_backups": "Sicherungskopien",
   "settings_backups_copyStops": "Sicherungen erstellen dann keine Kopie mehr außerhalb dieses Geräts.",

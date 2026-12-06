@@ -102059,6 +102059,12 @@ abstract class AppLocalizations {
   /// **'Favorite dive types'**
   String get settings_conflict_field_favouriteDiveTypeIds;
 
+  /// Sync conflict dialog label for the diver's own order of dive types
+  ///
+  /// In en, this message translates to:
+  /// **'Dive type order'**
+  String get settings_conflict_field_diveTypeOrder;
+
   /// Restore failed because the backup's only copy is in a cloud account the backup copy no longer goes to
   ///
   /// In en, this message translates to:

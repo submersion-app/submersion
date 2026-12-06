@@ -64912,6 +64912,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Kedvenc merülés típusok';
 
   @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Merülés típusok sorrendje';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'A biztonsági mentés egyetlen másolata egy másik fiókban van. Válassza azt a fiókot a mentés másolatához, majd próbálja újra.';
 

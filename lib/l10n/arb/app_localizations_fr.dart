@@ -65401,6 +65401,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Types de plongée favoris';
 
   @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Ordre des types de plongée';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'La seule copie de cette sauvegarde se trouve dans un autre compte. Choisissez ce compte pour la copie des sauvegardes, puis réessayez.';
 

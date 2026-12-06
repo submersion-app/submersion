@@ -535,5 +535,11 @@ extension RungsFromV340 on AppDatabase {
     // main holds 416.
     if (from < 417) await _assertMediaDiveCenterIdColumn();
     if (from < 417) await reportProgress();
+
+    // v420 (issue #5418): diver_settings.dive_type_order, each diver's own
+    // order of dive types. Nullable column, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 420) await _assertDiveTypeOrderColumn();
+    if (from < 420) await reportProgress();
   }
 }

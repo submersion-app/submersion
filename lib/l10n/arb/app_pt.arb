@@ -18927,6 +18927,7 @@
   "preDive_start_allTemplatesHidden": "Todas as listas de verificação estão ocultas. Mostre uma novamente em {path}.",
   "settings_conflict_field_hiddenBuiltInIds": "Entradas integradas ocultas",
   "settings_conflict_field_favouriteDiveTypeIds": "Tipos de mergulho favoritos",
+  "settings_conflict_field_diveTypeOrder": "Ordem dos tipos de mergulho",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Cilindros não marcados são bailout",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Parada para troca de gás",

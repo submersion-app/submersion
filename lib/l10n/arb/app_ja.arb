@@ -19065,6 +19065,7 @@
   "preDive_start_allTemplatesHidden": "すべてのチェックリストが非表示になっています。{path}で再表示できます。",
   "settings_conflict_field_hiddenBuiltInIds": "非表示の組み込み項目",
   "settings_conflict_field_favouriteDiveTypeIds": "お気に入りのダイブの種類",
+  "settings_conflict_field_diveTypeOrder": "ダイブタイプの順序",
   "backup_restore_copyInOtherAccount": "このバックアップの唯一のコピーは別のアカウントにあります。バックアップコピー用にそのアカウントを選択してから、もう一度お試しください。",
   "settings_accounts_usage_backups": "バックアップのコピー",
   "settings_backups_copyStops": "バックアップはこのデバイス外へのコピーを作成しなくなります。",

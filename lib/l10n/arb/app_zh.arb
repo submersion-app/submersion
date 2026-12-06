@@ -18927,6 +18927,7 @@
   "preDive_start_allTemplatesHidden": "所有检查清单都已隐藏。可在 {path} 中重新显示。",
   "settings_conflict_field_hiddenBuiltInIds": "已隐藏的内置项目",
   "settings_conflict_field_favouriteDiveTypeIds": "收藏的潜水类型",
+  "settings_conflict_field_diveTypeOrder": "潜水类型顺序",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "未勾选的气瓶是 bailout",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "换气停留",

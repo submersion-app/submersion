@@ -18927,6 +18927,7 @@
   "preDive_start_allTemplatesHidden": "Tutte le checklist sono nascoste. Mostrane di nuovo una in {path}.",
   "settings_conflict_field_hiddenBuiltInIds": "Voci integrate nascoste",
   "settings_conflict_field_favouriteDiveTypeIds": "Tipi di immersione preferiti",
+  "settings_conflict_field_diveTypeOrder": "Ordine dei tipi di immersione",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Le bombole non selezionate sono bailout",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Sosta per cambio gas",

@@ -18927,6 +18927,7 @@
   "preDive_start_allTemplatesHidden": "Todas las listas de verificación están ocultas. Vuelve a mostrar una en {path}.",
   "settings_conflict_field_hiddenBuiltInIds": "Entradas integradas ocultas",
   "settings_conflict_field_favouriteDiveTypeIds": "Tipos de inmersión favoritos",
+  "settings_conflict_field_diveTypeOrder": "Orden de los tipos de inmersión",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Las botellas sin marcar son bailout",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Parada de cambio de gas",

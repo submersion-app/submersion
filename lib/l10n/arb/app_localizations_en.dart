@@ -64288,6 +64288,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Favorite dive types';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'Dive type order';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'This backup\'s only copy is in another account. Choose that account for the backup copy, then try again.';
 

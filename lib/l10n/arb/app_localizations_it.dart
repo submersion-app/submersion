@@ -65288,6 +65288,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Tipi di immersione preferiti';
 
   @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Ordine dei tipi di immersione';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'L\'unica copia di questo backup si trova in un altro account. Scegli quell\'account per la copia dei backup, poi riprova.';
 

@@ -61271,6 +61271,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_favouriteDiveTypeIds => '收藏的潜水类型';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => '潜水类型顺序';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       '此备份的唯一副本在另一个账户中。请将该账户设为备份副本的存放位置，然后重试。';
 

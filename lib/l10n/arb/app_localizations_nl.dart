@@ -64884,6 +64884,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Favoriete duiktypes';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'Volgorde van duiktypes';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'De enige kopie van deze back-up staat in een ander account. Kies dat account voor de back-upkopie en probeer het opnieuw.';
 

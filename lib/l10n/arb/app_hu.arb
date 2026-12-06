@@ -18927,6 +18927,7 @@
   "preDive_start_allTemplatesHidden": "Minden ellenőrzőlista el van rejtve. Jelenítsen meg újra egyet itt: {path}.",
   "settings_conflict_field_hiddenBuiltInIds": "Elrejtett beépített elemek",
   "settings_conflict_field_favouriteDiveTypeIds": "Kedvenc merülés típusok",
+  "settings_conflict_field_diveTypeOrder": "Merülés típusok sorrendje",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "A nem jelölt palackok bailout",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Gázváltási megállás",

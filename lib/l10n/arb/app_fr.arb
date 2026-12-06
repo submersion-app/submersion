@@ -18927,6 +18927,7 @@
   "preDive_start_allTemplatesHidden": "Toutes les checklists sont masquées. Réaffichez-en une dans {path}.",
   "settings_conflict_field_hiddenBuiltInIds": "Entrées intégrées masquées",
   "settings_conflict_field_favouriteDiveTypeIds": "Types de plongée favoris",
+  "settings_conflict_field_diveTypeOrder": "Ordre des types de plongée",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Les blocs non cochés sont du bailout",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Arrêt de changement de gaz",

@@ -62605,6 +62605,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_favouriteDiveTypeIds => 'お気に入りのダイブの種類';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'ダイブタイプの順序';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'このバックアップの唯一のコピーは別のアカウントにあります。バックアップコピー用にそのアカウントを選択してから、もう一度お試しください。';
 

@@ -18927,6 +18927,7 @@
   "preDive_start_allTemplatesHidden": "Alle checklists zijn verborgen. Toon er weer een via {path}.",
   "settings_conflict_field_hiddenBuiltInIds": "Verborgen ingebouwde items",
   "settings_conflict_field_favouriteDiveTypeIds": "Favoriete duiktypes",
+  "settings_conflict_field_diveTypeOrder": "Volgorde van duiktypes",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "Niet-aangevinkte flessen zijn bailout",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Stop bij gaswissel",

@@ -65255,6 +65255,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Tipos de mergulho favoritos';
 
   @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Ordem dos tipos de mergulho';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'A única cópia deste backup está em outra conta. Escolha essa conta para a cópia do backup e tente novamente.';
 

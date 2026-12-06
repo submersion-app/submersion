@@ -66266,6 +66266,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'أنواع الغوص المفضلة';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'ترتيب أنواع الغوص';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'النسخة الوحيدة من هذه النسخة الاحتياطية موجودة في حساب آخر. اختر ذلك الحساب لنسخة النسخ الاحتياطي، ثم حاول مرة أخرى.';
 

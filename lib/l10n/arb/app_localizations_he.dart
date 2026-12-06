@@ -63926,6 +63926,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'סוגי צלילה מועדפים';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'סדר סוגי הצלילה';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'העותק היחיד של הגיבוי הזה נמצא בחשבון אחר. בחרו בחשבון הזה לעותק הגיבוי ונסו שוב.';
 

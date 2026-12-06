@@ -65329,6 +65329,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tipos de inmersión favoritos';
 
   @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Orden de los tipos de inmersión';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'La única copia de esta copia de seguridad está en otra cuenta. Elija esa cuenta para la copia de seguridad y vuelva a intentarlo.';
 

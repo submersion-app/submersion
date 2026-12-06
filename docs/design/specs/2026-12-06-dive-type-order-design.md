@@ -128,8 +128,9 @@ built-ins stay in the list in their place, as today.
 ## Storage and sync
 
 - Column `diver_settings.dive_type_order`, `TEXT`, nullable, added in the next
-  schema rung (v418) with the usual `before_open` backstop beside the v371
-  one in `before_open_settings_columns.dart`. No backfill: null already means
+  schema rung (v420; open work already claims 418 and 419) with the usual
+  `before_open` backstop beside the v371 one in
+  `before_open_settings_columns.dart`. No backfill: null already means
   alphabetical.
 - `AppSettings.diveTypeOrder` (`List<String>?`), encoded and decoded in
   `DiverSettingsRepository` alongside `favouriteDiveTypeIds`.

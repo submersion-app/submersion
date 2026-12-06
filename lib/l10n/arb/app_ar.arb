@@ -18927,6 +18927,7 @@
   "preDive_start_allTemplatesHidden": "جميع قوائم التحقق مخفية. أظهر واحدة مجددًا من {path}.",
   "settings_conflict_field_hiddenBuiltInIds": "العناصر المضمنة المخفية",
   "settings_conflict_field_favouriteDiveTypeIds": "أنواع الغوص المفضلة",
+  "settings_conflict_field_diveTypeOrder": "ترتيب أنواع الغوص",
   "divePlanner_field_diluentGas": "Diluent",
   "divePlanner_field_diluentGasHint": "الأسطوانات غير المحددة هي bailout",
   "divePlanner_gasOptions_gasSwitchStopSeconds": "توقف تبديل الغاز",

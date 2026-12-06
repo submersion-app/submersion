@@ -65140,6 +65140,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Favorisierte Tauchgangstypen';
 
   @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Reihenfolge der Tauchgangstypen';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'Die einzige Kopie dieser Sicherung liegt in einem anderen Konto. Wähle dieses Konto für die Sicherungskopie und versuche es erneut.';
 

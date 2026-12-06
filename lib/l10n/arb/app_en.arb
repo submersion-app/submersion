@@ -38861,6 +38861,8 @@
   "@settings_conflict_field_hiddenBuiltInIds": {"description": "Sync conflict dialog label for the built-in dive types, roles, site types, service types and checklists a diver hid from the pickers"},
   "settings_conflict_field_favouriteDiveTypeIds": "Favorite dive types",
   "@settings_conflict_field_favouriteDiveTypeIds": {"description": "Sync conflict dialog label for the dive types a diver starred to list first in the pickers"},
+  "settings_conflict_field_diveTypeOrder": "Dive type order",
+  "@settings_conflict_field_diveTypeOrder": {"description": "Sync conflict dialog label for the diver's own order of dive types"},
   "backup_restore_copyInOtherAccount": "This backup's only copy is in another account. Choose that account for the backup copy, then try again.",
   "@backup_restore_copyInOtherAccount": {"description": "Restore failed because the backup's only copy is in a cloud account the backup copy no longer goes to"},
   "settings_accounts_usage_backups": "Backup copies",
