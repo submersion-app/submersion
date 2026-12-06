@@ -13645,6 +13645,118 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => 'Fusionner la sélection';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'Modifier';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Modifier $count sites',
+      one: 'Modifier $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Types et étiquettes';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Mise à l\'eau et sortie';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Aucun';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites de bibliothèque non modifiables sont ignorés',
+      one: '$count site de bibliothèque non modifiable est ignoré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Aucun de ces sites ne peut être modifié ici : ils appartiennent à une bibliothèque de sites partagée en lecture seule pour vous.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Activez un champ pour le modifier sur tous les sites.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Appliquer les modifications ?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Appliquer';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$field : $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'Effacer $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsChange(
+    String field,
+    String mode,
+    String methods,
+  ) {
+    return '$field : $mode $methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ajout aux $count sites',
+      one: 'Ajout à $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retrait des $count sites',
+      one: 'Retrait de $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Aucun sur les sites sélectionnés pour l\'instant';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites mis à jour',
+      one: '$count site mis à jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Impossible d\'enregistrer les modifications. Réessayez.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Impossible de charger les sites sélectionnés.';
+
+  @override
   String get diveSites_list_sort_title => 'Trier les sites';
 
   @override

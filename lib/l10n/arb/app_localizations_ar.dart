@@ -13856,6 +13856,136 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => 'دمج المحدد';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'تعديل';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعديل $count موقع',
+      many: 'تعديل $count موقعًا',
+      few: 'تعديل $count مواقع',
+      two: 'تعديل موقعين',
+      one: 'تعديل موقع واحد',
+      zero: 'تعديل $count موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'الأنواع والوسوم';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'الدخول والخروج';
+
+  @override
+  String get diveSites_bulkEdit_none => 'لا شيء';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيتم تخطي $count موقع مكتبة لا يمكنك تعديلها',
+      many: 'سيتم تخطي $count موقعًا من مواقع المكتبة لا يمكنك تعديلها',
+      few: 'سيتم تخطي $count مواقع مكتبة لا يمكنك تعديلها',
+      two: 'سيتم تخطي موقعي مكتبة لا يمكنك تعديلهما',
+      one: 'سيتم تخطي موقع مكتبة واحد لا يمكنك تعديله',
+      zero: 'لا توجد مواقع مكتبة يتعذر عليك تعديلها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'لا يمكن تعديل أي من هذه المواقع هنا: فهي تنتمي إلى مكتبة مواقع مشتركة يمكنك قراءتها فقط.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'فعّل حقلًا لتغييره في كل المواقع.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'تطبيق التغييرات؟';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'تطبيق';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return 'تعيين $field إلى $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'مسح $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsChange(
+    String field,
+    String mode,
+    String methods,
+  ) {
+    return '$field: $mode $methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إضافة إلى $count موقع',
+      many: 'إضافة إلى $count موقعًا',
+      few: 'إضافة إلى $count مواقع',
+      two: 'إضافة إلى موقعين',
+      one: 'إضافة إلى موقع واحد',
+      zero: 'إضافة إلى $count موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إزالة من $count موقع',
+      many: 'إزالة من $count موقعًا',
+      few: 'إزالة من $count مواقع',
+      two: 'إزالة من موقعين',
+      one: 'إزالة من موقع واحد',
+      zero: 'إزالة من $count موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'لا يوجد شيء في المواقع المحددة بعد';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديث $count موقع',
+      many: 'تم تحديث $count موقعًا',
+      few: 'تم تحديث $count مواقع',
+      two: 'تم تحديث موقعين',
+      one: 'تم تحديث موقع واحد',
+      zero: 'لم يتم تحديث أي موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed => 'تعذر حفظ التغييرات. حاول مرة أخرى.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed => 'تعذر تحميل المواقع المحددة.';
+
+  @override
   String get diveSites_list_sort_title => 'ترتيب المواقع';
 
   @override

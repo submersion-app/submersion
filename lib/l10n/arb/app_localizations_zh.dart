@@ -12925,6 +12925,108 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => '合并所选';
 
   @override
+  String get diveSites_list_selection_editTooltip => '编辑';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '编辑 $count 个潜水地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => '类型和标签';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => '入水和出水';
+
+  @override
+  String get diveSites_bulkEdit_none => '无';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '将跳过 $count 个你无法编辑的库潜水地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped => '这些潜水地点都无法在此编辑：它们属于你只能查看的共享地点库。';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave => '打开某个字段即可在所有潜水地点上更改它。';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => '应用更改？';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => '应用';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '将$field设为$value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '清除$field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsChange(
+    String field,
+    String mode,
+    String methods,
+  ) {
+    return '$field：$mode $methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '添加到全部 $count 个潜水地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从全部 $count 个潜水地点移除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty => '所选潜水地点上还没有';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $count 个潜水地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed => '无法保存更改，请重试。';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed => '无法加载所选潜水地点。';
+
+  @override
   String get diveSites_list_sort_title => '排序潜水点';
 
   @override

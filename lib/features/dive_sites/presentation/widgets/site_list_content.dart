@@ -425,6 +425,14 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     }
   }
 
+  /// Opens the bulk edit page for the checked sites (issue #1973).
+  Future<BulkActionOutcome> _openBulkEdit() async {
+    final ids = _selectedIds.toList();
+    if (ids.isEmpty) return BulkActionOutcome.cancelled;
+    await context.pushNamed('bulkEditSites', extra: ids);
+    return BulkActionOutcome.completed;
+  }
+
   Future<BulkActionOutcome> _startMerge() async {
     // A merge destroys every site but the first (issue #2594): another
     // profile's shared site may only be the survivor, so at most one fits.
@@ -1374,6 +1382,15 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     final multipleDivers =
         (ref.watch(allDiversProvider).value?.length ?? 0) >= 2;
     return [
+      // Every selected site at once (issue #1973). First, so the phone bar
+      // keeps it inline beside Merge.
+      BulkAction(
+        id: 'edit',
+        icon: Icons.edit,
+        label: context.l10n.diveSites_list_selection_editTooltip,
+        minCount: 1,
+        onInvoke: _openBulkEdit,
+      ),
       BulkAction(
         id: 'merge',
         icon: Icons.merge_type,

@@ -13574,6 +13574,118 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => 'Kijelöltek egyesítése';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'Szerkesztés';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count helyszín szerkesztése',
+      one: '$count helyszín szerkesztése',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Típusok és címkék';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Be- és kiszállás';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Nincs';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count könyvtári helyszín kimarad, mert nem szerkesztheted őket',
+      one: '$count könyvtári helyszín kimarad, mert nem szerkesztheted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Egyik helyszín sem szerkeszthető itt: egy megosztott helyszínkönyvtárhoz tartoznak, amelyet csak olvashatsz.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Kapcsolj be egy mezőt, hogy minden helyszínen módosítsd.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Alkalmazod a módosításokat?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Alkalmazás';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$field: $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$field törlése';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsChange(
+    String field,
+    String mode,
+    String methods,
+  ) {
+    return '$field: $mode $methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hozzáadás mind a(z) $count helyszínhez',
+      one: 'Hozzáadás $count helyszínhez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eltávolítás mind a(z) $count helyszínről',
+      one: 'Eltávolítás $count helyszínről',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Még nincs a kijelölt helyszíneken';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count helyszín frissítve',
+      one: '$count helyszín frissítve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Nem sikerült menteni a módosításokat. Próbáld újra.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Nem sikerült betölteni a kijelölt helyszíneket.';
+
+  @override
   String get diveSites_list_sort_title => 'Helyszínek rendezése';
 
   @override

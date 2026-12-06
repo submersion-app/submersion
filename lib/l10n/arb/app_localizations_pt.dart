@@ -13607,6 +13607,119 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => 'Mesclar selecionados';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'Editar';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Editar $count pontos',
+      one: 'Editar $count ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Tipos e tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Entrada e saída';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Nenhum';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count pontos de biblioteca que você não pode editar serão ignorados',
+      one: '$count ponto de biblioteca que você não pode editar será ignorado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Nenhum destes pontos pode ser editado aqui: eles pertencem a uma biblioteca de pontos compartilhada que você só pode ler.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Ative um campo para alterá-lo em todos os pontos.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Aplicar as alterações?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Aplicar';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return 'Definir $field como $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'Limpar $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsChange(
+    String field,
+    String mode,
+    String methods,
+  ) {
+    return '$field: $mode $methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionando a todos os $count pontos',
+      one: 'Adicionando a $count ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removendo de todos os $count pontos',
+      one: 'Removendo de $count ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Nenhum nos pontos selecionados ainda';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos atualizados',
+      one: '$count ponto atualizado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Não foi possível salvar as alterações. Tente novamente.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Não foi possível carregar os pontos selecionados.';
+
+  @override
   String get diveSites_list_sort_title => 'Ordenar Pontos';
 
   @override

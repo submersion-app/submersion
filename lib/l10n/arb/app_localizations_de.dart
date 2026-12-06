@@ -13599,6 +13599,120 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausgewählte zusammenführen';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'Bearbeiten';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchplätze bearbeiten',
+      one: '$count Tauchplatz bearbeiten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Typen und Tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Einstieg und Ausstieg';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Keine';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Bibliotheks-Tauchplätze, die du nicht bearbeiten darfst, werden übersprungen',
+      one:
+          '$count Bibliotheks-Tauchplatz, den du nicht bearbeiten darfst, wird übersprungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Keiner dieser Tauchplätze kann hier bearbeitet werden: Sie gehören zu einer geteilten Tauchplatzbibliothek, die du nur lesen darfst.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Aktiviere ein Feld, um es auf allen Tauchplätzen zu ändern.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Änderungen übernehmen?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Übernehmen';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$field auf $value setzen';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$field leeren';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsChange(
+    String field,
+    String mode,
+    String methods,
+  ) {
+    return '$field: $mode $methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hinzufügen zu allen $count Tauchplätzen',
+      one: 'Hinzufügen zu $count Tauchplatz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Entfernen von allen $count Tauchplätzen',
+      one: 'Entfernen von $count Tauchplatz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Noch keine auf den ausgewählten Tauchplätzen';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchplätze aktualisiert',
+      one: '$count Tauchplatz aktualisiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Die ausgewählten Tauchplätze konnten nicht geladen werden.';
+
+  @override
   String get diveSites_list_sort_title => 'Tauchplätze sortieren';
 
   @override
