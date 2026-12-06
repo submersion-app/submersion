@@ -114,11 +114,32 @@ void main() {
       expect(centerMediaSchemaVersion, lessThan(heldTripMediaSchemaVersion));
     });
 
-    test('a trip-only row is held, a trip row with a site is not', () {
-      expect(isTripOnlyMediaRow({'tripId': 't1'}), isTrue);
-      expect(isHeldCandidateMediaRow({'tripId': 't1'}), isTrue);
-      expect(isTripOnlyMediaRow({'tripId': 't1', 'siteId': 's1'}), isFalse);
+    test('a trip row is held whatever else it is on, but a dive photo is '
+        'not', () {
+      // An older build sees a trip photo with a site or gear as theirs
+      // alone: it shows the photo to profiles the trip is hidden from, and
+      // its site or gear cascade deletes it.
+      expect(isTripMediaRow({'tripId': 't1'}), isTrue);
+      expect(isTripMediaRow({'tripId': 't1', 'siteId': 's1'}), isTrue);
+      expect(isTripMediaRow({'tripId': 't1', 'equipmentId': 'g1'}), isTrue);
+      expect(isTripMediaRow({'tripId': 't1', 'diveId': 'd1'}), isFalse);
+      expect(isHeldCandidateMediaRow({'tripId': 't1', 'siteId': 's1'}), isTrue);
       expect(isHeldCandidateMediaRow({'retainInLibrary': false}), isFalse);
+    });
+
+    test('an export for an older device leaves out a trip photo with a '
+        'site', () async {
+      await SiteRepository().createSite(const DiveSite(id: 's1', name: 'Pier'));
+      await addMedia('dinner', tripId: 't1');
+      await addMedia('reef', tripId: 't1', siteId: 's1');
+      await addMedia('plain', siteId: 's1');
+
+      final held = await heldMediaIdsForExport(
+        DatabaseService.instance.database,
+        holding: true,
+      );
+
+      expect(held, {'dinner', 'reef'});
     });
 
     test('a delete of a trip row needs a writer on the trip rung', () {

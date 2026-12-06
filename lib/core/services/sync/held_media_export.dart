@@ -101,9 +101,8 @@ bool olderPeersPresent(
 
 /// The media rows an export must leave out: none unless [holding]. When
 /// holding, every row kept with no dive, site or gear, every row linked
-/// only to a dive center and every row on a trip and nothing else, each
-/// recorded in [HeldMediaStore] so the release
-/// finds it.
+/// only to a dive center and every row on a trip that is on no dive, each
+/// recorded in [HeldMediaStore] so the release finds it.
 Future<Set<String>> heldMediaIdsForExport(
   AppDatabase db, {
   required bool holding,
@@ -115,12 +114,11 @@ Future<Set<String>> heldMediaIdsForExport(
       await (db.selectOnly(m)
             ..addColumns([m.id])
             ..where(
-              (m.retainInLibrary.equals(true) |
-                      m.diveCenterId.isNotNull() |
-                      m.tripId.isNotNull()) &
-                  m.diveId.isNull() &
-                  m.siteId.isNull() &
-                  m.equipmentId.isNull(),
+              ((m.retainInLibrary.equals(true) | m.diveCenterId.isNotNull()) &
+                      m.diveId.isNull() &
+                      m.siteId.isNull() &
+                      m.equipmentId.isNull()) |
+                  (m.tripId.isNotNull() & m.diveId.isNull()),
             ))
           .get();
   final ids = {for (final row in rows) row.read(m.id)!};
@@ -146,20 +144,20 @@ bool isCenterOnlyMediaRow(Map<String, dynamic> row) =>
     row['equipmentId'] == null;
 
 /// Whether a media [row], as an export reads it, is on a trip itself and on
-/// no dive, site or gear (issue #1746): a build before
-/// [heldTripMediaSchemaVersion] sees no link on it.
-bool isTripOnlyMediaRow(Map<String, dynamic> row) =>
-    row['tripId'] != null &&
-    row['diveId'] == null &&
-    row['siteId'] == null &&
-    row['equipmentId'] == null;
+/// no dive (issue #1746). A build before [heldTripMediaSchemaVersion] sees
+/// no trip on it: with no other link it sweeps the row, and with a site or
+/// gear it reads the photo as theirs alone, showing it to profiles the trip
+/// is hidden from and deleting it with that site or gear. A dive photo goes:
+/// that build shows it with its dive.
+bool isTripMediaRow(Map<String, dynamic> row) =>
+    row['tripId'] != null && row['diveId'] == null;
 
 /// Whether the hold covers a media [row]: kept with no place, linked only
 /// to a dive center, or on a trip itself.
 bool isHeldCandidateMediaRow(Map<String, dynamic> row) =>
     isUnplacedKeptMediaRow(row) ||
     isCenterOnlyMediaRow(row) ||
-    isTripOnlyMediaRow(row);
+    isTripMediaRow(row);
 
 /// The ids of the media rows in [data] the hold covers.
 Set<String> unplacedKeptMediaIn(SyncData data) => {
