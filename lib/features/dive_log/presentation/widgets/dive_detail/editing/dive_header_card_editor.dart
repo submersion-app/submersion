@@ -93,6 +93,7 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
           in ref.watch(diveTypesProvider).value ?? const <DiveTypeEntity>[])
         type.id: type,
     };
+    final typeOrder = watchDiveTypeIdOrder(ref);
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) => Column(
@@ -100,7 +101,7 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         mainAxisSize: MainAxisSize.min,
         children: [
           ..._identity(l10n, units),
-          ..._shownElsewhere(l10n, typesById, watchDiveTypeIdOrder(ref)),
+          ..._shownElsewhere(l10n, typesById, typeOrder),
           ..._numbers(l10n, units),
           ..._flags(l10n, hasPrimarySource),
         ],

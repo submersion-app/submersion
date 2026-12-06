@@ -233,6 +233,60 @@ void main() {
       expect(wreck.dy, lessThan(boat.dy));
     });
 
+    testWidgets("a bulk-added dive type takes its place in the diver's order", (
+      tester,
+    ) async {
+      DiveTypeEntity type(String id, String name) => DiveTypeEntity(
+        id: id,
+        name: name,
+        isBuiltIn: true,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      await seedDive('d1');
+      await repository.bulkAddDiveTypes(['d1'], ['boat']);
+      await pump(
+        tester,
+        ['d1'],
+        extraOverrides: [
+          diveTypesProvider.overrideWith(
+            (ref) async => [type('wreck', 'Wreck'), type('boat', 'Boat')],
+          ),
+        ],
+      );
+
+      await tapAdd(tester, 'Dive Types');
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(InkWell),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Wreck'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(5, 5)); // close the picker sheet
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(FilledButton, 'Add'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final editor = editorFor('Dive Types');
+      final wreck = tester.getTopLeft(
+        find.descendant(of: editor, matching: find.text('Wreck')),
+      );
+      final boat = tester.getTopLeft(
+        find.descendant(of: editor, matching: find.text('Boat')),
+      );
+      expect(wreck.dy, lessThan(boat.dy));
+    });
+
     // A part of an assembly with a long name used to render its "Part of"
     // chip in the row's trailing slot. ListTile sizes trailing before the
     // title, so the chip took nearly the whole width and the name and status

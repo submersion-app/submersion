@@ -463,6 +463,10 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
 
   Map<String, int> _diveTypeCounts = {};
   final Map<String, String> _diveTypeNames = {};
+
+  /// Each dive type's position in the diver's own order (issue #5418), so
+  /// types added here take their place among the loaded ones.
+  Map<String, int> _diveTypeRanks = const {};
   List<BulkMembershipItem> _diveTypeMembers = [];
   MembershipDelta _diveTypeDelta = MembershipDelta.empty;
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
@@ -60,7 +61,10 @@ class DiveTypeTile extends StatelessWidget {
 
     return Material(
       child: ListTile(
-        contentPadding: const EdgeInsetsDirectional.only(start: 4, end: 16),
+        contentPadding: const EdgeInsetsDirectional.only(
+          start: Spacing.s4,
+          end: Spacing.s16,
+        ),
         textColor: isHidden ? theme.disabledColor : null,
         leading: Row(
           mainAxisSize: MainAxisSize.min,
@@ -103,7 +107,7 @@ class DiveTypeTile extends StatelessWidget {
             ),
             if (shortName != null) ...[
               DiveTypeBadge(label: shortName),
-              if (isCustom) const SizedBox(width: 8),
+              if (isCustom) const SizedBox(width: Spacing.s8),
             ],
             if (isCustom)
               IconButton(

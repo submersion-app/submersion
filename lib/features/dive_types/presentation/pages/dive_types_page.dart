@@ -81,7 +81,10 @@ class DiveTypesPage extends ConsumerWidget {
                       .setDiveTypeOrder(
                         movedDiveTypeOrder(ids, oldIndex, newIndex),
                       ),
-                  itemBuilder: (context, index) {
+                  // Not `context`: the row callbacks below must keep the
+                  // page's context, which outlives a row that a delete or a
+                  // reload unmounts before their snack bars show.
+                  itemBuilder: (_, index) {
                     final type = ordered[index];
                     return DiveTypeTile(
                       key: ValueKey('dive-type-${type.id}'),

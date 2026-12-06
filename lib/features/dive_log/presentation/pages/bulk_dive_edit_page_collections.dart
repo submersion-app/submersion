@@ -231,15 +231,9 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
     // comparisons all end in a total tie-break.
     int byLabel(BulkMembershipItem a, BulkMembershipItem b) =>
         compareTextForSort(a.label, b.label);
-    final typeRank = diveTypeRanks([for (final t in allTypes) t.id]);
-    int byTypeRank(BulkMembershipItem a, BulkMembershipItem b) {
-      final ra = typeRank[a.id];
-      final rb = typeRank[b.id];
-      if (ra != null && rb != null) return ra.compareTo(rb);
-      if (ra != null) return -1;
-      if (rb != null) return 1;
-      return byLabel(a, b);
-    }
+    final typeRanks = diveTypeRanks([for (final t in allTypes) t.id]);
+    int byTypeRank(BulkMembershipItem a, BulkMembershipItem b) =>
+        _compareByDiveTypeRank(typeRanks, a, b);
 
     _update(() {
       _equipmentCounts = equipCounts;
@@ -257,6 +251,7 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
       _diveTypeNames
         ..clear()
         ..addAll(typeName);
+      _diveTypeRanks = typeRanks;
       // In the diver's own order of dive types (issue #5418), which
       // diveTypesProvider already returns; a type it no longer lists follows
       // the rest, by label.
@@ -539,7 +534,7 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
               label: _diveTypeNames[id] ?? id,
               icon: Icons.scuba_diving,
             ),
-      ];
+      ]..sort((a, b) => _compareByDiveTypeRank(_diveTypeRanks, a, b));
     });
   }
 
@@ -669,5 +664,20 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
       for (final e in _equipmentCounts.entries)
         if (total > 0 && e.value >= total) e.key,
     };
+  }
+
+  /// Orders dive type rows by [ranks], the diver's own order (issue #5418);
+  /// a type missing from it follows the ranked ones, by label.
+  int _compareByDiveTypeRank(
+    Map<String, int> ranks,
+    BulkMembershipItem a,
+    BulkMembershipItem b,
+  ) {
+    final ra = ranks[a.id];
+    final rb = ranks[b.id];
+    if (ra != null && rb != null) return ra.compareTo(rb);
+    if (ra != null) return -1;
+    if (rb != null) return 1;
+    return compareTextForSort(a.label, b.label);
   }
 }
