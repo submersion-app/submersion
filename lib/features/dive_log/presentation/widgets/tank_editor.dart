@@ -217,6 +217,17 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   late LiveNumber _startPressure;
   late LiveNumber _endPressure;
 
+  /// Each number field as it was first filled from the tank: the text it
+  /// showed and the stored value behind it. A field that still reads so
+  /// keeps that value exactly. Its text is rounded (a transmitter's 206.84
+  /// bar shows as 207), and writing the rounding back would change a value
+  /// the diver never touched, which the dive page's Save then marks as set
+  /// by hand (issue #5057).
+  late ({String text, double? value}) _shownVolume;
+  late ({String text, double? value}) _shownWorkingPressure;
+  late ({String text, double? value}) _shownStartPressure;
+  late ({String text, double? value}) _shownEndPressure;
+
   @override
   void initState() {
     super.initState();
@@ -295,6 +306,19 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       ..resolve(_workingPressureController.text);
     _startPressure = LiveNumber(null)..resolve(_startPressureController.text);
     _endPressure = LiveNumber(null)..resolve(_endPressureController.text);
+    _shownVolume = (text: _volumeController.text, value: widget.tank.volume);
+    _shownWorkingPressure = (
+      text: _workingPressureController.text,
+      value: widget.tank.workingPressure,
+    );
+    _shownStartPressure = (
+      text: _startPressureController.text,
+      value: widget.tank.startPressure,
+    );
+    _shownEndPressure = (
+      text: _endPressureController.text,
+      value: widget.tank.endPressure,
+    );
     _role = widget.tank.role;
     _material = widget.tank.material;
     _regulatorIds = widget.tank.regulatorIds;
@@ -385,7 +409,11 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       _workingPressureController.text,
     );
     // Convert working pressure to bar first (needed for cuft->liters).
-    final workingPressureBar = workingPressureDisplay != null
+    final workingPressureUnchanged =
+        _workingPressureController.text == _shownWorkingPressure.text;
+    final workingPressureBar = workingPressureUnchanged
+        ? _shownWorkingPressure.value
+        : workingPressureDisplay != null
         ? units.pressureToBar(workingPressureDisplay)
         : null;
     // Tank volume: convert cuft (gas capacity) back to liters (water volume).
@@ -408,6 +436,13 @@ class _TankEditorState extends ConsumerState<TankEditor> {
         // Metric: value is already in liters.
         volumeLiters = volumeDisplay;
       }
+    }
+    // A size still reading as it was shown is the stored one: in cubic feet
+    // only while its working pressure is too, since the litres follow it.
+    if (_volumeController.text == _shownVolume.text &&
+        (settings.volumeUnit != VolumeUnit.cubicFeet ||
+            workingPressureUnchanged)) {
+      volumeLiters = _shownVolume.value;
     }
     return (volumeLiters: volumeLiters, workingPressureBar: workingPressureBar);
   }
@@ -534,10 +569,14 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       name: widget.tank.name,
       volume: specs.volumeLiters,
       workingPressure: specs.workingPressureBar,
-      startPressure: startPressureDisplay != null
+      startPressure: _startPressureController.text == _shownStartPressure.text
+          ? _shownStartPressure.value
+          : startPressureDisplay != null
           ? units.pressureToBar(startPressureDisplay)
           : null,
-      endPressure: endPressureDisplay != null
+      endPressure: _endPressureController.text == _shownEndPressure.text
+          ? _shownEndPressure.value
+          : endPressureDisplay != null
           ? units.pressureToBar(endPressureDisplay)
           : null,
       gasMix: _currentGasMix(),
