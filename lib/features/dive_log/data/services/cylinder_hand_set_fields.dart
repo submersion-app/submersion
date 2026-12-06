@@ -159,10 +159,13 @@ keepCylinderHandSetFields(
 /// the rows with the same ids now are compared with them. A cylinder the
 /// Save added or removed has nothing to compare. Marks only grow here. Call
 /// it inside the Save's transaction, so the mark reverts with it.
+/// [issueRowClock] stamps each marked row, so a peer's older copy cannot
+/// take the mark back.
 Future<void> markCylinderHandSetChanges(
   AppDatabase db,
-  Iterable<DiveTank> before,
-) async {
+  Iterable<DiveTank> before, {
+  required Future<String> Function() issueRowClock,
+}) async {
   final byId = {for (final row in before) row.id: row};
   if (byId.isEmpty) return;
   final after = await (db.select(
@@ -179,7 +182,10 @@ Future<void> markCylinderHandSetChanges(
     final marked = keys.union(changed);
     if (marked.length == keys.length) continue;
     await (db.update(db.diveTanks)..where((t) => t.id.equals(row.id))).write(
-      DiveTanksCompanion(handSetFields: Value(HandSetMarks.encode(marked))),
+      DiveTanksCompanion(
+        handSetFields: Value(HandSetMarks.encode(marked)),
+        hlc: Value(await issueRowClock()),
+      ),
     );
   }
 }

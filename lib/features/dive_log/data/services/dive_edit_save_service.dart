@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Variable;
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/change_log/record_sitting_writer.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -79,7 +80,11 @@ class DiveEditSaveService {
         // from now on: a re-parse or resync keeps them (issue #4909), and a
         // re-parse keeps a cylinder's the same way (issue #5057).
         await markHandSetChanges(_db, [rowBefore]);
-        await markCylinderHandSetChanges(_db, tanksBefore);
+        await markCylinderHandSetChanges(
+          _db,
+          tanksBefore,
+          issueRowClock: SyncRepository(database: _db).issueRowClock,
+        );
         // Only a save that touched the trip moves its dates: a dive saved
         // for something else leaves a trip it sits outside of alone, so a
         // date the diver set by hand is never reopened.

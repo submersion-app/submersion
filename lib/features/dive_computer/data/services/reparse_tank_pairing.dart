@@ -76,9 +76,13 @@ Map<int, DiveTank> pairReparsedTanks({
     for (final tank in parsed) tank.index,
   ], computerId: computerId);
   // Reparse pairs cylinders only on single-source dives. A diver can
-  // move this source to a manual row, which retains its null computer ID.
-  // The explicit source index outranks an order-only legacy match.
+  // move this source's readings to a manual row, which retains its null
+  // computer ID. The explicit source index outranks an order-only legacy
+  // match. Only a cylinder with readings was moved: a gas-only one
+  // matching a manual row by index is the diver's own cylinder, which a
+  // re-parse leaves alone (issue #32).
   for (final tank in parsed) {
+    if (!tank.transmitter) continue;
     if (matches[tank.index]?.sourceTankIndex == tank.index) continue;
     final reassigned = stored.where(
       (row) => row.computerId == null && row.sourceTankIndex == tank.index,

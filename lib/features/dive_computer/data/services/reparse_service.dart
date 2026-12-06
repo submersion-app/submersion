@@ -1588,9 +1588,6 @@ class ReparseService {
             // before the serial was stored gains it (and a parse that stops
             // reporting one clears the stale value).
             transmitterSerial: Value(tank.transmitterSerial),
-            // A fresh clock, so a peer's newer copy cannot take the cleared
-            // serial back, nor this write's values (#2644).
-            hlc: Value(await _sync.issueRowClock()),
             // A legacy row gains its explicit source index here; a row that
             // already has one keeps it.
             sourceTankIndex: existing.sourceTankIndex == null
@@ -1611,7 +1608,13 @@ class ReparseService {
         kept.addAll(guarded.kept);
         await (db.update(
           db.diveTanks,
-        )..where((t) => t.id.equals(existing.id))).write(guarded.companion);
+        )..where((t) => t.id.equals(existing.id))).write(
+          guarded.companion.copyWith(
+            // A fresh clock, so a peer's newer copy cannot take the cleared
+            // serial back, nor this write's values (#2644).
+            hlc: Value(await _sync.issueRowClock()),
+          ),
+        );
       } else {
         // New tank: insert with defaults, registry applied.
         final newTankId = _uuid.v4();
