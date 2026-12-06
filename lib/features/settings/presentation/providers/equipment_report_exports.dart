@@ -8,6 +8,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
 import 'package:submersion/features/equipment/domain/reports/service_report.dart';
+import 'package:submersion/features/equipment/domain/reports/report_gear_sets.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_report_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/export_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -34,6 +35,7 @@ mixin EquipmentReportExports on StateNotifier<ExportState> {
       saved: l10n.settings_export_saved_inventory,
       load: inventoryReportProvider(options).future,
       isEmpty: (report) => report.isEmpty,
+      prepare: options.includePhotos ? _withPhotos : null,
       deliver: (report, settings) => save
           ? service.saveEquipmentInventoryToFile(
               report,
@@ -76,6 +78,22 @@ mixin EquipmentReportExports on StateNotifier<ExportState> {
     );
   }
 
+  /// [report] with the photos of every item it prints, read one at a time
+  /// with the count shown, since a photo may have to be downloaded.
+  Future<InventoryReport> _withPhotos(InventoryReport report) async {
+    final l10n = reportL10n;
+    final photos = await reportRef.read(inventoryPhotoLoaderProvider).load(
+      [
+        for (final group in report.groups)
+          for (final ReportRow(:item) in group.rows) item,
+      ],
+      onProgress: (done, total) => state = state.copyWith(
+        message: l10n.settings_export_progress_inventoryPhotos(done, total),
+      ),
+    );
+    return report.withPhotos(photos);
+  }
+
   Future<void> _runReportExport<R>({
     required bool save,
     required String progress,
@@ -85,6 +103,7 @@ mixin EquipmentReportExports on StateNotifier<ExportState> {
     required bool Function(R report) isEmpty,
     required Future<String?> Function(R report, ReportPrintSettings settings)
     deliver,
+    Future<R> Function(R report)? prepare,
   }) async {
     final l10n = reportL10n;
     state = state.copyWith(status: ExportStatus.exporting, message: progress);
@@ -92,14 +111,15 @@ mixin EquipmentReportExports on StateNotifier<ExportState> {
     // listener is closed here rather than left to pile up.
     final sub = reportRef.listen(load, (_, _) {});
     try {
-      final report = await sub.read();
-      if (isEmpty(report)) {
+      final loaded = await sub.read();
+      if (isEmpty(loaded)) {
         state = state.copyWith(
           status: ExportStatus.error,
           message: l10n.settings_export_empty_data,
         );
         return;
       }
+      final report = prepare == null ? loaded : await prepare(loaded);
       final diver = await reportRef.read(currentDiverProvider.future);
       if (save) {
         state = state.copyWith(
