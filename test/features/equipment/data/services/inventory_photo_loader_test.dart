@@ -82,6 +82,8 @@ void main() {
   late Map<String, List<MediaItem>> photosByItem;
   late Future<MediaSourceData?> Function(MediaItem item) remote;
   late List<String> remoteCalls;
+  late _FakeResolver network;
+  late Future<Uint8List?> Function(Uri url, Map<String, String> headers) fetch;
 
   setUp(() async {
     staging = await Directory.systemTemp.createTemp('inventory_photos_test');
@@ -94,6 +96,12 @@ void main() {
     outcome = (_) => ImageResizeOutcome.written;
     photosByItem = {};
     remoteCalls = [];
+    network = _FakeResolver(MediaSourceType.networkUrl)
+      ..onResolve = (item) => NetworkData(
+        url: Uri.parse('https://example.com/${item.id}.jpg'),
+        headers: const {'Authorization': 'Bearer t'},
+      );
+    fetch = (url, headers) async => Uint8List.fromList([7, 7]);
     remote = (item) async {
       remoteCalls.add(item.id);
       return null;
@@ -108,8 +116,10 @@ void main() {
     registry: MediaSourceResolverRegistry({
       MediaSourceType.platformGallery: gallery,
       MediaSourceType.localFile: local,
+      MediaSourceType.networkUrl: network,
     }),
     remote: (item) => remote(item),
+    fetch: (url, headers) => fetch(url, headers),
     stagingFile: () async => File(p.join(staging.path, 'out${counter++}.jpg')),
     resize: (request) async {
       resizes.add(request);
@@ -206,9 +216,34 @@ void main() {
   });
 
   test('a source type with no resolver is unavailable', () async {
+    photosByItem['reg'] = [_photo('s1', source: MediaSourceType.signature)];
+    final photos = await loader().load([_item('reg')]);
+
+    expect(photos['reg']!.photos.single.isAvailable, isFalse);
+  });
+
+  test('a URL photo is downloaded', () async {
+    final asked = <(Uri, Map<String, String>)>[];
+    fetch = (url, headers) async {
+      asked.add((url, headers));
+      return Uint8List.fromList([7, 7]);
+    };
     photosByItem['reg'] = [_photo('n1', source: MediaSourceType.networkUrl)];
     final photos = await loader().load([_item('reg')]);
 
+    expect(asked.single.$1, Uri.parse('https://example.com/n1.jpg'));
+    expect(asked.single.$2, {'Authorization': 'Bearer t'});
+    expect(resizes.single.sourceBytes, [7, 7]);
+    expect(remoteCalls, isEmpty);
+    expect(photos['reg']!.photos.single.isAvailable, isTrue);
+  });
+
+  test('a URL that cannot be fetched falls back to the store', () async {
+    fetch = (url, headers) async => null;
+    photosByItem['reg'] = [_photo('n1', source: MediaSourceType.networkUrl)];
+    final photos = await loader().load([_item('reg')]);
+
+    expect(remoteCalls, ['n1']);
     expect(photos['reg']!.photos.single.isAvailable, isFalse);
   });
 

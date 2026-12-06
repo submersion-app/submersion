@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/data/services/inventory_photo_fetch.dart';
 import 'package:submersion/features/equipment/data/services/inventory_photo_loader.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
@@ -39,6 +40,7 @@ final inventoryPhotoLoaderProvider = Provider<InventoryPhotoLoader>((ref) {
     // The original, not the store's thumb: 512 px cannot show a serial label.
     remote: (item) async =>
         (await runtime)?.resolver.tryResolveRemote(item, thumbnail: false),
+    fetch: fetchInventoryPhoto,
     stagingFile: () async => File(
       p.join(
         Directory.systemTemp.path,

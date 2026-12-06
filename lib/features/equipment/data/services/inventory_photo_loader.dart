@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' show Size;
 
 import 'package:submersion/core/services/logger_service.dart';
@@ -18,8 +19,9 @@ const _log = LoggerService('InventoryPhotoLoader');
 /// small JPEGs sized to the inventory's budget ([inventoryPhotoEdge]).
 ///
 /// A photo whose original is not on this device is downloaded: the gallery
-/// pulls an iCloud-only asset for its sized rendition, and a photo from
-/// another device comes from the media store. The scaled copy lives only in
+/// pulls an iCloud-only asset for its sized rendition, a photo linked by URL
+/// is fetched from it, and a photo from another device comes from the media
+/// store. The scaled copy lives only in
 /// a staging file that is deleted once read; the photo itself stays a link.
 ///
 /// Never throws: a photo that cannot be read is an unavailable entry, which
@@ -33,6 +35,8 @@ class InventoryPhotoLoader {
     required MediaSourceResolverRegistry registry,
     required Future<MediaSourceData?> Function(MediaItem item) remote,
     required Future<File> Function() stagingFile,
+    required Future<Uint8List?> Function(Uri url, Map<String, String> headers)
+    fetch,
     Future<ImageResizeResult> Function(ImageResizeRequest request) resize =
         resizeToJpegFileNative,
   }) : _identificationPhotos = identificationPhotos,
@@ -40,6 +44,7 @@ class InventoryPhotoLoader {
        _registry = registry,
        _remote = remote,
        _stagingFile = stagingFile,
+       _fetch = fetch,
        _resize = resize;
 
   final Future<List<MediaItem>> Function(String equipmentId)
@@ -49,6 +54,8 @@ class InventoryPhotoLoader {
   final MediaSourceResolverRegistry _registry;
   final Future<MediaSourceData?> Function(MediaItem item) _remote;
   final Future<File> Function() _stagingFile;
+  final Future<Uint8List?> Function(Uri url, Map<String, String> headers)
+  _fetch;
   final Future<ImageResizeResult> Function(ImageResizeRequest request) _resize;
 
   /// The photos of [items], in print order, keyed by item id. An item with no
@@ -142,7 +149,12 @@ class InventoryPhotoLoader {
   /// Where [item]'s pixels come from: this device's own source, else the
   /// media store. Null when neither has them.
   Future<MediaSourceData?> _source(MediaItem item, int edge) async {
-    final native = await _native(item, edge);
+    var native = await _native(item, edge);
+    // A photo linked by URL is downloaded like any photo not on this device.
+    if (native case NetworkData(:final url, :final headers)) {
+      final bytes = await _fetch(url, headers);
+      native = bytes == null ? null : BytesData(bytes: bytes);
+    }
     if (native is FileData || native is BytesData) return native;
     final remote = await _remote(item);
     return remote is FileData || remote is BytesData ? remote : null;
