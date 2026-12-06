@@ -131,10 +131,10 @@ Future<TripPhotoChoice?> chooseTripPhotos(
     if (!context.mounted) return null;
     final dialogResult = await showScanResultsDialog(
       context: context,
-      scanResult: withStoredMovesOnly(result, {
-        for (final m in linked)
-          if (!undated.contains(m.id)) m.id,
-      }),
+      scanResult: withStoredMovesOnly(
+        result,
+        storedMovableIds(stored: linked, held: alsoLinked, undated: undated),
+      ),
     );
 
     if (dialogResult.confirmed != true) return null;
@@ -159,6 +159,21 @@ Future<TripPhotoChoice?> chooseTripPhotos(
     );
     return null;
   }
+}
+
+/// The ids of the [stored] trip photos the Scan may offer to move: not
+/// those [undated] (no capture time), and not those [held] already holds,
+/// whose move an earlier Scan in the sitting took (issue #1746).
+Set<String> storedMovableIds({
+  required List<MediaItem> stored,
+  required List<MediaItem> held,
+  required Set<String> undated,
+}) {
+  final heldIds = {for (final m in held) m.id};
+  return {
+    for (final m in stored)
+      if (!undated.contains(m.id) && !heldIds.contains(m.id)) m.id,
+  };
 }
 
 /// [result] with only the moves of [storedIds]: stored trip photos with a

@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_gallery_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_library_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_repository.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -130,9 +131,16 @@ void main() {
     },
   );
 
-  // A share given or a hide set changes which trip photos show without a
-  // media or trip row being written, so every reader of them must tick.
+  // A share given, a hide set or a trip's sharing switched changes which trip
+  // photos show without a media row being written, so every reader of them
+  // must tick: the site card, trip gallery, buddy and species photos re-read
+  // on watchMediaChanges, the trip previews on watchPreviewChanges.
   for (final (name, watch) in [
+    ('watchMediaChanges', () => MediaRepository().watchMediaChanges()),
+    (
+      'trip watchPreviewChanges',
+      () => TripMediaRepository().watchPreviewChanges(),
+    ),
     (
       'watchLibraryChanges',
       () => MediaLibraryRepository().watchLibraryChanges(),
@@ -156,6 +164,12 @@ void main() {
                 createdAt: 0,
               ),
             ),
+      ),
+      (
+        "a trip's sharing",
+        () => (db.update(db.trips)..where((t) => t.id.equals('own'))).write(
+          const TripsCompanion(isShared: Value(true)),
+        ),
       ),
       (
         'a trip hide',

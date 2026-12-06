@@ -33,4 +33,15 @@ void main() {
     expect(withStoredMovesOnly(result, const {}).movable, isEmpty);
     expect(shown.alreadyLinkedCount, 2);
   });
+
+  test('a stored photo whose move the sitting already holds, or with no '
+      'capture time, is not offered again', () {
+    final ids = storedMovableIds(
+      stored: [row('free'), row('moved'), row('undated')],
+      held: [row('moved').copyWith(diveId: 'd1', tripId: null)],
+      undated: {'undated'},
+    );
+
+    expect(ids, {'free'});
+  });
 }

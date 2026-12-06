@@ -61,12 +61,20 @@ class MediaRepository {
   /// the depth chips, mini profile and dive computer stayed absent until the
   /// viewer was closed and reopened. Newly linked media hit that every time,
   /// since linking is precisely when the enrichment does not exist yet.
+  ///
+  /// It covers `trips`, `trip_shares` and `trip_hides` too: a photo on a trip
+  /// itself shows only where its trip does (issue #1746), so sharing or
+  /// hiding a trip changes what the site, trip, buddy and species reads
+  /// return with no media row written.
   Stream<void> watchMediaChanges() => _db
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
           _db.mediaEnrichment,
           _db.mediaSpecies,
+          _db.trips,
+          _db.tripShares,
+          _db.tripHides,
         ]),
       )
       .debounce(changeTickDebounce);

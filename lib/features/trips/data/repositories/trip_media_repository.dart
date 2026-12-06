@@ -48,12 +48,20 @@ class TripMediaRepository {
       'm.trip_id IN (SELECT ?1 UNION ALL ${sideTripIdsSql('?1')}) '
       'AND +m.dive_id IS NULL';
 
-  /// Writes to the one table [getPreview] reads. Narrower than
-  /// [MediaRepository.watchMediaChanges] on purpose: opening a photo backfills
-  /// its enrichment, which no preview shows but which would recompose the
-  /// whole trip story.
+  /// Writes to what [getPreview] reads: `media`, and the trip tables that
+  /// decide which trips' own photos the viewer sees (issue #1746). Narrower
+  /// than [MediaRepository.watchMediaChanges] on purpose: opening a photo
+  /// backfills its enrichment, which no preview shows but which would
+  /// recompose the whole trip story.
   Stream<void> watchPreviewChanges() => _db
-      .tableUpdates(TableUpdateQuery.onTable(_db.media))
+      .tableUpdates(
+        TableUpdateQuery.onAllTables([
+          _db.media,
+          _db.trips,
+          _db.tripShares,
+          _db.tripHides,
+        ]),
+      )
       .debounce(MediaRepository.changeTickDebounce);
 
   /// The earliest [tripMediaPreviewLimit] items of each dive, and of each
