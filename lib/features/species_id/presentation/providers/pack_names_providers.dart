@@ -18,8 +18,15 @@ Future<void> namePackSpeciesAtLaunch(ProviderContainer container) async {
   await container
       .read(speciesPackControllerProvider.notifier)
       .checkInBackground();
-  await renamePackSpeciesIn(container);
+  await container.read(packSpeciesRenameProvider)();
 }
+
+/// Runs [renamePackSpeciesIn] for this container: what the pack controller
+/// calls once names arrive or a pack is installed, and tests replace.
+final packSpeciesRenameProvider = Provider<Future<void> Function()>(
+  (ref) =>
+      () => renamePackSpeciesIn(ref.container),
+);
 
 /// Renames the diver's species still named in a pack candidate's English
 /// name to its name in the app's language (issue #5448), with the

@@ -15,6 +15,7 @@ import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
 
 import '../../../helpers/mock_providers.dart' show MockSettingsNotifier;
 import '../domain/manifest_fixture.dart';
@@ -175,8 +176,48 @@ void main() {
     });
   });
 
+  // Review of #5448: the check comes first, so names it brings are used.
+  group('at launch', () {
+    Future<List<String>> launch() async {
+      final steps = <String>[];
+      final container = ProviderContainer(
+        overrides: [
+          speciesPackControllerProvider.overrideWith(
+            () => _RecordingController(steps),
+          ),
+          packSpeciesRenameProvider.overrideWithValue(
+            () async => steps.add('rename'),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await namePackSpeciesAtLaunch(container);
+      return steps;
+    }
+
+    test('checks the pack, then renames', () async {
+      expect(await launch(), ['check', 'rename']);
+    });
+
+    test('does nothing while identification is off', () async {
+      marineLifeIdEnabled = false;
+      expect(await launch(), isEmpty);
+    });
+  });
+
   test('never throws', () async {
     final repo = await runWith(_Store(throws: true));
     expect(repo.updated, isEmpty);
   });
+}
+
+/// Records the background check among the launch steps.
+class _RecordingController extends SpeciesPackController {
+  _RecordingController(this.steps);
+
+  final List<String> steps;
+
+  @override
+  Future<void> checkInBackground({DateTime Function()? now}) async =>
+      steps.add('check');
 }

@@ -38,11 +38,14 @@ class SuggestionAcceptor {
   }) async {
     final found = await existing(candidate);
     if (found != null) return (species: found, created: false);
+    // Named first: nothing may be awaited between the guard and the create,
+    // or a logbook opened meanwhile would receive the species.
+    final name = await _nameFor(candidate);
     if (mayCreate != null && !mayCreate()) {
       throw StateError('Not creating ${candidate.scientificName} now');
     }
     final created = await _species.createSpecies(
-      commonName: await _nameFor(candidate),
+      commonName: name,
       scientificName: candidate.scientificName,
       category: candidate.category,
     );

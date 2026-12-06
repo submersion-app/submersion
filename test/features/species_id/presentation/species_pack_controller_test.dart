@@ -13,6 +13,7 @@ import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
+import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
 
@@ -102,6 +103,12 @@ class _Store extends SpeciesPackStore {
 
   final String base;
 
+  /// Whether the pack's names file is on disk.
+  var namesOnDisk = true;
+
+  @override
+  Future<bool> hasNames(InstalledPack pack) async => namesOnDisk;
+
   @override
   Future<PackNames> readNames(InstalledPack pack) async =>
       pack.manifest.namesEntry == null ? PackNames.empty : names;
@@ -161,6 +168,7 @@ void main() {
   late _Service service;
   late SharedPreferences prefs;
   late ProviderContainer container;
+  var renames = 0;
 
   ProviderContainer makeContainer() => ProviderContainer(
     overrides: [
@@ -170,6 +178,7 @@ void main() {
       speciesPackStoreProvider.overrideWithValue(store),
       mediaIdentificationServiceProvider.overrideWithValue(service),
       sharedPreferencesProvider.overrideWithValue(prefs),
+      packSpeciesRenameProvider.overrideWithValue(() async => renames++),
     ],
   );
 
@@ -194,6 +203,7 @@ void main() {
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('pack_controller');
+    renames = 0;
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     engine = FakeEngine();
@@ -612,6 +622,32 @@ void main() {
         expect(state(), isA<PackInstalled>());
       });
 
+      test('bring the rename of species still in English', () async {
+        client.manifest = measured();
+        await controller().refresh();
+        await controller().download();
+        renames = 0;
+        client.manifest = withNames();
+
+        await controller().refresh();
+        await pumpEventQueue();
+
+        expect(renames, 1);
+      });
+
+      test('a names file gone from disk is downloaded again', () async {
+        client.manifest = withNames();
+        await controller().refresh();
+        await controller().download();
+        downloader.downloaded.clear();
+        store.namesOnDisk = false;
+
+        await controller().refresh();
+
+        expect(downloader.downloaded, [SpeciesPackManifest.namesFile]);
+        expect(store.adopted, 1);
+      });
+
       test('names already installed are not downloaded again', () async {
         client.manifest = withNames();
         await controller().refresh();
@@ -623,6 +659,23 @@ void main() {
         expect(downloader.downloaded, isEmpty);
         expect(store.adopted, 0);
       });
+    });
+
+    test('a fresh install renames species still in English', () async {
+      client.manifest = measured();
+      await controller().refresh();
+      await controller().download();
+      await pumpEventQueue();
+      expect(renames, 1);
+    });
+
+    test('a check asked for during another waits for it', () async {
+      var fetches = 0;
+      client.onFetch = () => fetches++;
+      await Future.wait([controller().refresh(), controller().refresh()]);
+      expect(fetches, 1);
+      await controller().refresh();
+      expect(fetches, 2);
     });
 
     test('without a pack there are no names', () async {

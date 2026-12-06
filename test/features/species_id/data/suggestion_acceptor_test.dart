@@ -110,6 +110,24 @@ void main() {
       expect(made.commonName, 'Brown Chromis');
     });
 
+    // Review of #5448: nothing is awaited between the guard and the write.
+    test('a logbook opened while the name is read stops the create', () async {
+      final repo = _Species({});
+      var current = true;
+      final acceptor = SuggestionAcceptor(
+        species: repo,
+        nameFor: (c) async {
+          current = false; // another logbook opens meanwhile
+          return 'Brauner Chromis';
+        },
+      );
+      await expectLater(
+        acceptor.resolveWithOrigin(chromis, mayCreate: () => current),
+        throwsStateError,
+      );
+      expect(repo.created, isEmpty);
+    });
+
     test('is not given to a species the logbook already has', () async {
       const own = Species(
         id: 'own-2',

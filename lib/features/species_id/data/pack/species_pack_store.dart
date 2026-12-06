@@ -203,6 +203,9 @@ class SpeciesPackStore {
   String _namesPath(InstalledPack pack) =>
       p.join(pack.directory, SpeciesPackManifest.namesFile);
 
+  /// Whether [pack]'s names file is on disk.
+  Future<bool> hasNames(InstalledPack pack) => File(_namesPath(pack)).exists();
+
   /// [pack]'s names in the app's other languages (issue #5448). None when
   /// the pack has no names file or a broken one: names are a nicety, and
   /// the pack still names crops in English. Never throws.

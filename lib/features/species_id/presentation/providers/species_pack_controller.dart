@@ -118,8 +118,20 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
 
   /// Where the pack stands now. Never throws: an unexpected error ends
   /// as [PackFailed], so the page always leaves [PackChecking].
-  Future<void> refresh() async {
-    if (_busy) return;
+  ///
+  /// A call while a check is under way waits for that one rather than
+  /// starting another (the page opened during the background check), so
+  /// two checks never download the names file at once.
+  Future<void> refresh() {
+    if (_busy) return Future.value();
+    return _refreshing ??= _guardedRefresh().whenComplete(
+      () => _refreshing = null,
+    );
+  }
+
+  Future<void>? _refreshing;
+
+  Future<void> _guardedRefresh() async {
     try {
       await _refresh();
     } on Object catch (e) {
@@ -158,7 +170,8 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     // in place: at most the names file is downloaded (issues #4721, #5448).
     if (installed != null &&
         published != null &&
-        installed.manifest.adoptableFrom(published, engine: engineName)) {
+        (installed.manifest.adoptableFrom(published, engine: engineName) ||
+            await _namesMissing(installed, published))) {
       try {
         final names = await _downloadNewNames(installed, published);
         installed = await store.adoptManifest(
@@ -168,7 +181,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         );
         ref.invalidate(installedSpeciesPackProvider);
         // New names: the species still named in English take them now.
-        if (names != null) unawaited(renamePackSpeciesIn(ref.container));
+        if (names != null) unawaited(ref.read(packSpeciesRenameProvider)());
       } on PackDownloadException catch (e) {
         // Taken at the next check: the names file is all it would download.
         _log.warning('Could not download the pack names', error: e);
@@ -241,6 +254,18 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
 
   static DateTime _now() => DateTime.now();
 
+  /// Whether [installed] lists the names file [published] lists, of the
+  /// same pack version, but the file is not on disk: it is downloaded again
+  /// rather than leaving every name in English until the next republish.
+  Future<bool> _namesMissing(
+    InstalledPack installed,
+    SpeciesPackManifest published,
+  ) async =>
+      published.packVersion == installed.manifest.packVersion &&
+      installed.manifest.namesEntry != null &&
+      published.namesEntry == installed.manifest.namesEntry &&
+      !await ref.read(speciesPackStoreProvider).hasNames(installed);
+
   /// The names file [published] lists, downloaded and verified beside
   /// [installed] when it is not the one installed (issue #5448); null when
   /// there is nothing new to download.
@@ -249,7 +274,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     SpeciesPackManifest published,
   ) async {
     final entry = published.namesEntry;
-    if (entry == null || entry == installed.manifest.namesEntry) return null;
+    if (entry == null) return null;
+    if (entry == installed.manifest.namesEntry &&
+        await ref.read(speciesPackStoreProvider).hasNames(installed)) {
+      return null;
+    }
     final dest = File(
       ref.read(speciesPackStoreProvider).namesDownloadPath(installed),
     );
@@ -311,6 +340,9 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         bytes: await store.sizeBytes(),
         credits: ready.manifest.credits,
       );
+      // Species synced in English from another device take the pack's
+      // names now, not at the next launch (issue #5448).
+      unawaited(ref.read(packSpeciesRenameProvider)());
     } on PackDownloadException catch (e) {
       if (e.reason == PackDownloadFailure.cancelled) {
         // Not a failure: back to what the page showed before, with what
