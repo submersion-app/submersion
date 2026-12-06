@@ -23289,7 +23289,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailoutInfo_summary =>
-      'Ob das Bailout-Gas reicht, wird für jede Flasche einzeln geprüft: Auch wenn die Summe reicht, kann eine einzelne Flasche unter die Reserve fallen. Sie wird dann rot markiert und unter den Warnungen aufgeführt.';
+      'Ob das Bailout-Gas reicht, wird für jede Flasche einzeln geprüft: Auch wenn die Summe reicht, kann eine einzelne Flasche unter die Reserve fallen. Diese Flasche wird dann rot markiert und unter den Warnungen aufgeführt.';
 
   @override
   String get plannerCanvas_bailoutInfo_requiredTerm => 'Benötigt';
