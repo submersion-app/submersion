@@ -1316,7 +1316,6 @@
   "certifications_edit_photo_chooseFromGallery": "בחר מהגלריה",
   "certifications_edit_photo_removeTooltip": "הסר תמונת {label}",
   "certifications_edit_photo_takePhoto": "צלם תמונה",
-  "certifications_edit_snackBar_errorPhoto": "שגיאה בבחירת תמונה: {error}",
   "certifications_edit_validation_certificationOrTitleRequired": "יש לבחור הסמכה או להזין כותרת",
   "certifications_list_button_retry": "נסה שוב",
   "certifications_list_empty_button": "הוסף את ההסמכה הראשונה שלך",

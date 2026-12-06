@@ -7578,12 +7578,6 @@ abstract class AppLocalizations {
   /// **'Take Photo'**
   String get certifications_edit_photo_takePhoto;
 
-  /// No description provided for @certifications_edit_snackBar_errorPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Error picking photo: {error}'**
-  String certifications_edit_snackBar_errorPhoto(Object error);
-
   /// No description provided for @certifications_edit_validation_certificationOrTitleRequired.
   ///
   /// In en, this message translates to:

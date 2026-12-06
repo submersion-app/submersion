@@ -4993,11 +4993,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'Tirar Foto';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Erro ao selecionar foto: $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'Escolha uma certificação ou insira um título';
 
