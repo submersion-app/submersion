@@ -7930,6 +7930,7 @@
   "dashboard_gauges_documentExpired": "{title} expirado",
   "dashboard_gauges_documentsNeedAttention": "{count, plural, =1{{count} documento requer atenção} other{{count} documentos requerem atenção}}",
   "settings_homeChips_documents": "Documentos",
+  "settings_homeChips_medical": "Atestado médico",
   "notifications_document_expiresSoon_title": "{title} expira em breve",
   "notifications_document_expiresSoon_body": "{count, plural, =1{Expira amanhã.} other{Expira em {count} dias.}}",
   "notifications_document_expiresToday_title": "{title} expira hoje",
@@ -11683,6 +11684,10 @@
   "dashboard_gauges_insuranceExpires": "Seguro expira em {date}",
   "dashboard_gauges_insuranceExpired": "Seguro expirado",
   "dashboard_gauges_noInsurance": "Sem seguro registado",
+  "dashboard_gauges_medicalOk": "Atestado médico válido até {date}",
+  "dashboard_gauges_medicalExpires": "Atestado médico expira em {date}",
+  "dashboard_gauges_medicalExpired": "Atestado médico expirado",
+  "dashboard_gauges_medicalOnFile": "Atestado médico guardado",
   "dashboard_gauges_noFlyClear": "Não voar 0:00",
   "dashboard_gauges_flightWindow": "Janela de mergulho {hours}:{minutes}",
   "@dashboard_gauges_flightWindow": {

@@ -7930,6 +7930,7 @@
   "dashboard_gauges_documentExpired": "{title} caducado",
   "dashboard_gauges_documentsNeedAttention": "{count, plural, =1{{count} documento requiere atención} other{{count} documentos requieren atención}}",
   "settings_homeChips_documents": "Documentos",
+  "settings_homeChips_medical": "Certificado médico",
   "notifications_document_expiresSoon_title": "{title} caduca pronto",
   "notifications_document_expiresSoon_body": "{count, plural, =1{Caduca mañana.} other{Caduca en {count} días.}}",
   "notifications_document_expiresToday_title": "{title} caduca hoy",
@@ -11683,6 +11684,10 @@
   "dashboard_gauges_insuranceExpires": "El seguro vence {date}",
   "dashboard_gauges_insuranceExpired": "Seguro vencido",
   "dashboard_gauges_noInsurance": "Sin seguro registrado",
+  "dashboard_gauges_medicalOk": "Certificado médico válido hasta {date}",
+  "dashboard_gauges_medicalExpires": "El certificado médico vence {date}",
+  "dashboard_gauges_medicalExpired": "Certificado médico vencido",
+  "dashboard_gauges_medicalOnFile": "Certificado médico registrado",
   "dashboard_gauges_noFlyClear": "No volar 0:00",
   "dashboard_gauges_flightWindow": "Ventana de buceo {hours}:{minutes}",
   "@dashboard_gauges_flightWindow": {

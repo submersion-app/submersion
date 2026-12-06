@@ -49,6 +49,10 @@ enum HomeChipType {
 
   /// A paired nearby device that cannot sync (issue #3731).
   nearby,
+
+  /// The diver's own current medical clearance (issue #4994). Appended so
+  /// stored hide keys never shift.
+  medical,
 }
 
 /// The paired nearby device the home strip names, and how many others also
@@ -156,6 +160,10 @@ class DashboardGauges {
   /// Non-insurance documents that are expired or due, expired first.
   final List<(Document, DocumentExpiryStatus)> attentionDocuments;
 
+  /// The diver's own current medical clearance, or null when they have
+  /// none on file (issue #4994).
+  final Document? medicalClearance;
+
   /// A paired nearby device that needs the diver, or null.
   final NearbyAttention? nearbyAttention;
 
@@ -177,6 +185,7 @@ class DashboardGauges {
     this.dataQualityFindings = 0,
     this.flightWindow,
     this.attentionDocuments = const [],
+    this.medicalClearance,
     this.nearbyAttention,
   });
 }
@@ -302,6 +311,9 @@ final dashboardGaugesProvider = FutureProvider<DashboardGauges>((ref) async {
   final documents =
       ref.watch(attentionDocumentsProvider).valueOrNull ??
       const <(Document, DocumentExpiryStatus)>[];
+  final medicalClearance = ref
+      .watch(currentMedicalClearanceProvider)
+      .valueOrNull;
 
   final firstCourse = courses
       .where((c) => c.progress.totalCount > 0)
@@ -327,6 +339,7 @@ final dashboardGaugesProvider = FutureProvider<DashboardGauges>((ref) async {
     dataQualityFindings: findings,
     flightWindow: flightWindow,
     attentionDocuments: documents,
+    medicalClearance: medicalClearance,
     nearbyAttention: ref.watch(nearbyAttentionProvider),
   );
 });

@@ -4161,6 +4161,24 @@
   },
   "dashboard_gauges_insuranceExpired": "Insurance expired",
   "dashboard_gauges_noInsurance": "No insurance on file",
+  "dashboard_gauges_medicalOk": "Medical valid to {date}",
+  "@dashboard_gauges_medicalOk": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboard_gauges_medicalExpires": "Medical expires {date}",
+  "@dashboard_gauges_medicalExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboard_gauges_medicalExpired": "Medical expired",
+  "dashboard_gauges_medicalOnFile": "Medical clearance on file",
   "dashboard_gauges_noFlyClear": "No-fly 0:00",
   "dashboard_gauges_flightWindow": "Dive window {hours}:{minutes}",
   "@dashboard_gauges_flightWindow": {
@@ -18075,6 +18093,7 @@
     }
   },
   "settings_homeChips_documents": "Documents",
+  "settings_homeChips_medical": "Medical clearance",
   "notifications_document_expiresSoon_title": "{title} expires soon",
   "@notifications_document_expiresSoon_title": {
     "placeholders": {

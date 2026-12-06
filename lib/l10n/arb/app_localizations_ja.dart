@@ -6393,6 +6393,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_gauges_noInsurance => '保険の登録なし';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return '医師の診断書 $dateまで有効';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return '医師の診断書の期限$date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => '医師の診断書の期限切れ';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => '医師の診断書を登録済み';
+
+  @override
   String get dashboard_gauges_noFlyClear => '搭乗禁止0:00';
 
   @override
@@ -29154,6 +29170,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'ドキュメント';
+
+  @override
+  String get settings_homeChips_medical => '医師の診断書';
 
   @override
   String notifications_document_expiresSoon_title(String title) {

@@ -10291,6 +10291,30 @@ abstract class AppLocalizations {
   /// **'No insurance on file'**
   String get dashboard_gauges_noInsurance;
 
+  /// No description provided for @dashboard_gauges_medicalOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical valid to {date}'**
+  String dashboard_gauges_medicalOk(String date);
+
+  /// No description provided for @dashboard_gauges_medicalExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical expires {date}'**
+  String dashboard_gauges_medicalExpires(String date);
+
+  /// No description provided for @dashboard_gauges_medicalExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical expired'**
+  String get dashboard_gauges_medicalExpired;
+
+  /// No description provided for @dashboard_gauges_medicalOnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical clearance on file'**
+  String get dashboard_gauges_medicalOnFile;
+
   /// No description provided for @dashboard_gauges_noFlyClear.
   ///
   /// In en, this message translates to:
@@ -48065,6 +48089,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Documents'**
   String get settings_homeChips_documents;
+
+  /// No description provided for @settings_homeChips_medical.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical clearance'**
+  String get settings_homeChips_medical;
 
   /// No description provided for @notifications_document_expiresSoon_title.
   ///

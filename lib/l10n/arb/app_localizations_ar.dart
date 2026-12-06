@@ -6784,6 +6784,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_gauges_noInsurance => 'لا يوجد تأمين مسجل';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'شهادة اللياقة الطبية صالحة حتى $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'تنتهي شهادة اللياقة الطبية في $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired =>
+      'انتهت صلاحية شهادة اللياقة الطبية';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'شهادة اللياقة الطبية مسجلة';
+
+  @override
   String get dashboard_gauges_noFlyClear => 'حظر الطيران 0:00';
 
   @override
@@ -30864,6 +30881,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'المستندات';
+
+  @override
+  String get settings_homeChips_medical => 'شهادة اللياقة الطبية';
 
   @override
   String notifications_document_expiresSoon_title(String title) {

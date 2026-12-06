@@ -160,6 +160,7 @@ ProviderContainer makeContainer({
       attentionDocumentsProvider.overrideWith(
         attentionDocuments ?? (ref) async => const [],
       ),
+      currentMedicalClearanceProvider.overrideWith((ref) async => null),
     ],
   );
   addTearDown(container.dispose);

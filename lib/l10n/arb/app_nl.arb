@@ -7930,6 +7930,7 @@
   "dashboard_gauges_documentExpired": "{title} verlopen",
   "dashboard_gauges_documentsNeedAttention": "{count, plural, =1{{count} document vraagt aandacht} other{{count} documenten vragen aandacht}}",
   "settings_homeChips_documents": "Documenten",
+  "settings_homeChips_medical": "Medische keuring",
   "notifications_document_expiresSoon_title": "{title} verloopt binnenkort",
   "notifications_document_expiresSoon_body": "{count, plural, =1{Verloopt morgen.} other{Verloopt over {count} dagen.}}",
   "notifications_document_expiresToday_title": "{title} verloopt vandaag",
@@ -11683,6 +11684,10 @@
   "dashboard_gauges_insuranceExpires": "Verzekering verloopt {date}",
   "dashboard_gauges_insuranceExpired": "Verzekering verlopen",
   "dashboard_gauges_noInsurance": "Geen verzekering geregistreerd",
+  "dashboard_gauges_medicalOk": "Medische keuring geldig tot {date}",
+  "dashboard_gauges_medicalExpires": "Medische keuring verloopt {date}",
+  "dashboard_gauges_medicalExpired": "Medische keuring verlopen",
+  "dashboard_gauges_medicalOnFile": "Medische keuring vastgelegd",
   "dashboard_gauges_noFlyClear": "Vliegverbod 0:00",
   "dashboard_gauges_flightWindow": "Duikvenster {hours}:{minutes}",
   "@dashboard_gauges_flightWindow": {

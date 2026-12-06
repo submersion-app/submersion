@@ -6289,6 +6289,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_gauges_noInsurance => '未登记保险';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return '体检证明有效期至 $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return '体检证明 $date 到期';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => '体检证明已过期';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => '体检证明已记录';
+
+  @override
   String get dashboard_gauges_noFlyClear => '禁飞 0:00';
 
   @override
@@ -28714,6 +28730,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => '文档';
+
+  @override
+  String get settings_homeChips_medical => '体检证明';
 
   @override
   String notifications_document_expiresSoon_title(String title) {

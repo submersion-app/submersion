@@ -2039,6 +2039,10 @@
   "dashboard_gauges_insuranceExpires": "保険の期限{date}",
   "dashboard_gauges_insuranceExpired": "保険の期限切れ",
   "dashboard_gauges_noInsurance": "保険の登録なし",
+  "dashboard_gauges_medicalOk": "医師の診断書 {date}まで有効",
+  "dashboard_gauges_medicalExpires": "医師の診断書の期限{date}",
+  "dashboard_gauges_medicalExpired": "医師の診断書の期限切れ",
+  "dashboard_gauges_medicalOnFile": "医師の診断書を登録済み",
   "dashboard_gauges_noFlyClear": "搭乗禁止0:00",
   "dashboard_gauges_flightWindow": "ダイブ可能時間{hours}:{minutes}",
   "@dashboard_gauges_flightWindow": {
@@ -8915,6 +8919,7 @@
   "dashboard_gauges_documentExpired": "{title}の期限切れ",
   "dashboard_gauges_documentsNeedAttention": "{count, plural, =1{確認が必要なドキュメント{count}件} other{確認が必要なドキュメント{count}件}}",
   "settings_homeChips_documents": "ドキュメント",
+  "settings_homeChips_medical": "医師の診断書",
   "notifications_document_expiresSoon_title": "{title}の期限が近づいています",
   "notifications_document_expiresSoon_body": "{count, plural, =1{明日で期限切れになります。} other{{count}日後に期限切れになります。}}",
   "notifications_document_expiresToday_title": "{title}の期限は今日までです",

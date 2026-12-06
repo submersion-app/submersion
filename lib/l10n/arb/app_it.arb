@@ -7649,6 +7649,7 @@
   "dashboard_gauges_documentExpired": "{title} scaduto",
   "dashboard_gauges_documentsNeedAttention": "{count, plural, =1{{count} documento richiede attenzione} other{{count} documenti richiedono attenzione}}",
   "settings_homeChips_documents": "Documenti",
+  "settings_homeChips_medical": "Certificato medico",
   "notifications_document_expiresSoon_title": "{title} scade a breve",
   "notifications_document_expiresSoon_body": "{count, plural, =1{Scade domani.} other{Scade tra {count} giorni.}}",
   "notifications_document_expiresToday_title": "{title} scade oggi",
@@ -11683,6 +11684,10 @@
   "dashboard_gauges_insuranceExpires": "Assicurazione scade il {date}",
   "dashboard_gauges_insuranceExpired": "Assicurazione scaduta",
   "dashboard_gauges_noInsurance": "Nessuna assicurazione registrata",
+  "dashboard_gauges_medicalOk": "Certificato medico valido fino al {date}",
+  "dashboard_gauges_medicalExpires": "Certificato medico scade il {date}",
+  "dashboard_gauges_medicalExpired": "Certificato medico scaduto",
+  "dashboard_gauges_medicalOnFile": "Certificato medico registrato",
   "dashboard_gauges_noFlyClear": "Divieto di volo 0:00",
   "dashboard_gauges_flightWindow": "Finestra di immersione {hours}:{minutes}",
   "@dashboard_gauges_flightWindow": {

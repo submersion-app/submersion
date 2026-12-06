@@ -6634,6 +6634,22 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_gauges_noInsurance => 'Nincs rögzített biztosítás';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Orvosi alkalmassági érvényes: $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Orvosi alkalmassági lejár: $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Orvosi alkalmassági lejárt';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Orvosi alkalmassági rögzítve';
+
+  @override
   String get dashboard_gauges_noFlyClear => 'Repülési tilalom 0:00';
 
   @override
@@ -30326,6 +30342,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Dokumentumok';
+
+  @override
+  String get settings_homeChips_medical => 'Orvosi alkalmassági';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
