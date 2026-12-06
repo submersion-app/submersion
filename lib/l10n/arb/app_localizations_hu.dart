@@ -14246,13 +14246,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveTypes_builtIn => 'Beépített';
 
   @override
-  String get diveTypes_builtInHeader => 'Beépített merülés típusok';
-
-  @override
   String get diveTypes_custom => 'Egyedi';
-
-  @override
-  String get diveTypes_customHeader => 'Egyedi merülés típusok';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14336,6 +14330,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" frissítve';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$name áthelyezése';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Visszaállítás betűrendbe';
+
+  @override
+  String get diveTypes_order_resetDone => 'Merülés típusok betűrendbe rendezve';
+
+  @override
+  String get diveTypes_order_undo => 'Visszavonás';
 
   @override
   String get divelogsImport_fetch_button => 'Napló letöltése';
@@ -64905,6 +64913,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Kedvenc merülés típusok';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Merülés típusok sorrendje';
 
   @override
   String get backup_restore_copyInOtherAccount =>
