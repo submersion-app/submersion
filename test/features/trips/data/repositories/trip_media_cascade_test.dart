@@ -218,6 +218,32 @@ void main() {
     expect(await read(id), isNull);
   });
 
+  test('with no trip foreign key and a failed delete, deleting a diver '
+      'leaves no photo on its deleted trip', () async {
+    // An upgraded database adds trip_id with no foreign key, so the commit
+    // clears nothing; the post-commit delete may not run.
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+    await db
+        .into(db.divers)
+        .insert(
+          const DiversCompanion(
+            id: Value('diver-b'),
+            name: Value('B'),
+            createdAt: Value(t),
+            updatedAt: Value(t),
+          ),
+        );
+    await trip('tb', diver: 'diver-b');
+    final id = await photo(tripId: 'tb');
+
+    await DiverRepository(
+      mediaDeletionCoordinator: _FailingCoordinator(),
+    ).deleteDiver('diver-b');
+
+    // The photo has no link left, so the orphan sweep collects it.
+    expect((await read(id))?.tripId, isNull);
+  });
+
   test('countTripOnlyMedia counts only rows the delete would remove', () async {
     await trip('t1');
     await trip('c', parent: 't1');

@@ -714,9 +714,10 @@ class MediaLibraryRepository {
   /// a site's coordinates, or a species, tag or people tag (each filter is
   /// an EXISTS over its link table), or a time in the dive (the "not placed"
   /// facet's EXISTS over `media_enrichment`), or which gear an Equipment pick
-  /// may show (`equipment`, `equipment_shares`). Built and debounced exactly like
-  /// [watchMediaChanges]; see its notes on why a `tableUpdates` stream and
-  /// not a watched query.
+  /// may show (`equipment`, `equipment_shares`), or which trips' own photos
+  /// the profile sees (`trips`, `trip_shares`, `trip_hides`, issue #1746).
+  /// Built and debounced exactly like [watchMediaChanges]; see its notes on
+  /// why a `tableUpdates` stream and not a watched query.
   Stream<void> watchMapChanges() => _db
       .tableUpdates(
         TableUpdateQuery.onAllTables([
@@ -729,6 +730,9 @@ class MediaLibraryRepository {
           _db.mediaEnrichment,
           _db.equipment,
           _db.equipmentShares,
+          _db.trips,
+          _db.tripShares,
+          _db.tripHides,
         ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
@@ -770,8 +774,9 @@ class MediaLibraryRepository {
   /// the name of the site a dive-less row is attached to, `equipment` names
   /// an equipment-attached row's group (issue #4149), `dive_centers` a
   /// center photo's (issue #1744), `equipment_shares`
-  /// decides whose gear photos an Equipment pick shows (issue #3355), and
-  /// `tags`, `buddies`
+  /// decides whose gear photos an Equipment pick shows (issue #3355),
+  /// `trip_shares` and `trip_hides` decide which trips' own photos the
+  /// profile sees (issue #1746), and `tags`, `buddies`
   /// and `divers` decide whether a facet applies at all
   /// and who Me names. Deleting a tag or buddy already ticks through its
   /// cascade; these catch one arriving late or changing owner.
@@ -786,6 +791,8 @@ class MediaLibraryRepository {
           _db.mediaSpecies,
           _db.mediaEnrichment,
           _db.trips,
+          _db.tripShares,
+          _db.tripHides,
           _db.dives,
           _db.diveSites,
           _db.equipment,

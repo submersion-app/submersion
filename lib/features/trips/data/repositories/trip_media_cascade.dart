@@ -41,13 +41,23 @@ Future<void> clearTripMediaLinks(
   MediaCascadePlan plan,
 ) async {
   await unlinkMediaFromDeletedParents(db, sync, plan.survivors);
-  final tripIds = plan.parents.tripIds.toList();
-  for (var i = 0; i < tripIds.length; i += mediaCascadeIdChunk) {
-    final chunk = tripIds.sublist(
+  await clearDyingTripLinks(db, plan.parents.tripIds);
+}
+
+/// Clears every photo's link to [tripIds] with no stamp, as ON DELETE SET
+/// NULL would. Run it inside a transaction that deletes those trips, before
+/// they go: an upgraded database adds `trip_id` with no foreign key, so the
+/// delete clears nothing there, and a row its post-commit delete misses
+/// would keep naming a deleted trip, hidden from every profile and never
+/// swept (issue #1746). A profile's delete runs it for that profile's trips.
+Future<void> clearDyingTripLinks(AppDatabase db, Set<String> tripIds) async {
+  final ids = tripIds.toList();
+  for (var i = 0; i < ids.length; i += mediaCascadeIdChunk) {
+    final chunk = ids.sublist(
       i,
-      i + mediaCascadeIdChunk < tripIds.length
+      i + mediaCascadeIdChunk < ids.length
           ? i + mediaCascadeIdChunk
-          : tripIds.length,
+          : ids.length,
     );
     await (db.update(db.media)..where((m) => m.tripId.isIn(chunk))).write(
       const MediaCompanion(tripId: Value(null)),

@@ -500,6 +500,9 @@ final exempt = <String, String>{
   for (final method in const [
     'lib/features/trips/data/repositories/trip_media_cascade.dart:applyTripMediaCascade',
     'lib/features/trips/data/repositories/trip_media_cascade.dart:clearTripMediaLinks',
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:clearDyingTripLinks',
   ])
-    method: 'a deletion cascade step of deleteTrip, not a write of its own',
+    method:
+        'a deletion cascade step of deleteTrip and the profile delete, '
+        'not a write of its own',
 };

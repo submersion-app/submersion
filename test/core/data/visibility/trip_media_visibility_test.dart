@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_gallery_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_library_repository.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -94,4 +96,60 @@ void main() {
   test('no profile sees everything', () async {
     expect(await drift(null), {...everyone, 'm-own', 'm-hid'});
   });
+
+  // A share given or a hide set changes which trip photos show without a
+  // media or trip row being written, so every reader of them must tick.
+  for (final (name, watch) in [
+    (
+      'watchLibraryChanges',
+      () => MediaLibraryRepository().watchLibraryChanges(),
+    ),
+    ('watchMapChanges', () => MediaLibraryRepository().watchMapChanges()),
+    (
+      'species gallery watchChanges',
+      () => SpeciesGalleryRepository().watchChanges(),
+    ),
+  ]) {
+    for (final (change, write) in [
+      (
+        'a trip share',
+        () => db
+            .into(db.tripShares)
+            .insert(
+              TripSharesCompanion.insert(
+                id: 's2',
+                tripId: 'hid',
+                diverId: 'a',
+                createdAt: 0,
+              ),
+            ),
+      ),
+      (
+        'a trip hide',
+        () => db
+            .into(db.tripHides)
+            .insert(
+              TripHidesCompanion.insert(
+                id: 'h2',
+                tripId: 'all',
+                diverId: 'c',
+                createdAt: 0,
+              ),
+            ),
+      ),
+    ]) {
+      test('$name ticks on $change', () async {
+        var ticks = 0;
+        final sub = watch().listen((_) => ticks++);
+        addTearDown(sub.cancel);
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        final before = ticks;
+
+        await write();
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+
+        expect(ticks, greaterThan(before));
+      });
+    }
+  }
 }

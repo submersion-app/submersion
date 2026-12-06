@@ -18,7 +18,8 @@ import 'package:submersion/features/species_id/domain/entities/media_identificat
 class SpeciesGalleryRepository {
   AppDatabase get _db => DatabaseService.instance.database;
 
-  /// Every write that can change a crop list.
+  /// Every write that can change a crop list, including which trips' own
+  /// photos the profile sees (issue #1746).
   Stream<void> watchChanges() {
     final db = _db;
     return db.tableUpdates(
@@ -27,6 +28,9 @@ class SpeciesGalleryRepository {
         db.mediaSpecies,
         db.media,
         db.mediaIdentificationCrops,
+        db.trips,
+        db.tripShares,
+        db.tripHides,
       ]),
     );
   }
