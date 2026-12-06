@@ -11,6 +11,7 @@ import 'package:submersion/features/media/presentation/widgets/file_review_pane.
 import 'package:submersion/features/media/presentation/helpers/files_tab_staging.dart';
 import 'package:submersion/features/media/presentation/helpers/picked_media_links.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/helpers/offer_site_review_after_import.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -128,6 +129,9 @@ class FilesTab extends ConsumerWidget {
         result,
         link: container.read(pickedMediaGalleryLinkProvider),
         alreadyLinkedIds: () => _galleryIdsOnDive(container),
+        // Without photo access a library pick can only keep its cache copy.
+        ensureAccess: () =>
+            ensurePhotoAccess(container.read(photoPickerServiceProvider)),
       );
     } catch (_) {
       if (context.mounted) clearProgress();

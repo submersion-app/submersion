@@ -2,7 +2,11 @@ import 'package:android_file_picker/android_file_picker.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
+
+const _log = LoggerService('pickedMediaLinks');
 
 /// The Android options a media pick is made with. Any SAF options make
 /// android_file_picker report each pick's `content://` URI beside its cache
@@ -13,6 +17,30 @@ const AndroidOptions pickedMediaAndroidOptions = FilePickerAndroidOptions();
 /// platform, or a pick made without [pickedMediaAndroidOptions]).
 Uri? pickedContentUri(PlatformFile file) =>
     file is AndroidPlatformFile ? file.safHandle?.uri : null;
+
+/// Asks for photo library access when the app has none, so a pick from the
+/// library can be linked there (issue #5400). Without it the library will
+/// not say which photo a pick is, and the pick keeps file_picker's cache
+/// copy, which the OS may clear. A refused or failed prompt leaves the pick
+/// as it would have been.
+Future<void> ensurePhotoAccess(PhotoPickerService photos) async {
+  try {
+    final now = await photos.currentPermission();
+    if (now == PhotoPermissionStatus.authorized ||
+        now == PhotoPermissionStatus.limited) {
+      return;
+    }
+    await photos.requestPermission();
+  } on Object catch (error) {
+    _log.warning('Could not ask for photo access', error: error);
+  }
+}
+
+/// Whether [pick] names a photo or video in the photo library.
+bool pickedFromLibrary(PlatformFile pick) {
+  final uri = pickedContentUri(pick);
+  return uri != null && mediaStoreIdFromContentUri(uri) != null;
+}
 
 /// The [PickedMediaGalleryLink] over the device's photo library.
 final pickedMediaGalleryLinkProvider = Provider<PickedMediaGalleryLink>(
@@ -44,18 +72,23 @@ class PickedGalleryLinks {
 /// [alreadyLinkedIds] is left out, as the Gallery tab leaves it out. A pick
 /// with no local path is skipped, as it always was.
 ///
-/// The picks are looked up together. [alreadyLinkedIds] is asked only when
-/// one of them is in the library: answering it resolves every gallery row
-/// the dive links, which no other pick needs.
+/// The picks are looked up together. [ensureAccess] runs once first, and
+/// [alreadyLinkedIds] after, each only when a pick is in the library: the
+/// first may prompt for photo access, the second resolves every gallery row
+/// the dive links, and no other pick needs either.
 Future<PickedGalleryLinks> linkPicksToGallery(
   List<PlatformFile> picks, {
   required PickedMediaGalleryLink link,
   Future<Set<String>> Function()? alreadyLinkedIds,
+  Future<void> Function()? ensureAccess,
 }) async {
   final withPaths = [
     for (final pick in picks)
       if (pick.path case final path?) (pick: pick, path: path),
   ];
+  if (ensureAccess != null && withPaths.any((p) => pickedFromLibrary(p.pick))) {
+    await ensureAccess();
+  }
   final found = await Future.wait([
     for (final p in withPaths)
       link.assetIdFor(pickedContentUri(p.pick), name: p.pick.name),

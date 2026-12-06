@@ -26,6 +26,7 @@ import 'package:submersion/features/media/presentation/helpers/picked_media_link
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/pages/viewer_scratch.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
@@ -113,6 +114,10 @@ Future<IdentifyPicks> pickIdentifyItems(WidgetRef ref) async {
     for (final pick in withPaths)
       await identifyItemFromPick(extractor, pick.path),
   ];
+  // Without photo access a library pick can only keep its cache copy.
+  if (withPaths.any((pick) => pickedFromLibrary(pick.file))) {
+    await ensurePhotoAccess(ref.read(photoPickerServiceProvider));
+  }
   final assetIds = await Future.wait([
     for (final pick in withPaths)
       link.assetIdFor(pickedContentUri(pick.file), name: pick.file.name),

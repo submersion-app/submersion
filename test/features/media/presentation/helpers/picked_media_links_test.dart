@@ -4,9 +4,11 @@ import 'package:android_file_picker/android_file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/presentation/helpers/picked_media_links.dart';
 
+import '../../../../helpers/fake_photo_picker_service.dart';
 import '../../../../helpers/mock_file_picker_platform.dart';
 
 class _FakeTitles implements GalleryTitleLookup {
@@ -176,4 +178,85 @@ void main() {
       expect(result.assetIds, isEmpty);
     });
   });
+
+  group('photo access (#5400)', () {
+    final link = PickedMediaGalleryLink(_FakeTitles({'42': 'VID_1.mp4'}));
+
+    test('is asked for once, before a library pick is looked up', () async {
+      final calls = <String>[];
+      final titles = _OrderedTitles(calls, {'42': 'VID_1.mp4'});
+
+      await linkPicksToGallery(
+        [
+          _androidPick('VID_1.mp4', 'content://media/external/video/media/42'),
+          _androidPick('IMG_2.jpg', 'content://media/external/images/media/43'),
+        ],
+        link: PickedMediaGalleryLink(titles),
+        ensureAccess: () async => calls.add('access'),
+      );
+
+      expect(calls.first, 'access');
+      expect(calls.where((c) => c == 'access'), hasLength(1));
+    });
+
+    test('is not asked for when no pick is in the library', () async {
+      var asked = 0;
+
+      await linkPicksToGallery(
+        [
+          FakePlatformFile(_desktopPath),
+          _androidPick(
+            'clip.mp4',
+            'content://com.google.android.apps.docs.storage/document/x',
+          ),
+        ],
+        link: link,
+        ensureAccess: () async => asked++,
+      );
+
+      expect(asked, 0);
+    });
+
+    test('ensurePhotoAccess prompts only without access', () async {
+      for (final (status, prompts) in [
+        (PhotoPermissionStatus.notDetermined, 1),
+        (PhotoPermissionStatus.denied, 1),
+        (PhotoPermissionStatus.authorized, 0),
+        (PhotoPermissionStatus.limited, 0),
+      ]) {
+        final photos = FakePhotoPickerService(permission: status);
+
+        await ensurePhotoAccess(photos);
+
+        expect(photos.prompts, prompts, reason: '$status');
+      }
+    });
+
+    test('a refused or failed prompt is not an error', () async {
+      await ensurePhotoAccess(_ThrowingPhotos());
+    });
+  });
+}
+
+/// A library that records each title asked, in order with [calls].
+class _OrderedTitles implements GalleryTitleLookup {
+  _OrderedTitles(this.calls, this.titles);
+
+  final List<String> calls;
+  final Map<String, String> titles;
+
+  @override
+  Future<String?> titleOf(String assetId) async {
+    calls.add('title $assetId');
+    return titles[assetId];
+  }
+}
+
+/// A photo service whose permission calls fail, as a missing plugin does.
+class _ThrowingPhotos extends FakePhotoPickerService {
+  _ThrowingPhotos() : super(permission: PhotoPermissionStatus.denied);
+
+  @override
+  Future<PhotoPermissionStatus> requestPermission() async =>
+      throw StateError('no plugin');
 }
