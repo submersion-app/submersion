@@ -231,3 +231,36 @@ Future<void> carryCylinderHandSetMarks(
     );
   }
 }
+
+/// Clears, on each cylinder keyed in [fieldsByTank], the marks of its
+/// fields, after a write that replaced their values with ones the diver did
+/// not set (a download filling a planned dive), as [clearHandSetMarks] does
+/// for the dive. Other marks, a newer peer's included, stay. [issueRowClock]
+/// stamps each row written. Call it inside that write's transaction.
+Future<void> clearCylinderHandSetMarks(
+  AppDatabase db,
+  Map<String, Set<CylinderHandSetField>> fieldsByTank, {
+  required Future<String> Function() issueRowClock,
+}) async {
+  final named = {
+    for (final MapEntry(key: id, value: fields) in fieldsByTank.entries)
+      if (fields.isNotEmpty) id: fields,
+  };
+  if (named.isEmpty) return;
+  final rows = await (db.select(
+    db.diveTanks,
+  )..where((t) => t.id.isIn(named.keys))).get();
+  for (final row in rows) {
+    final keys = HandSetMarks.decode(row.handSetFields);
+    final remaining = keys.difference({
+      for (final field in named[row.id]!) field.name,
+    });
+    if (remaining.length == keys.length) continue;
+    await (db.update(db.diveTanks)..where((t) => t.id.equals(row.id))).write(
+      DiveTanksCompanion(
+        handSetFields: Value(HandSetMarks.encode(remaining)),
+        hlc: Value(await issueRowClock()),
+      ),
+    );
+  }
+}
