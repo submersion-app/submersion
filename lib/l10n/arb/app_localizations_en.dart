@@ -42098,22 +42098,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String handSetReview_cylinderGasMix(int number) {
-    return 'Cylinder $number: gas mix';
+    return 'Cylinder $number: Gas mix';
   }
 
   @override
   String handSetReview_cylinderStartPressure(int number) {
-    return 'Cylinder $number: start pressure';
+    return 'Cylinder $number: Start pressure';
   }
 
   @override
   String handSetReview_cylinderEndPressure(int number) {
-    return 'Cylinder $number: end pressure';
+    return 'Cylinder $number: End pressure';
   }
 
   @override
   String handSetReview_cylinderVolume(int number) {
-    return 'Cylinder $number: volume';
+    return 'Cylinder $number: Volume';
   }
 
   @override

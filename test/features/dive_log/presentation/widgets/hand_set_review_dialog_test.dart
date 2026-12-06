@@ -264,7 +264,7 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Cylinder 2: gas mix'), findsOneWidget);
+      expect(find.text('Cylinder 2: Gas mix'), findsOneWidget);
       expect(
         find.text(l10n.handSetReview_yours(const GasMix(o2: 50).name)),
         findsOneWidget,
