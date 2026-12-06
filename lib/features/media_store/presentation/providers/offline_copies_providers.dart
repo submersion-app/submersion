@@ -1,0 +1,213 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/local_cache_database_service.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/core/services/media_store/offline_copies_policies.dart';
+import 'package:submersion/core/services/storage/device_storage_service.dart';
+import 'package:submersion/features/media_store/data/kept_copy_failures_repository.dart';
+import 'package:submersion/features/media_store/data/offline_copies_keeper.dart';
+import 'package:submersion/features/media_store/data/offline_copies_summary_loader.dart';
+import 'package:submersion/features/media_store/data/offline_copies_triggers.dart';
+import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
+import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+
+/// Failed offline copy downloads, for the keeper and the Offline page.
+final keptCopyFailuresRepositoryProvider = Provider<KeptCopyFailuresRepository>(
+  (ref) => KeptCopyFailuresRepository(
+    database: LocalCacheDatabaseService.instance.database,
+  ),
+);
+
+/// The offline copies keeper (issue #5443), or null where media cannot be
+/// kept (the web). Built at app start-up and alive for the app's life: it
+/// reconciles on start, when the library or the network changes, when a
+/// switch changes, when the store becomes available and on resume.
+final offlineCopiesKeeperProvider = FutureProvider<OfflineCopiesKeeper?>((
+  ref,
+) async {
+  if (kIsWeb || !ref.watch(deviceCapabilitiesProvider).mediaAttach) {
+    return null;
+  }
+  final kept = await ref.watch(keptCopyStoreProvider.future);
+  if (kept == null) return null;
+  final candidates = OfflineCopyCandidates();
+  final network = NetworkStatusService();
+  final keeper = OfflineCopiesKeeper(
+    candidates: candidates,
+    kept: kept,
+    failures: ref.watch(keptCopyFailuresRepositoryProvider),
+    policies: ref.watch(offlineCopiesPoliciesProvider),
+    network: network,
+    storage: ref.watch(deviceStorageServiceProvider),
+    // Read per pass, never watched: the keeper only builds the runtime when
+    // a switch is on, and a store attached later is found on the next pass.
+    runtime: () async {
+      final runtime = await ref.read(mediaStoreRuntimeProvider.future);
+      if (runtime == null) return null;
+      return (
+        store: runtime.store,
+        storeId: runtime.storeId,
+        cache: runtime.cache,
+      );
+    },
+    deviceId: () => ref.read(syncRepositoryProvider).getDeviceId(),
+  );
+  final triggers = OfflineCopiesTriggers(
+    libraryChanges: candidates.changes(),
+    networkChanges: network.changes,
+    reconcile: keeper.reconcile,
+  );
+  ref.onDispose(() {
+    triggers.dispose();
+    keeper.dispose();
+  });
+  unawaited(keeper.reconcile());
+  return keeper;
+});
+
+/// The keeper's status, for the Offline page.
+final offlineCopiesStatusProvider = StreamProvider<OfflineCopiesStatus>((
+  ref,
+) async* {
+  final keeper = await ref.watch(offlineCopiesKeeperProvider.future);
+  if (keeper == null) return;
+  yield keeper.current;
+  yield* keeper.status;
+});
+
+/// Which media this device keeps offline: null until read from the device.
+typedef OfflineCopiesSettings = ({bool videos, bool photos, bool cellular});
+
+final offlineCopiesSettingsProvider =
+    NotifierProvider<OfflineCopiesSettingsNotifier, OfflineCopiesSettings?>(
+      OfflineCopiesSettingsNotifier.new,
+    );
+
+/// The three switches. A setter saves first, then asks the keeper to look
+/// again. Turning a switch off stops the download under way at once; the
+/// page then removes that type's copies once the diver confirms.
+class OfflineCopiesSettingsNotifier extends Notifier<OfflineCopiesSettings?> {
+  @override
+  OfflineCopiesSettings? build() {
+    unawaited(_load());
+    return null;
+  }
+
+  OfflineCopiesPolicies get _policies =>
+      ref.read(offlineCopiesPoliciesProvider);
+
+  Future<void> _load() async {
+    final policies = _policies;
+    final loaded = (
+      videos: await policies.keepVideos(),
+      photos: await policies.keepPhotos(),
+      cellular: await policies.useCellular(),
+    );
+    if (ref.mounted) state = loaded;
+  }
+
+  Future<OfflineCopiesKeeper?> _keeper() async {
+    try {
+      return await ref.read(offlineCopiesKeeperProvider.future);
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<void> setVideos(bool on) async {
+    if (!on) (await _keeper())?.cancelCurrent();
+    await _policies.setKeepVideos(on);
+    await _changed();
+  }
+
+  Future<void> setPhotos(bool on) async {
+    if (!on) (await _keeper())?.cancelCurrent();
+    await _policies.setKeepPhotos(on);
+    await _changed();
+  }
+
+  Future<void> setCellular(bool on) async {
+    await _policies.setUseCellular(on);
+    await _changed();
+  }
+
+  Future<void> _changed() async {
+    await _load();
+    final keeper = await _keeper();
+    if (keeper != null) unawaited(keeper.reconcile());
+  }
+}
+
+/// Reconciles when the media store becomes available, while a switch is on
+/// (issue #5443). Listening holds the store runtime alive, so it listens
+/// only then: with both switches off the runtime stays as lazy as before.
+final offlineCopiesRuntimeWatchProvider = Provider<void>((ref) {
+  final settings = ref.watch(offlineCopiesSettingsProvider);
+  if (settings == null || !(settings.videos || settings.photos)) return;
+  ref.listen<AsyncValue<MediaStoreRuntime?>>(mediaStoreRuntimeProvider, (
+    previous,
+    next,
+  ) {
+    final now = next.value;
+    if (now == null || identical(now, previous?.value)) return;
+    unawaited(
+      ref
+          .read(offlineCopiesKeeperProvider.future)
+          .then((keeper) => keeper?.reconcile(), onError: (Object _) {}),
+    );
+  });
+});
+
+/// Counts and sizes for the Offline page and its row, recomputed when an
+/// item starts or finishes and when the failures change.
+final offlineCopiesSummaryProvider = StreamProvider<OfflineCopiesSummary>((
+  ref,
+) async* {
+  final keeper = await ref.watch(offlineCopiesKeeperProvider.future);
+  final kept = await ref.watch(keptCopyStoreProvider.future);
+  if (keeper == null || kept == null) return;
+  final failuresRepository = ref.watch(keptCopyFailuresRepositoryProvider);
+  final attach = ref.watch(mediaStoreAttachStateProvider);
+  final candidates = OfflineCopyCandidates();
+  final deviceId = await ref.read(syncRepositoryProvider).getDeviceId();
+  final ticks = StreamController<void>();
+  var failures = const <KeptCopyFailure>[];
+  bool? running;
+  String? current;
+  final subscriptions = [
+    keeper.status.listen((status) {
+      if (status.running == running && status.currentName == current) return;
+      running = status.running;
+      current = status.currentName;
+      ticks.add(null);
+    }),
+    failuresRepository.watch().listen((next) {
+      failures = next;
+      ticks.add(null);
+    }),
+  ];
+  ref.onDispose(() {
+    for (final subscription in subscriptions) {
+      unawaited(subscription.cancel());
+    }
+    unawaited(ticks.close());
+  });
+  Future<OfflineCopiesSummary> load() async => loadOfflineCopiesSummary(
+    candidates: candidates,
+    kept: kept,
+    failures: failures,
+    storeId: await attach.attachedStoreId(),
+    deviceId: deviceId,
+  );
+  yield await load();
+  await for (final _ in ticks.stream) {
+    yield await load();
+  }
+});
