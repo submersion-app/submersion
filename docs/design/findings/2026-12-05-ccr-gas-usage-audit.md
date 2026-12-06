@@ -46,11 +46,13 @@ gas mix, so #1752's gas-mix path is reached for the right reason on all of them.
   Halcyon log here shows the record order. Deep Six Excursion names a gas only
   in a gas-change event (`deepsix_excursion_parser.c:681`), so its dives get
   no inference and keep the threshold roles.
-- **What the fallback does not reach:** a gas on a linked tank record takes
-  the open-circuit threshold on every computer, so Atomics Cobalt, which lists
-  every gas as a linked tank record, gets its diluent right but keeps Back Gas
-  or Deco on its bailouts. An untagged, unlinked tank record (DiveSystem iDive,
-  Halcyon bailout transmitters) credited the diluent's gas keeps a threshold
+- **Linked tank records:** an untagged tank record the computer linked to a
+  gas now takes that gas's role, the gas mix's tag and on CCR the ranking.
+  Atomics Cobalt lists every gas as a linked tank record, and Divesoft Freedom
+  links tank i to gas i and tags only gas mixes; both took the open-circuit
+  threshold before, so Divesoft's diluent and oxygen cylinders came out Back
+  Gas and Deco. An untagged, unlinked tank record (DiveSystem iDive, Halcyon
+  bailout transmitters) credited the diluent's gas still keeps a threshold
   role, so such a dive can end with no Diluent cylinder.
 - **McLean Extreme** (fork PR submersion-app/libdivecomputer#8, patch
   `0013-mclean-extreme-diluent-usage.patch`): each sample's flag byte carries

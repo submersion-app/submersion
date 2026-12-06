@@ -9,9 +9,9 @@ for #1801 found eight parsers that report CCR dives and tag no gas at all, so on
 their dives the diluent is the leanest gas in the ranking and becomes
 **Bailout**, and the real bottom bailout becomes **Stage**. This change finds
 the diluent on those computers and ranks the gases they report with no tank
-record. A gas a computer reports on a linked tank record of its own (Atomics
-lists every gas that way) still takes the open-circuit threshold, as it does
-on every computer; only its diluent is corrected.
+record. A tank record the computer linked to a gas, with no usage tag of its
+own, now takes that gas's role too (Atomics lists every gas that way, and
+Divesoft tags only its gas mixes); see "Linked tank records" below.
 
 ## Audit result
 
@@ -46,8 +46,9 @@ recorded in `docs/design/findings/2026-12-05-ccr-gas-usage-audit.md`.
 ## Non-goals and anti-goals
 
 - No change to the #1752 rules themselves (bailout, deco, stage thresholds).
-- No change for parsers that do tag a diluent: their dives must resolve exactly
-  as they do today.
+- No change for parsers that do tag a diluent, except where they report a
+  linked, untagged tank record (Divesoft Freedom): those cylinders take their
+  gas's role, decided in review (see "Linked tank records").
 - No SCR handling (tracked separately).
 - No migration or backfill. New downloads get the new roles. A re-parse
   keeps a stored role it cannot tell from one the diver chose, and the old
@@ -113,6 +114,21 @@ credited the inferred diluent's gas (DiveSystem iDive reports its tank record
 that way too), it keeps the open-circuit threshold role, so no cylinder is
 Diluent and the dive's diluent field stays empty; the other gases are still
 ranked.
+
+### Linked tank records
+
+A tank record with no usage tag of its own that the computer linked to a gas
+holds that gas, so it takes the role the gas would get with no tank record:
+the gas mix's tag (oxygen, diluent, or an inferred diluent) and, on a CCR
+dive, the bailout ranking. Before, such a record always took the open-circuit
+threshold, whatever the gas's tag, so a Divesoft Freedom CCR dive with
+transmitters got its diluent cylinder as Back Gas and its oxygen cylinder as
+Deco, and an Atomics CCR dive got its bottom bailout as Back Gas. A record
+with its own usage tag keeps it, a record placed only by its pressure
+falling keeps the threshold (as above), and open-circuit dives resolve as
+before. Decided in review: it changes Divesoft, a parser that tags its
+diluent, which the first version of this design ruled out. New downloads
+only, as above.
 
 ### McLean Extreme parser patch (fork)
 

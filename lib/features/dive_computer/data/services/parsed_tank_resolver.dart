@@ -242,13 +242,17 @@ _ResolvedCylinders _resolveCylinders(
     // even though the role is known. The O2-heuristic inputs below don't
     // matter for that case: DC_USAGE_OXYGEN short-circuits _inferRole before
     // they're consulted.
-    // A transmitter with no usage tag of its own that the computer linked to
-    // the inferred diluent (issue #1801) is the diluent cylinder. One that
-    // only got the diluent from its pressure falling is not: an unused
-    // bailout cools while the diver is on the loop, too.
+    // A tank record with no usage tag of its own that the computer linked to
+    // a gas holds that gas, so it takes the role the gas gets with no tank
+    // record: the gas mix's tag (an inferred diluent included) and on CCR the
+    // bailout ranking (issue #1801; Divesoft and Atomics link every gas this
+    // way). One placed only by its pressure falling keeps the threshold: an
+    // unused bailout cools while the diver is on the loop, too.
     final untagged = tank.usage == null || tank.usage == 0;
-    final role = untagged && tank.gasMixIndex == inferredDiluent
-        ? TankRole.diluent.name
+    final role = untagged && gasIndex != null && gasIndex == tank.gasMixIndex
+        ? _inferSensorlessRoles(gasMixes, [
+            gasIndex,
+          ], parsed.diveMode)[gasIndex]!
         : _inferRole(tank.usage, gas?.o2Percent ?? 21.0);
     // No gas mixes (e.g. gauge mode): default to air rather than mislabel,
     // except a CCR oxygen supply cylinder, which is pure O2 by definition
