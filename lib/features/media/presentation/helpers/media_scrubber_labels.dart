@@ -59,7 +59,13 @@ String? mediaScrubberDetail(
       return _diveLabel(e, units, l10n);
     case MediaScrubberView.byDive:
       final date = e.diveDateTime;
-      return isDive && date != null ? units.formatDate(date) : null;
+      final site = e.siteName;
+      // A dive with no number or site is already named by its date.
+      final namedByDate =
+          e.diveNumber == null && (site == null || site.isEmpty);
+      return isDive && date != null && !namedByDate
+          ? units.formatDate(date)
+          : null;
     case MediaScrubberView.timeline:
       return null;
   }

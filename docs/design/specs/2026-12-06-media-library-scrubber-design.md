@@ -98,7 +98,11 @@ use the active diver's date format and sizes the app's byte formatter.
   unloaded photos never go stale, but its reads are coalesced like the
   notifier's own: at most one index read runs and one waits, the waiting one
   absorbing any further reloads. The previous index stays in use until the
-  new one lands, as in Dives, so the scrubber never blanks mid-run.
+  new one lands, as in Dives, for the loaded rows it still lists in order,
+  so reloads that keep the order (hashing, enrichment) never blank the
+  scrubber. A reload that changes the order of loaded rows, such as newer
+  photos arriving at the top, shortens or empties that run until the new
+  index lands: the old one would label the wrong photos there.
 
 ### Exact positioning
 

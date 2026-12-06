@@ -173,6 +173,15 @@ void main() {
       expect(detail(_e('u'), MediaScrubberView.byDive), isNull);
     });
 
+    test('By dive: a dive named by its date alone gives no second date', () {
+      final dated = _e('d', diveId: 'd9', diveDate: DateTime.utc(2025, 6, 10));
+      expect(
+        value(dated, MediaScrubberView.byDive),
+        _units.formatDate(DateTime.utc(2025, 6, 10)),
+      );
+      expect(detail(dated, MediaScrubberView.byDive), isNull);
+    });
+
     test('Timeline: the day, whatever the sort', () {
       expect(
         value(dived, MediaScrubberView.timeline, MediaSortField.fileSize),
