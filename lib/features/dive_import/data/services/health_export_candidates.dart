@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_version.dart';
-import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 
 /// A dive the automatic export may save, with its version (see
 /// [readHealthExportVersion]).
@@ -43,24 +42,4 @@ Future<List<HealthExportCandidate>> readHealthExportCandidates(
     for (final row in rows)
       (id: row.read<String>('id'), syncVersion: readHealthExportVersion(row)),
   ];
-}
-
-/// Which of [diveIds] are still in the log.
-Future<Set<String>> readExistingDiveIds(
-  AppDatabase db,
-  Iterable<String> diveIds,
-) async {
-  final existing = <String>{};
-  for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
-    final marks = List.filled(chunk.length, '?').join(', ');
-    final rows = await db
-        .customSelect(
-          'SELECT id FROM dives WHERE id IN ($marks)',
-          variables: [for (final id in chunk) Variable<String>(id)],
-          readsFrom: {db.dives},
-        )
-        .get();
-    existing.addAll(rows.map((r) => r.read<String>('id')));
-  }
-  return existing;
 }

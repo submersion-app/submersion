@@ -40,14 +40,18 @@ class HealthExportRunner {
     required HealthExportRecordStore records,
     required Future<Dive?> Function(String diveId) loadDive,
     required Future<DiveExportFacts?> Function(String diveId) loadFacts,
+    Future<bool> Function(String diverId)? diverExists,
     DiveWorkoutMapper mapper = const DiveWorkoutMapper(),
     DateTime Function()? clock,
   }) : _service = service,
        _records = records,
        _loadDive = loadDive,
        _loadFacts = loadFacts,
+       _diverExists = diverExists ?? _anyDiverExists,
        _mapper = mapper,
        _clock = clock ?? DateTime.now;
+
+  static Future<bool> _anyDiverExists(String _) async => true;
 
   static final _log = LoggerService.forClass(HealthExportRunner);
 
@@ -55,14 +59,20 @@ class HealthExportRunner {
   final HealthExportRecordStore _records;
   final Future<Dive?> Function(String diveId) _loadDive;
   final Future<DiveExportFacts?> Function(String diveId) _loadFacts;
+
+  /// Whether a diver profile is still in the log. A dive moved away from a
+  /// diver who is gone was merged into another profile, not handed to
+  /// another diver, so its workout stays.
+  final Future<bool> Function(String diverId) _diverExists;
   final DiveWorkoutMapper _mapper;
   final DateTime Function() _clock;
 
   /// Saves the dive [diveId]. A dive already saved at its current version is
   /// left alone, as is one found earlier, at its current version, to be a
   /// dive Health must not hold. A saved dive Health must no longer hold has
-  /// its workout deleted. With [diverId], a dive that belongs to another
-  /// diver is one Health must no longer hold. Without [prompt] the permission
+  /// its workout deleted. With [diverId], a dive that moved to another diver
+  /// has its workout deleted too, unless [diverId] is a profile since merged
+  /// into another. Without [prompt] the permission
   /// is checked, never asked for: a background save must not put a sheet in
   /// front of the diver.
   Future<HealthExportOutcome> exportDive(
@@ -75,9 +85,11 @@ class HealthExportRunner {
       final facts = await _loadFacts(diveId);
       if (facts == null) return HealthExportOutcome.failed;
       final version = facts.syncVersion;
-      if (facts.recordedByAppleWatch ||
-          (diverId != null && facts.diverId != diverId)) {
-        return await _drop(diveId, version);
+      if (facts.recordedByAppleWatch) return await _drop(diveId, version);
+      if (diverId != null && facts.diverId != diverId) {
+        return await _diverExists(diverId)
+            ? await _release(diveId)
+            : HealthExportOutcome.upToDate;
       }
       final record = _records.recordFor(diveId);
       if (record != null && record.syncVersion >= version) {
@@ -117,7 +129,7 @@ class HealthExportRunner {
   /// Versions of saved dives that [releaseIfUnheld] found still fit for
   /// Health, so a dive edited while saving is off is loaded once per
   /// version, not on every sweep.
-  final _stillHeld = <String, int>{};
+  Map<String, int> _stillHeld = const {};
 
   /// With saving off: deletes the workout saved for [diveId] if Health must
   /// no longer hold it (planned, a draft, merged with the diver's Apple
@@ -131,10 +143,12 @@ class HealthExportRunner {
       final facts = await _loadFacts(diveId);
       if (facts == null) return HealthExportOutcome.failed;
       final version = facts.syncVersion;
-      final movedDiver =
-          record.diverId != null && facts.diverId != record.diverId;
-      if (facts.recordedByAppleWatch || movedDiver) {
-        return await _drop(diveId, version);
+      if (facts.recordedByAppleWatch) return await _drop(diveId, version);
+      final savedFor = record.diverId;
+      if (savedFor != null &&
+          facts.diverId != savedFor &&
+          await _diverExists(savedFor)) {
+        return await _release(diveId);
       }
       if (record.syncVersion >= version || _stillHeld[diveId] == version) {
         return HealthExportOutcome.upToDate;
@@ -144,7 +158,7 @@ class HealthExportRunner {
       if (_mapper.map(dive, syncVersion: version) == null) {
         return await _drop(diveId, version);
       }
-      _stillHeld[diveId] = version;
+      _stillHeld = {..._stillHeld, diveId: version};
       return HealthExportOutcome.upToDate;
     } on HealthExportException catch (e) {
       return _refused(diveId, e);
@@ -167,6 +181,19 @@ class HealthExportRunner {
       stackTrace: stackTrace,
     );
     return HealthExportOutcome.failed;
+  }
+
+  /// Deletes the workout saved for [diveId], a dive now another diver's.
+  /// Nothing is noted as skipped: the dive itself may be saved, should the
+  /// switch be bound to its new diver. A delete Health refuses throws,
+  /// keeping the record so a later run tries again.
+  Future<HealthExportOutcome> _release(String diveId) async {
+    if (_records.recordFor(diveId) == null) {
+      return HealthExportOutcome.notExportable;
+    }
+    await _service.deleteWorkout(diveId);
+    await _records.remove(diveId);
+    return HealthExportOutcome.removed;
   }
 
   /// Notes [diveId] at [version] as a dive Health must not hold, first

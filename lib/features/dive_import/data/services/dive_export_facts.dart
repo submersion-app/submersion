@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_version.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 
 /// What saving a dive to Apple Health needs beyond the dive itself.
 class DiveExportFacts {
@@ -27,25 +28,42 @@ class DiveExportFacts {
 Future<DiveExportFacts?> readDiveExportFacts(
   AppDatabase db,
   String diveId,
+) async => (await readDiveExportFactsFor(db, [diveId]))[diveId];
+
+/// [DiveExportFacts] for each of [diveIds] still in the log, by dive id, in
+/// a few queries rather than one per dive. A dive that is gone is left out.
+Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
+  AppDatabase db,
+  Iterable<String> diveIds,
 ) async {
-  final rows = await db
-      .customSelect(
-        'SELECT $healthExportVersionColumns, '
-        '$appleWatchRecordedSql AS watch, d.diver_id AS diver_id '
-        'FROM dives d $healthExportSiteJoin WHERE d.id = ?',
-        variables: [...appleWatchVariables, Variable<String>(diveId)],
-        readsFrom: {
-          db.dives,
-          db.diveSites,
-          db.diveComputers,
-          db.diveDataSources,
-        },
-      )
-      .get();
-  if (rows.isEmpty) return null;
-  return DiveExportFacts(
-    syncVersion: readHealthExportVersion(rows.first),
-    recordedByAppleWatch: rows.first.read<bool>('watch'),
-    diverId: rows.first.readNullable<String>('diver_id'),
-  );
+  final facts = <String, DiveExportFacts>{};
+  for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
+    final marks = List.filled(chunk.length, '?').join(', ');
+    final rows = await db
+        .customSelect(
+          'SELECT d.id AS id, $healthExportVersionColumns, '
+          '$appleWatchRecordedSql AS watch, d.diver_id AS diver_id '
+          'FROM dives d $healthExportSiteJoin WHERE d.id IN ($marks)',
+          variables: [
+            ...appleWatchVariables,
+            for (final id in chunk) Variable<String>(id),
+          ],
+          readsFrom: {
+            db.dives,
+            db.diveSites,
+            db.diveComputers,
+            db.diveDataSources,
+          },
+        )
+        .get();
+    facts.addAll({
+      for (final row in rows)
+        row.read<String>('id'): DiveExportFacts(
+          syncVersion: readHealthExportVersion(row),
+          recordedByAppleWatch: row.read<bool>('watch'),
+          diverId: row.readNullable<String>('diver_id'),
+        ),
+    });
+  }
+  return facts;
 }

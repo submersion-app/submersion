@@ -89,7 +89,14 @@ void main() {
               if (!since.isAfter(earlier))
                 for (final id in earlierDives) (id: id, syncVersion: 1),
             ],
-            existingDiveIds: (ids) async => ids.toSet(),
+            loadSavedFacts: (ids) async => {
+              for (final id in ids)
+                id: DiveExportFacts(
+                  syncVersion: 1,
+                  diverId: 'a',
+                  recordedByAppleWatch: recordedByAppleWatch,
+                ),
+            },
           );
     final health = _Health(completes: completes);
     final diver = Diver(

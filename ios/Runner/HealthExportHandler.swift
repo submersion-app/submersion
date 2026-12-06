@@ -378,11 +378,16 @@ class HealthExportHandler: NSObject {
         for workout in workouts {
             for type in seriesTypes(of: workout) {
                 guard canShare(type) else { throw Self.seriesNotDeleted }
-                try await callCounting {
-                    self.store.deleteObjects(
-                        of: type,
-                        predicate: HKQuery.predicateForObjects(from: workout),
-                        withCompletion: $0)
+                do {
+                    try await callCounting {
+                        self.store.deleteObjects(
+                            of: type,
+                            predicate: HKQuery.predicateForObjects(from: workout),
+                            withCompletion: $0)
+                    }
+                } catch let error as HKError where error.code == .errorNoData {
+                    // None of this series is left (the diver deleted it in
+                    // the Health app): nothing to leave behind.
                 }
             }
         }

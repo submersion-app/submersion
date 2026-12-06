@@ -1,5 +1,6 @@
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_candidates.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_runner.dart';
 import 'package:submersion/features/dive_import/domain/services/health_export_service.dart';
@@ -53,13 +54,15 @@ class HealthExportSweep {
       DateTime since,
     )
     loadCandidates,
-    required Future<Set<String>> Function(Iterable<String> diveIds)
-    existingDiveIds,
+    required Future<Map<String, DiveExportFacts>> Function(
+      Iterable<String> diveIds,
+    )
+    loadSavedFacts,
   }) : _service = service,
        _runner = runner,
        _records = records,
        _loadCandidates = loadCandidates,
-       _existingDiveIds = existingDiveIds;
+       _loadSavedFacts = loadSavedFacts;
 
   static final _log = LoggerService.forClass(HealthExportSweep);
 
@@ -68,7 +71,11 @@ class HealthExportSweep {
   final HealthExportRecordStore _records;
   final Future<List<HealthExportCandidate>> Function(String, DateTime)
   _loadCandidates;
-  final Future<Set<String>> Function(Iterable<String>) _existingDiveIds;
+
+  /// The facts of the saved dives still in the log, in one batched read,
+  /// so a sweep hands the runner only the saved dives that changed.
+  final Future<Map<String, DiveExportFacts>> Function(Iterable<String>)
+  _loadSavedFacts;
 
   /// Sweeps for [diverId]'s dives from [since] (a wall-clock-UTC value). With
   /// no diver (the switch is off) nothing is saved, but saved dives that were
@@ -95,9 +102,9 @@ class HealthExportSweep {
     required DateTime? since,
     required void Function(int done, int total)? onProgress,
   }) async {
-    final (:removed, :existing) = await _removeDeleted();
+    final (:removed, saved: savedFacts) = await _removeDeleted();
     if (diverId == null || since == null) {
-      return _releaseUnheld(existing, removed: removed);
+      return _releaseUnheld(savedFacts, removed: removed);
     }
     if (!await _service.canSave()) {
       return HealthExportSweepResult(removed: removed, notAllowed: true);
@@ -107,11 +114,11 @@ class HealthExportSweep {
     final due = [
       for (final c in candidates)
         if (_isDue(c)) c.id,
-      // Saved dives no longer listed: each is checked, and its workout
-      // deleted if Health must no longer hold it, as for a dive now another
-      // diver's.
-      for (final id in _records.all().keys)
-        if (existing.contains(id) && !candidateIds.contains(id)) id,
+      // Saved dives no longer listed that changed since they were saved:
+      // each is checked, and its workout deleted if Health must no longer
+      // hold it, as for a dive now another diver's.
+      for (final MapEntry(key: id, value: facts) in savedFacts.entries)
+        if (!candidateIds.contains(id) && _changed(id, facts, diverId)) id,
     ];
     var saved = 0, skipped = 0, failed = 0, dropped = 0;
     HealthExportSweepResult result({bool notAllowed = false}) =>
@@ -143,15 +150,19 @@ class HealthExportSweep {
     return result();
   }
 
-  /// With the switch off: checks each saved dive still in the log, and
-  /// deletes the workout of any Health must no longer hold. A denial stops
-  /// the sweep, as it would a save.
+  /// With the switch off: checks each saved dive that changed since it was
+  /// saved, and deletes the workout of any Health must no longer hold. A
+  /// denial stops the sweep, as it would a save.
   Future<HealthExportSweepResult> _releaseUnheld(
-    Set<String> existing, {
+    Map<String, DiveExportFacts> saved, {
     required int removed,
   }) async {
     var dropped = 0, failed = 0;
-    for (final id in _records.all().keys.where(existing.contains).toList()) {
+    final changed = [
+      for (final MapEntry(key: id, value: facts) in saved.entries)
+        if (_changed(id, facts, null)) id,
+    ];
+    for (final id in changed) {
       switch (await _runner.releaseIfUnheld(id)) {
         case HealthExportOutcome.removed:
           dropped++;
@@ -172,6 +183,18 @@ class HealthExportSweep {
     return HealthExportSweepResult(removed: removed + dropped, failed: failed);
   }
 
+  /// Whether saved dive [id], described by [facts], may no longer be what
+  /// Health holds: edited since, now recorded by an Apple Watch, or now
+  /// another diver's than [diverId] (else than the diver it was saved for).
+  bool _changed(String id, DiveExportFacts facts, String? diverId) {
+    final record = _records.recordFor(id);
+    if (record == null) return false;
+    final owner = diverId ?? record.diverId;
+    return facts.syncVersion > record.syncVersion ||
+        facts.recordedByAppleWatch ||
+        (owner != null && facts.diverId != owner);
+  }
+
   /// Whether [candidate] changed since it was saved, or since it was found
   /// to be a dive Health must not hold.
   bool _isDue(HealthExportCandidate candidate) {
@@ -181,14 +204,17 @@ class HealthExportSweep {
   }
 
   /// Deletes the workouts of saved dives that are no longer in the log, and
-  /// says which saved dives still are. A delete Health refuses keeps its
-  /// record, so the next sweep tries again.
-  Future<({int removed, Set<String> existing})> _removeDeleted() async {
-    final saved = _records.all().keys.toList();
-    if (saved.isEmpty) return (removed: 0, existing: const <String>{});
-    final existing = await _existingDiveIds(saved);
+  /// answers the facts of those that still are. A delete Health refuses
+  /// keeps its record, so the next sweep tries again.
+  Future<({int removed, Map<String, DiveExportFacts> saved})>
+  _removeDeleted() async {
+    final ids = _records.all().keys.toList();
+    if (ids.isEmpty) {
+      return (removed: 0, saved: const <String, DiveExportFacts>{});
+    }
+    final saved = await _loadSavedFacts(ids);
     var removed = 0;
-    for (final id in saved.where((id) => !existing.contains(id))) {
+    for (final id in ids.where((id) => !saved.containsKey(id))) {
       try {
         await _service.deleteWorkout(id);
         await _records.remove(id);
@@ -197,6 +223,6 @@ class HealthExportSweep {
         _log.warning('Apple Health kept the workout of deleted dive $id: $e');
       }
     }
-    return (removed: removed, existing: existing);
+    return (removed: removed, saved: saved);
   }
 }

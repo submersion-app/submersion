@@ -145,10 +145,4 @@ void main() {
       (id: 'd2', syncVersion: 1000000009),
     ]);
   });
-
-  test('tells which dives are still in the log', () async {
-    await addDive('kept');
-
-    expect(await readExistingDiveIds(db, ['kept', 'gone']), {'kept'});
-  });
 }

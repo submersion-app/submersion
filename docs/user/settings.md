@@ -357,7 +357,9 @@ burned is written, so a saved dive adds little to the Move ring.
 
 When you delete a dive that was saved to Apple Health, here or on another
 device, its workout is deleted from Health too, even after the switch is turned
-off. Only workouts Submersion saved are ever deleted; a dive your Apple Watch
+off. So is the workout of a saved dive that later becomes a planned dive or a
+draft, is merged with your Apple Watch's recording of it, or is moved to
+another diver (merging two of your own diver profiles keeps the workouts). Only workouts Submersion saved are ever deleted; a dive your Apple Watch
 recorded stays in Health. To remove one saved dive and keep it in your log,
 delete its workout in the Health app; editing the dive later saves it again.
 

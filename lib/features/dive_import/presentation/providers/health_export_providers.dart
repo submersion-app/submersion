@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_import/data/services/health_export_runn
 import 'package:submersion/features/dive_import/data/services/healthkit_export_service.dart';
 import 'package:submersion/features/dive_import/domain/services/health_export_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Saving dives to Apple Health (issue #2931): iOS and iPadOS only, like the
@@ -31,5 +32,7 @@ final healthExportRunnerProvider = Provider<HealthExportRunner?>((ref) {
     loadDive: dives.getDiveById,
     loadFacts: (id) =>
         readDiveExportFacts(DatabaseService.instance.database, id),
+    diverExists: (id) async =>
+        await ref.read(diverRepositoryProvider).getDiverById(id) != null,
   );
 });

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_candidates.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_sweep.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_export_providers.dart';
@@ -22,8 +23,8 @@ final healthExportSweepProvider = Provider<HealthExportSweep?>((ref) {
       diverId: diverId,
       since: since,
     ),
-    existingDiveIds: (ids) =>
-        readExistingDiveIds(DatabaseService.instance.database, ids),
+    loadSavedFacts: (ids) =>
+        readDiveExportFactsFor(DatabaseService.instance.database, ids),
   );
 });
 

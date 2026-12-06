@@ -153,6 +153,19 @@ void main() {
     expect((await readDiveExportFacts(db, 'd2'))!.diverId, isNull);
   });
 
+  test('reads the facts of many dives at once, leaving out the gone', () async {
+    await addComputer('watch', 'Apple', 'Apple Watch');
+    await addDive('d1', hlc: const Hlc(1000, 5, 'node').toString());
+    await addDive('d2', computerId: 'watch');
+
+    final facts = await readDiveExportFactsFor(db, ['d1', 'd2', 'gone']);
+
+    expect(facts.keys, unorderedEquals(['d1', 'd2']));
+    expect(facts['d1']!.syncVersion, 1000000005);
+    expect(facts['d1']!.recordedByAppleWatch, isFalse);
+    expect(facts['d2']!.recordedByAppleWatch, isTrue);
+  });
+
   test('is null for a dive that is gone', () async {
     expect(await readDiveExportFacts(db, 'gone'), isNull);
   });

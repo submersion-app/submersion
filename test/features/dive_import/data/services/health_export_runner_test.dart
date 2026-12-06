@@ -98,7 +98,38 @@ void main() {
     );
     expect(health.deleteCalls, ['d1']);
     expect(records.recordFor('d1'), isNull);
+    expect(records.skippedVersion('d1'), isNull);
     expect(health.saveCalls, ['d1']);
+  });
+
+  test('keeps the workout of a dive whose diver profile was merged into '
+      'another', () async {
+    final merged = HealthExportRunner(
+      service: health,
+      records: records,
+      loadDive: (id) async => dives[id],
+      loadFacts: (id) async => facts[id],
+      diverExists: (id) async => id != 'ann',
+    );
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 100,
+      recordedByAppleWatch: false,
+      diverId: 'ann',
+    );
+    await merged.exportDive('d1', diverId: 'ann');
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 200,
+      recordedByAppleWatch: false,
+      diverId: 'bob',
+    );
+
+    expect(
+      await merged.exportDive('d1', diverId: 'ann'),
+      HealthExportOutcome.upToDate,
+    );
+    expect(await merged.releaseIfUnheld('d1'), HealthExportOutcome.upToDate);
+    expect(health.deleteCalls, isEmpty);
+    expect(records.recordFor('d1'), isNotNull);
   });
 
   test('saves a dive of any diver when no diver is given', () async {

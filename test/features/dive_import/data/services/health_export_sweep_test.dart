@@ -19,6 +19,7 @@ class _Log {
         ({String diverId, DateTime at, int version, bool planned, bool short})
       >{};
   final watchRecorded = <String>{};
+  var divers = {'a', 'b'};
   final factsCalls = <String>[];
   final diveCalls = <String>[];
 
@@ -74,8 +75,21 @@ class _Log {
     );
   }
 
-  Future<Set<String>> existing(Iterable<String> ids) async =>
-      ids.where(dives.containsKey).toSet();
+  /// The batched read of the saved dives' facts, apart from [factsCalls]
+  /// (the runner's own reads, dive by dive).
+  Future<Map<String, DiveExportFacts>> savedFacts(Iterable<String> ids) async {
+    final found = <String, DiveExportFacts>{};
+    for (final id in ids) {
+      final d = dives[id];
+      if (d == null) continue;
+      found[id] = DiveExportFacts(
+        syncVersion: d.version,
+        recordedByAppleWatch: watchRecorded.contains(id),
+        diverId: d.diverId,
+      );
+    }
+    return found;
+  }
 }
 
 void main() {
@@ -98,10 +112,11 @@ void main() {
         records: records,
         loadDive: log.dive,
         loadFacts: log.facts,
+        diverExists: (id) async => log.divers.contains(id),
       ),
       records: records,
       loadCandidates: log.candidates,
-      existingDiveIds: log.existing,
+      loadSavedFacts: log.savedFacts,
     );
   });
 
@@ -207,6 +222,49 @@ void main() {
     expect(health.saveCalls, ['d1']);
     expect(health.deleteCalls, ['d1']);
     expect(records.recordFor('d1'), isNull);
+  });
+
+  test('saves a dive moved to another diver once the switch is bound to '
+      'that diver', () async {
+    log.add('d1');
+    await sweep.run(diverId: 'a', since: since);
+    log.add('d1', diverId: 'b', version: 2);
+    await sweep.run(diverId: 'a', since: since);
+
+    final result = await sweep.run(diverId: 'b', since: since);
+
+    expect(result.saved, 1);
+    expect(health.workouts['d1']!.syncVersion, 2);
+  });
+
+  test('keeps the workouts of a diver profile merged into another, even '
+      'before the switch learns of it', () async {
+    log.add('d1');
+    await sweep.run(diverId: 'a', since: since);
+    log
+      ..add('d1', diverId: 'b', version: 2)
+      ..divers = {'b'};
+
+    final result = await sweep.run(diverId: 'a', since: since);
+
+    expect(result.removed, 0);
+    expect(health.deleteCalls, isEmpty);
+    expect(records.recordFor('d1'), isNotNull);
+  });
+
+  test('leaves unchanged saved dives before a later start date to the '
+      'batched read', () async {
+    log.add('old', at: DateTime.utc(2024, 6, 2));
+    await sweep.run(diverId: 'a', since: since);
+    log.factsCalls.clear();
+
+    final result = await sweep.run(
+      diverId: 'a',
+      since: DateTime.utc(2024, 7, 1),
+    );
+
+    expect(result.saved + result.removed, 0);
+    expect(log.factsCalls, isEmpty);
   });
 
   test('leaves the workout of an unchanged dive before a later start date, '
@@ -325,12 +383,26 @@ void main() {
       },
     );
 
-    test('leaves an unchanged dive without loading it', () async {
+    test('leaves an unchanged dive to the batched read', () async {
+      log.factsCalls.clear();
+
       final result = await sweep.run();
 
       expect(result.removed, 0);
       expect(health.workouts.keys, ['d1']);
+      expect(log.factsCalls, isEmpty);
       expect(log.diveCalls, isEmpty);
+    });
+
+    test('keeps the workouts of a diver profile merged into another', () async {
+      log
+        ..add('d1', diverId: 'b', version: 2)
+        ..divers = {'b'};
+
+      final result = await sweep.run();
+
+      expect(result.removed, 0);
+      expect(health.workouts.keys, ['d1']);
     });
   });
 
@@ -403,10 +475,11 @@ void main() {
         records: records,
         loadDive: log.dive,
         loadFacts: log.facts,
+        diverExists: (id) async => log.divers.contains(id),
       ),
       records: records,
       loadCandidates: (_, _) async => throw StateError('database closed'),
-      existingDiveIds: log.existing,
+      loadSavedFacts: log.savedFacts,
     );
 
     final result = await failing.run(diverId: 'a', since: since);
