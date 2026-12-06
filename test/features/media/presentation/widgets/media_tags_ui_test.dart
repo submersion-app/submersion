@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_library_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_info_tags_section.dart';
@@ -154,6 +155,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(mediaLibraryFilterProvider).tagIds, {'wreck'});
+  });
+
+  testWidgets('the filter sheet\'s tag All chip clears the held tags', (
+    tester,
+  ) async {
+    final container = await pump(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showMediaLibraryFilterSheet(context),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    container.read(mediaLibraryFilterProvider.notifier).state =
+        const MediaLibraryFilter(tagIds: {'wreck'});
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Attached to'), const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    const allKey = ValueKey('media_filter_tag_all');
+    bool allSelected() => tester
+        .widget<FilterChip>(
+          find.descendant(
+            of: find.byKey(allKey),
+            matching: find.byType(FilterChip),
+          ),
+        )
+        .selected;
+    await tester.ensureVisible(find.byKey(allKey));
+    await tester.pumpAndSettle();
+    expect(allSelected(), isFalse);
+    await tester.tap(find.byKey(allKey));
+    await tester.pumpAndSettle();
+    expect(allSelected(), isTrue);
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(mediaLibraryFilterProvider).tagIds, isEmpty);
   });
 
   group('the photo\'s lock (issue #4527)', () {
