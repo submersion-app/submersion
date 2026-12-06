@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/presentation/helpers/trip_media_import_helper.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_scan_in_sitting.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_gallery_justified_view.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_held_photos.dart';
@@ -12,7 +14,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 /// Full gallery page showing all photos for a trip, in justified rows under
-/// a header per dive (issue #5331).
+/// a header per dive (issue #5331), with the photos on the trip itself woven
+/// between the dives under a header per day (issue #1746).
 ///
 /// Its Scan follows the trip's lock, as a dive's fullscreen profile does
 /// (issue #4527): handed the trip page's open sitting ([sitting]) it scans
@@ -58,12 +61,24 @@ class TripGalleryPage extends ConsumerWidget {
     WidgetRef ref,
     EditSession<Trip>? session,
   ) {
-    final mediaByDiveAsync = ref.watch(mediaForTripProvider(tripId));
+    final groupsAsync = ref.watch(mediaForTripProvider(tripId));
 
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.trips_gallery_appBar_title),
         actions: [
+          // A browser links no media (issue #4121).
+          if (session != null &&
+              ref.watch(deviceCapabilitiesProvider).mediaAttach)
+            IconButton(
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              tooltip: context.l10n.trips_photos_addPhotos,
+              onPressed: () => TripMediaImportHelper.addPhotosInSitting(
+                context,
+                ref,
+                session,
+              ),
+            ),
           if (session != null)
             IconButton(
               icon: const Icon(Icons.photo_camera),
@@ -72,8 +87,8 @@ class TripGalleryPage extends ConsumerWidget {
             ),
         ],
       ),
-      body: mediaByDiveAsync.when(
-        data: (mediaByDive) {
+      body: groupsAsync.when(
+        data: (groups) {
           final held = session == null
               ? null
               : Padding(
@@ -85,7 +100,7 @@ class TripGalleryPage extends ConsumerWidget {
                   ),
                   child: TripHeldPhotos(session: session),
                 );
-          if (mediaByDive.isEmpty) {
+          if (groups.isEmpty) {
             return held == null
                 ? const _EmptyGallery()
                 : Column(
@@ -97,7 +112,7 @@ class TripGalleryPage extends ConsumerWidget {
           }
           final content = TripGalleryJustifiedView(
             tripId: tripId,
-            mediaByDive: mediaByDive,
+            groups: groups,
           );
           return held == null
               ? content

@@ -5798,7 +5798,7 @@ class SyncDataSerializer {
     );
   }
 
-  /// Applies incoming `site_type_dive_types` rows (v421, issue #2026).
+  /// Applies incoming `site_type_dive_types` rows (v422, issue #2026).
   ///
   /// A row has its own uuid and a unique (diver, site type, dive type) key,
   /// so two devices that each edit the same pair while apart mint two ids
@@ -10631,6 +10631,12 @@ class SyncDataSerializer {
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'trips':
+        // The photos on the trip itself (issue #1746) lose it, unstamped, as
+        // ON DELETE SET NULL does: an upgraded database adds media.trip_id
+        // with no foreign key, so a photo the deleting peer never saw would
+        // keep naming the trip, hidden from every profile and never swept.
+        await (_db.update(_db.media)..where((m) => m.tripId.equals(recordId)))
+            .write(const MediaCompanion(tripId: Value(null)));
         await (_db.delete(_db.trips)..where((t) => t.id.equals(recordId))).go();
         return;
       case 'liveaboardDetails':
@@ -11923,7 +11929,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// The diver's site type to dive type mapping (v421, issue #2026).
+  /// The diver's site type to dive type mapping (v422, issue #2026).
   Future<List<Map<String, dynamic>>> _exportSiteTypeDiveTypes(
     String? hlcSince,
   ) async {

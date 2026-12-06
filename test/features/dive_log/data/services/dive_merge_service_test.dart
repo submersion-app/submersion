@@ -355,6 +355,35 @@ void main() {
       expect(merged.handSetFields, '["maxDepth"]');
     });
 
+    // A cylinder's marks follow its values too (issue #5057).
+    test(
+      'a folded cylinder keeps only the marks of the values it took',
+      () async {
+        await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9));
+        await seedDive('b', entry: DateTime.utc(2026, 7, 1, 10));
+        // One cylinder breathed across both halves. The diver set a's volume
+        // and end pressure by hand; the fold keeps a's volume and start but
+        // takes b's end.
+        await db.customStatement(
+          "UPDATE dive_tanks SET start_pressure = 200, end_pressure = 120, "
+          "hand_set_fields = '[\"endPressure\",\"volume\"]' "
+          "WHERE id = 'tank-a'",
+        );
+        await db.customStatement(
+          "UPDATE dive_tanks SET start_pressure = 115, end_pressure = 50 "
+          "WHERE id = 'tank-b'",
+        );
+
+        final outcome = await service.apply(['a', 'b']);
+
+        final tanks = await (db.select(
+          db.diveTanks,
+        )..where((t) => t.diveId.equals(outcome.mergedDive.id))).get();
+        expect(tanks.single.endPressure, 50);
+        expect(tanks.single.handSetFields, '["volume"]');
+      },
+    );
+
     test('rejects overlapping selections', () async {
       await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9), runtimeMin: 90);
       await seedDive('b', entry: DateTime.utc(2026, 7, 1, 10));

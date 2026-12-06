@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v421 (issue #2026): `site_type_dive_types`, the diver's edits to
+/// Schema v422 (issue #2026): `site_type_dive_types`, the diver's edits to
 /// which dive types a site type adds, and `dive_sites.dive_type_ids`, a
 /// site's own list. A new synced table and a nullable column, no backfill,
 /// so the floor holds.
@@ -12,10 +12,10 @@ void main() {
   AppDatabase fresh() =>
       AppDatabase(NativeDatabase.memory(setup: registerAppSqlFunctions));
 
-  test('v421 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(421));
-    expect(AppDatabase.migrationVersions, contains(421));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(421));
+  test('v422 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(422));
+    expect(AppDatabase.migrationVersions, contains(422));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(422));
   });
 
   test('a fresh database has the mapping table and its columns', () async {
@@ -75,11 +75,11 @@ void main() {
     }, contains('dive_type_ids'));
   });
 
-  test('upgrading from v420 adds the column, null on existing sites', () async {
+  test('upgrading from v421 adds the column, null on existing sites', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
-          raw.execute('PRAGMA user_version = 420');
+          raw.execute('PRAGMA user_version = 421');
           raw.execute(
             'CREATE TABLE dive_sites (id TEXT NOT NULL PRIMARY KEY, '
             'name TEXT NOT NULL)',

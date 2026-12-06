@@ -22426,6 +22426,23 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'Fora dos mergulhos';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'Ficam na própria viagem';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mover $count fotos da viagem para este mergulho',
+      one: 'Mover $count foto da viagem para este mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'Nenhuma foto encontrada';
 
   @override
@@ -22433,11 +22450,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Ponto desconhecido';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count fotos não puderam ser associadas a nenhum mergulho (tiradas fora dos horários de mergulho)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound =>
@@ -23024,6 +23036,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Imagens do ponto';
 
   @override
+  String get media_library_sectionTripPictures => 'Imagens da viagem';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Imagens do equipamento';
 
   @override
@@ -23053,6 +23068,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Abrir este ponto';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Viagem: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Abrir esta viagem';
 
   @override
   String get media_library_equipmentHeaderHint => 'Abrir este equipamento';
@@ -23168,6 +23191,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Desvincular do local';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Desvincular da viagem';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'Remove este item da sua biblioteca, com as cópias na nuvem e as miniaturas, a menos que um mergulho, um ponto de mergulho ou um equipamento ainda o use. O arquivo original não é afetado.';
 
@@ -23192,6 +23218,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Será desvinculado deste local ao guardar';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Será desvinculado desta viagem ao guardar';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -31552,6 +31582,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Última sincronização: $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'Mantido em dia pelo serviço de sincronização da sua pasta';
 
@@ -37823,6 +37858,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Também remove $count fotos guardadas na própria viagem. Os ficheiros originais não são alterados.',
+      one:
+          'Também remove $count foto guardada na própria viagem. O ficheiro original não é alterado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -38248,6 +38296,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'Escanear galeria do dispositivo';
+
+  @override
+  String get trips_photos_addPhotos => 'Adicionar fotos';
+
+  @override
+  String get trips_photos_dropUnlockHint =>
+      'Desbloqueie esta viagem para adicionar fotos.';
 
   @override
   String get trips_photos_viewAll => 'Ver Todas';
@@ -42897,6 +42952,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get handSetReview_resyncAction => 'Ressincronizar';
+
+  @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Cilindro $number: mistura de gás';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Cilindro $number: pressão inicial';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Cilindro $number: pressão final';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Cilindro $number: volume';
+  }
 
   @override
   String get diveLog_detail_resyncSuccess =>
@@ -55879,6 +55954,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Manutenção Pendente';
 
   @override
+  String get enum_sortField_hoseLength => 'Comprimento da mangueira';
+
+  @override
   String get listViewMode_tooltip => 'Modo de visualização';
 
   @override
@@ -56909,6 +56987,11 @@ class AppLocalizationsPt extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date ($count $photoLabel)';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Fora dos mergulhos ($count $photoLabel)';
   }
 
   @override
@@ -65869,6 +65952,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Ponto';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Viagem';
 
   @override
   String get media_library_filter_attachedEquipment => 'Equipamento';

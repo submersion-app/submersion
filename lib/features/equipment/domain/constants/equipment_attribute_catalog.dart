@@ -120,6 +120,10 @@ abstract final class EquipmentAttrKeys {
   // Hose kind (issue #1805): LP regulator, HP gauge/transmitter, LPI inflator.
   static const hoseType = 'hose_type';
 
+  // Hose length in metres (issue #1804); the Equipment page sorts by it
+  // (issue #2149).
+  static const hoseLength = 'hose_length_m';
+
   // Cylinder specs (issue #1365): read by the transmitter registry editor.
   static const volumeL = 'volume_l';
   static const workingPressureBar = 'working_pressure_bar';
@@ -632,7 +636,7 @@ abstract final class EquipmentAttributeCatalog {
       // Stored in metres, shown in cm or inches: hoses are sold as 22" or
       // 56 cm, never as 1.8 ft or 0.56 m (issue #1804).
       EquipmentAttributeDef(
-        key: 'hose_length_m',
+        key: EquipmentAttrKeys.hoseLength,
         kind: AttributeKind.number,
         dimension: AttributeDimension.shortLengthM,
       ),

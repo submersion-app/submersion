@@ -1,5 +1,6 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/site_attachment_repository.dart';
 import 'package:submersion/features/media/data/repositories/site_dive_media_repository.dart';
@@ -20,7 +21,9 @@ final mediaForSiteProvider = FutureProvider.family<List<MediaItem>, String>((
 ) async {
   final repository = ref.watch(mediaRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchMediaChanges());
-  return repository.getMediaForSite(siteId);
+  // A photo also on a trip itself shows where its trip does (issue #1746).
+  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+  return repository.getMediaForSiteVisibleTo(siteId, diverId: diverId);
 });
 
 /// Count of direct site attachments (badges/headers).
@@ -30,7 +33,8 @@ final mediaCountForSiteProvider = FutureProvider.family<int, String>((
 ) async {
   final repository = ref.watch(mediaRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchMediaChanges());
-  return repository.getMediaCountForSite(siteId);
+  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+  return repository.getMediaCountForSiteVisibleTo(siteId, diverId: diverId);
 });
 
 final siteDiveMediaRepositoryProvider = Provider<SiteDiveMediaRepository>(
@@ -126,7 +130,10 @@ class SiteMediaListNotifier extends StateNotifier<AsyncValue<List<MediaItem>>> {
   Future<void> _loadMedia() async {
     state = const AsyncValue.loading();
     try {
-      final media = await _repository.getMediaForSite(_siteId);
+      final media = await _repository.getMediaForSiteVisibleTo(
+        _siteId,
+        diverId: await _ref.read(validatedCurrentDiverIdProvider.future),
+      );
       state = AsyncValue.data(media);
     } catch (e, st) {
       state = AsyncValue.error(e, st);

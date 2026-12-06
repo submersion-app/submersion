@@ -522,6 +522,51 @@ void main() {
     expect(filled?.tanks.single.volume, 12);
   });
 
+  // A cylinder value the diver planned by hand is the computer's once the
+  // download reports it, as the dive's own values are (issue #5057).
+  group('cylinder marks', () {
+    Future<String?> marksAfterFill(List<DownloadedTank> tanks) async {
+      final planned = await plannedDive();
+      await db.customStatement(
+        "UPDATE dive_tanks SET start_pressure = 220, hand_set_fields = "
+        "'[\"gasMix\",\"startPressure\",\"volume\"]' WHERE dive_id = ?",
+        [planned.id],
+      );
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(tanks: tanks),
+        computerId: computerId,
+      );
+      final row = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.diveId.equals(planned.id))).getSingle();
+      return row.handSetFields;
+    }
+
+    test('a planned value the download reports loses its mark', () async {
+      expect(
+        await marksAfterFill(const [
+          DownloadedTank(
+            index: 0,
+            o2Percent: 32,
+            startPressure: 200,
+            endPressure: 60,
+          ),
+        ]),
+        '["gasMix","volume"]',
+      );
+    });
+
+    test('a planned value the download does not report keeps it', () async {
+      expect(
+        await marksAfterFill(const [
+          DownloadedTank(index: 0, o2Percent: 32, endPressure: 60),
+        ]),
+        '["gasMix","startPressure","volume"]',
+      );
+    });
+  });
+
   test('end pressures follow the switch of the diver the plan belongs '
       'to', () async {
     // A live download is parsed with the active diver's "Tank pressure at

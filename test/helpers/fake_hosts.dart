@@ -15,6 +15,11 @@ import 'blocked_network.dart';
 /// The answer comes from memory, so it arrives inside a widget test's fake
 /// clock too, and nothing is left pending when the test ends.
 ///
+/// A fake host can answer with a redirect ([FakeResponse.redirect]). The
+/// harness's HttpClient follows redirects as dart:io would, between fake hosts
+/// and loopback servers in either direction; a redirect to any other host is
+/// refused like any other request (redirect_following.dart).
+///
 /// Declarations last for one test: `test/flutter_test_config.dart` calls
 /// [resetFakeHosts] before every test.
 
@@ -24,12 +29,19 @@ class FakeResponse {
     this.statusCode, {
     this.body = '',
     this.contentType = 'text/plain; charset=utf-8',
+    this.location,
   });
 
   /// [data] encoded as JSON, with a JSON content type.
   FakeResponse.json(Object? data, {this.statusCode = 200})
     : body = jsonEncode(data),
-      contentType = 'application/json; charset=utf-8';
+      contentType = 'application/json; charset=utf-8',
+      location = null;
+
+  /// A redirect to [location], absolute or relative to the request's URL.
+  const FakeResponse.redirect(String this.location, {this.statusCode = 302})
+    : body = '',
+      contentType = 'text/plain; charset=utf-8';
 
   /// What a service answers when it is unavailable.
   static const offline = FakeResponse(503, body: 'Offline: a fake host.');
@@ -37,10 +49,18 @@ class FakeResponse {
   final int statusCode;
   final String body;
   final String contentType;
+
+  /// The Location header, which a redirect status sends the client on to.
+  final String? location;
 }
 
-/// A request a fake host answered.
-typedef FakeHostRequest = ({String method, Uri url, String body});
+/// A request a fake host answered. Header names are lower case.
+typedef FakeHostRequest = ({
+  String method,
+  Uri url,
+  String body,
+  Map<String, List<String>> headers,
+});
 
 var _hosts = const <String, FakeResponse Function(FakeHostRequest)>{};
 var _requests = const <FakeHostRequest>[];
@@ -72,6 +92,10 @@ void resetFakeHosts() {
 bool isFakeHost(String host) => _hosts.containsKey(host.toLowerCase());
 
 /// A request to a fake host, answered from memory when it is closed.
+///
+/// It never follows a redirect itself, whatever [followRedirects] says: the
+/// harness's HttpClient wraps it in a request that does
+/// (redirect_following.dart), so the next hop is routed like any other.
 class FakeHostClientRequest implements HttpClientRequest {
   FakeHostClientRequest(this.method, this.uri);
 
@@ -81,8 +105,10 @@ class FakeHostClientRequest implements HttpClientRequest {
   @override
   final Uri uri;
 
+  final _headers = _FakeHeaders();
+
   @override
-  final HttpHeaders headers = _FakeHeaders();
+  HttpHeaders get headers => _headers;
 
   @override
   bool persistentConnection = true;
@@ -154,6 +180,10 @@ class FakeHostClientRequest implements HttpClientRequest {
         method: method,
         url: uri,
         body: utf8.decode(_body.takeBytes(), allowMalformed: true),
+        headers: Map<String, List<String>>.unmodifiable({
+          for (final MapEntry(:key, :value) in _headers._values.entries)
+            key: List<String>.unmodifiable(value),
+        }),
       );
       _requests = [..._requests, request];
       try {
@@ -171,6 +201,9 @@ class FakeHostClientRequest implements HttpClientRequest {
   );
 }
 
+/// A fake host's answer. Redirects (isRedirect, redirects, redirect()) are
+/// answered by the response that wraps it (redirect_following.dart), so here
+/// they fail loudly like anything else it does not model.
 class _FakeHostResponse extends Stream<List<int>>
     implements HttpClientResponse {
   _FakeHostResponse(FakeResponse answer)
@@ -178,6 +211,9 @@ class _FakeHostResponse extends Stream<List<int>>
       _bytes = utf8.encode(answer.body) {
     headers.set(HttpHeaders.contentTypeHeader, answer.contentType);
     headers.set(HttpHeaders.contentLengthHeader, '${_bytes.length}');
+    if (answer.location case final location?) {
+      headers.set(HttpHeaders.locationHeader, location);
+    }
   }
 
   final List<int> _bytes;
@@ -195,13 +231,7 @@ class _FakeHostResponse extends Stream<List<int>>
   int get contentLength => _bytes.length;
 
   @override
-  bool get isRedirect => false;
-
-  @override
   bool get persistentConnection => false;
-
-  @override
-  List<RedirectInfo> get redirects => const [];
 
   @override
   List<Cookie> get cookies => const [];

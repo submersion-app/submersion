@@ -136,6 +136,15 @@ class DiveTank extends Equatable {
   /// tanks.
   final bool isTravelGas;
 
+  /// The values of this cylinder the diver set by hand (issue #5057), as
+  /// `dive_tanks.hand_set_fields` stores them: a JSON list of
+  /// `CylinderHandSetField` keys, or null for none. Read so a backup can
+  /// carry them and a restore put them back; the dive page's Save marks a
+  /// row itself, so edit flows never write this. Not part of equality: it
+  /// says who set the values, not what they are, and an edit flow that
+  /// rebuilds the tank without it has changed nothing.
+  final String? handSetFields;
+
   const DiveTank({
     required this.id,
     this.name,
@@ -165,6 +174,7 @@ class DiveTank extends Equatable {
     this.hasPressureSeries = false,
     this.decoSwitchDepth,
     this.isTravelGas = false,
+    this.handSetFields,
   });
 
   /// Every regulator on this cylinder: the first, then the extras.
@@ -242,6 +252,7 @@ class DiveTank extends Equatable {
     double? decoSwitchDepth,
     bool clearDecoSwitchDepth = false,
     bool? isTravelGas,
+    String? handSetFields,
   }) {
     return DiveTank(
       id: id ?? this.id,
@@ -290,6 +301,7 @@ class DiveTank extends Equatable {
           ? null
           : (decoSwitchDepth ?? this.decoSwitchDepth),
       isTravelGas: isTravelGas ?? this.isTravelGas,
+      handSetFields: handSetFields ?? this.handSetFields,
     );
   }
 

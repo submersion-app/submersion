@@ -23,6 +23,7 @@ class DataRowTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.detail,
     this.route,
     this.onTap,
     this.healthLevel,
@@ -38,6 +39,10 @@ class DataRowTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+
+  /// A second line under the status sentence (a problem Sync row's last
+  /// sync, #2064), or null for none.
+  final String? detail;
   final String? route;
   final VoidCallback? onTap;
   final bool enabled;
@@ -71,8 +76,16 @@ class DataRowTile extends StatelessWidget {
       );
     }
     final action = statusAction;
-    final Widget status = action == null
+    final extra = detail;
+    final Widget sentence = extra == null
         ? Text(subtitle)
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text(subtitle), Text(extra)],
+          );
+    final Widget status = action == null
+        ? sentence
         : LayoutBuilder(
             builder: (context, constraints) {
               // Beside the sentence while it fits, under it on a narrow
@@ -83,13 +96,13 @@ class DataRowTile extends StatelessWidget {
               return beside
                   ? Row(
                       children: [
-                        Expanded(child: Text(subtitle)),
+                        Expanded(child: sentence),
                         action,
                       ],
                     )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Text(subtitle), action],
+                      children: [sentence, action],
                     );
             },
           );

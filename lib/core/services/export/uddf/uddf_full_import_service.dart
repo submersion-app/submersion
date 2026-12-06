@@ -2469,6 +2469,15 @@ class UddfFullImportService {
         tankInfo['transmitterSerial'] = transmitterSerial;
       }
 
+      // The values the diver set by hand (app-specific, issue #5057)
+      final handSetFields = UddfImportParsers.getElementText(
+        tankDataElement,
+        'handsetfields',
+      );
+      if (handSetFields != null && handSetFields.isNotEmpty) {
+        tankInfo['handSetFields'] = handSetFields;
+      }
+
       // Validate tank data before adding
       final startPressure = (tankInfo['startPressure'] as num?)?.toDouble();
       final endPressure = (tankInfo['endPressure'] as num?)?.toDouble();

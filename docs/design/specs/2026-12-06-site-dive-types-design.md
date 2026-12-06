@@ -110,7 +110,7 @@ An empty array is allowed and means "this site adds no dive types". Ids that
 no longer name a dive type the reading diver has (a deleted custom type, or
 another diver's custom type on a shared library site) are dropped when read.
 
-Schema: one rung, v421 (main held 420 when the branch merged it),
+Schema: one rung, v422 (main held 421 when the branch last merged it),
 creating the table and the column, both re-asserted
 in `beforeOpen`. No backfill, so the compatibility floor does not move. The
 column belongs to the site row, so it travels wherever the site row does;

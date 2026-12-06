@@ -209,7 +209,9 @@ class SpeciesRepository {
     return rows.map(_mapRawRowToSpecies).toList();
   }
 
-  /// Add sighting to a dive
+  /// Add sighting to a dive. [id] is for a caller that logs the same
+  /// sighting on several devices (a merge every polling device makes), so
+  /// sync keeps one row rather than one per device.
   Future<domain.Sighting> addSighting({
     required String diveId,
     required String speciesId,
@@ -217,14 +219,15 @@ class SpeciesRepository {
     int count = 1,
     String notes = '',
     int? seenAtSeconds,
+    String? id,
   }) async {
-    final id = _uuid.v4();
+    final sightingId = id ?? _uuid.v4();
     final stored = _storedCount(abundance, count);
     await _db
         .into(_db.sightings)
         .insert(
           SightingsCompanion(
-            id: Value(id),
+            id: Value(sightingId),
             diveId: Value(diveId),
             speciesId: Value(speciesId),
             abundance: Value(abundance.storageValue),
@@ -236,7 +239,7 @@ class SpeciesRepository {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _syncRepository.markRecordPending(
       entityType: 'sightings',
-      recordId: id,
+      recordId: sightingId,
       localUpdatedAt: now,
     );
     await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -251,7 +254,7 @@ class SpeciesRepository {
 
     final species = await getSpeciesById(speciesId);
     return domain.Sighting(
-      id: id,
+      id: sightingId,
       diveId: diveId,
       speciesId: speciesId,
       speciesName: species?.commonName ?? 'Unknown',

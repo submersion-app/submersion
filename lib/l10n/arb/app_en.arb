@@ -7466,7 +7466,7 @@
     }
   },
   "@diveLog_cylinders_loopUse": {
-    "description": "Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction, e.g. \"Loop use 1.8 L/min\"",
+    "description": "Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction: litres per minute, or the pressure lost per minute when the cylinder's size is unknown, e.g. \"Loop use 1.8 L/min\" or \"Loop use 0.62 bar/min\"",
     "placeholders": {
       "rate": {
         "type": "String"
@@ -13524,10 +13524,19 @@
   "media_scanResults_foundNewPhotos": "Found {count} new photos",
   "media_scanResults_linkButton": "Link",
   "media_scanResults_linkCountButton": "Link {count} photos",
+  "media_scanResults_offDiveTitle": "Not during a dive",
+  "media_scanResults_offDiveSubtitle": "Kept on the trip itself",
+  "media_scanResults_moveSubtitle": "{count, plural, =1{Move {count} trip photo to this dive} other{Move {count} trip photos to this dive}}",
+  "@media_scanResults_moveSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "media_scanResults_noPhotosFound": "No photos found",
   "media_scanResults_okButton": "OK",
   "media_scanResults_unknownSite": "Unknown site",
-  "media_scanResults_unmatchedWarning": "{count} photos could not be matched to any dive (taken outside dive times)",
   "media_unavailablePlaceholder_fileNotFound": "File not found",
   "media_unavailablePlaceholder_fromOtherDevice": "From another device",
   "media_unavailablePlaceholder_fromOtherDeviceLabel": "From {device}",
@@ -13765,13 +13774,6 @@
     }
   },
   "@media_scanResults_linkCountButton": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "@media_scanResults_unmatchedWarning": {
     "placeholders": {
       "count": {
         "type": "Object"
@@ -14476,6 +14478,7 @@
     "description": "By-dive view header for media attached to no dive"
   },
   "media_library_sectionSitePictures": "Site pictures",
+  "media_library_sectionTripPictures": "Trip pictures",
   "@media_library_sectionSitePictures": {"description": "By-dive view section heading above the groups of media attached to a site but to no dive"},
   "media_library_sectionEquipmentPictures": "Equipment pictures",
   "media_library_sectionDiveCenterPictures": "Dive center pictures",
@@ -14519,8 +14522,19 @@
     }
   },
   "media_library_siteHeaderHint": "Open this site",
+  "media_library_tripHeader": "Trip: {name}",
+  "media_library_tripHeaderHint": "Open this trip",
   "@media_library_siteHeaderHint": {
     "description": "Accessibility hint for the by-dive view's site group header, which opens the site"
+  },
+  "@media_library_tripHeader": {
+    "description": "By-dive view header for media on a trip itself, with no dive",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The trip name"
+      }
+    }
   },
   "media_library_equipmentHeaderHint": "Open this equipment",
   "media_library_diveCenterHeaderHint": "Open this dive center",
@@ -14644,6 +14658,7 @@
     "description": "Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save."
   },
   "media_viewer_unlinkFromSite": "Unlink from site",
+  "media_viewer_unlinkFromTrip": "Unlink from trip",
   "media_viewer_unlinkConfirmDiveCenterBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.",
   "media_viewer_unlinkHeldDiveCenter": "Will be unlinked from this dive center when you save",
   "media_viewer_unlinkFromDiveCenter": "Unlink from dive center",
@@ -14663,6 +14678,7 @@
     "description": "Strip over a photo whose unlink from its dive is held until the diver saves."
   },
   "media_viewer_unlinkHeldSite": "Will be unlinked from this site when you save",
+  "media_viewer_unlinkHeldTrip": "Will be unlinked from this trip when you save",
   "@media_viewer_unlinkHeldSite": {
     "description": "Strip over an item whose unlink from its site is held until the diver saves."
   },
@@ -18464,6 +18480,8 @@
   "settings_data_sync_status_off": "Only on this device",
   "settings_data_sync_status_synced": "Synced {when}",
   "@settings_data_sync_status_synced": {"placeholders": {"when": {"type": "String"}}},
+  "settings_data_sync_lastSynced": "Last synced {when}",
+  "@settings_data_sync_lastSynced": {"placeholders": {"when": {"type": "String"}}},
   "settings_data_sync_status_folder": "Kept in step by your folder's sync service",
   "settings_data_backups_status_plain": "Backed up {when}",
   "@settings_data_backups_status_plain": {"placeholders": {"when": {"type": "String"}}},
@@ -22038,6 +22056,7 @@
   "trips_detail_dialog_cancel": "Cancel",
   "trips_detail_dialog_deleteConfirm": "Delete",
   "trips_detail_dialog_deleteContent": "Are you sure you want to delete \"{name}\"? This will remove the trip but keep the dives.",
+  "trips_delete_photosNote": "{count, plural, =1{Also removes {count} photo kept on the trip itself. The original file is not touched.} other{Also removes {count} photos kept on the trip itself. The original files are not touched.}}",
   "trips_delete_sideTripsStandalone": "{count, plural, one{Its side trip becomes a trip of its own.} other{Its {count} side trips become trips of their own.}}",
   "@trips_delete_sideTripsStandalone": {"description": "Delete confirmation line for a trip with side trips", "placeholders": {"count": {"type": "int"}}},
   "trips_delete_divesReturnToParent": "Its dives go back to {name}.",
@@ -22198,6 +22217,8 @@
   "trips_photos_moreIndicator_semanticLabel": "{count, plural, =1{1 more photo} other{{count} more photos}}",
   "trips_photos_sectionTitle": "Photos",
   "trips_photos_tooltip_scan": "Scan device gallery",
+  "trips_photos_addPhotos": "Add photos",
+  "trips_photos_dropUnlockHint": "Unlock this trip to add photos.",
   "trips_photos_viewAll": "View All",
   "trips_dateStretch_message": "{trip} now runs {dates}",
   "@trips_dateStretch_message": {
@@ -22896,6 +22917,13 @@
     "placeholders": {
       "name": {
         "type": "Object"
+      }
+    }
+  },
+  "@trips_delete_photosNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -25927,6 +25955,14 @@
   "@handSetReview_replace": {"description": "Replace the diver's value with the new reading (issue #4909)"},
   "handSetReview_resyncAction": "Resync",
   "@handSetReview_resyncAction": {"description": "Button that runs a resync after the hand-set values dialog (issue #4909)"},
+  "handSetReview_cylinderGasMix": "Cylinder {number}: Gas mix",
+  "@handSetReview_cylinderGasMix": {"description": "A cylinder's gas mix the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderStartPressure": "Cylinder {number}: Start pressure",
+  "@handSetReview_cylinderStartPressure": {"description": "A cylinder's start pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderEndPressure": "Cylinder {number}: End pressure",
+  "@handSetReview_cylinderEndPressure": {"description": "A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderVolume": "Cylinder {number}: Volume",
+  "@handSetReview_cylinderVolume": {"description": "A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
   "diveLog_detail_resyncSuccess": "Dive updated from the original file",
   "@diveLog_detail_resyncSuccess": {
     "description": "Snackbar shown after a successful resync"
@@ -32927,6 +32963,8 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Bottom Time",
   "enum_sortField_serviceDue": "Service Due",
+  "enum_sortField_hoseLength": "Hose Length",
+  "@enum_sortField_hoseLength": {"description": "Equipment page sort option (issue #2149): hoses shortest first by their stored length; gear with no hose length sorts last."},
   "listViewMode_tooltip": "View mode",
   "marineLife_speciesManage_errorLoading": "Error loading species: {error}",
   "settings_appearance_header_cards": "Cards",
@@ -33495,6 +33533,7 @@
   "diveLog_map_title": "Dive Activity",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",
+  "trips_gallery_daySection_subtitle": "Not during a dive ({count} {photoLabel})",
   "trips_gallery_thumbnail_photo": "Photo thumbnail. Tap to view full screen",
   "trips_gallery_thumbnail_video": "Video thumbnail. Tap to view full screen",
   "trips_photos_thumbnail_photo": "Photo thumbnail. Tap to open gallery",
@@ -33766,6 +33805,16 @@
       "date": {
         "type": "Object"
       },
+      "count": {
+        "type": "int"
+      },
+      "photoLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "@trips_gallery_daySection_subtitle": {
+    "placeholders": {
       "count": {
         "type": "int"
       },
@@ -39087,6 +39136,7 @@
   "media_library_filter_attachedDive": "Dive",
   "@media_library_filter_attachedDive": {"description": "Attached to filter choice: media attached to a dive"},
   "media_library_filter_attachedSite": "Site",
+  "media_library_filter_attachedTrip": "Trip",
   "@media_library_filter_attachedSite": {"description": "Attached to filter choice: media attached to a dive site and to no dive, such as a site map"},
   "media_library_filter_attachedEquipment": "Equipment",
   "media_library_filter_attachedDiveCenter": "Dive center",

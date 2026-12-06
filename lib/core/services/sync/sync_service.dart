@@ -3149,18 +3149,18 @@ class SyncService {
           }
           // Held here, or kept with no place and not held yet (it lost its
           // place since the last publish): an older device's sweep or
-          // cascade could send this delete.
-          // A row with a dive center link needs a build that knows the
-          // link (issue #1744): an older one's sweep or cascade does not see
-          // it, whatever else the row is linked to. Any other held row needs
-          // one that keeps media with no place. A delete from a build that
-          // knows both is the diver's, with no row to read.
+          // cascade could send this delete. Each kind of held row needs a
+          // build that keeps it: a photo on a trip itself the trip rung
+          // (issue #1746), the strictest, so a writer on it skips the row
+          // read; a row with a dive center link a build that knows the link
+          // (issue #1744), whatever else the row is linked to; any other held
+          // row one that keeps media with no place.
           if ((entityType == 'media' ||
                   heldMediaChildEntities.contains(entityType)) &&
               !isDeliberateHeldMediaDelete(
                 deletion.hlc,
                 _writerSchemas,
-                minimumSchema: centerMediaSchemaVersion,
+                minimumSchema: heldTripMediaSchemaVersion,
               )) {
             final mediaId = entityType == 'media'
                 ? recordId
@@ -3171,12 +3171,23 @@ class SyncService {
                       as String?;
             if (mediaId != null) {
               final media = await _serializer.fetchRecord('media', mediaId);
-              final centerLinked =
-                  media != null && media['diveCenterId'] != null;
-              if (centerLinked ||
-                  !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+              final tripRow = media?['tripId'] != null;
+              final centerLinked = media?['diveCenterId'] != null;
+              // A build below the trip rung reads a trip photo with a site
+              // as the site's alone, and its site cascade deletes it with its
+              // tags and enrichment: the row and its children stay, whatever
+              // else it is linked to.
+              if (tripRow) continue;
+              if (centerLinked &&
+                  !isDeliberateHeldMediaDelete(
+                    deletion.hlc,
+                    _writerSchemas,
+                    minimumSchema: centerMediaSchemaVersion,
+                  )) {
+                continue;
+              }
+              if (!isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
                 if (heldMedia.contains(mediaId)) continue;
-                if (centerLinked) continue;
                 if (media != null && isHeldCandidateMediaRow(media)) continue;
               }
             }
@@ -3886,6 +3897,8 @@ class SyncService {
       // A dive center's own photo (issue #1744).
       (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
       (field: 'signerId', parent: 'buddies', nullable: true),
+      // v421: the trip a photo belongs to with no dive (issue #1746).
+      (field: 'tripId', parent: 'trips', nullable: true),
     ],
     // All three nullable (onDelete: KeyAction.setNull): the recording
     // outlives a deleted dive, site or equipment item and just loses the

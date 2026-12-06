@@ -94,6 +94,10 @@ abstract final class MediaImportView {
           byCenter.putIfAbsent(diveCenterId, () => []).add(asset);
         case UnplacedAttachTarget():
           unplaced.add(asset);
+        // The library review never offers a trip: only a trip's own picker
+        // targets one (issue #1746), and that picker holds its rows.
+        case TripAttachTarget():
+          break;
       }
     }
 

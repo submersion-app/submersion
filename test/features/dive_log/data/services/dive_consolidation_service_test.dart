@@ -2162,6 +2162,44 @@ void main() {
       expect(target.runtime, 2700);
     });
 
+    // A value the diver set by hand keeps its mark when it fills the target
+    // (issue #5057), as a merge carries it (issue #4909).
+    test(
+      'a filled value brings its hand-set mark, and undo takes it back',
+      () async {
+        await seedPair();
+        await setSiteAndRuntime('t', siteId: null, runtimeSeconds: null);
+        await setSiteAndRuntime('s', siteId: 'site-s', runtimeSeconds: 2700);
+        await (db.update(db.dives)..where((t) => t.id.equals('t'))).write(
+          const DivesCompanion(
+            maxDepth: Value(20),
+            handSetFields: Value('["gradientFactorLow"]'),
+          ),
+        );
+        // s's depth is its own and does not fill the target's.
+        await (db.update(db.dives)..where((t) => t.id.equals('s'))).write(
+          const DivesCompanion(
+            maxDepth: Value(25),
+            handSetFields: Value('["maxDepth","runtime"]'),
+          ),
+        );
+
+        final outcome = await service.apply(
+          targetDiveId: 't',
+          secondaryDiveIds: ['s'],
+        );
+
+        expect(
+          (await targetRow()).handSetFields,
+          '["gradientFactorLow","runtime"]',
+        );
+
+        await service.undo(outcome.snapshot);
+
+        expect((await targetRow()).handSetFields, '["gradientFactorLow"]');
+      },
+    );
+
     test('a target that has them keeps its own', () async {
       await seedPair();
       await setSiteAndRuntime('t', siteId: 'site-t', runtimeSeconds: 1800);

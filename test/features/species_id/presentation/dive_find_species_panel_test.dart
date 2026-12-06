@@ -57,6 +57,7 @@ class _RecordingRun extends _FixedRun {
     bool onDeviceOnly = false,
     bool discardDownloads = false,
     Future<String> Function()? operationId,
+    MediaType? only,
   }) async {
     started.add(diveId);
     this.fresh.add(fresh);

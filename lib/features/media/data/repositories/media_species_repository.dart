@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -98,17 +99,21 @@ class MediaSpeciesRepository {
     bool unconfirmed = false,
     bool createdSighting = false,
     bool createdSpecies = false,
+    String? id,
   }) async {
     final existing = await _findTag(mediaId, speciesId);
     if (existing != null) return _tagFromRow(existing);
 
-    final id = _uuid.v4();
+    // A caller that writes the same tag on several devices (a merge every
+    // polling device makes) gives it one id, so sync folds the copies into
+    // one row rather than keeping a tag per device.
+    final tagId = id ?? _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db
         .into(_db.mediaSpecies)
         .insert(
           MediaSpeciesCompanion(
-            id: Value(id),
+            id: Value(tagId),
             mediaId: Value(mediaId),
             speciesId: Value(speciesId),
             sightingId: Value(sightingId),
@@ -120,13 +125,13 @@ class MediaSpeciesRepository {
         );
     await _syncRepository.markRecordPending(
       entityType: 'mediaSpecies',
-      recordId: id,
+      recordId: tagId,
       localUpdatedAt: now,
     );
     SyncEventBus.notifyLocalChange();
 
     return MediaSpeciesTag(
-      id: id,
+      id: tagId,
       mediaId: mediaId,
       speciesId: speciesId,
       sightingId: sightingId,
@@ -224,7 +229,10 @@ class MediaSpeciesRepository {
       final mine =
           _db.selectOnly(m).join([leftOuterJoin(d, d.id.equalsExp(m.diveId))])
             ..addColumns([m.id])
-            ..where(m.diveId.isNull() | d.diverId.equals(diverId));
+            ..where(
+              (m.diveId.isNull() | d.diverId.equals(diverId)) &
+                  VisibilityFilter.tripMediaVisibleTo(_db, m, diverId),
+            );
       query.where((t) => t.mediaId.isInQuery(mine));
     }
     return (await query.get()).map(_tagFromRow).toList();
@@ -535,7 +543,8 @@ class MediaSpeciesRepository {
   }) async {
     if (speciesIds != null && speciesIds.isEmpty) return const {};
     final diverClause = diverId != null
-        ? 'AND (m.dive_id IS NULL OR d.diver_id = ?)'
+        ? 'AND (m.dive_id IS NULL OR d.diver_id = ?) '
+              'AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}'
         : '';
     final speciesClause = speciesIds == null
         ? ''
@@ -557,7 +566,11 @@ class MediaSpeciesRepository {
       ) WHERE rn = 1
     ''',
           variables: [
-            if (diverId != null) Variable.withString(diverId),
+            // The dive and the trip halves of the diver clause.
+            if (diverId != null) ...[
+              Variable.withString(diverId),
+              Variable.withString(diverId),
+            ],
             ...?speciesIds?.map(Variable.withString),
           ],
         )
@@ -613,7 +626,8 @@ class MediaSpeciesRepository {
 
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
-    return _db.media.diveId.isNull() | _db.dives.diverId.equals(diverId);
+    return (_db.media.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+        VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId);
   }
 
   Future<MediaSpecy?> _findTag(String mediaId, String speciesId) =>

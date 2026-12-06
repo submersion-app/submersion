@@ -84,6 +84,7 @@ typedef struct {
 typedef struct {
     libdc_parsed_dive_t *dive;
     int has_pending_sample;
+    dc_status_t storage_status;
     unsigned int current_gasmix;  // active gas index, carried across samples
     // Deco obligation, likewise carried: it is state the computer holds, not a
     // reading it retakes, so it stands until the computer reports a new one.
@@ -161,6 +162,7 @@ static void push_sample(sample_state_t *state) {
         libdc_sample_t *new_buf = realloc(dive->samples,
                                           new_cap * sizeof(libdc_sample_t));
         if (new_buf == NULL) {
+            state->storage_status = DC_STATUS_NOMEMORY;
             return;
         }
         dive->samples = new_buf;
@@ -230,11 +232,12 @@ const char *libdc_clock_sync_status_name(libdc_clock_sync_status_t status) {
     }
 }
 
-static void push_event(libdc_parsed_dive_t *dive,
+static void push_event(sample_state_t *state,
                         unsigned int time_ms,
                         unsigned int type,
                         unsigned int flags,
                         unsigned int value) {
+    libdc_parsed_dive_t *dive = state->dive;
     if (dive->event_count >= dive->event_capacity) {
         unsigned int new_cap = dive->event_capacity == 0 ? 64 :
                                dive->event_capacity * 2;
@@ -242,11 +245,13 @@ static void push_event(libdc_parsed_dive_t *dive,
             new_cap = LIBDC_MAX_EVENTS;
         }
         if (dive->event_count >= new_cap) {
-            return;  // at capacity
+            state->storage_status = DC_STATUS_DATAFORMAT;
+            return;
         }
         libdc_event_t *new_buf = realloc(dive->events,
                                           new_cap * sizeof(libdc_event_t));
         if (new_buf == NULL) {
+            state->storage_status = DC_STATUS_NOMEMORY;
             return;
         }
         dive->events = new_buf;
@@ -437,7 +442,7 @@ static void sample_callback(dc_sample_type_t type,
         state->location_count++;
         break;
     case DC_SAMPLE_EVENT:
-        push_event(state->dive,
+        push_event(state,
                    state->current_sample.time_ms,
                    value->event.type,
                    value->event.flags,
@@ -565,10 +570,11 @@ static void resolve_sample_locations(sample_state_t *state) {
 // Extract all fields (datetime, summary, deco model, gas mixes, tanks, samples)
 // from an already-created parser into the dive struct.
 // Returns 0 on success.
-static int extract_dive_fields(dc_parser_t *parser, libdc_parsed_dive_t *dive) {
+static int extract_dive_fields(dc_parser_t *parser, libdc_parsed_dive_t *dive,
+                               int read_datetime, int offline) {
     // Extract datetime.
     dc_datetime_t dt = {0};
-    if (dc_parser_get_datetime(parser, &dt) == DC_STATUS_SUCCESS) {
+    if (read_datetime && dc_parser_get_datetime(parser, &dt) == DC_STATUS_SUCCESS) {
         dive->year = dt.year;
         dive->month = dt.month;
         dive->day = dt.day;
@@ -679,8 +685,12 @@ static int extract_dive_fields(dc_parser_t *parser, libdc_parsed_dive_t *dive) {
     sample_state.current_temp = NAN;  // no reading yet
     sample_state.has_field_entry = has_field_entry;
     sample_state.has_field_exit = has_field_exit;
-    dc_parser_samples_foreach(parser, sample_callback, &sample_state);
+    dc_status_t samples_status = dc_parser_samples_foreach(parser, sample_callback, &sample_state);
     push_sample(&sample_state);
+    // A live download can still archive the original bytes. An offline
+    // reparse must never replace its previous recording with partial output.
+    if (offline && samples_status != DC_STATUS_SUCCESS) return samples_status;
+    if (offline && sample_state.storage_status != DC_STATUS_SUCCESS) return sample_state.storage_status;
     fill_missing_depths(&sample_state);
     resolve_sample_locations(&sample_state);
 
@@ -726,7 +736,7 @@ static int parse_dive(download_state_t *state,
         return -1;
     }
 
-    int result = extract_dive_fields(parser, dive);
+    int result = extract_dive_fields(parser, dive, 1, 0);
 
     dc_parser_destroy(parser);
     return result;
@@ -1144,6 +1154,7 @@ int libdc_parse_raw_dive(
     libdc_parsed_dive_t *result,
     char *error_buf, size_t error_buf_size)
 {
+    if (result != NULL) memset(result, 0, sizeof(*result));
     if (vendor == NULL || product == NULL || data == NULL ||
         size == 0 || result == NULL) {
         if (error_buf && error_buf_size > 0) {
@@ -1153,7 +1164,6 @@ int libdc_parse_raw_dive(
         return LIBDC_STATUS_INVALIDARGS;
     }
 
-    memset(result, 0, sizeof(*result));
     result->min_temp = NAN;
     result->max_temp = NAN;
     result->surface_pressure = NAN;
@@ -1196,7 +1206,14 @@ int libdc_parse_raw_dive(
         return (int)status;
     }
 
-    int parse_result = extract_dive_fields(parser, result);
+    // These devices timestamp dives relative to a clock supplied by the live
+    // device handle. Its anchor is absent from the archived bytes.
+    dc_family_t family = dc_descriptor_get_type(descriptor);
+    int relative_clock = family == DC_FAMILY_REEFNET_SENSUS ||
+                         family == DC_FAMILY_REEFNET_SENSUSPRO ||
+                         family == DC_FAMILY_REEFNET_SENSUSULTRA ||
+                         family == DC_FAMILY_UWATEC_MEMOMOUSE;
+    int parse_result = extract_dive_fields(parser, result, !relative_clock, 1);
 
     dc_parser_destroy(parser);
     dc_descriptor_free(descriptor);

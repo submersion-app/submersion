@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/species_id/data/services/species_batch_plann
 import 'package:submersion/features/species_id/data/services/species_batch_resume_store.dart';
 import 'package:submersion/features/species_id/data/services/species_batch_run.dart';
 import 'package:submersion/features/species_id/data/services/species_new_media.dart';
+import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -81,7 +83,7 @@ final speciesBatchResumeStoreProvider = Provider<SpeciesBatchResumeStore>(
 /// like the dives' own run, so leaving the page does not stop it.
 final speciesBatchRunProvider =
     StateNotifierProvider<SpeciesBatchRun, SpeciesBatchRunState?>((ref) {
-      return SpeciesBatchRun(
+      final batch = SpeciesBatchRun(
         runs: () => ref.read(diveSpeciesRunProvider.notifier),
         databaseGeneration: () => DatabaseService.instance.generation,
         isReverted: (operationId) async {
@@ -102,6 +104,33 @@ final speciesBatchRunProvider =
               diverId: ref.read(speciesBatchDiverProvider),
             ),
       );
+      // Auto sync waits while the batch runs (issue #5406): it writes rows
+      // for every photo, and a sync after each of them kept the device
+      // syncing for the whole run. Held across its dives, not only per dive,
+      // but not while its dive waits for the device to cool down.
+      final hold = AutoSyncHoldSwitch(ref.read(autoSyncHoldsProvider));
+      SpeciesBatchRunState? batchState;
+      void holdWhileWriting() {
+        final current = batchState?.currentDiveId;
+        // Only a pause for heat lets go: a dive's run ending between two
+        // dives must not, or the hold's interval would start over each time.
+        final cooling =
+            current != null &&
+            ref.read(diveSpeciesRunProvider)[current]?.pauseReason ==
+                DiveRunPause.tooHot;
+        hold.set((batchState?.isActive ?? false) && !cooling);
+      }
+
+      ref.listen(diveSpeciesRunProvider, (_, _) => holdWhileWriting());
+      final removeListener = batch.addListener((state) {
+        batchState = state;
+        holdWhileWriting();
+      });
+      ref.onDispose(() {
+        removeListener();
+        hold.dispose();
+      });
+      return batch;
     });
 
 /// Carries on a batch the app was closed in, at its start (issue #5127):

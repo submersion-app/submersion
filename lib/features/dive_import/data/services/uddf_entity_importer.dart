@@ -3945,6 +3945,11 @@ class UddfEntityImporter {
           // How long the source log says the tank was breathed (MacDive,
           // issue #1496).
           usageDuration: t['usageDuration'] as Duration?,
+          // Read and written again, so damaged text marks nothing (issue
+          // #5057).
+          handSetFields: HandSetMarks.encode(
+            HandSetMarks.decode(t['handSetFields'] as String?),
+          ),
         );
       }).toList();
     }

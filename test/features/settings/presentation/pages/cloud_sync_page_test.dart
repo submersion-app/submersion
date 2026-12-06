@@ -242,6 +242,9 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   LibraryEpochMarker? replaceInfo;
 
   @override
+  void requestAutoSync() {}
+
+  @override
   Future<void> performSync({bool auto = false}) async => performSyncCalls++;
 
   @override
