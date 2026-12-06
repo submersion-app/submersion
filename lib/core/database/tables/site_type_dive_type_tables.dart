@@ -23,7 +23,7 @@ class SiteTypeDiveTypes extends Table {
   TextColumn get siteTypeId => text()();
   TextColumn get diveTypeId => text()();
 
-  /// True adds the pair; false switches a name match off.
+  /// True adds the pair, false switches a name match off.
   BoolColumn get linked => boolean().withDefault(const Constant(true))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();

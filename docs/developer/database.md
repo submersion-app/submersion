@@ -411,8 +411,32 @@ CREATE TABLE dive_sites (
   website TEXT,
   opening_hours TEXT,     -- OpeningHours as versioned JSON
   altitude REAL,
+  dive_type_ids TEXT,     -- JSON array of dive type ids the site adds (v420);
+                          -- NULL follows the site's types
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
+);
+```
+
+### SiteTypeDiveTypes
+
+A diver's edits to which dive types each site type adds when a site is
+assigned to a dive (v420, issue #2026). A site type adds the dive types whose
+names match its own; a row stores only a difference from that match. One row
+per (diver, site type, dive type); sync settles two devices' copies of a pair
+on the lowest id.
+
+```sql
+CREATE TABLE site_type_dive_types (
+  id TEXT PRIMARY KEY,
+  diver_id TEXT NOT NULL REFERENCES divers(id) ON DELETE CASCADE,
+  site_type_id TEXT NOT NULL,  -- built-in slug or custom id, no FK
+  dive_type_id TEXT NOT NULL,  -- built-in slug or custom id, no FK
+  linked INTEGER NOT NULL DEFAULT 1, -- 1 adds the pair, 0 switches a match off
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  hlc TEXT,
+  UNIQUE (diver_id, site_type_id, dive_type_id)
 );
 ```
 

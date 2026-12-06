@@ -9,6 +9,8 @@ import 'package:submersion/features/dive_sites/data/repositories/site_feature_re
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_classification.dart';
+import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
+import 'package:submersion/features/dive_types/data/repositories/dive_type_repository.dart';
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
@@ -90,7 +92,7 @@ class PlacesSeeder implements DemoSeeder {
       ctx.species[s.commonName] = s.id;
     }
 
-    await SiteTypeRepository().createSiteType(
+    final platform = await SiteTypeRepository().createSiteType(
       SiteTypeEntity(
         id: 'demo-site-type-lake-platform',
         name: 'Training platform',
@@ -98,6 +100,15 @@ class PlacesSeeder implements DemoSeeder {
         createdAt: created,
         updatedAt: created,
       ),
+    );
+    // A dive at a training platform is a training dive (issue #2026).
+    await SiteTypeDiveTypeRepository().setMapping(
+      diverId: DemoSeedContext.diverId,
+      siteType: platform,
+      diveTypes: await DiveTypeRepository().getAllDiveTypes(
+        diverId: DemoSeedContext.diverId,
+      ),
+      selectedDiveTypeIds: const {'training'},
     );
 
     final destOfSite = <String, Destination>{
@@ -132,6 +143,10 @@ class PlacesSeeder implements DemoSeeder {
           entryMethods: dest.freshwater
               ? const [EntryMethod.shore]
               : const [EntryMethod.boat, EntryMethod.backRoll],
+          // Some walls are always deep drift dives (issue #2026).
+          diveTypeIds: type == 'wall' && i % 4 == 0
+              ? const ['deep', 'drift']
+              : null,
         ),
         classification: SiteClassification(
           typeIds: [

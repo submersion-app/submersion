@@ -23,6 +23,10 @@ final exempt = <String, String>{
       'app preferences, not logbook records',
   'lib/features/settings/data/repositories/diver_settings_repository.dart:*':
       'a diver\'s preferences, not logbook records',
+  // Issue #2026: which dive types a site type adds when a site is assigned.
+  'lib/features/site_types/data/repositories/site_type_dive_type_repository.dart:*':
+      'a diver\'s defaults for new dive types, like the dive type default in '
+      'their settings, not logbook records',
   'lib/features/auto_update/data/repositories/update_preferences.dart:*':
       'app preferences',
   'lib/features/backup/data/repositories/backup_preferences.dart:*':

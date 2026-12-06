@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
+import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
@@ -1388,6 +1390,77 @@ void main() {
       expect(find.text('Cebu City'), findsWidgets);
       expect(find.text('Malapascua'), findsWidgets);
       expect(find.text('Visayan Sea'), findsOneWidget);
+    });
+
+    group('dive types here (issue #2026)', () {
+      final now = DateTime(2026);
+      DiveTypeEntity type(String id, String name) => DiveTypeEntity(
+        id: id,
+        name: name,
+        isBuiltIn: true,
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      Future<void> pumpSite(WidgetTester tester, DiveSite site) async {
+        _setMobileTestSurfaceSize(tester);
+        final overrides = await getBaseOverrides();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              ...overrides,
+              siteProvider(site.id).overrideWith((ref) async => site),
+              siteLogbookDiveCountProvider(
+                site.id,
+              ).overrideWith((ref) async => 0),
+              siteTypesForSiteProvider(
+                site.id,
+              ).overrideWith((ref) async => const []),
+              tagsForSiteProvider(
+                site.id,
+              ).overrideWith((ref) async => const []),
+              diveTypesProvider.overrideWith(
+                (ref) async => [type('cave', 'Cave'), type('night', 'Night')],
+              ),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: SiteDetailPage(siteId: site.id, embedded: true),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('a site with its own list shows it', (tester) async {
+        await pumpSite(
+          tester,
+          const DiveSite(
+            id: 'own',
+            name: 'Dos Ojos',
+            diveTypeIds: ['night', 'cave'],
+          ),
+        );
+        expect(find.text('Dive types here'), findsOneWidget);
+        expect(find.text('Cave, Night'), findsOneWidget);
+      });
+
+      testWidgets('an own empty list says the site adds none', (tester) async {
+        await pumpSite(
+          tester,
+          const DiveSite(id: 'none', name: 'Pool', diveTypeIds: []),
+        );
+        expect(find.text('Dive types here'), findsOneWidget);
+        expect(find.text('No dive types from this site'), findsOneWidget);
+      });
+
+      testWidgets('a site following its types shows no row', (tester) async {
+        await pumpSite(tester, const DiveSite(id: 'reef', name: 'Reef'));
+        expect(find.text('Dive types here'), findsNothing);
+      });
     });
 
     group('site types and tags (issue #1765)', () {
