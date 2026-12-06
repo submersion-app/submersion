@@ -6,7 +6,9 @@ import 'package:archive/archive_io.dart';
 import 'package:equatable/equatable.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/services/float16.dart';
 import 'package:submersion/features/species_id/domain/services/region_grid.dart';
@@ -70,6 +72,7 @@ class SpeciesPackStore {
   final Future<void> Function(String directory)? _excludeFromBackup;
 
   static const _manifestName = 'manifest.json';
+  static final _log = LoggerService.forClass(SpeciesPackStore);
   static const _stagingSuffix = '.staging';
 
   Future<Directory> root() async =>
@@ -159,10 +162,17 @@ class SpeciesPackStore {
   /// [SpeciesPackManifest.adoptableFrom]). Written beside it and renamed
   /// over it, so a reader sees the old manifest or the new one, never half
   /// of one.
+  ///
+  /// [names], a names file downloaded and verified for [manifest] (issue
+  /// #5448), is moved into the pack first, so the new manifest never lists
+  /// a names file the pack lacks. A manifest without one removes the pack's.
   Future<InstalledPack> adoptManifest(
     InstalledPack pack,
-    SpeciesPackManifest manifest,
-  ) async {
+    SpeciesPackManifest manifest, {
+    File? names,
+  }) async {
+    final namesFile = File(_namesPath(pack));
+    if (names != null) await names.rename(namesFile.path);
     final target = File(p.join(pack.directory, _manifestName));
     final temp = File('${target.path}.tmp');
     try {
@@ -174,6 +184,9 @@ class SpeciesPackStore {
       if (await temp.exists()) await temp.delete();
       rethrow;
     }
+    if (manifest.namesEntry == null && await namesFile.exists()) {
+      await namesFile.delete();
+    }
     return InstalledPack(
       manifest: manifest,
       directory: pack.directory,
@@ -182,14 +195,40 @@ class SpeciesPackStore {
     );
   }
 
+  /// Where a names file for [pack] is downloaded before
+  /// [adoptManifest] moves it in.
+  String namesDownloadPath(InstalledPack pack) =>
+      '${_namesPath(pack)}.download';
+
+  String _namesPath(InstalledPack pack) =>
+      p.join(pack.directory, SpeciesPackManifest.namesFile);
+
+  /// [pack]'s names in the app's other languages (issue #5448). None when
+  /// the pack has no names file or a broken one: names are a nicety, and
+  /// the pack still names crops in English. Never throws.
+  Future<PackNames> readNames(InstalledPack pack) async {
+    final file = File(_namesPath(pack));
+    try {
+      if (!await file.exists()) return PackNames.empty;
+      return parsePackNames(await file.readAsString());
+    } on Object catch (e) {
+      _log.warning('Could not read the pack names', error: e);
+      return PackNames.empty;
+    }
+  }
+
+  /// [pack]'s candidates, without the rest of [load].
+  Future<List<PackCandidate>> readCandidates(InstalledPack pack) async =>
+      parseCandidates(
+        await File(
+          p.join(pack.directory, SpeciesPackManifest.candidatesFile),
+        ).readAsString(),
+      );
+
   Future<LoadedPack> load(InstalledPack pack) async {
     final dir = pack.directory;
     final manifest = pack.manifest;
-    final candidates = parseCandidates(
-      await File(
-        p.join(dir, SpeciesPackManifest.candidatesFile),
-      ).readAsString(),
-    );
+    final candidates = await readCandidates(pack);
     final embeddings = decodeFloat16(
       await File(
         p.join(dir, SpeciesPackManifest.textEmbeddingsFile),
