@@ -3057,6 +3057,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_section_history => '履歴';
 
   @override
+  String get backup_section_storage => 'ストレージ';
+
+  @override
   String backup_status_lastBackup(String time) {
     return '前回のバックアップ：$time';
   }
@@ -4089,6 +4092,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IARTリフレッシュ講習';
 
   @override
+  String get currencyRule_more_agencies_refresher_name => 'リフレッシュ講習（その他の団体）';
+
+  @override
   String get currencyRule_first_aid_24mo_name => '応急手当とCPRの更新';
 
   @override
@@ -4603,6 +4609,87 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'すべて';
+
+  @override
+  String get certificationAgencies_group_recreational => 'レクリエーション';
+
+  @override
+  String get certificationAgencies_group_technical => 'テクニカル';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'その他の団体';
+
+  @override
+  String get certificationAgencies_group_legacy => '旧団体';
+
+  @override
+  String get certificationAgencies_picker_title => '団体を選択';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => '団体を選択';
+
+  @override
+  String get certificationAgencies_picker_search => '団体を検索';
+
+  @override
+  String get certificationAgencies_picker_noMatch => '一致する団体はありません';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name は組み込みの団体になりました。';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return '$name に切り替え';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return '$name に切り替えますか？';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage は組み込みの $name に移動し、このカスタム団体は削除されます。';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'このカスタム団体は使用されていません。削除され、今後は $name が表示されます。';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return '$names の記録も含まれます。';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このカスタム認定$count件は$nameに移ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => '、';
+
+  @override
+  String get certificationAgencies_merge_confirm => '切り替え';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name（カスタム）';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification => '認定を追加';
 
   @override
@@ -4699,11 +4786,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_takePhoto => '写真を撮る';
-
-  @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return '写真の選択中にエラーが発生しました：$error';
-  }
 
   @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
@@ -40143,13 +40225,46 @@ class AppLocalizationsJa extends AppLocalizations {
       '各ダイブ中とダイブ後の心拍数、夜間のHRV、前夜の睡眠を追加します。';
 
   @override
+  String get settings_appleHealth_export_title => 'ダイビングをApple Healthに保存';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      '新規・編集したダイビングは、Apple Healthとフィットネスで水中ダイビングのワークアウトになります。消費エネルギーは保存しないため、ムーブリングへの寄与はわずかです。';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return '$date以降のダイビング';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => '以前のダイビングも保存';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle => '保存を開始する日付を選んでください';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Apple Healthに保存中: $done / $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return '保存: $saved。スキップ: $skipped。';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return '失敗: $count。';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return '対象：$name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'ヘルスケアデータはこのデバイスにローカルに保存され、第三者と共有されることはありません。SubmersionはApple HealthKitからデータを読み取るだけで、HealthKitにデータを書き込むことはありません。';
+      'ヘルスケアデータはこのデバイスにローカルに保存され、第三者と共有されることはありません。SubmersionはApple HealthKitからデータを読み取り、書き込むのは保存を選んだダイビングだけです。';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy => 'Apple HealthKitを利用';
@@ -44398,6 +44513,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_menu_addHeartRate => 'Apple Healthから心拍数を追加';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      '設定 > プライバシーとセキュリティ > ヘルスケアで Submersion にワークアウトの保存を許可してください';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Apple Healthにダイビングを保存するにはiOSまたはiPadOS 17以降が必要です';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

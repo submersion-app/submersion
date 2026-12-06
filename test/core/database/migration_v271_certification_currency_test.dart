@@ -114,7 +114,7 @@ void main() {
     });
   });
 
-  test('the upgrade seeds exactly the twelve built-in rules', () async {
+  test('the upgrade seeds exactly the thirteen built-in rules', () async {
     final db = AppDatabase(setupDb());
     addTearDown(db.close);
 
@@ -124,13 +124,15 @@ void main() {
         )
         .get();
     // tdi_refresher joined at v273 (issue #3072); iart_refresher joined
-    // later still (issue #3357); the other ten predate both.
+    // later still (issue #3357), more_agencies_refresher with issue #1648;
+    // the other ten predate them.
     expect(rows.map((r) => r.read<String>('id')).toSet(), {
       'padi_reactivate',
       'ssi_skills_update',
       'generic_refresher',
       'tdi_refresher',
       'iart_refresher',
+      'more_agencies_refresher',
       'first_aid_24mo',
       'pro_membership_annual',
       'gue_revalidation',
@@ -218,7 +220,7 @@ void main() {
     expect(events, isEmpty);
   });
 
-  test('a fresh install seeds the same twelve built-ins', () async {
+  test('a fresh install seeds the same thirteen built-ins', () async {
     final fresh = AppDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
@@ -230,7 +232,7 @@ void main() {
           'WHERE is_built_in = 1',
         )
         .getSingle();
-    expect(row.read<int>('n'), 12);
+    expect(row.read<int>('n'), 13);
   });
 
   test('a fresh database matches the upgraded one', () async {

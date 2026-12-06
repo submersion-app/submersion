@@ -3283,6 +3283,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backup_section_history => 'السجل';
 
   @override
+  String get backup_section_storage => 'التخزين';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'آخر نسخة: $time';
   }
@@ -4380,6 +4383,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'دورة تنشيطية IART';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'دورة تنشيطية (وكالات أخرى)';
+
+  @override
   String get currencyRule_first_aid_24mo_name =>
       'تجديد الإسعافات الأولية والإنعاش القلبي الرئوي';
 
@@ -4911,6 +4918,91 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'الكل';
+
+  @override
+  String get certificationAgencies_group_recreational => 'ترفيهي';
+
+  @override
+  String get certificationAgencies_group_technical => 'تقني';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'وكالات أخرى';
+
+  @override
+  String get certificationAgencies_group_legacy => 'قديمة';
+
+  @override
+  String get certificationAgencies_picker_title => 'اختر الوكالة';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'اختر الوكالات';
+
+  @override
+  String get certificationAgencies_picker_search => 'ابحث عن وكالة';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'لا توجد وكالة مطابقة';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return 'أصبحت $name وكالة مدمجة الآن.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'التبديل إلى $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'التبديل إلى $name؟';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return 'سيُنقل $usage إلى $name المدمجة، وستُحذف هذه الوكالة المخصصة.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'لا يستخدم أي شيء هذه الوكالة المخصصة. ستُحذف، وستُعرض $name من الآن فصاعدًا.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'يشمل ذلك سجلات $names.';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنتقل شهاداتها المخصصة الـ$count إلى $name.',
+      many: 'تنتقل شهاداتها المخصصة الـ$count إلى $name.',
+      few: 'تنتقل شهاداتها المخصصة الـ$count إلى $name.',
+      two: 'تنتقل شهادتاها المخصصتان إلى $name.',
+      one: 'تنتقل شهادتها المخصصة الوحيدة إلى $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => '، ';
+
+  @override
+  String get certificationAgencies_merge_confirm => 'تبديل';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (مخصص)';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification => 'إضافة شهادة';
 
   @override
@@ -5014,11 +5106,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_takePhoto => 'التقاط صورة';
-
-  @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'خطأ في اختيار الصورة: $error';
-  }
 
   @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
@@ -42557,13 +42644,47 @@ class AppLocalizationsAr extends AppLocalizations {
       'يضيف معدل ضربات القلب أثناء كل غوصة وبعدها، وتقلب معدل ضربات القلب الليلي، والنوم الذي يسبقها.';
 
   @override
+  String get settings_appleHealth_export_title => 'حفظ الغطسات في Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'تصبح الغطسات الجديدة والمعدلة تمارين غوص في Apple Health واللياقة. لا تُحفظ الطاقة المحروقة، لذا تضيف القليل إلى حلقة الحركة.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'الغطسات منذ $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => 'حفظ الغطسات الأقدم أيضًا';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'اختر أول تاريخ تُحفظ منه الغطسات';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'جارٍ الحفظ في Apple Health: $done من $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'المحفوظة: $saved. المتخطاة: $skipped.';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'الفاشلة: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'لـ: $name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'تُخزَّن بياناتك الصحية محليًا على هذا الجهاز ولا تتم مشاركتها أبدًا مع أطراف ثالثة. يقرأ Submersion البيانات من Apple HealthKit فقط ولا يكتب أي بيانات إلى HealthKit.';
+      'تُخزَّن بياناتك الصحية محليًا على هذا الجهاز ولا تتم مشاركتها أبدًا مع أطراف ثالثة. يقرأ Submersion البيانات من Apple HealthKit، ولا يكتب فيه إلا الغطسات التي تحفظها فيه.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -47010,6 +47131,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'إضافة معدل ضربات القلب من Apple Health';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'اسمح لـ Submersion بحفظ التمارين من الإعدادات > الخصوصية والأمن > صحتي';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'يتطلب حفظ الغطسات في Apple Health نظام iOS أو iPadOS 17 أو أحدث';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

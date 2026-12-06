@@ -15,6 +15,7 @@ const _builtInIds = [
   'padi_reactivate',
   'ssi_skills_update',
   'generic_refresher',
+  'more_agencies_refresher',
   'first_aid_24mo',
   'pro_membership_annual',
   'gue_revalidation',
