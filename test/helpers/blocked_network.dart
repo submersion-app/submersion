@@ -154,9 +154,11 @@ class _RoutingHttpClient implements HttpClient {
     url,
   ).then((request) => RedirectFollowingRequest(request, _openHop));
 
-  /// One request to [url] that does not follow redirects on its own.
+  /// One request to [url] that does not follow redirects on its own. A fake
+  /// host answers only over HTTP or HTTPS; any other scheme goes to the inner
+  /// client, which rejects it as dart:io does.
   Future<HttpClientRequest> _openHop(String method, Uri url) =>
-      isFakeHost(url.host)
+      (url.isScheme('http') || url.isScheme('https')) && isFakeHost(url.host)
       ? Future.value(FakeHostClientRequest(method, url))
       : _inner.openUrl(method, url);
 

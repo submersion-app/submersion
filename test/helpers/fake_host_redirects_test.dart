@@ -370,6 +370,31 @@ void main() {
   });
 
   group('the harness client', () {
+    test('does not answer a fake host over another scheme', () {
+      serveFakeHost('api.example.test');
+      final client = HttpClient();
+      addTearDown(() => client.close(force: true));
+
+      expect(
+        () => client.getUrl(Uri.parse('ftp://api.example.test/')),
+        throwsArgumentError,
+      );
+      expect(fakeHostRequests, isEmpty);
+    });
+
+    test('fails a redirect to a fake host over another scheme', () async {
+      serveFakeHostWith(
+        'api.example.test',
+        (request) => const FakeResponse.redirect('ftp://api.example.test/'),
+      );
+
+      await expectLater(
+        _send('GET', 'https://api.example.test/'),
+        throwsArgumentError,
+      );
+      expect(fakeHostRequests, hasLength(1));
+    });
+
     test('still throws an unsupported scheme synchronously', () {
       final client = HttpClient();
       addTearDown(() => client.close(force: true));
