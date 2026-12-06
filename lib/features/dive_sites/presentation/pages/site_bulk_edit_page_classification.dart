@@ -24,6 +24,7 @@ extension _SiteBulkEditClassification on _SiteBulkEditPageState {
     counts: _typeCounts,
     onAdd: _addTypes,
     onChanged: (d) => _update(() => _typeDelta = d),
+    ensureOn: _typeEnsureOn,
   );
 
   Widget _tagsEditor() => BulkMembershipEditor(
@@ -35,6 +36,7 @@ extension _SiteBulkEditClassification on _SiteBulkEditPageState {
     counts: _tagCounts,
     onAdd: _addTags,
     onChanged: (d) => _update(() => _tagDelta = d),
+    ensureOn: _tagEnsureOn,
   );
 
   /// Picks types to put on every site, as the site editor's chips do.
@@ -47,14 +49,19 @@ extension _SiteBulkEditClassification on _SiteBulkEditPageState {
           builder: (ctx, ref, _) {
             final all = ref.watch(siteTypesProvider).value ?? const [];
             return AlertDialog(
-              content: SingleChildScrollView(
-                child: SiteTypeChips(
-                  allTypes: all,
-                  hiddenTypeIds: ref.watch(
-                    hiddenBuiltInIdsProvider(BuiltInCatalog.siteTypes),
+              // A set width: AlertDialog measures its content's intrinsic
+              // width, which the chips' LayoutBuilder cannot report.
+              content: SizedBox(
+                width: double.maxFinite,
+                child: SingleChildScrollView(
+                  child: SiteTypeChips(
+                    allTypes: all,
+                    hiddenTypeIds: ref.watch(
+                      hiddenBuiltInIdsProvider(BuiltInCatalog.siteTypes),
+                    ),
+                    selectedTypeIds: picked,
+                    onTypesChanged: (ids) => setSt(() => picked = ids),
                   ),
-                  selectedTypeIds: picked,
-                  onTypesChanged: (ids) => setSt(() => picked = ids),
                 ),
               ),
               actions: [
@@ -77,6 +84,12 @@ extension _SiteBulkEditClassification on _SiteBulkEditPageState {
                               icon: Icons.category_outlined,
                             ),
                       ];
+                      // A picked type already on some sites goes on all of
+                      // them, not left as it is.
+                      _typeEnsureOn = (
+                        serial: (_typeEnsureOn?.serial ?? 0) + 1,
+                        ids: {...picked},
+                      );
                     });
                     Navigator.pop(ctx);
                   },
@@ -130,6 +143,10 @@ extension _SiteBulkEditClassification on _SiteBulkEditPageState {
                     for (final t in picked)
                       if (!have.contains(t.id)) _tagItem(t),
                   ];
+                  _tagEnsureOn = (
+                    serial: (_tagEnsureOn?.serial ?? 0) + 1,
+                    ids: {for (final t in picked) t.id},
+                  );
                 });
                 Navigator.pop(ctx);
               },

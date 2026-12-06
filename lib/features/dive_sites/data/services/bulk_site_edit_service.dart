@@ -296,7 +296,9 @@ class BulkSiteEditService {
     DiveSitesCompanion patch,
     SiteMethodsOp op,
   ) {
-    final mirrors = decodeEntryMethods(row.exitMethod).isEmpty;
+    // Mirroring is judged on the stored text: a column holding only names
+    // this build does not know is a newer peer's exits, not "same as entry".
+    final mirrors = (row.exitMethod ?? '').trim().isEmpty;
     final base = mirrors ? row.entryMethod : row.exitMethod;
     final (changed, merged) = _mergedMethods(base, op);
     final entry = patch.entryMethod.present
@@ -304,10 +306,11 @@ class BulkSiteEditService {
         : row.entryMethod;
     final value = changed ? merged : base;
     final stored =
-        !exitDiffersFromEntry(
-          decodeEntryMethods(entry),
-          decodeEntryMethods(value),
-        )
+        !_hasUnknownNames(value) &&
+            !exitDiffersFromEntry(
+              decodeEntryMethods(entry),
+              decodeEntryMethods(value),
+            )
         ? null
         : value;
     return (stored != row.exitMethod, stored);
@@ -327,6 +330,14 @@ class BulkSiteEditService {
     ];
     final encoded = [?encodeEntryMethods(next), ...unknown];
     return (true, encoded.isEmpty ? null : encoded.join(','));
+  }
+
+  /// Whether [stored] names a method this build does not know.
+  static bool _hasUnknownNames(String? stored) {
+    final names = EntryMethod.values.map((m) => m.name).toSet();
+    return (stored ?? '')
+        .split(',')
+        .any((t) => t.trim().isNotEmpty && !names.contains(t.trim()));
   }
 
   /// [prior]'s values for [columns] (Drift names), every other column

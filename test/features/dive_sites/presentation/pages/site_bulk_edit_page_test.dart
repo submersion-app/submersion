@@ -1,12 +1,13 @@
-import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/services/bulk_site_edit_service.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_bulk_edit_page.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -249,5 +250,39 @@ void main() {
     await saveAndConfirm(tester);
     expect(find.text('Updated 0 sites'), findsOneWidget);
     expect(find.text('Undo'), findsNothing);
+  });
+
+  testWidgets('adding a type already on some sites puts it on all', (
+    tester,
+  ) async {
+    await site('a');
+    await site('b');
+    final classification = SiteClassificationRepository();
+    await classification.addTypesToSites({
+      'a': ['reef'],
+    });
+    await pump(tester, ['a', 'b']);
+    expect(find.text('on 1 of 2'), findsOneWidget);
+    final add = find.descendant(
+      of: find.byKey(const ValueKey('siteBulk_types')),
+      matching: find.text('Add'),
+    );
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    final dialog = find.byType(AlertDialog);
+    await tester.tap(find.descendant(of: dialog, matching: find.text('Reef')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: dialog,
+        matching: find.widgetWithText(FilledButton, 'Add'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await saveAndConfirm(tester);
+    final types = await classification.getTypeIdsBySite(['a', 'b']);
+    expect(types['a'], ['reef']);
+    expect(types['b'], ['reef']);
   });
 }

@@ -146,8 +146,8 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
         error: e,
         stackTrace: stackTrace,
       );
-      if (!mounted) return;
-      _update(() => _saving = false);
+      // Said even when the page is gone, as a saved edit is.
+      if (mounted) _update(() => _saving = false);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.diveSites_bulkEdit_failed)),
       );

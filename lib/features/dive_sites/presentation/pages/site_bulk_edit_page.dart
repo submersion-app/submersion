@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:collection/collection.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:go_router/go_router.dart';
 
@@ -20,6 +21,7 @@ import 'package:submersion/features/dive_sites/presentation/site_difficulty_disp
 import 'package:submersion/features/dive_sites/presentation/widgets/edit_sections/site_type_chips.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
@@ -99,6 +101,11 @@ class _SiteBulkEditPageState extends ConsumerState<SiteBulkEditPage> {
   Map<String, int> _typeCounts = {};
   MembershipDelta _typeDelta = MembershipDelta.empty;
 
+  /// The rows picked through Add, switched on for every site even when some
+  /// already have them.
+  ({int serial, Set<String> ids})? _typeEnsureOn;
+  ({int serial, Set<String> ids})? _tagEnsureOn;
+
   bool _saving = false;
 
   @override
@@ -132,12 +139,14 @@ class _SiteBulkEditPageState extends ConsumerState<SiteBulkEditPage> {
       widget.siteIds,
       actingDiverId: _actingDiverId,
     );
-    final tagsBySite = await classification.getTagsBySite(
-      siteIds: parts.editable,
-    );
-    final typesBySite = await classification.getTypesBySite(
-      siteIds: parts.editable,
-    );
+    // In chunks, as the service reads, so a very large selection stays
+    // under SQLite's bound-variable limit.
+    final tagsBySite = <String, List<Tag>>{};
+    final typesBySite = <String, List<SiteTypeEntity>>{};
+    for (final part in parts.editable.slices(500)) {
+      tagsBySite.addAll(await classification.getTagsBySite(siteIds: part));
+      typesBySite.addAll(await classification.getTypesBySite(siteIds: part));
+    }
     if (!mounted) return;
     final l10n = context.l10n;
     final tagCounts = <String, int>{};

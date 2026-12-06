@@ -1,5 +1,5 @@
-import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
@@ -581,6 +581,42 @@ void main() {
         ),
       );
       expect((await row('a')).exitMethod, isNull);
+    });
+  });
+
+  group('xhigh review', () {
+    test('an exit edit keeps exit names this build does not know', () async {
+      await site('a', entry: [EntryMethod.boat]);
+      await (db.update(db.diveSites)..where((t) => t.id.equals('a'))).write(
+        const DiveSitesCompanion(exitMethod: Value('hovercraft')),
+      );
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a'],
+          exitMethods: SiteMethodsOp(
+            mode: SiteMethodsMode.add,
+            methods: [EntryMethod.ladder],
+          ),
+        ),
+      );
+      expect((await row('a')).exitMethod, 'ladder,hovercraft');
+    });
+
+    test('exits equal to the entry but for an unknown name are kept', () async {
+      await site('a', entry: [EntryMethod.boat]);
+      await (db.update(db.diveSites)..where((t) => t.id.equals('a'))).write(
+        const DiveSitesCompanion(exitMethod: Value('ladder,hovercraft')),
+      );
+      await service.apply(
+        const SiteBulkEditRequest(
+          siteIds: ['a'],
+          exitMethods: SiteMethodsOp(
+            mode: SiteMethodsMode.replace,
+            methods: [EntryMethod.boat],
+          ),
+        ),
+      );
+      expect((await row('a')).exitMethod, 'boat,hovercraft');
     });
   });
 }
