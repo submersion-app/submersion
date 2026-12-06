@@ -5615,6 +5615,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_action_copyLink => '复制链接';
 
   @override
+  String get common_filter_all => '全部';
+
+  @override
   String get common_link_couldNotOpen => '无法打开链接';
 
   @override

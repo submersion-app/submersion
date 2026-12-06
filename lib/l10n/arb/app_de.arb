@@ -1690,6 +1690,7 @@
   "common_action_clearRating": "Bewertung löschen",
   "common_action_close": "Schließen",
   "common_action_copyLink": "Link kopieren",
+  "common_filter_all": "Alle",
   "common_link_couldNotOpen": "Link konnte nicht geöffnet werden",
   "common_action_delete": "Löschen",
   "connections_title": "Verbindungen",

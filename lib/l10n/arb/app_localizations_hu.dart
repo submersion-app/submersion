@@ -5940,6 +5940,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_action_copyLink => 'Hivatkozás másolása';
 
   @override
+  String get common_filter_all => 'Összes';
+
+  @override
   String get common_link_couldNotOpen => 'A hivatkozás nem nyitható meg';
 
   @override

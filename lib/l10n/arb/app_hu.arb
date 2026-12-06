@@ -1664,6 +1664,7 @@
   "common_action_clearRating": "Értékelés törlése",
   "common_action_close": "Bezárás",
   "common_action_copyLink": "Hivatkozás másolása",
+  "common_filter_all": "Összes",
   "common_link_couldNotOpen": "A hivatkozás nem nyitható meg",
   "common_action_delete": "Törlés",
   "connections_title": "Kapcsolatok",

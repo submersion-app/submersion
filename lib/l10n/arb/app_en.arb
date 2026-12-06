@@ -3690,6 +3690,10 @@
   "common_action_clearRating": "Clear rating",
   "common_action_close": "Close",
   "common_action_copyLink": "Copy link",
+  "common_filter_all": "All",
+  "@common_filter_all": {
+    "description": "Leading chip of a multi-select filter row; ticked when the row filters nothing, and tapping it clears the row"
+  },
   "common_link_couldNotOpen": "Could not open the link",
   "common_action_continue": "Continue",
   "common_action_delete": "Delete",

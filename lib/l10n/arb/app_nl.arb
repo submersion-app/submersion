@@ -1664,6 +1664,7 @@
   "common_action_clearRating": "Beoordeling wissen",
   "common_action_close": "Sluiten",
   "common_action_copyLink": "Link kopiëren",
+  "common_filter_all": "Alle",
   "common_link_couldNotOpen": "Kan de link niet openen",
   "common_action_delete": "Verwijderen",
   "connections_title": "Verbindingen",

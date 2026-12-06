@@ -5960,6 +5960,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_action_copyLink => 'Copiar ligação';
 
   @override
+  String get common_filter_all => 'Todos';
+
+  @override
   String get common_link_couldNotOpen => 'Não foi possível abrir a ligação';
 
   @override

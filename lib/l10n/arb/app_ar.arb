@@ -1664,6 +1664,7 @@
   "common_action_clearRating": "مسح التقييم",
   "common_action_close": "إغلاق",
   "common_action_copyLink": "نسخ الرابط",
+  "common_filter_all": "الكل",
   "common_link_couldNotOpen": "تعذر فتح الرابط",
   "common_action_delete": "حذف",
   "connections_title": "الروابط",

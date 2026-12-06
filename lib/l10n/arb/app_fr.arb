@@ -1664,6 +1664,7 @@
   "common_action_clearRating": "Effacer la note",
   "common_action_close": "Fermer",
   "common_action_copyLink": "Copier le lien",
+  "common_filter_all": "Tous",
   "common_link_couldNotOpen": "Impossible d'ouvrir le lien",
   "common_action_delete": "Supprimer",
   "connections_title": "Connexions",
