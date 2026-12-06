@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_site_weather.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_sitting_follow_up.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -22,11 +23,13 @@ void main() {
   late List<(Dive, GeoPoint, bool)> fetches;
   late bool archiveAnswers;
   late bool fetchThrows;
+  late int diveReads;
 
   setUp(() {
     fetches = [];
     archiveAnswers = true;
     fetchThrows = false;
+    diveReads = 0;
   });
 
   Future<DiveSittingFollowUp> followUp(WidgetTester tester) async {
@@ -46,6 +49,10 @@ void main() {
           fetches.add((dive, location, replace));
           if (fetchThrows) throw StateError('offline');
           return archiveAnswers;
+        }),
+        diveProvider.overrideWith((ref, id) async {
+          diveReads++;
+          return null;
         }),
       ],
     );
@@ -67,6 +74,9 @@ void main() {
         ),
       ),
     );
+    await tester.pump();
+    // The page shows the dive from this provider.
+    container.listen(diveProvider(dive.id), (_, _) {}, fireImmediately: true);
     await tester.pump();
     return made;
   }
@@ -188,5 +198,34 @@ void main() {
     await tester.pump();
     expect(fetches, hasLength(1));
     expect(find.text('Weather data unavailable for this date'), findsOneWidget);
+  });
+
+  testWidgets('the dive is read again once the weather is written', (
+    tester,
+  ) async {
+    final f = await followUp(tester);
+    final readsBefore = diveReads;
+    await run(
+      tester,
+      f,
+      before: dive,
+      after: dive.copyWith(site: located),
+    );
+    await tester.pump();
+    expect(diveReads, readsBefore + 1);
+  });
+
+  testWidgets('nothing written, the dive is not read again', (tester) async {
+    archiveAnswers = false;
+    final f = await followUp(tester);
+    final readsBefore = diveReads;
+    await run(
+      tester,
+      f,
+      before: dive,
+      after: dive.copyWith(site: located),
+    );
+    await tester.pump();
+    expect(diveReads, readsBefore);
   });
 }

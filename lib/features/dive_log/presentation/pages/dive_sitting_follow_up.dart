@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_site_weather.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_annotations_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
@@ -338,6 +339,10 @@ class DiveSittingFollowUp {
         } finally {
           if (replacing && !answered) _sayWeatherUnavailable();
         }
+        // The write lands after the page has shown the saved dive, and
+        // nothing else reads it again: without this the weather appears
+        // only once the dive is opened anew.
+        if (answered) _container.invalidate(diveProvider(after.id));
       }),
     );
   }

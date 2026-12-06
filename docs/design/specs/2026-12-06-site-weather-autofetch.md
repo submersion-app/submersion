@@ -85,6 +85,11 @@ moved the dive to a different site, or gave its site a location:
    path does.
 10. **Dismissing the dialog means Keep.** The save itself is never cancelled
     by the question.
+11. **The dive is read again after the weather lands.** The fetch finishes
+    after the page has shown the saved dive, and nothing else re-reads it, so
+    the follow-up invalidates `diveProvider` for that dive once the write
+    succeeded. Alternative rejected: awaiting the fetch inside the save, which
+    would hold the save open for the length of a network call.
 
 ## Tests
 
