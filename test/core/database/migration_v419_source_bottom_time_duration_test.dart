@@ -156,6 +156,77 @@ void main() {
       expect((await rowOf(db, 'there')).duration, 3343);
     });
 
+    test('a span far past the dive\'s runtime is left alone: the entry or '
+        'exit is wrong, not the duration', () async {
+      // An exit an hour late, as a time zone slip leaves it.
+      await insertSource(
+        db,
+        'slipped',
+        'dive',
+        duration: 3675,
+        spanSeconds: 3675 + 3600,
+      );
+
+      expect(await repairSourceBottomTimeDurations(db), 0);
+      expect((await rowOf(db, 'slipped')).duration, 3675);
+    });
+
+    test('a span a few minutes past the dive\'s runtime is still '
+        'trusted: a second computer can run longer', () async {
+      await insertSource(
+        db,
+        'longer-computer',
+        'dive',
+        isPrimary: false,
+        duration: 1485,
+        spanSeconds: 3675 + 300,
+      );
+
+      expect(await repairSourceBottomTimeDurations(db), 1);
+      expect((await rowOf(db, 'longer-computer')).duration, 3975);
+    });
+
+    test('a dive with no runtime gives nothing to check the span '
+        'against', () async {
+      await insertDive(db, 'no-runtime');
+      await insertSource(
+        db,
+        'unchecked',
+        'no-runtime',
+        duration: 1485,
+        spanSeconds: 3675,
+      );
+
+      expect(await repairSourceBottomTimeDurations(db), 0);
+      expect((await rowOf(db, 'unchecked')).duration, 1485);
+    });
+
+    test('a scoped run over more dives than one chunk reaches them '
+        'all', () async {
+      final ids = [for (var i = 0; i < 1203; i++) 'dive-$i'];
+      for (final id in ids) {
+        await insertDive(db, id, runtime: 3675);
+      }
+      await insertSource(
+        db,
+        'first',
+        ids.first,
+        duration: 1485,
+        spanSeconds: 3675,
+      );
+      await insertSource(
+        db,
+        'last',
+        ids.last,
+        duration: 1485,
+        spanSeconds: 3675,
+      );
+
+      expect(await repairSourceBottomTimeDurations(db, diveIds: ids), 2);
+      expect((await rowOf(db, 'first')).duration, 3675);
+      expect((await rowOf(db, 'last')).duration, 3675);
+    });
+
     test('a table without entry and exit times is left alone', () async {
       await db.customStatement(
         'ALTER TABLE dive_data_sources RENAME TO dive_data_sources_full',
