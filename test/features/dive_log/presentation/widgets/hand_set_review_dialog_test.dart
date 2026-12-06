@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -222,6 +223,38 @@ void main() {
         cylinder(CylinderHandSetField.gasMix, (32.0, 0.0), precise: true),
         '$name (32.0/0.0)',
       );
+    });
+
+    test('reads precise mix percentages in the diver\'s locale', () {
+      final previous = Intl.defaultLocale;
+      addTearDown(() => Intl.defaultLocale = previous);
+      Intl.defaultLocale = 'de';
+      final name = const GasMix(o2: 18, he: 45).name;
+      expect(
+        cylinder(CylinderHandSetField.gasMix, (18.04, 45.0), precise: true),
+        '$name (18,0/45,0)',
+      );
+    });
+
+    test('imperial volumes on one preset read apart by their litres', () {
+      // 11.1 L and 11.12 L at 3000 psi both read as an AL80's rated 77.4
+      // cu ft, at every precision; their litres tell them apart.
+      const cuft = UnitFormatter(AppSettings(volumeUnit: VolumeUnit.cubicFeet));
+      final pair = handSetReviewValueTexts(
+        const CylinderHandSetChange(
+          tankId: 'tank-0',
+          cylinderNumber: 1,
+          field: CylinderHandSetField.volume,
+          storedValue: 11.1,
+          parsedValue: 11.12,
+          workingPressureBar: 206.843,
+        ),
+        cuft,
+        l10n,
+      );
+      expect(pair.stored, isNot(pair.parsed));
+      expect(pair.stored, contains('11.10 L'));
+      expect(pair.parsed, contains('11.12 L'));
     });
 
     test('reads a pressure in the diver\'s unit', () {

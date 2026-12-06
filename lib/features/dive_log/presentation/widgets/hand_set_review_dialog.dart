@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/dive_field.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
@@ -245,20 +247,41 @@ String cylinderHandSetValueText(
       final double bar,
     ) =>
       units.formatPressure(bar, decimals: extra),
-    (CylinderHandSetField.volume, final double liters) =>
-      units.formatTankVolume(
-        liters,
-        workingPressureBar,
-        cuftDecimals: extra,
-        // More than the volume is normally shown at, so 11.12 L and 11.14 L,
-        // both 11.1 L, read apart.
-        literDecimals: precise
-            ? UnitFormatter.tankVolumeLiterDecimals(liters) + extra
-            : null,
-      ),
+    (CylinderHandSetField.volume, final double liters) => _volumeText(
+      liters,
+      workingPressureBar,
+      units,
+      extra: extra,
+      precise: precise,
+    ),
     _ => null,
   };
   return text ?? l10n.diveLog_edit_row_notSet;
+}
+
+/// A cylinder volume as the review reads it. Precise, it shows more
+/// decimals than the volume normally is, so 11.12 L and 11.14 L, both
+/// 11.1 L, read apart; in cubic feet it adds the litres, since two volumes
+/// a preset matches both read as its rated capacity at any precision.
+String _volumeText(
+  double liters,
+  double? workingPressureBar,
+  UnitFormatter units, {
+  required int extra,
+  required bool precise,
+}) {
+  final literDecimals = UnitFormatter.tankVolumeLiterDecimals(liters) + extra;
+  final text = units.formatTankVolume(
+    liters,
+    workingPressureBar,
+    cuftDecimals: extra,
+    literDecimals: precise ? literDecimals : null,
+  );
+  if (!precise || units.settings.volumeUnit != VolumeUnit.cubicFeet) {
+    return text;
+  }
+  final litres = formatFixedForDisplay(liters, literDecimals);
+  return '$text ($litres ${VolumeUnit.liters.symbol})';
 }
 
 /// The name the dive page gives [field].
@@ -362,12 +385,14 @@ String handSetValueText(
 }
 
 /// A mix by its name, "EAN32", and with [decimals] its percentages too,
-/// "EAN32 (32.1/0.0)": two mixes a name rounds alike must read apart.
+/// "EAN32 (32.1/0.0)" in the diver's locale: two mixes a name rounds alike
+/// must read apart.
 String _mixText(double o2, double he, int? decimals) {
   final name = GasMix(o2: o2, he: he).name;
   return decimals == null
       ? name
-      : '$name (${o2.toStringAsFixed(decimals)}/${he.toStringAsFixed(decimals)})';
+      : '$name (${formatFixedForDisplay(o2, decimals)}/'
+            '${formatFixedForDisplay(he, decimals)})';
 }
 
 /// [seconds] as minutes and seconds, "40:30": a value the diver typed to

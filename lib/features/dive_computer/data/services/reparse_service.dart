@@ -1,13 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:submersion/core/profile/event_depth_at_time.dart';
-import 'package:submersion/features/dive_computer/data/services/parsed_dive_mapper.dart'
-    show parsedGpsFix;
-
 import 'package:drift/drift.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/profile/event_depth_at_time.dart';
+import 'package:submersion/features/dive_computer/data/services/parsed_dive_mapper.dart'
+    show parsedGpsFix;
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/surface_pressure_limits.dart';
@@ -50,6 +49,9 @@ import 'package:submersion/features/dive_computer/data/services/unused_oc_gas_cl
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
 import 'package:submersion/features/dive_computer/data/services/libdc_sample_units.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
+
+part 'reparse_service_cylinders.dart';
+part 'reparse_service_profile_coverage.dart';
 
 /// Service responsible for applying re-parsed dive computer data back to the
 /// database while respecting the computer-authored vs user-authored field
@@ -604,137 +606,6 @@ class ReparseService {
     return keepHandSetFields(companion, diveRow).kept;
   }
 
-  /// The cylinder values the diver set by hand that [parsed] would replace,
-  /// pairing the stored cylinders with the parse as [_carryOverTanks] does.
-  /// A bailout transmitter's claim and the unused-gas cleanup are not
-  /// replayed: a value they would change that is not listed here is kept,
-  /// never replaced unasked.
-  Future<List<CylinderHandSetChange>> _previewCylinderChanges(
-    String diveId,
-    DiveDataSourcesData sourceRow,
-    pigeon.ParsedDive parsed,
-    String? descriptorVendor,
-  ) async {
-    final stored = await _tanksInPageOrder(diveId);
-    final numbers = _cylinderNumbersOf(stored);
-    if (!stored.any(
-      (row) => HandSetMarks.decode(row.handSetFields).isNotEmpty,
-    )) {
-      return const [];
-    }
-    final resolved = resolveParsedTanks(
-      parsed,
-      trimAtSurfacing: trimTankPressureAtSurfacing,
-      vendor: descriptorVendor,
-    );
-    if (resolved.isEmpty) return const [];
-    final computerId = sourceRow.computerId;
-    final parsedTanks = applyTransmitterRegistry(
-      resolved.map(DiveParser.tankDataFrom).toList(),
-      await _loadMatcher(),
-      computerId: computerId,
-    );
-    final sampled = _sampledTankIndices(parsed);
-    final matches = pairReparsedTanks(
-      stored: stored,
-      parsed: [
-        for (final tank in parsedTanks)
-          (
-            index: tank.index,
-            startPressure: tank.startPressure,
-            o2Percent: tank.o2Percent,
-            hePercent: tank.hePercent,
-            transmitter:
-                tank.startPressure != null ||
-                tank.transmitterSerial != null ||
-                sampled.contains(tank.index),
-          ),
-      ],
-      computerId: computerId,
-      seriesStarts: await _seriesStartsOf(
-        diveId,
-        sourceId: sourceRow.id,
-        computerId: computerId,
-      ),
-    );
-    final backfill = _backfilledEndpoints(parsed);
-    return [
-      for (final tank in parsedTanks)
-        if (matches[tank.index] case final row?)
-          ...keepCylinderHandSetFields(
-            _computerCylinderValues(tank).copyWith(
-              startPressure: tank.startPressure == null
-                  ? Value.absentIfNull(backfill[tank.index]?.start)
-                  : null,
-              endPressure: tank.endPressure == null
-                  ? Value.absentIfNull(backfill[tank.index]?.end)
-                  : null,
-            ),
-            row,
-            cylinderNumber: numbers[row.id]!,
-          ).kept,
-    ];
-  }
-
-  /// Throws, before anything is written, when replaying the archive gave a
-  /// profile that cannot be whole: times that run backwards, a sample or
-  /// summary depth that is not a number, or no depth at all where the
-  /// parse's own summary, the source or the recording it would replace has
-  /// some. A dive with no stored recording is checked too,
-  /// since the parse still writes its source's and dive's depths. A shorter
-  /// profile is not refused: a parser fix can rightly trim one.
-  Future<void> _checkProfileCoverage(
-    pigeon.ParsedDive parsed,
-    List<ProfileSeriesIdentity> series,
-    Set<String> keptIds,
-    Set<String> parentRecordings,
-    DiveDataSourcesData source,
-    List<({String id, String? computerId})> sources,
-  ) async {
-    final recordings = {
-      for (final s in series)
-        if ((!keptIds.contains(s.id) || parentRecordings.contains(s.id)) &&
-            _ownsSeries(
-              s,
-              sourceId: source.id,
-              computerId: source.computerId,
-              sources: sources,
-            ))
-          s.id,
-    };
-    const incompleteProfile = FormatException(
-      'The parser returned an incomplete profile. The dive was left unchanged.',
-    );
-    var previous = parsed.samples.first.timeSeconds;
-    var hasDepth = false;
-    for (final sample in parsed.samples) {
-      if (sample.timeSeconds < previous || !sample.depthMeters.isFinite) {
-        throw incompleteProfile;
-      }
-      previous = sample.timeSeconds;
-      hasDepth |= sample.depthMeters > 0;
-    }
-    // The summary is written onto the source and the dive as it stands, so a
-    // depth that is not a number is refused like a sample's.
-    if (!parsed.maxDepthMeters.isFinite || !parsed.avgDepthMeters.isFinite) {
-      throw incompleteProfile;
-    }
-    if (hasDepth) return;
-    // A flat profile under a summary that reports depth contradicts itself.
-    if (parsed.maxDepthMeters > 0 || (source.maxDepth ?? 0) > 0) {
-      throw incompleteProfile;
-    }
-    if (recordings.isEmpty) return;
-    // The source's summary can be missing (an older import), so ask the
-    // recordings themselves; their stored maximum needs no samples decoded.
-    final deepest = db.diveProfileSeries.maxDepth.max();
-    final query = db.selectOnly(db.diveProfileSeries)
-      ..addColumns([deepest])
-      ..where(db.diveProfileSeries.id.isIn(recordings));
-    final row = await query.getSingle();
-    if ((row.read(deepest) ?? 0) > 0) throw incompleteProfile;
-  }
-
   /// The ids of [table]'s rows on [diveId].
   Future<List<String>> _idsOf(TableInfo<Table, dynamic> table, String diveId) {
     return db
@@ -893,6 +764,8 @@ class ReparseService {
     final entryTime = preserveClock && prior.entryTime != null
         ? prior.entryTime
         : _parsedEntryTime(parsed) ?? prior.entryTime;
+    final entryFix = parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude);
+    final exitFix = parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude);
     await (db.update(
       db.diveDataSources,
     )..where((t) => t.id.equals(prior.id))).write(
@@ -914,18 +787,12 @@ class ReparseService {
         decoAlgorithm: Value(parsed.decoAlgorithm),
         gradientFactorLow: Value(parsed.gfLow),
         gradientFactorHigh: Value(parsed.gfHigh),
-        entryLatitude: Value.absentIfNull(
-          parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude)?.latitude,
-        ),
-        entryLongitude: Value.absentIfNull(
-          parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude)?.longitude,
-        ),
-        exitLatitude: Value.absentIfNull(
-          parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude)?.latitude,
-        ),
-        exitLongitude: Value.absentIfNull(
-          parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude)?.longitude,
-        ),
+        // What the computer read, so a parse that no longer reads a fix (or
+        // reads one off the globe) clears it here; the dive keeps its own.
+        entryLatitude: Value(entryFix?.latitude),
+        entryLongitude: Value(entryFix?.longitude),
+        exitLatitude: Value(exitFix?.latitude),
+        exitLongitude: Value(exitFix?.longitude),
         // The download path stamps this window when it inserts the row, so a
         // re-parse has to refresh it or the source keeps advertising the
         // original download's clock while the dive itself moves (#1207).
@@ -1038,6 +905,8 @@ class ReparseService {
       ),
     );
 
+    final entryFix = parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude);
+    final exitFix = parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude);
     return DivesCompanion(
       diluentO2: diluent != null ? Value(diluent.o2) : const Value.absent(),
       diluentHe: diluent != null ? Value(diluent.he) : const Value.absent(),
@@ -1074,18 +943,10 @@ class ReparseService {
       // Value.absent() preserves positions stamped from other sources
       // (GPS track logs, manual entry); the dive_data_sources row above
       // still records exactly what the computer provided.
-      entryLatitude: Value.absentIfNull(
-        parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude)?.latitude,
-      ),
-      entryLongitude: Value.absentIfNull(
-        parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude)?.longitude,
-      ),
-      exitLatitude: Value.absentIfNull(
-        parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude)?.latitude,
-      ),
-      exitLongitude: Value.absentIfNull(
-        parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude)?.longitude,
-      ),
+      entryLatitude: Value.absentIfNull(entryFix?.latitude),
+      entryLongitude: Value.absentIfNull(entryFix?.longitude),
+      exitLatitude: Value.absentIfNull(exitFix?.latitude),
+      exitLongitude: Value.absentIfNull(exitFix?.longitude),
       surfacePressure: Value.absentIfNull(surfacePressure),
       updatedAt: Value(now.millisecondsSinceEpoch),
     );
@@ -1751,31 +1612,6 @@ class ReparseService {
     );
   }
 
-  /// The cylinder values a re-parse writes from [tank] over the stored row
-  /// it matched: only the ones the parse reports.
-  static DiveTanksCompanion _computerCylinderValues(
-    TankData tank,
-  ) => DiveTanksCompanion(
-    // Computers report pressure, not cylinder size: a volume the parse
-    // lacks was entered by the diver (or filled from the default
-    // preset), so only overwrite it with a reported one. Zero means
-    // "unreported" throughout the tank code.
-    volume: (tank.volumeLiters ?? 0) > 0
-        ? Value(tank.volumeLiters)
-        : const Value.absent(),
-    // Same rule as volume: a dive computer with no air integration
-    // resolves a tank (its configured gas mix) but never reports a
-    // pressure, so the diver's own manually-entered start/end pressure
-    // would otherwise be nulled out by every re-parse.
-    startPressure: Value.absentIfNull(tank.startPressure),
-    endPressure: Value.absentIfNull(tank.endPressure),
-    // A mix the resolver invented (a transmitter the computer never
-    // linked to a gas) never replaces the stored one: that would put a
-    // bailout the diver fixed back on 100% O2 (#3307).
-    o2Percent: tank.mixRecorded ? Value(tank.o2Percent) : const Value.absent(),
-    hePercent: tank.mixRecorded ? Value(tank.hePercent) : const Value.absent(),
-  );
-
   /// A stored cylinder that carries something only the diver adds, or a mix
   /// or role that differs from what this parse reads for it (the diver
   /// corrected the analysis or the role).
@@ -1875,91 +1711,6 @@ class ReparseService {
       );
     }
     return List<CylinderHandSetChange>.unmodifiable(kept);
-  }
-
-  /// [diveId]'s cylinders in the order the dive page lists them: by
-  /// `tank_order`, then by when each was stored, since a legacy import can
-  /// leave several at one order.
-  Future<List<DiveTank>> _tanksInPageOrder(String diveId) =>
-      (db.select(db.diveTanks)
-            ..where((t) => t.diveId.equals(diveId))
-            ..orderBy([
-              (t) => OrderingTerm.asc(t.tankOrder),
-              (t) => OrderingTerm.asc(t.rowId),
-            ]))
-          .get();
-
-  /// Each of [rows]' number as the dive page shows it, from 1: its place in
-  /// [_tanksInPageOrder], never `tank_order + 1`, which two cylinders at one
-  /// order would share.
-  static Map<String, int> _cylinderNumbersOf(List<DiveTank> rows) => {
-    for (final (i, row) in rows.indexed) row.id: i + 1,
-  };
-
-  /// The parsed cylinders the samples carry pressure readings for, so one
-  /// whose tank header reports none still counts as read, not gas-only.
-  static Set<int> _sampledTankIndices(pigeon.ParsedDive parsed) => {
-    for (final MapEntry(key: index, value: points) in groupPressuresByTank([
-      for (final s in parsed.samples)
-        (
-          timeSeconds: s.timeSeconds,
-          pressureBar: s.pressureBar,
-          tankIndex: s.tankIndex,
-          tankPressuresBar: s.tankPressuresBar,
-        ),
-    ]).entries)
-      if (points.isNotEmpty) index,
-  };
-
-  /// The start and end pressures the profile gives each cylinder whose
-  /// parsed summary lacks them (air-integrated transmitters store pressure
-  /// in the sample stream, not the tank header), by parsed tank index. Only
-  /// the missing end is set; a cylinder with no clean reading is absent.
-  Map<int, ({double? start, double? end})> _backfilledEndpoints(
-    pigeon.ParsedDive parsed,
-  ) {
-    final pressuresByTank = groupPressuresByTank([
-      for (final s in parsed.samples)
-        (
-          timeSeconds: s.timeSeconds,
-          pressureBar: s.pressureBar,
-          tankIndex: s.tankIndex,
-          tankPressuresBar: s.tankPressuresBar,
-        ),
-    ]);
-    final depths = [
-      for (final s in parsed.samples) (t: s.timeSeconds, depth: s.depthMeters),
-    ];
-    return {
-      for (final MapEntry(key: index, value: points) in pressuresByTank.entries)
-        index: ?_endpointsOf(parsed, index, points, depths),
-    };
-  }
-
-  ({double? start, double? end})? _endpointsOf(
-    pigeon.ParsedDive parsed,
-    int index,
-    List<({int timestamp, double pressure})> points,
-    List<({int t, double depth})> depths,
-  ) {
-    final parsedTank = parsed.tanks.where((t) => t.index == index).firstOrNull;
-    final needStart = parsedTank?.startPressureBar == null;
-    final needEnd = parsedTank?.endPressureBar == null;
-    if (!needStart && !needEnd) return null;
-    // Signal dropouts at either end of the series must not become the
-    // recorded pressure (#2441), nor a valve closed on the surface after
-    // the dive (#5000), as on a download.
-    final readings = [
-      for (final p in points) (t: p.timestamp, bar: p.pressure),
-    ];
-    final endpoints = trimTankPressureAtSurfacing
-        ? seriesEndpointsAtSurfacing(readings, depths: depths)
-        : cleanSeriesEndpoints(readings);
-    if (endpoints == null) return null;
-    return (
-      start: needStart ? endpoints.start : null,
-      end: needEnd ? endpoints.end : null,
-    );
   }
 
   // ==========================================================================

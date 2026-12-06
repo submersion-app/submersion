@@ -316,6 +316,49 @@ void main() {
     },
   );
 
+  test('a parse that reads no usable fix clears the source\'s, while the '
+      'dive keeps its own', () async {
+    await db.customStatement(
+      'UPDATE dives SET entry_latitude = 34, entry_longitude = -76',
+    );
+    await db.customStatement(
+      'UPDATE dive_data_sources SET entry_latitude = 34, '
+      'entry_longitude = -76, exit_latitude = 34, exit_longitude = -76',
+    );
+    final parsed =
+        parsedWith(
+            durationSeconds: 2880,
+            maxDepthMeters: 31.5,
+            samples: [
+              for (final t in [0, 600, 2880])
+                pigeon.ProfileSample(
+                  timeSeconds: t,
+                  depthMeters: t == 600 ? 31.5 : 0,
+                ),
+            ],
+          )
+          // No exit fix at all, and an entry fix off the globe.
+          ..entryLatitude = 95
+          ..entryLongitude = -76;
+    final result = await service.reparseDive(
+      'dive-1',
+      parseFn: returning(parsed),
+    );
+    expect(result.errors, isEmpty);
+    final source = await db.select(db.diveDataSources).getSingle();
+    expect(
+      (
+        source.entryLatitude,
+        source.entryLongitude,
+        source.exitLatitude,
+        source.exitLongitude,
+      ),
+      (null, null, null, null),
+    );
+    final dive = await db.select(db.dives).getSingle();
+    expect((dive.entryLatitude, dive.entryLongitude), (34, -76));
+  });
+
   test(
     'keeps a stored GPS fix when the parse reads one outside the globe',
     () async {
