@@ -359,9 +359,21 @@ void main() {
         'providers',
         'settings_providers.dart',
       ),
-    ).readAsStringSync();
+    ).readAsStringSync().replaceAll('\r\n', '\n').replaceAll('\r', '\n');
     final start = source.indexOf('class SettingsNotifier ');
+    expect(
+      start,
+      isNonNegative,
+      reason:
+          'Could not find class SettingsNotifier in settings_providers.dart',
+    );
     final end = source.indexOf('\n}\n', start);
+    expect(
+      end,
+      greaterThan(start),
+      reason:
+          'Could not find end of class SettingsNotifier in settings_providers.dart',
+    );
     final setters = RegExp(
       r'^  Future<void> ([a-z]\w*)\(',
       multiLine: true,

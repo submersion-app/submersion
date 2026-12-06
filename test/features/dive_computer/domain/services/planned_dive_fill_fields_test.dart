@@ -11,9 +11,15 @@ void main() {
   test('every Dive field is classified exactly once', () {
     final source = File(
       'lib/features/dive_log/domain/entities/dive.dart',
-    ).readAsStringSync();
+    ).readAsStringSync().replaceAll('\r\n', '\n').replaceAll('\r', '\n');
     final start = source.indexOf('  const Dive({');
+    expect(start, isNonNegative, reason: 'Could not find Dive constructor');
     final end = source.indexOf('\n  });', start);
+    expect(
+      end,
+      greaterThan(start),
+      reason: 'Could not find end of Dive constructor',
+    );
     final ctor = source.substring(start, end);
     final params = RegExp(
       r'this\.(\w+)',
