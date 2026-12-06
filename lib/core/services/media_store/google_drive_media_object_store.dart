@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:submersion/core/services/cloud_storage/google_drive/google_drive_access.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/core/services/media_store/resumable_download.dart';
 
 /// Google Drive-backed media object store (design spec section 8.2), raw
 /// REST over an authenticated client. One folder in appDataFolder holds
@@ -18,7 +19,11 @@ import 'package:submersion/core/services/media_store/media_streaming.dart';
 /// photos and videos - with resume via the `Content-Range: bytes */total`
 /// probe. [chunkSizeBytes] must be a multiple of 256 KiB (Drive rule).
 class GoogleDriveMediaObjectStore
-    implements MediaObjectStore, DuplicateKeyStore, RangeReadStore {
+    implements
+        MediaObjectStore,
+        DuplicateKeyStore,
+        RangeReadStore,
+        ResumableDownloadStore {
   /// [clientSupplier] is asked for the authenticator's *current* client on
   /// every request. It must not be replaced by a captured client: the
   /// Google authenticators close and replace theirs on every re-auth
@@ -274,6 +279,38 @@ class GoogleDriveMediaObjectStore
     } finally {
       await raf.close();
     }
+  }
+
+  @override
+  Future<void> getFileFrom(
+    String key,
+    File partial, {
+    TransferProgressCallback? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final info = await head(key);
+    if (info == null) {
+      throw MediaStoreException(
+        'not found: $key',
+        kind: MediaStoreErrorKind.notFound,
+      );
+    }
+    final total = info.sizeBytes;
+    if (total == null) {
+      // No size to resume against: download it whole.
+      await getFile(key, partial, onProgress: onProgress);
+      return;
+    }
+    await appendRanges(
+      key: key,
+      partial: partial,
+      total: total,
+      chunkBytes: chunkSizeBytes,
+      readRange: (start, end) =>
+          readRange(key, start: start, endInclusive: end),
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
   }
 
   @override

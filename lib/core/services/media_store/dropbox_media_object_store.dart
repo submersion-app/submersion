@@ -7,6 +7,7 @@ import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.da
 import 'package:submersion/core/services/cloud_storage/dropbox/dropbox_api_client.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/core/services/media_store/resumable_download.dart';
 
 /// Dropbox-backed media object store (design spec section 8.2).
 ///
@@ -17,7 +18,8 @@ import 'package:submersion/core/services/media_store/media_streaming.dart';
 /// through upload sessions with resume state {sessionId, offset}; resume
 /// validation is optimistic - a session error on resume restarts fresh
 /// (Dropbox has no ListParts equivalent).
-class DropboxMediaObjectStore implements MediaObjectStore, DirectLinkStore {
+class DropboxMediaObjectStore
+    implements MediaObjectStore, DirectLinkStore, ResumableDownloadStore {
   DropboxMediaObjectStore({
     required DropboxApiClient client,
     this.rootPath = '/submersion-media',
@@ -275,6 +277,53 @@ class DropboxMediaObjectStore implements MediaObjectStore, DirectLinkStore {
     } on CloudStorageException catch (e) {
       throw _map('get', key, e);
     }
+  }
+
+  @override
+  Future<void> getFileFrom(
+    String key,
+    File partial, {
+    TransferProgressCallback? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final info = await head(key);
+    if (info == null) {
+      throw MediaStoreException(
+        'not found: $key',
+        kind: MediaStoreErrorKind.notFound,
+      );
+    }
+    final total = info.sizeBytes;
+    if (total == null) {
+      // No size to resume against: download it whole.
+      await getFile(key, partial, onProgress: onProgress);
+      return;
+    }
+    await appendRanges(
+      key: key,
+      partial: partial,
+      total: total,
+      chunkBytes: chunkSizeBytes,
+      readRange: (start, end) async {
+        try {
+          final range = await _client.downloadRange(
+            _path(key),
+            start: start,
+            endInclusive: end,
+          );
+          return cutRangeAnswer(
+            range.bytes,
+            start: start,
+            endInclusive: end,
+            total: total,
+          );
+        } on CloudStorageException catch (e) {
+          throw _map('get', key, e);
+        }
+      },
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
   }
 
   @override

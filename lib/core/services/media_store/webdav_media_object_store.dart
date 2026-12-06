@@ -6,6 +6,7 @@ import 'package:submersion/core/services/cloud_storage/webdav/webdav_client.dart
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_errors.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/core/services/media_store/resumable_download.dart';
 
 /// Retry classification for WebDAV failures in the media queue.
 MediaStoreErrorKind mediaStoreKindFor(WebDavErrorCode code) => switch (code) {
@@ -29,10 +30,18 @@ MediaStoreErrorKind mediaStoreKindFor(WebDavErrorCode code) => switch (code) {
 /// live under the configured folder. WebDAV needs real collections, so
 /// parents are created on demand (the client caches them), and listing
 /// walks with Depth 1 because `Depth: infinity` is often disabled.
-class WebDavMediaObjectStore implements MediaObjectStore, RangeReadStore {
-  WebDavMediaObjectStore({required WebDavClient client}) : _client = client;
+class WebDavMediaObjectStore
+    implements MediaObjectStore, RangeReadStore, ResumableDownloadStore {
+  WebDavMediaObjectStore({
+    required WebDavClient client,
+    this.downloadChunkBytes = 8 * 1024 * 1024,
+  }) : _client = client;
 
   final WebDavClient _client;
+
+  /// Range size for [getFileFrom], so a cancel or a dropped connection
+  /// costs at most one piece.
+  final int downloadChunkBytes;
 
   String get _root => _client.config.folder;
   String _path(String key) => key.isEmpty ? _root : '$_root/$key';
@@ -109,6 +118,38 @@ class WebDavMediaObjectStore implements MediaObjectStore, RangeReadStore {
   }) => _guard(
     () => _client.getToFile(_path(key), destination, onProgress: onProgress),
   );
+
+  @override
+  Future<void> getFileFrom(
+    String key,
+    File partial, {
+    TransferProgressCallback? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final info = await head(key);
+    if (info == null) {
+      throw MediaStoreException(
+        'not found: $key',
+        kind: MediaStoreErrorKind.notFound,
+      );
+    }
+    final total = info.sizeBytes;
+    if (total == null) {
+      // No size to resume against: download it whole.
+      await getFile(key, partial, onProgress: onProgress);
+      return;
+    }
+    await appendRanges(
+      key: key,
+      partial: partial,
+      total: total,
+      chunkBytes: downloadChunkBytes,
+      readRange: (start, end) =>
+          readRange(key, start: start, endInclusive: end),
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
+  }
 
   @override
   Future<Uint8List> getBytes(String key) =>
