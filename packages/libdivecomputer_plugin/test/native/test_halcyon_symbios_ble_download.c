@@ -35,6 +35,7 @@ typedef enum {
     FAULT_NONE,
     FAULT_LOST,
     FAULT_LATE,
+    FAULT_LATE_AFTER_PURGE,  // lands with the NAK, after the driver's purge
     FAULT_SILENT,
     FAULT_ACK_LOST,
     FAULT_ACK_DEAF,  // every ACK from fault_after_seq on is lost
@@ -71,6 +72,7 @@ typedef struct {
     int files_started;
     int files_completed;
     int naks;
+    int stray_acks;  // ACKs that reached the device with no transfer open
     int timeouts;
     int timeout_ms;
     unsigned int last_sleep_ms;
@@ -153,11 +155,14 @@ static void send_block(fake_symbios_t *io, int allow_fault) {
     size_t len = build_packet(packet, io->block_rsp, payload,
                               io->block_bytes + 2);
 
-    if (allow_fault && io->fault != FAULT_NONE && !io->fault_done &&
+    int block_fault = io->fault == FAULT_LOST || io->fault == FAULT_LATE ||
+                      io->fault == FAULT_LATE_AFTER_PURGE ||
+                      io->fault == FAULT_SILENT;
+    if (allow_fault && block_fault && !io->fault_done &&
         io->files_started - 1 == io->fault_file &&
         io->seq == io->fault_after_seq + 1) {
         io->fault_done = 1;
-        if (io->fault == FAULT_LATE) {
+        if (io->fault == FAULT_LATE || io->fault == FAULT_LATE_AFTER_PURGE) {
             memcpy(io->late, packet, len);
             io->late_len = len;
         } else if (io->fault == FAULT_SILENT) {
@@ -222,7 +227,10 @@ static int fake_write(void *userdata, const void *data, size_t size,
         send_block(io, 1);
         break;
     case CMD_ACK:
-        if (!io->streaming) break;
+        if (!io->streaming) {
+            io->stray_acks++;
+            break;
+        }
         if ((io->fault == FAULT_ACK_LOST || io->fault == FAULT_ACK_DEAF) &&
             (!io->fault_done || io->fault == FAULT_ACK_DEAF) &&
             io->files_started - 1 == io->fault_file &&
@@ -285,7 +293,7 @@ static int fake_sleep(void *userdata, unsigned int milliseconds) {
     fake_symbios_t *io = (fake_symbios_t *)userdata;
     io->last_sleep_ms = milliseconds;
     trace(io, 'S');
-    deliver_late(io);
+    if (io->fault != FAULT_LATE_AFTER_PURGE) deliver_late(io);
     return LIBDC_STATUS_SUCCESS;
 }
 
@@ -402,6 +410,7 @@ static void test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate(void) {
     assert(io.files_completed == 1);
     assert(io.naks == 1);
     assert(io.timeouts == 1);
+    assert(io.stray_acks == 0);
     assert(strstr(io.trace, "TSPN") != NULL);
     printf("PASS: test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate\n");
 }
@@ -414,20 +423,37 @@ static void test_lost_dive_ack_takes_the_resent_block_as_a_duplicate(void) {
     assert(io.files_started == 2);
     assert(io.files_completed == 2);
     assert(io.naks == 1);
+    assert(io.timeouts == 1);
+    assert(io.stray_acks == 0);
     printf("PASS: test_lost_dive_ack_takes_the_resent_block_as_a_duplicate\n");
 }
 
-// The copy is only accepted a bounded number of times: a device that never
-// takes an ACK still fails instead of looping forever.
+// Repeating the ACK shares the block's retry budget: a device that never
+// takes an ACK fails after the same four timeouts as a silent one, instead
+// of looping or stalling for longer.
 static void test_device_that_drops_every_ack_still_fails(void) {
     fake_symbios_t io;
     init(&io, FAULT_ACK_DEAF, 0, 1);
     int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 1));
-    assert(rc == LIBDC_STATUS_PROTOCOL);
+    assert(rc == LIBDC_STATUS_TIMEOUT);
     assert(io.files_completed == 0);
-    assert(io.naks == 4);
+    assert(io.naks == 3);
     assert(io.timeouts == 4);
     printf("PASS: test_device_that_drops_every_ack_still_fails\n");
+}
+
+// A block that lands after the purge is read in place of the copy the NAK
+// asks for, so that copy arrives next. It is an echo, not a lost ACK: the
+// ACK already went out, and a second one would put the device a block ahead.
+static void test_nak_echo_after_a_late_block_is_dropped_without_an_ack(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_LATE_AFTER_PURGE, 0, 1);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 1));
+    assert(rc == LIBDC_STATUS_SUCCESS);
+    assert(io.files_completed == 1);
+    assert(io.naks == 1);
+    assert(io.stray_acks == 0);
+    printf("PASS: test_nak_echo_after_a_late_block_is_dropped_without_an_ack\n");
 }
 
 int main(void) {
@@ -440,6 +466,7 @@ int main(void) {
     test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate();
     test_lost_dive_ack_takes_the_resent_block_as_a_duplicate();
     test_device_that_drops_every_ack_still_fails();
+    test_nak_echo_after_a_late_block_is_dropped_without_an_ack();
     printf("All Halcyon Symbios BLE download tests passed.\n");
     return 0;
 }
