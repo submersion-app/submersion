@@ -43,9 +43,9 @@ class CcrCylinderUse {
   /// there is no loop gas or no loop time.
   final double? loopRate;
 
-  /// Pressure lost on the loop, in bar; 0 when none. Known whether or not
-  /// the cylinder's size is, so a cylinder logged without one still has a
-  /// rate (issue #1908).
+  /// Pressure lost on the loop, in bar; 0 when none. Set whether or not the
+  /// cylinder's size is known, so a cylinder logged without a size still has
+  /// a rate (issue #1908).
   final double loopBar;
 
   /// [loopBar] per minute of the dive's loop time, in bar/min, with no depth
