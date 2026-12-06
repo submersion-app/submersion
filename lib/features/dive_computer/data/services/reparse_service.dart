@@ -446,6 +446,7 @@ class ReparseService {
           sourceId: sourceRow.id,
           parsed: parsed,
           tankIdsByIndex: tankIdsByIndex,
+          cylinderNumbers: carried.cylinderNumbers,
         );
         cylindersKept = [...carried.kept, ...backfillKept];
         if (rewritesSwitches) {
@@ -609,11 +610,8 @@ class ReparseService {
     pigeon.ParsedDive parsed,
     String? descriptorVendor,
   ) async {
-    final stored =
-        await (db.select(db.diveTanks)
-              ..where((t) => t.diveId.equals(diveId))
-              ..orderBy([(t) => OrderingTerm.asc(t.tankOrder)]))
-            .get();
+    final stored = await _tanksInPageOrder(diveId);
+    final numbers = _cylinderNumbersOf(stored);
     if (!stored.any(
       (row) => HandSetMarks.decode(row.handSetFields).isNotEmpty,
     )) {
@@ -668,7 +666,7 @@ class ReparseService {
                   : null,
             ),
             row,
-            cylinderNumber: row.tankOrder + 1,
+            cylinderNumber: numbers[row.id]!,
           ).kept,
     ];
   }
@@ -1404,7 +1402,16 @@ class ReparseService {
   /// profiles, with each cylinder value the diver set by hand that the parse
   /// would have changed and that stayed: every one not in [replaceCylinders]
   /// (issue #5057).
-  Future<({Map<int, String> tankIdsByIndex, List<CylinderHandSetChange> kept})>
+  ///
+  /// [cylinderNumbers] numbers the dive's cylinders as they stood before
+  /// this re-parse, as the review numbered them.
+  Future<
+    ({
+      Map<int, String> tankIdsByIndex,
+      Map<String, int> cylinderNumbers,
+      List<CylinderHandSetChange> kept,
+    })
+  >
   _carryOverTanks({
     required String diveId,
     required String? computerId,
@@ -1418,11 +1425,8 @@ class ReparseService {
     final tankIdsByIndex = <int, String>{};
     final kept = <CylinderHandSetChange>[];
     // Get existing tanks
-    final existingTanks =
-        await (db.select(db.diveTanks)
-              ..where((t) => t.diveId.equals(diveId))
-              ..orderBy([(t) => OrderingTerm.asc(t.tankOrder)]))
-            .get();
+    final existingTanks = await _tanksInPageOrder(diveId);
+    final cylinderNumbers = _cylinderNumbersOf(existingTanks);
 
     // Build a map of existing tanks by tankOrder
     final matcher = await _loadMatcher();
@@ -1625,7 +1629,7 @@ class ReparseService {
             // of the registry is not applied to an existing row either.
           ),
           existing,
-          cylinderNumber: existing.tankOrder + 1,
+          cylinderNumber: cylinderNumbers[existing.id]!,
           replace: replaceCylinders,
         );
         kept.addAll(guarded.kept);
@@ -1724,6 +1728,7 @@ class ReparseService {
 
     return (
       tankIdsByIndex: tankIdsByIndex,
+      cylinderNumbers: cylinderNumbers,
       kept: List<CylinderHandSetChange>.unmodifiable(kept),
     );
   }
@@ -1780,6 +1785,7 @@ class ReparseService {
     required String sourceId,
     required pigeon.ParsedDive parsed,
     required Map<int, String> tankIdsByIndex,
+    required Map<String, int> cylinderNumbers,
   }) async {
     if (tankIdsByIndex.isEmpty) return const [];
 
@@ -1835,7 +1841,8 @@ class ReparseService {
           endPressure: Value.absentIfNull(endpoints.end),
         ),
         row,
-        cylinderNumber: row.tankOrder + 1,
+        // A cylinder this parse added has no number yet, and no mark either.
+        cylinderNumber: cylinderNumbers[row.id] ?? row.tankOrder + 1,
       );
       kept.addAll(guarded.kept);
       final write = guarded.companion;
@@ -1851,6 +1858,25 @@ class ReparseService {
   /// parsed summary lacks them (air-integrated transmitters store pressure
   /// in the sample stream, not the tank header), by parsed tank index. Only
   /// the missing end is set; a cylinder with no clean reading is absent.
+  /// [diveId]'s cylinders in the order the dive page lists them: by
+  /// `tank_order`, then by when each was stored, since a legacy import can
+  /// leave several at one order.
+  Future<List<DiveTank>> _tanksInPageOrder(String diveId) =>
+      (db.select(db.diveTanks)
+            ..where((t) => t.diveId.equals(diveId))
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.tankOrder),
+              (t) => OrderingTerm.asc(t.rowId),
+            ]))
+          .get();
+
+  /// Each of [rows]' number as the dive page shows it, from 1: its place in
+  /// [_tanksInPageOrder], never `tank_order + 1`, which two cylinders at one
+  /// order would share.
+  static Map<String, int> _cylinderNumbersOf(List<DiveTank> rows) => {
+    for (final (i, row) in rows.indexed) row.id: i + 1,
+  };
+
   /// The parsed cylinders the samples carry pressure readings for, so one
   /// whose tank header reports none still counts as read, not gas-only.
   static Set<int> _sampledTankIndices(pigeon.ParsedDive parsed) => {

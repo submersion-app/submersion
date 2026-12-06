@@ -268,4 +268,72 @@ void main() {
     expect(result.failures, isEmpty);
     expect((await row('tank-2')).volume, 11.0);
   });
+
+  group(
+    'a cylinder sharing its order is numbered as the dive page shows it',
+    () {
+      // A cylinder the diver added sits at order 0 ahead of the computer's,
+      // so the page reads it as cylinder 1 and the computer's as cylinder 2.
+      Future<void> storeWithTwin(String marks) async {
+        await db
+            .into(db.diveTanks)
+            .insert(
+              const DiveTanksCompanion(
+                id: Value('mine'),
+                diveId: Value('dive-1'),
+                o2Percent: Value(32.0),
+                tankOrder: Value(0),
+                tankName: Value('My pony'),
+              ),
+            );
+        await storeOldImport(marks: marks, start: 205);
+      }
+
+      Future<List<CylinderHandSetChange>> apply(
+        pigeon.ParsedDive parsed,
+      ) async => (await service().applyParsedUpdate(
+        diveId: 'dive-1',
+        sourceRowId: 'src-1',
+        parsed: parsed,
+        descriptorVendor: 'Shearwater',
+        descriptorProduct: 'Perdix 2',
+        descriptorModel: 0,
+        libdivecomputerVersion: null,
+      )).handSetKept.whereType<CylinderHandSetChange>().toList();
+
+      test('in the review', () async {
+        await storeWithTwin('["gasMix"]');
+        final changes = await service().previewReparse(
+          'dive-1',
+          parseFn: returning(parse()),
+        );
+        expect(
+          [
+            for (final c in changes.cast<CylinderHandSetChange>())
+              (c.tankId, c.cylinderNumber),
+          ],
+          [('tank-0', 2)],
+        );
+      });
+
+      test('in what a re-parse kept', () async {
+        await storeWithTwin('["gasMix"]');
+        expect(
+          [for (final c in await apply(parse())) (c.tankId, c.cylinderNumber)],
+          [('tank-0', 2)],
+        );
+      });
+
+      test('in a pressure the samples would fill', () async {
+        await storeWithTwin('["startPressure"]');
+        expect(
+          [
+            for (final c in await apply(parse(summaryPressures: false)))
+              (c.tankId, c.field, c.cylinderNumber),
+          ],
+          [('tank-0', CylinderHandSetField.startPressure, 2)],
+        );
+      });
+    },
+  );
 }
