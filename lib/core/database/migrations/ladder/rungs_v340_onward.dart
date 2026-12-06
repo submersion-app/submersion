@@ -546,5 +546,13 @@ extension RungsFromV340 on AppDatabase {
     if (from < 419) await repairSourceBottomTimeDurations(this);
     if (from < 419) await repairLoneDownloadSources(this);
     if (from < 419) await reportProgress();
+
+    // v420 (issue #2026): site_type_dive_types, the diver's edits to which
+    // dive types a site type adds, and dive_sites.dive_type_ids, a site's
+    // own list. A new synced table and a nullable column, no backfill, so
+    // the floor does not move. Both re-asserted in beforeOpen.
+    if (from < 420) await _assertSiteTypeDiveTypesTable();
+    if (from < 420) await _assertSiteDiveTypeIdsColumn();
+    if (from < 420) await reportProgress();
   }
 }

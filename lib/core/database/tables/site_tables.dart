@@ -71,6 +71,10 @@ class DiveSites extends Table {
       .nullable()(); // Altitude above sea level in meters (for altitude diving)
   /// Typical entry and exit method at this site, stored as EntryMethod.name
   /// (issue #1104). Snapped onto a dive when the site is assigned.
+  /// The dive types this site adds to a dive it is assigned to, as a JSON
+  /// array of dive type ids (v420, issue #2026). Null follows the site's
+  /// types; a list, even empty, replaces them.
+  TextColumn get diveTypeIds => text().nullable()();
   TextColumn get entryMethod => text().nullable()();
   TextColumn get exitMethod => text().nullable()();
   BoolColumn get isShared => boolean().withDefault(const Constant(false))();
