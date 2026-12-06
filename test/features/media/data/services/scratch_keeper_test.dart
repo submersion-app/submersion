@@ -272,6 +272,68 @@ void main() {
     expect(session.isKept(a), isTrue);
   });
 
+  group('a library pick the dive already links (#5400)', () {
+    /// A keeper that links [a] to library asset 'asset-42', as a pick
+    /// the photo library holds is linked.
+    ScratchKeeper galleryKeeper() => ScratchKeeper(
+      session: session,
+      media: MediaRepository(),
+      identifications: MediaIdentificationRepository(),
+      embeddings: IdentificationEmbeddingRepository(),
+      crops: realCrops,
+      species: SpeciesRepository(),
+      tagging: SpeciesTaggingService(
+        tags: MediaSpeciesRepository(),
+        media: MediaRepository(),
+        species: SpeciesRepository(),
+      ),
+      linkFile: (item) async => item.copyWith(
+        sourceType: MediaSourceType.platformGallery,
+        platformAssetId: 'asset-42',
+        localPath: null,
+      ),
+    );
+
+    setUp(() async {
+      await insertTestSite('s1', 'Blue Hole');
+      await insertTestDive(id: 'd1', at: DateTime(2026, 11, 1), siteId: 's1');
+      await insertTestDive(id: 'd2', at: DateTime(2026, 11, 2), siteId: 's1');
+    });
+
+    test('is refused, leaving the one row it has', () async {
+      final first = await galleryKeeper().keep(
+        [a],
+        const DiveAttachTarget('d1'),
+        {},
+      );
+      expect(first.keptIds.keys, [a]);
+
+      final again = await galleryKeeper().keep(
+        [b],
+        const DiveAttachTarget('d1'),
+        {},
+      );
+
+      expect(again.keptIds, isEmpty);
+      expect(again.failures[b], isA<ScratchAlreadyLinked>());
+      expect(await count('media'), 1);
+      expect(session.isKept(b), isFalse);
+    });
+
+    test('is kept on another dive', () async {
+      await galleryKeeper().keep([a], const DiveAttachTarget('d1'), {});
+
+      final other = await galleryKeeper().keep(
+        [b],
+        const DiveAttachTarget('d2'),
+        {},
+      );
+
+      expect(other.keptIds.keys, [b]);
+      expect(await count('media'), 2);
+    });
+  });
+
   test('a file gone from disk fails alone', () async {
     gone.add(a);
 

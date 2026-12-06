@@ -26,6 +26,7 @@ import 'package:submersion/features/media/presentation/helpers/picked_media_link
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/pages/viewer_scratch.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/keep_sheet.dart';
@@ -283,6 +284,14 @@ class _IdentifyViewerPageState extends ConsumerState<IdentifyViewerPage> {
     species: ref.read(speciesRepositoryProvider),
     tagging: ref.read(speciesTaggingServiceProvider),
     linkFile: _linkFile,
+    // Rows linked on another device carry that device's asset id (#885).
+    galleryIdsOnDive: (diveId) async => ref
+        .read(linkedGalleryAssetsProvider)
+        .idsOnThisDevice(
+          await ref
+              .read(mediaRepositoryProvider)
+              .getGalleryLinksForDive(diveId),
+        ),
     // Uploaded to the media store as any imported file is.
     onMediaCreated: ref.read(mediaStoreEnqueueProvider),
     // As an import would: confident names are tagged if the diver has
@@ -376,8 +385,22 @@ class _IdentifyViewerPageState extends ConsumerState<IdentifyViewerPage> {
         SnackBar(content: Text(l10n.media_photoPicker_permissionDeniedMessage)),
       );
     }
+    // Files the dive already has are counted once, as the picker counts
+    // them.
+    final alreadyLinked = result.failures.values
+        .whereType<ScratchAlreadyLinked>()
+        .length;
+    if (alreadyLinked > 0) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.media_import_allAlreadyLinked(alreadyLinked)),
+        ),
+      );
+    }
     for (final MapEntry(key: id, value: error) in result.failures.entries) {
-      if (error is _PhotoAccessDenied) continue;
+      if (error is _PhotoAccessDenied || error is ScratchAlreadyLinked) {
+        continue;
+      }
       final name = session.items
           .where((i) => i.id == id)
           .map((i) => i.originalFilename ?? '')

@@ -27,6 +27,17 @@ class ScratchFileGone implements Exception {
   String toString() => 'ScratchFileGone($name)';
 }
 
+/// A file kept from the Identify viewer is a photo library asset the dive
+/// already links, so keeping it would link it twice (issue #5400).
+class ScratchAlreadyLinked implements Exception {
+  const ScratchAlreadyLinked(this.name);
+
+  final String name;
+
+  @override
+  String toString() => 'ScratchAlreadyLinked($name)';
+}
+
 /// What a keep did: the new row's id per scratch id kept, and why each of
 /// the rest failed.
 class KeepResult {
@@ -53,7 +64,9 @@ class ScratchKeeper {
     required Future<MediaItem> Function(MediaItem scratchItem) linkFile,
     Future<void> Function(MediaItem kept)? afterKeep,
     void Function(String mediaId)? onMediaCreated,
+    Future<Set<String>> Function(String diveId)? galleryIdsOnDive,
   }) : _session = session,
+       _galleryIdsOnDive = galleryIdsOnDive,
        _onMediaCreated = onMediaCreated,
        _media = media,
        _identifications = identifications,
@@ -84,6 +97,10 @@ class ScratchKeeper {
   /// Told each kept row's id, as an import tells it: the media store
   /// queues the file for upload.
   final void Function(String mediaId)? _onMediaCreated;
+
+  /// The library assets a dive already links, as this device knows them.
+  /// Null reads the ids the dive's rows store.
+  final Future<Set<String>> Function(String diveId)? _galleryIdsOnDive;
   final MediaIdentificationRepository _scratchIdentifications;
   final IdentificationEmbeddingRepository _scratchEmbeddings;
   final SpeciesRepository _scratchSpecies;
@@ -116,12 +133,33 @@ class ScratchKeeper {
     return KeepResult(keptIds: kept, failures: failures);
   }
 
+  /// Throws [ScratchAlreadyLinked] when [linked] is a library asset that
+  /// [target]'s dive already links: the Gallery tab and the Files tab leave
+  /// those out, and so does Keep.
+  Future<void> _refuseDuplicate(
+    MediaItem linked,
+    MediaAttachTarget target,
+  ) async {
+    final assetId = linked.platformAssetId;
+    if (assetId == null || target is! DiveAttachTarget) return;
+    final onDive =
+        await _galleryIdsOnDive?.call(target.diveId) ??
+        {
+          for (final row in await _media.getGalleryLinksForDive(target.diveId))
+            ?row.platformAssetId,
+        };
+    if (onDive.contains(assetId)) {
+      throw ScratchAlreadyLinked(linked.originalFilename ?? linked.id);
+    }
+  }
+
   Future<String> _keepOne(
     MediaItem item,
     MediaAttachTarget target,
     List<SpeciesTagChip> tags,
   ) async {
     final linked = await _linkFile(item);
+    await _refuseDuplicate(linked, target);
     final id = const Uuid().v4();
     final MediaItem saved;
     try {
