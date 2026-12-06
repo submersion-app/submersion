@@ -241,12 +241,38 @@ void main() {
     await covers.setCover(CoverOwner.dive, diveId, photo);
     await covers.setCover(CoverOwner.trip, tripId, kept);
 
+    await db.customUpdate(
+      'DELETE FROM media WHERE id = ?',
+      variables: [Variable(photo)],
+    );
     await covers.clearCoversNaming([photo]);
 
     expect(await rawCover('dive_sites', siteId), isNull);
     expect(await rawCover('dives', diveId), isNull);
     expect(await rawCover('trips', tripId), kept);
   });
+
+  test(
+    'clearCoversNaming keeps a cover its photo still qualifies for',
+    () async {
+      // Attached to the site and to a dive at it: leaving the dive, the photo
+      // stops standing for the dive and the trip but still stands for the site.
+      final photo = await addMedia(diveId: diveId, siteId: siteId);
+      await covers.setCover(CoverOwner.site, siteId, photo);
+      await covers.setCover(CoverOwner.dive, diveId, photo);
+      await covers.setCover(CoverOwner.trip, tripId, photo);
+      await db.customUpdate(
+        'UPDATE media SET dive_id = NULL WHERE id = ?',
+        variables: [Variable(photo)],
+      );
+
+      await covers.clearCoversNaming([photo]);
+
+      expect(await rawCover('dive_sites', siteId), photo);
+      expect(await rawCover('dives', diveId), isNull);
+      expect(await rawCover('trips', tripId), isNull);
+    },
+  );
 
   test('candidates lists qualifying photos newest first', () async {
     final older = await addMedia(

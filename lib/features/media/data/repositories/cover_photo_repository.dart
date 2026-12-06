@@ -169,8 +169,10 @@ class CoverPhotoRepository {
     SyncEventBus.notifyLocalChange();
   }
 
-  /// Clears the cover of every site, dive and trip whose cover is one of
-  /// [mediaIds], after those photos leave their records.
+  /// After [mediaIds] leave their records, clears every site, dive and trip
+  /// cover naming one of them that no longer passes the rule. A photo still
+  /// attached elsewhere keeps the covers it still qualifies for: unlinked
+  /// from a dive, a photo the site also holds still stands for the site.
   Future<void> clearCoversNaming(Iterable<String> mediaIds) async {
     final ids = mediaIds.toSet().toList();
     if (ids.isEmpty) return;
@@ -185,10 +187,25 @@ class CoverPhotoRepository {
             )
             .get();
         for (final row in rows) {
-          await setCover(owner, row.read<String>('id'), null);
+          final ownerId = row.read<String>('id');
+          final mediaId = await _coverIdOf(owner, ownerId);
+          if (await coverFor(owner, ownerId, mediaId) == null) {
+            await setCover(owner, ownerId, null);
+          }
         }
       }
     }
+  }
+
+  Future<String?> _coverIdOf(CoverOwner owner, String ownerId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT cover_media_id FROM ${owner.table} WHERE id = ?',
+          variables: [Variable(ownerId)],
+          readsFrom: {_tableOf(owner)},
+        )
+        .getSingleOrNull();
+    return row?.read<String?>('cover_media_id');
   }
 
   int _placeholders(CoverOwner owner) => owner == CoverOwner.site ? 2 : 1;

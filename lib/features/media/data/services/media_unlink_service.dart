@@ -3,6 +3,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 
 /// What an unlink actually did, so the caller can report it.
@@ -101,13 +102,22 @@ class MediaUnlinkService {
     this.drainDeletes,
     GearPhotoRepository? gearPhotos,
     DiveCenterMediaRepository? diveCenterMedia,
+    CoverPhotoRepository? covers,
   }) : _gearPhotos = gearPhotos,
-       _diveCenterMedia = diveCenterMedia;
+       _diveCenterMedia = diveCenterMedia,
+       _covers = covers;
 
   final MediaRepository repository;
 
   /// Clears a gear item's cover when its photo leaves (issue #3355).
   final GearPhotoRepository? _gearPhotos;
+
+  /// Clears a site's, dive's or trip's cover when its photo leaves the
+  /// record it stands for (issue #2023).
+  final CoverPhotoRepository? _covers;
+
+  Future<void> _clearCovers(List<String> mediaIds) =>
+      (_covers ?? CoverPhotoRepository()).clearCoversNaming(mediaIds);
 
   /// The center partition (issue #1744); defaults to the app's.
   final DiveCenterMediaRepository? _diveCenterMedia;
@@ -149,6 +159,7 @@ class MediaUnlinkService {
     if (split.deletable.isNotEmpty) {
       await deleteMedia(split.deletable);
     }
+    await _clearCovers(mediaIds);
 
     return UnlinkOutcome(
       deleted: split.deletable.length,
@@ -184,6 +195,7 @@ class MediaUnlinkService {
     if (split.deletable.isNotEmpty) {
       await deleteMedia(split.deletable);
     }
+    await _clearCovers(mediaIds);
     return SiteUnlinkOutcome(
       deleted: split.deletable.length,
       keptLinked: split.keptIds.length,
@@ -211,6 +223,7 @@ class MediaUnlinkService {
     if (split.deletable.isNotEmpty) {
       await deleteMedia(split.deletable);
     }
+    await _clearCovers(mediaIds);
     return DiveCenterUnlinkOutcome(
       deleted: split.deletable.length,
       keptLinked: split.keptIds.length,
@@ -232,6 +245,7 @@ class MediaUnlinkService {
         await (_gearPhotos ?? GearPhotoRepository()).clearCoversNaming(
           mediaIds,
         );
+        await _clearCovers(mediaIds);
       },
     );
     _drainAfterEntry();
@@ -246,6 +260,7 @@ class MediaUnlinkService {
     if (mediaIds.isEmpty) return;
     await deleteMedia(mediaIds);
     await (_gearPhotos ?? GearPhotoRepository()).clearCoversNaming(mediaIds);
+    await _clearCovers(mediaIds);
   }
 
   /// The Media screen's Gear tab Remove: [unlinkFromEquipment] as one
@@ -299,6 +314,7 @@ class MediaUnlinkService {
       await delete(split.deletable);
     }
     await (_gearPhotos ?? GearPhotoRepository()).clearCoversNaming(mediaIds);
+    await _clearCovers(mediaIds);
     return EquipmentUnlinkOutcome(
       deleted: split.deletable.length,
       keptLinked: split.keptIds.length,
