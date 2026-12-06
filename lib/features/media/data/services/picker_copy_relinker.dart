@@ -28,10 +28,16 @@ class GalleryNamedAsset {
     required this.id,
     required this.name,
     required this.createDateTime,
+    required this.isPhotoOrVideo,
   });
 
   final String id;
   final String name;
+
+  /// Whether the asset is a photo or a video. MediaStore holds audio and
+  /// other files too, under the same names, and a gallery row can show only
+  /// a photo or a video.
+  final bool isPhotoOrVideo;
 
   /// When the library dates the asset (local time, as photo_manager gives
   /// it).
@@ -54,13 +60,18 @@ class MediaStoreNameSearch implements GalleryNameSearch {
     // photo_manager takes the selection as SQL text with no arguments, so
     // the name is passed as a quoted literal with its quotes doubled. It is
     // a file name from this device's own row, matched for equality only.
+    // A custom selection replaces photo_manager's own photo-or-video
+    // condition, so it is restated: MediaStore holds audio and documents
+    // under the same names (media_type 1 is an image, 3 a video).
     final literal = "'${fileName.replaceAll("'", "''")}'";
     final assets = await pm.PhotoManager.getAssetListRange(
       start: 0,
       // Far past any real run of files sharing one name; the match below
       // still needs exactly one within a day of the row.
       end: 500,
-      filterOption: pm.CustomFilter.sql(where: '_display_name = $literal'),
+      filterOption: pm.CustomFilter.sql(
+        where: '_display_name = $literal AND media_type IN (1, 3)',
+      ),
     );
     return [
       for (final asset in assets)
@@ -68,6 +79,9 @@ class MediaStoreNameSearch implements GalleryNameSearch {
           id: asset.id,
           name: await asset.titleAsync,
           createDateTime: asset.createDateTime,
+          isPhotoOrVideo:
+              asset.type == pm.AssetType.image ||
+              asset.type == pm.AssetType.video,
         ),
     ];
   }
@@ -133,7 +147,8 @@ class PickerCopyRelinker {
     final window = _window(item);
     final matches = [
       for (final asset in await _search.assetsNamed(name))
-        if (asset.name.toLowerCase() == name.toLowerCase() &&
+        if (asset.isPhotoOrVideo &&
+            asset.name.toLowerCase() == name.toLowerCase() &&
             asset.createDateTime.difference(item.takenAt).abs() <= window)
           asset,
     ];

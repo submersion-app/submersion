@@ -78,12 +78,17 @@ void main() {
     },
   );
 
-  GalleryNamedAsset named(String id, DateTime at, {String? name}) =>
-      GalleryNamedAsset(
-        id: id,
-        name: name ?? 'VID_20261203_100000.mp4',
-        createDateTime: at,
-      );
+  GalleryNamedAsset named(
+    String id,
+    DateTime at, {
+    String? name,
+    bool isPhotoOrVideo = true,
+  }) => GalleryNamedAsset(
+    id: id,
+    name: name ?? 'VID_20261203_100000.mp4',
+    createDateTime: at,
+    isPhotoOrVideo: isPhotoOrVideo,
+  );
 
   test('the photo with its name is served and the row moved onto it', () async {
     // Minutes apart (the clip's length, the time zone): still the one.
@@ -106,6 +111,31 @@ void main() {
   test('a file of that name from another day is not the one', () async {
     final data = await relinker(
       _FakeNames([named('42', saved.add(const Duration(days: 3)))]),
+    ).relink(row());
+
+    expect(data, isNull);
+    expect(moves, isEmpty);
+  });
+
+  test(
+    'a file of that name that is no photo or video is not the one',
+    () async {
+      // MediaStore holds audio and documents too, under the same names.
+      final data = await relinker(
+        _FakeNames([
+          named('7', saved, isPhotoOrVideo: false),
+          named('42', saved),
+        ]),
+      ).relink(row());
+
+      expect(data, isA<BytesData>());
+      expect(moves, [('v1', '42')]);
+    },
+  );
+
+  test('only a non-media file of that name is a miss', () async {
+    final data = await relinker(
+      _FakeNames([named('7', saved, isPhotoOrVideo: false)]),
     ).relink(row());
 
     expect(data, isNull);
