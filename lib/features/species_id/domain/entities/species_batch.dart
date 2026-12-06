@@ -335,6 +335,8 @@ DiveRunSummary addSummaries(DiveRunSummary a, DiveRunSummary b) {
     unreadable: a.unreadable + b.unreadable,
     notOnDevice: a.notOnDevice + b.notOnDevice,
     taggedSpeciesIds: ids,
+    videosUnreadable: a.videosUnreadable + b.videosUnreadable,
+    videosNotOnDevice: a.videosNotOnDevice + b.videosNotOnDevice,
   );
 }
 

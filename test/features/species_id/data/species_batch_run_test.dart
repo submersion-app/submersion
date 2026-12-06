@@ -692,6 +692,63 @@ void main() {
       expect(cardRunCoversPhotos(null, photos: 0), isFalse);
     });
 
+    test('a batch that checks again takes only a card run that did too '
+        '(issue #5406)', () {
+      const plain = DiveSpeciesRunState(
+        diveId: 'd1',
+        phase: DiveRunPhase.finished,
+        total: 2,
+        done: 2,
+        summary: DiveRunSummary(photos: 2),
+      );
+      const checkedAgain = DiveSpeciesRunState(
+        diveId: 'd1',
+        phase: DiveRunPhase.finished,
+        total: 2,
+        done: 2,
+        summary: DiveRunSummary(photos: 2),
+        fresh: true,
+      );
+      expect(
+        cardRunCoversDive(plain, onDeviceOnly: false, fresh: true),
+        isFalse,
+      );
+      expect(
+        cardRunCoversDive(checkedAgain, onDeviceOnly: false, fresh: true),
+        isTrue,
+      );
+      // A batch that does not check again takes either.
+      expect(cardRunCoversDive(plain, onDeviceOnly: false), isTrue);
+      expect(cardRunCoversDive(checkedAgain, onDeviceOnly: false), isTrue);
+      expect(cardRunCoversPhotos(plain, photos: 2, fresh: true), isFalse);
+      expect(cardRunCoversPhotos(checkedAgain, photos: 2, fresh: true), isTrue);
+      // The flag outlives the run's own updates.
+      expect(checkedAgain.copyWith(done: 1).fresh, isTrue);
+    });
+
+    test('the photos\' part of a run leaves out what its videos came to '
+        '(issue #5406)', () {
+      const summary = DiveRunSummary(
+        photos: 2,
+        videos: 1,
+        speciesTagged: 3,
+        unreadable: 3,
+        notOnDevice: 2,
+        taggedSpeciesIds: {'sp'},
+        videosUnreadable: 1,
+        videosNotOnDevice: 2,
+      );
+      expect(
+        summary.photosOnly(),
+        const DiveRunSummary(
+          photos: 2,
+          speciesTagged: 3,
+          unreadable: 2,
+          taggedSpeciesIds: {'sp'},
+        ),
+      );
+    });
+
     test('a batch stopped while it waits for a card run that left the '
         'photos undone counts none of that run', () async {
       media = {

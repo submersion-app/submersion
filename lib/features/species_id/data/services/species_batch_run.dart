@@ -12,24 +12,33 @@ import 'package:submersion/features/species_id/domain/entities/dive_species_run_
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 
 /// Whether a card's run the batch waited for looked at all of the dive the
-/// batch would: it ran to its end, and left nothing out the batch would
-/// have fetched ([onDeviceOnly] is the batch's choice).
+/// batch would: it ran to its end, left nothing out the batch would have
+/// fetched ([onDeviceOnly] is the batch's choice), and, for a batch that
+/// checks again ([fresh]), looked afresh too rather than only at what was
+/// new.
 @visibleForTesting
 bool cardRunCoversDive(
   DiveSpeciesRunState? ended, {
   required bool onDeviceOnly,
+  bool fresh = false,
 }) =>
     ended != null &&
     ended.phase == DiveRunPhase.finished &&
+    (!fresh || ended.fresh) &&
     (onDeviceOnly || ended.summary.notOnDevice == 0);
 
 /// Whether a card's run the batch waited for at a dive's photo step looked
 /// at all [photos] of the step's photos, though it stopped or left a video
 /// out: the photo step is then done, and only the videos are left for the
-/// batch's video step.
+/// batch's video step. A batch that checks again ([fresh]) takes only a run
+/// that did too.
 @visibleForTesting
-bool cardRunCoversPhotos(DiveSpeciesRunState? ended, {required int photos}) =>
-    ended != null && ended.summary.photos >= photos;
+bool cardRunCoversPhotos(
+  DiveSpeciesRunState? ended, {
+  required int photos,
+  bool fresh = false,
+}) =>
+    ended != null && (!fresh || ended.fresh) && ended.summary.photos >= photos;
 
 /// What a batch needs to carry on after a restart: every dive it planned,
 /// how many of them are finished, and the choices it runs with. [dives] is
@@ -256,6 +265,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       cardRunCoversDive(
         _runs().stateOf(dive.diveId),
         onDeviceOnly: _onDeviceOnly,
+        fresh: _fresh,
       );
 
   Future<void> _drainDives(int generation) async {
@@ -316,12 +326,12 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       var ended = runs.stateOf(dive.diveId);
       final cardCovered =
           !_startedCurrent &&
-          cardRunCoversDive(ended, onDeviceOnly: _onDeviceOnly);
+          cardRunCoversDive(ended, onDeviceOnly: _onDeviceOnly, fresh: _fresh);
       final photosCovered =
           dive.only == MediaType.photo &&
           !_startedCurrent &&
           !cardCovered &&
-          cardRunCoversPhotos(ended, photos: dive.items);
+          cardRunCoversPhotos(ended, photos: dive.items, fresh: _fresh);
       if (dive.only != null && !_startedCurrent) {
         if (!cardCovered && !photosCovered && !_cancelled) {
           // The card's run stopped early or left out media the batch would
@@ -358,7 +368,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       final total = photosCovered ? dive.items : ended?.total ?? 0;
       final done = photosCovered ? dive.items : ended?.done ?? 0;
       final summary = photosCovered
-          ? ended!.summary.copyWith(videos: 0)
+          ? ended!.summary.photosOnly()
           : ended?.summary;
       _set(
         s.copyWith(

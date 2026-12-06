@@ -175,10 +175,11 @@ review is in #5404; no separate issue for this part.
      Species to review does. Another name for an animal the app accepted
      takes the app's tag once nothing on the twin is still accepted as that
      species. The crops of identifications named now are moved to sync.
-   Each pair is read again and merged in its own transaction, the missing
-   row removed through Unlink's path as a held delete (a final one waits
-   for a running species analysis, which writes outside the transaction),
-   all as one History entry "Repaired media links". The held deletes are
+   Each pair is read again and merged in its own transaction, only while
+   both rows are still in the poll's subscription and name the same item,
+   the missing row removed through Unlink's path as a held delete (a final
+   one waits for a running species analysis, which writes outside the
+   transaction), all as one History entry "Repaired media links". The held deletes are
    drained once the merges commit.
 
 ### Decisions
@@ -191,7 +192,8 @@ review is in #5404; no separate issue for this part.
 - *Two devices polling at once?* Each merges its own copy; the carried rows
   are deduplicated by species, person, tag and gear, the species and
   person tags it writes have ids derived from the twin and what they name,
-  so both devices write the same rows, and the delete of the missing row
+  as has a sighting it logs (from the dive and species), so both devices
+  write the same rows, and the delete of the missing row
   syncs as a tombstone, so the second merge finds nothing.
 - *Conflicts?* The twin wins: it is the row the share lists now. The
   missing row only fills what the twin lacks. A decision goes only to an

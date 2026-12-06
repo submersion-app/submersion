@@ -160,7 +160,7 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     if (onDeviceOnly) _onDeviceOnly.add(diveId);
     if (discardDownloads) _discardDownloads.add(diveId);
     if (operationId != null) _operationOf[diveId] = operationId;
-    _set(DiveSpeciesRunState(diveId: diveId));
+    _set(DiveSpeciesRunState(diveId: diveId, fresh: fresh));
     if (_current == null) unawaited(_drain());
     return done.future;
   }
@@ -290,13 +290,19 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
         ? await _onDeviceAmong(ordered, upToDate: current)
         : ordered;
     final notOnDevice = ordered.length - items.length;
+    int videosIn(List<MediaItem> among) =>
+        among.where((m) => m.mediaType == MediaType.video).length;
     var refusedHere = 0;
-    var s = (state[diveId] ?? DiveSpeciesRunState(diveId: diveId)).copyWith(
-      phase: DiveRunPhase.running,
-      total: items.length,
-      done: 0,
-      summary: DiveRunSummary(notOnDevice: notOnDevice),
-    );
+    var s = (state[diveId] ?? DiveSpeciesRunState(diveId: diveId, fresh: fresh))
+        .copyWith(
+          phase: DiveRunPhase.running,
+          total: items.length,
+          done: 0,
+          summary: DiveRunSummary(
+            notOnDevice: notOnDevice,
+            videosNotOnDevice: videosIn(ordered) - videosIn(items),
+          ),
+        );
     _set(s);
     final looked = <RunAppliedItem>[];
     // A fresh run asks each video afresh once: its fresh start is stored
@@ -395,18 +401,18 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
         if (outcome == RunItemOutcome.done) {
           looked.add((mediaId: item.id, isVideo: video));
         }
+        // Gone, unreachable, or failed to download: could not be opened.
+        final unreadable =
+            outcome == RunItemOutcome.unreadable ||
+            outcome == RunItemOutcome.failed;
         s = s.copyWith(
           done: index + 1,
           summary: s.summary.copyWith(
             photos: s.summary.photos + (video ? 0 : 1),
             videos: s.summary.videos + (video ? 1 : 0),
-            // Gone, unreachable, or failed to download: could not be opened.
-            unreadable:
-                s.summary.unreadable +
-                (outcome == RunItemOutcome.unreadable ||
-                        outcome == RunItemOutcome.failed
-                    ? 1
-                    : 0),
+            unreadable: s.summary.unreadable + (unreadable ? 1 : 0),
+            videosUnreadable:
+                s.summary.videosUnreadable + (unreadable && video ? 1 : 0),
           ),
         );
         _set(s);

@@ -424,9 +424,9 @@ final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
           .rejectTag(mediaId: mediaId, speciesId: speciesId),
       // A confirmed tag on the twin's dive links its sighting, as tagging
       // by hand does.
-      sightingFor: (diveId, speciesId) => ref
+      sightingFor: (diveId, speciesId, newId) => ref
           .read(speciesTaggingServiceProvider)
-          .sightingIdFor(diveId, speciesId),
+          .sightingIdFor(diveId, speciesId, newId: newId),
       speciesCovers: ref.read(speciesCoverRepositoryProvider),
       gearPhotos: ref.read(gearPhotoRepositoryProvider),
       promoteCrops: (mediaId, ids) =>

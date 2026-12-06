@@ -42,6 +42,15 @@ String mergedPersonTagId(String twinId, String person, int? positionMs) =>
       'submersion:merged-person-tag:$twinId:$person:${positionMs ?? '-'}',
     );
 
+/// The id of the sighting a merge logs for [speciesId] on [diveId] (issue
+/// #5404), when a confirmed tag moves to a dive without one: the same on
+/// every polling device as [mergedSpeciesTagId] is, so sync keeps one
+/// sighting. The name string is frozen.
+String mergedSightingId(String diveId, String speciesId) => const Uuid().v5(
+  Namespace.url.value,
+  'submersion:merged-sighting:$diveId:$speciesId',
+);
+
 /// Merges rows an earlier poll duplicated (issue #5404): what the diver
 /// gave the missing row goes to its active twin, and the missing row is
 /// removed as Unlink removes it, all as one History entry.
@@ -73,7 +82,8 @@ class ManifestDuplicateMerger {
     required Future<void> Function(List<String> mediaIds) unlink,
     Future<void> Function()? afterCommit,
     Future<void> Function(String mediaId, String speciesId)? rejectAppTag,
-    Future<String> Function(String diveId, String speciesId)? sightingFor,
+    Future<String> Function(String diveId, String speciesId, String newId)?
+    sightingFor,
     Future<void> Function(String mediaId, List<String> identificationIds)?
     promoteCrops,
     MediaRepository? media,
@@ -120,7 +130,7 @@ class ManifestDuplicateMerger {
 
   /// The sighting of a species on a dive, logged when the dive has none,
   /// as tagging by hand links one. Null uses [_tagging].
-  final Future<String> Function(String diveId, String speciesId)?
+  final Future<String> Function(String diveId, String speciesId, String newId)?
   _sightingForWith;
 
   /// Moves the crops of identifications named now into the logbook, so
@@ -151,10 +161,13 @@ class ManifestDuplicateMerger {
     return _tagging.rejectTag(mediaId: mediaId, speciesId: speciesId);
   }
 
+  /// The sighting [diveId] has for [speciesId], or one logged now under
+  /// [mergedSightingId], so every polling device logs the same one.
   Future<String> _sightingFor(String diveId, String speciesId) {
+    final newId = mergedSightingId(diveId, speciesId);
     final find = _sightingForWith;
-    if (find != null) return find(diveId, speciesId);
-    return _tagging.sightingIdFor(diveId, speciesId);
+    if (find != null) return find(diveId, speciesId, newId);
+    return _tagging.sightingIdFor(diveId, speciesId, newId: newId);
   }
 
   /// Merges [pairs]; how many missing rows were removed. A pair that fails
@@ -213,7 +226,8 @@ class ManifestDuplicateMerger {
 
   /// Merges one pair as its rows are now; the twin's identifications whose
   /// crops are to move, or null when the pair is no longer one (the missing
-  /// row went or came back, or the twin went missing too).
+  /// row went or came back, the twin went missing too, or either row moved
+  /// to another subscription or item).
   Future<List<String>?> _mergePair(
     AppDatabase? db,
     ManifestDuplicate pair,
@@ -222,6 +236,13 @@ class ManifestDuplicateMerger {
     final twin = await _media.getMediaById(pair.twin.id);
     if (missing == null || !missing.isOrphaned) return null;
     if (twin == null || twin.isOrphaned) return null;
+    if (!stillManifestDuplicate(
+      missing,
+      twin,
+      subscriptionId: pair.missing.subscriptionId,
+    )) {
+      return null;
+    }
     final sameDive = missing.diveId != null && missing.diveId == twin.diveId;
 
     await _carrySpeciesTags(missing, twin, sameDive: sameDive);

@@ -8,6 +8,7 @@ import 'package:submersion/features/media/data/repositories/media_people_reposit
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_duplicate_merger.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -17,6 +18,15 @@ import 'package:submersion/features/species_id/domain/entities/media_identificat
 import '../../../../helpers/test_database.dart';
 import '../../../species_id/data/identification_fixtures.dart';
 import '../repositories/species_photo_fixtures.dart';
+
+final _share = SynologyShareLink.tryParseShareUrl(
+  'https://nas.example.com/mo/sharing/code1',
+)!;
+
+/// The URL of the share's item [item] under the row's own cache key, as a
+/// poll lists it.
+String _itemUrl(int item, String rowId) =>
+    _share.originalUri(id: item, cacheKey: '${item}_$rowId').toString();
 
 /// Merging a row an earlier poll duplicated into its active twin (issue
 /// #5404).
@@ -56,7 +66,10 @@ void main() {
     diveId: diveId,
     mediaType: video ? MediaType.video : MediaType.photo,
     sourceType: MediaSourceType.manifestEntry,
-    url: 'https://nas.example.com/$id.jpg',
+    // Both rows of a pair are the share's item 42 in one subscription, as
+    // the poll pairs them.
+    url: _itemUrl(42, id),
+    subscriptionId: 'sub1',
     entryKey: 'k-$id',
     isOrphaned: missing,
     caption: caption,
@@ -570,6 +583,46 @@ void main() {
       expect(tag.unconfirmed, isFalse);
       expect(tag.sightingId, isNotNull);
       expect(await speciesOnDive('d2'), ['sp_tang']);
+    });
+
+    test('logs the sighting under the same id on every polling device, so '
+        'sync keeps one', () async {
+      final p = await pair();
+      await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+
+      await merger.merge([p]);
+
+      final tag = (await species.findTag('new', 'sp_tang'))!;
+      expect(tag.sightingId, mergedSightingId('d2', 'sp_tang'));
+      expect(
+        mergedSightingId('d2', 'sp_tang'),
+        isNot(mergedSightingId('d1', 'sp_tang')),
+      );
+    });
+  });
+
+  group('a pair that stopped being one since the poll read it', () {
+    test('a twin that now names another item takes nothing', () async {
+      final p = await pair(missingCaption: 'Old');
+      await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+      await media.updateMedia(p.twin.copyWith(url: _itemUrl(43, 'new')));
+
+      expect(await merger.merge([p]), 0);
+
+      expect(await media.getMediaById('old'), isNotNull);
+      expect(await species.findTag('new', 'sp_tang'), isNull);
+      expect((await media.getMediaById('new'))!.caption, isNull);
+    });
+
+    test('a row now in another subscription takes nothing', () async {
+      final p = await pair();
+      await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+      await media.updateMedia(p.twin.copyWith(subscriptionId: 'sub2'));
+
+      expect(await merger.merge([p]), 0);
+
+      expect(await media.getMediaById('old'), isNotNull);
+      expect(await species.findTag('new', 'sp_tang'), isNull);
     });
   });
 

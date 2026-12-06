@@ -278,13 +278,20 @@ class SpeciesTaggingService {
   }
 
   /// The sighting of [speciesId] on [diveId], logged now when the dive has
-  /// none: what a tag on a dive photo links, by hand or confirmed.
-  Future<String> sightingIdFor(String diveId, String speciesId) async {
+  /// none: what a tag on a dive photo links, by hand or confirmed. [newId]
+  /// is the id a sighting logged now gets, for a caller every device runs
+  /// alike (a merge); otherwise a new one.
+  Future<String> sightingIdFor(
+    String diveId,
+    String speciesId, {
+    String? newId,
+  }) async {
     final existing = await _existingSightingId(diveId, speciesId);
     if (existing != null) return existing;
     final created = await _species.addSighting(
       diveId: diveId,
       speciesId: speciesId,
+      id: newId,
     );
     return created.id;
   }

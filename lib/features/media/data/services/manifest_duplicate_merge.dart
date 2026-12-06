@@ -30,3 +30,25 @@ List<ManifestDuplicate> findManifestDuplicates(Iterable<MediaItem> rows) {
   }
   return pairs;
 }
+
+/// Whether [missing] and [twin], read again now, are still the pair the
+/// poll found in [subscriptionId]: both rows of that subscription, naming
+/// the same item. A merge carries nothing between rows that stopped being
+/// one item's two rows since the poll read them.
+bool stillManifestDuplicate(
+  MediaItem missing,
+  MediaItem twin, {
+  required String? subscriptionId,
+}) {
+  if (missing.subscriptionId != subscriptionId ||
+      twin.subscriptionId != subscriptionId) {
+    return false;
+  }
+  String? itemOf(MediaItem row) {
+    final url = row.url;
+    return url == null ? null : manifestItemIdentity(url);
+  }
+
+  final item = itemOf(missing);
+  return item != null && item == itemOf(twin);
+}
