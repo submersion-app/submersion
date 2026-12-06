@@ -30,8 +30,10 @@ import '../support/media_widget_harness.dart';
 /// from here instead of throwing on every construction.
 class _StubMediaRepository extends MediaRepository {
   @override
-  Future<List<MediaItem>> getMediaForSite(String siteId) async =>
-      const <MediaItem>[];
+  Future<List<MediaItem>> getMediaForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async => const <MediaItem>[];
 }
 
 /// Records the ids the section asks to unlink, and can fail on demand.
