@@ -248,7 +248,7 @@ void main() {
     expect(find.text('Cylinder 1: Gas mix'), findsOneWidget);
     await tester.tap(
       find.descendant(
-        of: find.byKey(const ValueKey('handSetChoice_cylinder1_gasMix')),
+        of: find.byKey(const ValueKey('handSetChoice_cylinder_tank-0_gasMix')),
         matching: find.text('Replace'),
       ),
     );
