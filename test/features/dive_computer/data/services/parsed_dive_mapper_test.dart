@@ -1086,5 +1086,20 @@ void main() {
       expect(neg.exitLatitude, isNull);
       expect(neg.exitLongitude, isNull);
     });
+
+    test('rejects a pair outside the globe, keeping the other fix', () {
+      for (final (lat, lon) in [(95.0, 10.0), (10.0, 200.0), (-90.5, 0.5)]) {
+        final d = parsedDiveToDownloaded(
+          makeParsedDive(
+            entryLatitude: lat,
+            entryLongitude: lon,
+            exitLatitude: -90.0,
+            exitLongitude: 180.0,
+          ),
+        );
+        expect((d.entryLatitude, d.entryLongitude), (null, null));
+        expect((d.exitLatitude, d.exitLongitude), (-90.0, 180.0));
+      }
+    });
   });
 }

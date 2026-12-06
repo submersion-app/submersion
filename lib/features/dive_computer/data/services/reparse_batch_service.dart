@@ -415,7 +415,19 @@ class ReparseBatchService {
       );
       return _Failed(reparseErrorText(e));
     }
-    await registerTransmittersForDives([diveId]);
+    // A serial the re-parse reads for the first time gets its Transmitter
+    // item (#3676). After the dive's commit, since registration is
+    // best-effort and never fails the dive, but filed under the same
+    // operation, so Undo takes the item back with the re-parse. Its own
+    // transaction keeps another writer out of that operation.
+    await _db.transaction(
+      () => ChangeLogScope.bulk(
+        _db,
+        label: ChangeLogLabels.reparse,
+        reopenId: result.operationId,
+        body: () => registerTransmittersForDives([diveId]),
+      ),
+    );
     return result;
   }
 

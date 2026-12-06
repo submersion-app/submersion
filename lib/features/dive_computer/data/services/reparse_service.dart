@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:submersion/core/profile/event_depth_at_time.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_dive_mapper.dart'
-    show parsedGpsCoordinate;
+    show parsedGpsFix;
 
 import 'package:drift/drift.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
@@ -262,7 +262,7 @@ class ReparseService {
       final computerId = sourceRow.computerId;
       if (ownsStrand) {
         if (replayingRaw) {
-          _checkProfileCoverage(
+          await _checkProfileCoverage(
             parsed,
             series,
             keptEdits.ids,
@@ -672,16 +672,17 @@ class ReparseService {
 
   /// Throws, before anything is written, when replaying the archive gave a
   /// profile that cannot be whole: times that run backwards, a depth that is
-  /// not a number, or no depth at all on a dive whose source has one. A
-  /// shorter profile is not refused: a parser fix can rightly trim one.
-  void _checkProfileCoverage(
+  /// not a number, or no depth at all where the source or the recording it
+  /// would replace has some. A shorter profile is not refused: a parser fix
+  /// can rightly trim one.
+  Future<void> _checkProfileCoverage(
     pigeon.ParsedDive parsed,
     List<ProfileSeriesIdentity> series,
     Set<String> keptIds,
     Set<String> parentRecordings,
     DiveDataSourcesData source,
     List<({String id, String? computerId})> sources,
-  ) {
+  ) async {
     final recordings = {
       for (final s in series)
         if ((!keptIds.contains(s.id) || parentRecordings.contains(s.id)) &&
@@ -706,9 +707,16 @@ class ReparseService {
       previous = sample.timeSeconds;
       hasDepth |= sample.depthMeters > 0;
     }
-    if (!hasDepth && (source.maxDepth ?? 0) > 0) {
-      throw incompleteProfile;
-    }
+    if (hasDepth) return;
+    if ((source.maxDepth ?? 0) > 0) throw incompleteProfile;
+    // The source's summary can be missing (an older import), so ask the
+    // recordings themselves; their stored maximum needs no samples decoded.
+    final deepest = db.diveProfileSeries.maxDepth.max();
+    final query = db.selectOnly(db.diveProfileSeries)
+      ..addColumns([deepest])
+      ..where(db.diveProfileSeries.id.isIn(recordings));
+    final row = await query.getSingle();
+    if ((row.read(deepest) ?? 0) > 0) throw incompleteProfile;
   }
 
   /// The ids of [table]'s rows on [diveId].
@@ -891,16 +899,16 @@ class ReparseService {
         gradientFactorLow: Value(parsed.gfLow),
         gradientFactorHigh: Value(parsed.gfHigh),
         entryLatitude: Value.absentIfNull(
-          parsedGpsCoordinate(parsed.entryLatitude, parsed.entryLongitude),
+          parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude)?.latitude,
         ),
         entryLongitude: Value.absentIfNull(
-          parsedGpsCoordinate(parsed.entryLongitude, parsed.entryLatitude),
+          parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude)?.longitude,
         ),
         exitLatitude: Value.absentIfNull(
-          parsedGpsCoordinate(parsed.exitLatitude, parsed.exitLongitude),
+          parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude)?.latitude,
         ),
         exitLongitude: Value.absentIfNull(
-          parsedGpsCoordinate(parsed.exitLongitude, parsed.exitLatitude),
+          parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude)?.longitude,
         ),
         // The download path stamps this window when it inserts the row, so a
         // re-parse has to refresh it or the source keeps advertising the
@@ -1051,16 +1059,16 @@ class ReparseService {
       // (GPS track logs, manual entry); the dive_data_sources row above
       // still records exactly what the computer provided.
       entryLatitude: Value.absentIfNull(
-        parsedGpsCoordinate(parsed.entryLatitude, parsed.entryLongitude),
+        parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude)?.latitude,
       ),
       entryLongitude: Value.absentIfNull(
-        parsedGpsCoordinate(parsed.entryLongitude, parsed.entryLatitude),
+        parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude)?.longitude,
       ),
       exitLatitude: Value.absentIfNull(
-        parsedGpsCoordinate(parsed.exitLatitude, parsed.exitLongitude),
+        parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude)?.latitude,
       ),
       exitLongitude: Value.absentIfNull(
-        parsedGpsCoordinate(parsed.exitLongitude, parsed.exitLatitude),
+        parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude)?.longitude,
       ),
       surfacePressure: Value.absentIfNull(surfacePressure),
       updatedAt: Value(now.millisecondsSinceEpoch),

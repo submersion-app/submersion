@@ -176,6 +176,58 @@ void main() {
     },
   );
 
+  test('refuses a flat profile over a recording with depth, even when the '
+      'source records no maximum depth', () async {
+    await db.customStatement('UPDATE dive_data_sources SET max_depth = NULL');
+    final flat = parsedWith(
+      durationSeconds: 2880,
+      maxDepthMeters: 0,
+      samples: [
+        for (final t in [0, 600, 2880])
+          pigeon.ProfileSample(timeSeconds: t, depthMeters: 0),
+      ],
+    );
+    final result = await service.reparseDive(
+      'dive-1',
+      parseFn: returning(flat),
+    );
+    expect(result.errors, isNotEmpty);
+    final series = await profileSeries.getSeriesForDive('dive-1');
+    expect(series.map((s) => s.id), ['prof-1']);
+    expect(series.single.summary.maxDepth, 31.5);
+    expect((await db.select(db.dives).getSingle()).maxDepth, 31.5);
+  });
+
+  test(
+    'keeps a stored GPS fix when the parse reads one outside the globe',
+    () async {
+      await db.customStatement(
+        'UPDATE dives SET entry_latitude = 34, entry_longitude = -76',
+      );
+      final parsed =
+          parsedWith(
+              durationSeconds: 2880,
+              maxDepthMeters: 31.5,
+              samples: [
+                for (final t in [0, 600, 2880])
+                  pigeon.ProfileSample(
+                    timeSeconds: t,
+                    depthMeters: t == 600 ? 31.5 : 0,
+                  ),
+              ],
+            )
+            ..entryLatitude = 95
+            ..entryLongitude = -76;
+      final result = await service.reparseDive(
+        'dive-1',
+        parseFn: returning(parsed),
+      );
+      expect(result.errors, isEmpty);
+      final dive = await db.select(db.dives).getSingle();
+      expect((dive.entryLatitude, dive.entryLongitude), (34, -76));
+    },
+  );
+
   test(
     'replaces an unmarked temperature: only a Save marks a value (#4909)',
     () async {

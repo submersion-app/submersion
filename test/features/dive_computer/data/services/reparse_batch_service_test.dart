@@ -5,6 +5,7 @@ import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
@@ -148,7 +149,10 @@ void main() {
     return row.lastParsedAt;
   }
 
-  pigeon.ParsedDive parsedDive() => pigeon.ParsedDive(
+  pigeon.ParsedDive parsedDive({
+    List<pigeon.TankInfo> tanks = const [],
+    List<pigeon.GasMix> gasMixes = const [],
+  }) => pigeon.ParsedDive(
     fingerprint: 'fp',
     dateTimeYear: 2026,
     dateTimeMonth: 1,
@@ -166,8 +170,8 @@ void main() {
       pigeon.ProfileSample(timeSeconds: 120, depthMeters: 25),
       pigeon.ProfileSample(timeSeconds: 180, depthMeters: 5),
     ],
-    tanks: [],
-    gasMixes: [],
+    tanks: tanks,
+    gasMixes: gasMixes,
     events: [],
   );
 
@@ -426,6 +430,45 @@ void main() {
       final operations = await db.select(db.changeLogOperations).get();
       expect(operations, hasLength(1));
       expect(operations.single.label, ChangeLogLabels.reparse);
+    });
+
+    test('files the transmitter a re-parse registers under its operation, '
+        'so Undo takes it back too', () async {
+      // The registrar works on the app database (#3676); the batch's is this
+      // file's, so register it for the test and put the singleton back after.
+      DatabaseService.instance.setTestDatabase(db);
+      addTearDown(DatabaseService.instance.resetForTesting);
+      await addDive('d1');
+      await addSource(id: 's1', diveId: 'd1');
+      await db.delete(db.changeLogOperations).go();
+
+      await batch.run(
+        ['d1'],
+        parseFn: (vendor, product, model, rawData) async => parsedDive(
+          tanks: [
+            pigeon.TankInfo(
+              index: 0,
+              gasMixIndex: 0,
+              startPressureBar: 200,
+              endPressureBar: 100,
+              transmitterSerial: 333333,
+            ),
+          ],
+          gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21, hePercent: 0)],
+        ),
+      );
+
+      expect(await db.select(db.transmitters).get(), hasLength(1));
+      final operations = await db.select(db.changeLogOperations).get();
+      expect(operations, hasLength(1));
+      final registered = [
+        for (final e in await logEvents(db))
+          if (e['table_name'] == 'transmitters' ||
+              e['table_name'] == 'equipment')
+            e['operation_id'],
+      ];
+      expect(registered, isNotEmpty);
+      expect(registered, everyElement(operations.single.id));
     });
   });
 
