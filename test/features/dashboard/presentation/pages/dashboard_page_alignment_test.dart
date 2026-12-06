@@ -94,6 +94,9 @@ void main() {
     final banner = _box(tester, find.byType(HomeSpeciesBanner));
     final keys = tester.getRect(find.byType(KeyNumbersPanel));
     expect(banner.height, greaterThan(0));
+    // A banner: edge to edge, unlike the cards.
+    expect(banner.left, moreOrLessEquals(0));
+    expect(banner.width, moreOrLessEquals(1280));
     expect(keys.top - banner.bottom, moreOrLessEquals(12));
   });
 
@@ -131,7 +134,7 @@ void main() {
     final neighbours =
         [
               for (final e in find.byType(HomePanel).evaluate())
-                tester.getRect(find.byWidget(e.widget)),
+                tester.getRect(find.byElementPredicate((x) => identical(x, e))),
             ]
             .where(
               (r) =>

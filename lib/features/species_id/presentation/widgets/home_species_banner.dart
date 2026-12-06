@@ -17,7 +17,11 @@ class HomeSpeciesBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(homeSpeciesBannerProvider)) return const SizedBox.shrink();
+    // Both, so the margin never outlives the prompt it surrounds.
+    if (!ref.watch(homeSpeciesBannerProvider) ||
+        !ref.watch(speciesDownloadPromptProvider)) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: margin,
       child: const SpeciesDownloadPrompt(banner: true),

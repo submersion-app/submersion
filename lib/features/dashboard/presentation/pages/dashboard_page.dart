@@ -181,7 +181,9 @@ class DashboardPage extends ConsumerWidget {
                     // the panels always sit 12 under whatever is above them
                     // (issue #5405).
                     SliverToBoxAdapter(
-                      child: SizedBox(height: lights ? 2 : 12),
+                      child: SizedBox(
+                        height: lights ? Spacing.s2 : Spacing.s12,
+                      ),
                     ),
                     // Demo mode's way out heads the page (issue #4436).
                     const SliverToBoxAdapter(
@@ -206,7 +208,12 @@ class DashboardPage extends ConsumerWidget {
                       child: SpeciesBatchProgressCard(margin: _cardMargin),
                     ),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(
+                        Spacing.s12,
+                        0,
+                        Spacing.s12,
+                        Spacing.s12,
+                      ),
                       // The first-dive panel cannot be hidden, so an empty
                       // log keeps the grid even with every panel off. With
                       // dives, no panel to show (all off, or the ones on
