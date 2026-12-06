@@ -9212,6 +9212,7 @@
   "settings_data_backups_status_folder": "{when}にバックアップ済み（コピーはバックアップフォルダー）",
   "settings_data_sync_status_off": "このデバイスのみ",
   "settings_data_sync_status_synced": "{when}に同期済み",
+  "settings_data_sync_lastSynced": "最終同期：{when}",
   "settings_data_sync_status_folder": "フォルダーの同期サービスで同期しています",
   "settings_data_backups_status_plain": "{when}にバックアップ済み",
   "settings_data_setUpFeature": "{feature}を設定",

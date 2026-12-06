@@ -8983,6 +8983,7 @@
   "settings_data_backups_status_folder": "Copia de seguridad {when}, copia en tu carpeta de copias",
   "settings_data_sync_status_off": "Solo en este dispositivo",
   "settings_data_sync_status_synced": "Sincronizado {when}",
+  "settings_data_sync_lastSynced": "Última sincronización: {when}",
   "settings_data_sync_status_folder": "La mantiene al día el servicio de sincronización de tu carpeta",
   "settings_data_backups_status_plain": "Copia de seguridad {when}",
   "settings_data_setUpFeature": "Configurar {feature}",

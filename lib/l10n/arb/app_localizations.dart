@@ -49848,6 +49848,12 @@ abstract class AppLocalizations {
   /// **'Synced {when}'**
   String settings_data_sync_status_synced(String when);
 
+  /// No description provided for @settings_data_sync_lastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {when}'**
+  String settings_data_sync_lastSynced(String when);
+
   /// No description provided for @settings_data_sync_status_folder.
   ///
   /// In en, this message translates to:

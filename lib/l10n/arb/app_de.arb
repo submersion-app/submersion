@@ -9115,6 +9115,7 @@
   "settings_data_backups_status_folder": "Gesichert {when}, Kopie in deinem Sicherungsordner",
   "settings_data_sync_status_off": "Nur auf diesem Gerät",
   "settings_data_sync_status_synced": "Synchronisiert {when}",
+  "settings_data_sync_lastSynced": "Zuletzt synchronisiert {when}",
   "settings_data_sync_status_folder": "Wird vom Sync-Dienst deines Ordners abgeglichen",
   "settings_data_backups_status_plain": "Gesichert {when}",
   "settings_data_setUpFeature": "{feature} einrichten",

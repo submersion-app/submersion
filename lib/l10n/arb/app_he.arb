@@ -8987,6 +8987,7 @@
   "settings_data_backups_status_folder": "גובה {when}, עותק בתיקיית הגיבוי שלך",
   "settings_data_sync_status_off": "במכשיר זה בלבד",
   "settings_data_sync_status_synced": "סונכרן {when}",
+  "settings_data_sync_lastSynced": "סנכרון אחרון: {when}",
   "settings_data_sync_status_folder": "שירות הסנכרון של התיקייה שלך שומר עליה מעודכנת",
   "settings_data_backups_status_plain": "גובה {when}",
   "settings_data_setUpFeature": "הגדרת {feature}",

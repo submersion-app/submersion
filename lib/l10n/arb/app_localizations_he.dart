@@ -30797,6 +30797,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'סנכרון אחרון: $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'שירות הסנכרון של התיקייה שלך שומר עליה מעודכנת';
 

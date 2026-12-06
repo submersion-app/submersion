@@ -31061,6 +31061,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Last synced $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'Kept in step by your folder\'s sync service';
 

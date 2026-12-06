@@ -31408,6 +31408,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Utolsó szinkronizálás: $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'A mappád szinkronizálási szolgáltatása tartja naprakészen';
 
