@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/export/uddf/dialects/divemate_dialect.dart';
 import 'package:submersion/core/services/export/uddf/uddf_full_import_service.dart';
 import 'package:submersion/core/services/export/uddf/uddf_normalizer.dart';
@@ -22,7 +23,16 @@ const _diveMateUddf = '''<?xml version="1.0" encoding="UTF-8"?>
     <equipment>
       <tank id="29">
         <name>12er Faber</name>
+        <manufacturer>
+        <name>Faber</name>
+        </manufacturer>
+        <model>Steel 232 bar</model>
         <serialnumber>null</serialnumber>
+        <purchase>
+          <datetime>2020-08-25</datetime>
+          <shop>Some shop</shop>
+        </purchase>
+        <notes>Hydro test every 5 years</notes>
       </tank>
     </equipment>
   </owner>
@@ -45,6 +55,19 @@ const _diveMateUddf = '''<?xml version="1.0" encoding="UTF-8"?>
         <country>Deutschland</country>
       </address>
       <location>Panoramabad Pappelsee</location>
+      <latitude>48.1234567</latitude>
+      <longitude>9.1234567</longitude>
+    </geography>
+  </site>
+  <site id="site_5">
+    <name>Panoramabad Pappelsee</name>
+    <geography>
+      <address>
+        <country>Deutschland</country>
+      </address>
+      <location>Panoramabad Pappelsee</location>
+      <latitude>48.1234567</latitude>
+      <longitude>9.1234567</longitude>
     </geography>
   </site>
 </divesite>
@@ -67,6 +90,7 @@ const _diveMateUddf = '''<?xml version="1.0" encoding="UTF-8"?>
       <informationafterdive>
         <greatestdepth>23.00</greatestdepth>
         <diveduration>3730</diveduration>
+        <rating><ratingvalue>4</ratingvalue></rating>
         <notes>
           <para>null</para>
         </notes>
@@ -79,13 +103,14 @@ const _diveMateUddf = '''<?xml version="1.0" encoding="UTF-8"?>
     </dive>
     <dive id="dive_863">
       <informationbeforedive>
-        <link ref="site_4"/>
+        <link ref="site_5"/>
         <divenumber>542</divenumber>
         <datetime>2025-03-18T10:05</datetime>
       </informationbeforedive>
       <informationafterdive>
         <greatestdepth>12.00</greatestdepth>
         <diveduration>2400</diveduration>
+        <rating><ratingvalue>0</ratingvalue></rating>
         <notes>
           <para>Null zone at the drop-off</para>
         </notes>
@@ -131,7 +156,12 @@ void main() {
         expect(normalized.findAllElements(tag), isEmpty, reason: tag);
       }
       // The dive without notes keeps its empty <notes>, minus the <para>.
-      expect(normalized.findAllElements('notes'), hasLength(2));
+      expect(
+        normalized
+            .findAllElements('informationafterdive')
+            .expand((e) => e.findElements('notes')),
+        hasLength(2),
+      );
       expect(normalized.findAllElements('para'), hasLength(1));
     });
 
@@ -158,9 +188,28 @@ void main() {
     });
 
     test('copies the nested site country onto the site', () {
-      final site = normalized.findAllElements('site').single;
-      final direct = site.childElements.where((e) => e.localName == 'country');
-      expect(direct.map((e) => e.innerText), ['Deutschland']);
+      for (final site in normalized.findAllElements('site')) {
+        final direct = site.childElements.where(
+          (e) => e.localName == 'country',
+        );
+        expect(direct.map((e) => e.innerText), ['Deutschland']);
+      }
+    });
+
+    test('puts the 0 to 5 star rating on the UDDF 1 to 10 scale', () {
+      expect(
+        normalized.findAllElements('ratingvalue').map((e) => e.innerText),
+        ['8', '0'],
+      );
+    });
+
+    test('leaves a rating above 5 as it is', () {
+      final tenScale = _diveMateUddf.replaceFirst(
+        '<ratingvalue>4</ratingvalue>',
+        '<ratingvalue>7</ratingvalue>',
+      );
+      final doc = XmlDocument.parse(dialect.normalizeXml(tenScale));
+      expect(doc.findAllElements('ratingvalue').first.innerText, '7');
     });
   });
 
@@ -181,6 +230,50 @@ void main() {
       };
       expect(notesByNumber, {541: null, 542: 'Null zone at the drop-off'});
     });
+
+    test('a dive keeps the star count DiveMate gave it (#5436)', () async {
+      final result = await UddfFullImportService().importAllDataFromUddf(
+        _diveMateUddf,
+      );
+
+      final ratingByNumber = {
+        for (final d in result.dives) d['diveNumber']: d['rating'],
+      };
+      expect(ratingByNumber, {541: 4, 542: null});
+    });
+
+    test('repeated sites at one spot import as one site, linked by every dive '
+        '(#5437)', () async {
+      final result = await UddfFullImportService().importAllDataFromUddf(
+        _diveMateUddf,
+      );
+
+      expect(result.sites, hasLength(1));
+      final survivor = result.sites.single['uddfId'];
+      expect(result.dives.map((d) => (d['site'] as Map?)?['uddfId']), [
+        survivor,
+        survivor,
+      ]);
+    });
+
+    test(
+      'a cylinder under owner equipment imports as a tank (#5438)',
+      () async {
+        final result = await UddfFullImportService().importAllDataFromUddf(
+          _diveMateUddf,
+        );
+
+        final tank = result.equipment.singleWhere(
+          (e) => e['type'] == EquipmentType.tank,
+        );
+        expect(tank['name'], '12er Faber');
+        expect(tank['brand'], 'Faber');
+        expect(tank['model'], 'Steel 232 bar');
+        expect(tank['purchaseDate'], DateTime(2020, 8, 25));
+        expect(tank['notes'], 'Hydro test every 5 years');
+        expect(tank.containsKey('serialNumber'), isFalse);
+      },
+    );
 
     test('a site keeps the country DiveMate nested under geography', () async {
       final result = await UddfFullImportService().importAllDataFromUddf(

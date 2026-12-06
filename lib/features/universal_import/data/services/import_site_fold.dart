@@ -23,6 +23,10 @@ class FoldedSites {
 /// are treated as genuinely different places that happen to share a name.
 const double _sameNameFoldMeters = 1000;
 
+/// Two same-named entries this close are one place written twice: far below
+/// any GPS drift, wide enough for coordinates rounded differently on export.
+const double sameSpotMeters = 1;
+
 /// An entry the file left unnamed folds into a site this close, whatever
 /// that site is called. Matches the coincidence guard `SiteMatchingService`
 /// applies when it proposes sites for a dive.
@@ -38,13 +42,18 @@ const double _unnamedFoldMeters = 100;
 /// With [foldSameName], named entries also fold into an earlier entry of the
 /// same name nearby, or one with no position that states no different place.
 /// Subsurface needs that: it starts a new site whenever a dive's GPS drifts.
-/// UDDF passes false, because Submersion's own export can carry two distinct
-/// sites under one name and a round trip must keep both; its unnamed entries
-/// still fold, which is what collapses the one-site-per-dive placeholders
-/// Oceanic+ writes (#2938).
+/// UDDF passes false for Submersion's own files, because they can carry two
+/// distinct sites under one name and a round trip must keep both; its unnamed
+/// entries still fold, which is what collapses the one-site-per-dive
+/// placeholders Oceanic+ writes (#2938).
+///
+/// [sameNameFoldMeters] is how far apart two same-named entries may be and
+/// still fold. UDDF from another app passes [sameSpotMeters]: DiveMate writes
+/// a site per dive, repeating name and position exactly (#5437).
 FoldedSites foldImportSites(
   List<Map<String, dynamic>> raw, {
   bool foldSameName = true,
+  double sameNameFoldMeters = _sameNameFoldMeters,
 }) {
   final aliases = <String, String>{};
   final survivors = <_Survivor>[];
@@ -54,7 +63,9 @@ FoldedSites foldImportSites(
   for (var i = 0; i < raw.length; i++) {
     final name = _normalizedName(raw[i]['name'] as String?);
     if (name == null) continue;
-    final host = foldSameName ? _findSameName(survivors, name, raw[i]) : null;
+    final host = foldSameName
+        ? _findSameName(survivors, name, raw[i], sameNameFoldMeters)
+        : null;
     if (host == null) {
       // Copy: _absorb writes into the survivor, and the caller's maps must
       // come back out of here exactly as they went in.
@@ -147,6 +158,7 @@ _Survivor? _findSameName(
   List<_Survivor> survivors,
   String name,
   Map<String, dynamic> candidate,
+  double maxMeters,
 ) {
   final point = _pointOf(candidate);
   for (final survivor in survivors) {
@@ -160,7 +172,7 @@ _Survivor? _findSameName(
       if (ImportSiteLocation.placesConflict(survivor.site, candidate)) continue;
       return survivor;
     }
-    if (distanceMeters(hostPoint, point) <= _sameNameFoldMeters) {
+    if (distanceMeters(hostPoint, point) <= maxMeters) {
       return survivor;
     }
   }

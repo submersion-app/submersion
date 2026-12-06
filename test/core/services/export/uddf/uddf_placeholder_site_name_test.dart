@@ -15,10 +15,14 @@ import 'package:submersion/features/universal_import/data/services/import_site_l
 /// verbatim, the log filled with sites called `site_6a78edb8033b...`, one
 /// per dive.
 void main() {
-  Future<UddfImportResult> parse(String sites, String dives) =>
-      UddfFullImportService().importAllDataFromUddf('''
+  Future<UddfImportResult> parse(
+    String sites,
+    String dives, {
+    String? generator,
+  }) => UddfFullImportService().importAllDataFromUddf('''
 <?xml version="1.0" encoding="UTF-8" ?>
 <uddf version="3.2.1" xmlns="http://www.streit.cc/uddf/3.2/">
+  ${generator == null ? '' : '<generator><name>$generator</name></generator>'}
   <divesite>$sites</divesite>
   <profiledata>
     <repetitiongroup id="rg_1">$dives</repetitiongroup>
@@ -187,6 +191,45 @@ void main() {
     expect(result.sites, hasLength(2));
     expect(result.dives[0]['site'], same(result.sites[0]));
     expect(result.dives[1]['site'], same(result.sites[1]));
+  });
+
+  group('two sites sharing a name (#5437)', () {
+    final twoSites = [
+      site('s1', name: 'House Reef', lat: 19.5, lon: -155.9),
+      site('s2', name: 'House Reef', lat: 19.5, lon: -155.9),
+    ].join();
+    final twoDives = [
+      dive('dive_1', 's1', '2025-12-26T07:48:00'),
+      dive('dive_2', 's2', '2025-12-26T09:54:00'),
+    ].join();
+
+    test('fold into one when another app wrote them on one spot', () async {
+      // DiveMate writes a <site> for every dive, even at the same place.
+      final result = await parse(twoSites, twoDives, generator: 'DiveMate');
+
+      expect(result.sites, hasLength(1));
+      expect(result.dives[0]['site'], same(result.sites.single));
+      expect(result.dives[1]['site'], same(result.sites.single));
+    });
+
+    test('stay apart when another app wrote them at two spots', () async {
+      final result = await parse(
+        [
+          site('s1', name: 'House Reef', lat: 19.5, lon: -155.9),
+          site('s2', name: 'House Reef', lat: 19.5003, lon: -155.9),
+        ].join(),
+        twoDives,
+        generator: 'DiveMate',
+      );
+
+      expect(result.sites, hasLength(2));
+    });
+
+    test('stay apart when Submersion wrote them', () async {
+      final result = await parse(twoSites, twoDives, generator: 'Submersion');
+
+      expect(result.sites, hasLength(2));
+    });
   });
 
   test('a real Oceanic+ export imports one named site per place', () async {

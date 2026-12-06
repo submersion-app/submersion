@@ -95,6 +95,16 @@ class UddfFullImportService {
   static bool _isNonSiteRef(String ref) =>
       nonSiteRefPrefixes.any(ref.startsWith);
 
+  /// Whether the file's `<generator>` names an app other than Submersion.
+  static bool _writtenByAnotherApp(XmlElement uddfElement) {
+    final name = uddfElement
+        .getElement('generator')
+        ?.getElement('name')
+        ?.innerText
+        .trim();
+    return name != null && name.isNotEmpty && name != 'Submersion';
+  }
+
   static final _logger = LoggerService.forClass(UddfFullImportService);
 
   /// Import ALL application data from UDDF file.
@@ -174,8 +184,15 @@ class UddfFullImportService {
     // the review step shows where it is rather than "Unnamed" and the
     // position survives the import (#2232). A site with neither is dropped,
     // which is all it was ever worth. Unnamed sites at one spot fold into a
-    // single site first: Oceanic+ mints one per dive (#2938).
-    final folded = foldImportSites(rawSites, foldSameName: false);
+    // single site first: Oceanic+ mints one per dive (#2938). Named sites
+    // fold only when another app wrote the file and repeats a site on one
+    // spot, as DiveMate does for every dive (#5437); Submersion's own files,
+    // and files naming no generator, can hold two sites under one name.
+    final folded = foldImportSites(
+      rawSites,
+      foldSameName: _writtenByAnotherApp(uddfElement),
+      sameNameFoldMeters: sameSpotMeters,
+    );
     final sites = folded.sites;
     final siteMap = <String, Map<String, dynamic>>{
       for (final site in sites)
@@ -3194,6 +3211,8 @@ class UddfFullImportService {
     'compass': (label: 'Compass', type: enums.EquipmentType.compass),
     'knife': (label: 'Knife', type: enums.EquipmentType.knife),
     'tankrelatedequipment': (label: 'Tank', type: enums.EquipmentType.tank),
+    // A cylinder the diver owns, as DiveMate lists them (#5438).
+    'tank': (label: 'Tank', type: enums.EquipmentType.tank),
   };
 
   /// Scans the standard UDDF location (`<diver><owner><equipment>`) for
