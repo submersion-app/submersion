@@ -29749,7 +29749,7 @@ abstract class AppLocalizations {
   /// No description provided for @equipmentReport_sheet_includePhotosHelp.
   ///
   /// In en, this message translates to:
-  /// **'Each item\'s cover in the list and its photos after it'**
+  /// **'Covers in the list, then each item\'s photos'**
   String get equipmentReport_sheet_includePhotosHelp;
 
   /// No description provided for @equipmentReport_sheet_gear.

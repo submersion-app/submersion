@@ -11322,7 +11322,7 @@
   "equipmentReport_sheet_showPrices": "Show prices",
   "equipmentReport_sheet_showPricesHelp": "Turn off for a customs list",
   "equipmentReport_sheet_includePhotos": "Include photos",
-  "equipmentReport_sheet_includePhotosHelp": "Each item's cover in the list and its photos after it",
+  "equipmentReport_sheet_includePhotosHelp": "Covers in the list, then each item's photos",
   "equipmentReport_sheet_gear": "Gear",
   "equipmentReport_sheet_gearAll": "All gear",
   "equipmentReport_sheet_gearTrip": "Packed for a trip",

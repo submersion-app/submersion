@@ -18612,7 +18612,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_includePhotosHelp =>
-      'Each item\'s cover in the list and its photos after it';
+      'Covers in the list, then each item\'s photos';
 
   @override
   String get equipmentReport_sheet_gear => 'Gear';
