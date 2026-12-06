@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'package:equatable/equatable.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
@@ -301,10 +303,16 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
       );
       // Most writes change nothing here (an upload stamp on a row off this
       // filter, a trip rename). Writing anyway rebuilds the view and regroups
-      // every loaded row, and refetches the scrubber index.
-      if (next != state) {
-        state = next.copyWith(revision: ++_lastLibraryRevision);
-      }
+      // every loaded row.
+      if (next == state) return;
+      // Only a change in the rows refetches the index: a reload that just
+      // clears a failed read's error lists the same rows.
+      final rowsChanged =
+          !listEquals(next.entries, state.entries) ||
+          next.nextCursor != state.nextCursor;
+      state = rowsChanged
+          ? next.copyWith(revision: ++_lastLibraryRevision)
+          : next;
     } catch (e) {
       if (!mounted) return;
       // The rows are still the best answer there is: a failed read says

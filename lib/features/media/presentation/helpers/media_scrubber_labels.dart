@@ -94,7 +94,13 @@ List<ScrubberMarker> mediaScrubberMarkers(
           repeat: null,
         )
       : _bucketer(entries, view, field, units);
-  final atEnd = !byGroup && direction == SortDirection.descending;
+  // Timeline days run newest first under any sort but date ascending (the
+  // page groups them so), whatever the sort's own direction.
+  final descending = view == MediaScrubberView.timeline
+      ? field != MediaSortField.dateTaken ||
+            direction == SortDirection.descending
+      : direction == SortDirection.descending;
+  final atEnd = !byGroup && descending;
   final markers = <ScrubberMarker>[];
   final emitted = <Object>{};
   _Bucket? run;

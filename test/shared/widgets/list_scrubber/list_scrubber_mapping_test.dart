@@ -83,7 +83,7 @@ void main() {
       lastSlot: rows - 1,
     );
 
-    Widget host() => MaterialApp(
+    Widget host({int loaded = rows}) => MaterialApp(
       home: Scaffold(
         body: Align(
           alignment: Alignment.topLeft,
@@ -93,7 +93,7 @@ void main() {
             child: ListScrubber(
               controller: controller,
               slotCount: rows,
-              loadedSlotCount: rows,
+              loadedSlotCount: loaded,
               mapping: mapping,
               labelFor: (slot) => 'Slot $slot',
               markers: const [ScrubberMarker(slot: 0, label: 'Top')],
@@ -147,6 +147,18 @@ void main() {
       expect((controller.offset - header) / rowHeight, closeTo(slot, 0.5));
 
       await gesture.up();
+      await tester.pump(ListScrubber.idleHide);
+    });
+
+    // The mapping covers every row the list holds; the slots the scrubber
+    // may name stop where its index stops matching them.
+    testWidgets('the thumb stays within the loaded slots past them', (
+      tester,
+    ) async {
+      await tester.pumpWidget(host(loaded: 50));
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pump();
+      expect(thumbTop(tester), closeTo(49 / (rows - 1) * track, 0.01));
       await tester.pump(ListScrubber.idleHide);
     });
   });

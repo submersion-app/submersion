@@ -335,6 +335,23 @@ void main() {
     await tester.pump(ListScrubber.idleHide);
   });
 
+  // Rows hold several photos, so a drop must land on the photo's row, not
+  // part way down it.
+  for (final dy in [300.0, 330.0, 360.0, 410.0, 460.0]) {
+    testWidgets('a drop past the loaded photos ${dy}px down lands its row '
+        'flush at the top', (tester) async {
+      await open(tester, count: 600);
+      final gesture = await dragThumb(tester, dy);
+      final slot = slotOfValue(shownValue(tester), 600);
+      expect(slot, greaterThanOrEqualTo(60));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      final top = tester.getTopLeft(find.byType(Scrollable).last).dy;
+      expect(tester.getTopLeft(tile('m$slot')).dy, closeTo(top, 1));
+      await tester.pump(ListScrubber.idleHide);
+    });
+  }
+
   testWidgets('a drop on a loaded photo off screen brings it fully into '
       'view', (tester) async {
     await open(tester, count: 600, loaded: 600);

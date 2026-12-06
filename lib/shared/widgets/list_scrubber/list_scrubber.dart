@@ -347,11 +347,18 @@ class _ListScrubberState extends State<ListScrubber> {
             : math.min(_dragSlot!, _maxSlot);
         final busySlot = widget.busyLabel != null ? _lastSlot : null;
         // Between slots, so the thumb follows every pixel of scrolling.
+        // A mapping may cover rows past the loaded slots the scrubber
+        // names; the thumb stays within those, as the even spread does.
         final scrolled =
-            widget.mapping?.slotForScroll(
-              position.pixels,
-              maxScrollExtent: position.maxScrollExtent,
-            ) ??
+            widget.mapping
+                ?.slotForScroll(
+                  position.pixels,
+                  maxScrollExtent: position.maxScrollExtent,
+                )
+                .clamp(
+                  0.0,
+                  math.max(0, widget.loadedSlotCount - 1).toDouble(),
+                ) ??
             slotPositionForScroll(
               pixels: position.pixels,
               maxScrollExtent: position.maxScrollExtent,

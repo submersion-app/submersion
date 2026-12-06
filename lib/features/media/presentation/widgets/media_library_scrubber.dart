@@ -253,20 +253,20 @@ class _MediaLibraryScrubberState extends ConsumerState<MediaLibraryScrubber> {
       final table = _table;
       if (!controller.hasClients || table == null) return;
       final slot = widget.loadedEntries.indexWhere((e) => e.item.id == id);
-      final place = _cellOf(table, slot);
+      final place = _placeOf(table, slot);
       if (place == null) return;
       final position = controller.position;
       final max = position.maxScrollExtent;
       double clamp(double offset) => offset.clamp(0.0, max);
+      final cell = table.cellOf(place.section, place.tile);
       if (toTop) {
-        // A group's first photo maps to its header.
-        _mapping.update(table, widget.sectionSizes, widget.topPadding);
-        controller.jumpTo(
-          clamp(_mapping.scrollForSlot(slot, maxScrollExtent: max)),
-        );
+        // The photo's own row, not a point part way down it; a group's
+        // first photo shows its group's header.
+        final first = place.tile == 0 ? table.firstCellOf(place.section) : cell;
+        controller.jumpTo(clamp(table.rectOf(first).top + widget.topPadding));
         return;
       }
-      final rect = table.rectOf(place).shift(Offset(0, widget.topPadding));
+      final rect = table.rectOf(cell).shift(Offset(0, widget.topPadding));
       final top = position.pixels;
       final bottom = top + position.viewportDimension;
       if (rect.top >= top && rect.bottom <= bottom) return;
@@ -278,14 +278,19 @@ class _MediaLibraryScrubberState extends ConsumerState<MediaLibraryScrubber> {
     });
   }
 
-  /// The table cell of loaded row [slot], or null when the table does not
-  /// hold it.
-  int? _cellOf(JustifiedMediaTable table, int slot) {
+  /// The group and index in it of loaded row [slot], or null when the
+  /// table does not hold it.
+  ({int section, int tile})? _placeOf(JustifiedMediaTable table, int slot) {
     if (slot < 0) return null;
     var start = 0;
     for (var s = 0; s < widget.sectionSizes.length; s++) {
       final size = widget.sectionSizes[s];
-      if (slot < start + size) return table.tileCellOf(s, slot - start);
+      if (slot < start + size) {
+        final tile = slot - start;
+        return table.tileCellOf(s, tile) == null
+            ? null
+            : (section: s, tile: tile);
+      }
       start += size;
     }
     return null;

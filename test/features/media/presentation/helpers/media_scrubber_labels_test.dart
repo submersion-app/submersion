@@ -208,12 +208,27 @@ void main() {
         _e('c', at: DateTime.utc(2026, 1, 3)),
       ];
       expect(
-        markers(entries, MediaScrubberView.timeline, MediaSortField.fileName),
+        markers(entries, MediaScrubberView.timeline, MediaSortField.dateTaken),
         [
           (0, _units.formatMonthYear(DateTime.utc(2025, 11))),
           (1, _units.formatMonthOnly(DateTime.utc(2025, 12))),
           (2, _units.formatMonthYear(DateTime.utc(2026, 1))),
         ],
+      );
+    });
+
+    // Under any sort but date the timeline's days run newest first, so its
+    // markers sit at each run's end, whatever the sort's own direction.
+    test('Timeline under another sort marks run ends', () {
+      final entries = [
+        _e('a', at: DateTime.utc(2026, 2)),
+        _e('b', at: DateTime.utc(2025, 9)),
+        _e('c', at: DateTime.utc(2025, 1)),
+        _e('d', at: DateTime.utc(2023, 5)),
+      ];
+      expect(
+        markers(entries, MediaScrubberView.timeline, MediaSortField.fileName),
+        [(0, '2026'), (2, '2025'), (3, '2023')],
       );
     });
 

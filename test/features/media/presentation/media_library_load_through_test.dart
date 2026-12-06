@@ -60,6 +60,9 @@ class _FakeRepo implements MediaLibraryRepository {
   /// When set, each read waits for its own `reply` before answering.
   bool gated = false;
 
+  /// When set, the next read fails.
+  bool failNext = false;
+
   @override
   Future<MediaLibraryPageResult> getPage({
     required String? diverId,
@@ -72,6 +75,10 @@ class _FakeRepo implements MediaLibraryRepository {
     final read = _Read(after, limit);
     reads.add(read);
     if (gated) await read.reply.future;
+    if (failNext) {
+      failNext = false;
+      throw StateError('read failed');
+    }
     final from = after == null ? 0 : int.parse(after.id.substring(1)) + 1;
     final rows = library.rows(from, limit);
     final more = from + limit < library.count;
@@ -191,5 +198,22 @@ void main() {
     final old = notifier.state.revision;
     await start(400);
     expect(notifier.state.revision, isNot(old));
+  });
+
+  test('a reload that only clears a read error keeps the revision', () async {
+    await start(400);
+    final first = notifier.state.revision;
+
+    repo.failNext = true;
+    repo.changes.add(null);
+    await settle();
+    await settle();
+    expect(notifier.state.error, isNotNull);
+
+    repo.changes.add(null);
+    await settle();
+    await settle();
+    expect(notifier.state.error, isNull);
+    expect(notifier.state.revision, first);
   });
 }
