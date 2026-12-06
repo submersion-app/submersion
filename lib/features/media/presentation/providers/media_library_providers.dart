@@ -84,11 +84,11 @@ class MediaLibraryViewModeNotifier extends StateNotifier<MediaLibraryViewMode> {
   }
 }
 
-/// Accumulated library pages plus load status.
 /// The last revision handed out, shared by every notifier so a new filter,
 /// sort or diver never repeats an old revision.
 int _lastLibraryRevision = 0;
 
+/// Accumulated library pages plus load status.
 class MediaLibraryState extends Equatable {
   const MediaLibraryState({
     this.entries = const [],
@@ -304,15 +304,17 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
       // Most writes change nothing here (an upload stamp on a row off this
       // filter, a trip rename). Writing anyway rebuilds the view and regroups
       // every loaded row.
-      if (next == state) return;
-      // Only a change in the rows refetches the index: a reload that just
-      // clears a failed read's error lists the same rows.
+      // The rows are compared once, so a tick costs one pass over them.
       final rowsChanged =
           !listEquals(next.entries, state.entries) ||
           next.nextCursor != state.nextCursor;
-      state = rowsChanged
-          ? next.copyWith(revision: ++_lastLibraryRevision)
-          : next;
+      if (rowsChanged) {
+        state = next.copyWith(revision: ++_lastLibraryRevision);
+      } else if (state.isLoading || state.error != null) {
+        // Same rows: only the first-load flag or a failed read's error
+        // clears.
+        state = next;
+      }
     } catch (e) {
       if (!mounted) return;
       // The rows are still the best answer there is: a failed read says

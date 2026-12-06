@@ -43,24 +43,24 @@ final mediaScrubberIndexRunnerProvider =
 /// Every row the Library shows, in its order, for the Library's scrubber
 /// (issue #5449).
 ///
-/// Refetched on every library change tick, and whenever a reload from the
-/// top changes the loaded rows, which covers diver, filter, sort and view
-/// changes (each builds a new notifier). Empty for a library under
+/// Refetched on every library change tick, and for each new notifier, which
+/// covers diver, filter, sort and view changes. Empty for a library under
 /// [mediaScrubberMinEntries] photos with none left to load, and until the
 /// first page has landed (revision 0).
 final mediaScrubberIndexProvider =
     FutureProvider.autoDispose<MediaScrubberIndex>((ref) async {
-      final revision = ref.watch(
+      // Only whether an index is wanted, and for which notifier: a reload of
+      // the same notifier follows a change tick, which refetches below, so
+      // watching each new revision too would read the index twice a change.
+      final notifier = ref.watch(mediaLibraryNotifierProvider.notifier);
+      final wanted = ref.watch(
         mediaLibraryNotifierProvider.select(
           (s) =>
               s.revision != 0 &&
-                  (s.hasMore || s.entries.length >= mediaScrubberMinEntries)
-              ? s.revision
-              : null,
+              (s.hasMore || s.entries.length >= mediaScrubberMinEntries),
         ),
       );
-      final notifier = ref.read(mediaLibraryNotifierProvider.notifier);
-      if (revision == null) {
+      if (!wanted) {
         return MediaScrubberIndex(entries: const [], source: notifier);
       }
       final diverId = ref.read(currentDiverIdProvider);

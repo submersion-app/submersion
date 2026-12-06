@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/models/sort_state.dart';
@@ -92,8 +95,8 @@ void main() {
         id: id,
         mediaType: MediaType.photo,
         sourceType: MediaSourceType.localFile,
-        filePath: '/tmp/$id',
-        localPath: '/tmp/$id',
+        filePath: p.join(Directory.systemTemp.path, id),
+        localPath: p.join(Directory.systemTemp.path, id),
         originalFilename: name,
         diveId: diveId,
         siteId: siteId,
@@ -208,7 +211,7 @@ void main() {
     expect(byId['m03']!.isFavorite, isTrue); // n 1, k 3
     expect(byId['m03']!.fileSize, isNull);
     // No stored name: the file path, as the name sort reads it.
-    expect(byId['m04']!.fileName, '/tmp/m04');
+    expect(byId['m04']!.fileName, p.join(Directory.systemTemp.path, 'm04'));
 
     expect(byId['site-a']!.siteId, 'site-2');
     expect(byId['site-a']!.attachedSiteName, 'Salt Pier');

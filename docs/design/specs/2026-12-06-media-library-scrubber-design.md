@@ -84,18 +84,20 @@ use the active diver's date format and sizes the app's byte formatter.
   identity and header fields. It shares the ordering code with `getPage` so
   the two cannot drift.
 - `MediaScrubberEntry` (domain entity) and `MediaScrubberIndex` hold the
-  entries and the inputs they were built for (`builtFor`), as
-  `DiveScrubberIndex` does.
-- `mediaScrubberIndexProvider` (autoDispose) refetches whenever the library
-  reloads from the top. `MediaLibraryState` gains a `revision` counter,
-  bumped by each top reload (first page and change refreshes), which the
-  provider watches. It returns an empty index when the library holds less
-  than a page and no more to load (builder's call on the exact threshold;
-  `scrubberWanted` already hides the scrubber when the content is short).
+  entries and the library notifier they were read for (`builtFor`). A new
+  diver, filter, sort or grouping builds a new notifier, so matching it
+  matches the query, without the scrubber watching the diver itself.
+- `mediaScrubberIndexProvider` (autoDispose) refetches on every library
+  change tick (`watchLibraryChanges`) and for each new notifier.
+  `MediaLibraryState` gains a `revision`, changed by a reload from the top
+  only when the loaded rows change; the provider reads the index once the
+  first page has landed (revision not 0) and the library holds 40 photos or
+  more to load. `scrubberWanted` still hides the scrubber when the content
+  is short.
 - Refetch cost (builder's call, settled in review): the library's change
   stream ticks for many tables, so a long import or hashing run reloads the
-  library over and over. The index refetches on every reload, so labels for
-  unloaded photos never go stale, but its reads are coalesced like the
+  library over and over. The index refetches on every change tick, once a
+  change, so labels for unloaded photos never go stale, but its reads are coalesced like the
   notifier's own: at most one index read runs and one waits, the waiting one
   absorbing any further reloads. The previous index stays in use until the
   new one lands, as in Dives, for the loaded rows it still lists in order,

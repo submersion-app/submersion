@@ -153,8 +153,11 @@ void main() {
       expect(repo.reads, 0);
     });
 
-    test('a library with more to load reads the index, and again on a new '
-        'revision', () async {
+    // A same-notifier reload only follows a change tick, which already
+    // refetches the index, so a new revision on its own must not read it
+    // again: one change, one read.
+    test('a library with more to load reads the index once, and a new '
+        'revision alone does not read it again', () async {
       start(
         MediaLibraryState(
           entries: [for (var i = 0; i < 10; i++) _entry('r$i')],
@@ -168,14 +171,14 @@ void main() {
 
       library.state = library.state.copyWith(revision: 4);
       await container.read(mediaScrubberIndexProvider.future);
-      expect(repo.reads, 2);
+      expect(repo.reads, 1);
 
-      // An appended page keeps the revision and reads nothing.
+      // An appended page reads nothing either.
       library.state = library.state.copyWith(
         entries: [for (var i = 0; i < 70; i++) _entry('r$i')],
       );
       await container.read(mediaScrubberIndexProvider.future);
-      expect(repo.reads, 2);
+      expect(repo.reads, 1);
     });
 
     // The index lists the whole library, so a change past the loaded rows
