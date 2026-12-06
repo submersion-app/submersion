@@ -225,11 +225,22 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
     };
     final buddyMap = {for (final b in allBuddies) b.id: b};
     // The count queries group by id with no ORDER BY, so sort each member list
-    // by label to keep the bulk editor's row order stable across loads/devices.
+    // (by label; dive types by the diver's order) to keep the bulk editor's
+    // row order stable across loads/devices.
     // Gear needs no sort here: it renders through the gear arrangement, whose
     // comparisons all end in a total tie-break.
     int byLabel(BulkMembershipItem a, BulkMembershipItem b) =>
         compareTextForSort(a.label, b.label);
+    final typeRank = diveTypeRanks([for (final t in allTypes) t.id]);
+    int byTypeRank(BulkMembershipItem a, BulkMembershipItem b) {
+      final ra = typeRank[a.id];
+      final rb = typeRank[b.id];
+      if (ra != null && rb != null) return ra.compareTo(rb);
+      if (ra != null) return -1;
+      if (rb != null) return 1;
+      return byLabel(a, b);
+    }
+
     _update(() {
       _equipmentCounts = equipCounts;
       _bulkGear = equip;
@@ -246,6 +257,9 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
       _diveTypeNames
         ..clear()
         ..addAll(typeName);
+      // In the diver's own order of dive types (issue #5418), which
+      // diveTypesProvider already returns; a type it no longer lists follows
+      // the rest, by label.
       _diveTypeMembers = [
         for (final id in typeCounts.keys)
           BulkMembershipItem(
@@ -253,7 +267,7 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
             label: typeName[id] ?? id,
             icon: Icons.scuba_diving,
           ),
-      ]..sort(byLabel);
+      ]..sort(byTypeRank);
       _courseCounts = courseCounts;
       final courseName = {for (final c in allCourses) c.id: c.name};
       _courseMembers = [

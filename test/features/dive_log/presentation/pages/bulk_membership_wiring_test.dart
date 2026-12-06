@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart'
     hide Buddy, Dive, EquipmentSet;
@@ -195,6 +197,41 @@ void main() {
         expect(find.text('adding to all 2'), findsWidgets);
       },
     );
+
+    testWidgets("the existing dive types follow the diver's order", (
+      tester,
+    ) async {
+      // diveTypesProvider returns the diver's own order (issue #5418): Wreck
+      // before Boat, the reverse of alphabetical.
+      DiveTypeEntity type(String id, String name) => DiveTypeEntity(
+        id: id,
+        name: name,
+        isBuiltIn: true,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      await seedDive('d1');
+      await repository.bulkAddDiveTypes(['d1'], ['boat', 'wreck']);
+
+      await pump(
+        tester,
+        ['d1'],
+        extraOverrides: [
+          diveTypesProvider.overrideWith(
+            (ref) async => [type('wreck', 'Wreck'), type('boat', 'Boat')],
+          ),
+        ],
+      );
+
+      final editor = editorFor('Dive Types');
+      final wreck = tester.getTopLeft(
+        find.descendant(of: editor, matching: find.text('Wreck')),
+      );
+      final boat = tester.getTopLeft(
+        find.descendant(of: editor, matching: find.text('Boat')),
+      );
+      expect(wreck.dy, lessThan(boat.dy));
+    });
 
     // A part of an assembly with a long name used to render its "Part of"
     // chip in the row's trailing slot. ListTile sizes trailing before the
