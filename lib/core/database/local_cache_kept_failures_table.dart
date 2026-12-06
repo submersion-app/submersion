@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 /// Keyed by content hash, as the kept pool is. Local-only by construction:
 /// every device keeps its own copies, so a row carries no HLC, is never
 /// synced and is never backed up. Losing a row costs one early retry.
+@DataClassName('KeptCopyFailureRow')
 class KeptCopyFailures extends Table {
   @override
   String get tableName => 'kept_copy_failures';
