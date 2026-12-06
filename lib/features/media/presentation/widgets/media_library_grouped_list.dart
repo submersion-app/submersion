@@ -10,7 +10,9 @@ import 'package:submersion/features/media/presentation/providers/media_thumbnail
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_scroll_view.dart';
 import 'package:submersion/features/media/presentation/helpers/media_group_labels.dart';
+import 'package:submersion/features/media/presentation/helpers/media_scrubber_labels.dart';
 import 'package:submersion/features/media/presentation/widgets/media_group_header.dart';
+import 'package:submersion/features/media/presentation/widgets/media_library_scrubber.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_groupers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -29,6 +31,7 @@ class MediaLibraryGroupedList extends ConsumerStatefulWidget {
     required this.rowHeight,
     this.selectedIds = const {},
     this.isSelectionMode = false,
+    this.scrubberView,
   });
 
   final List<MediaLibraryGroup> groups;
@@ -46,6 +49,10 @@ class MediaLibraryGroupedList extends ConsumerStatefulWidget {
   /// Whether the surface is in multi-select, which can be true with nothing
   /// checked.
   final bool isSelectionMode;
+
+  /// The Library view whose scrubber the list gets, or null for none
+  /// (issue #5449).
+  final MediaScrubberView? scrubberView;
 
   @override
   ConsumerState<MediaLibraryGroupedList> createState() =>
@@ -245,7 +252,12 @@ class _MediaLibraryGroupedListState
     final selectedIds = widget.selectedIds;
     final isSelectionMode = widget.isSelectionMode;
 
-    return JustifiedMediaScrollView(
+    Widget view(
+      ScrollController? controller,
+      ValueChanged<JustifiedMediaTable>? onTable,
+    ) => JustifiedMediaScrollView(
+      controller: controller,
+      onTableChanged: onTable,
       sectionsFor: (paneWidth) =>
           _sections(context, headers, learned, paneWidth),
       rowHeight: widget.rowHeight,
@@ -272,6 +284,15 @@ class _MediaLibraryGroupedListState
           onTap: () => widget.onTileTap(entry),
         );
       },
+    );
+    final scrubberView = widget.scrubberView;
+    if (scrubberView == null) return view(null, null);
+    return MediaLibraryScrubber(
+      view: scrubberView,
+      loadedEntries: [for (final group in groups) ...group.entries],
+      sectionSizes: [for (final group in groups) group.entries.length],
+      topPadding: 0,
+      builder: view,
     );
   }
 }

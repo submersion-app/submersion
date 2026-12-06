@@ -302,8 +302,9 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
       // Most writes change nothing here (an upload stamp on a row off this
       // filter, a trip rename). Writing anyway rebuilds the view and regroups
       // every loaded row, and refetches the scrubber index.
-      if (next != state)
+      if (next != state) {
         state = next.copyWith(revision: ++_lastLibraryRevision);
+      }
     } catch (e) {
       if (!mounted) return;
       // The rows are still the best answer there is: a failed read says
