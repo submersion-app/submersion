@@ -29656,6 +29656,12 @@ abstract class AppLocalizations {
   /// **'Building inventory...'**
   String get settings_export_progress_inventory;
 
+  /// No description provided for @settings_export_progress_inventoryPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding photos ({done} of {total})...'**
+  String settings_export_progress_inventoryPhotos(int done, int total);
+
   /// No description provided for @settings_export_success_inventory.
   ///
   /// In en, this message translates to:
@@ -29733,6 +29739,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off for a customs list'**
   String get equipmentReport_sheet_showPricesHelp;
+
+  /// No description provided for @equipmentReport_sheet_includePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Include photos'**
+  String get equipmentReport_sheet_includePhotos;
+
+  /// No description provided for @equipmentReport_sheet_includePhotosHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Each item\'s cover in the list and its photos after it'**
+  String get equipmentReport_sheet_includePhotosHelp;
 
   /// No description provided for @equipmentReport_sheet_gear.
   ///
@@ -29853,6 +29871,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} item has no price.} other{{count} items have no price.}}'**
   String equipmentReport_pdf_noPrice(int count);
+
+  /// No description provided for @equipmentReport_pdf_photosHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get equipmentReport_pdf_photosHeading;
+
+  /// No description provided for @equipmentReport_pdf_photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this device'**
+  String get equipmentReport_pdf_photoUnavailable;
+
+  /// No description provided for @equipmentReport_pdf_morePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String equipmentReport_pdf_morePhotos(int count);
+
+  /// No description provided for @equipmentReport_pdf_photosUnavailableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} photo is not on this device and prints as an empty frame.} other{{count} photos are not on this device and print as empty frames.}}'**
+  String equipmentReport_pdf_photosUnavailableNote(int count);
 
   /// No description provided for @equipmentReport_pdf_overdue.
   ///

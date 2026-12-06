@@ -18562,6 +18562,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_export_progress_inventory => 'Building inventory...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Adding photos ($done of $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Inventory exported';
 
   @override
@@ -18601,6 +18606,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get equipmentReport_sheet_showPricesHelp =>
       'Turn off for a customs list';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Include photos';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'Each item\'s cover in the list and its photos after it';
 
   @override
   String get equipmentReport_sheet_gear => 'Gear';
@@ -18679,6 +18691,28 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count items have no price.',
       one: '$count item has no price.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'Photos';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'Not on this device';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos are not on this device and print as empty frames.',
+      one: '$count photo is not on this device and prints as an empty frame.',
     );
     return '$_temp0';
   }

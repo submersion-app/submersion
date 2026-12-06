@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/export/pdf/equipment_inventory_pdf_export_service.dart';
@@ -7,6 +10,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
+import 'package:submersion/features/equipment/domain/reports/inventory_photos.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -34,6 +38,23 @@ EquipmentItem _item(
   brand: brand,
   model: model,
   purchaseCurrency: currency,
+);
+
+/// A real 8 x 8 JPEG, so the PDF embeds an image object.
+final _jpeg = Uint8List.fromList(img.encodeJpg(img.Image(width: 8, height: 8)));
+
+InventoryItemPhotos _photos(
+  int count, {
+  bool cover = false,
+  int leftOut = 0,
+  int unavailable = 0,
+}) => InventoryItemPhotos(
+  photos: [
+    for (var i = 0; i < count; i++) InventoryPhoto(_jpeg),
+    for (var i = 0; i < unavailable; i++) const InventoryPhoto.unavailable(),
+  ],
+  firstIsCover: cover,
+  leftOut: leftOut,
 );
 
 InventoryReport _report(
@@ -200,5 +221,120 @@ void main() {
       ),
     );
     expect(bytes, isNotEmpty);
+  });
+
+  group('photos', () {
+    Future<List<int>> bytes(
+      InventoryReport report, {
+      InventoryReportOptions options = const InventoryReportOptions(),
+    }) => service.generateBytes(
+      report,
+      options: options,
+      settings: ReportPrintSettings(
+        diverName: 'Sam Diver',
+        units: units,
+        printedAt: DateTime(2026, 12, 6),
+      ),
+    );
+
+    final reg = _item(
+      'Primary regulator',
+      brand: 'Apeks',
+      model: 'XTX50',
+      serial: 'SN-4471',
+    );
+
+    test('photos off prints as before', () async {
+      const off = InventoryReportOptions(includePhotos: false);
+      final report = _report([
+        reg,
+      ], options: off).withPhotos({reg.id: _photos(1, cover: true)});
+      final pdf = await bytes(report, options: off);
+
+      expect(pdfVisibleText(pdf), isNot(contains('Photos')));
+      expect(pdfImageCount(pdf), 0);
+    });
+
+    test('cover in table and section, embedded once', () async {
+      final report = _report([
+        reg,
+      ]).withPhotos({reg.id: _photos(1, cover: true)});
+      final pdf = await bytes(report);
+
+      expect(pdfVisibleText(pdf), contains('Photos'));
+      expect(pdfImageCount(pdf), 1);
+    });
+
+    test('every photo is embedded', () async {
+      final report = _report([
+        reg,
+      ]).withPhotos({reg.id: _photos(3, cover: true)});
+
+      expect(pdfImageCount(await bytes(report)), 3);
+    });
+
+    test('+N more', () async {
+      final report = _report([
+        reg,
+      ]).withPhotos({reg.id: _photos(4, leftOut: 2)});
+
+      expect(pdfVisibleText(await bytes(report)), contains('+2 more'));
+    });
+
+    test('unavailable photo', () async {
+      final report = _report([
+        reg,
+      ]).withPhotos({reg.id: _photos(1, unavailable: 1)});
+      final out = pdfVisibleText(await bytes(report));
+
+      expect(out, contains('Not on this device'));
+      expect(
+        out,
+        contains('1 photo is not on this device and prints as an empty frame.'),
+      );
+    });
+
+    test('the unavailable note prints with prices hidden', () async {
+      const noPrices = InventoryReportOptions(showPrices: false);
+      final report = _report([
+        reg,
+      ], options: noPrices).withPhotos({reg.id: _photos(0, unavailable: 2)});
+      final out = pdfVisibleText(await bytes(report, options: noPrices));
+
+      expect(
+        out,
+        contains('2 photos are not on this device and print as empty frames.'),
+      );
+    });
+
+    test('no photos anywhere', () async {
+      final pdf = await bytes(_report([reg]));
+      final out = pdfVisibleText(pdf);
+
+      expect(out, isNot(contains('Photos')));
+      expect(out, isNot(contains('not on this device')));
+      expect(pdfImageCount(pdf), 0);
+    });
+
+    test('part photos', () async {
+      final hose = _item('Long hose', parent: reg.id, serial: 'H-77');
+      final report = _report([reg, hose]).withPhotos({hose.id: _photos(1)});
+      final out = pdfVisibleText(await bytes(report));
+      final section = out.substring(out.indexOf('Photos'));
+
+      expect(section, contains('Long hose'));
+      expect(section, contains('H-77'));
+      expect(section, isNot(contains('SN-4471')));
+    });
+
+    test('item heading carries make and serial', () async {
+      final report = _report([reg]).withPhotos({reg.id: _photos(1)});
+      final out = pdfVisibleText(await bytes(report));
+      final section = out.substring(out.indexOf('Photos'));
+
+      expect(section, contains('Primary regulator'));
+      expect(section, contains('Apeks XTX50'));
+      expect(section, contains('SN-4471'));
+    });
   });
 }

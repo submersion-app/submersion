@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'package:submersion/core/services/export/pdf/equipment_report_pdf_parts.dart';
 import 'package:submersion/core/services/export/pdf/equipment_report_pdf_service.dart';
+import 'package:submersion/core/services/export/pdf/inventory_photo_pdf_parts.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -27,6 +28,10 @@ class EquipmentInventoryPdfExportService
     final loc = settings.localization ?? PdfLocalization.english();
     final units = settings.units;
     final l10n = loc.l10n;
+    final images = InventoryPdfImages();
+    final unavailable = options.includePhotos
+        ? inventoryUnavailablePhotos(report)
+        : 0;
     final pdf = pw.Document(theme: await loadTheme(loc));
     pdf.addPage(
       pw.MultiPage(
@@ -60,14 +65,25 @@ class EquipmentInventoryPdfExportService
               _groupTitle(l10n, group),
               options.showPrices ? _subtotal(group) : null,
             ),
-            _table(l10n, report, group, options, units),
+            _table(l10n, report, group, options, units, images),
           ],
-          if (options.showPrices)
+          if (options.includePhotos)
+            ...inventoryPhotoSection(
+              l10n: l10n,
+              report: report,
+              groupTitle: (group) => _groupTitle(l10n, group),
+              images: images,
+            ),
+          if (options.showPrices || unavailable > 0)
             reportFootnote(
               [
-                l10n.equipmentReport_pdf_pricesNote,
-                if (report.unpricedCount > 0)
-                  l10n.equipmentReport_pdf_noPrice(report.unpricedCount),
+                if (options.showPrices) ...[
+                  l10n.equipmentReport_pdf_pricesNote,
+                  if (report.unpricedCount > 0)
+                    l10n.equipmentReport_pdf_noPrice(report.unpricedCount),
+                ],
+                if (unavailable > 0)
+                  l10n.equipmentReport_pdf_photosUnavailableNote(unavailable),
               ].join(' '),
             ),
         ],
@@ -95,42 +111,52 @@ class EquipmentInventoryPdfExportService
     InventoryGroup group,
     InventoryReportOptions options,
     UnitFormatter units,
-  ) => reportTable(
-    headers: [
-      l10n.equipmentReport_pdf_colItem,
-      l10n.equipmentReport_pdf_colSerial,
-      l10n.equipmentReport_pdf_colBought,
-      if (options.showPrices) l10n.equipmentReport_pdf_colPaid,
-    ],
-    columnWidths: {
-      0: const pw.FlexColumnWidth(4),
-      1: const pw.FlexColumnWidth(2),
-      2: const pw.FlexColumnWidth(1.5),
-      if (options.showPrices) 3: const pw.FlexColumnWidth(1.5),
-    },
-    endAligned: {if (options.showPrices) 3},
-    rows: [
-      for (final row in group.rows)
-        [
-          _itemCell(row),
-          reportCell(row.item.serialNumber ?? ''),
-          reportCell(
-            row.item.purchaseDate == null
-                ? ''
-                : units.formatDate(row.item.purchaseDate),
-          ),
-          if (options.showPrices)
+    InventoryPdfImages images,
+  ) {
+    // The cover column, when there is one, shifts the others along by one.
+    final first = options.includePhotos ? 1 : 0;
+    return reportTable(
+      headers: [
+        if (options.includePhotos) '',
+        l10n.equipmentReport_pdf_colItem,
+        l10n.equipmentReport_pdf_colSerial,
+        l10n.equipmentReport_pdf_colBought,
+        if (options.showPrices) l10n.equipmentReport_pdf_colPaid,
+      ],
+      columnWidths: {
+        if (options.includePhotos)
+          0: const pw.FixedColumnWidth(inventoryCoverColumnWidth),
+        first: const pw.FlexColumnWidth(4),
+        first + 1: const pw.FlexColumnWidth(2),
+        first + 2: const pw.FlexColumnWidth(1.5),
+        if (options.showPrices) first + 3: const pw.FlexColumnWidth(1.5),
+      },
+      endAligned: {if (options.showPrices) first + 3},
+      rows: [
+        for (final row in group.rows)
+          [
+            if (options.includePhotos)
+              inventoryCoverCell(report.photos[row.item.id], images),
+            _itemCell(row),
+            reportCell(row.item.serialNumber ?? ''),
             reportCell(
-              reportMoney(
-                row.item.purchasePrice,
-                row.item.purchaseCurrency,
-                report.fallbackCurrency,
-              ),
-              end: true,
+              row.item.purchaseDate == null
+                  ? ''
+                  : units.formatDate(row.item.purchaseDate),
             ),
-        ],
-    ],
-  );
+            if (options.showPrices)
+              reportCell(
+                reportMoney(
+                  row.item.purchasePrice,
+                  row.item.purchaseCurrency,
+                  report.fallbackCurrency,
+                ),
+                end: true,
+              ),
+          ],
+      ],
+    );
+  }
 
   /// The name, indented under its parent, with the brand and model an insurer
   /// will ask for on a second line.

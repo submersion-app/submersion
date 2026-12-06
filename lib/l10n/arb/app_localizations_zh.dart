@@ -17908,6 +17908,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_export_progress_inventory => '正在生成清单...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return '正在添加照片（$done/$total）…';
+  }
+
+  @override
   String get settings_export_success_inventory => '清单已导出';
 
   @override
@@ -17945,6 +17950,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => '用于海关清单时请关闭';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => '包含照片';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp => '列表中显示每件装备的封面，之后列出其照片';
 
   @override
   String get equipmentReport_sheet_gear => '装备';
@@ -18020,6 +18031,28 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 件物品没有价格。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => '照片';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => '不在此设备上';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '另外 $count 张';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片不在此设备上，将打印为空白框。',
+      one: '$count 张照片不在此设备上，将打印为空白框。',
     );
     return '$_temp0';
   }

@@ -19174,6 +19174,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_export_progress_inventory => 'جارٍ إنشاء الجرد...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'جارٍ إضافة الصور ($done من $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'تم تصدير الجرد';
 
   @override
@@ -19212,6 +19217,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => 'أوقفه لقائمة الجمارك';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'تضمين الصور';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'غلاف كل عنصر في القائمة ثم صوره';
 
   @override
   String get equipmentReport_sheet_gear => 'المعدات';
@@ -19296,6 +19308,31 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$count عناصر بلا سعر.',
       two: '$count عنصران بلا سعر.',
       one: '$count عنصر بلا سعر.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'الصور';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'ليست على هذا الجهاز';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count أخرى';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صورة ليست على هذا الجهاز وتُطبع كإطارات فارغة.',
+      many: '$count صورة ليست على هذا الجهاز وتُطبع كإطارات فارغة.',
+      few: '$count صور ليست على هذا الجهاز وتُطبع كإطارات فارغة.',
+      two: '$count صورتان ليستا على هذا الجهاز وتُطبعان كإطارين فارغين.',
+      one: '$count صورة ليست على هذا الجهاز وتُطبع كإطار فارغ.',
     );
     return '$_temp0';
   }

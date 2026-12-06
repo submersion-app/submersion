@@ -18717,6 +18717,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_export_progress_inventory => 'Inventaris maken...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Foto\'s toevoegen ($done van $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Inventaris geëxporteerd';
 
   @override
@@ -18757,6 +18762,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get equipmentReport_sheet_showPricesHelp =>
       'Uitzetten voor een douanelijst';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Foto\'s opnemen';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'De omslagfoto van elk item in de lijst en daarna de foto\'s';
 
   @override
   String get equipmentReport_sheet_gear => 'Uitrusting';
@@ -18835,6 +18847,30 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: '$count items hebben geen prijs.',
       one: '$count item heeft geen prijs.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'Foto\'s';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'Niet op dit apparaat';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count meer';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count foto\'s staan niet op dit apparaat en worden als lege kaders afgedrukt.',
+      one:
+          '$count foto staat niet op dit apparaat en wordt als leeg kader afgedrukt.',
     );
     return '$_temp0';
   }
