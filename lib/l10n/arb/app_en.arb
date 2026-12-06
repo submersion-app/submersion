@@ -3029,7 +3029,6 @@
   "certifications_edit_photo_chooseFromGallery": "Choose from Gallery",
   "certifications_edit_photo_removeTooltip": "Remove {label} photo",
   "certifications_edit_photo_takePhoto": "Take Photo",
-  "certifications_edit_snackBar_errorPhoto": "Error picking photo: {error}",
   "certifications_edit_validation_certificationOrTitleRequired": "Choose a certification or enter a title",
   "certifications_list_button_retry": "Retry",
   "certifications_list_empty_button": "Add Your First Certification",
@@ -3195,13 +3194,6 @@
   "@certifications_edit_photo_removeTooltip": {
     "placeholders": {
       "label": {
-        "type": "Object"
-      }
-    }
-  },
-  "@certifications_edit_snackBar_errorPhoto": {
-    "placeholders": {
-      "error": {
         "type": "Object"
       }
     }

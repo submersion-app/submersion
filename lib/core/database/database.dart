@@ -1986,9 +1986,13 @@ class AppDatabase extends _$AppDatabase {
     // (issue #1744). Nullable, no backfill; the floor does not move.
     // Numbered 417: main holds 416.
     417,
+    // v419: a source's duration that still holds a bottom time becomes the
+    // runtime its entry and exit span (issue #5325). Data only; the floor
+    // does not move. Numbered 419: open work (#5403, #5417) claims 418.
+    419,
     // v420: diver_settings.dive_type_order, each diver's own order of dive
     // types (issue #5418). Additive nullable column, no backfill; the floor
-    // does not move. Numbered 420: open work claims 418 and 419.
+    // does not move. Numbered 420: main holds 419 and open work claims 418.
     420,
   ];
 

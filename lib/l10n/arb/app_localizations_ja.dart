@@ -4788,11 +4788,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => '写真を撮る';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return '写真の選択中にエラーが発生しました：$error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       '認定を選択するか、名称を入力してください';
 

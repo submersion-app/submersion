@@ -1316,7 +1316,6 @@
   "certifications_edit_photo_chooseFromGallery": "Válasszon a galériából",
   "certifications_edit_photo_removeTooltip": "{label} fotó eltávolítása",
   "certifications_edit_photo_takePhoto": "Fotó készítése",
-  "certifications_edit_snackBar_errorPhoto": "Hiba a fotó kiválasztásakor: {error}",
   "certifications_edit_validation_certificationOrTitleRequired": "Válasszon képesítést, vagy adjon meg egy címet",
   "certifications_list_button_retry": "Újrapróba",
   "certifications_list_empty_button": "Adja hozzá az első tanúsítványt",

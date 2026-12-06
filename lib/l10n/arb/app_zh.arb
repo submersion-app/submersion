@@ -1396,7 +1396,6 @@
   "certifications_edit_photo_chooseFromGallery": "从相册选择",
   "certifications_edit_photo_removeTooltip": "移除{label}照片",
   "certifications_edit_photo_takePhoto": "拍照",
-  "certifications_edit_snackBar_errorPhoto": "选择照片出错：{error}",
   "certifications_edit_validation_certificationOrTitleRequired": "请选择证书或输入标题",
   "certifications_list_button_retry": "重试",
   "certifications_list_empty_button": "添加您的第一个证书",

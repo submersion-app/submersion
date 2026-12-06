@@ -4698,11 +4698,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => '拍照';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return '选择照片出错：$error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       '请选择证书或输入标题';
 
