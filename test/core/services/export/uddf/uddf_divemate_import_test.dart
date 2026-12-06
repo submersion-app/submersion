@@ -211,6 +211,24 @@ void main() {
       final doc = XmlDocument.parse(dialect.normalizeXml(tenScale));
       expect(doc.findAllElements('ratingvalue').first.innerText, '7');
     });
+
+    test('leaves a whole file alone once one rating is above 5', () {
+      // A 4 beside a 7 is on the 1 to 10 scale too, so it is not doubled.
+      final tenScale = _diveMateUddf
+          .replaceFirst(
+            '<ratingvalue>4</ratingvalue>',
+            '<ratingvalue>7</ratingvalue>',
+          )
+          .replaceFirst(
+            '<ratingvalue>0</ratingvalue>',
+            '<ratingvalue>4</ratingvalue>',
+          );
+      final doc = XmlDocument.parse(dialect.normalizeXml(tenScale));
+      expect(doc.findAllElements('ratingvalue').map((e) => e.innerText), [
+        '7',
+        '4',
+      ]);
+    });
   });
 
   group('UddfNormalizer', () {

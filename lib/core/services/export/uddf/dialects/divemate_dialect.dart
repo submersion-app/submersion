@@ -19,7 +19,8 @@ import 'package:submersion/core/utils/dive_rating_scale.dart';
 ///    writes it, rather than being a direct child of `<site>`.
 /// 3. `<ratingvalue>` holds DiveMate's own 0 to 5 star count rather than
 ///    UDDF's 1 to 10, so the parser halved every rating (#5436). Each value
-///    from 1 to 5 is doubled onto the UDDF scale; 0 stays "not rated".
+///    from 1 to 5 is doubled onto the UDDF scale; 0 stays "not rated". A file
+///    with any value above 5 is already on the UDDF scale and is left alone.
 class DiveMateDialect extends UddfDialect {
   // <generator> is a direct child of the root, so only the root's children
   // are searched rather than every waypoint in the file. A contains match
@@ -40,15 +41,22 @@ class DiveMateDialect extends UddfDialect {
     return doc.toXmlString();
   }
 
-  // Doubles each star count onto the UDDF 1 to 10 scale. A value above 5
-  // cannot be a DiveMate star count, so it is left for the parser to read as
-  // UDDF already does.
+  // Doubles each star count onto the UDDF 1 to 10 scale. The scale is
+  // decided per file: a single value above 5 cannot be a star count, so the
+  // whole file is taken to be on the UDDF scale already and left as it is,
+  // rather than doubling its low values and keeping its high ones.
   void _rescaleRatings(XmlDocument doc) {
-    for (final value in doc.findAllElements('ratingvalue')) {
-      final stars = int.tryParse(value.innerText.trim());
-      if (stars == null || stars < 1 || stars > DiveRatingScale.maxStars)
-        continue;
-      value.innerText = '${stars * 2}';
+    final values = [
+      for (final element in doc.findAllElements('ratingvalue'))
+        (element, int.tryParse(element.innerText.trim())),
+    ];
+    final onUddfScale = values.any(
+      (v) => v.$2 != null && v.$2! > DiveRatingScale.maxStars,
+    );
+    if (onUddfScale) return;
+    for (final (element, stars) in values) {
+      if (stars == null || stars < 1) continue;
+      element.innerText = '${stars * 2}';
     }
   }
 

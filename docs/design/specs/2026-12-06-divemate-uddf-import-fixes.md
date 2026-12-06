@@ -57,6 +57,18 @@ its bytes instead of a path (the batch parser already reads `bytes` first).
   Submersion export from before the generator was written, and the existing
   round-trip test (`uddf_placeholder_site_name_test.dart`, "two named sites
   sharing a name and a spot are kept apart") pins exactly that case.
+- **For another app's UDDF, a name alone never folds two sites.** The
+  generic rule folds a same-named entry with no position unless the two
+  state different places; for UDDF that would merge two resorts' "House
+  Reef" written without GPS. UDDF passes `foldSameNameWithoutPosition:
+  false`, so only agreeing positions fold. Cost: a DiveMate site written
+  once without coordinates stays its own site.
+- **Rating scale decided per file.** Doubling each value from 1 to 5 alone
+  would mix scales in a file that also holds a 7. One value above 5 marks the
+  whole file as already on the UDDF scale.
+- **Suunto hand-off on the web reads the pick's bytes.** The triage filtered
+  Suunto files by path, which a browser pick never has, so the in-memory
+  batch would have hit the same dead end there.
 - **Shop and next service date of a `<tank>` are not imported.** Equipment
   has no field for either; inventing one is out of scope.
 - **Web picks read in memory, not streamed.** The browser hands the file

@@ -225,6 +225,20 @@ void main() {
       expect(result.sites, hasLength(2));
     });
 
+    test('stay apart when another app gave one of them no position', () async {
+      // Two resorts can both have a "House Reef"; a name alone is no proof.
+      final result = await parse(
+        [
+          site('s1', name: 'House Reef', lat: 19.5, lon: -155.9),
+          site('s2', name: 'House Reef'),
+        ].join(),
+        twoDives,
+        generator: 'DiveMate',
+      );
+
+      expect(result.sites, hasLength(2));
+    });
+
     test('stay apart when Submersion wrote them', () async {
       final result = await parse(twoSites, twoDives, generator: 'Submersion');
 

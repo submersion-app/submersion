@@ -102,7 +102,9 @@ class UddfFullImportService {
         ?.getElement('name')
         ?.innerText
         .trim();
-    return name != null && name.isNotEmpty && name != 'Submersion';
+    return name != null &&
+        name.isNotEmpty &&
+        !UddfImportParsers.writtenBySubmersion(uddfElement);
   }
 
   static final _logger = LoggerService.forClass(UddfFullImportService);
@@ -192,6 +194,7 @@ class UddfFullImportService {
       rawSites,
       foldSameName: _writtenByAnotherApp(uddfElement),
       sameNameFoldMeters: sameSpotMeters,
+      foldSameNameWithoutPosition: false,
     );
     final sites = folded.sites;
     final siteMap = <String, Map<String, dynamic>>{

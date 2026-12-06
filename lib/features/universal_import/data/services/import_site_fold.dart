@@ -49,11 +49,14 @@ const double _unnamedFoldMeters = 100;
 ///
 /// [sameNameFoldMeters] is how far apart two same-named entries may be and
 /// still fold. UDDF from another app passes [sameSpotMeters]: DiveMate writes
-/// a site per dive, repeating name and position exactly (#5437).
+/// a site per dive, repeating name and position exactly (#5437). It also
+/// passes false for [foldSameNameWithoutPosition], so only two positions that
+/// agree can make two sites one; a name alone never does.
 FoldedSites foldImportSites(
   List<Map<String, dynamic>> raw, {
   bool foldSameName = true,
   double sameNameFoldMeters = _sameNameFoldMeters,
+  bool foldSameNameWithoutPosition = true,
 }) {
   final aliases = <String, String>{};
   final survivors = <_Survivor>[];
@@ -64,7 +67,13 @@ FoldedSites foldImportSites(
     final name = _normalizedName(raw[i]['name'] as String?);
     if (name == null) continue;
     final host = foldSameName
-        ? _findSameName(survivors, name, raw[i], sameNameFoldMeters)
+        ? _findSameName(
+            survivors,
+            name,
+            raw[i],
+            sameNameFoldMeters,
+            withoutPosition: foldSameNameWithoutPosition,
+          )
         : null;
     if (host == null) {
       // Copy: _absorb writes into the survivor, and the caller's maps must
@@ -158,8 +167,9 @@ _Survivor? _findSameName(
   List<_Survivor> survivors,
   String name,
   Map<String, dynamic> candidate,
-  double maxMeters,
-) {
+  double maxMeters, {
+  required bool withoutPosition,
+}) {
   final point = _pointOf(candidate);
   for (final survivor in survivors) {
     if (survivor.normalizedName != name) continue;
@@ -169,6 +179,7 @@ _Survivor? _findSameName(
     // that agree outrank that: a region looked up from a drifting fix can
     // differ across one reef.
     if (point == null || hostPoint == null) {
+      if (!withoutPosition) continue;
       if (ImportSiteLocation.placesConflict(survivor.site, candidate)) continue;
       return survivor;
     }
