@@ -98,7 +98,10 @@ class ReparseBatchService {
   ReparseBatchService(
     this._reparse, {
     void Function(List<String> diveIds)? scheduleRefresh,
-  }) : _scheduleRefresh = scheduleRefresh ?? _scheduleDerivedRefresh;
+    Future<void> Function(List<String> diveIds)? registerTransmitters,
+  }) : _scheduleRefresh = scheduleRefresh ?? _scheduleDerivedRefresh,
+       _registerTransmitters =
+           registerTransmitters ?? registerTransmittersForDives;
 
   static final _log = LoggerService.forClass(ReparseBatchService);
 
@@ -107,6 +110,10 @@ class ReparseBatchService {
   /// Queues the data computed from a dive's profile strands for the dives a
   /// run rewrote. Injected in tests.
   final void Function(List<String> diveIds) _scheduleRefresh;
+
+  /// Gives a serial a re-parse read its Transmitter item (#3676). Injected
+  /// in tests.
+  final Future<void> Function(List<String> diveIds) _registerTransmitters;
 
   static void _scheduleDerivedRefresh(List<String> diveIds) {
     scheduleSensorSummaryRefresh(diveIds);
@@ -419,15 +426,25 @@ class ReparseBatchService {
     // item (#3676). After the dive's commit, since registration is
     // best-effort and never fails the dive, but filed under the same
     // operation, so Undo takes the item back with the re-parse. Its own
-    // transaction keeps another writer out of that operation.
-    await _db.transaction(
-      () => ChangeLogScope.bulk(
-        _db,
-        label: ChangeLogLabels.reparse,
-        reopenId: result.operationId,
-        body: () => registerTransmittersForDives([diveId]),
-      ),
-    );
+    // transaction keeps another writer out of that operation. The dive has
+    // committed, so a failure here (a reopen it cannot find, a database
+    // fault) is logged, never reported as the dive's, nor let stop the run.
+    try {
+      await _db.transaction(
+        () => ChangeLogScope.bulk(
+          _db,
+          label: ChangeLogLabels.reparse,
+          reopenId: result.operationId,
+          body: () => _registerTransmitters([diveId]),
+        ),
+      );
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Registering transmitters after re-parsing dive $diveId failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
     return result;
   }
 

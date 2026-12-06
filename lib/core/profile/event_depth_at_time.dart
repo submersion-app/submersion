@@ -1,7 +1,7 @@
-/// Find the depth at a given timestamp by interpolating between profile
-/// points.
-///
-/// Returns the depth of the closest point, or null if no points exist.
+/// The depth at [timestamp] in [points]: a point's own depth when one is at
+/// [timestamp], else interpolated between the points either side of it, or
+/// the nearest point's depth when [timestamp] lies past either end. Null
+/// when there are no points.
 double? eventDepthAtTime<T>(
   List<T> points,
   int timestamp, {
@@ -31,10 +31,10 @@ double? eventDepthAtTime<T>(
     return depth(after);
   }
 
-  // Interpolate between the two points
+  // Interpolate between the two points. Neither is at [timestamp] here, so
+  // [before] is strictly earlier than [after] and the span is never zero.
   if (before != null && after != null) {
     final timeDelta = time(after) - time(before);
-    if (timeDelta == 0) return depth(before);
     final fraction = (timestamp - time(before)) / timeDelta;
     return depth(before) + (depth(after) - depth(before)) * fraction;
   }
