@@ -4919,11 +4919,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'Take Photo';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Error picking photo: $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'Choose a certification or enter a title';
 
@@ -14074,13 +14069,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveTypes_builtIn => 'Built-in';
 
   @override
-  String get diveTypes_builtInHeader => 'Built-in Dive Types';
-
-  @override
   String get diveTypes_custom => 'Custom';
-
-  @override
-  String get diveTypes_customHeader => 'Custom Dive Types';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14164,6 +14153,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return 'Updated \"$name\"';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'Reorder $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Reset to alphabetical';
+
+  @override
+  String get diveTypes_order_resetDone => 'Dive types sorted alphabetically';
+
+  @override
+  String get diveTypes_order_undo => 'Undo';
 
   @override
   String get divelogsImport_fetch_button => 'Fetch Logbook';
@@ -44542,6 +44545,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'Naked';
+
+  @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
 
   @override
@@ -64286,6 +64292,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favorite dive types';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder => 'Dive type order';
 
   @override
   String get backup_restore_copyInOtherAccount =>

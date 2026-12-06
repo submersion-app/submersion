@@ -271,9 +271,14 @@ class EquipmentAttributeFormSection extends StatelessWidget {
         );
 
       case AttributeKind.choice:
+        // A stored value this type does not list (an SPG's `naked` mount
+        // kept through a change to a computer, issue #1808, or an imported
+        // word) shows as no value: the dropdown asserts on a value it has
+        // no item for.
+        final chosen = current?.valueText;
         return DropdownButtonFormField<String?>(
           key: fieldKey,
-          initialValue: current?.valueText,
+          initialValue: def.choiceKeys.contains(chosen) ? chosen : null,
           decoration: InputDecoration(labelText: label),
           items: [
             DropdownMenuItem<String?>(

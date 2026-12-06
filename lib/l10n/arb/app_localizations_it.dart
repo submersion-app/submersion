@@ -4993,11 +4993,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'Scatta foto';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Errore nella selezione della foto: $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'Scegli una certificazione o inserisci un titolo';
 
@@ -14285,13 +14280,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveTypes_builtIn => 'Predefiniti';
 
   @override
-  String get diveTypes_builtInHeader => 'Tipi di Immersione Predefiniti';
-
-  @override
   String get diveTypes_custom => 'Personalizzati';
-
-  @override
-  String get diveTypes_customHeader => 'Tipi di Immersione Personalizzati';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14375,6 +14364,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" aggiornato';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'Riordina $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Ripristina ordine alfabetico';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Tipi di immersione in ordine alfabetico';
+
+  @override
+  String get diveTypes_order_undo => 'Annulla';
 
   @override
   String get divelogsImport_fetch_button => 'Scarica il diario';
@@ -45286,6 +45290,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'Nudo';
+
+  @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
 
   @override
@@ -65286,6 +65293,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Tipi di immersione preferiti';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Ordine dei tipi di immersione';
 
   @override
   String get backup_restore_copyInOtherAccount =>

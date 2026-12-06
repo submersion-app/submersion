@@ -4990,11 +4990,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'Foto aufnehmen';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Fehler beim Auswählen des Fotos: $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'Wähle eine Zertifizierung oder gib einen Titel ein';
 
@@ -14279,13 +14274,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveTypes_builtIn => 'Integriert';
 
   @override
-  String get diveTypes_builtInHeader => 'Integrierte Tauchgangstypen';
-
-  @override
   String get diveTypes_custom => 'Benutzerdefiniert';
-
-  @override
-  String get diveTypes_customHeader => 'Benutzerdefinierte Tauchgangstypen';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14369,6 +14358,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" aktualisiert';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$name verschieben';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Alphabetisch zurücksetzen';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Tauchgangstypen alphabetisch sortiert';
+
+  @override
+  String get diveTypes_order_undo => 'Rückgängig';
 
   @override
   String get divelogsImport_fetch_button => 'Logbuch abrufen';
@@ -45184,6 +45188,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'Nackt';
+
+  @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
 
   @override
@@ -65138,6 +65145,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Favorisierte Tauchgangstypen';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Reihenfolge der Tauchgangstypen';
 
   @override
   String get backup_restore_copyInOtherAccount =>

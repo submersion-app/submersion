@@ -366,6 +366,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'dive_detail_sections': 'Dive detail section order and visibility, JSON array',
     'dive_list_sort': 'how the diver left each list, so it comes back the same way',
     'dive_list_view_mode': 'Dive list view mode',
+    'dive_type_order': 'this diver\'s own order of dive types, a JSON list of ids',
     'downloads_follow_computer_owner': 'Whether a dive computer download defaults to the computer\'s owner when that is another profile',
     'equipment_arrangement': 'the gear arrangement as JSON, moved here from the app-wide `equipment_arrangement` settings key',
     'equipment_collapsed_groups': 'the Equipment page\'s folded group keys, a JSON list',
