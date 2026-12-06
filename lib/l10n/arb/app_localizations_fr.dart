@@ -71242,7 +71242,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString n\'ont pas pu être téléchargés',
-      one: '1 n\'a pas pu être téléchargé',
+      one: '$countString n\'a pas pu être téléchargé',
     );
     return '$_temp0';
   }
@@ -71286,7 +71286,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Supprime $countString copies, $size, de cet appareil. Elles restent dans $store.',
-      one: 'Supprime 1 copie, $size, de cet appareil. Elle reste dans $store.',
+      one:
+          'Supprime $countString copie, $size, de cet appareil. Elle reste dans $store.',
     );
     return '$_temp0';
   }

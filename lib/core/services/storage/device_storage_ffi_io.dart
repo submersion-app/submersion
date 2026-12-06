@@ -1,7 +1,8 @@
 import 'dart:ffi';
-import 'dart:io';
 
 import 'package:ffi/ffi.dart';
+
+import 'package:submersion/core/platform/host_platform.dart';
 
 /// Free and total bytes of the volume holding [path], or null when this
 /// platform has no FFI reader or the call fails.
@@ -12,8 +13,8 @@ import 'package:ffi/ffi.dart';
 /// a plain `statvfs` would miss.
 ({int free, int total})? readFfiSpace(String path) {
   try {
-    if (Platform.isLinux) return _linux(path);
-    if (Platform.isWindows) return _windows(path);
+    if (HostPlatform.isLinux) return _linux(path);
+    if (HostPlatform.isWindows) return _windows(path);
   } on Object {
     return null;
   }

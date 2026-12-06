@@ -20618,7 +20618,7 @@
   "settings_offline_errorTransient": "Keine Verbindung. Später neuer Versuch.",
   "settings_offline_remove": "Offline-Kopien entfernen",
   "settings_offline_removeConfirmTitle": "Offline-Kopien entfernen?",
-  "settings_offline_removeBody": "{count, plural, =1{Entfernt 1 Kopie, {size}, von diesem Gerät. Sie bleibt in {store}.} other{Entfernt {count} Kopien, {size}, von diesem Gerät. Sie bleiben in {store}.}}",
+  "settings_offline_removeBody": "{count, plural, =1{Entfernt {count} Kopie, {size}, von diesem Gerät. In {store} bleibt sie erhalten.} other{Entfernt {count} Kopien, {size}, von diesem Gerät. In {store} bleiben sie erhalten.}}",
   "settings_offline_offVideosTitle": "Gespeicherte Videos entfernen?",
   "settings_offline_offPhotosTitle": "Gespeicherte Fotos entfernen?",
   "settings_offline_removeAction": "Entfernen",

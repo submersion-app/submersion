@@ -7,6 +7,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/media_store/data/kept_copy_failures_repository.dart';
 import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
+import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Opens the list of offline copies that could not be downloaded.
@@ -14,6 +15,7 @@ Future<void> showOfflineCopiesFailures(BuildContext context) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (context) => const OfflineCopiesFailuresSheet(),
     );
@@ -101,14 +103,21 @@ class _FailureTile extends ConsumerWidget {
     return ListTile(
       leading: const Icon(Icons.error_outline),
       title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        taken == null
-            ? reason
-            : '${ref.watch(unitFormatterProvider).formatDate(taken)}, $reason',
-      ),
-      trailing: TextButton(
-        onPressed: () => _retry(ref, failure.contentHash),
-        child: Text(l10n.settings_offline_retry),
+      subtitle: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            taken == null
+                ? reason
+                : '${ref.watch(unitFormatterProvider).formatDate(taken)}, '
+                      '$reason',
+          ),
+          TileSubtitleAction(
+            label: l10n.settings_offline_retry,
+            onPressed: () => _retry(ref, failure.contentHash),
+          ),
+        ],
       ),
     );
   }

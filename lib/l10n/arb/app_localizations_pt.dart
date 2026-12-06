@@ -71075,7 +71075,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString não foram transferidos',
-      one: '1 não foi transferido',
+      one: '$countString não foi transferido',
     );
     return '$_temp0';
   }
@@ -71117,8 +71117,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Remove $countString cópias, $size, deste dispositivo. Elas continuam em $store.',
-      one: 'Remove 1 cópia, $size, deste dispositivo. Ela continua em $store.',
+          'Remove $countString cópias, $size, deste dispositivo. Elas permanecem em $store.',
+      one:
+          'Remove $countString cópia, $size, deste dispositivo. Ela permanece em $store.',
     );
     return '$_temp0';
   }

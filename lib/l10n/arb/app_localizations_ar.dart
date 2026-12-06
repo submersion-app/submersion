@@ -72258,6 +72258,9 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'تعذّر تنزيل $countString عنصر',
+      many: 'تعذّر تنزيل $countString عنصرًا',
+      few: 'تعذّر تنزيل $countString عناصر',
+      two: 'تعذّر تنزيل عنصرين',
       one: 'تعذّر تنزيل عنصر واحد',
     );
     return '$_temp0';
@@ -72298,6 +72301,9 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'يزيل $countString نسخة، $size، من هذا الجهاز. تبقى في $store.',
+      many: 'يزيل $countString نسخة، $size، من هذا الجهاز. تبقى في $store.',
+      few: 'يزيل $countString نسخ، $size، من هذا الجهاز. تبقى في $store.',
+      two: 'يزيل نسختين، $size، من هذا الجهاز. تبقيان في $store.',
       one: 'يزيل نسخة واحدة، $size، من هذا الجهاز. تبقى في $store.',
     );
     return '$_temp0';

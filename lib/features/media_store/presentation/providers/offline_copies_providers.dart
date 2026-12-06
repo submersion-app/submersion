@@ -169,10 +169,14 @@ final offlineCopiesRuntimeWatchProvider = Provider<void>((ref) {
 
 /// The media row a failed offline copy was recorded for, to name it in the
 /// failures list.
-final offlineFailureItemProvider = FutureProvider.family<MediaItem?, String>(
-  (ref, mediaId) => ref.read(mediaRepositoryProvider).getMediaById(mediaId),
-  isAutoDispose: true,
-);
+final offlineFailureItemProvider = FutureProvider.family<MediaItem?, String>((
+  ref,
+  mediaId,
+) {
+  final repository = ref.watch(mediaRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchMediaChanges());
+  return repository.getMediaById(mediaId);
+}, isAutoDispose: true);
 
 /// Counts and sizes for the Offline page and its row, recomputed when an
 /// item starts or finishes and when the failures change.

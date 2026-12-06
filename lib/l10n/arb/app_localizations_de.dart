@@ -71002,8 +71002,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Entfernt $countString Kopien, $size, von diesem Gerät. Sie bleiben in $store.',
-      one: 'Entfernt 1 Kopie, $size, von diesem Gerät. Sie bleibt in $store.',
+          'Entfernt $countString Kopien, $size, von diesem Gerät. In $store bleiben sie erhalten.',
+      one:
+          'Entfernt $countString Kopie, $size, von diesem Gerät. In $store bleibt sie erhalten.',
     );
     return '$_temp0';
   }
