@@ -103,22 +103,70 @@ class HealthExportRunner {
           workoutUuid: uuid,
           syncVersion: version,
           exportedAt: _clock().toUtc(),
+          diverId: facts.diverId,
         ),
       );
       return HealthExportOutcome.saved;
     } on HealthExportException catch (e) {
-      _log.warning('Apple Health refused dive $diveId: $e');
-      return e.code == 'notAuthorized'
-          ? HealthExportOutcome.denied
-          : HealthExportOutcome.failed;
+      return _refused(diveId, e);
     } catch (e, stackTrace) {
-      _log.error(
-        'Could not save dive $diveId to Apple Health',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      return HealthExportOutcome.failed;
+      return _crashed(diveId, e, stackTrace);
     }
+  }
+
+  /// Versions of saved dives that [releaseIfUnheld] found still fit for
+  /// Health, so a dive edited while saving is off is loaded once per
+  /// version, not on every sweep.
+  final _stillHeld = <String, int>{};
+
+  /// With saving off: deletes the workout saved for [diveId] if Health must
+  /// no longer hold it (planned, a draft, merged with the diver's Apple
+  /// Watch recording, or moved to another diver), and never saves anything.
+  /// A dive edited since it was saved keeps its earlier workout.
+  Future<HealthExportOutcome> releaseIfUnheld(String diveId) async {
+    try {
+      final record = _records.recordFor(diveId);
+      if (record == null) return HealthExportOutcome.upToDate;
+      if (!await _service.isAvailable()) return HealthExportOutcome.unavailable;
+      final facts = await _loadFacts(diveId);
+      if (facts == null) return HealthExportOutcome.failed;
+      final version = facts.syncVersion;
+      final movedDiver =
+          record.diverId != null && facts.diverId != record.diverId;
+      if (facts.recordedByAppleWatch || movedDiver) {
+        return await _drop(diveId, version);
+      }
+      if (record.syncVersion >= version || _stillHeld[diveId] == version) {
+        return HealthExportOutcome.upToDate;
+      }
+      final dive = await _loadDive(diveId);
+      if (dive == null) return HealthExportOutcome.failed;
+      if (_mapper.map(dive, syncVersion: version) == null) {
+        return await _drop(diveId, version);
+      }
+      _stillHeld[diveId] = version;
+      return HealthExportOutcome.upToDate;
+    } on HealthExportException catch (e) {
+      return _refused(diveId, e);
+    } catch (e, stackTrace) {
+      return _crashed(diveId, e, stackTrace);
+    }
+  }
+
+  HealthExportOutcome _refused(String diveId, HealthExportException e) {
+    _log.warning('Apple Health refused dive $diveId: $e');
+    return e.code == 'notAuthorized'
+        ? HealthExportOutcome.denied
+        : HealthExportOutcome.failed;
+  }
+
+  HealthExportOutcome _crashed(String diveId, Object e, StackTrace stackTrace) {
+    _log.error(
+      'Could not save dive $diveId to Apple Health',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return HealthExportOutcome.failed;
   }
 
   /// Notes [diveId] at [version] as a dive Health must not hold, first

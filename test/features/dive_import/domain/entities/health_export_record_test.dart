@@ -19,4 +19,27 @@ void main() {
     expect(copy.exportedAt, DateTime.utc(2024));
     expect(record.copyWith(), record);
   });
+
+  test('keeps the diver it was saved for, across a round trip', () {
+    final record = HealthExportRecord(
+      diveId: 'd1',
+      workoutUuid: 'w1',
+      syncVersion: 1,
+      exportedAt: DateTime.utc(2024),
+      diverId: 'ann',
+    );
+
+    expect(HealthExportRecord.fromJson('d1', record.toJson()), record);
+    expect(record.copyWith(syncVersion: 2).diverId, 'ann');
+  });
+
+  test('reads an entry saved without a diver', () {
+    final record = HealthExportRecord.fromJson('d1', {
+      'workoutUuid': 'w1',
+      'syncVersion': 1,
+      'exportedAt': 0,
+    });
+
+    expect(record!.diverId, isNull);
+  });
 }

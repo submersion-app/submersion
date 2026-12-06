@@ -71,8 +71,9 @@ class HealthExportSweep {
   final Future<Set<String>> Function(Iterable<String>) _existingDiveIds;
 
   /// Sweeps for [diverId]'s dives from [since] (a wall-clock-UTC value). With
-  /// no diver, only deleted dives are taken out of Health. [onProgress] hears
-  /// how many of the dives to save are done.
+  /// no diver (the switch is off) nothing is saved, but saved dives that were
+  /// deleted, or that Health must no longer hold, are still taken out of
+  /// Health. [onProgress] hears how many of the dives to save are done.
   Future<HealthExportSweepResult> run({
     String? diverId,
     DateTime? since,
@@ -96,7 +97,7 @@ class HealthExportSweep {
   }) async {
     final (:removed, :existing) = await _removeDeleted();
     if (diverId == null || since == null) {
-      return HealthExportSweepResult(removed: removed);
+      return _releaseUnheld(existing, removed: removed);
     }
     if (!await _service.canSave()) {
       return HealthExportSweepResult(removed: removed, notAllowed: true);
@@ -140,6 +141,35 @@ class HealthExportSweep {
       onProgress?.call(index + 1, due.length);
     }
     return result();
+  }
+
+  /// With the switch off: checks each saved dive still in the log, and
+  /// deletes the workout of any Health must no longer hold. A denial stops
+  /// the sweep, as it would a save.
+  Future<HealthExportSweepResult> _releaseUnheld(
+    Set<String> existing, {
+    required int removed,
+  }) async {
+    var dropped = 0, failed = 0;
+    for (final id in _records.all().keys.where(existing.contains).toList()) {
+      switch (await _runner.releaseIfUnheld(id)) {
+        case HealthExportOutcome.removed:
+          dropped++;
+        case HealthExportOutcome.denied:
+          return HealthExportSweepResult(
+            removed: removed + dropped,
+            failed: failed,
+            notAllowed: true,
+          );
+        case HealthExportOutcome.unavailable || HealthExportOutcome.failed:
+          failed++;
+        case HealthExportOutcome.saved ||
+            HealthExportOutcome.upToDate ||
+            HealthExportOutcome.notExportable:
+          break;
+      }
+    }
+    return HealthExportSweepResult(removed: removed + dropped, failed: failed);
   }
 
   /// Whether [candidate] changed since it was saved, or since it was found

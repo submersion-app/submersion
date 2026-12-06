@@ -51,6 +51,18 @@ void main() {
     );
   });
 
+  test('records the diver the dive was saved for', () async {
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 100,
+      recordedByAppleWatch: false,
+      diverId: 'ann',
+    );
+
+    await runner.exportDive('d1');
+
+    expect(records.recordFor('d1')!.diverId, 'ann');
+  });
+
   test('saves a dive and records the workout', () async {
     expect(await runner.exportDive('d1'), HealthExportOutcome.saved);
 

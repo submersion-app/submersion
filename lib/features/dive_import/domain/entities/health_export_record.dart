@@ -13,6 +13,7 @@ class HealthExportRecord extends Equatable {
     required this.workoutUuid,
     required this.syncVersion,
     required this.exportedAt,
+    this.diverId,
   });
 
   final String diveId;
@@ -22,22 +23,30 @@ class HealthExportRecord extends Equatable {
   final int syncVersion;
   final DateTime exportedAt;
 
+  /// The diver the dive belonged to when it was saved, so a sweep with the
+  /// switch off can still tell that it moved to another diver. Null for an
+  /// entry saved before this was kept.
+  final String? diverId;
+
   HealthExportRecord copyWith({
     String? diveId,
     String? workoutUuid,
     int? syncVersion,
     DateTime? exportedAt,
+    String? diverId,
   }) => HealthExportRecord(
     diveId: diveId ?? this.diveId,
     workoutUuid: workoutUuid ?? this.workoutUuid,
     syncVersion: syncVersion ?? this.syncVersion,
     exportedAt: exportedAt ?? this.exportedAt,
+    diverId: diverId ?? this.diverId,
   );
 
   Map<String, Object> toJson() => {
     'workoutUuid': workoutUuid,
     'syncVersion': syncVersion,
     'exportedAt': exportedAt.millisecondsSinceEpoch,
+    'diverId': ?diverId,
   };
 
   /// Null for an entry this build cannot read.
@@ -46,15 +55,23 @@ class HealthExportRecord extends Equatable {
     final uuid = json['workoutUuid'];
     final version = json['syncVersion'];
     final at = json['exportedAt'];
+    final diver = json['diverId'];
     if (uuid is! String || version is! int || at is! int) return null;
     return HealthExportRecord(
       diveId: diveId,
       workoutUuid: uuid,
       syncVersion: version,
       exportedAt: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+      diverId: diver is String ? diver : null,
     );
   }
 
   @override
-  List<Object?> get props => [diveId, workoutUuid, syncVersion, exportedAt];
+  List<Object?> get props => [
+    diveId,
+    workoutUuid,
+    syncVersion,
+    exportedAt,
+    diverId,
+  ];
 }

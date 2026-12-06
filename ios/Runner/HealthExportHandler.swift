@@ -27,7 +27,9 @@ import UIKit
 ///
 /// A dive saved again replaces its earlier workout, series included: the new
 /// workout is built first, and the earlier ones are deleted only once it is
-/// saved, so a failed save leaves the dive's last workout in place. A builder
+/// saved, so a failed save leaves the dive's last workout in place. If the
+/// earlier ones cannot be deleted yet, the save fails, and the next save of
+/// the same version finds the new workout and only retries the deletes. A builder
 /// that fails is discarded, so the samples it took do not linger in Health
 /// unassociated. When Health already holds a newer version of the dive
 /// (saved from another of the diver's devices), that one is kept and nothing
@@ -214,13 +216,21 @@ class HealthExportHandler: NSObject {
                 return
             }
 
-            let workout = try await build(
-                diveId: diveId, syncVersion: syncVersion, start: start, end: end, args: args)
+            // A workout of this version is already there when an earlier
+            // save could not delete the workouts it replaced: keep it, and
+            // only try those deletes again.
+            let workout: HKWorkout
+            if let same = existing.first(where: { Self.syncVersion(of: $0) == syncVersion }) {
+                workout = same
+            } else {
+                workout = try await build(
+                    diveId: diveId, syncVersion: syncVersion, start: start, end: end, args: args)
+            }
 
-            // Saved: only now do the earlier workouts go. If deleting them
-            // fails, the new workout still stands, and the dive's next save
-            // deletes what is left, so the save is reported as done.
-            try? await delete(existing.filter { $0.uuid != workout.uuid })
+            // Saved: only now do the earlier workouts go. If Health will not
+            // delete them yet, the save fails, so the dive keeps its earlier
+            // record and the next sweep tries again.
+            try await delete(existing.filter { $0.uuid != workout.uuid })
             reply(result, workout.uuid.uuidString)
         } catch {
             reply(result, Self.error(Self.code(for: error), error.localizedDescription))

@@ -20,6 +20,7 @@ class _Log {
       >{};
   final watchRecorded = <String>{};
   final factsCalls = <String>[];
+  final diveCalls = <String>[];
 
   void add(
     String id, {
@@ -50,6 +51,7 @@ class _Log {
   ];
 
   Future<Dive?> dive(String id) async {
+    diveCalls.add(id);
     final d = dives[id];
     if (d == null) return null;
     return Dive(
@@ -262,6 +264,74 @@ void main() {
 
     expect(result.removed, 1);
     expect(health.saveCalls, isEmpty);
+  });
+
+  group('with the switch off', () {
+    setUp(() async {
+      log.add('d1');
+      await sweep.run(diverId: 'a', since: since);
+      log.diveCalls.clear();
+    });
+
+    test('deletes the workout of a saved dive that became planned', () async {
+      log.add('d1', version: 2, planned: true);
+
+      final result = await sweep.run();
+
+      expect(result.removed, 1);
+      expect(health.workouts, isEmpty);
+      expect(records.recordFor('d1'), isNull);
+    });
+
+    test('deletes the workout of a saved dive merged with its Apple Watch '
+        'recording', () async {
+      log
+        ..add('d1', version: 2)
+        ..watchRecorded.add('d1');
+
+      final result = await sweep.run();
+
+      expect(result.removed, 1);
+      expect(health.workouts, isEmpty);
+      expect(log.diveCalls, isEmpty);
+    });
+
+    test(
+      'deletes the workout of a saved dive moved to another diver',
+      () async {
+        log.add('d1', diverId: 'b', version: 2);
+
+        final result = await sweep.run();
+
+        expect(result.removed, 1);
+        expect(health.workouts, isEmpty);
+        expect(records.recordFor('d1'), isNull);
+      },
+    );
+
+    test(
+      'never saves an edited dive, and checks it once per version',
+      () async {
+        log.add('d1', version: 2);
+
+        final first = await sweep.run();
+        final second = await sweep.run();
+
+        expect(first.removed + first.saved, 0);
+        expect(second.removed + second.saved, 0);
+        expect(health.saveCalls, ['d1']);
+        expect(health.workouts['d1']!.syncVersion, 1);
+        expect(log.diveCalls, ['d1']);
+      },
+    );
+
+    test('leaves an unchanged dive without loading it', () async {
+      final result = await sweep.run();
+
+      expect(result.removed, 0);
+      expect(health.workouts.keys, ['d1']);
+      expect(log.diveCalls, isEmpty);
+    });
   });
 
   test('reports progress', () async {

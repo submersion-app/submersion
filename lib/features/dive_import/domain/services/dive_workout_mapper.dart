@@ -42,15 +42,25 @@ class DiveWorkoutMapper {
     final depth = <WorkoutSample>[];
     final temperature = <WorkoutSample>[];
     final heartRate = <WorkoutSample>[];
-    final seen = <int>{};
+    // One reading per second in each series, each kept apart: points that
+    // share a second can carry different readings (a merged profile keeps
+    // them), so a later point's temperature or heart rate still counts when
+    // an earlier one already gave that second's depth.
+    final seenDepth = <int>{};
+    final seenTemperature = <int>{};
+    final seenHeartRate = <int>{};
     for (final point in dive.profile) {
       final at = point.timestamp;
-      if (at < 0 || at > length || !seen.add(at)) continue;
-      if (point.depth >= 0) depth.add(WorkoutSample(at, point.depth));
+      if (at < 0 || at > length) continue;
+      if (point.depth >= 0 && seenDepth.add(at)) {
+        depth.add(WorkoutSample(at, point.depth));
+      }
       final celsius = point.temperature;
-      if (celsius != null) temperature.add(WorkoutSample(at, celsius));
+      if (celsius != null && seenTemperature.add(at)) {
+        temperature.add(WorkoutSample(at, celsius));
+      }
       final bpm = point.heartRate;
-      if (bpm != null && bpm > 0) {
+      if (bpm != null && bpm > 0 && seenHeartRate.add(at)) {
         heartRate.add(WorkoutSample(at, bpm.toDouble()));
       }
     }

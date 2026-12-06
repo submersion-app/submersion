@@ -220,6 +220,28 @@ void main() {
       expect(payload.depth.map((s) => s.value), [5, 7]);
     });
 
+    test('keeps a later point\'s other readings at the same second', () {
+      final payload = _map(
+        _dive(
+          profile: const [
+            DiveProfilePoint(timestamp: 10, depth: 5),
+            DiveProfilePoint(
+              timestamp: 10,
+              depth: 6,
+              temperature: 24,
+              heartRate: 90,
+            ),
+            DiveProfilePoint(timestamp: 20, depth: 7, temperature: 23),
+          ],
+        ),
+      );
+
+      expect(payload.depth.map((s) => s.value), [5, 7]);
+      expect(payload.temperature.map((s) => s.offsetSeconds), [10, 20]);
+      expect(payload.temperature.map((s) => s.value), [24, 23]);
+      expect(payload.heartRate.map((s) => s.offsetSeconds), [10]);
+    });
+
     test('drops points outside the workout', () {
       final payload = _map(
         _dive(

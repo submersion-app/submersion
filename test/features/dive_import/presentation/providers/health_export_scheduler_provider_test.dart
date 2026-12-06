@@ -77,6 +77,46 @@ void main() {
     expect(runs, hasLength(2));
   });
 
+  test('a dive computer or a dive source write starts a run, since either '
+      'can show an Apple Watch recorded the dive', () async {
+    final (scheduler, runs) = counting();
+    final follow = followHealthExportChanges(
+      scheduler,
+      DatabaseService.instance,
+    );
+    addTearDown(follow.cancel);
+    await addDive(db, 'd1');
+    await settle();
+    final before = runs.length;
+
+    await db
+        .into(db.diveComputers)
+        .insert(
+          DiveComputersCompanion.insert(
+            id: 'watch',
+            name: 'Apple Watch',
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await settle();
+    expect(runs, hasLength(before + 1));
+
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion.insert(
+            id: 'src',
+            diveId: 'd1',
+            computerId: const Value('watch'),
+            importedAt: DateTime.utc(2024),
+            createdAt: DateTime.utc(2024),
+          ),
+        );
+    await settle();
+    expect(runs, hasLength(before + 2));
+  });
+
   test('follows the database installed after a storage move', () async {
     final (scheduler, runs) = counting();
     final follow = followHealthExportChanges(

@@ -33,9 +33,17 @@ Future<HealthExportSweepResult?> runHealthExportNow(
     .runExclusive(() => runHealthAutoExport(container, onProgress: onProgress));
 
 /// Fires on every write that can change what a dive saves to Health: the
-/// dive itself or its dive site, whose name the workout carries.
-Stream<void> healthExportChanges(AppDatabase db) =>
-    db.tableUpdates(TableUpdateQuery.onAllTables([db.dives, db.diveSites]));
+/// dive itself, its dive site, whose position places the workout, and its
+/// computers and data sources, which say whether an Apple Watch recorded it
+/// (a sync writes those rows without touching the dive).
+Stream<void> healthExportChanges(AppDatabase db) => db.tableUpdates(
+  TableUpdateQuery.onAllTables([
+    db.dives,
+    db.diveSites,
+    db.diveComputers,
+    db.diveDataSources,
+  ]),
+);
 
 /// Points [scheduler] at the changes of the database [service] has open,
 /// and again at each new one it installs (a storage move, a restore), so it
