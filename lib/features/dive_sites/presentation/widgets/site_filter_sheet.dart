@@ -19,6 +19,7 @@ import 'package:submersion/features/site_types/presentation/providers/site_type_
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
@@ -655,6 +656,11 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('site_filter_type_all'),
+                selected: _siteTypeIds.isEmpty,
+                onClear: () => setState(() => _siteTypeIds = {}),
+              ),
               for (final type in types)
                 FilterChip(
                   label: Text(type.localizedName(context.l10n)),
@@ -696,6 +702,11 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('site_filter_tag_all'),
+                selected: _tagIds.isEmpty,
+                onClear: () => setState(() => _tagIds = {}),
+              ),
               for (final tag in tags)
                 FilterChip(
                   avatar: CircleAvatar(backgroundColor: tag.color, radius: 6),
