@@ -4012,6 +4012,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART 复习课程';
 
   @override
+  String get currencyRule_more_agencies_refresher_name => '复习课程（其他机构）';
+
+  @override
   String get currencyRule_first_aid_24mo_name => '急救与心肺复苏续证';
 
   @override
@@ -4513,6 +4516,87 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String certificationAgencies_sharedBy(String name) {
     return '由 $name 共享';
+  }
+
+  @override
+  String get certificationAgencies_group_all => '全部';
+
+  @override
+  String get certificationAgencies_group_recreational => '休闲';
+
+  @override
+  String get certificationAgencies_group_technical => '技术';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => '其他机构';
+
+  @override
+  String get certificationAgencies_group_legacy => '已停用';
+
+  @override
+  String get certificationAgencies_picker_title => '选择机构';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => '选择机构';
+
+  @override
+  String get certificationAgencies_picker_search => '搜索机构';
+
+  @override
+  String get certificationAgencies_picker_noMatch => '没有匹配的机构';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name 现已成为内置机构。';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return '切换到 $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return '切换到 $name？';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage 将移至内置的 $name，此自定义机构将被删除。';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return '没有内容使用此自定义机构。它将被删除，今后将提供 $name。';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return '其中包括 $names 的记录。';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其 $count 个自定义证书将移至 $name。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => '、';
+
+  @override
+  String get certificationAgencies_merge_confirm => '切换';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name（自定义）';
   }
 
   @override

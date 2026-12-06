@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_picker_sheet.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/custom_agency_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The agency picker shared by the certification and course editors (issue
-/// #690): built-ins, the diver's visible custom agencies, Other, then an
-/// action that creates a custom agency and selects it.
+/// The agency field shared by the certification and course editors (issue
+/// #690). Shows the selected agency; a tap opens the searchable picker with
+/// group chips (issue #1648), whose last row creates a custom agency and
+/// selects it.
 class CertificationAgencyDropdown extends ConsumerStatefulWidget {
   const CertificationAgencyDropdown({
     super.key,
@@ -31,58 +33,41 @@ class CertificationAgencyDropdown extends ConsumerStatefulWidget {
 
 class _CertificationAgencyDropdownState
     extends ConsumerState<CertificationAgencyDropdown> {
-  static const _addAction = '__addCustomAgency__';
-
-  /// Bumped to remount the field after the add action, so the action row is
-  /// never left showing as the selection when the dialog is cancelled.
-  int _revision = 0;
-
-  Future<void> _onChanged(String? value) async {
-    if (value == null) return;
-    if (value != _addAction) {
-      widget.onChanged(value);
+  Future<void> _pick() async {
+    final picked = await showAgencyPicker(context, selectedId: widget.value);
+    if (!mounted || picked == null) return;
+    if (picked != kAddCustomAgencyResult) {
+      if (picked != widget.value) widget.onChanged(picked);
       return;
     }
     final created = await showCustomAgencyDialog(context);
     if (!mounted) return;
-    setState(() => _revision++);
     if (created != null) widget.onChanged(created.id);
   }
 
   @override
   Widget build(BuildContext context) {
     final catalog = ref.watch(certificationCatalogSyncProvider);
-    final l10n = context.l10n;
-    final agencies = catalog.agencies;
-    final offered = agencies.any((a) => a.id == widget.value);
-    return DropdownButtonFormField<String>(
-      key: ValueKey('agency-dropdown-$_revision-${widget.value}'),
-      initialValue: widget.value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: widget.labelText,
-        prefixIcon: const Icon(Icons.business),
-        isDense: widget.isDense,
-      ),
-      items: [
-        for (final a in agencies)
-          DropdownMenuItem(value: a.id, child: Text(a.localizedName(l10n))),
-        // A stored agency the pickers do not offer (unknown, or another
-        // diver's private one) still has to render.
-        if (!offered)
-          DropdownMenuItem(
-            value: widget.value,
-            child: Text(catalog.agency(widget.value).localizedName(l10n)),
+    // A stored agency the picker does not offer (unknown, or another
+    // diver's private one) still renders through the catalog's fallback.
+    final name = catalog.agency(widget.value).localizedName(context.l10n);
+    // A button to screen readers, as the dropdown it replaced was: a tap
+    // opens the picker.
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: _pick,
+        child: InputDecorator(
+          isEmpty: false,
+          decoration: InputDecoration(
+            labelText: widget.labelText,
+            prefixIcon: const Icon(Icons.business),
+            suffixIcon: const Icon(Icons.arrow_drop_down),
+            isDense: widget.isDense,
           ),
-        DropdownMenuItem(
-          value: _addAction,
-          child: Text(
-            l10n.certificationAgencies_addCustomAgency,
-            style: TextStyle(color: Theme.of(context).colorScheme.primary),
-          ),
+          child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
-      ],
-      onChanged: _onChanged,
+      ),
     );
   }
 }

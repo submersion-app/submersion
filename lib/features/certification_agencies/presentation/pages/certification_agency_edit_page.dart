@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/certification_agencies/domain/built_in_match.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_level.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/certification_agencies/presentation/iart_cou
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/tdi_course_category.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_plate.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_merge_banner.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_delete_dialogs.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_level_dialog.dart';
@@ -39,6 +41,9 @@ class CertificationAgencyEditPage extends ConsumerWidget {
     // custom agency's levels belong to its owner.
     final canAdd = entry.isBuiltIn || ownsAgency;
     final custom = entry.custom;
+    // A custom agency named like a built-in from issue #1648 can be folded
+    // into it.
+    final match = custom == null ? null : builtInMatching(custom.name);
 
     return Scaffold(
       appBar: AppBar(
@@ -62,6 +67,12 @@ class CertificationAgencyEditPage extends ConsumerWidget {
         padding: kFabListPadding,
         children: [
           _AgencyHeader(entry: entry),
+          if (custom != null && match != null)
+            AgencyMergeBanner(
+              custom: custom,
+              target: match,
+              canMerge: ownsAgency,
+            ),
           if (entry.isBuiltIn)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

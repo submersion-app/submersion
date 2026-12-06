@@ -152,7 +152,15 @@ void main() {
     expect(AgencyLogoTile.abbreviate('DAN'), 'DAN');
     expect(
       AgencyLogoTile.abbreviate('\u{1F420}\u{1F420}\u{1F420} Reef'),
-      '\u{1F420}\u{1F420}\u{1F420} ',
+      '\u{1F420}\u{1F420}\u{1F420}',
     );
+  });
+
+  // Acronyms with separators (issue #1648) must not end on one.
+  test('abbreviate drops a trailing separator', () {
+    expect(AgencyLogoTile.abbreviate('NSS-CDS'), 'NSS');
+    expect(AgencyLogoTile.abbreviate('KDP/CMAS'), 'KDP');
+    expect(AgencyLogoTile.abbreviate('YMCA SCUBA'), 'YMCA');
+    expect(AgencyLogoTile.abbreviate('----'), '----');
   });
 }

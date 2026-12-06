@@ -4380,6 +4380,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'دورة تنشيطية IART';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'دورة تنشيطية (وكالات أخرى)';
+
+  @override
   String get currencyRule_first_aid_24mo_name =>
       'تجديد الإسعافات الأولية والإنعاش القلبي الرئوي';
 
@@ -4908,6 +4912,91 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String certificationAgencies_sharedBy(String name) {
     return 'مشاركة من $name';
+  }
+
+  @override
+  String get certificationAgencies_group_all => 'الكل';
+
+  @override
+  String get certificationAgencies_group_recreational => 'ترفيهي';
+
+  @override
+  String get certificationAgencies_group_technical => 'تقني';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'وكالات أخرى';
+
+  @override
+  String get certificationAgencies_group_legacy => 'قديمة';
+
+  @override
+  String get certificationAgencies_picker_title => 'اختر الوكالة';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'اختر الوكالات';
+
+  @override
+  String get certificationAgencies_picker_search => 'ابحث عن وكالة';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'لا توجد وكالة مطابقة';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return 'أصبحت $name وكالة مدمجة الآن.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'التبديل إلى $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'التبديل إلى $name؟';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return 'سيُنقل $usage إلى $name المدمجة، وستُحذف هذه الوكالة المخصصة.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'لا يستخدم أي شيء هذه الوكالة المخصصة. ستُحذف، وستُعرض $name من الآن فصاعدًا.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'يشمل ذلك سجلات $names.';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنتقل شهاداتها المخصصة الـ$count إلى $name.',
+      many: 'تنتقل شهاداتها المخصصة الـ$count إلى $name.',
+      few: 'تنتقل شهاداتها المخصصة الـ$count إلى $name.',
+      two: 'تنتقل شهادتاها المخصصتان إلى $name.',
+      one: 'تنتقل شهادتها المخصصة الوحيدة إلى $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => '، ';
+
+  @override
+  String get certificationAgencies_merge_confirm => 'تبديل';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (مخصص)';
   }
 
   @override

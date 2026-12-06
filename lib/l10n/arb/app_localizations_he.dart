@@ -4171,6 +4171,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'ריענון IART';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'ריענון (ארגונים נוספים)';
+
+  @override
   String get currencyRule_first_aid_24mo_name => 'חידוש עזרה ראשונה והחייאה';
 
   @override
@@ -4695,6 +4699,88 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String certificationAgencies_sharedBy(String name) {
     return 'שותף על ידי $name';
+  }
+
+  @override
+  String get certificationAgencies_group_all => 'הכול';
+
+  @override
+  String get certificationAgencies_group_recreational => 'פנאי';
+
+  @override
+  String get certificationAgencies_group_technical => 'טכני';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'ארגונים נוספים';
+
+  @override
+  String get certificationAgencies_group_legacy => 'היסטוריים';
+
+  @override
+  String get certificationAgencies_picker_title => 'בחירת ארגון';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'בחירת ארגונים';
+
+  @override
+  String get certificationAgencies_picker_search => 'חיפוש ארגונים';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'אין ארגון תואם';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name הוא עכשיו ארגון מובנה.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'מעבר אל $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'לעבור אל $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$name המובנה יקבל: $usage. הארגון המותאם הזה יוסר.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'שום דבר לא משתמש בארגון המותאם הזה. הוא יוסר, ומעכשיו יוצע $name.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'זה כולל רשומות של $names.';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ההסמכות המותאמות שלה יעברו אל $name.',
+      one: 'ההסמכה המותאמת שלה תעבור אל $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
+  String get certificationAgencies_merge_confirm => 'מעבר';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (מותאם)';
   }
 
   @override

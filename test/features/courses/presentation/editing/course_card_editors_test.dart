@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/certification_agency_dropdown.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_card_editors.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
@@ -64,17 +64,6 @@ void main() {
     );
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-  }
-
-  List<String> agencyOptions(WidgetTester tester) {
-    final dropdown = tester.widget<DropdownButton<String>>(
-      find.byType(DropdownButton<String>).first,
-    );
-    // The trailing "Add custom agency..." row is an action (issue #690).
-    return [
-      for (final item in dropdown.items!)
-        if (!item.value!.startsWith('__')) item.value!,
-    ];
   }
 
   testWidgets('Status sets only Status', (tester) async {
@@ -176,17 +165,16 @@ void main() {
     expect(session.working.notes, 'Pool day');
   });
 
-  testWidgets('the Details editor offers every agency, including FFESSM', (
+  testWidgets('the Details editor uses the shared agency picker', (
     tester,
   ) async {
     final session = EditSession(course());
     addTearDown(session.dispose);
     await pumpEditor(tester, CourseDetailsCardEditor(session: session));
 
-    final options = agencyOptions(tester);
-
-    expect(options, contains(CertificationAgency.ffessm.name));
-    expect(options, [for (final a in CertificationAgency.values) a.name]);
+    // The shared field opens the searchable picker over every agency
+    // (issue #1648); agency_picker_filter_test pins what it lists.
+    expect(find.byType(CertificationAgencyDropdown), findsOneWidget);
   });
 
   testWidgets('the course and certification Details editors offer the same '
@@ -194,7 +182,7 @@ void main() {
     final courseSession = EditSession(course());
     addTearDown(courseSession.dispose);
     await pumpEditor(tester, CourseDetailsCardEditor(session: courseSession));
-    final courseOptions = agencyOptions(tester);
+    expect(find.byType(CertificationAgencyDropdown), findsOneWidget);
 
     final certSession = EditSession(
       Certification(
@@ -211,7 +199,7 @@ void main() {
       CertificationDetailsCardEditor(session: certSession),
     );
 
-    expect(courseOptions, agencyOptions(tester));
+    expect(find.byType(CertificationAgencyDropdown), findsOneWidget);
   });
 
   testWidgets('the start date can be set more than one year ahead', (

@@ -4251,6 +4251,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'Repaso IART';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'Repaso (más agencias)';
+
+  @override
   String get currencyRule_first_aid_24mo_name =>
       'Renovación de primeros auxilios y RCP';
 
@@ -4799,6 +4803,88 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String certificationAgencies_sharedBy(String name) {
     return 'Compartida por $name';
+  }
+
+  @override
+  String get certificationAgencies_group_all => 'Todas';
+
+  @override
+  String get certificationAgencies_group_recreational => 'Recreativo';
+
+  @override
+  String get certificationAgencies_group_technical => 'Técnico';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'Otras agencias';
+
+  @override
+  String get certificationAgencies_group_legacy => 'Históricas';
+
+  @override
+  String get certificationAgencies_picker_title => 'Elegir agencia';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'Elegir agencias';
+
+  @override
+  String get certificationAgencies_picker_search => 'Buscar agencias';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'Ninguna agencia coincide';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name ya es una agencia integrada.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Cambiar a $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return '¿Cambiar a $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return 'La agencia integrada $name recibirá lo siguiente: $usage. Esta agencia personalizada se eliminará.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Nada usa esta agencia personalizada. Se eliminará y a partir de ahora se ofrecerá $name.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Esto incluye registros de $names.';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sus $count certificaciones personalizadas pasan a $name.',
+      one: 'Su 1 certificación personalizada pasa a $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Cambiar';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (personalizado)';
   }
 
   @override
