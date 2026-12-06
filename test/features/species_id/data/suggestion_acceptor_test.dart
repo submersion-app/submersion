@@ -91,4 +91,39 @@ void main() {
     expect(species.category, SpeciesCategory.fish);
     expect(repo.created, hasLength(1));
   });
+
+  // Issue #5448: a new species takes the name for the app's language.
+  group('the name a new species is created with', () {
+    test('is the one the acceptor is given', () async {
+      final repo = _Species({});
+      final made = await SuggestionAcceptor(
+        species: repo,
+        nameFor: (c) async => 'Brauner Chromis',
+      ).resolve(chromis);
+      expect(made.commonName, 'Brauner Chromis');
+      expect(made.scientificName, chromis.scientificName);
+    });
+
+    test('is the English name by default', () async {
+      final repo = _Species({});
+      final made = await SuggestionAcceptor(species: repo).resolve(chromis);
+      expect(made.commonName, 'Brown Chromis');
+    });
+
+    test('is not given to a species the logbook already has', () async {
+      const own = Species(
+        id: 'own-2',
+        commonName: 'Brown Chromis',
+        scientificName: 'Chromis multilineata',
+        category: SpeciesCategory.fish,
+      );
+      final repo = _Species({'own-2': own});
+      final found = await SuggestionAcceptor(
+        species: repo,
+        nameFor: (c) async => 'Brauner Chromis',
+      ).resolve(chromis);
+      expect(found, own);
+      expect(repo.created, isEmpty);
+    });
+  });
 }

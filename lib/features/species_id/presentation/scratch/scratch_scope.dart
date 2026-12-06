@@ -75,7 +75,10 @@ List<Override> scratchOverrides(
     ),
   ),
   suggestionAcceptorProvider.overrideWith(
-    (ref) => SuggestionAcceptor(species: ref.watch(speciesRepositoryProvider)),
+    (ref) => SuggestionAcceptor(
+      species: ref.watch(speciesRepositoryProvider),
+      nameFor: (candidate) => packCandidateNameNow(ref, candidate),
+    ),
   ),
   autoApplierProvider.overrideWith(
     (ref) => AutoApplier(

@@ -50,6 +50,8 @@ import 'package:submersion/features/species_id/domain/entities/vision_analysis.d
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 
 /// Marine life identification (issue #4668).
 
@@ -605,8 +607,22 @@ final Provider<AutoApplier> autoApplierProvider = Provider<AutoApplier>(
 );
 
 final suggestionAcceptorProvider = Provider<SuggestionAcceptor>(
-  (ref) => SuggestionAcceptor(species: ref.watch(speciesRepositoryProvider)),
+  (ref) => SuggestionAcceptor(
+    species: ref.watch(speciesRepositoryProvider),
+    nameFor: (candidate) => packCandidateNameNow(ref, candidate),
+  ),
 );
+
+/// [candidate]'s name in the app's language as it is now (issue #5448):
+/// the installed pack's, else the English name. Read when called, so it
+/// follows the language and the pack, and never throws.
+Future<String> packCandidateNameNow(Ref ref, PackCandidate candidate) async {
+  final names = await ref
+      .read(packNamesProvider.future)
+      .catchError((Object _) => PackNames.empty);
+  final language = l10nForLocaleTag(ref.read(localeProvider)).localeName;
+  return localizedCandidateName(candidate, names, language);
+}
 
 /// The crop of an identification: a file analysed here, or a named one's
 /// from the logbook, whichever device analysed it (issue #4876); null when

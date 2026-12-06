@@ -29,6 +29,7 @@ import 'package:submersion/features/species_id/data/services/identification_crop
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -760,5 +761,47 @@ void main() {
     await stored.read(identifyFishOnOpenProvider.notifier).setEnabled(false);
     expect(prefs.getBool(SettingsKeys.identifyFishOnOpen), isFalse);
     expect(jsonEncode(stored.read(identifyFishOnOpenProvider)), 'false');
+  });
+
+  // Issue #5448: the name a new species gets, read when it is created.
+  group('packCandidateNameNow', () {
+    final refProvider = Provider<Ref>((ref) => ref);
+    const names = PackNames({
+      2: {'de': 'Brauner Chromis'},
+    });
+
+    Future<String> nameIn(String localeTag) async {
+      final container = ProviderContainer(
+        overrides: [
+          localeProvider.overrideWithValue(localeTag),
+          packNamesProvider.overrideWith((ref) async => names),
+        ],
+      );
+      addTearDown(container.dispose);
+      return packCandidateNameNow(container.read(refProvider), chromis);
+    }
+
+    test('is the pack\'s name for the app\'s language', () async {
+      expect(await nameIn('de'), 'Brauner Chromis');
+    });
+
+    test('is English in English and in a language the app lacks', () async {
+      expect(await nameIn('en'), 'Brown Chromis');
+      expect(await nameIn('xx'), 'Brown Chromis');
+    });
+
+    test('is English when the names cannot be read', () async {
+      final container = ProviderContainer(
+        overrides: [
+          localeProvider.overrideWithValue('de'),
+          packNamesProvider.overrideWith((ref) async => throw StateError('x')),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(
+        await packCandidateNameNow(container.read(refProvider), chromis),
+        'Brown Chromis',
+      );
+    });
   });
 }
