@@ -359,6 +359,9 @@ void main() {
           ),
         ),
       );
+      // A turn passes with nothing listening to the hop: its failure must not
+      // be left uncaught.
+      await Future<void>.delayed(Duration.zero);
       await expectLater(hop!.done, throwsA(isA<HttpException>()));
       expect(fakeHostRequests.map((request) => request.url.host), [
         'old.example.test',

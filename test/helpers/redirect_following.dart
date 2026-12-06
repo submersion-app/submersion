@@ -129,8 +129,10 @@ class RedirectFollowingRequest implements HttpClientRequest {
   Future<HttpClientRequest> _open(String method, Uri url) async {
     if (_abortError case final error?) throw error;
     final hop = await _openHop(method, url);
-    // An abort that arrived while the hop was opening still stops it.
+    // An abort that arrived while the hop was opening still stops it. Nothing
+    // else listens to that hop, so its failed done is not left uncaught.
     if (_abortError case final error?) {
+      hop.done.ignore();
       hop.abort(error);
       throw error;
     }
