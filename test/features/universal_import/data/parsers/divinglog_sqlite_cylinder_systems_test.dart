@@ -21,6 +21,7 @@ Uint8List _logbook({
   String? gas,
   bool primaryInTankTable = false,
   int? primaryTankRowSystem,
+  bool tankIdColumn = true,
 }) {
   final dir = Directory.systemTemp.createTempSync('divinglog_systems');
   try {
@@ -48,6 +49,9 @@ CREATE TABLE Tank (
         primarySystem,
         gas,
       ]);
+      if (!tankIdColumn) {
+        db.execute('ALTER TABLE Tank DROP COLUMN TankID');
+      }
       if (primaryInTankTable) {
         db.execute('INSERT INTO Tank VALUES (1, 0, 11, 200, 100, ?, ?)', [
           primaryO2,
@@ -55,11 +59,18 @@ CREATE TABLE Tank (
         ]);
       }
       for (var i = 0; i < extras.length; i++) {
-        db.execute('INSERT INTO Tank VALUES (1, ?, 3, 200, 150, ?, ?)', [
-          i + 1,
-          extras[i].o2,
-          extras[i].system,
-        ]);
+        if (tankIdColumn) {
+          db.execute('INSERT INTO Tank VALUES (1, ?, 3, 200, 150, ?, ?)', [
+            i + 1,
+            extras[i].o2,
+            extras[i].system,
+          ]);
+        } else {
+          db.execute('INSERT INTO Tank VALUES (1, 3, 200, 150, ?, ?)', [
+            extras[i].o2,
+            extras[i].system,
+          ]);
+        }
       }
     } finally {
       db.close();
@@ -254,6 +265,25 @@ void main() {
     expect(dive['diveMode'], isNull);
     expect(_roles(dive), ['backGas', 'backGas']);
   });
+
+  // A Tank table without TankID holds only the additional cylinders, so its
+  // first row must not pass for cylinder 0 and replace the Logbook's.
+  test(
+    'a Tank table without TankID keeps the Logbook first cylinder',
+    () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '6',
+          tankIdColumn: false,
+          extras: [(o2: 100, system: 2)],
+        ),
+      );
+      final tanks = dive['tanks'] as List<Map<String, dynamic>>;
+      expect(tanks.map((t) => t['uddfTankId']), ['divinglog:0', 'divinglog:1']);
+      expect(dive['diveMode'], 'ccr');
+      expect(_roles(dive), ['bailout', 'oxygenSupply']);
+    },
+  );
 
   test('gauge mode from the computer settings is kept', () async {
     final dive = await _dive(

@@ -474,7 +474,12 @@ class DivingLogDbReader {
       out[logId] = [
         ...?out[logId],
         DivingLogRawTank(
-          tankId: rowInt(row, 'TankID') ?? out[logId]?.length ?? 0,
+          // Without a TankID, Dive Log rows are the additional cylinders, so
+          // they count from 1: a made-up 0 would pass for the Logbook's own
+          // cylinder and replace it. DiveMate lists every cylinder here.
+          tankId:
+              rowInt(row, 'TankID') ??
+              (out[logId]?.length ?? 0) + (isDiveMate ? 0 : 1),
           sizeLiters: rowDouble(row, 'TankSize'),
           materialCode: isDiveMate ? null : rowInt(row, 'Tanktype'),
           startPressureBar: rowDouble(row, 'PresS'),
