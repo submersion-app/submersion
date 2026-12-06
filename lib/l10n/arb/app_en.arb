@@ -36655,6 +36655,55 @@
   "@backup_history_device_anotherDevice": {
     "description": "Shown on a backup history row made by a device whose name is not known."
   },
+  "backup_calendar_dayHeading": "{date} · {count, plural, =1{1 backup} other{{count} backups}}",
+  "@backup_calendar_dayHeading": {
+    "description": "Heading above the backups of the day selected in the backup calendar: the date, then how many backups it has.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backup_calendar_dayLabel": "{date}, {count, plural, =1{1 backup} other{{count} backups}}",
+  "@backup_calendar_dayLabel": {
+    "description": "Screen reader label of a day in the backup calendar: the date and how many backups were made that day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backup_calendar_nextMonth": "Next month",
+  "@backup_calendar_nextMonth": {
+    "description": "Tooltip of the arrow that shows the next month in the backup calendar."
+  },
+  "backup_calendar_dayLabelPinned": "{label}, pinned",
+  "@backup_calendar_dayLabelPinned": {
+    "description": "Screen reader label of a backup calendar day that holds a pinned backup: the day's label (date and backup count), then that it is pinned.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "backup_calendar_previousMonth": "Previous month",
+  "@backup_calendar_previousMonth": {
+    "description": "Tooltip of the arrow that shows the previous month in the backup calendar."
+  },
+  "backup_history_view_calendar": "Calendar",
+  "@backup_history_view_calendar": {
+    "description": "Segment of the backup history switch that shows the backups on a month calendar."
+  },
+  "backup_history_view_list": "List",
+  "@backup_history_view_list": {
+    "description": "Segment of the backup history switch that shows the backups as a list."
+  },
   "backup_history_device_thisDevice": "This device",
   "@backup_history_device_thisDevice": {
     "description": "Shown on a backup history row made by the device the app is running on."

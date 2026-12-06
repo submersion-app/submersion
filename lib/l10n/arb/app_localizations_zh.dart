@@ -57710,6 +57710,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_history_device_anotherDevice => '其他设备';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个备份',
+      one: '1 个备份',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个备份',
+      one: '1 个备份',
+    );
+    return '$date，$_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => '下个月';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label，已置顶';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => '上个月';
+
+  @override
+  String get backup_history_view_calendar => '日历';
+
+  @override
+  String get backup_history_view_list => '列表';
+
+  @override
   String get backup_history_device_thisDevice => '此设备';
 
   @override

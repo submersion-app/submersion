@@ -61423,6 +61423,45 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'Anderes Gerät';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sicherungen',
+      one: '1 Sicherung',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sicherungen',
+      one: '1 Sicherung',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'Nächster Monat';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, angeheftet';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'Vorheriger Monat';
+
+  @override
+  String get backup_history_view_calendar => 'Kalender';
+
+  @override
+  String get backup_history_view_list => 'Liste';
+
+  @override
   String get backup_history_device_thisDevice => 'Dieses Gerät';
 
   @override

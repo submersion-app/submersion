@@ -62476,6 +62476,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'جهاز آخر';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نسخة احتياطية',
+      many: '$count نسخة احتياطية',
+      few: '$count نسخ احتياطية',
+      two: 'نسختان احتياطيتان',
+      one: 'نسخة احتياطية واحدة',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نسخة احتياطية',
+      many: '$count نسخة احتياطية',
+      few: '$count نسخ احتياطية',
+      two: 'نسختان احتياطيتان',
+      one: 'نسخة احتياطية واحدة',
+    );
+    return '$date، $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'الشهر التالي';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label، مثبّتة';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'الشهر السابق';
+
+  @override
+  String get backup_history_view_calendar => 'التقويم';
+
+  @override
+  String get backup_history_view_list => 'قائمة';
+
+  @override
   String get backup_history_device_thisDevice => 'هذا الجهاز';
 
   @override

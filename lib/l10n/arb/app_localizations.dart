@@ -96100,6 +96100,48 @@ abstract class AppLocalizations {
   /// **'Another device'**
   String get backup_history_device_anotherDevice;
 
+  /// Heading above the backups of the day selected in the backup calendar: the date, then how many backups it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {count, plural, =1{1 backup} other{{count} backups}}'**
+  String backup_calendar_dayHeading(String date, int count);
+
+  /// Screen reader label of a day in the backup calendar: the date and how many backups were made that day.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {count, plural, =1{1 backup} other{{count} backups}}'**
+  String backup_calendar_dayLabel(String date, int count);
+
+  /// Tooltip of the arrow that shows the next month in the backup calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get backup_calendar_nextMonth;
+
+  /// Screen reader label of a backup calendar day that holds a pinned backup: the day's label (date and backup count), then that it is pinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, pinned'**
+  String backup_calendar_dayLabelPinned(String label);
+
+  /// Tooltip of the arrow that shows the previous month in the backup calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get backup_calendar_previousMonth;
+
+  /// Segment of the backup history switch that shows the backups on a month calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get backup_history_view_calendar;
+
+  /// Segment of the backup history switch that shows the backups as a list.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get backup_history_view_list;
+
   /// Shown on a backup history row made by the device the app is running on.
   ///
   /// In en, this message translates to:
