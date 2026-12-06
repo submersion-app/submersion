@@ -55,6 +55,10 @@ class _Species extends SpeciesRepository {
   Future<List<Species>> getAllSpecies({List<String>? ids}) async => rows;
 
   @override
+  Future<Species?> getSpeciesById(String id) async =>
+      rows.where((s) => s.id == id).firstOrNull;
+
+  @override
   Future<void> updateSpecies(Species species) async => updated.add(species);
 }
 

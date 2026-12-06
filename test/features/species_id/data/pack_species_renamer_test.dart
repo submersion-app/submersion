@@ -16,8 +16,16 @@ class _Species extends SpeciesRepository {
   final List<Species> rows;
   final updated = <Species>[];
 
+  /// What a read by id finds instead of [rows]: an edit that landed
+  /// after the list was read.
+  final current = <String, Species>{};
+
   @override
-  Future<List<Species>> getAllSpecies({List<String>? ids}) async => rows;
+  Future<List<Species>> getAllSpecies({List<String>? ids}) async => [...rows];
+
+  @override
+  Future<Species?> getSpeciesById(String id) async =>
+      current[id] ?? rows.where((s) => s.id == id).firstOrNull;
 
   @override
   Future<void> updateSpecies(Species species) async {
@@ -119,6 +127,28 @@ void main() {
     await rename(repo);
     expect(await rename(repo), 0);
     expect(repo.updated, hasLength(1));
+  });
+
+  // Review of #5448: a sync or the diver may change the row meanwhile.
+  test('an edit made after the list was read is kept', () async {
+    final repo = _Species([_own('a', 'Brown Chromis')]);
+    repo.current['a'] = _own(
+      'a',
+      'Synced name',
+    ).copyWith(description: 'from another device');
+    expect(await rename(repo), 0);
+    expect(repo.updated, isEmpty);
+  });
+
+  test('the rename writes the row as it is now', () async {
+    final repo = _Species([_own('a', 'Brown Chromis')]);
+    repo.current['a'] = _own(
+      'a',
+      'Brown Chromis',
+    ).copyWith(description: 'from another device');
+    expect(await rename(repo), 1);
+    expect(repo.updated.single.description, 'from another device');
+    expect(repo.updated.single.commonName, 'Brauner Chromis');
   });
 
   test('a species without a scientific name is left', () async {

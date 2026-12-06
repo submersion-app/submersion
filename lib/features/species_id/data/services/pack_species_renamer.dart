@@ -39,8 +39,13 @@ class PackSpeciesRenamer {
       if (candidate == null || species.commonName != candidate.commonName) {
         continue;
       }
+      // Read again just before the write, which writes the whole row: an
+      // edit synced or made since the list was read is kept, and one that
+      // renamed the species leaves it alone.
+      final now = await _species.getSpeciesById(species.id);
+      if (now == null || now.commonName != candidate.commonName) continue;
       final name = names.nameFor(candidate.gbifKey, languageCode)!;
-      await _species.updateSpecies(species.copyWith(commonName: name));
+      await _species.updateSpecies(now.copyWith(commonName: name));
       renamed++;
     }
     return renamed;
