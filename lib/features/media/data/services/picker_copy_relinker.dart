@@ -1,12 +1,26 @@
 import 'package:photo_manager/photo_manager.dart' as pm;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 
 const _log = LoggerService('pickerCopyRelinker');
+
+/// Moves [item] onto library asset [assetId] through [repository], only while
+/// the row still points at the picker copy the search was for: where the
+/// resolver read it, `localPath`, else `filePath`.
+Future<bool> relinkPickerRow(
+  MediaRepository repository,
+  MediaItem item,
+  String assetId,
+) => repository.relinkToGalleryAsset(
+  item.id,
+  assetId: assetId,
+  fromPath: item.localPath ?? item.filePath ?? '',
+);
 
 /// A photo library asset found by its file name.
 class GalleryNamedAsset {

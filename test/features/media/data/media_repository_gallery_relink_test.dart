@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/picker_copy_relinker.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 
@@ -139,6 +140,24 @@ void main() {
     );
 
     expect(moved, isTrue);
+    expect((await row())['platform_asset_id'], '42');
+  });
+
+  test('relinkPickerRow moves the row from the path it was read at', () async {
+    final item = (await repo.getMediaById(id))!;
+
+    expect(await relinkPickerRow(repo, item, '42'), isTrue);
+    expect((await row())['platform_asset_id'], '42');
+  });
+
+  test('relinkPickerRow reads a path kept only in file_path', () async {
+    await db.customStatement(
+      'UPDATE media SET local_path = NULL WHERE id = ?',
+      [id],
+    );
+    final item = (await repo.getMediaById(id))!;
+
+    expect(await relinkPickerRow(repo, item, '42'), isTrue);
     expect((await row())['platform_asset_id'], '42');
   });
 }
