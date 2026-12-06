@@ -21,7 +21,7 @@
 - Set-aside databases present: exactly one divider between it and History (it draws its own trailing divider). Covered in Task 2.
 - Set-aside databases absent: exactly one divider between Password protection and History. Covered in Task 2.
 - Long History: the Storage and Password controls must appear above it. Covered by the order test in Task 2.
-- Other locales: the heading is translated, not English. Covered by the l10n staleness check in the pre-push hook.
+- Other locales: the heading is translated, not English. Covered by Task 1 writing a translated value into every ARB file; the pre-push l10n check only confirms the generated files match the ARBs.
 
 ---
 

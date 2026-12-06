@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/backup/data/services/pre_migration_backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_type.dart';
@@ -35,7 +36,10 @@ class BackupStorageSection extends ConsumerWidget {
         // Spaced like the Password protection and History headings, the
         // groups it now sits beside on the page (issue #5412).
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.s16,
+            vertical: Spacing.s8,
+          ),
           child: buildSettingsSectionHeader(
             context,
             l10n.backup_section_storage,
