@@ -29,6 +29,13 @@ Future<void> namePackSpeciesAtLaunch(ProviderContainer container) async {
 Future<void> renamePackSpeciesIn(ProviderContainer container) async {
   if (!marineLifeIdEnabled) return;
   try {
+    // The language must be the diver's, not the placeholder's before their
+    // settings load: a rename stored in the wrong one is never undone.
+    try {
+      await container.read(settingsProvider.notifier).settingsLoaded;
+    } on Object {
+      return;
+    }
     final language = l10nForLocaleTag(
       container.read(localeProvider),
     ).localeName;

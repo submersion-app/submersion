@@ -34,6 +34,7 @@ import 'package:submersion/features/species_id/domain/entities/species_pack_mani
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
+import '../../../helpers/mock_providers.dart' show MockSettingsNotifier;
 import '../../../helpers/temp_dir.dart';
 import '../data/identification_fixtures.dart';
 import '../domain/manifest_fixture.dart';
@@ -773,7 +774,9 @@ void main() {
     Future<String> nameIn(String localeTag) async {
       final container = ProviderContainer(
         overrides: [
-          localeProvider.overrideWithValue(localeTag),
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier(AppSettings(locale: localeTag)),
+          ),
           packNamesProvider.overrideWith((ref) async => names),
         ],
       );
@@ -790,10 +793,43 @@ void main() {
       expect(await nameIn('xx'), 'Brown Chromis');
     });
 
+    test('waits for the diver\'s settings, English if they fail', () async {
+      final loaded = Completer<void>();
+      final settings = _SlowSettings(loaded.future);
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => settings),
+          packNamesProvider.overrideWith((ref) async => names),
+        ],
+      );
+      addTearDown(container.dispose);
+      final name = packCandidateNameNow(container.read(refProvider), chromis);
+      await pumpEventQueue();
+      settings.state = settings.state.copyWith(locale: 'de');
+      loaded.complete();
+      expect(await name, 'Brauner Chromis');
+
+      final failed = Completer<void>();
+      final failing = _SlowSettings(failed.future);
+      final other = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => failing),
+          packNamesProvider.overrideWith((ref) async => names),
+        ],
+      );
+      addTearDown(other.dispose);
+      failing.state = failing.state.copyWith(locale: 'de');
+      final fallback = packCandidateNameNow(other.read(refProvider), chromis);
+      failed.completeError(StateError('read failed'));
+      expect(await fallback, 'Brown Chromis');
+    });
+
     test('is English when the names cannot be read', () async {
       final container = ProviderContainer(
         overrides: [
-          localeProvider.overrideWithValue('de'),
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier(const AppSettings(locale: 'de')),
+          ),
           packNamesProvider.overrideWith((ref) async => throw StateError('x')),
         ],
       );
@@ -804,4 +840,14 @@ void main() {
       );
     });
   });
+}
+
+/// Settings whose load lands when [loaded] does.
+class _SlowSettings extends MockSettingsNotifier {
+  _SlowSettings(this.loaded) : super(const AppSettings(locale: 'en'));
+
+  final Future<void> loaded;
+
+  @override
+  Future<void> get settingsLoaded => loaded;
 }

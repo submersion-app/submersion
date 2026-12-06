@@ -619,9 +619,13 @@ final suggestionAcceptorProvider = Provider<SuggestionAcceptor>(
 );
 
 /// [candidate]'s name in the app's language as it is now (issue #5448):
-/// the installed pack's, else the English name. Read when called, so it
-/// follows the language and the pack, and never throws.
+/// the installed pack's, else the English name. Read when called, once the
+/// diver's settings have loaded, so it follows the language and the pack,
+/// and never throws.
 Future<String> packCandidateNameNow(Ref ref, PackCandidate candidate) async {
+  // The diver's language, not the placeholder's before their settings
+  // load; English when they cannot be read.
+  if (!await awaitCurrentDiverSettings(ref)) return candidate.commonName;
   final names = await ref
       .read(packNamesProvider.future)
       .catchError((Object _) => PackNames.empty);
