@@ -75,7 +75,7 @@ class DiveSites extends Table {
   TextColumn get exitMethod => text().nullable()();
 
   /// The dive types this site adds to a dive it is assigned to, as a JSON
-  /// array of dive type ids (v420, issue #2026). Null follows the site's
+  /// array of dive type ids (v421, issue #2026). Null follows the site's
   /// types; a list, even empty, replaces them.
   TextColumn get diveTypeIds => text().nullable()();
   BoolColumn get isShared => boolean().withDefault(const Constant(false))();

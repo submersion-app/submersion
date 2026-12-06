@@ -13975,13 +13975,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveTypes_builtIn => 'מובנה';
 
   @override
-  String get diveTypes_builtInHeader => 'סוגי צלילה מובנים';
-
-  @override
   String get diveTypes_custom => 'מותאם';
-
-  @override
-  String get diveTypes_customHeader => 'סוגי צלילה מותאמים';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14065,6 +14059,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" עודכן';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'שינוי מיקום של $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'איפוס לסדר אלפביתי';
+
+  @override
+  String get diveTypes_order_resetDone => 'סוגי הצלילה מוינו לפי סדר אלפביתי';
+
+  @override
+  String get diveTypes_order_undo => 'ביטול';
 
   @override
   String get divelogsImport_fetch_button => 'הורדת היומן';
@@ -44179,6 +44187,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'חשוף';
+
+  @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
 
   @override
@@ -63919,6 +63930,9 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'סוגי צלילה מועדפים';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder => 'סדר סוגי הצלילה';
 
   @override
   String get backup_restore_copyInOtherAccount =>

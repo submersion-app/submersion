@@ -1,10 +1,10 @@
 part of '../app_database_migrations.dart';
 
-/// Dive types from the site (v420, issue #2026).
+/// Dive types from the site (v421, issue #2026).
 extension SiteDiveTypeMigrations on AppDatabase {
   /// Idempotent creation of the `site_type_dive_types` table, whose unique
   /// (diver, site type, dive type) key also serves reads by diver, safe from
-  /// both the v420 rung and the beforeOpen backstop.
+  /// both the v421 rung and the beforeOpen backstop.
   Future<void> _assertSiteTypeDiveTypesTable() async {
     await Migrator(this).createTable(siteTypeDiveTypes);
   }

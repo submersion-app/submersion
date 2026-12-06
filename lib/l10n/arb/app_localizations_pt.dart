@@ -14279,13 +14279,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveTypes_builtIn => 'Integrado';
 
   @override
-  String get diveTypes_builtInHeader => 'Tipos de Mergulho Integrados';
-
-  @override
   String get diveTypes_custom => 'Personalizado';
-
-  @override
-  String get diveTypes_customHeader => 'Tipos de Mergulho Personalizados';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14369,6 +14363,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" atualizado';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'Reordenar $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Repor ordem alfabética';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Tipos de mergulho ordenados alfabeticamente';
+
+  @override
+  String get diveTypes_order_undo => 'Desfazer';
 
   @override
   String get divelogsImport_fetch_button => 'Obter diário';
@@ -45245,6 +45254,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'Sem capa';
+
+  @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
 
   @override
@@ -65248,6 +65260,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_favouriteDiveTypeIds =>
       'Tipos de mergulho favoritos';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Ordem dos tipos de mergulho';
 
   @override
   String get backup_restore_copyInOtherAccount =>

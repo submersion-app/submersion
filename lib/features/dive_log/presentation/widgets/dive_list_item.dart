@@ -76,6 +76,10 @@ class DiveListItem extends ConsumerWidget {
   /// the same reason as the resolvers above.
   final DiveTypeListVisibilityPredicate diveTypeListVisibilityPredicate;
 
+  /// Sorts each dive's type badges into the diver's own order of dive types
+  /// (issue #5418). Required for the same reason as the resolvers above.
+  final DiveTypeIdOrder diveTypeIdOrder;
+
   const DiveListItem({
     super.key,
     required this.summary,
@@ -83,6 +87,7 @@ class DiveListItem extends ConsumerWidget {
     required this.diveTypeLabelResolver,
     required this.diveTypeShortLabelResolver,
     required this.diveTypeListVisibilityPredicate,
+    required this.diveTypeIdOrder,
     this.fullDive,
     this.colorValue,
     this.minValueInList,
@@ -144,6 +149,7 @@ class DiveListItem extends ConsumerWidget {
           diveTypeLabelResolver: diveTypeLabelResolver,
           diveTypeShortLabelResolver: diveTypeShortLabelResolver,
           diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
+          diveTypeIdOrder: diveTypeIdOrder,
           onTap: onTap,
         );
       case ListViewMode.detailed:
@@ -180,6 +186,7 @@ class DiveListItem extends ConsumerWidget {
           diveTypeLabelResolver: diveTypeLabelResolver,
           diveTypeShortLabelResolver: diveTypeShortLabelResolver,
           diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
+          diveTypeIdOrder: diveTypeIdOrder,
         );
     }
   }

@@ -5798,7 +5798,7 @@ class SyncDataSerializer {
     );
   }
 
-  /// Applies incoming `site_type_dive_types` rows (v420, issue #2026).
+  /// Applies incoming `site_type_dive_types` rows (v421, issue #2026).
   ///
   /// A row has its own uuid and a unique (diver, site type, dive type) key,
   /// so two devices that each edit the same pair while apart mint two ids
@@ -11923,7 +11923,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// The diver's site type to dive type mapping (v420, issue #2026).
+  /// The diver's site type to dive type mapping (v421, issue #2026).
   Future<List<Map<String, dynamic>>> _exportSiteTypeDiveTypes(
     String? hlcSince,
   ) async {

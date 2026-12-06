@@ -364,7 +364,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 420;
+  static const int currentSchemaVersion = 421;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1994,11 +1994,15 @@ class AppDatabase extends _$AppDatabase {
     // runtime its entry and exit span (issue #5325). Data only; the floor
     // does not move. Numbered 419: open work (#5403, #5417) claims 418.
     419,
-    // v420 (issue #2026): site_type_dive_types, the diver's edits to which
+    // v420: diver_settings.dive_type_order, each diver's own order of dive
+    // types (issue #5418). Additive nullable column, no backfill; the floor
+    // does not move. Numbered 420: main holds 419 and open work claims 418.
+    420,
+    // v421 (issue #2026): site_type_dive_types, the diver's edits to which
     // dive types a site type adds, and dive_sites.dive_type_ids, a site's
     // own list. A new synced table and a nullable column, no backfill; the
-    // floor does not move.
-    420,
+    // floor does not move. Numbered 421: main holds 420.
+    421,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
