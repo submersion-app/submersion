@@ -34,7 +34,7 @@ it, in order:
   first.
 - **Restore from a file** (see below).
 - **Storage**, **Password protection**, **Set-aside databases** (only when
-  a restore set one aside), and **History** last.
+  a restore has set one aside), and **History** last.
 
 ## The copy off this device
 
@@ -99,7 +99,7 @@ Without sync, the backup is simply restored and the choice is not shown.
 | **Save a backup file** | A sheet with an optional note, **Save to a folder** (a folder, a cloud drive or a connected disk) and **Share** (the system share sheet; not on Windows and Linux). | |
 
 **Set-aside databases** appears below **Password protection** only when a
-restore set a database copy aside.
+restore has set a database copy aside.
 
 Automatic backups are off until you turn them on.
 
