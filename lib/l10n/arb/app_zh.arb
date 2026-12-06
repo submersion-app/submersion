@@ -9031,6 +9031,7 @@
   "speciesId_downloadPrompt_titlePhotos": "识别照片中的物种",
   "speciesId_downloadPrompt_subtitle": "下载物种识别模型以获取建议",
   "speciesId_downloadPrompt_dismiss": "不再显示",
+  "speciesId_downloadPrompt_setUp": "设置",
   "settings_speciesId_intro": "为照片和视频中的生物建议物种。在此设备上运行，照片和视频绝不会离开设备。",
   "settings_speciesId_introPhotos": "为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。",
   "settings_speciesId_model": "模型",

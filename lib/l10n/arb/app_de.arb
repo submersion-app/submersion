@@ -9004,6 +9004,7 @@
   "speciesId_downloadPrompt_titlePhotos": "Arten in deinen Fotos erkennen",
   "speciesId_downloadPrompt_subtitle": "Lade das Modell für die Arterkennung herunter, um Vorschläge zu erhalten",
   "speciesId_downloadPrompt_dismiss": "Nicht mehr anzeigen",
+  "speciesId_downloadPrompt_setUp": "Einrichten",
   "settings_speciesId_intro": "Schlägt die Arten in deinen Fotos und Videos vor. Läuft auf diesem Gerät. Deine Fotos und Videos verlassen es nie.",
   "settings_speciesId_introPhotos": "Schlägt die Arten in deinen Fotos vor. Läuft auf diesem Gerät. Deine Fotos verlassen es nie.",
   "settings_speciesId_model": "Modell",

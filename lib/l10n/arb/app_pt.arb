@@ -8872,6 +8872,7 @@
   "speciesId_downloadPrompt_titlePhotos": "Identifique as espécies nas suas fotos",
   "speciesId_downloadPrompt_subtitle": "Baixe o modelo de identificação de espécies para receber sugestões",
   "speciesId_downloadPrompt_dismiss": "Não mostrar novamente",
+  "speciesId_downloadPrompt_setUp": "Configurar",
   "settings_speciesId_intro": "Sugere as espécies nas suas fotos e vídeos. Funciona neste dispositivo. Suas fotos e vídeos nunca saem dele.",
   "settings_speciesId_introPhotos": "Sugere as espécies nas suas fotos. Funciona neste dispositivo. Suas fotos nunca saem dele.",
   "settings_speciesId_model": "Modelo",

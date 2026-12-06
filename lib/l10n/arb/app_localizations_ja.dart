@@ -29767,6 +29767,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesId_downloadPrompt_dismiss => '今後表示しない';
 
   @override
+  String get speciesId_downloadPrompt_setUp => '設定する';
+
+  @override
   String get settings_speciesId_intro =>
       '写真や動画に写っている種を提案します。処理はこのデバイス上で行われ、写真や動画が外部に送信されることはありません。';
 

@@ -8872,6 +8872,7 @@
   "speciesId_downloadPrompt_titlePhotos": "Herken de soorten in je foto's",
   "speciesId_downloadPrompt_subtitle": "Download het model voor soortherkenning om suggesties te krijgen",
   "speciesId_downloadPrompt_dismiss": "Niet meer tonen",
+  "speciesId_downloadPrompt_setUp": "Instellen",
   "settings_speciesId_intro": "Stelt de soorten in je foto's en video's voor. Draait op dit apparaat. Je foto's en video's verlaten het nooit.",
   "settings_speciesId_introPhotos": "Stelt de soorten in je foto's voor. Draait op dit apparaat. Je foto's verlaten het nooit.",
   "settings_speciesId_model": "Model",
