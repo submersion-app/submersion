@@ -23,7 +23,7 @@ typedef RemoteResolve =
 /// [remote] is read per call so connecting or disconnecting a store takes
 /// effect without rebuilding the resolver registry's consumers.
 class MediaStoreSourceResolver implements MediaSourceResolver {
-  MediaStoreSourceResolver({required this.remote, this.storeId});
+  MediaStoreSourceResolver({required this.remote, this.storeId, this.kept});
 
   final RemoteResolve? Function() remote;
 
@@ -33,6 +33,10 @@ class MediaStoreSourceResolver implements MediaSourceResolver {
   /// as it stands.
   final String? Function()? storeId;
 
+  /// This device's offline copy (issue #5443), asked before the store, so a
+  /// cloud-only row still plays with the store detached.
+  final RemoteResolve? kept;
+
   @override
   MediaSourceType get sourceType => MediaSourceType.mediaStore;
 
@@ -41,6 +45,8 @@ class MediaStoreSourceResolver implements MediaSourceResolver {
 
   @override
   Future<MediaSourceData> resolve(MediaItem item) async {
+    final copy = await kept?.call(item, thumbnail: false);
+    if (copy != null) return copy;
     final fn = remote();
     if (fn == null) {
       // No store configured: the bytes exist, this device just cannot reach
@@ -56,6 +62,8 @@ class MediaStoreSourceResolver implements MediaSourceResolver {
     MediaItem item, {
     required Size target,
   }) async {
+    final copy = await kept?.call(item, thumbnail: true);
+    if (copy != null) return copy;
     final fn = remote();
     if (fn == null) {
       return const UnavailableData(kind: UnavailableKind.unauthenticated);

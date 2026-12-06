@@ -46,6 +46,7 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// Singleton [PlatformGalleryResolver].
@@ -299,6 +300,7 @@ final mediaSourceResolverRegistryProvider =
           // The runtime the remote fetch above comes from, so the stamp is
           // judged against the same store the bytes would be fetched from.
           storeId: () => ref.read(mediaStoreRuntimeProvider).value?.storeId,
+          kept: ref.read(keptCopiesLookupProvider).find,
         ),
       });
     });

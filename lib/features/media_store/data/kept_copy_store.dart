@@ -2,14 +2,9 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/local_cache_database.dart';
-import 'package:submersion/core/services/local_cache_database_service.dart';
-import 'package:submersion/core/services/storage/cache_location.dart';
-import 'package:submersion/core/services/storage/device_storage_service.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 
 /// Index kind of a kept full copy (an original or a rendition).
@@ -42,6 +37,18 @@ class KeptCopyStore {
   final LocalCacheDatabase _db;
   final Directory _root;
 
+  /// Whether [database] indexes any kept copy, without touching the disk or
+  /// needing the root: readers ask this before opening the pool, so a device
+  /// that keeps nothing pays one indexed read and no path lookup.
+  static Future<bool> anyKept(LocalCacheDatabase database) async {
+    final entries = database.mediaCacheEntries;
+    final query = database.selectOnly(entries)
+      ..addColumns([entries.contentHash])
+      ..where(entries.kind.isIn(const [keptKind, keptThumbKind]))
+      ..limit(1);
+    return (await query.get()).isNotEmpty;
+  }
+
   /// Where kept copies live.
   Directory get root => _root;
 
@@ -71,32 +78,47 @@ class KeptCopyStore {
           ))
           .go();
 
-  /// The kept copy of [contentHash], or null when there is none.
-  ///
-  /// A row whose file has gone is dropped and reads as missing. A copy whose
-  /// `sourceVersion` is older than [freshAfter] (a rendition the store has
-  /// since replaced) reads as missing but is left for the keeper to replace,
-  /// so it goes on taking its place on disk until the new one arrives.
-  Future<File?> find(
+  /// The kept copy of [contentHash] and the store version its bytes are of
+  /// (null for an original, a rendition's stamp otherwise), or null when
+  /// there is none. A row whose file has gone is dropped and reads as
+  /// missing.
+  Future<({File file, int? sourceVersion})?> entry(
     String contentHash, {
     required bool thumb,
-    DateTime? freshAfter,
   }) async {
     final row = await _row(contentHash, thumb: thumb);
     if (row == null) return null;
-    if (freshAfter != null &&
-        (row.sourceVersion == null ||
-            row.sourceVersion! < freshAfter.millisecondsSinceEpoch)) {
-      return null;
-    }
     final file = File(p.join(_root.path, row.relativePath));
     try {
-      if (await file.exists()) return file;
+      if (await file.exists()) {
+        return (file: file, sourceVersion: row.sourceVersion);
+      }
     } on FileSystemException {
       return null;
     }
     await _deleteRow(contentHash, thumb: thumb);
     return null;
+  }
+
+  /// The kept copy of [contentHash], or null when there is none.
+  ///
+  /// A copy whose `sourceVersion` is older than [freshAfter] (a rendition
+  /// the store has since replaced) reads as missing but is left for the
+  /// keeper to replace, so it goes on taking its place on disk until the new
+  /// one arrives.
+  Future<File?> find(
+    String contentHash, {
+    required bool thumb,
+    DateTime? freshAfter,
+  }) async {
+    final kept = await entry(contentHash, thumb: thumb);
+    if (kept == null) return null;
+    final version = kept.sourceVersion;
+    if (freshAfter != null &&
+        (version == null || version < freshAfter.millisecondsSinceEpoch)) {
+      return null;
+    }
+    return kept.file;
   }
 
   /// Moves [source] into the pool under [contentHash] and indexes it. A copy
@@ -308,19 +330,3 @@ class KeptCopyStore {
     }
   }
 }
-
-/// The kept copy store, or null on the web, which keeps no copies.
-///
-/// Opening it makes sure the root exists and is excluded from device
-/// backups. That runs on every launch rather than only on creation, since an
-/// earlier build or the diver may have removed the directory.
-final keptCopyStoreProvider = FutureProvider<KeptCopyStore?>((ref) async {
-  if (kIsWeb) return null;
-  final root = (await cacheLocation()).mediaKept;
-  await root.create(recursive: true);
-  await ref.read(deviceStorageServiceProvider).excludeFromBackup(root.path);
-  return KeptCopyStore(
-    database: LocalCacheDatabaseService.instance.database,
-    root: root,
-  );
-});

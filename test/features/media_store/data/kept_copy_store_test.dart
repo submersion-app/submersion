@@ -50,6 +50,14 @@ void main() {
     expect(await found.readAsString(), 'bytes');
   });
 
+  test('anyKept answers from the index alone', () async {
+    expect(await KeptCopyStore.anyKept(db), isFalse);
+
+    await store.put(_hash, await source('a'), thumb: true);
+
+    expect(await KeptCopyStore.anyKept(db), isTrue);
+  });
+
   test('a thumb is kept apart from the full copy', () async {
     await store.put(_hash, await source('a', 'full'), thumb: false);
     await store.put(_hash, await source('t', 'thumb'), thumb: true);

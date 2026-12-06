@@ -10,6 +10,8 @@ import 'package:submersion/features/media/data/services/gallery_asset_reader.dar
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/media_location.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
@@ -130,6 +132,11 @@ final clearLeftoverSpeciesDownloadProvider = Provider<Future<void> Function()>(
 /// reading uses ([readsStoreRendition]), or a network video played before.
 final mediaCachedHereProvider = Provider<Future<bool> Function(MediaItem)>(
   (ref) => (item) async {
+    // An offline copy kept here (issue #5443) reads without a download.
+    if (await ref.read(keptCopiesLookupProvider).find(item, thumbnail: false)
+        is FileData) {
+      return true;
+    }
     final hash = item.contentHash;
     if (hash != null && hash.isNotEmpty) {
       final cache = (await ref.read(mediaStoreRuntimeProvider.future))?.cache;
