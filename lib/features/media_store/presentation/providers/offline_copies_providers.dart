@@ -8,6 +8,8 @@ import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/core/services/media_store/offline_copies_policies.dart';
 import 'package:submersion/core/services/storage/device_storage_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media_store/data/kept_copy_failures_repository.dart';
 import 'package:submersion/features/media_store/data/offline_copies_keeper.dart';
 import 'package:submersion/features/media_store/data/offline_copies_summary_loader.dart';
@@ -164,6 +166,13 @@ final offlineCopiesRuntimeWatchProvider = Provider<void>((ref) {
     );
   });
 });
+
+/// The media row a failed offline copy was recorded for, to name it in the
+/// failures list.
+final offlineFailureItemProvider = FutureProvider.family<MediaItem?, String>(
+  (ref, mediaId) => ref.read(mediaRepositoryProvider).getMediaById(mediaId),
+  isAutoDispose: true,
+);
 
 /// Counts and sizes for the Offline page and its row, recomputed when an
 /// item starts or finishes and when the failures change.

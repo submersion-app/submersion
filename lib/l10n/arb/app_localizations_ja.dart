@@ -68056,4 +68056,184 @@ class AppLocalizationsJa extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '$maxダイブ以下で入力してください';
   }
+
+  @override
+  String get settings_offline_title => 'このデバイスでオフライン';
+
+  @override
+  String get settings_offline_rowOff => 'オフ';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '動画と写真、動画 $totalString 件中 $keptString 件';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '動画、$totalString 件中 $keptString 件を保存済み';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '写真、$totalString 件中 $keptString 件を保存済み';
+  }
+
+  @override
+  String get settings_offline_keepVideos => '動画をこのデバイスに保存';
+
+  @override
+  String get settings_offline_keepPhotos => '写真をこのデバイスに保存';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString 件中 $keptString 件を保存済み、$size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString 件すべて保存済み、$size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => '保存する項目はまだありません';
+
+  @override
+  String get settings_offline_useMobileData => 'モバイルデータ通信を使用';
+
+  @override
+  String get settings_offline_waitsForWifi => 'オフ: ダウンロードは Wi-Fi を待ちます';
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Wi-Fi を待機中';
+
+  @override
+  String get settings_offline_holdOffline => '接続なし';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return '一時停止中: このデバイスの空き容量 $free';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'コピーを保存するには、このデバイスで $store に接続してください';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'コピーを保存するには、このデバイスでクラウドアカウントに接続してください';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return '$name をダウンロード中、$total 中 $done';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'ダウンロードは Submersion を開いている間に行われます。最初の大きなダウンロードでは、Wi-Fi 接続で開いたままにしてください。';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 件をダウンロードできませんでした',
+      one: '1 件をダウンロードできませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'ダウンロードできなかった項目';
+
+  @override
+  String get settings_offline_retry => '再試行';
+
+  @override
+  String get settings_offline_retryAll => 'すべて再試行';
+
+  @override
+  String get settings_offline_errorNotFound => 'クラウドのコピーにありません';
+
+  @override
+  String get settings_offline_errorHash => 'ダウンロードしたファイルが一致しませんでした';
+
+  @override
+  String get settings_offline_errorTransient => '接続できませんでした。後で再試行します。';
+
+  @override
+  String get settings_offline_remove => 'オフラインのコピーを削除';
+
+  @override
+  String get settings_offline_removeConfirmTitle => 'オフラインのコピーを削除しますか?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このデバイスからコピー $countString 件 ($size) を削除します。$store には残ります。',
+      one: 'このデバイスからコピー 1 件 ($size) を削除します。$store には残ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => '保存済みの動画を削除しますか?';
+
+  @override
+  String get settings_offline_offPhotosTitle => '保存済みの写真を削除しますか?';
+
+  @override
+  String get settings_offline_removeAction => '削除';
+
+  @override
+  String get settings_offline_theCloud => 'クラウド';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'オフラインのコピー';
 }

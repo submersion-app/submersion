@@ -241,10 +241,14 @@ class KeptCopyStore {
   }
 
   /// Bytes kept in all.
-  Future<int> totalBytes() async {
-    final entries = _db.mediaCacheEntries;
+  Future<int> totalBytes() => bytesIn(_db);
+
+  /// Bytes kept in all according to [database]'s index: the Storage page's
+  /// measure, which needs no root.
+  static Future<int> bytesIn(LocalCacheDatabase database) async {
+    final entries = database.mediaCacheEntries;
     final bytes = entries.sizeBytes.sum();
-    final query = _db.selectOnly(entries)
+    final query = database.selectOnly(entries)
       ..addColumns([bytes])
       ..where(entries.kind.isIn(const [keptKind, keptThumbKind]));
     return (await query.getSingle()).read(bytes) ?? 0;

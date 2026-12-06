@@ -124,6 +124,7 @@ import 'package:submersion/features/shared_library/presentation/pages/shared_lib
 import 'package:submersion/features/shared_library/presentation/pages/shared_library_page.dart';
 import 'package:submersion/features/shared_library/presentation/pages/suggestion_inbox_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
+import 'package:submersion/features/media_store/presentation/pages/offline_copies_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/transfers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
 import 'package:submersion/features/settings/presentation/pages/account_detail_page.dart';
@@ -1952,6 +1953,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'uploads',
                     name: 'photosUploads',
                     builder: (context, state) => const TransfersPage(),
+                  ),
+                  GoRoute(
+                    path: 'offline',
+                    name: 'photosOffline',
+                    builder: (context, state) => const OfflineCopiesPage(),
                   ),
                 ],
               ),

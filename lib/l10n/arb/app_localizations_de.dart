@@ -70839,4 +70839,188 @@ class AppLocalizationsDe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Höchstens $max Tauchgänge eingeben';
   }
+
+  @override
+  String get settings_offline_title => 'Offline auf diesem Gerät';
+
+  @override
+  String get settings_offline_rowOff => 'Aus';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos und Fotos, $keptString von $totalString Videos';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos, $keptString von $totalString gespeichert';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Fotos, $keptString von $totalString gespeichert';
+  }
+
+  @override
+  String get settings_offline_keepVideos => 'Videos auf diesem Gerät behalten';
+
+  @override
+  String get settings_offline_keepPhotos => 'Fotos auf diesem Gerät behalten';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$keptString von $totalString gespeichert, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Alle $totalString gespeichert, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'Noch nichts zu speichern';
+
+  @override
+  String get settings_offline_useMobileData => 'Mobile Daten verwenden';
+
+  @override
+  String get settings_offline_waitsForWifi => 'Aus: Downloads warten auf WLAN';
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Warten auf WLAN';
+
+  @override
+  String get settings_offline_holdOffline => 'Keine Verbindung';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'Pausiert: $free frei auf diesem Gerät';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return '$store auf diesem Gerät verbinden, um Kopien zu behalten';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'Cloud-Konto auf diesem Gerät verbinden, um Kopien zu behalten';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return '$name wird geladen, $done von $total';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'Downloads laufen, solange Submersion geöffnet ist. Für einen großen ersten Download Submersion im WLAN geöffnet lassen.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString konnten nicht geladen werden',
+      one: '1 konnte nicht geladen werden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'Nicht geladen';
+
+  @override
+  String get settings_offline_retry => 'Erneut versuchen';
+
+  @override
+  String get settings_offline_retryAll => 'Alle erneut versuchen';
+
+  @override
+  String get settings_offline_errorNotFound => 'Nicht in der Cloud-Kopie';
+
+  @override
+  String get settings_offline_errorHash =>
+      'Die geladene Datei stimmte nicht überein';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'Keine Verbindung. Später neuer Versuch.';
+
+  @override
+  String get settings_offline_remove => 'Offline-Kopien entfernen';
+
+  @override
+  String get settings_offline_removeConfirmTitle => 'Offline-Kopien entfernen?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Entfernt $countString Kopien, $size, von diesem Gerät. Sie bleiben in $store.',
+      one: 'Entfernt 1 Kopie, $size, von diesem Gerät. Sie bleibt in $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle =>
+      'Gespeicherte Videos entfernen?';
+
+  @override
+  String get settings_offline_offPhotosTitle => 'Gespeicherte Fotos entfernen?';
+
+  @override
+  String get settings_offline_removeAction => 'Entfernen';
+
+  @override
+  String get settings_offline_theCloud => 'der Cloud';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'Offline-Kopien';
 }

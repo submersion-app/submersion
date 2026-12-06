@@ -69915,4 +69915,186 @@ class AppLocalizationsEn extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Enter $max dives or fewer';
   }
+
+  @override
+  String get settings_offline_title => 'Offline on this device';
+
+  @override
+  String get settings_offline_rowOff => 'Off';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos and photos, $keptString of $totalString videos';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos, $keptString of $totalString kept';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Photos, $keptString of $totalString kept';
+  }
+
+  @override
+  String get settings_offline_keepVideos => 'Keep videos on this device';
+
+  @override
+  String get settings_offline_keepPhotos => 'Keep photos on this device';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$keptString of $totalString kept, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'All $totalString kept, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'Nothing to keep yet';
+
+  @override
+  String get settings_offline_useMobileData => 'Use cellular data';
+
+  @override
+  String get settings_offline_waitsForWifi => 'Off: downloads wait for Wi-Fi';
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get settings_offline_holdOffline => 'No connection';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'Paused: $free free on this device';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'Connect $store on this device to keep copies';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'Connect the cloud account on this device to keep copies';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return 'Downloading $name, $done of $total';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'Downloads run while Submersion is open. For a large first download, keep it open on Wi-Fi.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString couldn\'t download',
+      one: '1 couldn\'t download',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'Couldn\'t download';
+
+  @override
+  String get settings_offline_retry => 'Retry';
+
+  @override
+  String get settings_offline_retryAll => 'Retry all';
+
+  @override
+  String get settings_offline_errorNotFound => 'Not in the cloud copy';
+
+  @override
+  String get settings_offline_errorHash => 'The downloaded file didn\'t match';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'Couldn\'t connect. Trying again later.';
+
+  @override
+  String get settings_offline_remove => 'Remove offline copies';
+
+  @override
+  String get settings_offline_removeConfirmTitle => 'Remove offline copies?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Removes $countString copies, $size, from this device. They stay in $store.',
+      one: 'Removes 1 copy, $size, from this device. It stays in $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => 'Remove kept videos?';
+
+  @override
+  String get settings_offline_offPhotosTitle => 'Remove kept photos?';
+
+  @override
+  String get settings_offline_removeAction => 'Remove';
+
+  @override
+  String get settings_offline_theCloud => 'the cloud';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'Offline copies';
 }
