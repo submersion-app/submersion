@@ -75,7 +75,7 @@ Set<String> mappedDiveTypeIds({
 /// list, even when empty; ids the diver no longer has are dropped. A site
 /// without one adds what each of its [siteTypes] adds under the mapping
 /// ([mappedDiveTypeIds]).
-List<String> diveTypeIdsForSite({
+List<String> resolveSiteDiveTypeIds({
   required List<String>? siteDiveTypeIds,
   required List<SiteTypeEntity> siteTypes,
   required List<DiveTypeEntity> diveTypes,

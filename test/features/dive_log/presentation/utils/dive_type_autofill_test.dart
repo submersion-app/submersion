@@ -220,11 +220,11 @@ void main() {
 
   final withTraining = [...diveTypes, diveType('training', 'Training')];
 
-  group('diveTypeIdsForSite', () {
+  group('resolveSiteDiveTypeIds', () {
     test('no rows and null list equal the name match', () {
       final siteTypes = [siteType('wreck', 'Wreck'), siteType('reef', 'Reef')];
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: null,
           siteTypes: siteTypes,
           diveTypes: diveTypes,
@@ -233,7 +233,7 @@ void main() {
         diveTypeIdsForSiteTypes(siteTypes: siteTypes, diveTypes: diveTypes),
       );
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: null,
           siteTypes: siteTypes,
           diveTypes: diveTypes,
@@ -245,7 +245,7 @@ void main() {
 
     test('a linked row adds a pair the names do not match', () {
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: null,
           siteTypes: [siteType('quarry', 'Quarry')],
           diveTypes: withTraining,
@@ -257,7 +257,7 @@ void main() {
 
     test('an unlinked row switches a name match off', () {
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: null,
           siteTypes: [siteType('wreck', 'Wreck')],
           diveTypes: diveTypes,
@@ -269,7 +269,7 @@ void main() {
 
     test('own list replaces the site types', () {
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: ['cave'],
           siteTypes: [siteType('cenote', 'Cenote')],
           diveTypes: diveTypes,
@@ -281,7 +281,7 @@ void main() {
 
     test('own empty list adds nothing', () {
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: const [],
           siteTypes: [siteType('wreck', 'Wreck')],
           diveTypes: diveTypes,
@@ -293,7 +293,7 @@ void main() {
 
     test('own list drops ids the diver does not have', () {
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: ['cave', 'custom-gone'],
           siteTypes: const [],
           diveTypes: diveTypes,
@@ -305,7 +305,7 @@ void main() {
 
     test('result follows dive type order', () {
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: ['night', 'cave'],
           siteTypes: const [],
           diveTypes: diveTypes,
@@ -317,7 +317,7 @@ void main() {
 
     test('a link to a dive type the diver lacks adds nothing', () {
       expect(
-        diveTypeIdsForSite(
+        resolveSiteDiveTypeIds(
           siteDiveTypeIds: null,
           siteTypes: [siteType('quarry', 'Quarry')],
           diveTypes: diveTypes,

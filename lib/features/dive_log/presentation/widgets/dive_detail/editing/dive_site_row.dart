@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/utils/dive_type_autofill.dart';
+import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gear_geofence.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_assignment.dart';
@@ -70,19 +71,28 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
     elevationService: container.read(elevationServiceProvider),
   );
   final sites = container.read(siteRepositoryProvider);
-  Future<List<String>> siteDiveTypeIds(String siteId) async =>
-      diveTypeIdsForSiteTypes(
-        siteTypes: await container.read(
-          siteTypesForSiteProvider(siteId).future,
-        ),
-        diveTypes: await container.read(diveTypesProvider.future),
-      );
+  // The site's own list replaces what its types add under the diver's
+  // mapping (issue #2026).
+  Future<List<String>> siteDiveTypeIds(DiveSite site) async {
+    final own = site.diveTypeIds;
+    return resolveSiteDiveTypeIds(
+      siteDiveTypeIds: own,
+      siteTypes: own != null
+          ? const []
+          : await container.read(siteTypesForSiteProvider(site.id).future),
+      diveTypes: await container.read(diveTypesProvider.future),
+      links: own != null
+          ? const []
+          : await container.read(siteTypeDiveTypeLinksProvider.future),
+    );
+  }
+
   return (session, site) {
     final before = session.working.site?.id;
     assignDiveSite(
       session,
       site,
-      siteDiveTypeIds: siteDiveTypeIds,
+      siteDiveTypeIds: (_) => siteDiveTypeIds(site!),
       resolver: resolver,
       writeSiteAltitude: sites.fillSiteAltitudeIfEmpty,
     );
