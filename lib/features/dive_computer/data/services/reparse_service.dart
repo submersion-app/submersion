@@ -260,17 +260,21 @@ class ReparseService {
       //    in its own parse frame (#1164).
       // ------------------------------------------------------------------
       final computerId = sourceRow.computerId;
+      // A replay is checked wherever it writes depths onto the dive: the
+      // strand's owner, and the primary source, which writes the dive's
+      // summary even where another archived source on its computer, or a
+      // merge, leaves it no strand of its own.
+      if (replayingRaw && (ownsStrand || sourceRow.isPrimary)) {
+        await _checkProfileCoverage(
+          parsed,
+          series,
+          keptEdits.ids,
+          keptEdits.parentRecordings,
+          originalSource,
+          sources,
+        );
+      }
       if (ownsStrand) {
-        if (replayingRaw) {
-          await _checkProfileCoverage(
-            parsed,
-            series,
-            keptEdits.ids,
-            keptEdits.parentRecordings,
-            originalSource,
-            sources,
-          );
-        }
         // Parsed times are on this computer's own clock. Multi-computer
         // consolidation re-based the folded-in strand onto the dive's clock
         // and recorded the shift on the source row; the raw bytes carry no

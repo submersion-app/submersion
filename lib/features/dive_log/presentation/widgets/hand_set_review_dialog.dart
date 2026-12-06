@@ -233,6 +233,11 @@ String cylinderHandSetValueText(
         liters,
         workingPressureBar,
         cuftDecimals: precise ? 1 : 0,
+        // One more than the volume is normally shown at, so 11.12 L and
+        // 11.14 L, both 11.1 L, read apart.
+        literDecimals: precise
+            ? UnitFormatter.tankVolumeLiterDecimals(liters) + 1
+            : null,
       ),
     _ => null,
   };
