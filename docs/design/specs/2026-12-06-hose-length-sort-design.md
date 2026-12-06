@@ -48,7 +48,9 @@ position rather than by reading every name.
   in), or the item's own entry unit when one is set (issue #4534).
   Detailed and compact tiles use the trailing column's first line; the dense
   tile uses its 80 px type column. A hose without a length keeps "Hose".
-- **Table mode:** follows the same comparator; no new column.
+- **Table mode:** follows the same comparator; no new column. Picking a field
+  or direction in the table's sort sheet clears any column-header sort, which
+  would otherwise keep the table in its own order (found in review).
 
 ## Left to the builder
 
