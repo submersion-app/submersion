@@ -2532,6 +2532,10 @@ class MediaRepository {
   /// resolver read it, `localPath`, else `filePath`. Sync-safe like
   /// [convertToCloudBacked]: only the pointer columns are written. Returns
   /// whether the row moved.
+  ///
+  /// A row whose dive, site, gear or dive center already links [assetId]
+  /// is not moved either: the diver added the photo again after the copy
+  /// went, and moving the dead row would show it twice.
   Future<bool> relinkToGalleryAsset(
     String mediaId, {
     required String assetId,
@@ -2539,6 +2543,7 @@ class MediaRepository {
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final moved = await _db.transaction(() async {
+      if (await _ownerAlreadyLinks(mediaId, assetId)) return false;
       final written =
           await (_db.update(_db.media)..where(
                 (t) =>
@@ -2571,6 +2576,33 @@ class MediaRepository {
     });
     if (moved) SyncEventBus.notifyLocalChange();
     return moved;
+  }
+
+  /// Whether another row on the same dive, site, gear or dive center as row
+  /// [mediaId] already links library asset [assetId].
+  Future<bool> _ownerAlreadyLinks(String mediaId, String assetId) async {
+    final row = await (_db.select(
+      _db.media,
+    )..where((t) => t.id.equals(mediaId))).getSingleOrNull();
+    if (row == null) return false;
+    final owners = [
+      if (row.diveId case final id?) _db.media.diveId.equals(id),
+      if (row.siteId case final id?) _db.media.siteId.equals(id),
+      if (row.equipmentId case final id?) _db.media.equipmentId.equals(id),
+      if (row.diveCenterId case final id?) _db.media.diveCenterId.equals(id),
+    ];
+    if (owners.isEmpty) return false;
+    final twin =
+        await (_db.select(_db.media)
+              ..where(
+                (t) =>
+                    t.id.equals(mediaId).not() &
+                    t.platformAssetId.equals(assetId) &
+                    owners.reduce((a, b) => a | b),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return twin != null;
   }
 
   /// Converts rows to cloud-backed [MediaSourceType.mediaStore] (Media

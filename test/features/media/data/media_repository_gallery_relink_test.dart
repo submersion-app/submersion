@@ -10,6 +10,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 
 import '../../../helpers/test_database.dart';
+import 'repositories/species_photo_fixtures.dart';
 
 const _cachePath =
     '/data/user/0/app.submersion/cache/file_picker/1733/VID_1.mp4';
@@ -159,5 +160,58 @@ void main() {
 
     expect(await relinkPickerRow(repo, item, '42'), isTrue);
     expect((await row())['platform_asset_id'], '42');
+  });
+
+  group('when the dive already links the asset', () {
+    /// Puts the dead row on dive d1, and a gallery row for asset '42' on
+    /// [otherDive]: the video re-added after #5400.
+    Future<void> seed({required String otherDive}) async {
+      await insertTestSite('s1', 'Blue Hole');
+      await insertTestDive(id: 'd1', at: DateTime(2026, 12, 3), siteId: 's1');
+      await insertTestDive(id: 'd2', at: DateTime(2026, 12, 4), siteId: 's1');
+      await db.customStatement("UPDATE media SET dive_id = 'd1' WHERE id = ?", [
+        id,
+      ]);
+      await repo.createMedia(
+        MediaItem(
+          id: '',
+          diveId: otherDive,
+          mediaType: MediaType.video,
+          sourceType: MediaSourceType.platformGallery,
+          platformAssetId: '42',
+          originalFilename: 'VID_1.mp4',
+          takenAt: DateTime(2026, 12, 3),
+          createdAt: DateTime(2026, 12, 3),
+          updatedAt: DateTime(2026, 12, 3),
+        ),
+      );
+    }
+
+    test('the dead row is left as it is, not doubled', () async {
+      await seed(otherDive: 'd1');
+
+      final moved = await repo.relinkToGalleryAsset(
+        id,
+        assetId: '42',
+        fromPath: _cachePath,
+      );
+
+      expect(moved, isFalse);
+      final after = await row();
+      expect(after['source_type'], MediaSourceType.localFile.name);
+      expect(after['local_path'], _cachePath);
+    });
+
+    test('another dive\'s link of it does not count', () async {
+      await seed(otherDive: 'd2');
+
+      final moved = await repo.relinkToGalleryAsset(
+        id,
+        assetId: '42',
+        fromPath: _cachePath,
+      );
+
+      expect(moved, isTrue);
+    });
   });
 }

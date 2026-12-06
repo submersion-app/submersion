@@ -85,7 +85,9 @@ class MediaStoreNameSearch implements GalleryNameSearch {
 /// Android dates a video by when it was saved, a clip's length later. So
 /// the library is asked for the file name, and the one asset of that name
 /// dated within [_window] of the row becomes the row's pointer through the
-/// move, keeping its id, caption, tags and species findings.
+/// move, keeping its id, caption, tags and species findings. The move is
+/// refused for a row whose dive already links that photo, re-added after the
+/// copy went: the dead row then stays as it is rather than show it twice.
 ///
 /// A search that looked and found nothing is remembered for the session,
 /// so a dead row does not query the library on every render.
@@ -94,7 +96,7 @@ class PickerCopyRelinker {
     required GalleryNameSearch search,
     required Future<PhotoPermissionStatus> Function() permission,
     required GalleryAssetReader reader,
-    required Future<void> Function(MediaItem item, String assetId) relink,
+    required Future<bool> Function(MediaItem item, String assetId) relink,
   }) : _search = search,
        _permission = permission,
        _reader = reader,
@@ -103,7 +105,7 @@ class PickerCopyRelinker {
   final GalleryNameSearch _search;
   final Future<PhotoPermissionStatus> Function() _permission;
   final GalleryAssetReader _reader;
-  final Future<void> Function(MediaItem item, String assetId) _relink;
+  final Future<bool> Function(MediaItem item, String assetId) _relink;
 
   /// Rows the library was searched for this session and did not hold.
   final Set<String> _missed = {};
@@ -153,7 +155,14 @@ class PickerCopyRelinker {
       return null;
     }
     try {
-      await _relink(item, assetId);
+      if (!await _relink(item, assetId)) {
+        // Not moved: the row's dive already has the photo again (the diver
+        // re-added it), so the dead row stays as it is rather than show it
+        // twice; or the row changed meanwhile and its next read decides.
+        _log.info('Left media ${item.id} off library photo $assetId');
+        _missed.add(item.id);
+        return null;
+      }
       _log.info('Moved media ${item.id} onto library photo $assetId');
     } on Object catch (error, stackTrace) {
       // The photo still shows; the next read searches again and retries.

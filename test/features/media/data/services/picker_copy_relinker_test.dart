@@ -66,6 +66,7 @@ void main() {
     _FakeNames names, {
     PhotoPermissionStatus permission = PhotoPermissionStatus.authorized,
     Object? moveThrows,
+    bool moved = true,
   }) => PickerCopyRelinker(
     search: names,
     permission: () async => permission,
@@ -73,6 +74,7 @@ void main() {
     relink: (item, assetId) async {
       moves.add((item.id, assetId));
       if (moveThrows != null) throw moveThrows;
+      return moved;
     },
   );
 
@@ -158,6 +160,17 @@ void main() {
 
     expect(data, isNull);
     expect(moves, isEmpty);
+  });
+
+  test('a refused move serves nothing, asked once', () async {
+    // The dive already has the photo again: the dead row stays as it is
+    // rather than show it twice.
+    final names = _FakeNames([named('42', saved)]);
+    final r = relinker(names, moved: false);
+
+    expect(await r.relink(row()), isNull);
+    expect(await r.relink(row()), isNull);
+    expect(names.searched, hasLength(1));
   });
 
   test('a failed move still serves the photo', () async {
