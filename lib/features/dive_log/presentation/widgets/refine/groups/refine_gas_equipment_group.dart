@@ -20,8 +20,13 @@ import 'package:submersion/features/insights/domain/tank_configuration/tank_conf
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+
+const kRefineTankConfigAllChipKey = ValueKey('refine-tank-config-all');
+const kRefineTankExtrasAllChipKey = ValueKey('refine-tank-extras-all');
+const kRefineEquipmentAllChipKey = ValueKey('refine-equipment-all');
 
 /// The base tank configurations in the order a diver reads them, commonest
 /// first, rather than the order the classifier checks them.
@@ -34,16 +39,18 @@ const _tankConfigurationOptions = [
   TankBaseConfiguration.noTanks,
 ];
 
-/// A row of chips over one tank axis, always showing every option. Several
-/// chips match any of them.
+/// A row of chips over one tank axis, always showing every option, led by
+/// an All chip that clears the axis. Several chips match any of them.
 class _TankChips<T> extends StatelessWidget {
   const _TankChips({
+    required this.allChipKey,
     required this.options,
     required this.selected,
     required this.label,
     required this.onChanged,
   });
 
+  final Key allChipKey;
   final List<T> options;
   final List<T> selected;
   final String Function(T) label;
@@ -54,6 +61,11 @@ class _TankChips<T> extends StatelessWidget {
     spacing: 8,
     runSpacing: 8,
     children: [
+      AllFilterChip(
+        key: allChipKey,
+        selected: selected.isEmpty,
+        onClear: () => onChanged(const []),
+      ),
       for (final option in options)
         FilterChip(
           label: Text(label(option)),
@@ -254,6 +266,7 @@ class _RefineGasEquipmentGroupState
         ),
         RefineSubLabel(l10n.diveLog_filter_sectionTankConfiguration),
         _TankChips(
+          allChipKey: kRefineTankConfigAllChipKey,
           options: _tankConfigurationOptions,
           selected: d.tankConfigurations,
           label: (c) => tankBaseConfigurationLabel(l10n, c),
@@ -261,6 +274,7 @@ class _RefineGasEquipmentGroupState
         ),
         RefineSubLabel(l10n.diveLog_filter_sectionTankExtras),
         _TankChips(
+          allChipKey: kRefineTankExtrasAllChipKey,
           options: TankConfigurationExtra.values,
           selected: d.tankExtras,
           label: (e) => tankConfigurationExtraLabel(l10n, e),
@@ -290,6 +304,13 @@ class _RefineGasEquipmentGroupState
                         spacing: 8,
                         runSpacing: 8,
                         children: [
+                          AllFilterChip(
+                            key: kRefineEquipmentAllChipKey,
+                            selected: d.equipmentIds.isEmpty,
+                            onClear: () => widget.onChanged(
+                              d.copyWith(equipmentIds: const []),
+                            ),
+                          ),
                           for (final item in items)
                             FilterChip(
                               avatar: Icon(equipmentItemIcon(item), size: 18),
