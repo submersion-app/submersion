@@ -64,7 +64,10 @@ void main() {
 
   tearDown(() => db.close());
 
-  pigeon.ParsedDive parse({bool summaryPressures = true}) {
+  pigeon.ParsedDive parse({
+    bool summaryPressures = true,
+    double backGasHe = 45.0,
+  }) {
     pigeon.ProfileSample minute(int m, double bar, int gas) =>
         pigeon.ProfileSample(
           timeSeconds: m * 60,
@@ -100,7 +103,7 @@ void main() {
         ),
       ],
       gasMixes: [
-        pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
+        pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: backGasHe),
         pigeon.GasMix(index: 1, o2Percent: 50.0, hePercent: 0.0),
       ],
       events: const [],
@@ -223,6 +226,48 @@ void main() {
     final transmitter = await row('tank-0');
     expect(transmitter.o2Percent, 32.0);
     expect(transmitter.handSetFields, '["gasMix"]');
+  });
+
+  test('a value the parse reads differently since the review was shown is '
+      'kept', () async {
+    await storeOldImport(marks: '["gasMix"]');
+    final changes = await service().previewReparse(
+      'dive-1',
+      parseFn: returning(parse()),
+    );
+
+    // The diver chose 18/45; this parse reads 18/35, which they never saw.
+    await service().reparseDive(
+      'dive-1',
+      parseFn: returning(parse(backGasHe: 35.0)),
+      replaceHandSet: changes,
+    );
+
+    final transmitter = await row('tank-0');
+    expect(transmitter.o2Percent, 50.0);
+    expect(transmitter.hePercent, 0.0);
+    expect(transmitter.handSetFields, '["gasMix"]');
+  });
+
+  test('replacing a start pressure read off the samples takes it and clears '
+      'the mark', () async {
+    await storeOldImport(marks: '["startPressure"]', start: 205);
+    final parsed = parse(summaryPressures: false);
+    final changes = await service().previewReparse(
+      'dive-1',
+      parseFn: returning(parsed),
+    );
+
+    final result = await service().reparseDive(
+      'dive-1',
+      parseFn: returning(parsed),
+      replaceHandSet: changes,
+    );
+
+    expect(result.errors, isEmpty);
+    final transmitter = await row('tank-0');
+    expect(transmitter.startPressure, 220.0);
+    expect(transmitter.handSetFields, isNull);
   });
 
   test('a start pressure read off the samples respects the mark', () async {

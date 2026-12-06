@@ -95,6 +95,7 @@ void main() {
     required int durationSeconds,
     required double maxDepthMeters,
     required List<pigeon.ProfileSample> samples,
+    double avgDepthMeters = 0,
   }) {
     return pigeon.ParsedDive(
       fingerprint: 'fp',
@@ -105,7 +106,7 @@ void main() {
       dateTimeMinute: 0,
       dateTimeSecond: 0,
       maxDepthMeters: maxDepthMeters,
-      avgDepthMeters: 0,
+      avgDepthMeters: avgDepthMeters,
       durationSeconds: durationSeconds,
       samples: samples,
       tanks: const [],
@@ -220,6 +221,52 @@ void main() {
     expect(source.lastParsedAt, isNull);
     expect((await db.select(db.dives).getSingle()).maxDepth, 31.5);
   });
+
+  test('refuses a flat profile under a parsed summary that reports depth, '
+      'with no stored depth to compare it with', () async {
+    await db.customStatement('DELETE FROM dive_profile_series');
+    await db.customStatement('UPDATE dive_data_sources SET max_depth = NULL');
+    final flat = parsedWith(
+      durationSeconds: 2880,
+      maxDepthMeters: 31.5,
+      samples: [
+        for (final t in [0, 600, 2880])
+          pigeon.ProfileSample(timeSeconds: t, depthMeters: 0),
+      ],
+    );
+    final result = await service.reparseDive(
+      'dive-1',
+      parseFn: returning(flat),
+    );
+    expect(result.errors, isNotEmpty);
+    final source = await db.select(db.diveDataSources).getSingle();
+    expect(source.lastParsedAt, isNull);
+    expect((await db.select(db.dives).getSingle()).maxDepth, 31.5);
+  });
+
+  for (final (name, max, avg) in [
+    ('maximum', double.nan, 18.2),
+    ('average', 31.5, double.infinity),
+  ]) {
+    test('refuses a summary $name depth that is not a number', () async {
+      final parse = parsedWith(
+        durationSeconds: 2880,
+        maxDepthMeters: max,
+        avgDepthMeters: avg,
+        samples: [
+          pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0),
+          pigeon.ProfileSample(timeSeconds: 600, depthMeters: 31.5),
+          pigeon.ProfileSample(timeSeconds: 2880, depthMeters: 0),
+        ],
+      );
+      final result = await service.reparseDive(
+        'dive-1',
+        parseFn: returning(parse),
+      );
+      expect(result.errors, isNotEmpty);
+      await expectUntouched();
+    });
+  }
 
   test(
     'refuses a flat profile from a primary source that shares its computer '

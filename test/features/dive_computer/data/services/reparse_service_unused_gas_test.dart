@@ -551,6 +551,25 @@ void main() {
       expect(await storedIds(), {'dil', 'o2', 't555', 'gas-air'});
     });
 
+    test('an Air row whose mix the diver marked is never claimed, even when '
+        'the mix matches the parse (#5057)', () async {
+      await storeEarlierDownload(airRole: 'bailout');
+      await db.customStatement(
+        "UPDATE dive_tanks SET hand_set_fields = '[\"gasMix\"]' "
+        "WHERE id = 'gas-air'",
+      );
+
+      await reparse(withBailoutEntry(), parsed: withBailoutTransmitter);
+
+      expect(await storedIds(), {'dil', 'o2', 't555', 'gas-air'});
+      final air = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.id.equals('gas-air'))).getSingle();
+      expect(air.o2Percent, 21.0);
+      expect(air.handSetFields, '["gasMix"]');
+      expect(await tombstonedTanks(), isNot(contains('gas-air')));
+    });
+
     test('an Air row the diver edited stays and keeps its gas', () async {
       await storeEarlierDownload(airRole: 'stage');
 

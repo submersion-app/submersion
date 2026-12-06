@@ -451,6 +451,7 @@ class ReparseService {
           parsed: parsed,
           tankIdsByIndex: tankIdsByIndex,
           cylinderNumbers: carried.cylinderNumbers,
+          replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
         );
         cylindersKept = [...carried.kept, ...backfillKept];
         if (rewritesSwitches) {
@@ -676,9 +677,10 @@ class ReparseService {
   }
 
   /// Throws, before anything is written, when replaying the archive gave a
-  /// profile that cannot be whole: times that run backwards, a depth that is
-  /// not a number, or no depth at all where the source or the recording it
-  /// would replace has some. A dive with no stored recording is checked too,
+  /// profile that cannot be whole: times that run backwards, a sample or
+  /// summary depth that is not a number, or no depth at all where the
+  /// parse's own summary, the source or the recording it would replace has
+  /// some. A dive with no stored recording is checked too,
   /// since the parse still writes its source's and dive's depths. A shorter
   /// profile is not refused: a parser fix can rightly trim one.
   Future<void> _checkProfileCoverage(
@@ -712,8 +714,16 @@ class ReparseService {
       previous = sample.timeSeconds;
       hasDepth |= sample.depthMeters > 0;
     }
+    // The summary is written onto the source and the dive as it stands, so a
+    // depth that is not a number is refused like a sample's.
+    if (!parsed.maxDepthMeters.isFinite || !parsed.avgDepthMeters.isFinite) {
+      throw incompleteProfile;
+    }
     if (hasDepth) return;
-    if ((source.maxDepth ?? 0) > 0) throw incompleteProfile;
+    // A flat profile under a summary that reports depth contradicts itself.
+    if (parsed.maxDepthMeters > 0 || (source.maxDepth ?? 0) > 0) {
+      throw incompleteProfile;
+    }
     if (recordings.isEmpty) return;
     // The source's summary can be missing (an older import), so ask the
     // recordings themselves; their stored maximum needs no samples decoded.
@@ -1538,6 +1548,17 @@ class ReparseService {
           tank.index,
     };
 
+    // A cylinder with a value the diver set by hand: a marked value that
+    // equals the parse reads as the importer's, so only the mark tells
+    // (#5057). Neither the claim nor the unused-gas cleanup may take it, or
+    // the cylinder and its mark would go together.
+    final marked = {
+      for (final tank in parsedTanks)
+        if (matches[tank.index] case final row?
+            when HandSetMarks.decode(row.handSetFields).isNotEmpty)
+          tank.index,
+    };
+
     // A bailout transmitter claims the computer's pressureless cylinder for
     // its gas (#3307). Stored roles the diver set count, so a transmitter the
     // diver made the bailout keeps the cylinder merged; a stored cylinder the
@@ -1578,21 +1599,14 @@ class ReparseService {
         // cylinder or passport on such a row would go with a claim.
         ...unusedRows.edited,
         ...switchNamed,
+        ...marked,
       },
     );
 
     // Then the cylinders of unused open-circuit gases go, after the claim has
     // seen them, except one whose own row the diver edited, or set a value
-    // on by hand: a marked value that equals the parse reads as the
-    // importer's, so only the mark tells (#5057). A row the diver added in
-    // the editor reaches a dropped index only through the order fallback and
-    // is left alone below.
-    final marked = {
-      for (final tank in parsedTanks)
-        if (matches[tank.index] case final row?
-            when HandSetMarks.decode(row.handSetFields).isNotEmpty)
-          tank.index,
-    };
+    // on by hand. A row the diver added in the editor reaches a dropped index
+    // only through the order fallback and is left alone below.
     final unused = omitUnusedOcGases
         ? dropUnusedOcGases(
             claim.tanks,
@@ -1782,7 +1796,8 @@ class ReparseService {
   /// were already cleared by the single-source replace step above.
   ///
   /// Returns each start or end pressure the diver set by hand that the
-  /// backfill would have changed, and kept.
+  /// backfill would have changed, and kept: every one not in
+  /// [replaceCylinders].
   Future<List<CylinderHandSetChange>> _replaceTankPressureProfiles({
     required String diveId,
     required String? computerId,
@@ -1790,6 +1805,7 @@ class ReparseService {
     required pigeon.ParsedDive parsed,
     required Map<int, String> tankIdsByIndex,
     required Map<String, int> cylinderNumbers,
+    Iterable<CylinderHandSetChange> replaceCylinders = const [],
   }) async {
     if (tankIdsByIndex.isEmpty) return const [];
 
@@ -1828,8 +1844,8 @@ class ReparseService {
 
     // Backfill start/end pressure from the profile when the parsed tank summary
     // didn't provide explicit values. A value the diver set by hand stays,
-    // as the carry-over keeps it (issue #5057); a replaced one has already
-    // lost its mark there.
+    // as the carry-over keeps it (issue #5057), unless the diver chose the
+    // reading the preview showed.
     final kept = <CylinderHandSetChange>[];
     for (final MapEntry(key: index, value: endpoints) in _backfilledEndpoints(
       parsed,
@@ -1847,6 +1863,9 @@ class ReparseService {
         row,
         // A cylinder this parse added has no number yet, and no mark either.
         cylinderNumber: cylinderNumbers[row.id] ?? row.tankOrder + 1,
+        // A pressure the preview read from the samples is replaced here, the
+        // pass that writes it; the carry-over left it as stored.
+        replace: replaceCylinders,
       );
       kept.addAll(guarded.kept);
       final write = guarded.companion;

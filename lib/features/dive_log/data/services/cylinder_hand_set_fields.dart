@@ -104,7 +104,10 @@ Future<bool> hasCylinderHandSetMarks(AppDatabase db, String diveId) async {
 /// [replace].
 ///
 /// [replace] holds the changes the diver chose the parse for, as a preview
-/// showed them; one whose stored value has changed since is kept. [kept]
+/// showed them. One is kept when either side has moved since: the stored
+/// value (a sync, another edit), or the value [parse] would write (a parse
+/// that no longer reads as the preview did, or a pass that does not write
+/// this field). The diver chose the value they saw, never another. [kept]
 /// lists each kept value the parse would have changed. A replaced value
 /// loses its mark, written in the returned companion.
 ({DiveTanksCompanion companion, List<CylinderHandSetChange> kept})
@@ -117,15 +120,16 @@ keepCylinderHandSetFields(
   final keys = HandSetMarks.decode(stored.handSetFields);
   final marked = cylinderHandSetFieldsOf(keys);
   if (marked.isEmpty) return (companion: parse, kept: const []);
+  final written = stored.copyWithCompanion(parse);
   final replacing = {
     for (final change in replace)
       if (change.tankId == stored.id &&
           marked.contains(change.field) &&
-          change.field.valueIn(stored) == change.storedValue)
+          change.field.valueIn(stored) == change.storedValue &&
+          change.field.valueIn(written) == change.parsedValue)
         change.field,
   };
   final keeping = marked.difference(replacing);
-  final written = stored.copyWithCompanion(parse);
   final kept = [
     for (final field in CylinderHandSetField.values)
       if (keeping.contains(field) &&
