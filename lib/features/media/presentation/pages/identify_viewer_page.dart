@@ -101,19 +101,24 @@ Future<IdentifyPicks> pickIdentifyItems(WidgetRef ref) async {
   );
   final extractor = ref.read(exifExtractorProvider);
   final link = ref.read(pickedMediaGalleryLinkProvider);
-  final items = <MediaItem>[];
-  final galleryLinks = <String, String>{};
-  for (final file in picked) {
-    final path = file.path;
-    if (path == null) continue;
-    final item = await identifyItemFromPick(extractor, path);
-    items.add(item);
-    final assetId = await link.assetIdFor(
-      pickedContentUri(file),
-      name: file.name,
-    );
-    if (assetId != null) galleryLinks[item.id] = assetId;
-  }
+  final withPaths = [
+    for (final file in picked)
+      if (file.path case final path?) (file: file, path: path),
+  ];
+  // Read one file at a time, as before: a video's metadata read is not
+  // small. The library lookups are only platform calls, so they run
+  // together.
+  final items = [
+    for (final pick in withPaths)
+      await identifyItemFromPick(extractor, pick.path),
+  ];
+  final assetIds = await Future.wait([
+    for (final pick in withPaths)
+      link.assetIdFor(pickedContentUri(pick.file), name: pick.file.name),
+  ]);
+  final galleryLinks = {
+    for (var i = 0; i < items.length; i++) items[i].id: ?assetIds[i],
+  };
   return (items: items, galleryLinks: galleryLinks);
   // coverage:ignore-end
 }

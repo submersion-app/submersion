@@ -43,7 +43,9 @@ class MediaStoreNameSearch implements GalleryNameSearch {
     final literal = "'${fileName.replaceAll("'", "''")}'";
     final assets = await pm.PhotoManager.getAssetListRange(
       start: 0,
-      end: 20,
+      // Far past any real run of files sharing one name; the match below
+      // still needs exactly one within a day of the row.
+      end: 500,
       filterOption: pm.CustomFilter.sql(where: '_display_name = $literal'),
     );
     return [

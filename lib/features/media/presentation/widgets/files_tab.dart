@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/media_file_types.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/providers/files_tab_providers.dart';
@@ -16,6 +17,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
+
+const _log = LoggerService('filesTab');
 
 /// Files tab in the photo picker.
 ///
@@ -110,30 +113,26 @@ class FilesTab extends ConsumerWidget {
     );
     if (result.isEmpty) return;
     // Looking each pick up in the library takes platform calls: the tab
-    // shows progress from here, not only once the metadata reads start.
+    // shows progress from here, not only once the metadata reads start. The
+    // notifier is shared and outlives this page, so the progress is cleared
+    // on every way out that does not reach staging.
     final notifier = container.read(filesTabNotifierProvider.notifier)
       ..setExtractionProgress(done: 0, total: result.length);
+    void clearProgress() => notifier.setExtractionProgress(done: 0, total: 0);
 
-    // What the Gallery tab leaves out, the Files tab leaves out too.
-    final diveId = _assignableDiveId;
-    final alreadyLinkedIds = diveId == null
-        ? const <String>{}
-        : await container
-              .read(linkedGalleryAssetsProvider)
-              .idsOnThisDevice(
-                await container
-                    .read(mediaRepositoryProvider)
-                    .getGalleryLinksForDive(diveId),
-              );
-    final picks = await linkPicksToGallery(
-      result,
-      link: container.read(pickedMediaGalleryLinkProvider),
-      alreadyLinkedIds: alreadyLinkedIds,
-    );
-    if (!context.mounted) return;
-    if (picks.paths.isEmpty) {
-      notifier.setExtractionProgress(done: 0, total: 0);
+    final PickedGalleryLinks picks;
+    try {
+      picks = await linkPicksToGallery(
+        result,
+        link: container.read(pickedMediaGalleryLinkProvider),
+        alreadyLinkedIds: await _galleryIdsOnDive(container),
+      );
+    } catch (_) {
+      clearProgress();
+      rethrow;
     }
+    if (!context.mounted || picks.paths.isEmpty) clearProgress();
+    if (!context.mounted) return;
     if (picks.alreadyLinked > 0) {
       messenger.showSnackBar(
         SnackBar(
@@ -151,6 +150,27 @@ class FilesTab extends ConsumerWidget {
       isActive: () => context.mounted,
       galleryAssetIds: picks.assetIds,
     );
+  }
+
+  /// The library assets the dive this session is on already links, as
+  /// this device knows them: what the Gallery tab leaves out, the Files tab
+  /// leaves out too. Empty with no dive, or when they cannot be read, which
+  /// only lets a duplicate through.
+  Future<Set<String>> _galleryIdsOnDive(ProviderContainer container) async {
+    final diveId = _assignableDiveId;
+    if (diveId == null) return const {};
+    try {
+      return await container
+          .read(linkedGalleryAssetsProvider)
+          .idsOnThisDevice(
+            await container
+                .read(mediaRepositoryProvider)
+                .getGalleryLinksForDive(diveId),
+          );
+    } on Object catch (error) {
+      _log.warning('Could not read the dive\'s linked photos', error: error);
+      return const {};
+    }
   }
 
   Future<void> _pickFolder(BuildContext context) async {
