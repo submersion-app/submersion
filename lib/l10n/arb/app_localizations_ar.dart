@@ -66113,6 +66113,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'في $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'في مجلد التطبيق الخاص بـ Submersion، الذي لا يعرضه Google Drive. استعِد من السجل.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'في مجلد iCloud الخاص بـ Submersion، الذي لا يعرضه iCloud Drive. استعِد من السجل.';
+
+  @override
   String get settings_backups_addCopyAccount => 'نسخة في حساب آخر أيضًا';
 
   @override

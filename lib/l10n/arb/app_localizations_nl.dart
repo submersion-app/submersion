@@ -64732,6 +64732,19 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'In $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'In de privé-appmap van Submersion, die Google Drive niet toont. Zet terug via Geschiedenis.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'In de privé-iCloud-map van Submersion, die iCloud Drive niet toont. Zet terug via Geschiedenis.';
+
+  @override
   String get settings_backups_addCopyAccount =>
       'Ook naar een ander account kopiëren';
 

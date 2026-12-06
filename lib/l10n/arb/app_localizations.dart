@@ -101849,6 +101849,24 @@ abstract class AppLocalizations {
   /// **'Also copy to {account}'**
   String settings_backups_alsoCopyTo(String account);
 
+  /// Backups page: under a copy row, the folder in that account where backup copies are kept (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In {folder}'**
+  String settings_backups_copyFolder(String folder);
+
+  /// Backups page: under a Google Drive copy row, says the copies are in the app's private Drive folder, which Drive never lists, and are restored from the History section (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In Submersion\'s private app folder, which Google Drive does not list. Restore from History.'**
+  String get settings_backups_copyHiddenGoogleDrive;
+
+  /// Backups page: under an iCloud copy row, says the copies are in the app's private iCloud folder, which iCloud Drive never lists, and are restored from the History section (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In Submersion\'s private iCloud folder, which iCloud Drive does not list. Restore from History.'**
+  String get settings_backups_copyHiddenICloud;
+
   /// Backups page: adds an extra account each backup is also copied to
   ///
   /// In en, this message translates to:

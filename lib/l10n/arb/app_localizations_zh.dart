@@ -61128,6 +61128,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return '位于 $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      '位于 Submersion 的私有应用文件夹中，Google 云端硬盘不会显示它。可从历史记录中恢复。';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      '位于 Submersion 的私有 iCloud 文件夹中，iCloud 云盘不会显示它。可从历史记录中恢复。';
+
+  @override
   String get settings_backups_addCopyAccount => '同时复制到另一个账户';
 
   @override
