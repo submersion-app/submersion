@@ -2,14 +2,19 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
+import 'package:submersion/features/media/data/services/species_tagging_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/services/identification_rules.dart'
+    show isNamed;
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart'
     show TagScope;
@@ -25,6 +30,16 @@ String mergedSpeciesTagId(String twinId, String speciesId) => const Uuid().v5(
   'submersion:merged-species-tag:$twinId:$speciesId',
 );
 
+/// The id of the person tag a merge carries onto [twinId] (issue #5404), the
+/// same on every polling device as [mergedSpeciesTagId] is: one per person
+/// and, on a video, per moment ([positionMs]). [person] is the buddy's id,
+/// or `diver:` and the diver's. The name string is frozen.
+String mergedPersonTagId(String twinId, String person, int? positionMs) =>
+    const Uuid().v5(
+      Namespace.url.value,
+      'submersion:merged-person-tag:$twinId:$person:${positionMs ?? '-'}',
+    );
+
 /// Merges rows an earlier poll duplicated (issue #5404): what the diver
 /// gave the missing row goes to its active twin, and the missing row is
 /// removed as Unlink removes it, all as one History entry.
@@ -33,14 +48,24 @@ String mergedSpeciesTagId(String twinId, String speciesId) => const Uuid().v5(
 /// over, never overwriting what the twin has:
 /// - species tags (a confirmed one confirms the twin's app tag), linked to
 ///   the missing row's sighting only when both rows are on the same dive;
-/// - people, tags and gear;
+/// - people (a box only fills a tag of the twin's without one), tags and
+///   gear;
 /// - caption when the twin has none, favourite when either is, and the
 ///   moment set on the profile when both rows are on the same dive;
-/// - species ID decisions, onto the twin's undecided identification of the
-///   same animal (boxes overlapping), so nothing is confirmed twice.
+/// - species ID decisions, onto the twin's identification of the same
+///   animal (boxes overlapping) that the diver has not decided: a rejection
+///   also takes the app's tag of that species from the twin, as dismissing
+///   it on Species to review does, so nothing is answered twice.
+///
+/// Each pair is read again and merged in its own transaction: one that
+/// changed since the poll read it merges as it is now, and one that fails
+/// leaves both rows as they were.
 class ManifestDuplicateMerger {
   ManifestDuplicateMerger({
     required Future<void> Function(List<String> mediaIds) unlink,
+    Future<void> Function(String mediaId, String speciesId)? rejectAppTag,
+    Future<void> Function(String mediaId, List<String> identificationIds)?
+    promoteCrops,
     MediaRepository? media,
     MediaSpeciesRepository? species,
     MediaPeopleRepository? people,
@@ -49,19 +74,43 @@ class ManifestDuplicateMerger {
     MediaIdentificationRepository? identifications,
     AppDatabase? Function()? database,
   }) : _unlink = unlink,
+       _promoteCrops = promoteCrops,
        _media = media ?? MediaRepository(),
        _species = species ?? MediaSpeciesRepository(),
        _people = people ?? MediaPeopleRepository(),
        _tags = tags ?? TagLinkRepository(TagScope.media),
        _gear = gear ?? MediaGearRepository(),
        _identifications = identifications ?? MediaIdentificationRepository(),
-       _database = database ?? (() => DatabaseService.instance.databaseOrNull);
+       _database = database ?? (() => DatabaseService.instance.databaseOrNull),
+       _rejectAppTag = rejectAppTag ?? _rejectWith(species, media);
+
+  static Future<void> Function(String, String) _rejectWith(
+    MediaSpeciesRepository? species,
+    MediaRepository? media,
+  ) {
+    final tagging = SpeciesTaggingService(
+      tags: species ?? MediaSpeciesRepository(),
+      media: media ?? MediaRepository(),
+      species: SpeciesRepository(),
+    );
+    return (mediaId, speciesId) =>
+        tagging.rejectTag(mediaId: mediaId, speciesId: speciesId);
+  }
 
   /// How much two boxes must overlap to be the same animal. Both rows were
   /// analysed from the same photo, so the same animal's boxes nearly match.
   static const sameAnimalOverlap = 0.5;
 
   final Future<void> Function(List<String> mediaIds) _unlink;
+
+  /// Removes the app's tag of a species, with what it created, as
+  /// dismissing it on Species to review does.
+  final Future<void> Function(String mediaId, String speciesId) _rejectAppTag;
+
+  /// Moves the crops of identifications named now into the logbook, so
+  /// they sync (issue #4876). Null moves none.
+  final Future<void> Function(String mediaId, List<String> identificationIds)?
+  _promoteCrops;
   final MediaRepository _media;
   final MediaSpeciesRepository _species;
   final MediaPeopleRepository _people;
@@ -73,20 +122,26 @@ class ManifestDuplicateMerger {
   final _log = LoggerService.forClass(ManifestDuplicateMerger);
 
   /// Merges [pairs]; how many missing rows were removed. A pair that fails
-  /// to carry over keeps its missing row, so nothing the diver gave it is
-  /// lost; the next poll tries again.
+  /// to carry over keeps both rows as they were, so nothing the diver gave
+  /// it is lost; the next poll tries again.
   Future<int> merge(List<ManifestDuplicate> pairs) async {
     if (pairs.isEmpty) return 0;
     final db = _database();
-    return ChangeLogScope.automatic(
+    final named = <String, List<String>>{};
+    final merged = await ChangeLogScope.automatic(
       db,
       label: ChangeLogLabels.mediaRepair,
       body: () async {
-        final merged = <String>[];
+        var count = 0;
         for (final pair in pairs) {
           try {
-            await _carry(db, pair);
-            merged.add(pair.missing.id);
+            Future<List<String>?> work() => _mergePair(db, pair);
+            final promote = db == null
+                ? await work()
+                : await db.transaction(work);
+            if (promote == null) continue;
+            count++;
+            if (promote.isNotEmpty) named[pair.twin.id] = promote;
           } on Object catch (e, stack) {
             _log.warning(
               'Could not merge ${pair.missing.id} into ${pair.twin.id}',
@@ -95,17 +150,57 @@ class ManifestDuplicateMerger {
             );
           }
         }
-        await _unlink(merged);
-        return merged.length;
+        return count;
       },
     );
+    // Files, so only once the rows they belong to are written for good.
+    final promote = _promoteCrops;
+    if (promote != null) {
+      for (final entry in named.entries) {
+        try {
+          await promote(entry.key, entry.value);
+        } on Object catch (e) {
+          _log.debug('Could not move the crops of ${entry.key}', error: e);
+        }
+      }
+    }
+    return merged;
   }
 
-  Future<void> _carry(AppDatabase? db, ManifestDuplicate pair) async {
-    final missing = pair.missing;
-    final twin = pair.twin;
+  /// Merges one pair as its rows are now; the twin's identifications whose
+  /// crops are to move, or null when the pair is no longer one (the missing
+  /// row went or came back, or the twin went missing too).
+  Future<List<String>?> _mergePair(
+    AppDatabase? db,
+    ManifestDuplicate pair,
+  ) async {
+    final missing = await _media.getMediaById(pair.missing.id);
+    final twin = await _media.getMediaById(pair.twin.id);
+    if (missing == null || !missing.isOrphaned) return null;
+    if (twin == null || twin.isOrphaned) return null;
     final sameDive = missing.diveId != null && missing.diveId == twin.diveId;
 
+    await _carrySpeciesTags(missing, twin, sameDive: sameDive);
+    if (db != null) await _carryPeople(db, missing, twin);
+
+    final tagIds = (await _tags.getTagIdsByItem([missing.id]))[missing.id];
+    if (tagIds != null && tagIds.isNotEmpty) {
+      await _tags.addTags([twin.id], tagIds);
+    }
+    final gearIds = await _gear.gearIdsFor(missing.id);
+    if (gearIds.isNotEmpty) await _gear.addGear([twin.id], gearIds);
+
+    await _carryDetails(missing, twin, sameDive: sameDive);
+    final named = await _carryDecisions(missing.id, twin.id);
+    await _unlink([missing.id]);
+    return named;
+  }
+
+  Future<void> _carrySpeciesTags(
+    MediaItem missing,
+    MediaItem twin, {
+    required bool sameDive,
+  }) async {
     for (final tag in await _species.getTagsForMedia(missing.id)) {
       final had = await _species.findTag(twin.id, tag.speciesId);
       if (had == null) {
@@ -138,93 +233,129 @@ class ManifestDuplicateMerger {
         );
       }
     }
+  }
 
-    if (db != null) {
-      final people = await (db.select(
-        db.mediaPeople,
-      )..where((p) => p.mediaId.equals(missing.id))).get();
-      // Someone already tagged on the twin keeps the twin's tag and box.
-      final onTwin = {
-        for (final p in await (db.select(
-          db.mediaPeople,
-        )..where((p) => p.mediaId.equals(twin.id))).get())
-          p.buddyId ?? 'diver:${p.diverId}',
-      };
-      for (final p in people) {
-        if (onTwin.contains(p.buddyId ?? 'diver:${p.diverId}')) continue;
-        final x = p.bboxX;
-        final y = p.bboxY;
-        final w = p.bboxWidth;
-        final h = p.bboxHeight;
-        await _people.addTag(
-          mediaId: twin.id,
-          buddyId: p.buddyId,
-          diverId: p.diverId,
-          box: x == null || y == null || w == null || h == null
-              ? null
-              : FaceBox(x: x, y: y, width: w, height: h),
-          videoPosition: p.videoPositionMs == null
-              ? null
-              : Duration(milliseconds: p.videoPositionMs!),
-        );
-      }
+  /// The missing row's people, by the rule every writer keeps
+  /// ([isDuplicatePersonTag]): a person or moment the twin lacks is added,
+  /// and a box fills a matching tag of the twin's that has none. A tag of
+  /// the twin's with a box keeps it.
+  Future<void> _carryPeople(
+    AppDatabase db,
+    MediaItem missing,
+    MediaItem twin,
+  ) async {
+    final people = await (db.select(
+      db.mediaPeople,
+    )..where((p) => p.mediaId.equals(missing.id))).get();
+    if (people.isEmpty) return;
+    final isVideo = twin.mediaType == MediaType.video;
+    final onTwin = await (db.select(
+      db.mediaPeople,
+    )..where((p) => p.mediaId.equals(twin.id))).get();
+    for (final p in people) {
+      final box = _boxOf(p);
+      final same = [
+        for (final t in onTwin)
+          if (_personOf(t) == _personOf(p) &&
+              isDuplicatePersonTag(
+                isVideo: isVideo,
+                aPositionMs: t.videoPositionMs,
+                aHasBox: _boxOf(t) != null,
+                bPositionMs: p.videoPositionMs,
+                bHasBox: box != null,
+              ))
+            t,
+      ];
+      if (same.any((t) => _boxOf(t) != null || box == null)) continue;
+      // Either the twin lacks this person or moment, or its tag has no box
+      // for this one to fill: the repository's own rules move it there.
+      await _people.addTag(
+        id: mergedPersonTagId(twin.id, _personOf(p), p.videoPositionMs),
+        mediaId: twin.id,
+        buddyId: p.buddyId,
+        diverId: p.diverId,
+        box: box,
+        videoPosition: isVideo && p.videoPositionMs != null
+            ? Duration(milliseconds: p.videoPositionMs!)
+            : null,
+      );
     }
+  }
 
-    final tagIds = (await _tags.getTagIdsByItem([missing.id]))[missing.id];
-    if (tagIds != null && tagIds.isNotEmpty) {
-      await _tags.addTags([twin.id], tagIds);
-    }
-    final gearIds = await _gear.gearIdsFor(missing.id);
-    if (gearIds.isNotEmpty) await _gear.addGear([twin.id], gearIds);
+  static String _personOf(MediaPeopleData p) =>
+      p.buddyId ?? 'diver:${p.diverId}';
 
-    // Decided on the twin as it is now, not as the poll saw it.
-    final current = await _media.getMediaById(twin.id);
-    if (current != null) {
-      final caption = missing.caption;
-      final takeCaption =
-          (current.caption == null || current.caption!.trim().isEmpty) &&
-          caption != null &&
-          caption.trim().isNotEmpty;
-      final takeFavourite = missing.isFavorite && !current.isFavorite;
-      // A moment the diver set on the profile only means something on the
-      // dive it was set on.
-      final takeMoment =
-          sameDive &&
-          current.manualElapsedSeconds == null &&
-          missing.manualElapsedSeconds != null;
-      if (takeCaption || takeFavourite || takeMoment) {
-        await _media.updateMedia(
-          current.copyWith(
-            caption: takeCaption ? caption : current.caption,
-            isFavorite: current.isFavorite || missing.isFavorite,
-            manualElapsedSeconds: takeMoment
-                ? missing.manualElapsedSeconds
-                : current.manualElapsedSeconds,
-          ),
-        );
-      }
-    }
+  static FaceBox? _boxOf(MediaPeopleData p) {
+    final x = p.bboxX;
+    final y = p.bboxY;
+    final w = p.bboxWidth;
+    final h = p.bboxHeight;
+    if (x == null || y == null || w == null || h == null) return null;
+    return FaceBox(x: x, y: y, width: w, height: h);
+  }
 
-    await _carryDecisions(missing.id, twin.id);
+  /// Caption, favourite and the profile moment, decided on both rows as
+  /// they are now.
+  Future<void> _carryDetails(
+    MediaItem missing,
+    MediaItem twin, {
+    required bool sameDive,
+  }) async {
+    final caption = missing.caption;
+    final takeCaption =
+        (twin.caption == null || twin.caption!.trim().isEmpty) &&
+        caption != null &&
+        caption.trim().isNotEmpty;
+    final takeFavourite = missing.isFavorite && !twin.isFavorite;
+    // A moment the diver set on the profile only means something on the
+    // dive it was set on.
+    final takeMoment =
+        sameDive &&
+        twin.manualElapsedSeconds == null &&
+        missing.manualElapsedSeconds != null;
+    if (!takeCaption && !takeFavourite && !takeMoment) return;
+    await _media.updateMedia(
+      twin.copyWith(
+        caption: takeCaption ? caption : twin.caption,
+        isFavorite: twin.isFavorite || missing.isFavorite,
+        manualElapsedSeconds: takeMoment
+            ? missing.manualElapsedSeconds
+            : twin.manualElapsedSeconds,
+      ),
+    );
   }
 
   /// Each decision on the missing row's identifications goes to the twin's
-  /// undecided identification of the same animal.
-  Future<void> _carryDecisions(String missingId, String twinId) async {
+  /// identification of the same animal that the diver has not decided:
+  /// one undecided, or one accepted only through the app's own tag. A
+  /// rejection of a species the app tagged on the twin takes that tag, and
+  /// every identification it accepted is rejected with it. Returns the
+  /// twin's identifications named now, whose crops are to sync.
+  Future<List<String>> _carryDecisions(String missingId, String twinId) async {
     final decided = [
       for (final i in await _identifications.forMedia(missingId))
         if (i.decision != IdentificationDecision.undecided) i,
     ];
-    if (decided.isEmpty) return;
-    final open = [
-      for (final i in await _identifications.forMedia(twinId))
-        if (i.decision == IdentificationDecision.undecided) i,
+    if (decided.isEmpty) return const [];
+    final twinRows = await _identifications.forMedia(twinId);
+    final appTagged = {
+      for (final t in await _species.getTagsForMedia(twinId))
+        if (t.unconfirmed) t.speciesId,
+    };
+    bool open(MediaIdentification i) =>
+        i.decision == IdentificationDecision.undecided ||
+        (i.decision == IdentificationDecision.accepted &&
+            appTagged.contains(i.decidedSpeciesId));
+    final candidates = [
+      for (final i in twinRows)
+        if (open(i)) i,
     ];
-    final changed = <MediaIdentification>[];
+    final changed = <String, MediaIdentification>{};
+    final rejectedSpecies = <String>{};
     for (final d in decided) {
       MediaIdentification? match;
       var best = sameAnimalOverlap;
-      for (final o in open) {
+      for (final o in candidates) {
         final overlap = o.box.iou(d.box);
         if (overlap >= best) {
           best = overlap;
@@ -232,15 +363,46 @@ class ManifestDuplicateMerger {
         }
       }
       if (match == null) continue;
-      open.remove(match);
-      changed.add(
-        match.copyWith(
-          decision: d.decision,
-          decidedSpeciesId: d.decidedSpeciesId,
-          decidedAt: d.decidedAt,
-        ),
+      if (match.decision == IdentificationDecision.accepted) {
+        // The app accepted it through its tag: only the diver's rejection
+        // of that same species overrides it.
+        final species = match.decidedSpeciesId;
+        if (d.decision != IdentificationDecision.rejected ||
+            species == null ||
+            d.decidedSpeciesId != species) {
+          continue;
+        }
+        rejectedSpecies.add(species);
+      }
+      candidates.remove(match);
+      changed[match.id] = match.copyWith(
+        decision: d.decision,
+        decidedSpeciesId: d.decidedSpeciesId,
+        decidedAt: d.decidedAt,
       );
     }
-    if (changed.isNotEmpty) await _identifications.updateDecisions(changed);
+    for (final species in rejectedSpecies) {
+      await _rejectAppTag(twinId, species);
+      // What the tag accepted goes with it, as reconciling the twin would.
+      for (final i in twinRows) {
+        if (changed.containsKey(i.id)) continue;
+        if (i.decision == IdentificationDecision.accepted &&
+            i.decidedSpeciesId == species) {
+          final rejected = decided.firstWhere(
+            (d) => d.decidedSpeciesId == species,
+          );
+          changed[i.id] = i.copyWith(
+            decision: IdentificationDecision.rejected,
+            decidedAt: rejected.decidedAt,
+          );
+        }
+      }
+    }
+    if (changed.isEmpty) return const [];
+    await _identifications.updateDecisions(changed.values.toList());
+    return [
+      for (final i in changed.values)
+        if (isNamed(i)) i.id,
+    ];
   }
 }

@@ -2,10 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_duplicate_merger.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -36,6 +38,7 @@ void main() {
     await insertTestDive(id: 'd2', at: DateTime(2024, 1, 11));
     await insertTestSpecies(id: 'sp_tang', name: 'Blue Tang');
     await insertTestSpecies(id: 'sp_grouper', name: 'Grouper');
+    await insertTestBuddy(id: 'alex', name: 'Alex');
   });
   tearDown(tearDownTestDatabase);
 
@@ -45,10 +48,11 @@ void main() {
     bool missing = false,
     String? caption,
     bool favourite = false,
+    bool video = false,
   }) => MediaItem(
     id: id,
     diveId: diveId,
-    mediaType: MediaType.photo,
+    mediaType: video ? MediaType.video : MediaType.photo,
     sourceType: MediaSourceType.manifestEntry,
     url: 'https://nas.example.com/$id.jpg',
     entryKey: 'k-$id',
@@ -66,6 +70,7 @@ void main() {
     String? missingCaption,
     String? twinCaption,
     bool missingFavourite = false,
+    bool video = false,
   }) async {
     final missing = row(
       'old',
@@ -73,8 +78,14 @@ void main() {
       missing: true,
       caption: missingCaption,
       favourite: missingFavourite,
+      video: video,
     );
-    final twin = row('new', diveId: twinDive, caption: twinCaption);
+    final twin = row(
+      'new',
+      diveId: twinDive,
+      caption: twinCaption,
+      video: video,
+    );
     await media.createMedia(missing);
     await media.createMedia(twin);
     return (
@@ -246,6 +257,214 @@ void main() {
     await merger.merge([p]);
 
     expect((await media.getMediaById('new'))!.caption, 'Typed meanwhile');
+  });
+
+  group('people', () {
+    final people = MediaPeopleRepository();
+    const box = FaceBox(x: 0.1, y: 0.1, width: 0.2, height: 0.2);
+    const otherBox = FaceBox(x: 0.6, y: 0.6, width: 0.2, height: 0.2);
+
+    Future<List<MediaPeopleData>> onTwin() => (db.select(
+      db.mediaPeople,
+    )..where((t) => t.mediaId.equals('new'))).get();
+
+    test('a person the twin lacks is carried with the same id on every '
+        'device', () async {
+      final p = await pair();
+      await people.addTag(mediaId: 'old', buddyId: 'alex', box: box);
+
+      await merger.merge([p]);
+
+      final tag = (await onTwin()).single;
+      expect(tag.id, mergedPersonTagId('new', 'alex', null));
+      expect(tag.bboxX, box.x);
+    });
+
+    test('the twin\'s own box stays', () async {
+      final p = await pair();
+      await people.addTag(mediaId: 'old', buddyId: 'alex', box: box);
+      await people.addTag(mediaId: 'new', buddyId: 'alex', box: otherBox);
+
+      await merger.merge([p]);
+
+      final tag = (await onTwin()).single;
+      expect(tag.bboxX, otherBox.x);
+    });
+
+    test('a box fills the twin\'s tag of that person without one', () async {
+      final p = await pair();
+      await people.addTag(mediaId: 'old', buddyId: 'alex', box: box);
+      await people.addTag(mediaId: 'new', buddyId: 'alex');
+
+      await merger.merge([p]);
+
+      final tag = (await onTwin()).single;
+      expect(tag.bboxX, box.x);
+    });
+
+    test('another moment of a person on a video is carried beside the '
+        'twin\'s', () async {
+      final p = await pair(video: true);
+      await people.addTag(
+        mediaId: 'old',
+        buddyId: 'alex',
+        box: box,
+        videoPosition: const Duration(seconds: 20),
+      );
+      await people.addTag(
+        mediaId: 'new',
+        buddyId: 'alex',
+        box: otherBox,
+        videoPosition: const Duration(seconds: 3),
+      );
+
+      await merger.merge([p]);
+
+      final moments = {for (final t in await onTwin()) t.videoPositionMs};
+      expect(moments, {3000, 20000});
+    });
+  });
+
+  test('a dismissed app tag is taken from the twin too, with the '
+      'identification it accepted', () async {
+    final p = await pair();
+    await identifications.storeRun(
+      run(mediaId: 'old'),
+      insert: [
+        identification(
+          'i-old',
+          mediaId: 'old',
+          decision: IdentificationDecision.rejected,
+          decidedSpeciesId: 'sp_tang',
+        ),
+      ],
+      deleteIds: const [],
+    );
+    await identifications.storeRun(
+      run(mediaId: 'new'),
+      insert: [
+        identification(
+          'i-new',
+          mediaId: 'new',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_tang',
+        ),
+      ],
+      deleteIds: const [],
+    );
+    await species.addTag(
+      mediaId: 'new',
+      speciesId: 'sp_tang',
+      unconfirmed: true,
+    );
+
+    await merger.merge([p]);
+
+    expect(await species.getTagsForMedia('new'), isEmpty);
+    final twin = (await identifications.forMedia('new')).single;
+    expect(twin.decision, IdentificationDecision.rejected);
+  });
+
+  test('a tag the diver confirmed on the twin is not taken by a dismissal '
+      'on the missing row', () async {
+    final p = await pair();
+    await identifications.storeRun(
+      run(mediaId: 'old'),
+      insert: [
+        identification(
+          'i-old',
+          mediaId: 'old',
+          decision: IdentificationDecision.rejected,
+          decidedSpeciesId: 'sp_tang',
+        ),
+      ],
+      deleteIds: const [],
+    );
+    await identifications.storeRun(
+      run(mediaId: 'new'),
+      insert: [
+        identification(
+          'i-new',
+          mediaId: 'new',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_tang',
+        ),
+      ],
+      deleteIds: const [],
+    );
+    await species.addTag(mediaId: 'new', speciesId: 'sp_tang');
+
+    await merger.merge([p]);
+
+    expect((await species.getTagsForMedia('new')).single.unconfirmed, false);
+    final twin = (await identifications.forMedia('new')).single;
+    expect(twin.decision, IdentificationDecision.accepted);
+  });
+
+  test('the crops of the twin\'s identifications named by a carried '
+      'decision are moved to sync', () async {
+    final promoted = <String, List<String>>{};
+    final withCrops = ManifestDuplicateMerger(
+      unlink: (ids) => MediaRepository().deleteMultipleMedia(ids),
+      promoteCrops: (mediaId, ids) async => promoted[mediaId] = ids,
+    );
+    final p = await pair();
+    await identifications.storeRun(
+      run(mediaId: 'old'),
+      insert: [
+        identification(
+          'i-old',
+          mediaId: 'old',
+          decision: IdentificationDecision.rejected,
+        ),
+      ],
+      deleteIds: const [],
+    );
+    await identifications.storeRun(
+      run(mediaId: 'new'),
+      insert: [identification('i-new', mediaId: 'new')],
+      deleteIds: const [],
+    );
+
+    await withCrops.merge([p]);
+
+    expect(promoted, {
+      'new': ['i-new'],
+    });
+  });
+
+  test('a missing row that came back since the poll read it is left '
+      'alone', () async {
+    final p = await pair();
+    await media.markOrphaned('old', false);
+
+    expect(await merger.merge([p]), 0);
+
+    expect(await media.getMediaById('old'), isNotNull);
+  });
+
+  test('the missing row is merged as it is now, not as the poll read '
+      'it', () async {
+    final p = await pair(missingCaption: 'Read by the poll');
+    await media.updateMedia(p.missing.copyWith(caption: 'Edited since'));
+
+    await merger.merge([p]);
+
+    expect((await media.getMediaById('new'))!.caption, 'Edited since');
+  });
+
+  test('a pair whose removal fails keeps both rows as they were', () async {
+    final failing = ManifestDuplicateMerger(
+      unlink: (ids) async => throw StateError('no'),
+    );
+    final p = await pair(missingCaption: 'Old');
+    await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+
+    expect(await failing.merge([p]), 0);
+
+    expect(await media.getMediaById('old'), isNotNull);
+    expect(await species.getTagsForMedia('new'), isEmpty);
+    expect((await media.getMediaById('new'))!.caption, isNull);
   });
 
   test('nothing to merge writes nothing', () async {

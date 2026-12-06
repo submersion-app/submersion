@@ -47,6 +47,9 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart'
+    show identificationCropStoreProvider;
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// Singleton [PlatformGalleryResolver].
@@ -403,6 +406,13 @@ final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
     mergeDuplicates: (pairs) => ManifestDuplicateMerger(
       unlink: (ids) =>
           ref.read(mediaUnlinkServiceProvider).unlinkEverywhere(ids),
+      // A dismissal carried over takes the app's tag as Species to review
+      // does, and the twin's crops named now sync (issue #4876).
+      rejectAppTag: (mediaId, speciesId) => ref
+          .read(speciesTaggingServiceProvider)
+          .rejectTag(mediaId: mediaId, speciesId: speciesId),
+      promoteCrops: (mediaId, ids) =>
+          ref.read(identificationCropStoreProvider).promote(mediaId, ids),
     ).merge(pairs),
   );
 });

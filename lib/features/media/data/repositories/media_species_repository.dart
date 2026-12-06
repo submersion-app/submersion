@@ -106,13 +106,13 @@ class MediaSpeciesRepository {
     // A caller that writes the same tag on several devices (a merge every
     // polling device makes) gives it one id, so sync folds the copies into
     // one row rather than keeping a tag per device.
-    id ??= _uuid.v4();
+    final tagId = id ?? _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db
         .into(_db.mediaSpecies)
         .insert(
           MediaSpeciesCompanion(
-            id: Value(id),
+            id: Value(tagId),
             mediaId: Value(mediaId),
             speciesId: Value(speciesId),
             sightingId: Value(sightingId),
@@ -124,13 +124,13 @@ class MediaSpeciesRepository {
         );
     await _syncRepository.markRecordPending(
       entityType: 'mediaSpecies',
-      recordId: id,
+      recordId: tagId,
       localUpdatedAt: now,
     );
     SyncEventBus.notifyLocalChange();
 
     return MediaSpeciesTag(
-      id: id,
+      id: tagId,
       mediaId: mediaId,
       speciesId: speciesId,
       sightingId: sightingId,

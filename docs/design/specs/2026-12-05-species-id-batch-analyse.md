@@ -50,7 +50,11 @@ with a few minutes of video holds back the photos of every dive after it.
    it is remembered, and at most one auto sync runs per hold interval
    (10 minutes), so other devices still see progress on a long run. When the
    last hold is released and changes were remembered, the normal 5 s auto sync
-   is scheduled. A manual "Sync now" is never held.
+   is scheduled. A manual "Sync now" is never held. A sync already waiting
+   out its 5 s, or an auto sync queued behind one in flight, is deferred when
+   the hold is taken. Coming back to the app while held defers the library's
+   sync the same way, and still syncs shared libraries, which the run does
+   not write.
    The logbook-wide run and a dive's own run take a hold while active.
 2. **Photos of every dive first, then the videos.** The logbook-wide run is
    split into steps (`speciesBatchSteps`): a photo step for every dive, then
@@ -149,12 +153,19 @@ review is in #5404; no separate issue for this part.
    carries over, never overwriting the twin:
    - species tags; a confirmed tag confirms the twin's app tag of the same
      species; the sighting link only when both rows are on the same dive;
-   - people, tags and gear;
+   - people by the rule every writer keeps (`isDuplicatePersonTag`): a
+     person or video moment the twin lacks is added, and a box only fills a
+     tag of the twin's that has none; tags and gear;
    - the caption when the twin has none, the favourite when either is;
-   - species ID decisions onto the twin's undecided identification of the
-     same animal (boxes overlapping by at least half).
-   It then removes the missing rows through Unlink's path, all as one
-   History entry "Repaired media links".
+   - species ID decisions onto the twin's identification of the same animal
+     (boxes overlapping by at least half) that the diver has not decided:
+     undecided, or accepted only through the app's own tag. A rejection of a
+     species the app tagged on the twin takes that tag, as dismissing it on
+     Species to review does. The crops of identifications named now are
+     moved to sync.
+   Each pair is read again and merged in its own transaction, the missing
+   row removed through Unlink's path, all as one History entry "Repaired
+   media links".
 
 ### Decisions
 
@@ -164,15 +175,20 @@ review is in #5404; no separate issue for this part.
   poll with no step for the diver. A migration would run on every device,
   including those that do not poll the share.
 - *Two devices polling at once?* Each merges its own copy; the carried rows
-  are deduplicated by species, person, tag and gear, and the delete of the
-  missing row syncs as a tombstone, so the second merge finds nothing.
+  are deduplicated by species, person, tag and gear, the species and
+  person tags it writes have ids derived from the twin and what they name,
+  so both devices write the same rows, and the delete of the missing row
+  syncs as a tombstone, so the second merge finds nothing.
 - *Conflicts?* The twin wins: it is the row the share lists now. The
   missing row only fills what the twin lacks. A decision goes only to an
-  undecided identification.
+  identification the diver has not decided; one the diver confirmed on the
+  twin stays.
 - *Which dive?* The twin's: it follows the corrected capture time. Nobody is
   asked, since the poll runs in the background.
-- *A pair that fails to carry?* Its missing row stays, so nothing the diver
-  gave it is lost; the next poll tries again.
+- *A pair that fails to carry?* Its transaction rolls back: both rows stay
+  as they were, so nothing the diver gave it is lost; the next poll tries
+  again. A pair that changed since the poll read it merges as it is now,
+  and one whose missing row came back is left alone.
 - *Undo?* The History entry restores the missing row with its tags, people,
   tags and gear. Its identifications are not in the change log and do not
   come back, but their decisions live on in the twin.
