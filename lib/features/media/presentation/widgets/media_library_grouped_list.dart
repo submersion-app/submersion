@@ -9,6 +9,7 @@ import 'package:submersion/features/media/presentation/providers/media_learned_a
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_scroll_view.dart';
+import 'package:submersion/features/media/presentation/helpers/media_group_labels.dart';
 import 'package:submersion/features/media/presentation/widgets/media_group_header.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_groupers.dart';
@@ -55,30 +56,18 @@ class _MediaLibraryGroupedListState
     extends ConsumerState<MediaLibraryGroupedList> {
   MediaGroupHeaderMeasurer? _measurer;
 
-  /// A linked dive's header label. Unlinked has no plain header: its section
-  /// heading names it (issue #4224).
+  /// A linked dive's header label (see [mediaDiveGroupLabel]).
   String _diveHeaderLabel(
     BuildContext context,
     UnitFormatter units,
     DiveGroupHeader header,
-  ) {
-    final siteName = header.siteName;
-    final parts = <String>[
-      if (header.diveNumber != null) '#${header.diveNumber}',
-      if (siteName != null && siteName.isNotEmpty) siteName,
-    ];
-    if (parts.isEmpty) {
-      final date = header.diveDateTime;
-      if (date != null) {
-        return units.formatDate(date);
-      }
-      // A linked dive with no number, site or date still needs a visible
-      // label: the header is this view's only route to that dive, and an
-      // empty string renders a zero-size, untappable target.
-      return context.l10n.media_library_untitledDiveHeader;
-    }
-    return parts.join(' · ');
-  }
+  ) => mediaDiveGroupLabel(
+    diveNumber: header.diveNumber,
+    siteName: header.siteName,
+    diveDateTime: header.diveDateTime,
+    units: units,
+    l10n: context.l10n,
+  );
 
   /// A by-dive mode header that opens [route]. Inert while a selection is in
   /// progress, matching the tiles below it: a tap landing a few pixels high
@@ -94,17 +83,11 @@ class _MediaLibraryGroupedListState
     hint: hint,
   );
 
-  /// [template] around [name] when it has text, else [fallback] on its own:
-  /// an empty label renders a zero-size, untappable header, and the fallback
-  /// inside the template would read "Site: Site".
   static String _named(
     String? name,
     String Function(String name) template,
     String fallback,
-  ) {
-    final trimmed = name?.trim();
-    return trimmed == null || trimmed.isEmpty ? fallback : template(trimmed);
-  }
+  ) => mediaNamedGroupLabel(name, template, fallback);
 
   /// The section heading a by-dive group of [kind] opens when the group
   /// before it was of another kind (issue #4224). Dives, which come first,
