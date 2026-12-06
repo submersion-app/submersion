@@ -24587,11 +24587,111 @@
     }
   },
   "divePlanner_segmentEditor_duration": "Duration (min)",
-  "divePlanner_segmentEditor_splitAtRate": "Use configured rate",
-  "@divePlanner_segmentEditor_splitAtRate": {
-    "description": "Checkbox in the segment editor: split this leg into travel at the configured descent/ascent rate plus a hold at the target depth for the remainder of the entered duration"
+  "divePlanner_segmentEditor_splitDescendAt": "Descend at {rate}",
+  "@divePlanner_segmentEditor_splitDescendAt": {
+    "description": "Checkbox title in the segment editor for a descending leg: fly the depth change at the plan's descent rate and spend the rest of the duration at the target depth. {rate} is the rate with its unit, e.g. 18m/min.",
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
   },
-  "divePlanner_segmentEditor_splitAtRateHint": "Travel at the configured rate, the rest of the duration as hold time",
+  "divePlanner_segmentEditor_splitAscendAt": "Ascend at {rate}",
+  "@divePlanner_segmentEditor_splitAscendAt": {
+    "description": "Checkbox title in the segment editor for an ascending leg, as splitDescendAt. {rate} is the ascent rate with its unit.",
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_splitRemainder": "Remaining time at {depth}",
+  "@divePlanner_segmentEditor_splitRemainder": {
+    "description": "Subtitle under splitDescendAt/splitAscendAt: the time the travel leaves over is spent at the target depth {depth}.",
+    "placeholders": {
+      "depth": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedDescentSplit": "Descent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}",
+  "@divePlanner_segmentEditor_derivedDescentSplit": {
+    "description": "Summary line of a descending segment flown at the configured rate: {travel} and {hold} are m:ss times.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      },
+      "hold": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedAscentSplit": "Ascent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}",
+  "@divePlanner_segmentEditor_derivedAscentSplit": {
+    "description": "Summary line of an ascending segment flown at the configured rate: {travel} and {hold} are m:ss times.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      },
+      "hold": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedDescentTravelOnly": "Descent {from} → {to} at {rate} takes {travel} min",
+  "@divePlanner_segmentEditor_derivedDescentTravelOnly": {
+    "description": "Summary line of a descending segment whose duration is too short for travel at the configured rate; the leg takes {travel} (m:ss) instead.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedAscentTravelOnly": "Ascent {from} → {to} at {rate} takes {travel} min",
+  "@divePlanner_segmentEditor_derivedAscentTravelOnly": {
+    "description": "As derivedDescentTravelOnly, for an ascent.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      }
+    }
+  },
   "divePlanner_segmentEditor_editTitle": "Edit Segment",
   "divePlanner_segmentEditor_tankGas": "Cylinder / Gas",
   "divePlanner_segmentList_addSegment": "Add Segment",

@@ -41489,11 +41489,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'المدة (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => 'استخدام المعدل المُهيأ';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'النزول بمعدل $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'الانتقال بالمعدل المُهيأ، وبقية المدة كوقت ثبات';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'الصعود بمعدل $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'الوقت المتبقي عند $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'نزول $from ← $to بمعدل $rate ($travel د)، ثم $hold د عند $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'صعود $from ← $to بمعدل $rate ($travel د)، ثم $hold د عند $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'نزول $from ← $to بمعدل $rate يستغرق $travel د';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'صعود $from ← $to بمعدل $rate يستغرق $travel د';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'تعديل المقطع';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -40,6 +41,12 @@ class SegmentEditor extends ConsumerStatefulWidget {
   /// name, and the segment is saved on it (#3220).
   final bool tankLocked;
 
+  /// The plan's resolved descent and ascent rates in m/min: the ones
+  /// `expandRateSplitSegments` flies a rate-split leg at, so the checkbox
+  /// and the summary line name the same rate the profile uses (#5424).
+  final double descentRate;
+  final double ascentRate;
+
   /// Callback when segment is saved.
   final ValueChanged<PlanSegment> onSave;
 
@@ -47,6 +54,8 @@ class SegmentEditor extends ConsumerStatefulWidget {
     super.key,
     this.segment,
     this.startDepth = 0,
+    required this.descentRate,
+    required this.ascentRate,
     required this.availableTanks,
     this.tankLocked = false,
     required this.onSave,
@@ -186,17 +195,18 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
 
               // Only meaningful when this segment actually changes depth --
               // a level leg has no travel portion for a rate to govern.
-              if (units.depthToMeters(_summaryValue(_depthController)) !=
-                  widget.startDepth)
+              if (_targetMeters(units) != widget.startDepth)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   value: _splitAtConfiguredRate,
-                  title: Text(
-                    context.l10n.divePlanner_segmentEditor_splitAtRate,
-                  ),
+                  // Names the direction and the rate itself, and where the
+                  // time the travel leaves over is spent (#5424).
+                  title: Text(_splitTitle(units)),
                   subtitle: Text(
-                    context.l10n.divePlanner_segmentEditor_splitAtRateHint,
+                    context.l10n.divePlanner_segmentEditor_splitRemainder(
+                      units.formatDepth(_targetMeters(units), decimals: 0),
+                    ),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   onChanged: (value) {
@@ -278,6 +288,52 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
       return l10n.divePlanner_segmentEditor_derivedLevel(targetDisplay);
     }
 
+    final descending = targetMeters > widget.startDepth;
+    final rate = _configuredRate(descending: descending);
+    // Checked, the leg is flown the way expandRateSplitSegments flies it:
+    // travel at the configured rate, then a hold for whatever time is left,
+    // or the travel alone, stretched, when the duration is too short for it.
+    if (_splitAtConfiguredRate && rate > 0) {
+      final travelSeconds = PlanSegment.travelSeconds(
+        metres: targetMeters - widget.startDepth,
+        ratePerMinute: rate,
+      );
+      final holdSeconds = durationMinutes * 60 - travelSeconds;
+      final rateText = _formatRate(units, rate);
+      final travel = formatMinutesSeconds(travelSeconds);
+      if (holdSeconds <= 0) {
+        return descending
+            ? l10n.divePlanner_segmentEditor_derivedDescentTravelOnly(
+                startDisplay,
+                targetDisplay,
+                rateText,
+                travel,
+              )
+            : l10n.divePlanner_segmentEditor_derivedAscentTravelOnly(
+                startDisplay,
+                targetDisplay,
+                rateText,
+                travel,
+              );
+      }
+      final hold = formatMinutesSeconds(holdSeconds);
+      return descending
+          ? l10n.divePlanner_segmentEditor_derivedDescentSplit(
+              startDisplay,
+              targetDisplay,
+              rateText,
+              travel,
+              hold,
+            )
+          : l10n.divePlanner_segmentEditor_derivedAscentSplit(
+              startDisplay,
+              targetDisplay,
+              rateText,
+              travel,
+              hold,
+            );
+    }
+
     // A rate needs a duration to divide by; without one the leg is an
     // instantaneous depth change and only its direction is known.
     final rateDisplay = durationMinutes > 0
@@ -309,6 +365,32 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
             targetDisplay,
             rateDisplay,
           );
+  }
+
+  /// The target depth in meters as the depth field currently reads.
+  double _targetMeters(UnitFormatter units) =>
+      units.depthToMeters(_summaryValue(_depthController));
+
+  /// The rate a rate-split leg in this direction is flown at, in m/min.
+  double _configuredRate({required bool descending}) =>
+      descending ? widget.descentRate : widget.ascentRate;
+
+  /// "Descend at 18m/min" or "Ascend at 9m/min", by the leg's direction.
+  String _splitTitle(UnitFormatter units) {
+    final descending = _targetMeters(units) > widget.startDepth;
+    final rate = _formatRate(units, _configuredRate(descending: descending));
+    return descending
+        ? context.l10n.divePlanner_segmentEditor_splitDescendAt(rate)
+        : context.l10n.divePlanner_segmentEditor_splitAscendAt(rate);
+  }
+
+  /// A configured rate in the diver's units: whole when it is whole in
+  /// those units ("18m/min"), one decimal otherwise ("4.5m/min",
+  /// "29.5ft/min").
+  String _formatRate(UnitFormatter units, double metersPerMin) {
+    final shown = units.convertDepth(metersPerMin);
+    final whole = (shown - shown.roundToDouble()).abs() < 0.05;
+    return units.formatDepthRate(metersPerMin, decimals: whole ? 0 : 1);
   }
 
   /// Convert controller values from meters to user's preferred units.

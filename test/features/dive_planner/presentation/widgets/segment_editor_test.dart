@@ -29,6 +29,8 @@ void main() {
   Widget harness({
     PlanSegment? segment,
     double startDepth = 0,
+    double descentRate = 18,
+    double ascentRate = 9,
     ValueChanged<PlanSegment>? onSave,
   }) => testApp(
     overrides: [
@@ -37,6 +39,8 @@ void main() {
     child: SegmentEditor(
       segment: segment,
       startDepth: startDepth,
+      descentRate: descentRate,
+      ascentRate: ascentRate,
       availableTanks: const [tank],
       onSave: onSave ?? (_) {},
     ),
@@ -60,6 +64,8 @@ void main() {
               builder: (_) => SegmentEditor(
                 segment: segment,
                 startDepth: startDepth,
+                descentRate: 18,
+                ascentRate: 9,
                 availableTanks: const [tank],
                 onSave: onSave,
               ),
@@ -92,6 +98,8 @@ void main() {
       ],
       child: SegmentEditor(
         segment: segment,
+        descentRate: 18,
+        ascentRate: 9,
         availableTanks: const [dil],
         tankLocked: true,
         onSave: onSave ?? (_) {},
@@ -129,6 +137,8 @@ void main() {
               tankId: 'bailout',
               gasMix: GasMix(o2: 50),
             ),
+            descentRate: 18,
+            ascentRate: 9,
             availableTanks: const [dil],
             onSave: (s) => saved = s,
           ),
@@ -225,7 +235,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ascent 30m → 6m'), findsOneWidget);
-    expect(find.textContaining('/min'), findsNothing);
+    // The summary names no rate; only the checkbox below names the
+    // configured one (#5424).
+    expect(find.textContaining('Ascent 30m → 6m at'), findsNothing);
   });
 
   testWidgets('a shallower target with an empty duration reads as an ascent '
@@ -327,5 +339,135 @@ void main() {
     expect(saved!.diveModeOverride, PlanMode.oc);
     expect(saved!.id, 's1');
     expect(saved!.order, 3);
+  });
+
+  group('rate split (#5424)', () {
+    PlanSegment leg({
+      required double depth,
+      required int minutes,
+      bool split = true,
+    }) => PlanSegment(
+      id: 's1',
+      targetDepth: depth,
+      durationSeconds: minutes * 60,
+      tankId: 't1',
+      gasMix: const GasMix(),
+      splitAtConfiguredRate: split,
+    );
+
+    testWidgets('the checkbox names the descent rate and where the rest of '
+        'the time goes', (tester) async {
+      await tester.pumpWidget(
+        harness(segment: leg(depth: 60, minutes: 29), descentRate: 22),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Descend at 22m/min'), findsOneWidget);
+      expect(find.text('Remaining time at 60m'), findsOneWidget);
+      expect(find.text('Use configured rate'), findsNothing);
+    });
+
+    testWidgets('a shallower target names the ascent rate', (tester) async {
+      await tester.pumpWidget(
+        harness(segment: leg(depth: 21, minutes: 10), startDepth: 40),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ascend at 9m/min'), findsOneWidget);
+      expect(find.text('Remaining time at 21m'), findsOneWidget);
+    });
+
+    testWidgets('a fractional rate keeps its decimal', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          segment: leg(depth: 21, minutes: 10),
+          startDepth: 40,
+          ascentRate: 4.5,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ascend at 4.5m/min'), findsOneWidget);
+    });
+
+    testWidgets('checked, the summary shows the travel at the configured '
+        'rate and the hold after it', (tester) async {
+      await tester.pumpWidget(
+        harness(segment: leg(depth: 60, minutes: 29), descentRate: 22),
+      );
+      await tester.pumpAndSettle();
+
+      // 60 m at 22 m/min is 164 s of travel; 1740 - 164 = 1576 s of hold.
+      expect(
+        find.text(
+          'Descent 0m → 60m at 22m/min (2:44 min), then 26:16 min at 60m',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('2.1m/min'), findsNothing);
+    });
+
+    testWidgets('checked, an ascent summary shows travel and hold', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(segment: leg(depth: 21, minutes: 10), startDepth: 30),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Ascent 30m → 21m at 9m/min (1:00 min), then 9:00 min at 21m',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('checked, a duration too short for the travel reads as the '
+        'travel alone', (tester) async {
+      await tester.pumpWidget(
+        harness(segment: leg(depth: 60, minutes: 2), descentRate: 22),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Descent 0m → 60m at 22m/min takes 2:44 min'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('unchecked, the summary is the average over the duration', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          segment: leg(depth: 60, minutes: 29, split: false),
+          descentRate: 22,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Descent 0m → 60m at 2.1m/min'), findsOneWidget);
+    });
+
+    testWidgets('ticking the box switches the summary live', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          segment: leg(depth: 60, minutes: 29, split: false),
+          descentRate: 22,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Descent 0m → 60m at 22m/min (2:44 min), then 26:16 min at 60m',
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }
