@@ -119,8 +119,10 @@ extension _SiteBulkEditRows on _SiteBulkEditPageState {
                 FilterChip(
                   label: Text(m.localizedName(l10n)),
                   selected: picked.contains(m),
+                  // Read afresh, not the set this build captured: a second
+                  // tap before the next frame must not drop the first.
                   onSelected: (on) => _update(() {
-                    final next = {...picked};
+                    final next = {...entry ? _entryPicked : _exitPicked};
                     on ? next.add(m) : next.remove(m);
                     if (entry) {
                       _entryPicked = next;

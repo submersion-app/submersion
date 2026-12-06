@@ -218,4 +218,35 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Edit 1 site'), findsOneWidget);
   });
+
+  testWidgets('two quick chip taps both count', (tester) async {
+    await site('a');
+    await pump(tester, ['a']);
+    await switchOn(tester, 'entry');
+    Finder chip(String t) => find.descendant(
+      of: find.byKey(const ValueKey('siteBulk_gate_entry')),
+      matching: find.text(t),
+    );
+    await tester.ensureVisible(chip('Shore'));
+    await tester.tap(chip('Shore'));
+    await tester.tap(chip('Boat'));
+    await saveAndConfirm(tester);
+    final row = await (db.select(
+      db.diveSites,
+    )..where((t) => t.id.equals('a'))).getSingle();
+    expect(row.entryMethod, 'shore,boat');
+  });
+
+  testWidgets('no Undo is offered when no site changed', (tester) async {
+    await site('a', region: 'Baja');
+    await pump(tester, ['a']);
+    await switchOn(tester, 'region');
+    await tester.enterText(
+      find.byKey(const ValueKey('siteBulk_field_region')),
+      'Baja',
+    );
+    await saveAndConfirm(tester);
+    expect(find.text('Updated 0 sites'), findsOneWidget);
+    expect(find.text('Undo'), findsNothing);
+  });
 }

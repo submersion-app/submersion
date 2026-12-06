@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
-import 'package:submersion/core/constants/enums.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/geography/country_code_save.dart';
@@ -194,7 +194,9 @@ class BulkSiteEditService {
       ],
       s.priorTagIds,
       liveTags,
-      await _chunked(live, _classification.getTagIdsBySite),
+      liveTags.isEmpty
+          ? const {}
+          : await _chunked(live, _classification.getTagIdsBySite),
     );
     final typePlan = _restorePlan(
       [
@@ -203,7 +205,9 @@ class BulkSiteEditService {
       ],
       s.priorTypeIds,
       liveTypes,
-      await _chunked(live, _classification.getTypeIdsBySite),
+      liveTypes.isEmpty
+          ? const {}
+          : await _chunked(live, _classification.getTypeIdsBySite),
     );
 
     final written = <String>{};

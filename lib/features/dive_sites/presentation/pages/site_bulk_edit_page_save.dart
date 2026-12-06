@@ -109,30 +109,35 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
     _update(() => _saving = true);
     try {
       final snapshot = await service.apply(req, actingDiverId: actingDiverId);
-      if (!mounted) return;
-      _update(() => _saving = false);
-      if (context.canPop()) {
-        context.pop(true);
-      } else {
-        context.go('/sites');
+      // The page may be gone by now; the edit is saved either way, so the
+      // SnackBar and its Undo go through the messenger captured above.
+      if (mounted) {
+        _update(() => _saving = false);
+        if (context.canPop()) {
+          context.pop(true);
+        } else {
+          context.go('/sites');
+        }
       }
+      final changed = snapshot.changedSiteCount;
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            l10n.diveSites_bulkEdit_done(snapshot.changedSiteCount),
-          ),
+          content: Text(l10n.diveSites_bulkEdit_done(changed)),
           // With an action a SnackBar would otherwise wait for a tap (#406).
           persist: false,
-          action: SnackBarAction(
-            label: l10n.diveSites_list_bulkDelete_undo,
-            onPressed: () => _undo(
-              service,
-              snapshot,
-              actingDiverId,
-              messenger,
-              l10n.diveSites_bulkEdit_failed,
-            ),
-          ),
+          // Nothing to undo when every site already held the values.
+          action: changed == 0
+              ? null
+              : SnackBarAction(
+                  label: l10n.diveSites_list_bulkDelete_undo,
+                  onPressed: () => _undo(
+                    service,
+                    snapshot,
+                    actingDiverId,
+                    messenger,
+                    l10n.diveSites_bulkEdit_failed,
+                  ),
+                ),
         ),
       );
     } catch (e, stackTrace) {
