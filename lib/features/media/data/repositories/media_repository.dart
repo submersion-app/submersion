@@ -2521,6 +2521,52 @@ class MediaRepository {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Moves local-file row [mediaId] onto photo library asset [assetId], the
+  /// row the Gallery tab would have written (issue #5400). For a row whose
+  /// file was file_picker's Android cache copy, cleared since, and whose
+  /// photo a library search found again. The row keeps its id, so its
+  /// caption, tags, enrichment and species findings stay with it; the orphan
+  /// flag lifts. A row that is no longer a local file (relinked meanwhile)
+  /// is left alone. Sync-safe like [convertToCloudBacked]: only the pointer
+  /// columns are written. Returns whether the row moved.
+  Future<bool> relinkToGalleryAsset(
+    String mediaId, {
+    required String assetId,
+  }) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final moved = await _db.transaction(() async {
+      final written =
+          await (_db.update(_db.media)..where(
+                (t) =>
+                    t.id.equals(mediaId) &
+                    t.sourceType.equals(MediaSourceType.localFile.name),
+              ))
+              .write(
+                MediaCompanion(
+                  sourceType: Value(MediaSourceType.platformGallery.name),
+                  platformAssetId: Value(assetId),
+                  localPath: const Value(null),
+                  bookmarkRef: const Value(null),
+                  filePath: const Value(''),
+                  isOrphaned: const Value(false),
+                  lastVerifiedAt: Value(now),
+                  updatedAt: Value(now),
+                ),
+              );
+      if (written == 0) return false;
+      await _syncRepository.markRecordPending(
+        entityType: 'media',
+        recordId: mediaId,
+        localUpdatedAt: now,
+        // The pointer edit restates the verification facts too.
+        alsoStamp: const [SyncFactGroups.mediaVerification],
+      );
+      return true;
+    });
+    if (moved) SyncEventBus.notifyLocalChange();
+    return moved;
+  }
+
   /// Converts rows to cloud-backed [MediaSourceType.mediaStore] (Media
   /// section Phase 3): the store becomes the source of truth, the local
   /// pointers clear, and the orphan flag lifts. Refused per row without the

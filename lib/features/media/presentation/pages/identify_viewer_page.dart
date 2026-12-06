@@ -17,10 +17,12 @@ import 'package:submersion/features/media/data/scratch/scratch_session.dart';
 import 'package:submersion/features/media/presentation/camera/identify_camera_page.dart';
 import 'package:submersion/features/media/data/services/exif_extractor.dart';
 import 'package:submersion/features/media/data/services/local_file_handle_factory.dart';
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/data/services/scratch_keeper.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_metadata.dart';
+import 'package:submersion/features/media/presentation/helpers/picked_media_links.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/pages/viewer_scratch.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -79,20 +81,53 @@ bool _isVideo(String path, String mimeType) {
   return videos.contains(p.extension(path).toLowerCase());
 }
 
+/// Files picked to identify: the session's [items], and the photo library
+/// asset each came from where the picker could tell, keyed by item id
+/// ([galleryLinks], issue #5400).
+typedef IdentifyPicks = ({
+  List<MediaItem> items,
+  Map<String, String> galleryLinks,
+});
+
 /// Picks photos and videos to identify, with what each file says of when
 /// and where it was taken. Empty when the diver backs out.
-Future<List<MediaItem>> pickIdentifyItems(WidgetRef ref) async {
+Future<IdentifyPicks> pickIdentifyItems(WidgetRef ref) async {
   // coverage:ignore-start
   // The OS picker cannot run in a test; what follows it is
-  // [scratchItemFromFile], tested on its own.
-  final picked = await FilePicker.pickFiles(type: FileType.media);
+  // [scratchItemFromFile] and [PickedMediaGalleryLink], tested on their own.
+  final picked = await FilePicker.pickFiles(
+    type: FileType.media,
+    androidOptions: pickedMediaAndroidOptions,
+  );
   final extractor = ref.read(exifExtractorProvider);
-  return [
-    for (final file in picked)
-      if (file.path case final path?)
-        await identifyItemFromPick(extractor, path),
-  ];
+  final link = ref.read(pickedMediaGalleryLinkProvider);
+  final items = <MediaItem>[];
+  final galleryLinks = <String, String>{};
+  for (final file in picked) {
+    final path = file.path;
+    if (path == null) continue;
+    final item = await identifyItemFromPick(extractor, path);
+    items.add(item);
+    final assetId = await link.assetIdFor(
+      pickedContentUri(file),
+      name: file.name,
+    );
+    if (assetId != null) galleryLinks[item.id] = assetId;
+  }
+  return (items: items, galleryLinks: galleryLinks);
   // coverage:ignore-end
+}
+
+/// The row a kept pick becomes when it came from the photo library: linked
+/// to the asset, as the Gallery tab links it, rather than to the cache copy
+/// file_picker made on Android, which the OS may clear (issue #5400). Null
+/// for a pick that is linked by its file.
+MediaItem? keptPickAsGalleryRow(
+  MediaItem item,
+  Map<String, String> galleryLinks,
+) {
+  final assetId = galleryLinks[item.id];
+  return assetId == null ? null : asGalleryRow(item, assetId);
 }
 
 /// The file at [path] as a scratch item. A file whose metadata or date
@@ -144,9 +179,13 @@ Future<void> launchIdentify(BuildContext context, WidgetRef ref) async {
     ).push(MaterialPageRoute<void>(builder: (_) => const IdentifyCameraPage()));
     return;
   }
-  final items = await pickIdentifyItems(ref);
+  final picks = await pickIdentifyItems(ref);
   if (!context.mounted) return;
-  await openIdentifyViewer(context, items);
+  await openIdentifyViewer(
+    context,
+    picks.items,
+    galleryLinks: picks.galleryLinks,
+  );
 }
 
 /// Whether Identify opens the camera here: on phones and tablets.
@@ -157,12 +196,15 @@ bool identifyOpensCamera() =>
 
 /// Opens the Identify viewer on [items] (issue #5122). [captures] are the
 /// ids of camera captures: kept ones go to the photo library first.
+/// [galleryLinks] names the photo library asset a picked item came from,
+/// which a kept item is linked to (see [keptPickAsGalleryRow]).
 /// Returns the ids kept, so a caller showing the same files again does not
 /// offer to keep them twice.
 Future<Set<String>> openIdentifyViewer(
   BuildContext context,
   List<MediaItem> items, {
   Set<String> captures = const {},
+  Map<String, String> galleryLinks = const {},
 }) async {
   if (items.isEmpty) return const {};
   final session = await ScratchSession.open(
@@ -175,7 +217,11 @@ Future<Set<String>> openIdentifyViewer(
   }
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => IdentifyViewerPage(session: session, captures: captures),
+      builder: (_) => IdentifyViewerPage(
+        session: session,
+        captures: captures,
+        galleryLinks: galleryLinks,
+      ),
     ),
   );
   return session.keptIds;
@@ -189,10 +235,14 @@ class IdentifyViewerPage extends ConsumerStatefulWidget {
     super.key,
     required this.session,
     this.captures = const {},
+    this.galleryLinks = const {},
   });
 
   final ScratchSession session;
   final Set<String> captures;
+
+  /// The photo library asset each picked item came from, by item id.
+  final Map<String, String> galleryLinks;
 
   @override
   ConsumerState<IdentifyViewerPage> createState() => _IdentifyViewerPageState();
@@ -248,6 +298,9 @@ class _IdentifyViewerPageState extends ConsumerState<IdentifyViewerPage> {
   Future<MediaItem> _linkFile(MediaItem item) async {
     final path = item.localPath;
     if (item.platformAssetId != null) return item;
+    if (keptPickAsGalleryRow(item, widget.galleryLinks) case final row?) {
+      return row;
+    }
     if (path == null || !File(path).existsSync()) {
       throw ScratchFileGone(item.originalFilename ?? item.id);
     }

@@ -168,6 +168,9 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_repository.dart:markVerifiedWhileLinkedTo',
     // The move a corrected capture time makes in the background (#5205).
     'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDiveIfStillOn',
+    // Repoints a row whose Android cache copy is gone at the library photo a
+    // search found again, from a tile's read (#5400).
+    'lib/features/media/data/repositories/media_repository.dart:relinkToGalleryAsset',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichment',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichments',
     // A subscribed feed's own columns (issue #5205).

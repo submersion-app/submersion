@@ -15,6 +15,7 @@ import 'package:submersion/features/media/data/resolvers/signature_resolver.dart
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/exif_extractor.dart';
 import 'package:submersion/features/media/data/services/library_search_outcome.dart';
+import 'package:submersion/features/media/data/services/picker_copy_relinker.dart';
 import 'package:submersion/features/media/data/services/media_item_verifier.dart';
 import 'package:submersion/features/media/data/services/media_verification_sweep.dart';
 import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
@@ -232,6 +233,15 @@ final localFileResolverProvider = Provider<LocalFileResolver>((ref) {
       await ref.read(assetResolutionServiceProvider).findInLibrary(item),
       const PhotoManagerAssetReader(),
     ),
+    // A row linked to an Android picker cache copy the OS has cleared is
+    // moved onto the library photo it came from (issue #5400).
+    relinkPickerCopy: (item) => PickerCopyRelinker(
+      find: ref.read(assetResolutionServiceProvider).findInLibrary,
+      reader: const PhotoManagerAssetReader(),
+      relink: (mediaId, assetId) => ref
+          .read(mediaRepositoryProvider)
+          .relinkToGalleryAsset(mediaId, assetId: assetId),
+    ).relink(item),
   );
   // The resolver's fetch gate holds timers that outlive the fetch they bound,
   // so a rebuild or a container teardown with a tile still resolving would

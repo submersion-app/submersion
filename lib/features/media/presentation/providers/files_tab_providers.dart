@@ -10,6 +10,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_file_handle_factory.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/extracted_file.dart';
@@ -537,13 +538,19 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
       'no place, got diveId=$diveId siteId=$siteId equipmentId=$equipmentId '
       'diveCenterId=$diveCenterId unplaced=$unplaced',
     );
+    // A pick the photo library holds is linked to its asset, as the Gallery
+    // tab links it (issue #5400): on Android the picked path is
+    // file_picker's cache copy, which the OS may clear.
+    final assetId = file.galleryAssetId;
     // [ExtractedFile.file] is a dart:io File, so its path is always a
     // filesystem path; the factory decides per platform whether that path
     // is kept as-is or backed by a security-scoped bookmark.
-    final handle = await _handles.create(file.file.path);
+    final handle = assetId != null
+        ? const LocalFileHandle()
+        : await _handles.create(file.file.path);
 
     final now = DateTime.now();
-    return MediaItem(
+    final item = MediaItem(
       // Empty id triggers UUID generation in MediaRepository.createMedia.
       id: id,
       diveId: diveId,
@@ -579,6 +586,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
       createdAt: now,
       updatedAt: now,
     );
+    return assetId == null ? item : asGalleryRow(item, assetId);
   }
 
   /// Writes one row. Exactly one of [diveId] / [siteId] / [equipmentId] is

@@ -1,0 +1,128 @@
+import 'package:android_file_picker/android_file_picker.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
+import 'package:submersion/features/media/presentation/helpers/picked_media_links.dart';
+
+import '../../../../helpers/mock_file_picker_platform.dart';
+
+class _FakeTitles implements GalleryTitleLookup {
+  _FakeTitles(this.titles);
+
+  final Map<String, String> titles;
+
+  @override
+  Future<String?> titleOf(String assetId) async => titles[assetId];
+}
+
+const _cache = '/data/user/0/app.submersion/cache/file_picker';
+
+/// An Android pick as file_picker reports it with SAF options: the cache
+/// copy's path and the content URI it came from.
+AndroidPlatformFile _androidPick(String name, String contentUri) =>
+    AndroidPlatformFile.fromMap({
+      'path': '$_cache/1733/$name',
+      'name': name,
+      'uri': contentUri,
+      'safHandle': {'uri': contentUri, 'access': 'readOnly'},
+    });
+
+void main() {
+  group('pickedContentUri', () {
+    test('is the content URI of an Android pick', () {
+      final pick = _androidPick(
+        'VID_1.mp4',
+        'content://media/external/video/media/42',
+      );
+      expect(
+        pickedContentUri(pick),
+        Uri.parse('content://media/external/video/media/42'),
+      );
+    });
+
+    test('is null for an Android pick made without SAF options', () {
+      final pick = AndroidPlatformFile.fromMap({
+        'path': '$_cache/1733/VID_1.mp4',
+        'name': 'VID_1.mp4',
+      });
+      expect(pickedContentUri(pick), isNull);
+    });
+
+    test('is null for a pick on any other platform', () {
+      expect(pickedContentUri(FakePlatformFile('/tmp/VID_1.mp4')), isNull);
+    });
+  });
+
+  test('the picker is asked for the content URIs', () {
+    // Without SAF options android_file_picker sends no handle at all.
+    expect(pickedMediaAndroidOptions, isA<FilePickerAndroidOptions>());
+  });
+
+  group('linkPicksToGallery', () {
+    final link = PickedMediaGalleryLink(
+      _FakeTitles({'42': 'VID_1.mp4', '43': 'IMG_2.jpg'}),
+    );
+
+    test('maps each library pick to its asset and keeps every path', () async {
+      final result = await linkPicksToGallery([
+        _androidPick('VID_1.mp4', 'content://media/external/video/media/42'),
+        _androidPick(
+          'IMG_2.jpg',
+          'content://com.android.providers.media.documents/document/image%3A43',
+        ),
+        // Not in the library: keeps its file, as before.
+        _androidPick(
+          'clip.mp4',
+          'content://com.google.android.apps.docs.storage/document/x',
+        ),
+      ], link: link);
+
+      expect(result.paths, [
+        '$_cache/1733/VID_1.mp4',
+        '$_cache/1733/IMG_2.jpg',
+        '$_cache/1733/clip.mp4',
+      ]);
+      expect(result.assetIds, {
+        '$_cache/1733/VID_1.mp4': '42',
+        '$_cache/1733/IMG_2.jpg': '43',
+      });
+      expect(result.alreadyLinked, 0);
+    });
+
+    test('drops a pick whose asset the dive already links', () async {
+      final result = await linkPicksToGallery(
+        [
+          _androidPick('VID_1.mp4', 'content://media/external/video/media/42'),
+          _androidPick('IMG_2.jpg', 'content://media/external/images/media/43'),
+        ],
+        link: link,
+        alreadyLinkedIds: {'42'},
+      );
+
+      expect(result.paths, ['$_cache/1733/IMG_2.jpg']);
+      expect(result.assetIds, {'$_cache/1733/IMG_2.jpg': '43'});
+      expect(result.alreadyLinked, 1);
+    });
+
+    test('a pick with no path is skipped, as before', () async {
+      final result = await linkPicksToGallery([
+        FakePlatformFile.contentUri(
+          Uri.parse('content://media/external/video/media/42'),
+          name: 'VID_1.mp4',
+        ),
+      ], link: link);
+
+      expect(result.paths, isEmpty);
+      expect(result.assetIds, isEmpty);
+    });
+
+    test('desktop and iOS picks pass through untouched', () async {
+      final result = await linkPicksToGallery([
+        FakePlatformFile('/tmp/VID_1.mp4'),
+      ], link: link);
+
+      expect(result.paths, ['/tmp/VID_1.mp4']);
+      expect(result.assetIds, isEmpty);
+    });
+  });
+}

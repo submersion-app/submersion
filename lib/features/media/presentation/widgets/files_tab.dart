@@ -8,6 +8,9 @@ import 'package:submersion/features/media/domain/value_objects/media_attach_targ
 import 'package:submersion/features/media/presentation/providers/files_tab_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/file_review_pane.dart';
 import 'package:submersion/features/media/presentation/helpers/files_tab_staging.dart';
+import 'package:submersion/features/media/presentation/helpers/picked_media_links.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/helpers/offer_site_review_after_import.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
@@ -93,18 +96,53 @@ class FilesTab extends ConsumerWidget {
       return;
     }
     final container = ProviderScope.containerOf(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     // FileType.media admits both images and videos at the OS picker layer.
     // Their capture time is recovered by ExifExtractor (JPEG EXIF or the
-    // MP4/MOV mvhd) so both match dives; see class doc.
-    final result = await FilePicker.pickFiles(type: FileType.media);
+    // MP4/MOV mvhd) so both match dives; see class doc. The Android options
+    // report where each pick came from, so a photo the library holds is
+    // linked there rather than to the cache copy file_picker makes, which
+    // the OS may clear (issue #5400).
+    final result = await FilePicker.pickFiles(
+      type: FileType.media,
+      androidOptions: pickedMediaAndroidOptions,
+    );
     if (result.isEmpty) return;
 
-    final paths = [for (final pf in result) ?pf.path];
+    // What the Gallery tab leaves out, the Files tab leaves out too.
+    final diveId = _assignableDiveId;
+    final alreadyLinkedIds = diveId == null
+        ? const <String>{}
+        : await container
+              .read(linkedGalleryAssetsProvider)
+              .idsOnThisDevice(
+                await container
+                    .read(mediaRepositoryProvider)
+                    .getGalleryLinksForDive(diveId),
+              );
+    final picks = await linkPicksToGallery(
+      result,
+      link: container.read(pickedMediaGalleryLinkProvider),
+      alreadyLinkedIds: alreadyLinkedIds,
+    );
+    if (!context.mounted) return;
+    if (picks.alreadyLinked > 0) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.media_import_allAlreadyLinked(picks.alreadyLinked),
+          ),
+        ),
+      );
+    }
+    if (picks.paths.isEmpty) return;
     await stageFilesForReview(
       container,
-      paths,
+      picks.paths,
       target: target,
       isActive: () => context.mounted,
+      galleryAssetIds: picks.assetIds,
     );
   }
 
