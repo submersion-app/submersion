@@ -69915,4 +69915,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Enter $max dives or fewer';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Weather for the new site?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'This dive already has weather data. Replace it with the weather at $site? Air temperature and surface pressure are kept.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Keep';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Replace';
 }

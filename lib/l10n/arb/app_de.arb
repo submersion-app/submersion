@@ -20589,5 +20589,9 @@
   "insights_spending_empty": "Noch keine Kosten erfasst. Füge sie im Kosten-Tab einer Reise oder in den Details eines Tauchgangs hinzu.",
   "insights_spending_error": "Tauchausgaben konnten nicht geladen werden",
   "diveCenters_prices_diveCountTooMany": "Ein Paket umfasst höchstens {max} Tauchgänge",
-  "trips_costs_estimate_divesTooMany": "Höchstens {max} Tauchgänge eingeben"
+  "trips_costs_estimate_divesTooMany": "Höchstens {max} Tauchgänge eingeben",
+  "diveLog_edit_siteWeatherReplace_title": "Wetter für den neuen Tauchplatz?",
+  "diveLog_edit_siteWeatherReplace_body": "Dieser Tauchgang hat bereits Wetterdaten. Durch das Wetter bei {site} ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.",
+  "diveLog_edit_siteWeatherReplace_keep": "Behalten",
+  "diveLog_edit_siteWeatherReplace_replace": "Ersetzen"
 }

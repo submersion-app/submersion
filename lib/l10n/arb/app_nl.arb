@@ -20464,5 +20464,9 @@
   "insights_spending_empty": "Nog geen kosten vastgelegd. Voeg ze toe op het tabblad Kosten van een reis of bij de Details van een duik.",
   "insights_spending_error": "Duikuitgaven konden niet worden geladen",
   "diveCenters_prices_diveCountTooMany": "Een pakket omvat hoogstens {max} duiken",
-  "trips_costs_estimate_divesTooMany": "Voer {max} duiken of minder in"
+  "trips_costs_estimate_divesTooMany": "Voer {max} duiken of minder in",
+  "diveLog_edit_siteWeatherReplace_title": "Weer voor de nieuwe duikstek?",
+  "diveLog_edit_siteWeatherReplace_body": "Deze duik heeft al weergegevens. Vervangen door het weer bij {site}? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.",
+  "diveLog_edit_siteWeatherReplace_keep": "Behouden",
+  "diveLog_edit_siteWeatherReplace_replace": "Vervangen"
 }

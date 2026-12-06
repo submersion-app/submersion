@@ -152,6 +152,17 @@ mixin _DiveDetailPageEditing
       ])
         b.buddy.id,
     };
+    // A dive with weather moving to another located site: asked before the
+    // write, so the answer travels with the save, and the save goes ahead
+    // whatever it is (#5427).
+    final newSite = session.working.site;
+    final replaceWeather =
+        newSite != null &&
+        shouldAskToReplaceWeather(
+          stored: session.stored,
+          working: session.working,
+        ) &&
+        await askToReplaceWeather(context, newSite);
     // A save that did not commit may have noted sites it located.
     forgetSitesLocated(session);
     // A write that does not commit takes back what the sitting's media
@@ -215,6 +226,7 @@ mixin _DiveDetailPageEditing
       planLinksAdopted:
           session.recall<List<(String, String?)>>(planLinkAdoptKey) ?? const [],
       sitesLocated: sitesLocatedInSave(session),
+      replaceWeather: replaceWeather,
     );
   }
 

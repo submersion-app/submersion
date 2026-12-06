@@ -20464,5 +20464,9 @@
   "insights_spending_empty": "Aún no hay gastos. Añádelos en la pestaña Gastos de un viaje o en los Detalles de una inmersión.",
   "insights_spending_error": "No se pudo cargar el gasto en buceo",
   "diveCenters_prices_diveCountTooMany": "Un paquete cubre como máximo {max} inmersiones",
-  "trips_costs_estimate_divesTooMany": "Introduce {max} inmersiones o menos"
+  "trips_costs_estimate_divesTooMany": "Introduce {max} inmersiones o menos",
+  "diveLog_edit_siteWeatherReplace_title": "¿Tiempo del nuevo punto de buceo?",
+  "diveLog_edit_siteWeatherReplace_body": "Esta inmersión ya tiene datos meteorológicos. ¿Sustituirlos por el tiempo en {site}? Se conservan la temperatura del aire y la presión en superficie.",
+  "diveLog_edit_siteWeatherReplace_keep": "Conservar",
+  "diveLog_edit_siteWeatherReplace_replace": "Sustituir"
 }

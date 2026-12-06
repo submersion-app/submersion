@@ -20464,5 +20464,9 @@
   "insights_spending_empty": "Nessun costo registrato. Aggiungili nella scheda Costi di un viaggio o nei Dettagli di un'immersione.",
   "insights_spending_error": "Impossibile caricare le spese",
   "diveCenters_prices_diveCountTooMany": "Un pacchetto copre al massimo {max} immersioni",
-  "trips_costs_estimate_divesTooMany": "Inserisci al massimo {max} immersioni"
+  "trips_costs_estimate_divesTooMany": "Inserisci al massimo {max} immersioni",
+  "diveLog_edit_siteWeatherReplace_title": "Meteo del nuovo sito?",
+  "diveLog_edit_siteWeatherReplace_body": "Questa immersione ha già dei dati meteo. Sostituirli con il meteo di {site}? Temperatura dell'aria e pressione in superficie vengono mantenute.",
+  "diveLog_edit_siteWeatherReplace_keep": "Mantieni",
+  "diveLog_edit_siteWeatherReplace_replace": "Sostituisci"
 }

@@ -71117,4 +71117,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Saisissez $max plongées ou moins';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => 'Météo du nouveau site ?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Cette plongée a déjà des données météo. Les remplacer par la météo à $site ? La température de l\'air et la pression en surface sont conservées.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Conserver';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Remplacer';
 }

@@ -70566,4 +70566,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Voer $max duiken of minder in';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Weer voor de nieuwe duikstek?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Deze duik heeft al weergegevens. Vervangen door het weer bij $site? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Behouden';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Vervangen';
 }

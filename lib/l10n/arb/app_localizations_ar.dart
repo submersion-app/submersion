@@ -72134,4 +72134,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'أدخل $max غطسة أو أقل';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'الطقس في موقع الغوص الجديد؟';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'تحتوي هذه الغطسة على بيانات طقس بالفعل. هل تريد استبدالها بالطقس في $site؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'الاحتفاظ';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'استبدال';
 }

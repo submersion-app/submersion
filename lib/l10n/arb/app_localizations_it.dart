@@ -70988,4 +70988,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Inserisci al massimo $max immersioni';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Questa immersione ha già dei dati meteo. Sostituirli con il meteo di $site? Temperatura dell\'aria e pressione in superficie vengono mantenute.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Mantieni';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Sostituisci';
 }

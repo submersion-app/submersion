@@ -70952,4 +70952,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Insira $max mergulhos ou menos';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => 'Tempo do novo local?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Este mergulho já tem dados meteorológicos. Substituí-los pelo tempo em $site? A temperatura do ar e a pressão à superfície são mantidas.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Manter';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Substituir';
 }

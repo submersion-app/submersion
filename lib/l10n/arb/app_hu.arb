@@ -20464,5 +20464,9 @@
   "insights_spending_empty": "Még nincs rögzített költség. Add meg egy út Költségek lapján vagy egy merülés Részleteinél.",
   "insights_spending_error": "A merülési kiadások nem tölthetők be",
   "diveCenters_prices_diveCountTooMany": "Egy csomag legfeljebb {max} merülést tartalmaz",
-  "trips_costs_estimate_divesTooMany": "Legfeljebb {max} merülést adj meg"
+  "trips_costs_estimate_divesTooMany": "Legfeljebb {max} merülést adj meg",
+  "diveLog_edit_siteWeatherReplace_title": "Időjárás az új merülőhelyhez?",
+  "diveLog_edit_siteWeatherReplace_body": "Ehhez a merüléshez már vannak időjárási adatok. Lecseréled őket a(z) {site} időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.",
+  "diveLog_edit_siteWeatherReplace_keep": "Megtartás",
+  "diveLog_edit_siteWeatherReplace_replace": "Csere"
 }

@@ -230,26 +230,23 @@ void main() {
       ]);
     });
 
-    test(
-      'a dive carrying only Precipitation.none does NOT count as weather',
-      () {
-        // WeatherMapper turned a missing reading into `none` before #5427,
-        // so a dive whose lookup resolved nothing may still store it. The header draws no
-        // glyph for it, so treating it as "this day has weather" would skip the
-        // backfill and leave the day permanently badge-free.
-        final story = storyWith(
-          [
-            day(index: 0, dives: [diveWith(precipitation: Precipitation.none)]),
-          ],
-          points: [pointFor(0)],
-        );
+    test('a dive carrying only Precipitation.none does NOT count as weather', () {
+      // WeatherMapper turned a missing reading into `none` before #5427,
+      // so a dive whose lookup resolved nothing may still store it. The header draws no
+      // glyph for it, so treating it as "this day has weather" would skip the
+      // backfill and leave the day permanently badge-free.
+      final story = storyWith(
+        [
+          day(index: 0, dives: [diveWith(precipitation: Precipitation.none)]),
+        ],
+        points: [pointFor(0)],
+      );
 
-        expect(
-          TripDayWeatherBackfill.targetsFor(story: story, stored: const {}),
-          hasLength(1),
-        );
-      },
-    );
+      expect(
+        TripDayWeatherBackfill.targetsFor(story: story, stored: const {}),
+        hasLength(1),
+      );
+    });
 
     test('a dive carrying active precipitation DOES count as weather', () {
       final story = storyWith(

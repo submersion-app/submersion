@@ -20464,5 +20464,9 @@
   "insights_spending_empty": "Nenhum custo registrado ainda. Adicione-os na aba Custos de uma viagem ou nos Detalhes de um mergulho.",
   "insights_spending_error": "Não foi possível carregar os gastos",
   "diveCenters_prices_diveCountTooMany": "Um pacote cobre no máximo {max} mergulhos",
-  "trips_costs_estimate_divesTooMany": "Insira {max} mergulhos ou menos"
+  "trips_costs_estimate_divesTooMany": "Insira {max} mergulhos ou menos",
+  "diveLog_edit_siteWeatherReplace_title": "Tempo do novo local?",
+  "diveLog_edit_siteWeatherReplace_body": "Este mergulho já tem dados meteorológicos. Substituí-los pelo tempo em {site}? A temperatura do ar e a pressão à superfície são mantidas.",
+  "diveLog_edit_siteWeatherReplace_keep": "Manter",
+  "diveLog_edit_siteWeatherReplace_replace": "Substituir"
 }
