@@ -117,6 +117,19 @@ void main() {
     ]);
   });
 
+  testWidgets('nothing to say or choose until the site types are read', (
+    tester,
+  ) async {
+    // On its own, without the header card that reads the site's types.
+    await pumpSiteEditor(
+      tester,
+      const DiveSite(id: 's1', name: 'Grotto'),
+      (session) => SiteDiveTypesField(session: session),
+    );
+    expect(inField(find.text('Choose for this site')), findsNothing);
+    expect(inField(find.text('None from site types')), findsNothing);
+  });
+
   testWidgets('no choosing until the dive types have loaded', (tester) async {
     final never = Completer<List<DiveTypeEntity>>();
     await pump(

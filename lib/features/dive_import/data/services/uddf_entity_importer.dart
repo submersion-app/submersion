@@ -913,17 +913,24 @@ class UddfEntityImporter {
               );
               // The site's own dive types (issue #2026), with the file's
               // custom dive type ids mapped; an absent key keeps the site's.
+              // An id that maps to nothing here (a custom type the import
+              // left out) is dropped: it could never apply.
               final ownDiveTypes = siteData['diveTypeIds'];
               if (ownDiveTypes is List) {
+                final ids = <String>[];
+                for (final id in ownDiveTypes.whereType<String>()) {
+                  final local = diveTypeIdMapping[id] ?? id;
+                  if (await repositories.diveTypeRepository.getDiveTypeById(
+                        local,
+                      ) !=
+                      null) {
+                    ids.add(local);
+                  }
+                }
                 await repositories.siteRepository.applyImportedMetadata(
                   siteId,
                   DiveSitesCompanion(
-                    diveTypeIds: Value(
-                      encodeSiteDiveTypeIds([
-                        for (final id in ownDiveTypes.whereType<String>())
-                          diveTypeIdMapping[id] ?? id,
-                      ]),
-                    ),
+                    diveTypeIds: Value(encodeSiteDiveTypeIds(ids)),
                   ),
                 );
               }

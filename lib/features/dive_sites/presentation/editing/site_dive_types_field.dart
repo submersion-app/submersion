@@ -46,9 +46,12 @@ class SiteDiveTypesField extends ConsumerWidget {
       listenable: session,
       builder: (context, _) {
         final own = session.valueOf(siteDiveTypeIdsField);
+        // Until the site's types are read there is nothing true to say
+        // about what they add, nor to start an own list from.
+        final siteTypes = siteTypesList.current(session);
         final fromTypes = resolveSiteDiveTypeIds(
           siteDiveTypeIds: null,
-          siteTypes: siteTypesList.current(session) ?? const [],
+          siteTypes: siteTypes ?? const [],
           diveTypes: diveTypes,
           links: links,
         );
@@ -76,7 +79,7 @@ class SiteDiveTypesField extends ConsumerWidget {
               actions: [
                 // Not before the dive types are read: choosing then would
                 // store an empty list.
-                if (!readOnly && loaded != null)
+                if (!readOnly && loaded != null && siteTypes != null)
                   own == null
                       ? FormOverlineAction(
                           label: l10n.diveSites_diveTypesChooseForSite,
@@ -98,7 +101,9 @@ class SiteDiveTypesField extends ConsumerWidget {
                 FormStyle.rowInset,
                 Spacing.s12,
               ),
-              child: own == null
+              child: own == null && siteTypes == null
+                  ? const SizedBox.shrink()
+                  : own == null
                   ? Text(
                       fromTypes.isEmpty
                           ? l10n.diveSites_diveTypesNoneFromSiteTypes

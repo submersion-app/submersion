@@ -63,6 +63,15 @@ void main() {
     final follows = await SiteRepository().createSite(
       DiveSite(id: '', name: 'Reef', diverId: diverId),
     );
+    // A custom dive type id the file carries no definition for.
+    final stray = await SiteRepository().createSite(
+      DiveSite(
+        id: '',
+        name: 'Quarry',
+        diverId: diverId,
+        diveTypeIds: const ['never_defined_x1', 'training'],
+      ),
+    );
     final now = DateTime(2026);
     SiteTypeDiveTypeLink link(String site, String dive, bool linked) =>
         SiteTypeDiveTypeLink(
@@ -77,7 +86,7 @@ void main() {
 
     final xml = await UddfFullExportService().generateAllDataXmlForTest(
       dives: const [],
-      sites: [own, none, follows],
+      sites: [own, none, follows, stray],
       customSiteTypes: [mine],
       siteTypeDiveTypeLinks: [
         link('quarry', 'training', true),
@@ -104,6 +113,7 @@ void main() {
     expect(byName['Pool']!.diveTypeIds, isEmpty);
     expect(byName['Pool']!.diveTypeIds, isNotNull);
     expect(byName['Reef']!.diveTypeIds, isNull);
+    expect(byName['Quarry']!.diveTypeIds, ['training']);
 
     final restoredMine = (await SiteTypeRepository().getAllSiteTypes(
       diverId: restoredDiver,
