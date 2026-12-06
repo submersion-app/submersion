@@ -165,7 +165,12 @@ class DashboardPage extends ConsumerWidget {
             // The welcome banner and the lights stay above the scroll view,
             // so they hold their place while the panels scroll.
             const Padding(
-              padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
+              padding: EdgeInsets.fromLTRB(
+                Spacing.s12,
+                Spacing.s12,
+                Spacing.s12,
+                0,
+              ),
               child: HeroHeader(),
             ),
             if (lights) const HomeLightsRow(),
@@ -329,11 +334,15 @@ class DashboardPage extends ConsumerWidget {
 class _AllHiddenState extends StatelessWidget {
   const _AllHiddenState();
 
+  /// Above and below the message: far enough down that it sits in the
+  /// page's open space rather than tucked under the header.
+  static const double _inset = 96;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 96),
+      padding: const EdgeInsets.symmetric(vertical: _inset),
       child: Column(
         children: [
           Text(
@@ -341,7 +350,7 @@ class _AllHiddenState extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyLarge,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           FilledButton.tonal(
             onPressed: () => context.push('/settings/appearance/home'),
             child: Text(l10n.dashboard_allHidden_customize),

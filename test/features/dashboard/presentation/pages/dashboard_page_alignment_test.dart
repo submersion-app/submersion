@@ -100,6 +100,22 @@ void main() {
     expect(keys.top - banner.bottom, moreOrLessEquals(12));
   });
 
+  // The banner has no gap above it of its own: the one above comes from the
+  // header's spacer, the one below from the banner, so a card under it still
+  // sits one gap away.
+  testWidgets('the species model banner keeps one gap to a card under it', (
+    tester,
+  ) async {
+    await pumpHome(tester, height: 1600, extra: [..._banner, _newMedia]);
+    final banner = _box(tester, find.byType(HomeSpeciesBanner));
+    final media = _box(tester, find.byKey(const ValueKey('species_new_media')));
+    final keys = tester.getRect(find.byType(KeyNumbersPanel));
+    final lights = tester.getRect(find.byType(HomeLightsRow));
+    expect(banner.top - lights.bottom, moreOrLessEquals(2));
+    expect(media.top - banner.bottom, moreOrLessEquals(12));
+    expect(keys.top - media.bottom, moreOrLessEquals(12));
+  });
+
   testWidgets('with no lights, a card sits the page gap under the banner', (
     tester,
   ) async {

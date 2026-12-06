@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/router/track_locations.dart';
 import 'package:submersion/features/buddies/presentation/widgets/swap/swap_with_buddy_button.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
@@ -13,6 +14,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 class QuickActionsCard extends StatelessWidget {
   const QuickActionsCard({super.key});
 
+  /// Between the title and the first button: a touch more than the 8 between
+  /// buttons, so the title reads as a heading over them, not as one more row.
+  static const double _titleGap = 10;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -22,7 +27,7 @@ class QuickActionsCard extends StatelessWidget {
       // panels beside it (issue #5405).
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Spacing.s12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -32,7 +37,7 @@ class QuickActionsCard extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: _titleGap),
             // Self-sizing (no Expanded): the card sits in Home's fixed
             // extraTall row at every width, which is sized to hold the six
             // buttons on touch platforms; on desktop, where buttons are
@@ -56,7 +61,7 @@ class QuickActionsCard extends StatelessWidget {
                 label: Text(context.l10n.dashboard_quickActions_logDive),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             SizedBox(
               width: double.infinity,
               child: FilledButton.tonalIcon(
@@ -69,10 +74,10 @@ class QuickActionsCard extends StatelessWidget {
             // dive, so it sits high in the list (#4591). Its gap lives inside
             // it and goes with it where the swap is unavailable (a browser).
             const SwapWithBuddyActionButton(
-              padding: EdgeInsets.only(top: 8),
+              padding: EdgeInsets.only(top: Spacing.s8),
               expand: true,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -81,7 +86,7 @@ class QuickActionsCard extends StatelessWidget {
                 label: Text(context.l10n.dashboard_quickActions_insights),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -90,7 +95,7 @@ class QuickActionsCard extends StatelessWidget {
                 label: Text(context.l10n.nav_tracks),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
