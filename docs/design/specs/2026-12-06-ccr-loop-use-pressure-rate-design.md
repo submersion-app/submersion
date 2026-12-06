@@ -69,5 +69,5 @@ want to know how fast it went down.
 - `ccr_cylinder_use` tests: `loopBar` and `loopBarRate` with and without a
   volume, and with a series that splits loop and bailout drops.
 - Cylinders card CCR tests: a loop cylinder with no volume shows "Loop use
-  0.62 bar/min", and in psi under imperial units; a cylinder with a volume
+  1.20 bar/min", and "17.4 psi/min" under imperial units; a cylinder with a volume
   still shows only the L/min line.
