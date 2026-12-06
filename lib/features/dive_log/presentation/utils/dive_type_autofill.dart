@@ -1,4 +1,5 @@
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 
 /// The dive form's dive types after a site assignment, plus which of them the
@@ -39,6 +40,62 @@ List<String> diveTypeIdsForSiteTypes({
 }
 
 String _nameKey(String name) => DiveTypeEntity.generateSlug(name);
+
+/// The ids of the [diveTypes] that [siteType] adds once the diver's edits to
+/// the mapping ([links], issue #2026) are applied: its name matches (see
+/// [diveTypeIdsForSiteTypes]), plus the pairs a linked row adds, minus the
+/// pairs an unlinked row switches off. Only ids in [diveTypes] count.
+Set<String> mappedDiveTypeIds({
+  required SiteTypeEntity siteType,
+  required List<DiveTypeEntity> diveTypes,
+  required List<SiteTypeDiveTypeLink> links,
+}) {
+  final known = {for (final t in diveTypes) t.id};
+  final ids = diveTypeIdsForSiteTypes(
+    siteTypes: [siteType],
+    diveTypes: diveTypes,
+  ).toSet();
+  for (final link in links) {
+    if (link.siteTypeId != siteType.id || !known.contains(link.diveTypeId)) {
+      continue;
+    }
+    if (link.linked) {
+      ids.add(link.diveTypeId);
+    } else {
+      ids.remove(link.diveTypeId);
+    }
+  }
+  return ids;
+}
+
+/// The ids of the [diveTypes] a site adds when it is assigned to a dive, in
+/// dive type order (issue #2026).
+///
+/// A site with its own list ([siteDiveTypeIds] not null) adds exactly that
+/// list, even when empty; ids the diver no longer has are dropped. A site
+/// without one adds what each of its [siteTypes] adds under the mapping
+/// ([mappedDiveTypeIds]).
+List<String> diveTypeIdsForSite({
+  required List<String>? siteDiveTypeIds,
+  required List<SiteTypeEntity> siteTypes,
+  required List<DiveTypeEntity> diveTypes,
+  required List<SiteTypeDiveTypeLink> links,
+}) {
+  final wanted =
+      siteDiveTypeIds?.toSet() ??
+      {
+        for (final type in siteTypes)
+          ...mappedDiveTypeIds(
+            siteType: type,
+            diveTypes: diveTypes,
+            links: links,
+          ),
+      };
+  return [
+    for (final t in diveTypes)
+      if (wanted.contains(t.id)) t.id,
+  ];
+}
 
 /// The dive's types after a site standing for [siteDiveTypeIds] is assigned
 /// (an empty list when the site is cleared or has no matching types).
