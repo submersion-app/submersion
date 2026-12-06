@@ -1,8 +1,5 @@
-import 'package:submersion/core/constants/sort_options.dart';
-import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
 import 'package:submersion/features/media/domain/entities/media_library_grouping.dart';
 import 'package:submersion/features/media/domain/entities/media_scrubber_entry.dart';
 import 'package:submersion/features/media/presentation/helpers/latest_only_runner.dart';
@@ -13,37 +10,21 @@ import 'package:submersion/features/media/presentation/providers/media_library_s
 /// screens, so the Library fetches no index and shows no scrubber.
 const mediaScrubberMinEntries = 40;
 
-/// The Library's scrubber index and the query it was built for.
+/// The Library's scrubber index and the library notifier it was read for.
 class MediaScrubberIndex {
-  const MediaScrubberIndex({
-    required this.entries,
-    required this.diverId,
-    required this.filter,
-    required this.sort,
-    required this.grouping,
-  });
+  const MediaScrubberIndex({required this.entries, required this.source});
 
   final List<MediaScrubberEntry> entries;
-  final String? diverId;
-  final MediaLibraryFilter filter;
-  final SortState<MediaSortField> sort;
 
-  /// The grouping the pages are ordered by, as the sort narrows it.
-  final MediaLibraryGrouping grouping;
+  /// The notifier whose query these entries list. A new diver, filter, sort
+  /// or grouping builds a new notifier, so matching it is matching the
+  /// query.
+  final MediaLibraryNotifier? source;
 
-  /// Whether these entries are the Library's order for this query. A
-  /// refetch for the same query keeps the order, so the old index stays
-  /// usable until the new one lands.
-  bool builtFor({
-    required String? diverId,
-    required MediaLibraryFilter filter,
-    required SortState<MediaSortField> sort,
-    required MediaLibraryGrouping grouping,
-  }) =>
-      diverId == this.diverId &&
-      filter == this.filter &&
-      sort == this.sort &&
-      grouping == this.grouping;
+  /// Whether these entries are [notifier]'s order. A refetch for the same
+  /// notifier keeps the order, so the old index stays usable until the new
+  /// one lands.
+  bool builtFor(MediaLibraryNotifier notifier) => identical(source, notifier);
 }
 
 /// The grouping the Library's pages are ordered by now.
@@ -67,40 +48,39 @@ final mediaScrubberIndexRunnerProvider =
 /// Refetched whenever a reload from the top changes the rows, which already
 /// covers diver, filter, sort and view changes (each builds a new notifier)
 /// and the library's table ticks. Empty for a library under
-/// [mediaScrubberMinEntries] photos with none left to load.
+/// [mediaScrubberMinEntries] photos with none left to load, and until the
+/// first page has landed (revision 0).
 final mediaScrubberIndexProvider =
     FutureProvider.autoDispose<MediaScrubberIndex>((ref) async {
       final revision = ref.watch(
         mediaLibraryNotifierProvider.select(
-          (s) => s.hasMore || s.entries.length >= mediaScrubberMinEntries
+          (s) =>
+              s.revision != 0 &&
+                  (s.hasMore || s.entries.length >= mediaScrubberMinEntries)
               ? s.revision
               : null,
         ),
       );
+      final notifier = ref.read(mediaLibraryNotifierProvider.notifier);
+      if (revision == null) {
+        return MediaScrubberIndex(entries: const [], source: notifier);
+      }
       final diverId = ref.read(currentDiverIdProvider);
       final filter = ref.read(mediaLibraryFilterProvider);
       final sort = ref.read(mediaLibrarySortProvider);
       final grouping = mediaLibraryEffectiveGrouping(ref);
-      MediaScrubberIndex build(List<MediaScrubberEntry> entries) =>
-          MediaScrubberIndex(
-            entries: entries,
-            diverId: diverId,
-            filter: filter,
-            sort: sort,
-            grouping: grouping,
-          );
-      if (revision == null) return build(const []);
       final repo = ref.read(mediaLibraryRepositoryProvider);
       return ref
           .read(mediaScrubberIndexRunnerProvider)
           .run(
-            () async => build(
-              await repo.getScrubberIndex(
+            () async => MediaScrubberIndex(
+              entries: await repo.getScrubberIndex(
                 diverId: diverId,
                 filter: filter,
                 sort: sort,
                 grouping: grouping,
               ),
+              source: notifier,
             ),
           );
     });

@@ -173,7 +173,7 @@ void main() {
       expect(repo.reads, 2);
     });
 
-    test('the index names the query it was built for', () async {
+    test('the index names the notifier it was read for', () async {
       start(
         MediaLibraryState(
           entries: [for (var i = 0; i < 50; i++) _entry('r$i')],
@@ -181,36 +181,22 @@ void main() {
         ),
       );
       final index = await container.read(mediaScrubberIndexProvider.future);
+      expect(index.builtFor(library), isTrue);
       expect(
-        index.builtFor(
-          diverId: 'd1',
-          filter: MediaLibraryFilter.none,
-          sort: kDefaultMediaSort,
-          grouping: MediaLibraryGrouping.none,
-        ),
-        isTrue,
-      );
-      expect(
-        index.builtFor(
-          diverId: 'd1',
-          filter: MediaLibraryFilter.none,
-          sort: const SortState(
-            field: MediaSortField.fileName,
-            direction: SortDirection.ascending,
-          ),
-          grouping: MediaLibraryGrouping.none,
-        ),
+        index.builtFor(_SeededLibraryNotifier(const MediaLibraryState())),
         isFalse,
       );
-      expect(
-        index.builtFor(
-          diverId: 'd1',
-          filter: MediaLibraryFilter.none,
-          sort: kDefaultMediaSort,
-          grouping: MediaLibraryGrouping.dive,
+    });
+
+    test('no index before the first page lands', () async {
+      start(
+        MediaLibraryState(
+          entries: [for (var i = 0; i < 50; i++) _entry('r$i')],
         ),
-        isFalse,
       );
+      final index = await container.read(mediaScrubberIndexProvider.future);
+      expect(index.entries, isEmpty);
+      expect(repo.reads, 0);
     });
   });
 }
