@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -99,7 +100,7 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         mainAxisSize: MainAxisSize.min,
         children: [
           ..._identity(l10n, units),
-          ..._shownElsewhere(l10n, typesById),
+          ..._shownElsewhere(l10n, typesById, watchDiveTypeIdOrder(ref)),
           ..._numbers(l10n, units),
           ..._flags(l10n, hasPrimarySource),
         ],
@@ -180,6 +181,7 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   List<Widget> _shownElsewhere(
     AppLocalizations l10n,
     Map<String, DiveTypeEntity> typesById,
+    DiveTypeIdOrder typeOrder,
   ) {
     final working = widget.session.working;
     return [
@@ -191,7 +193,8 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         FormRow.display(
           label: l10n.diveLog_edit_label_diveTypes,
           value: [
-            for (final id in working.diveTypeIds)
+            // The diver's own order (issue #5418); the dive keeps its own.
+            for (final id in typeOrder(working.diveTypeIds))
               diveTypeShortLabel(l10n, id, typesById: typesById),
           ].join(', '),
         ),
