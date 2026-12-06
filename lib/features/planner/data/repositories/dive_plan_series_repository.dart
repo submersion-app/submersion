@@ -62,7 +62,13 @@ class DivePlanSeriesRepository {
           _db.divePlanSeries,
         )..where((s) => s.id.equals(series.id))).getSingleOrNull();
         final followed = await _existingDive(series.followedDiveId);
-        final owner = existing?.diverId ?? series.diverId;
+        // The diver who first saved the series keeps it, and one saved with
+        // none stays shared by every profile (issue #4074): only a first save
+        // takes the diver asked for, dropped if that diver is gone, since
+        // `diver_id` references `divers` with no ON DELETE action.
+        final owner = existing != null
+            ? existing.diverId
+            : await _existingDiver(series.diverId);
 
         await _db
             .into(_db.divePlanSeries)
@@ -140,7 +146,9 @@ class DivePlanSeriesRepository {
           }
           dives.add(
             dive.copyWith(
-              plan: plan,
+              // Carrying the owner just written, so the series returned is
+              // the series as stored.
+              plan: owner == null ? plan : plan.copyWith(diverId: owner),
               sourceTankIds: sources,
               pinnedTankIds: pinned,
             ),
@@ -433,6 +441,14 @@ class DivePlanSeriesRepository {
 
   /// [id] when it still names a dive: the column has no ON DELETE action, so
   /// writing a dead id would fail the whole save.
+  Future<String?> _existingDiver(String? id) async {
+    if (id == null) return null;
+    final row = await (_db.select(
+      _db.divers,
+    )..where((d) => d.id.equals(id))).getSingleOrNull();
+    return row?.id;
+  }
+
   Future<String?> _existingDive(String? id) async {
     if (id == null) return null;
     final row = await (_db.select(

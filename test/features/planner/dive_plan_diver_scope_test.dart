@@ -140,6 +140,39 @@ void main() {
       expect(await storedOwner(copy.dives.single.plan.id), 'diver-b');
     });
 
+    test('the returned copy\'s plans carry the owner stored', () async {
+      await saveSeries();
+
+      final copy = await DivePlanSeriesRepository(
+        plans: repository,
+      ).duplicateSeries('series', diverId: 'diver-b');
+
+      expect(copy!.dives.single.plan.diverId, 'diver-b');
+    });
+
+    test('re-saving an unowned series keeps it unowned', () async {
+      await saveSeries();
+      final series = DivePlanSeriesRepository(plans: repository);
+      final stored = (await series.getSeries('series'))!;
+
+      final resaved = await series.saveSeries(
+        stored.copyWith(diverId: 'diver-a'),
+      );
+
+      expect(resaved.diverId, isNull);
+      expect(await storedOwner('s-1'), isNull);
+    });
+
+    test('a first save naming a deleted diver is saved unowned', () async {
+      await saveSeries(diverId: 'gone');
+
+      final stored = await DivePlanSeriesRepository(
+        plans: repository,
+      ).getSeries('series');
+
+      expect(stored!.diverId, isNull);
+    });
+
     test('with no diver named the copy keeps the source\'s', () async {
       await saveSeries(diverId: 'diver-a');
 
