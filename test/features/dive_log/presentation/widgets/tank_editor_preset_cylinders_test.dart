@@ -492,7 +492,7 @@ void main() {
 
     expect(changed!.presetName, 'al80');
     expect(changed!.volume, closeTo(11.1, 0.01));
-    expect(changed!.workingPressure, 207);
+    expect(changed!.workingPressure, TankPresets.al80.workingPressureBar);
     expect(used, isNull);
     expect(shownPreset(tester), 'AL80');
   });
