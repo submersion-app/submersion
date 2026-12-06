@@ -82,6 +82,25 @@ void main() {
     }
   });
 
+  testWidgets('a basemap tile that fails is loaded again', (tester) async {
+    // A map that never moves would otherwise keep the hole for good
+    // (issue #5442): the retrier reloads it where it stands, and a map that
+    // moves drops it once out of view, to ask afresh when it returns.
+    final layers = await pumpLayers(
+      tester,
+      overlays: MapOverlayScope.none,
+      style: MapStyle.nautical,
+    );
+    expect(layers, hasLength(2));
+    for (final layer in layers) {
+      expect(layer.errorTileCallback, isNotNull);
+      expect(
+        layer.evictErrorTileStrategy,
+        EvictErrorTileStrategy.notVisibleRespectMargin,
+      );
+    }
+  });
+
   testWidgets('a thumbnail keeps its own zoom cap', (tester) async {
     await tester.pumpWidget(
       testApp(

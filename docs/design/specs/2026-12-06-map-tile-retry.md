@@ -1,0 +1,75 @@
+# Map tiles that fail are loaded again
+
+Issue #5442.
+
+## Problem
+
+On Home, the map cover of a "Recent outings" postcard often showed only part
+of its tiles; the rest stayed the map's background colour for good. The
+postcard map never moves (`InteractiveFlag.none`, camera placed once), and
+two things together left a hole there permanently:
+
+1. **No deadline on tile requests.** `TileCacheService._httpClientFor` built
+   its client with `connectionTimeout: null` and no response or idle
+   deadline. A request on a socket that went quiet (a phone moving between
+   LTE and Wi-Fi, a stalled TLS handshake) never completed, so its tile
+   never even reached the error path.
+2. **No retry for a failed tile.** `TileCacheService.handleTileError`
+   returns `null`, so a failed tile is drawn blank. `TileLayer` defaults to
+   `EvictErrorTileStrategy.none`, and even an evicting strategy only drops an
+   error tile once it leaves the view. A still map never asks for it again.
+
+## Change
+
+- **Deadlines** (`tile_cache_service.dart`): each per-template client is a
+  `TimeoutHttpClient` over a platform client with a bounded connect. Connect
+  15 s, response headers 20 s, body idle gap 15 s. A tile is tens of
+  kilobytes, so these are generous for a slow link and still end a wedged
+  one. The client stays one per template, so provider equality (and with it
+  the ImageCache hits for remounted maps) is unchanged.
+- **Retry** (`tile_load_retrier.dart`, used by `SubmersionMapLayers`): the
+  basemap and labels layers pass `TileLoadRetrier.onTileError` as
+  `errorTileCallback`. A failed tile is evicted from the ImageCache and
+  loaded again in place after 2 s, 6 s and 15 s, then given up on.
+- **Moving maps** also get `EvictErrorTileStrategy.notVisibleRespectMargin`,
+  so a tile still failed after the retries is asked for afresh when the user
+  pans it out of view and back.
+
+## Decisions
+
+| Question | Chosen | Rejected | Why |
+| --- | --- | --- | --- |
+| Where to retry | Shared `SubmersionMapLayers` | Only `OutingSitesMap` | The dive details header map is just as still and has the same hole; every map benefits, and the layer is already the one place for tile policy. |
+| How to retry | Reload the failed `TileImage` in place (`evict` then `load`) | `TileLayer.reset` stream | A reset drops and recreates every tile, so on fade-in maps all loaded tiles would fade again; reloading only the failed one leaves the rest untouched. |
+| Evict before reload | Yes | Plain `load()` | The ImageCache keeps the failed completer under the tile's key and would replay the error to the new listener. |
+| Retry cap | 3 tries, 2/6/15 s | Unbounded with backoff | Offline, or a tile the server lacks, would otherwise poll forever; a later pan still retries on moving maps. |
+| Attempt bookkeeping | `Expando` keyed by `TileImage` | Map keyed by coordinates | Goes with the tile when the layer drops it, no cleanup or leak; a tile recreated later starts fresh, which is right. |
+| Tile deadlines | Dedicated 15/20/15 s constants | `TimeoutHttpClient` defaults (30 s) | Tiles are small and a user is looking at the hole; a shorter deadline gets the retry going sooner. |
+| Background colour of the postcard map | Unchanged | Neutral colour, skyline fallback | With the cause fixed the hole should not persist; changing the look is a separate design question. |
+| Chart overlays (NOAA, seamarks) | Unchanged | Same retry | Transparent overlays leave no visible hole when a tile is missing; the basemap is what reads as broken. |
+
+## Stress test
+
+- *A tile is dropped while its retry waits* (pan away, map closed): the
+  layer completes the tile's `cancelLoading`; the retrier checks it before
+  and after the evict and does nothing. `dispose` cancels pending timers.
+- *Error storm offline*: at most three extra requests per visible tile, then
+  silence. FMTC's offline misses are logged at info level, so the log stays
+  calm.
+- *Retry succeeds on a fade-in map*: `TileImage` fades the tile in with
+  `reloadStartOpacity`, like any reload; other tiles are not touched.
+- *Web*: `TimeoutHttpClient` wraps the browser client too; the connect
+  timeout is ignored there, the response and idle deadlines still apply.
+- *Root cause not proven from the field*: the screenshots do not say which
+  error the tiles hit. Both fixes are needed whichever it was: a hang needs
+  the deadline to become an error, and an error needs the retry.
+
+## Tests
+
+- `tile_load_retrier_test.dart`: a tile failing once is reloaded and drawn,
+  with no further round; a tile always failing stops after the cap; a
+  disposed retrier and a dropped layer ask for nothing more.
+- `submersion_map_layers_test.dart`: basemap layers carry the error callback
+  and the evicting strategy.
+- `tile_cache_service_test.dart`: the browse provider's client has the tile
+  deadlines.

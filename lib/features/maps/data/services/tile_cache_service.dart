@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:submersion/core/network/platform_http_client.dart';
+import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/maps/data/services/region_download_layer.dart';
@@ -405,14 +406,33 @@ class TileCacheService {
   /// leaves these open for the next.
   static final Map<String, http.Client> _httpClients = {};
 
+  /// Each request has deadlines (issue #5442): without them a request on a
+  /// socket that went quiet, as when a phone moves between networks, never
+  /// completes, and its tile stays blank on a map that does not move. A
+  /// deadline turns it into a failure, which the map then loads again.
   static http.Client _httpClientFor(String urlTemplate) =>
       _httpClients.putIfAbsent(
         urlTemplate,
-        () => createPlatformHttpClient(
-          connectionTimeout: null,
-          omitDefaultUserAgent: true,
+        () => TimeoutHttpClient(
+          createPlatformHttpClient(
+            connectionTimeout: tileConnectTimeout,
+            omitDefaultUserAgent: true,
+          ),
+          responseTimeout: tileResponseTimeout,
+          idleTimeout: tileIdleTimeout,
+          connectTimeout: tileConnectTimeout,
         ),
       );
+
+  /// How long a tile's TCP connect may take.
+  static const Duration tileConnectTimeout = Duration(seconds: 15);
+
+  /// How long a tile request may wait for the server's response headers.
+  static const Duration tileResponseTimeout = Duration(seconds: 20);
+
+  /// Longest gap a tile's body may go without delivering a byte. A tile is
+  /// tens of kilobytes, so a body that stalls this long has stopped.
+  static const Duration tileIdleTimeout = Duration(seconds: 15);
 
   /// The provider [getTileProvider] hands out, without the initialization
   /// guard, so its identity can be asserted without an ObjectBox backend.

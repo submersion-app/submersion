@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 
@@ -129,6 +130,21 @@ void main() {
 
       expect(before, isNot(after));
       expect(cacheKey(before, osm), isNot(cacheKey(after, esri)));
+    });
+
+    test('tile requests have deadlines, so a wedged socket fails', () {
+      // Without them a request on a socket that went quiet (a phone moving
+      // between networks) never completes: its tile stays blank for good,
+      // and no retry can start (issue #5442).
+      final client = TileCacheService.browseTileProvider(
+        urlTemplate: osm,
+      ).httpClient;
+
+      expect(client, isA<TimeoutHttpClient>());
+      final timeouts = client as TimeoutHttpClient;
+      expect(timeouts.connectTimeout, TileCacheService.tileConnectTimeout);
+      expect(timeouts.responseTimeout, TileCacheService.tileResponseTimeout);
+      expect(timeouts.idleTimeout, TileCacheService.tileIdleTimeout);
     });
 
     test('an uninitialized cache hands maps no provider', () {
