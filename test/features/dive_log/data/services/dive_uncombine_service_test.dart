@@ -796,6 +796,56 @@ void main() {
       expect(keptTankSync, isNotEmpty);
     });
 
+    // A cylinder's marks follow its values (issue #5057).
+    test('each half of a shared cylinder keeps only the marks of the values '
+        'it kept', () async {
+      await seedDive(
+        'a',
+        entry: DateTime.utc(2026, 7, 1, 9),
+        startPressure: 207,
+        endPressure: 150,
+        pressures: const [
+          TankPressureSample(timestamp: 60, pressure: 205),
+          TankPressureSample(timestamp: 1700, pressure: 150),
+        ],
+      );
+      await seedDive(
+        'b',
+        entry: DateTime.utc(2026, 7, 1, 10),
+        runtimeMin: 20,
+        startPressure: 150,
+        endPressure: 88,
+        pressures: const [
+          TankPressureSample(timestamp: 60, pressure: 150),
+          TankPressureSample(timestamp: 1100, pressure: 90),
+        ],
+      );
+      final mergedId = (await merge.apply(['a', 'b'])).mergedDive.id;
+      // The diver set the combined cylinder's mix and both pressures.
+      await db.customStatement(
+        "UPDATE dive_tanks SET hand_set_fields = "
+        "'[\"endPressure\",\"gasMix\",\"startPressure\"]' "
+        "WHERE dive_id = ?",
+        [mergedId],
+      );
+
+      final restoredId = (await service.separate(diveId: mergedId)).single;
+
+      Future<DiveTank> tankOf(String diveId) => (db.select(
+        db.diveTanks,
+      )..where((t) => t.diveId.equals(diveId))).getSingle();
+      // The last half keeps the combined end; its start is its own.
+      expect(
+        (await tankOf(restoredId)).handSetFields,
+        '["endPressure","gasMix"]',
+      );
+      // The first half keeps the combined start; its end is its own.
+      expect(
+        (await tankOf(mergedId)).handSetFields,
+        '["gasMix","startPressure"]',
+      );
+    });
+
     test('a cylinder both breathed drops the combined usage duration '
         '(#1496)', () async {
       // Combine sums the two halves' recorded times (30 + 20 min) for the
