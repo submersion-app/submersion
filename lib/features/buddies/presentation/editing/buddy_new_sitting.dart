@@ -35,6 +35,15 @@ class NewBuddySeed {
     return seed.isEmpty ? null : seed;
   }
 
+  /// The `/buddies/new` route extra that [fromRouteExtra] reads back: how
+  /// Import from contacts and the buddy pickers' search hand a seed over.
+  Map<String, Object?> toRouteExtra() => {
+    'name': name,
+    'email': email,
+    'phone': phone,
+    'photo': photo,
+  };
+
   final String? name;
   final String? email;
   final String? phone;
