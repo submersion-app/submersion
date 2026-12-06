@@ -179,6 +179,15 @@ class OfflineCopiesKeeper {
       if (_disposed || _again) break;
       if (!await _wants(candidate.type)) continue;
       if (!await _failures.isDue(candidate)) continue;
+      // A copy already in the media cache needs no network and no room.
+      if (await _promote(runtime, candidate)) {
+        if (candidate.hasThumb && !thumbs.contains(candidate.contentHash)) {
+          if (await _networkAllows() && await _keepThumb(runtime, candidate)) {
+            thumbs.add(candidate.contentHash);
+          }
+        }
+        continue;
+      }
       final gate = await _gate(runtime.store, candidate);
       if (gate != null) {
         hold = gate.hold;
@@ -308,22 +317,25 @@ class OfflineCopiesKeeper {
     return 'mp4';
   }
 
+  /// Moves [c]'s copy in the media cache into the pool. True when it did.
+  Future<bool> _promote(KeeperRuntime runtime, KeepCandidate c) async {
+    final cache = runtime.cache;
+    if (cache == null) return false;
+    final promoted = await _kept.promoteFrom(
+      cache,
+      c.contentHash,
+      rendition: c.rendition,
+      sourceVersion: c.rendition ? c.storeStamp?.millisecondsSinceEpoch : null,
+      extension: _keptExtension(c),
+    );
+    if (promoted) await _failures.clear(c.contentHash);
+    return promoted;
+  }
+
   Future<_Outcome> _keep(KeeperRuntime runtime, KeepCandidate c) async {
     final hash = c.contentHash;
     final version = c.rendition ? c.storeStamp?.millisecondsSinceEpoch : null;
     final extension = _keptExtension(c);
-    final cache = runtime.cache;
-    if (cache != null &&
-        await _kept.promoteFrom(
-          cache,
-          hash,
-          rendition: c.rendition,
-          sourceVersion: version,
-          extension: extension,
-        )) {
-      await _failures.clear(hash);
-      return _Outcome.kept;
-    }
     _cancel = false;
     final name = c.originalFilename ?? hash;
     _lastProgressAt = null;

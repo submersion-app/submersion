@@ -306,8 +306,23 @@ class GoogleDriveMediaObjectStore
       partial: partial,
       total: total,
       chunkBytes: chunkSizeBytes,
-      readRange: (start, end) =>
-          readRange(key, start: start, endInclusive: end),
+      readRange: (start, end) async {
+        final response = await _rangeAnswer(key, start, end);
+        if (response.statusCode == 200 &&
+            isWholeObject(
+              response.bodyBytes.length,
+              wanted: end - start + 1,
+              total: total,
+            )) {
+          throw WholeObjectAnswer(response.bodyBytes);
+        }
+        return rangeOfAnswer(
+          response.statusCode,
+          response.bodyBytes,
+          start: start,
+          endInclusive: end,
+        );
+      },
       onProgress: onProgress,
       isCancelled: isCancelled,
     );
@@ -448,6 +463,22 @@ class GoogleDriveMediaObjectStore
     required int start,
     required int endInclusive,
   }) async {
+    final response = await _rangeAnswer(key, start, endInclusive);
+    return rangeOfAnswer(
+      response.statusCode,
+      response.bodyBytes,
+      start: start,
+      endInclusive: endInclusive,
+    );
+  }
+
+  /// A ranged GET of [key]'s bytes [start] to [endInclusive], as the server
+  /// answered it (206, or 200 when it ignored the range).
+  Future<http.Response> _rangeAnswer(
+    String key,
+    int start,
+    int endInclusive,
+  ) async {
     final cachedId = _streamIds[key];
     var response = await _rangeGet(
       cachedId ?? await _streamIdFor(key),
@@ -462,12 +493,7 @@ class GoogleDriveMediaObjectStore
     if (response.statusCode != 206 && response.statusCode != 200) {
       throw _forStatus('read range of', key, response);
     }
-    return rangeOfAnswer(
-      response.statusCode,
-      response.bodyBytes,
-      start: start,
-      endInclusive: endInclusive,
-    );
+    return response;
   }
 
   Future<String> _streamIdFor(String key) async {

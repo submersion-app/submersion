@@ -81,6 +81,21 @@ void main() {
         expect(reconciles, 2);
       });
     });
+
+    test('an error on either stream is not left uncaught', () async {
+      final library = StreamController<void>.broadcast();
+      final network = StreamController<Object?>.broadcast();
+      final triggers = OfflineCopiesTriggers(
+        libraryChanges: library.stream,
+        networkChanges: network.stream,
+        reconcile: () {},
+      );
+      addTearDown(triggers.dispose);
+
+      network.addError(StateError('no NetworkManager'));
+      library.addError(StateError('closed'));
+      await pumpEventQueue();
+    });
   });
 
   group('providers', () {
@@ -194,6 +209,40 @@ void main() {
         expect(keeper.calls, contains('reconcile'));
       },
     );
+
+    test('the triggers listen only while a switch is on', () async {
+      final library = StreamController<void>.broadcast();
+      final network = StreamController<Object?>.broadcast();
+      addTearDown(library.close);
+      addTearDown(network.close);
+      final c = ProviderContainer(
+        overrides: [
+          offlineCopiesPoliciesProvider.overrideWithValue(
+            OfflineCopiesPolicies(prefs: prefs),
+          ),
+          offlineCopiesKeeperProvider.overrideWith((ref) async => keeper),
+          mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+          offlineCopiesTriggerSourcesProvider.overrideWithValue((
+            library: library.stream,
+            network: network.stream,
+          )),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c.read(offlineCopiesKeeperProvider.future);
+      await loaded(c);
+      c.listen(offlineCopiesRuntimeWatchProvider, (_, _) {});
+      await pumpEventQueue();
+
+      expect(library.hasListener, isFalse);
+      expect(network.hasListener, isFalse);
+
+      await c.read(offlineCopiesSettingsProvider.notifier).setVideos(true);
+      await pumpEventQueue();
+
+      expect(library.hasListener, isTrue);
+      expect(network.hasListener, isTrue);
+    });
 
     test('with both switches off the store runtime is never built', () async {
       var built = 0;

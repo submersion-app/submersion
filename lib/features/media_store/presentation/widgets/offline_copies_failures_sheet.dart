@@ -76,10 +76,13 @@ class OfflineCopiesFailuresSheet extends ConsumerWidget {
   }
 }
 
+/// Read before any await: the sheet may close while the retry is written,
+/// and a disposed widget's ref cannot be read.
 Future<void> _retry(WidgetRef ref, String? hash) async {
   final failures = ref.read(keptCopyFailuresRepositoryProvider);
+  final keeperFuture = ref.read(offlineCopiesKeeperProvider.future);
   await (hash == null ? failures.retryAll() : failures.retry(hash));
-  final keeper = await ref.read(offlineCopiesKeeperProvider.future);
+  final keeper = await keeperFuture;
   if (keeper != null) unawaited(keeper.reconcile());
 }
 

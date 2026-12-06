@@ -38,11 +38,25 @@ class DownloadCancelled implements Exception {
   String toString() => 'DownloadCancelled';
 }
 
+/// Thrown by a range reader when the server sent the whole object instead of
+/// the range: [appendRanges] then writes it as the file, rather than asking
+/// for the next range and getting the whole object again, once per chunk.
+class WholeObjectAnswer implements Exception {
+  const WholeObjectAnswer(this.bytes);
+
+  final Uint8List bytes;
+}
+
+/// Whether a ranged answer of [length] bytes is the whole object of [total]
+/// bytes when [wanted] bytes were asked for: a server that ignored `Range`.
+bool isWholeObject(int length, {required int wanted, required int total}) =>
+    length == total && total > wanted;
+
 /// Appends [readRange]'s pieces to [partial] until it holds [total] bytes.
 ///
 /// [readRange] must return exactly the bytes asked for, or fewer when the
-/// object ends first; each adapter cuts a server's whole-object answer (one
-/// that ignored `Range`) down to the range before it gets here.
+/// object ends first. When the server ignored `Range` and sent the whole
+/// object, it throws [WholeObjectAnswer] and the object becomes the file.
 Future<void> appendRanges({
   required String key,
   required File partial,
@@ -61,7 +75,17 @@ Future<void> appendRanges({
     while (received < total) {
       if (isCancelled?.call() ?? false) throw const DownloadCancelled();
       final end = min(received + chunkBytes, total) - 1;
-      final bytes = await readRange(received, end);
+      final Uint8List bytes;
+      try {
+        bytes = await readRange(received, end);
+      } on WholeObjectAnswer catch (whole) {
+        await raf.truncate(0);
+        await raf.setPosition(0);
+        await raf.writeFrom(whole.bytes);
+        received = whole.bytes.length;
+        onProgress?.call(received, total);
+        break;
+      }
       if (bytes.isEmpty) {
         // As in the adapters' getFile: an empty piece would re-ask for the
         // same range forever (#1175). Something on the path answered badly.

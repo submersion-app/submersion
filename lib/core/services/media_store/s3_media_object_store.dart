@@ -412,6 +412,13 @@ class S3MediaObjectStore
             start: start,
             endInclusive: end,
           );
+          if (isWholeObject(
+            range.bytes.length,
+            wanted: end - start + 1,
+            total: total,
+          )) {
+            throw WholeObjectAnswer(range.bytes);
+          }
           return cutRangeAnswer(
             range.bytes,
             start: start,

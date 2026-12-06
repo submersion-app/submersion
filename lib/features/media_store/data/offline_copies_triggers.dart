@@ -10,12 +10,14 @@ class OfflineCopiesTriggers {
     required void Function() reconcile,
     Duration debounce = const Duration(seconds: 2),
   }) {
+    // A stream that fails (no NetworkManager on a Linux desktop, a closed
+    // database) only stops that trigger: the keeper still runs on the others.
     _subscriptions = [
       libraryChanges.listen((_) {
         _timer?.cancel();
         _timer = Timer(debounce, reconcile);
-      }),
-      networkChanges.listen((_) => reconcile()),
+      }, onError: (Object _) {}),
+      networkChanges.listen((_) => reconcile(), onError: (Object _) {}),
     ];
   }
 

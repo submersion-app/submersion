@@ -119,6 +119,9 @@ void runResumableDownloadContract(
       await harness.resumable.getFileFrom(_key, file);
 
       expect(file.readAsBytesSync(), object);
+      // One ranged request, not one per chunk: each answer is the whole
+      // object, so asking chunk by chunk would fetch it again and again.
+      expect(harness.rangeStarts, hasLength(1));
     });
 
     test('a partial longer than the object starts again', () async {

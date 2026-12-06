@@ -598,4 +598,20 @@ void main() {
 
     expect(await kept.keptHashes(), {item.hash});
   });
+
+  test('an item already cached is kept with no connection', () async {
+    final item = await video();
+    await cache.put(
+      item.hash,
+      MediaCacheKind.original,
+      await source(item.bytes),
+      extension: 'mov',
+    );
+    network.kind = NetworkKind.offline;
+
+    await keeper.reconcile();
+
+    expect(await kept.keptHashes(), {item.hash});
+    expect(store.downloads, isEmpty);
+  });
 }

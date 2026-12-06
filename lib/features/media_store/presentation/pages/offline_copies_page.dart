@@ -146,7 +146,11 @@ class OfflineCopiesPage extends ConsumerWidget {
     bool on,
     String store,
   ) async {
+    // Read before any await: the page may be left while a dialog or a
+    // write is pending, and a disposed widget's ref cannot be read.
     final notifier = ref.read(offlineCopiesSettingsProvider.notifier);
+    final keeperFuture = ref.read(offlineCopiesKeeperProvider.future);
+    final summaryFuture = ref.read(offlineCopiesSummaryProvider.future);
     final isVideo = type == MediaType.video;
     if (on) {
       await (isVideo ? notifier.setVideos(true) : notifier.setPhotos(true));
@@ -157,8 +161,7 @@ class OfflineCopiesPage extends ConsumerWidget {
     OfflineCopiesSummary? summary;
     try {
       summary =
-          ref.read(offlineCopiesSummaryProvider).value ??
-          await ref.read(offlineCopiesSummaryProvider.future);
+          ref.read(offlineCopiesSummaryProvider).value ?? await summaryFuture;
     } on Object {
       summary = null;
     }
@@ -179,7 +182,7 @@ class OfflineCopiesPage extends ConsumerWidget {
       if (!confirmed) return;
     }
     await (isVideo ? notifier.setVideos(false) : notifier.setPhotos(false));
-    final keeper = await ref.read(offlineCopiesKeeperProvider.future);
+    final keeper = await keeperFuture;
     await keeper?.removeType(type);
   }
 
@@ -189,6 +192,8 @@ class OfflineCopiesPage extends ConsumerWidget {
     OfflineCopiesSummary summary,
     String store,
   ) async {
+    final notifier = ref.read(offlineCopiesSettingsProvider.notifier);
+    final keeperFuture = ref.read(offlineCopiesKeeperProvider.future);
     final confirmed = await confirmRemoveOfflineCopies(
       context,
       title: context.l10n.settings_offline_removeConfirmTitle,
@@ -197,10 +202,9 @@ class OfflineCopiesPage extends ConsumerWidget {
       store: store,
     );
     if (!confirmed) return;
-    final notifier = ref.read(offlineCopiesSettingsProvider.notifier);
     await notifier.setVideos(false);
     await notifier.setPhotos(false);
-    final keeper = await ref.read(offlineCopiesKeeperProvider.future);
+    final keeper = await keeperFuture;
     await keeper?.removeAll();
   }
 }

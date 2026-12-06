@@ -39,14 +39,12 @@ final offlineCopiesKeeperProvider = FutureProvider<OfflineCopiesKeeper?>((
   }
   final kept = await ref.watch(keptCopyStoreProvider.future);
   if (kept == null) return null;
-  final candidates = OfflineCopyCandidates();
-  final network = NetworkStatusService();
   final keeper = OfflineCopiesKeeper(
-    candidates: candidates,
+    candidates: OfflineCopyCandidates(),
     kept: kept,
     failures: ref.watch(keptCopyFailuresRepositoryProvider),
     policies: ref.watch(offlineCopiesPoliciesProvider),
-    network: network,
+    network: NetworkStatusService(),
     storage: ref.watch(deviceStorageServiceProvider),
     // Read per pass, never watched: the keeper only builds the runtime when
     // a switch is on, and a store attached later is found on the next pass.
@@ -61,15 +59,7 @@ final offlineCopiesKeeperProvider = FutureProvider<OfflineCopiesKeeper?>((
     },
     deviceId: () => ref.read(syncRepositoryProvider).getDeviceId(),
   );
-  final triggers = OfflineCopiesTriggers(
-    libraryChanges: candidates.changes(),
-    networkChanges: network.changes,
-    reconcile: keeper.reconcile,
-  );
-  ref.onDispose(() {
-    triggers.dispose();
-    keeper.dispose();
-  });
+  ref.onDispose(keeper.dispose);
   unawaited(keeper.reconcile());
   return keeper;
 });
@@ -156,12 +146,43 @@ class OfflineCopiesSettingsNotifier extends Notifier<OfflineCopiesSettings?> {
   }
 }
 
-/// Reconciles when the media store becomes available, while a switch is on
-/// (issue #5443). Listening holds the store runtime alive, so it listens
-/// only then: with both switches off the runtime stays as lazy as before.
+/// What makes the keeper look again: the library's change signal and the
+/// network's changes.
+typedef OfflineCopiesTriggerSources = ({
+  Stream<void> library,
+  Stream<Object?> network,
+});
+
+final offlineCopiesTriggerSourcesProvider =
+    Provider<OfflineCopiesTriggerSources>((ref) {
+      Stream<void> library;
+      try {
+        library = OfflineCopyCandidates().changes();
+      } on Object {
+        // No library open yet: the start and resume passes still run.
+        library = const Stream.empty();
+      }
+      return (library: library, network: NetworkStatusService().changes);
+    });
+
+/// Reconciles while a switch is on (issue #5443): when the library or the
+/// network changes, and when the media store becomes available. Nothing
+/// listens with both switches off, so a diver who keeps nothing pays no
+/// watch query on every media write, and the store runtime stays as lazy as
+/// before (listening holds it alive).
 final offlineCopiesRuntimeWatchProvider = Provider<void>((ref) {
   final settings = ref.watch(offlineCopiesSettingsProvider);
   if (settings == null || !(settings.videos || settings.photos)) return;
+  final keeper = ref.watch(offlineCopiesKeeperProvider).value;
+  if (keeper != null) {
+    final sources = ref.watch(offlineCopiesTriggerSourcesProvider);
+    final triggers = OfflineCopiesTriggers(
+      libraryChanges: sources.library,
+      networkChanges: sources.network,
+      reconcile: keeper.reconcile,
+    );
+    ref.onDispose(triggers.dispose);
+  }
   ref.listen<AsyncValue<MediaStoreRuntime?>>(mediaStoreRuntimeProvider, (
     previous,
     next,
