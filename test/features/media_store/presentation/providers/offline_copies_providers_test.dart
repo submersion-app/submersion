@@ -25,6 +25,12 @@ import 'package:submersion/features/media_store/presentation/providers/offline_c
 import '../../../../helpers/in_memory_media_object_store.dart';
 import '../../../../helpers/test_database.dart';
 
+/// Policies whose device storage cannot be read.
+class _BrokenPolicies extends OfflineCopiesPolicies {
+  @override
+  Future<bool> keepVideos() => Future.error(StateError('no prefs'));
+}
+
 /// Records what the providers ask of the keeper.
 class _FakeKeeper implements OfflineCopiesKeeper {
   final calls = <String>[];
@@ -116,6 +122,23 @@ void main() {
 
     test('settings load from the device and start off', () async {
       final c = container();
+      await loaded(c);
+
+      expect(c.read(offlineCopiesSettingsProvider), (
+        videos: false,
+        photos: false,
+        cellular: false,
+      ));
+    });
+
+    test('settings that cannot be read load as all off', () async {
+      final c = ProviderContainer(
+        overrides: [
+          offlineCopiesPoliciesProvider.overrideWithValue(_BrokenPolicies()),
+          offlineCopiesKeeperProvider.overrideWith((ref) async => keeper),
+        ],
+      );
+      addTearDown(c.dispose);
       await loaded(c);
 
       expect(c.read(offlineCopiesSettingsProvider), (
@@ -257,6 +280,37 @@ void main() {
         expect(summary.photoBytes, 1);
       },
     );
+
+    test('kept counts never exceed what is wanted', () async {
+      await row('v1', 'video');
+      await keep('v1', '1');
+      await keep('gone', '1');
+      await db
+          .into(db.media)
+          .insert(
+            MediaCompanion.insert(
+              id: 'elsewhere',
+              filePath: '/x',
+              fileType: const Value('video'),
+              contentHash: const Value('gone'),
+              remoteUploadedAt: const Value(1),
+              remoteStoreId: const Value('another-store'),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+
+      final summary = await loadOfflineCopiesSummary(
+        candidates: OfflineCopyCandidates(db: db),
+        kept: kept,
+        failures: const [],
+        storeId: 'store',
+        deviceId: 'me',
+      );
+
+      expect(summary.videosWanted, 1);
+      expect(summary.videosKept, 1);
+    });
 
     test('with no store the counts are of what is kept', () async {
       await row('v1', 'video');

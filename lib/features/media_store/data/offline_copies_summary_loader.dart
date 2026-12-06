@@ -66,10 +66,12 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
   final wanted = storeId == null
       ? (videos: videosKept, photos: photosKept)
       : await candidates.eligibleCounts(storeId: storeId, deviceId: deviceId);
+  // A copy no longer wanted stays until the keeper's next pass removes it;
+  // it never counts past what is wanted.
   return OfflineCopiesSummary(
-    videosKept: videosKept,
+    videosKept: videosKept < wanted.videos ? videosKept : wanted.videos,
     videosWanted: wanted.videos,
-    photosKept: photosKept,
+    photosKept: photosKept < wanted.photos ? photosKept : wanted.photos,
     photosWanted: wanted.photos,
     videoBytes: videoBytes,
     photoBytes: photoBytes,

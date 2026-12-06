@@ -88,7 +88,9 @@ class KeptCopyFailuresRepository {
     String message,
   ) async {
     final previous = await _row(candidate.contentHash);
-    final attempts = (previous?.attempts ?? 0) + 1;
+    // A failure of a new upload starts the backoff again.
+    final sameUpload = previous?.stampsAtFailure == candidate.stamps;
+    final attempts = (sameUpload ? previous!.attempts : 0) + 1;
     final now = _clock.now();
     final next = kind.permanent
         ? null

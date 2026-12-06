@@ -103,4 +103,23 @@ void main() {
     expect(left.single.kind, KeptCopyErrorKind.transient);
     expect(left.single.message, 'x');
   });
+
+  test('a new upload starts the backoff again', () async {
+    for (var i = 0; i < 5; i++) {
+      await repo.record(_candidate('a'), KeptCopyErrorKind.transient, 'x');
+    }
+
+    await repo.record(
+      _candidate('a', stamp: 2000),
+      KeptCopyErrorKind.transient,
+      'x',
+    );
+
+    final failure = (await repo.find('a'))!;
+    expect(failure.attempts, 1);
+    expect(
+      failure.nextAttemptAt!.millisecondsSinceEpoch,
+      now.add(const Duration(minutes: 1)).millisecondsSinceEpoch,
+    );
+  });
 }

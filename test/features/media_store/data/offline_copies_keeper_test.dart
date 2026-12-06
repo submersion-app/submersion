@@ -333,16 +333,16 @@ void main() {
     expect(store.downloads, hasLength(1));
   });
 
-  test('no store holds and removes nothing', () async {
-    final orphan = _Item([1, 2, 3]);
-    await kept.put(orphan.hash, await source(orphan.bytes), thumb: false);
-    await video();
+  test('no store holds and removes nothing that can still play', () async {
+    final item = await video();
+    await kept.put(item.hash, await source(item.bytes), thumb: false);
     hasStore = false;
 
     await keeper.reconcile();
 
     expect(keeper.current.hold, KeeperHold.noStore);
-    expect(await kept.keptHashes(), {orphan.hash});
+    expect(await kept.keptHashes(), {item.hash});
+    expect(store.getFileKeys, isEmpty);
   });
 
   test('a copy no longer wanted is removed at the end of the pass', () async {
@@ -534,5 +534,68 @@ void main() {
 
     expect(seen.any((s) => s.running && s.currentName != null), isTrue);
     expect(seen.last.running, isFalse);
+  });
+
+  test('a missing thumbnail of a kept copy waits for Wi-Fi and is asked for '
+      'once', () async {
+    final item = await video(thumb: true);
+    store.objects.remove(StoreKeys.thumbKey(item.hash));
+    await kept.put(
+      item.hash,
+      await source(item.bytes),
+      thumb: false,
+      extension: 'mov',
+    );
+    network.kind = NetworkKind.cellular;
+
+    await keeper.reconcile();
+
+    expect(store.getFileKeys, isEmpty);
+
+    network.kind = NetworkKind.unmetered;
+    await keeper.reconcile();
+    await keeper.reconcile();
+
+    expect(
+      store.getFileKeys.where((k) => k == StoreKeys.thumbKey(item.hash)),
+      hasLength(1),
+    );
+  });
+
+  test('a store runtime that never answers reads as no store', () async {
+    await video();
+    final never = Completer<KeeperRuntime?>();
+    final stuck = OfflineCopiesKeeper(
+      candidates: candidates,
+      kept: kept,
+      failures: failures,
+      policies: policies,
+      network: network,
+      storage: DeviceStorageService(
+        host: DeviceStorageHost.ffi,
+        ffiSpace: (_) => space,
+      ),
+      runtime: () => never.future,
+      deviceId: () async => 'me',
+      prefs: prefs,
+      runtimeTimeout: const Duration(milliseconds: 20),
+    );
+    addTearDown(stuck.dispose);
+
+    await stuck.reconcile();
+
+    expect(stuck.current.hold, KeeperHold.noStore);
+  });
+
+  test('with no store, copies whose rows are all gone are removed', () async {
+    final gone = _Item([4, 5, 6]);
+    await kept.put(gone.hash, await source(gone.bytes), thumb: false);
+    final item = await video();
+    await kept.put(item.hash, await source(item.bytes), thumb: false);
+    hasStore = false;
+
+    await keeper.reconcile();
+
+    expect(await kept.keptHashes(), {item.hash});
   });
 }

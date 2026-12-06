@@ -152,7 +152,17 @@ class OfflineCopiesPage extends ConsumerWidget {
       await (isVideo ? notifier.setVideos(true) : notifier.setPhotos(true));
       return;
     }
-    final summary = ref.read(offlineCopiesSummaryProvider).value;
+    // Waits for the counts, so a switch turned off as the page opens still
+    // asks before removing anything.
+    OfflineCopiesSummary? summary;
+    try {
+      summary =
+          ref.read(offlineCopiesSummaryProvider).value ??
+          await ref.read(offlineCopiesSummaryProvider.future);
+    } on Object {
+      summary = null;
+    }
+    if (!context.mounted) return;
     final count = isVideo ? summary?.videosKept : summary?.photosKept;
     final bytes = isVideo ? summary?.videoBytes : summary?.photoBytes;
     if (count != null && count > 0) {

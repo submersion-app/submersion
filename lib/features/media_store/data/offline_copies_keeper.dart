@@ -50,6 +50,7 @@ class OfflineCopiesKeeper {
     required Future<String> Function() deviceId,
     SharedPreferences? prefs,
     Clock clock = const Clock(),
+    Duration runtimeTimeout = const Duration(seconds: 60),
   }) : _candidates = candidates,
        _kept = kept,
        _failures = failures,
@@ -59,7 +60,8 @@ class OfflineCopiesKeeper {
        _runtime = runtime,
        _deviceId = deviceId,
        _prefs = prefs,
-       _clock = clock;
+       _clock = clock,
+       _runtimeTimeout = runtimeTimeout;
 
   final OfflineCopyCandidates _candidates;
   final KeptCopyStore _kept;
@@ -71,6 +73,15 @@ class OfflineCopiesKeeper {
   final Future<String> Function() _deviceId;
   final SharedPreferences? _prefs;
   final Clock _clock;
+
+  /// How long a pass waits for the store runtime before it reads as no
+  /// store. A runtime stuck loading would otherwise hold the single pass,
+  /// and every later one, for the rest of the session.
+  final Duration _runtimeTimeout;
+
+  /// Thumbnails the store did not have this session, so a missing poster is
+  /// asked for once, not on every pass.
+  final _thumbMisses = <String>{};
 
   static const lastSweepKey = 'media_keep_last_sweep';
   static const _progressEvery = Duration(milliseconds: 250);
@@ -134,9 +145,18 @@ class OfflineCopiesKeeper {
       _emit(const OfflineCopiesStatus(hold: KeeperHold.off));
       return;
     }
-    final runtime = await _runtime();
+    final runtime = await _runtime().timeout(
+      _runtimeTimeout,
+      onTimeout: () => null,
+    );
     if (runtime == null) {
-      // No store, no reconcile: nothing is fetched and nothing removed.
+      // No store, no reconcile: nothing is fetched, and nothing that could
+      // still play is removed. A copy no media row names any more can never
+      // be shown, so it goes.
+      final types = await _candidates.typesOfHashes();
+      for (final hash in await _kept.keptHashes()) {
+        if (!types.containsKey(hash)) await _kept.remove(hash);
+      }
       _emit(const OfflineCopiesStatus(hold: KeeperHold.noStore));
       return;
     }
@@ -166,9 +186,12 @@ class OfflineCopiesKeeper {
         break;
       }
       final outcome = await _keep(runtime, candidate);
-      if (outcome == _Outcome.kept && candidate.hasThumb) {
-        await _keepThumb(runtime, candidate);
-        thumbs.add(candidate.contentHash);
+      if (outcome == _Outcome.kept &&
+          candidate.hasThumb &&
+          !thumbs.contains(candidate.contentHash)) {
+        if (await _keepThumb(runtime, candidate)) {
+          thumbs.add(candidate.contentHash);
+        }
       }
       if (outcome == _Outcome.lowStorage) {
         hold = KeeperHold.lowStorage;
@@ -180,13 +203,16 @@ class OfflineCopiesKeeper {
         break;
       }
     }
-    if (hold == KeeperHold.none && !_again) {
+    if (hold == KeeperHold.none && !_again && await _networkAllows()) {
       for (final candidate in wanted) {
         if (_disposed || _again) break;
-        if (!candidate.hasThumb || thumbs.contains(candidate.contentHash)) {
+        final hash = candidate.contentHash;
+        if (!candidate.hasThumb ||
+            thumbs.contains(hash) ||
+            _thumbMisses.contains(hash) ||
+            !versions.containsKey(hash)) {
           continue;
         }
-        if (!versions.containsKey(candidate.contentHash)) continue;
         await _keepThumb(runtime, candidate);
       }
     }
@@ -207,6 +233,13 @@ class OfflineCopiesKeeper {
     final stamp = c.storeStamp?.millisecondsSinceEpoch;
     return stamp != null && version < stamp;
   }
+
+  /// Whether the network lets the keeper download now.
+  Future<bool> _networkAllows() async => switch (await _network.current()) {
+    NetworkKind.offline => false,
+    NetworkKind.cellular => await _policies.useCellular(),
+    NetworkKind.unmetered => true,
+  };
 
   /// The first gate [candidate] fails, or null when it may be fetched.
   Future<({KeeperHold hold, int? free})?> _gate(
@@ -371,7 +404,8 @@ class OfflineCopiesKeeper {
 
   /// Fetches [c]'s thumbnail into the pool: from the media cache when it is
   /// there, else from the store. Best-effort: a missing thumb fails nothing.
-  Future<void> _keepThumb(KeeperRuntime runtime, KeepCandidate c) async {
+  /// True when it is kept.
+  Future<bool> _keepThumb(KeeperRuntime runtime, KeepCandidate c) async {
     final hash = c.contentHash;
     final temp = await _kept.partialFile('$hash$_thumbSuffix');
     try {
@@ -382,9 +416,12 @@ class OfflineCopiesKeeper {
         await runtime.store.getFile(StoreKeys.thumbKey(hash), temp);
       }
       await _kept.put(hash, temp, thumb: true);
+      return true;
     } on Object catch (e) {
       _log.info('No offline thumbnail for $hash', error: e);
+      _thumbMisses.add(hash);
       await _kept.discardPartial('$hash$_thumbSuffix');
+      return false;
     }
   }
 

@@ -105,13 +105,20 @@ class OfflineCopiesSettingsNotifier extends Notifier<OfflineCopiesSettings?> {
   OfflineCopiesPolicies get _policies =>
       ref.read(offlineCopiesPoliciesProvider);
 
+  /// Reads the switches; any failure reads as all off, so the page never
+  /// waits on settings it cannot read.
   Future<void> _load() async {
-    final policies = _policies;
-    final loaded = (
-      videos: await policies.keepVideos(),
-      photos: await policies.keepPhotos(),
-      cellular: await policies.useCellular(),
-    );
+    OfflineCopiesSettings loaded;
+    try {
+      final policies = _policies;
+      loaded = (
+        videos: await policies.keepVideos(),
+        photos: await policies.keepPhotos(),
+        cellular: await policies.useCellular(),
+      );
+    } on Object {
+      loaded = (videos: false, photos: false, cellular: false);
+    }
     if (ref.mounted) state = loaded;
   }
 
@@ -123,15 +130,17 @@ class OfflineCopiesSettingsNotifier extends Notifier<OfflineCopiesSettings?> {
     }
   }
 
+  // Saved before the download is stopped: the keeper re-reads the switch
+  // before each item, so a stop that lands between two items still holds.
   Future<void> setVideos(bool on) async {
-    if (!on) (await _keeper())?.cancelCurrent();
     await _policies.setKeepVideos(on);
+    if (!on) (await _keeper())?.cancelCurrent();
     await _changed();
   }
 
   Future<void> setPhotos(bool on) async {
-    if (!on) (await _keeper())?.cancelCurrent();
     await _policies.setKeepPhotos(on);
+    if (!on) (await _keeper())?.cancelCurrent();
     await _changed();
   }
 
@@ -205,6 +214,8 @@ final offlineCopiesSummaryProvider = StreamProvider<OfflineCopiesSummary>((
       failures = next;
       ticks.add(null);
     }),
+    // Counts move with the library even when the keeper has nothing to do.
+    candidates.changes().listen((_) => ticks.add(null)),
   ];
   ref.onDispose(() {
     for (final subscription in subscriptions) {
