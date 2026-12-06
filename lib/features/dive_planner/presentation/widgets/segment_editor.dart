@@ -159,99 +159,106 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
             ? context.l10n.divePlanner_segmentEditor_addTitle
             : context.l10n.divePlanner_segmentEditor_editTitle,
       ),
-      content: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // What the numbers below add up to. Shown rather than asked, so
-              // the inference is visible instead of magic.
-              _DerivedPhaseLine(summary: _phaseSummary(units)),
-              const SizedBox(height: 16),
+      // A fixed width, so the summary line wraps rather than widening the
+      // dialog: the split summary is far longer than the average one, and
+      // ticking the box used to make the whole dialog jump (#5424). Narrow
+      // screens still clamp it to what fits.
+      content: SizedBox(
+        width: 400,
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // What the numbers below add up to. Shown rather than asked, so
+                // the inference is visible instead of magic.
+                _DerivedPhaseLine(summary: _phaseSummary(units)),
+                const SizedBox(height: 16),
 
-              // Target depth
-              NumberField(
-                controller: _depthController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.divePlanner_segmentEditor_depth(
-                    units.depthSymbol,
-                  ),
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 16),
-
-              // Duration input
-              NumberField(
-                controller: _durationController,
-                integer: true,
-                decoration: InputDecoration(
-                  labelText: context.l10n.divePlanner_segmentEditor_duration,
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-
-              // Only meaningful when this segment actually changes depth --
-              // a level leg has no travel portion for a rate to govern.
-              if (_targetMeters(units) != widget.startDepth)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: _splitAtConfiguredRate,
-                  // Names the direction and the rate itself, and where the
-                  // time the travel leaves over is spent (#5424).
-                  title: Text(_splitTitle(units)),
-                  subtitle: Text(
-                    context.l10n.divePlanner_segmentEditor_splitRemainder(
-                      units.formatDepth(_targetMeters(units), decimals: 0),
-                    ),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  onChanged: (value) {
-                    setState(() => _splitAtConfiguredRate = value ?? false);
-                  },
-                ),
-              const SizedBox(height: 16),
-
-              // Tank selection -- or, with one tank the segment can
-              // breathe, just that tank's name.
-              if (widget.tankLocked)
-                InputDecorator(
+                // Target depth
+                NumberField(
+                  controller: _depthController,
                   decoration: InputDecoration(
-                    labelText: context.l10n.divePlanner_segmentEditor_tankGas,
-                  ),
-                  child: Text(
-                    widget.availableTanks.first.name ??
-                        widget.availableTanks.first.gasMix.name,
-                  ),
-                )
-              else
-                InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: context.l10n.divePlanner_segmentEditor_tankGas,
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _selectedTankId,
-                      isExpanded: true,
-                      isDense: true,
-                      items: widget.availableTanks.map((tank) {
-                        return DropdownMenuItem(
-                          value: tank.id,
-                          child: Text(tank.name ?? tank.gasMix.name),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _selectedTankId = value);
-                        }
-                      },
+                    labelText: context.l10n.divePlanner_segmentEditor_depth(
+                      units.depthSymbol,
                     ),
                   ),
+                  onChanged: (_) => setState(() {}),
                 ),
-            ],
+                const SizedBox(height: 16),
+
+                // Duration input
+                NumberField(
+                  controller: _durationController,
+                  integer: true,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.divePlanner_segmentEditor_duration,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+
+                // Only meaningful when this segment actually changes depth --
+                // a level leg has no travel portion for a rate to govern.
+                if (_targetMeters(units) != widget.startDepth)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _splitAtConfiguredRate,
+                    // Names the direction and the rate itself, and where the
+                    // time the travel leaves over is spent (#5424).
+                    title: Text(_splitTitle(units)),
+                    subtitle: Text(
+                      context.l10n.divePlanner_segmentEditor_splitRemainder(
+                        units.formatDepth(_targetMeters(units), decimals: 0),
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    onChanged: (value) {
+                      setState(() => _splitAtConfiguredRate = value ?? false);
+                    },
+                  ),
+                const SizedBox(height: 16),
+
+                // Tank selection -- or, with one tank the segment can
+                // breathe, just that tank's name.
+                if (widget.tankLocked)
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: context.l10n.divePlanner_segmentEditor_tankGas,
+                    ),
+                    child: Text(
+                      widget.availableTanks.first.name ??
+                          widget.availableTanks.first.gasMix.name,
+                    ),
+                  )
+                else
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: context.l10n.divePlanner_segmentEditor_tankGas,
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedTankId,
+                        isExpanded: true,
+                        isDense: true,
+                        items: widget.availableTanks.map((tank) {
+                          return DropdownMenuItem(
+                            value: tank.id,
+                            child: Text(tank.name ?? tank.gasMix.name),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _selectedTankId = value);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

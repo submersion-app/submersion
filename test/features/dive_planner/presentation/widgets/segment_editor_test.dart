@@ -450,6 +450,39 @@ void main() {
       expect(find.text('Descent 0m → 60m at 2.1m/min'), findsOneWidget);
     });
 
+    testWidgets('ticking the box keeps the dialog the same width', (
+      tester,
+    ) async {
+      // Desktop width, so the dialog is not already at its maximum.
+      tester.view.physicalSize = const Size(1600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        dialogHarness(
+          segment: leg(depth: 60, minutes: 29, split: false),
+          onSave: (_) {},
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      // The dialog's visible card, not the full-screen box around it.
+      final dialogSurface = find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(Material),
+          )
+          .first;
+      final before = tester.getSize(dialogSurface).width;
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+
+      // The longer split summary wraps instead of widening the dialog, so
+      // the checkbox does not jump away from under the pointer.
+      expect(tester.getSize(dialogSurface).width, before);
+    });
+
     testWidgets('ticking the box switches the summary live', (tester) async {
       await tester.pumpWidget(
         harness(
