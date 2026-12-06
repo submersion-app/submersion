@@ -194,14 +194,17 @@ class MediaUnlinkService {
   /// site or piece of gear still references keep their row with the center
   /// link cleared, everything else leaves the library through the same
   /// destructive path. The original file is never touched.
+  ///
+  /// With [centerId], a row another center has taken since is left alone.
   Future<DiveCenterUnlinkOutcome> unlinkFromDiveCenter(
-    List<String> mediaIds,
-  ) async {
+    List<String> mediaIds, {
+    String? centerId,
+  }) async {
     if (mediaIds.isEmpty) {
       return const DiveCenterUnlinkOutcome(deleted: 0, keptLinked: 0);
     }
     final split = await (_diveCenterMedia ?? DiveCenterMediaRepository())
-        .partitionForDiveCenterUnlink(mediaIds);
+        .partitionForDiveCenterUnlink(mediaIds, centerId: centerId);
     if (split.keptIds.isNotEmpty) {
       await repository.unlinkFromDiveCenter(split.keptIds);
     }

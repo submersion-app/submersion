@@ -156,6 +156,42 @@ void main() {
     expect(kept.diveId, 'd1');
   });
 
+  test('an unlink held for one center leaves a photo moved to another '
+      'center since', () async {
+    await db
+        .into(db.diveCenters)
+        .insert(
+          DiveCentersCompanion.insert(
+            id: 'c2',
+            name: 'Blue Water',
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    final moved = await photo();
+    final stays = await photo(dive: 'd1');
+    // Relinked to c2 (by sync, say) after the c1 sitting held the unlink.
+    await db.customStatement(
+      "UPDATE media SET dive_center_id = 'c2' WHERE id IN (?, ?)",
+      [moved, stays],
+    );
+    final deleted = <String>[];
+    final service = MediaUnlinkService(
+      repository: repo,
+      deleteMedia: (ids) async => deleted.addAll(ids),
+    );
+
+    final outcome = await service.unlinkFromDiveCenter([
+      moved,
+      stays,
+    ], centerId: 'c1');
+
+    expect(outcome.total, 0);
+    expect(deleted, isEmpty);
+    expect((await repo.getMediaById(moved))!.diveCenterId, 'c2');
+    expect((await repo.getMediaById(stays))!.diveCenterId, 'c2');
+  });
+
   test('a center lists its photos oldest first and counts them', () async {
     final first = await photo();
     final second = await photo(dive: 'd1');

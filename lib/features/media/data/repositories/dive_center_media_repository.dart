@@ -102,14 +102,27 @@ class DiveCenterMediaRepository {
   /// of gear still references keep their row with only the center link
   /// cleared; the rest leave the library. Counterpart of
   /// `MediaRepository.partitionForSiteUnlink`.
+  ///
+  /// With [centerId], only rows still that center's are taken: one moved
+  /// to another center since (by sync, say) is neither unlinked nor
+  /// deleted.
   Future<({List<String> deletable, List<String> keptIds})>
-  partitionForDiveCenterUnlink(List<String> mediaIds) async {
+  partitionForDiveCenterUnlink(
+    List<String> mediaIds, {
+    String? centerId,
+  }) async {
     if (mediaIds.isEmpty) {
       return (deletable: const <String>[], keptIds: const <String>[]);
     }
-    final rows = await (_db.select(
-      _db.media,
-    )..where((t) => t.id.isIn(mediaIds))).get();
+    final rows =
+        await (_db.select(_db.media)..where(
+              (t) =>
+                  t.id.isIn(mediaIds) &
+                  (centerId == null
+                      ? const Constant(true)
+                      : t.diveCenterId.equals(centerId)),
+            ))
+            .get();
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {

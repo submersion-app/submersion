@@ -16,7 +16,7 @@ void holdDiveCenterPhotos(EditSession<DiveCenter> session, ProviderRead read) {
   if (session.isNew) return;
   holdSittingMedia(
     session,
-    SittingMediaWriters.forDiveCenter(read),
+    SittingMediaWriters.forDiveCenter(read, centerId: session.stored.id),
     cardId: DiveCenterCardId.photos.name,
   );
 }
