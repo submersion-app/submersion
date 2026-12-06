@@ -181,34 +181,52 @@ String handSetReviewLabel(HandSetReviewChange change, AppLocalizations l10n) =>
   _ => (stored: '', parsed: ''),
 };
 
+/// The most decimals a review adds to tell two values apart.
+const _maxExtraDecimals = 3;
+
+/// [stored] and [parsed] as [text] reads them, with one more decimal at a
+/// time (`extra`, 0 for none) while they read the same, up to
+/// [_maxExtraDecimals], so a row never offers a choice between what look
+/// like equal values.
+({String stored, String parsed}) _readApart(
+  Object? stored,
+  Object? parsed,
+  String Function(Object? value, int extra) text,
+) {
+  var pair = (stored: text(stored, 0), parsed: text(parsed, 0));
+  for (
+    var extra = 1;
+    extra <= _maxExtraDecimals && pair.stored == pair.parsed;
+    extra++
+  ) {
+    pair = (stored: text(stored, extra), parsed: text(parsed, extra));
+  }
+  return pair;
+}
+
 /// A cylinder change's two values. When they would read the same, a
-/// pressure gains a decimal and a mix shows its percentages, so a row never
-/// offers a choice between what look like equal values.
+/// pressure or volume gains decimals and a mix shows its percentages.
 ({String stored, String parsed}) _cylinderValueTexts(
   CylinderHandSetChange change,
   UnitFormatter units,
   AppLocalizations l10n,
-) {
-  String text(Object? value, {bool precise = false}) =>
-      cylinderHandSetValueText(
-        change.field,
-        value,
-        units,
-        l10n,
-        workingPressureBar: change.workingPressureBar,
-        precise: precise,
-      );
-  final stored = text(change.storedValue);
-  final parsed = text(change.parsedValue);
-  if (stored != parsed) return (stored: stored, parsed: parsed);
-  return (
-    stored: text(change.storedValue, precise: true),
-    parsed: text(change.parsedValue, precise: true),
-  );
-}
+) => _readApart(
+  change.storedValue,
+  change.parsedValue,
+  (value, extra) => cylinderHandSetValueText(
+    change.field,
+    value,
+    units,
+    l10n,
+    workingPressureBar: change.workingPressureBar,
+    precise: extra > 0,
+    extraDecimals: extra > 0 ? extra : 1,
+  ),
+);
 
 /// [value], in [CylinderHandSetField.valueIn]'s shape, as the diver reads
-/// it, in their units.
+/// it, in their units. [precise] shows a mix's percentages and
+/// [extraDecimals] more decimals than a value is normally shown at.
 String cylinderHandSetValueText(
   CylinderHandSetField field,
   Object? value,
@@ -216,27 +234,29 @@ String cylinderHandSetValueText(
   AppLocalizations l10n, {
   double? workingPressureBar,
   bool precise = false,
+  int extraDecimals = 1,
 }) {
+  final extra = precise ? extraDecimals : 0;
   final text = switch ((field, value)) {
     (CylinderHandSetField.gasMix, (final double o2, final double he)) =>
       precise
           ? '${GasMix(o2: o2, he: he).name} '
-                '(${o2.toStringAsFixed(1)}/${he.toStringAsFixed(1)})'
+                '(${o2.toStringAsFixed(extra)}/${he.toStringAsFixed(extra)})'
           : GasMix(o2: o2, he: he).name,
     (
       CylinderHandSetField.startPressure || CylinderHandSetField.endPressure,
       final double bar,
     ) =>
-      units.formatPressure(bar, decimals: precise ? 1 : 0),
+      units.formatPressure(bar, decimals: extra),
     (CylinderHandSetField.volume, final double liters) =>
       units.formatTankVolume(
         liters,
         workingPressureBar,
-        cuftDecimals: precise ? 1 : 0,
-        // One more than the volume is normally shown at, so 11.12 L and
-        // 11.14 L, both 11.1 L, read apart.
+        cuftDecimals: extra,
+        // More than the volume is normally shown at, so 11.12 L and 11.14 L,
+        // both 11.1 L, read apart.
         literDecimals: precise
-            ? UnitFormatter.tankVolumeLiterDecimals(liters) + 1
+            ? UnitFormatter.tankVolumeLiterDecimals(liters) + extra
             : null,
       ),
     _ => null,
@@ -267,35 +287,36 @@ String handSetFieldLabel(
 };
 
 /// [change]'s two values as the dialog shows them. When they would read the
-/// same, a depth or temperature is shown to two decimals, so a row never
-/// offers a choice between what look like equal values.
+/// same, a depth or temperature gains decimals and a time its seconds.
 ({String stored, String parsed}) handSetValueTexts(
   HandSetChange change,
   UnitFormatter units,
   AppLocalizations l10n,
-) {
-  String text(Object? value, {bool precise = false}) =>
-      handSetValueText(change.field, value, units, l10n, precise: precise);
-  final stored = text(change.storedValue);
-  final parsed = text(change.parsedValue);
-  if (stored != parsed) return (stored: stored, parsed: parsed);
-  return (
-    stored: text(change.storedValue, precise: true),
-    parsed: text(change.parsedValue, precise: true),
-  );
-}
+) => _readApart(
+  change.storedValue,
+  change.parsedValue,
+  (value, extra) => handSetValueText(
+    change.field,
+    value,
+    units,
+    l10n,
+    precise: extra > 0,
+    extraDecimals: extra > 0 ? extra : 1,
+  ),
+);
 
 /// [value], in [HandSetField.valueIn]'s shape, as the diver reads it, in
-/// their units; [precise] gives a depth or temperature two decimals and a
-/// time its seconds.
+/// their units; [precise] gives a depth or temperature [extraDecimals] more
+/// decimals and a time its seconds.
 String handSetValueText(
   HandSetField field,
   Object? value,
   UnitFormatter units,
   AppLocalizations l10n, {
   bool precise = false,
+  int extraDecimals = 1,
 }) {
-  final decimals = precise ? 2 : 1;
+  final decimals = 1 + (precise ? extraDecimals : 0);
   DateTime instant(int ms) =>
       DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
   final text = switch ((field, value)) {

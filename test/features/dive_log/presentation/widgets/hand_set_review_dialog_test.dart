@@ -279,6 +279,49 @@ void main() {
       expect(handSetReviewLabel(a, l10n), isEmpty);
     });
 
+    test('values that still read alike gain decimals until they differ', () {
+      ({String stored, String parsed}) pair(
+        CylinderHandSetField field,
+        double stored,
+        double parsed,
+      ) => handSetReviewValueTexts(
+        CylinderHandSetChange(
+          tankId: 'tank-0',
+          cylinderNumber: 1,
+          field: field,
+          storedValue: stored,
+          parsedValue: parsed,
+          workingPressureBar: 232,
+        ),
+        metric,
+        l10n,
+      );
+      // One more decimal still reads 200.0 bar and 11.1 L for both.
+      final pressure = pair(CylinderHandSetField.startPressure, 200.04, 200.0);
+      expect(pressure.stored, metric.formatPressure(200.04, decimals: 2));
+      expect(pressure.parsed, metric.formatPressure(200.0, decimals: 2));
+      final volume = pair(CylinderHandSetField.volume, 11.104, 11.096);
+      expect(
+        volume.stored,
+        metric.formatTankVolume(11.104, 232, literDecimals: 3),
+      );
+      expect(
+        volume.parsed,
+        metric.formatTankVolume(11.096, 232, literDecimals: 3),
+      );
+      final depth = handSetValueTexts(
+        const HandSetChange(
+          field: HandSetField.maxDepth,
+          storedValue: 30.004,
+          parsedValue: 30.0,
+        ),
+        metric,
+        l10n,
+      );
+      expect(depth.stored, metric.formatDepth(30.004, decimals: 3));
+      expect(depth.parsed, metric.formatDepth(30.0, decimals: 3));
+    });
+
     test('reads a missing value as not set', () {
       expect(
         cylinder(CylinderHandSetField.volume, null),
