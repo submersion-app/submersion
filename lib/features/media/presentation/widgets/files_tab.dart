@@ -109,6 +109,10 @@ class FilesTab extends ConsumerWidget {
       androidOptions: pickedMediaAndroidOptions,
     );
     if (result.isEmpty) return;
+    // Looking each pick up in the library takes platform calls: the tab
+    // shows progress from here, not only once the metadata reads start.
+    final notifier = container.read(filesTabNotifierProvider.notifier)
+      ..setExtractionProgress(done: 0, total: result.length);
 
     // What the Gallery tab leaves out, the Files tab leaves out too.
     final diveId = _assignableDiveId;
@@ -127,6 +131,9 @@ class FilesTab extends ConsumerWidget {
       alreadyLinkedIds: alreadyLinkedIds,
     );
     if (!context.mounted) return;
+    if (picks.paths.isEmpty) {
+      notifier.setExtractionProgress(done: 0, total: 0);
+    }
     if (picks.alreadyLinked > 0) {
       messenger.showSnackBar(
         SnackBar(

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/picker_copy_relinker.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -9,19 +9,41 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 
 import '../../../../helpers/fake_photo_picker_service.dart';
 
+/// A library to search by file name, counting the searches.
+class _FakeNames implements GalleryNameSearch {
+  _FakeNames(this.assets);
+
+  final List<GalleryNamedAsset> assets;
+  final searched = <String>[];
+
+  @override
+  Future<List<GalleryNamedAsset>> assetsNamed(String fileName) async {
+    searched.add(fileName);
+    return [
+      for (final a in assets)
+        if (a.name == fileName) a,
+    ];
+  }
+}
+
 /// A row whose Android picker cache copy is gone is moved onto the library
-/// photo it came from, when a search finds it (issue #5400).
+/// photo it came from, found by its file name (issue #5400).
 void main() {
-  final taken = DateTime(2026, 12, 3, 10);
-  final item = MediaItem(
+  // The row's capture time is when recording STARTED (issue #5063); Android
+  // dates the video in the library by when it was saved, 106 s later.
+  final start = DateTime.utc(2026, 12, 3, 10);
+  final saved = DateTime(2026, 12, 3, 11, 1, 46);
+
+  MediaItem row({String? name = 'VID_20261203_100000.mp4'}) => MediaItem(
     id: 'v1',
     mediaType: MediaType.video,
     sourceType: MediaSourceType.localFile,
     localPath: '/data/user/0/app.submersion/cache/file_picker/1733/VID_1.mp4',
-    originalFilename: 'VID_1.mp4',
-    takenAt: taken,
-    createdAt: taken,
-    updatedAt: taken,
+    originalFilename: name,
+    durationSeconds: 106,
+    takenAt: start,
+    createdAt: start,
+    updatedAt: start,
   );
 
   late FakePhotoPickerService library;
@@ -33,81 +55,117 @@ void main() {
         FakeGalleryAsset(
           id: '42',
           bytes: Uint8List.fromList([1, 2]),
-          takenAt: taken,
+          takenAt: saved,
         ),
       ],
     );
     moves = [];
   });
 
-  PickerCopyRelinker relinker(ResolutionResult found, {Object? moveThrows}) =>
-      PickerCopyRelinker(
-        find: (_) async => found,
-        reader: library,
-        relink: (mediaId, assetId) async {
-          moves.add((mediaId, assetId));
-          if (moveThrows != null) throw moveThrows;
-        },
-      );
-
-  test(
-    'a photo the search finds is served and the row moved onto it',
-    () async {
-      final data = await relinker(
-        const ResolutionResult(
-          localAssetId: '42',
-          status: ResolutionStatus.resolved,
-        ),
-      ).relink(item);
-
-      expect(data, isNot(isA<UnavailableData>()));
-      expect(data, isNotNull);
-      expect(moves, [('v1', '42')]);
+  PickerCopyRelinker relinker(
+    _FakeNames names, {
+    PhotoPermissionStatus permission = PhotoPermissionStatus.authorized,
+    Object? moveThrows,
+  }) => PickerCopyRelinker(
+    search: names,
+    permission: () async => permission,
+    reader: library,
+    relink: (mediaId, assetId) async {
+      moves.add((mediaId, assetId));
+      if (moveThrows != null) throw moveThrows;
     },
   );
 
-  test('a search that found nothing moves nothing', () async {
+  GalleryNamedAsset named(String id, DateTime at, {String? name}) =>
+      GalleryNamedAsset(
+        id: id,
+        name: name ?? 'VID_20261203_100000.mp4',
+        createDateTime: at,
+      );
+
+  test('the photo with its name is served and the row moved onto it', () async {
+    // Minutes apart (the clip's length, the time zone): still the one.
+    final data = await relinker(_FakeNames([named('42', saved)])).relink(row());
+
+    expect(data, isA<BytesData>());
+    expect(moves, [('v1', '42')]);
+  });
+
+  test('a name the library does not hold is a miss, asked once', () async {
+    final names = _FakeNames(const []);
+    final r = relinker(names);
+
+    expect(await r.relink(row()), isNull);
+    expect(await r.relink(row()), isNull);
+    expect(names.searched, hasLength(1));
+    expect(moves, isEmpty);
+  });
+
+  test('a file of that name from another day is not the one', () async {
     final data = await relinker(
-      const ResolutionResult(status: ResolutionStatus.unavailable),
-    ).relink(item);
+      _FakeNames([named('42', saved.add(const Duration(days: 3)))]),
+    ).relink(row());
 
     expect(data, isNull);
     expect(moves, isEmpty);
   });
 
-  test('a search that could not look is inconclusive', () async {
-    // No photo access: the copy is gone, but the photo may well be there.
+  test('two files of that name are not guessed between', () async {
     final data = await relinker(
-      const ResolutionResult(status: ResolutionStatus.accessDenied),
-    ).relink(item);
+      _FakeNames([
+        named('42', saved),
+        named('43', saved.add(const Duration(hours: 2))),
+      ]),
+    ).relink(row());
+
+    expect(data, isNull);
+    expect(moves, isEmpty);
+  });
+
+  test('a row with no file name is not searched', () async {
+    final names = _FakeNames([named('42', saved)]);
+
+    expect(await relinker(names).relink(row(name: null)), isNull);
+    expect(names.searched, isEmpty);
+  });
+
+  test('no photo access is inconclusive, and asked again later', () async {
+    final names = _FakeNames([named('42', saved)]);
+    final r = relinker(names, permission: PhotoPermissionStatus.denied);
+
+    final data = await r.relink(row());
 
     expect((data! as UnavailableData).kind, UnavailableKind.accessDenied);
+    expect(names.searched, isEmpty);
     expect(moves, isEmpty);
+  });
+
+  test('a miss through a limited selection is inconclusive', () async {
+    final data = await relinker(
+      _FakeNames(const []),
+      permission: PhotoPermissionStatus.limited,
+    ).relink(row());
+
+    final unavailable = data! as UnavailableData;
+    expect(unavailable.kind, UnavailableKind.accessDenied);
+    expect(unavailable.limitedAccess, isTrue);
   });
 
   test('a found asset that no longer reads moves nothing', () async {
     final data = await relinker(
-      const ResolutionResult(
-        localAssetId: 'gone',
-        status: ResolutionStatus.resolved,
-      ),
-    ).relink(item);
+      _FakeNames([named('gone', saved)]),
+    ).relink(row());
 
     expect(data, isNull);
     expect(moves, isEmpty);
   });
 
   test('a failed move still serves the photo', () async {
-    // The search is cached, so the next read finds it again and retries.
     final data = await relinker(
-      const ResolutionResult(
-        localAssetId: '42',
-        status: ResolutionStatus.resolved,
-      ),
+      _FakeNames([named('42', saved)]),
       moveThrows: StateError('database closed'),
-    ).relink(item);
+    ).relink(row());
 
-    expect(data, isNotNull);
-    expect(data, isNot(isA<UnavailableData>()));
+    expect(data, isA<BytesData>());
   });
 }

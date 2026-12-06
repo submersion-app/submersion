@@ -1,5 +1,6 @@
 import 'package:android_file_picker/android_file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/presentation/helpers/picked_media_links.dart';
@@ -15,13 +16,16 @@ class _FakeTitles implements GalleryTitleLookup {
   Future<String?> titleOf(String assetId) async => titles[assetId];
 }
 
-const _cache = '/data/user/0/app.submersion/cache/file_picker';
+/// A copy in file_picker's Android cache folder. Android paths are POSIX
+/// whatever the host running the test.
+String _copy(String name) =>
+    p.posix.join('/data/user/0/app.submersion/cache/file_picker', '1733', name);
 
 /// An Android pick as file_picker reports it with SAF options: the cache
 /// copy's path and the content URI it came from.
 AndroidPlatformFile _androidPick(String name, String contentUri) =>
     AndroidPlatformFile.fromMap({
-      'path': '$_cache/1733/$name',
+      'path': _copy(name),
       'name': name,
       'uri': contentUri,
       'safHandle': {'uri': contentUri, 'access': 'readOnly'},
@@ -42,7 +46,7 @@ void main() {
 
     test('is null for an Android pick made without SAF options', () {
       final pick = AndroidPlatformFile.fromMap({
-        'path': '$_cache/1733/VID_1.mp4',
+        'path': _copy('VID_1.mp4'),
         'name': 'VID_1.mp4',
       });
       expect(pickedContentUri(pick), isNull);
@@ -78,13 +82,13 @@ void main() {
       ], link: link);
 
       expect(result.paths, [
-        '$_cache/1733/VID_1.mp4',
-        '$_cache/1733/IMG_2.jpg',
-        '$_cache/1733/clip.mp4',
+        _copy('VID_1.mp4'),
+        _copy('IMG_2.jpg'),
+        _copy('clip.mp4'),
       ]);
       expect(result.assetIds, {
-        '$_cache/1733/VID_1.mp4': '42',
-        '$_cache/1733/IMG_2.jpg': '43',
+        _copy('VID_1.mp4'): '42',
+        _copy('IMG_2.jpg'): '43',
       });
       expect(result.alreadyLinked, 0);
     });
@@ -99,8 +103,8 @@ void main() {
         alreadyLinkedIds: {'42'},
       );
 
-      expect(result.paths, ['$_cache/1733/IMG_2.jpg']);
-      expect(result.assetIds, {'$_cache/1733/IMG_2.jpg': '43'});
+      expect(result.paths, [_copy('IMG_2.jpg')]);
+      expect(result.assetIds, {_copy('IMG_2.jpg'): '43'});
       expect(result.alreadyLinked, 1);
     });
 

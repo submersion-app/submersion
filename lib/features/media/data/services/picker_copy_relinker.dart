@@ -1,56 +1,152 @@
+import 'package:photo_manager/photo_manager.dart' as pm;
+
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
-import 'package:submersion/features/media/data/services/library_search_outcome.dart';
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 
 const _log = LoggerService('pickerCopyRelinker');
+
+/// A photo library asset found by its file name.
+class GalleryNamedAsset {
+  const GalleryNamedAsset({
+    required this.id,
+    required this.name,
+    required this.createDateTime,
+  });
+
+  final String id;
+  final String name;
+
+  /// When the library dates the asset (local time, as photo_manager gives
+  /// it).
+  final DateTime createDateTime;
+}
+
+/// Finds photo library assets by exact file name.
+abstract class GalleryNameSearch {
+  Future<List<GalleryNamedAsset>> assetsNamed(String fileName);
+}
+
+/// [GalleryNameSearch] over Android's MediaStore, through photo_manager.
+/// Used only where content URIs are read (Android).
+// coverage:ignore-start
+class MediaStoreNameSearch implements GalleryNameSearch {
+  const MediaStoreNameSearch();
+
+  @override
+  Future<List<GalleryNamedAsset>> assetsNamed(String fileName) async {
+    // photo_manager takes the selection as SQL text with no arguments, so
+    // the name is passed as a quoted literal with its quotes doubled. It is
+    // a file name from this device's own row, matched for equality only.
+    final literal = "'${fileName.replaceAll("'", "''")}'";
+    final assets = await pm.PhotoManager.getAssetListRange(
+      start: 0,
+      end: 20,
+      filterOption: pm.CustomFilter.sql(where: '_display_name = $literal'),
+    );
+    return [
+      for (final asset in assets)
+        GalleryNamedAsset(
+          id: asset.id,
+          name: await asset.titleAsync,
+          createDateTime: asset.createDateTime,
+        ),
+    ];
+  }
+}
+// coverage:ignore-end
 
 /// Moves a row whose Android picker cache copy is gone onto the photo
 /// library asset it came from (issue #5400).
 ///
 /// Before #5400 the Files tab and Identify linked an Android pick by the
 /// copy file_picker makes in the app's cache, which the OS may clear. The
-/// photo is usually still in the library: [find] looks for it by the row's
-/// metadata (file name and capture time), and a match becomes the row's
-/// pointer through [relink], so the row reads from the library from then on
-/// and keeps its id, caption, tags and species findings.
+/// photo is usually still in the library under the same file name. The
+/// capture time cannot find it: the row holds a video's recording START
+/// (issue #5063) and any capture-time correction the diver applied, while
+/// Android dates a video by when it was saved, a clip's length later. So
+/// the library is asked for the file name, and the one asset of that name
+/// dated within [_window] of the row becomes the row's pointer through the
+/// move, keeping its id, caption, tags and species findings.
+///
+/// A search that looked and found nothing is remembered for the session,
+/// so a dead row does not query the library on every render.
 class PickerCopyRelinker {
   PickerCopyRelinker({
-    required Future<ResolutionResult> Function(MediaItem item) find,
+    required GalleryNameSearch search,
+    required Future<PhotoPermissionStatus> Function() permission,
     required GalleryAssetReader reader,
     required Future<void> Function(String mediaId, String assetId) relink,
-  }) : _find = find,
+  }) : _search = search,
+       _permission = permission,
        _reader = reader,
        _relink = relink;
 
-  final Future<ResolutionResult> Function(MediaItem item) _find;
+  final GalleryNameSearch _search;
+  final Future<PhotoPermissionStatus> Function() _permission;
   final GalleryAssetReader _reader;
   final Future<void> Function(String mediaId, String assetId) _relink;
 
+  /// Rows the library was searched for this session and did not hold.
+  final Set<String> _missed = {};
+
+  /// How far the library's date may sit from the row's capture time: a day
+  /// absorbs any time zone reading and a capture-time correction, and the
+  /// clip's own length is added for a video.
+  static Duration _window(MediaItem item) =>
+      Duration(days: 1, seconds: item.durationSeconds ?? 0);
+
   /// The photo [item] came from, read from the library, with the row moved
-  /// onto it; an inconclusive answer when the library could not be searched;
-  /// null when it was searched and holds nothing that reads.
+  /// onto it; an inconclusive answer when the library could not be searched
+  /// in full; null when it was searched and holds nothing that reads.
   Future<MediaSourceData?> relink(MediaItem item) async {
-    final found = await _find(item);
-    final outcome = await librarySearchOutcome(found, _reader);
-    final assetId = found.localAssetId;
-    if (outcome == null || outcome is UnavailableData || assetId == null) {
-      return outcome;
+    final name = item.originalFilename;
+    if (name == null || name.isEmpty || _missed.contains(item.id)) {
+      return null;
+    }
+    final permission = await _permission();
+    final limited = permission == PhotoPermissionStatus.limited;
+    if (!limited && permission != PhotoPermissionStatus.authorized) {
+      // Not looked at, so not a miss: the diver may allow access.
+      return const UnavailableData(kind: UnavailableKind.accessDenied);
+    }
+    final window = _window(item);
+    final matches = [
+      for (final asset in await _search.assetsNamed(name))
+        if (asset.name.toLowerCase() == name.toLowerCase() &&
+            asset.createDateTime.difference(item.takenAt).abs() <= window)
+          asset,
+    ];
+    if (matches.length != 1) {
+      // A limited selection hides photos the device does have.
+      if (limited && matches.isEmpty) {
+        return const UnavailableData(
+          kind: UnavailableKind.accessDenied,
+          limitedAccess: true,
+        );
+      }
+      _missed.add(item.id);
+      return null;
+    }
+    final assetId = matches.single.id;
+    final data = await readGalleryOriginal(_reader, assetId);
+    if (data == null) {
+      _missed.add(item.id);
+      return null;
     }
     try {
       await _relink(item.id, assetId);
       _log.info('Moved media ${item.id} onto library photo $assetId');
     } on Object catch (error, stackTrace) {
-      // The photo still shows: the search is cached, so the next read finds
-      // it at once and tries the move again.
+      // The photo still shows; the next read searches again and retries.
       _log.error(
         'Could not move media ${item.id} onto library photo $assetId',
         error: error,
         stackTrace: stackTrace,
       );
     }
-    return outcome;
+    return data;
   }
 }

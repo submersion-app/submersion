@@ -30,6 +30,8 @@ String? mediaStoreIdFromContentUri(Uri uri) {
     case 'com.android.providers.downloads.documents':
       return _prefixedId(last, const ['msf:']);
     case 'media':
+      // Audio is in MediaStore too, but is no photo or video.
+      if (segments.contains('audio')) return null;
       // The photo picker puts the provider of each item in the path: only
       // the on-device one serves MediaStore ids.
       final picker = segments.first.startsWith('picker');

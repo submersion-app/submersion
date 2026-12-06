@@ -114,6 +114,8 @@ void main() {
         isNull,
       );
       expect(idOf('content://media/external/video/media/abc'), isNull);
+      // FileType.media admits audio, which is no photo or video.
+      expect(idOf('content://media/external/audio/media/5'), isNull);
     });
 
     test('refuses a file URI', () {

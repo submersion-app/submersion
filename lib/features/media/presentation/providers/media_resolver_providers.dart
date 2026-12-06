@@ -203,6 +203,21 @@ final Provider<LocalThumbnailCache> localThumbnailCacheProvider =
       return LocalThumbnailCache(store: () => openMediaCacheStore(prefs));
     });
 
+/// Moves rows whose Android picker cache copy the OS cleared onto the
+/// library photo they came from (issue #5400). One for the app, so a row
+/// the library does not hold is searched for once a session.
+// no-tick: a service rather than a cached query result.
+final pickerCopyRelinkerProvider = Provider<PickerCopyRelinker>(
+  (ref) => PickerCopyRelinker(
+    search: const MediaStoreNameSearch(),
+    permission: ref.read(photoPickerServiceProvider).currentPermission,
+    reader: const PhotoManagerAssetReader(),
+    relink: (mediaId, assetId) => ref
+        .read(mediaRepositoryProvider)
+        .relinkToGalleryAsset(mediaId, assetId: assetId),
+  ),
+);
+
 /// Singleton [LocalFileResolver] (Phase 2 — multi-platform).
 // no-tick: builds a resolver SERVICE, not a cached query result. Its one
 // repository call is a write, made inside a callback when a check completes.
@@ -235,13 +250,8 @@ final localFileResolverProvider = Provider<LocalFileResolver>((ref) {
     ),
     // A row linked to an Android picker cache copy the OS has cleared is
     // moved onto the library photo it came from (issue #5400).
-    relinkPickerCopy: (item) => PickerCopyRelinker(
-      find: ref.read(assetResolutionServiceProvider).findInLibrary,
-      reader: const PhotoManagerAssetReader(),
-      relink: (mediaId, assetId) => ref
-          .read(mediaRepositoryProvider)
-          .relinkToGalleryAsset(mediaId, assetId: assetId),
-    ).relink(item),
+    relinkPickerCopy: (item) =>
+        ref.read(pickerCopyRelinkerProvider).relink(item),
   );
   // The resolver's fetch gate holds timers that outlive the fetch they bound,
   // so a rebuild or a container teardown with a tile still resolving would
