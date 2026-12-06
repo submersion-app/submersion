@@ -98,13 +98,11 @@ Future<void> openSuggestionCrops(
   required MediaItem item,
   required SpeciesSuggestion suggestion,
   ValueChanged<Duration>? onMoment,
-}) async {
+}) {
   final candidate = suggestion.top.candidate;
-  // Read here, where nothing may have watched them yet (issue #5448).
-  final names = await ref
-      .read(packNamesProvider.future)
-      .catchError((Object _) => PackNames.empty);
-  if (!context.mounted) return;
+  // The suggestion's chip watched the names to draw its label, so they are
+  // read by now; English until they are (issue #5448).
+  final names = ref.read(packNamesProvider).value ?? PackNames.empty;
   return _openCrops(
     context,
     ref,

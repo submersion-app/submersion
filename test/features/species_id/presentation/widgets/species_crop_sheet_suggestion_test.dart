@@ -117,8 +117,10 @@ void main() {
       presentCropIdsProvider.overrideWith((ref, _) async => const {}),
       speciesRepositoryProvider.overrideWithValue(_Species(const [])),
     ];
+    // As the suggestion's chip does, the opener shows the names.
     final opener = Consumer(
       builder: (context, ref, _) => TextButton(
+        key: ValueKey(packNamesNow(ref)),
         onPressed: () => openSuggestionCrops(
           context,
           ref,
