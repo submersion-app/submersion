@@ -64,7 +64,7 @@ class _TankChips<T> extends StatelessWidget {
       AllFilterChip(
         key: allChipKey,
         selected: selected.isEmpty,
-        onClear: () => onChanged(const []),
+        onClear: () => onChanged(<T>[]),
       ),
       for (final option in options)
         FilterChip(
