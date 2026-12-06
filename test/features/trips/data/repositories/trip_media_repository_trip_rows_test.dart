@@ -78,9 +78,12 @@ void main() {
     expect(preview.mediaCount, 1);
   });
 
-  test('trip rows are returned whatever diverId is passed', () async {
+  test("a shared trip's own rows show to every profile on it", () async {
     await diver('a');
     await diver('b');
+    await db.customStatement(
+      "UPDATE trips SET diver_id = 'a', is_shared = 1 WHERE id = 'T'",
+    );
     await dive('da', 'T', diverId: 'a');
     await media('dive-a', diveId: 'da', takenAt: apr12);
     await media('dinner', tripId: 'T', takenAt: apr12 + 1);
@@ -91,6 +94,46 @@ void main() {
     expect(preview.byDiveId, isEmpty);
     expect(preview.mediaCount, 1);
   });
+
+  test("a private trip's own rows stay with its owner", () async {
+    await diver('a');
+    await diver('b');
+    await db.customStatement("UPDATE trips SET diver_id = 'a' WHERE id = 'T'");
+    await media('dinner', tripId: 'T', takenAt: apr12);
+
+    expect(
+      (await repository.getMediaForTrip('T', diverId: 'a')).map((m) => m.id),
+      ['dinner'],
+    );
+    expect(await repository.getMediaForTrip('T', diverId: 'b'), isEmpty);
+    expect((await repository.getPreview('T', diverId: 'b')).mediaCount, 0);
+  });
+
+  test(
+    "a side trip the profile hid keeps its rows out of the parent",
+    () async {
+      await diver('a');
+      await db.customStatement(
+        "UPDATE trips SET diver_id = 'a' WHERE id = 'T'",
+      );
+      await trip('C', parent: 'T');
+      await db.customStatement(
+        "UPDATE trips SET diver_id = 'a' WHERE id = 'C'",
+      );
+      await db.customStatement(
+        'INSERT INTO trip_hides (id, trip_id, diver_id, created_at) '
+        "VALUES ('h', 'C', 'a', 0)",
+      );
+      await media('boat', tripId: 'C', takenAt: apr12);
+      await media('dinner', tripId: 'T', takenAt: apr12 + 1);
+
+      expect(
+        (await repository.getMediaForTrip('T', diverId: 'a')).map((m) => m.id),
+        ['dinner'],
+      );
+      expect((await repository.getPreview('T', diverId: 'a')).mediaCount, 1);
+    },
+  );
 
   test('getPreview caps trip rows per day at tripMediaPreviewLimit and counts '
       'all', () async {

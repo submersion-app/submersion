@@ -117,6 +117,24 @@ void main() {
       expect(deleted, [id]);
     });
 
+    test('a trip photo the diver kept stays, off the trip', () async {
+      await media.createMedia(
+        MediaItem(
+          id: 'kept',
+          tripId: 'T',
+          retainInLibrary: true,
+          filePath: '/k.jpg',
+          mediaType: MediaType.photo,
+          takenAt: DateTime.utc(2026, 4, 12),
+          createdAt: DateTime.utc(2026, 4, 12),
+          updatedAt: DateTime.utc(2026, 4, 12),
+        ),
+      );
+      await service.unlinkFromTrip(['kept']);
+      expect(deleted, isEmpty);
+      expect((await media.getMediaById('kept'))!.tripId, isNull);
+    });
+
     test('unlinkFromTripPhotos takes a dive photo off its dive and a trip '
         'photo off the trip', () async {
       final onTrip = await tripPhoto();

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -19,8 +20,9 @@ import 'package:submersion/features/trips/domain/entities/trip_media_preview.dar
 /// lists: the trip's and its side trips', limited to [diverId] when given.
 ///
 /// They also cover the photos on the trip itself and its side trips (issue
-/// #1746), which no diver filter limits: every profile that sees the trip
-/// sees them.
+/// #1746), for every profile that sees the trip each photo is on: a shared
+/// trip's show to all of them, a private or hidden one's to none but its
+/// own.
 class TripMediaRepository {
   AppDatabase get _db => DatabaseService.instance.database;
   final _log = LoggerService.forClass(TripMediaRepository);
@@ -33,6 +35,14 @@ class TripMediaRepository {
   /// `idx_media_trip_id`. Written as `dive_id IS NULL AND (trip_id = ?1 OR
   /// ...)`, it answers the dive test through `idx_media_dive_id` instead and
   /// walks every media row with no dive.
+  /// The viewer's trip visibility over a trip row, for [tripRowsSql]
+  /// (issue #1746): a private or hidden trip's photos, a side trip's
+  /// included, stay out of another profile's reads. The diver clause above
+  /// it binds the viewer as `?2`.
+  static String _visibleTo(String? diverId) => diverId == null
+      ? ''
+      : ' AND ${VisibilityFilter.tripMediaVisibleSql('m', '?2')}';
+
   @visibleForTesting
   static final tripRowsSql =
       'm.trip_id IN (SELECT ?1 UNION ALL ${sideTripIdsSql('?1')}) '
@@ -79,7 +89,7 @@ class TripMediaRepository {
             END AS part
           FROM media m
           WHERE m.dive_id IN (SELECT id FROM trip_dives)
-            OR ($tripRowsSql)
+            OR ($tripRowsSql${_visibleTo(diverId)})
         ),
         ranked AS (
           SELECT g.id, g.part,
@@ -167,7 +177,7 @@ class TripMediaRepository {
           WHERE ${tripDivesScopeSql('dives', '?1')}
           $diverClause
         )
-        OR ($tripRowsSql)
+        OR ($tripRowsSql${_visibleTo(diverId)})
         ORDER BY m.taken_at IS NULL, m.taken_at, m.id
       ''',
             variables: [
