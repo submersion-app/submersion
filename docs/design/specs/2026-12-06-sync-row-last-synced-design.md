@@ -4,7 +4,7 @@
 
 Issue #2064 asked for Settings > Data to say when the last cloud sync happened,
 as it does for the last backup. Since #3500 the Sync row already does for a
-healthy sync ("Synced 2 hours ago", "In step with Eric's iPad, 2 hours ago").
+healthy sync ("Synced 2h ago", "In step with Eric's iPad, 2h ago").
 It drops the time exactly when the diver most needs it: when sync is paused or
 failing, the row shows only the reason, so there is no way to tell how far
 behind the other devices are.
@@ -14,8 +14,8 @@ behind the other devices are.
 When the Sync row shows a problem, it keeps a second line with the last
 successful sync:
 
-- "Sync paused: sign in again" / "Last synced 3 days ago"
-- "Last sync failed: 10 minutes ago" / "Last synced 3 days ago"
+- "Sync paused: sign in again" / "Last synced 3d ago"
+- "Last sync failed: 10m ago" / "Last synced 3d ago"
 - a never-synced library: "Not synced yet"
 
 Applies to the reasons that replace the sentence today: needs passphrase,
@@ -44,7 +44,7 @@ awaiting adoption, signed out, failed, conflicts, peers held.
   sentence plus the "Last synced {when}" line (or "Not synced yet"), so the
   Sign in again button still sits beside or under it as today.
 - One new string, `settings_data_sync_lastSynced`: "Last synced {when}", using
-  the row's mid-sentence relative time ("just now", "3 days ago").
+  the row's mid-sentence relative time ("just now", "3d ago").
 
 ## Left to the builder
 

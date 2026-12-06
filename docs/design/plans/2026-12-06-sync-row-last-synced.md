@@ -38,7 +38,7 @@
 **Interfaces:**
 - Produces: `bool get DataRowStatus.showsLastSync` (true for `syncAttention` whose `health.reason != syncOffline`); `String? dataRowDetailText(AppLocalizations l10n, DataRowStatus status, DateTime now)` (null unless `showsLastSync`).
 
-- [ ] **Step 1: failing tests.** In `syncRowStatus` group: `'problem reasons keep the last sync for a second line'` asserts, for the six reasons, `s.when == at` and `s.showsLastSync`; offline asserts `showsLastSync` false; a healthy `syncWithOne` asserts false. In the text test: `'a problem row adds when it last synced'` expects `'Last synced 3h ago'`-style output for a 3-hour-old lastSync (use the en string exactly as `relativeAgo` renders), `'Last synced just now'` under a minute, `'Not synced yet'` with null `when`, and null for offline and healthy.
+- [ ] **Step 1: failing tests.** In `syncRowStatus` group: `'problem reasons keep the last sync for a second line'` asserts, for the six reasons, `s.when == at` and `s.showsLastSync`; offline asserts `showsLastSync` false; a healthy `syncWithOne` asserts false. In the text test: `'a problem row adds when it last synced'` expects `'Last synced 12m ago'` and `'Last synced 3d ago'` for a 12-minute and a 3-day-old lastSync, `'Last synced just now'` under a minute, `'Not synced yet'` with null `when`, and null for offline and healthy.
 - [ ] **Step 2:** run both files, expect FAIL.
 - [ ] **Step 3:** set `when: lastSync` on the `syncAttention` return, add the getter, the ARB key in all locales, `flutter gen-l10n`, and `dataRowDetailText`.
 - [ ] **Step 4:** run both files, expect PASS.
@@ -51,7 +51,7 @@
 - Modify: `lib/features/settings/presentation/pages/data_section_content.dart` (`feature()` passes `detail: dataRowDetailText(l10n, status, now)`)
 - Test: `test/features/settings/presentation/pages/data_section_content_test.dart`
 
-- [ ] **Step 1: failing tests** in the Sign in again group, with `lastSync` three days before now: `'a paused sync row says when it last synced'` finds `'Sync paused: sign in again'` and `'Last synced 3d ago'`-style text in the Sync row; the narrow-phone test also finds the line and no exception; `'an offline sync row keeps one line'` finds no `'Last synced'` text; the healthy `'sync row names the only peer'` finds no `'Last synced'` text.
+- [ ] **Step 1: failing tests** in the Sign in again group, with `lastSync` three days before now: `'a paused sync row says when it last synced'` finds `'Sync paused: sign in again'` and `'Last synced 3d ago'` in the Sync row; the narrow-phone test also finds the line and no exception; `'an offline sync row keeps one line'` finds no `'Last synced'` text; the healthy `'sync row names the only peer'` finds no `'Last synced'` text.
 - [ ] **Step 2:** run the file, expect FAIL.
 - [ ] **Step 3:** implement the tile field and the page wiring.
 - [ ] **Step 4:** run the file, expect PASS; `dart format .`, `flutter analyze`.
