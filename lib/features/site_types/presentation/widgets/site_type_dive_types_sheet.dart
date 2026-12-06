@@ -22,6 +22,7 @@ Future<void> showSiteTypeDiveTypesSheet(
 ) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   showDragHandle: true,
   builder: (_) => SiteTypeDiveTypesSheet(siteType: siteType),
 );

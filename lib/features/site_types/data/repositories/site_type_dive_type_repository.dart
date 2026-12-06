@@ -119,6 +119,7 @@ class SiteTypeDiveTypeRepository {
     String diverId,
     List<({String siteTypeId, String diveTypeId, bool linked})> imported,
   ) async {
+    if (imported.isEmpty) return;
     final siteTypeIds = {
       for (final r in await _db.select(_db.siteTypes).get()) r.id,
     };
