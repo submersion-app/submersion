@@ -339,12 +339,12 @@ void main() {
       expect(section, contains('SN-4471'));
     });
 
-    test('a heading never leaves its first photos', () {
+    test('nothing in the section is left alone at a page foot', () {
       final wing = _item('Wing', serial: 'HC-30-552');
       final report = _report([
         reg,
         wing,
-      ]).withPhotos({reg.id: _photos(4), wing.id: _photos(1)});
+      ]).withPhotos({reg.id: _photos(4, leftOut: 2), wing.id: _photos(1)});
       final section = inventoryPhotoSection(
         l10n: AppLocalizationsEn(),
         report: report,
@@ -352,15 +352,11 @@ void main() {
         images: InventoryPdfImages(),
       );
 
-      // The title, then per item an unsplittable block (the group heading
-      // rides in the first one) and its further rows. Nothing else stands
-      // alone where the page could break under it.
-      expect(section.whereType<pw.Inseparable>(), hasLength(2));
-      expect(
-        section.skip(1).first,
-        isA<pw.Inseparable>(),
-        reason: 'the group heading rides with its first item',
-      );
+      // The page may break only between these unsplittable pieces: the
+      // title, group heading, first item heading and first row together;
+      // the second row with its "+2 more"; the next item with its row.
+      expect(section, hasLength(3));
+      expect(section, everyElement(isA<pw.Inseparable>()));
     });
   });
 }

@@ -72,15 +72,22 @@ pw.Widget inventoryCoverCell(
 /// groups, each item with a photo under its name, make and serial. Empty
 /// when no printed item has a photo.
 ///
-/// Each row of photos is its own widget, so the page may break between two
-/// rows; an item's heading is kept with its first row in an
-/// [pw.Inseparable], since a [pw.Column] alone may be split across pages.
+/// Every piece is a [pw.Inseparable], since a [pw.Column] alone may be split
+/// across pages: the page may break between two rows of photos, but never
+/// under a heading or between the last row and its "+N more".
 List<pw.Widget> inventoryPhotoSection({
   required AppLocalizations l10n,
   required InventoryReport report,
   required String Function(InventoryGroup group) groupTitle,
   required InventoryPdfImages images,
 }) {
+  final title = pw.Padding(
+    padding: const pw.EdgeInsets.only(top: 16),
+    child: pw.Text(
+      l10n.equipmentReport_pdf_photosHeading,
+      style: const pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+    ),
+  );
   final widgets = <pw.Widget>[];
   for (final group in report.groups) {
     final shown = [
@@ -89,7 +96,6 @@ List<pw.Widget> inventoryPhotoSection({
             when photos.photos.isNotEmpty)
           (row: row, photos: photos),
     ];
-    if (shown.isEmpty) continue;
     for (final (index, entry) in shown.indexed) {
       widgets.addAll(
         _itemBlock(
@@ -97,26 +103,17 @@ List<pw.Widget> inventoryPhotoSection({
           entry.row,
           entry.photos,
           images,
-          // The group's heading rides with its first item, so it is never
-          // left alone at the foot of a page.
-          groupHeading: index == 0
-              ? groupHeading(groupTitle(group), null)
-              : null,
+          // The section's title and the group's heading ride with the first
+          // item under them, so neither is left alone at the foot of a page.
+          lead: [
+            if (widgets.isEmpty) title,
+            if (index == 0) groupHeading(groupTitle(group), null),
+          ],
         ),
       );
     }
   }
-  if (widgets.isEmpty) return const [];
-  return [
-    pw.Padding(
-      padding: const pw.EdgeInsets.only(top: 16),
-      child: pw.Text(
-        l10n.equipmentReport_pdf_photosHeading,
-        style: const pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
-      ),
-    ),
-    ...widgets,
-  ];
+  return widgets;
 }
 
 List<pw.Widget> _itemBlock(
@@ -124,7 +121,7 @@ List<pw.Widget> _itemBlock(
   ReportRow row,
   InventoryItemPhotos photos,
   InventoryPdfImages images, {
-  pw.Widget? groupHeading,
+  List<pw.Widget> lead = const [],
 }) {
   final item = row.item;
   final make = [
@@ -170,22 +167,29 @@ List<pw.Widget> _itemBlock(
         ),
       ),
   ];
-  return [
-    pw.Inseparable(
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [?groupHeading, heading, rows.first],
-      ),
+  final more = photos.leftOut > 0
+      ? pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 4),
+          child: reportCell(
+            l10n.equipmentReport_pdf_morePhotos(photos.leftOut),
+            color: reportMutedColor,
+          ),
+        )
+      : null;
+  pw.Widget piece(List<pw.Widget> children) => pw.Inseparable(
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: children,
     ),
-    ...rows.skip(1),
-    if (photos.leftOut > 0)
-      pw.Padding(
-        padding: const pw.EdgeInsets.only(bottom: 4),
-        child: reportCell(
-          l10n.equipmentReport_pdf_morePhotos(photos.leftOut),
-          color: reportMutedColor,
-        ),
-      ),
+  );
+  final last = rows.length - 1;
+  return [
+    for (final (index, photoRow) in rows.indexed)
+      piece([
+        if (index == 0) ...[...lead, heading],
+        photoRow,
+        if (index == last) ?more,
+      ]),
   ];
 }
 

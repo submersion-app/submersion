@@ -26,15 +26,19 @@ import 'package:submersion/features/trips/presentation/providers/trip_providers.
 /// widget test's fake zone.
 final inventoryPhotoLoaderProvider = Provider<InventoryPhotoLoader>((ref) {
   final photos = ref.watch(gearPhotoRepositoryProvider);
+  // Taken now, not read from [ref] at download time: a rebuild mid-export
+  // disposes this ref, and the loader already handed out must keep working.
+  // A store that fails to start is no store.
+  final runtime = ref
+      .watch(mediaStoreRuntimeProvider.future)
+      .then<MediaStoreRuntime?>((r) => r, onError: (Object _) => null);
   return InventoryPhotoLoader(
     identificationPhotos: photos.identificationPhotos,
     coverFor: photos.coverFor,
     registry: ref.watch(mediaSourceResolverRegistryProvider),
     // The original, not the store's thumb: 512 px cannot show a serial label.
-    remote: (item) async {
-      final runtime = await ref.read(mediaStoreRuntimeProvider.future);
-      return runtime?.resolver.tryResolveRemote(item, thumbnail: false);
-    },
+    remote: (item) async =>
+        (await runtime)?.resolver.tryResolveRemote(item, thumbnail: false),
     stagingFile: () async => File(
       p.join(
         Directory.systemTemp.path,
