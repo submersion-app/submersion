@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -8,6 +9,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 
+import '../../helpers/mock_providers.dart';
 import '../../helpers/test_database.dart';
 import '../../helpers/wait_until.dart';
 
@@ -176,7 +178,13 @@ void main() {
     // has to hear about writes to dives as well as plans.
     await seedDive('dive-1', isPlanned: true);
     await seedPlan('plan-1', linkedDiveId: 'dive-1');
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [
+        currentDiverIdProvider.overrideWith(
+          (ref) => MockCurrentDiverIdNotifier(),
+        ),
+      ],
+    );
     addTearDown(container.dispose);
     final sub = container.listen(divePlanSummariesProvider, (_, _) {});
     addTearDown(sub.close);

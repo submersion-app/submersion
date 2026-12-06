@@ -1,0 +1,164 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart' as db;
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/divers/data/repositories/diver_owned_rows.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
+
+import '../../helpers/test_database.dart';
+
+/// Saved dive plans belong to the diver who saved them (issue #4074).
+void main() {
+  late DivePlanRepository repository;
+  late db.AppDatabase database;
+
+  Future<void> addDiver(String id) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await database
+        .into(database.divers)
+        .insert(
+          db.DiversCompanion.insert(
+            id: id,
+            name: id,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+  }
+
+  domain.DivePlan plan(String id, {String? diverId}) {
+    final now = DateTime(2026, 12, 6, 9);
+    return domain.DivePlan(
+      id: id,
+      name: id,
+      diverId: diverId,
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
+  Future<String?> storedOwner(String id) async {
+    final row = await (database.select(
+      database.divePlans,
+    )..where((t) => t.id.equals(id))).getSingle();
+    return row.diverId;
+  }
+
+  setUp(() async {
+    database = await setUpTestDatabase();
+    repository = DivePlanRepository();
+    await addDiver('diver-a');
+    await addDiver('diver-b');
+  });
+
+  tearDown(() {
+    DatabaseService.instance.resetForTesting();
+  });
+
+  group('savePlan owner', () {
+    test('a first save writes the plan\'s diver', () async {
+      final stored = await repository.savePlan(plan('p1', diverId: 'diver-a'));
+
+      expect(await storedOwner('p1'), 'diver-a');
+      expect(stored.diverId, 'diver-a');
+    });
+
+    test('a later save keeps the diver who first saved it', () async {
+      await repository.savePlan(plan('p1', diverId: 'diver-a'));
+
+      final stored = await repository.savePlan(
+        plan('p1', diverId: 'diver-b').copyWith(name: 'renamed'),
+      );
+
+      expect(await storedOwner('p1'), 'diver-a');
+      expect(stored.diverId, 'diver-a');
+    });
+
+    test('a plan saved with no diver stays unowned on later saves', () async {
+      await repository.savePlan(plan('p1'));
+
+      final stored = await repository.savePlan(plan('p1', diverId: 'diver-b'));
+
+      expect(await storedOwner('p1'), isNull);
+      expect(stored.diverId, isNull);
+    });
+
+    test('getPlan reads the owner back, so a re-save after a delete '
+        '(Undo) restores it', () async {
+      await repository.savePlan(plan('p1', diverId: 'diver-a'));
+      final captured = await repository.getPlan('p1');
+      expect(captured!.diverId, 'diver-a');
+
+      await repository.deletePlan('p1');
+      await repository.savePlan(captured);
+
+      expect(await storedOwner('p1'), 'diver-a');
+    });
+  });
+
+  group('duplicatePlan owner', () {
+    test('the copy belongs to the diver named', () async {
+      await repository.savePlan(plan('p1'));
+
+      final copy = await repository.duplicatePlan('p1', diverId: 'diver-b');
+
+      expect(await storedOwner(copy!.id), 'diver-b');
+    });
+
+    test('with no diver named the copy keeps the source\'s', () async {
+      await repository.savePlan(plan('p1', diverId: 'diver-a'));
+
+      final copy = await repository.duplicatePlan('p1');
+
+      expect(await storedOwner(copy!.id), 'diver-a');
+    });
+  });
+
+  group('getAllPlanSummaries diver scope', () {
+    setUp(() async {
+      await repository.savePlan(plan('mine', diverId: 'diver-a'));
+      await repository.savePlan(plan('theirs', diverId: 'diver-b'));
+      await repository.savePlan(plan('unowned'));
+    });
+
+    test('lists the diver\'s own plans and the unowned ones', () async {
+      final ids = (await repository.getAllPlanSummaries(
+        diverId: 'diver-a',
+      )).map((s) => s.id).toSet();
+
+      expect(ids, {'mine', 'unowned'});
+    });
+
+    test('lists every plan when no diver is named', () async {
+      final ids = (await repository.getAllPlanSummaries())
+          .map((s) => s.id)
+          .toSet();
+
+      expect(ids, {'mine', 'theirs', 'unowned'});
+    });
+
+    test('the diver scope also applies to a named id list', () async {
+      final ids = (await repository.getAllPlanSummaries(
+        ids: ['mine', 'theirs'],
+        diverId: 'diver-a',
+      )).map((s) => s.id).toSet();
+
+      expect(ids, {'mine'});
+    });
+  });
+
+  test('deleting a diver removes the plans they saved', () async {
+    await repository.savePlan(plan('mine', diverId: 'diver-a'));
+    await repository.savePlan(plan('theirs', diverId: 'diver-b'));
+    await repository.savePlan(plan('unowned'));
+
+    await deleteDiverOwnedRows(database, SyncRepository(), 'diver-a');
+
+    final left = (await database.select(database.divePlans).get())
+        .map((r) => r.id)
+        .toSet();
+    expect(left, {'theirs', 'unowned'});
+  });
+}

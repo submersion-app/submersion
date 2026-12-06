@@ -239,7 +239,11 @@ class _SavedPlansSheetState extends ConsumerState<SavedPlansSheet> {
             );
         planId = stored.dives.first.plan.id;
       } else {
-        final plan = subplanFromJson(source);
+        // As a series: the file names no diver, and an imported plan is a
+        // first save, so it belongs to the diver importing it (issue #4074).
+        final plan = subplanFromJson(
+          source,
+        ).copyWith(diverId: ref.read(currentDiverIdProvider));
         await ref.read(divePlanRepositoryProvider).savePlan(plan);
         planId = plan.id;
       }
@@ -370,7 +374,11 @@ class _PlanTile extends ConsumerWidget {
                       .read(divePlanSeriesRepositoryProvider)
                       .duplicateSeries(seriesId);
                 } else if (value == 'duplicate') {
-                  await repository.duplicatePlan(summary.id);
+                  // The copy is the active diver's, whoever owns the source.
+                  await repository.duplicatePlan(
+                    summary.id,
+                    diverId: ref.read(currentDiverIdProvider),
+                  );
                 } else if (value == 'share') {
                   // Resolved before the await: the popover anchor has to be
                   // read while the button is certainly mounted and at its

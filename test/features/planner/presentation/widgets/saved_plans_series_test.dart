@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -65,6 +66,9 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: [
+          currentDiverIdProvider.overrideWith(
+            (ref) => MockCurrentDiverIdNotifier(),
+          ),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           divePlanSummariesProvider.overrideWith((ref) async => plans),
           divesProvider.overrideWith((ref) async => <Dive>[]),
@@ -197,6 +201,9 @@ void main() {
       await tester.pumpWidget(
         testApp(
           overrides: [
+            currentDiverIdProvider.overrideWith(
+              (ref) => MockCurrentDiverIdNotifier(),
+            ),
             settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
             divesProvider.overrideWith((ref) async => <Dive>[]),
           ],
@@ -275,6 +282,9 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: [
+          currentDiverIdProvider.overrideWith(
+            (ref) => MockCurrentDiverIdNotifier(),
+          ),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           divePlanSummariesProvider.overrideWith((ref) async => series),
         ],

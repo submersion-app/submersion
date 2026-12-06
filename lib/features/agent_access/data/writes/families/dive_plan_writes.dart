@@ -310,7 +310,7 @@ class DivePlanWrites extends WritableEntry {
   Future<String> create(String diverId, Map<String, Object?> values) async {
     if (values[_copy] case final String from) {
       final copy =
-          await _r.divePlans.duplicatePlan(from) ??
+          await _r.divePlans.duplicatePlan(from, diverId: diverId) ??
           (throw AgentToolException(
             AgentToolErrorCode.writeRefused,
             'Dive plan $from no longer exists.',
@@ -327,6 +327,8 @@ class DivePlanWrites extends WritableEntry {
       DivePlan(
         id: _uuid.v4(),
         name: values['name']! as String,
+        // The saved plans list shows it to this diver (issue #4074).
+        diverId: diverId,
         createdAt: now,
         updatedAt: now,
       ),
@@ -346,9 +348,10 @@ class DivePlanWrites extends WritableEntry {
     await _save(
       current,
       update.values,
-      // A plan in a series belongs to the series' diver, whose settings it
-      // is computed with. A plan on its own has no owner, so the planner
-      // computes it with the active diver's settings, and so does this.
+      // A plan belongs to the diver who saved it (a plan in a series to the
+      // series' diver), whose settings it is computed with. One saved before
+      // plans had owners has none, so the planner computes it with the
+      // active diver's settings, and so does this.
       ownerId: owner,
     );
     if (PlannedDivesRequest.of(update.values[_plannedField]) case final ask?) {
