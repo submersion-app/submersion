@@ -43,8 +43,9 @@ enum HomeChipType {
   dataQuality,
   flightWindow,
 
-  /// Expiring and expired documents other than insurance (issue #2613).
-  /// Appended so stored hide keys never shift.
+  /// Expiring and expired documents other than insurance (issue #2613), and
+  /// other than the diver's own medical clearances once [medical] speaks
+  /// for them (issue #4994). Appended so stored hide keys never shift.
   documents,
 
   /// A paired nearby device that cannot sync (issue #3731).

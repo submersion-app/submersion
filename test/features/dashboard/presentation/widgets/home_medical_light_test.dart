@@ -218,6 +218,19 @@ void main() {
     expect(b.documents!.tone, HomeLightTone.alert);
   });
 
+  testWidgets('without the medical feed, a hidden Documents light still '
+      'shows the expired clearance', (tester) async {
+    final own = _clearance(expiresInDays: -1);
+    final b = await _build(
+      tester,
+      _gauges(attention: [own]),
+      hidden: {'documents'},
+    );
+    expect(b.medical, isNull);
+    expect(b.documents!.tone, HomeLightTone.alert);
+    expect(b.documents!.safety, isTrue);
+  });
+
   testWidgets("a buddy's clearance stays in the Documents light", (
     tester,
   ) async {
