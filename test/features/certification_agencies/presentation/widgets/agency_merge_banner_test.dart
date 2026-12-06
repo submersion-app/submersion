@@ -176,6 +176,23 @@ void main() {
     );
   });
 
+  testWidgets('an unused agency still says its custom certifications move', (
+    tester,
+  ) async {
+    await db.customStatement(
+      'INSERT INTO custom_certification_levels (id, diver_id, agency_id, '
+      'name, is_progression, sort_order, is_shared, created_at, updated_at) '
+      "VALUES ('l1', 'a', 'u-idda', 'Cave Explorer', 0, 0, 0, 0, 0)",
+    );
+    await pump(tester, 'u-idda');
+    await tester.tap(switchAction);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Its 1 custom certification moves to IDDA.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('certifications and courses are both counted', (tester) async {
     await insertCert('c1', 'a', 'u-idda');
     await db.customStatement(

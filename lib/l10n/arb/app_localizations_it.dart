@@ -4797,6 +4797,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Le sue $count certificazioni personalizzate passano a $name.',
+      one: 'La sua certificazione personalizzata passa a $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get certificationAgencies_merge_othersSeparator => ', ';
 
   @override

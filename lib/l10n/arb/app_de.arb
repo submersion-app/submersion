@@ -1313,6 +1313,7 @@
   "certificationAgencies_merge_body": "Der integrierte Verband {name} übernimmt: {usage}. Dieser eigene Verband wird entfernt.",
   "certificationAgencies_merge_bodyUnused": "Dieser eigene Verband wird nirgends verwendet. Er wird entfernt, und ab jetzt wird {name} angeboten.",
   "certificationAgencies_merge_others": "Das betrifft auch Einträge von {names}.",
+  "certificationAgencies_merge_levels": "{count, plural, =1{{count} eigene Zertifizierung der Agentur wird zu {name} verschoben.} other{{count} eigene Zertifizierungen der Agentur werden zu {name} verschoben.}}",
   "certificationAgencies_merge_othersSeparator": ", ",
   "certificationAgencies_merge_confirm": "Wechseln",
   "certificationAgencies_customLevelLabel": "{name} (eigenes)",

@@ -186,7 +186,22 @@ void main() {
 
     expect(preview.certifications, 2);
     expect(preview.courses, 1);
+    expect(preview.levels, 0);
     expect(preview.otherDiverIds(ownerId: 'a'), ['b']);
+  });
+
+  test('preview counts the custom certifications that move', () async {
+    await db.customStatement(
+      'INSERT INTO custom_certification_levels (id, diver_id, agency_id, '
+      'name, is_progression, sort_order, is_shared, created_at, updated_at) '
+      "VALUES ('l1', 'a', ?, 'Cave Explorer', 0, 0, 0, 0, 0)",
+      [custom],
+    );
+
+    final preview = await merger.preview(custom);
+
+    expect(preview.certifications, 0);
+    expect(preview.levels, 1);
   });
 
   // The LIKE that narrows the scan also catches rows the merge leaves alone:

@@ -7314,6 +7314,12 @@ abstract class AppLocalizations {
   /// **'This includes records of {names}.'**
   String certificationAgencies_merge_others(String names);
 
+  /// No description provided for @certificationAgencies_merge_levels.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Its 1 custom certification moves to {name}.} other{Its {count} custom certifications move to {name}.}}'**
+  String certificationAgencies_merge_levels(int count, String name);
+
   /// Between the names of other divers in the merge confirmation.
   ///
   /// In en, this message translates to:

@@ -1287,6 +1287,7 @@
   "certificationAgencies_merge_body": "A agência integrada {name} receberá: {usage}. Esta agência personalizada será removida.",
   "certificationAgencies_merge_bodyUnused": "Nada usa esta agência personalizada. Ela será removida e {name} passará a ser oferecida.",
   "certificationAgencies_merge_others": "Isso inclui registros de {names}.",
+  "certificationAgencies_merge_levels": "{count, plural, =1{A sua {count} certificação personalizada passa para {name}.} other{As suas {count} certificações personalizadas passam para {name}.}}",
   "certificationAgencies_merge_othersSeparator": ", ",
   "certificationAgencies_merge_confirm": "Mudar",
   "certificationAgencies_customLevelLabel": "{name} (personalizado)",

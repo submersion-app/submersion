@@ -152,6 +152,12 @@ class _AgencyMergeBannerState extends ConsumerState<AgencyMergeBanner> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(body),
+            if (preview.levels > 0) ...[
+              const SizedBox(height: Spacing.s12),
+              Text(
+                l10n.certificationAgencies_merge_levels(preview.levels, name),
+              ),
+            ],
             if (others.isNotEmpty) ...[
               const SizedBox(height: Spacing.s12),
               Text(

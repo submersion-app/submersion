@@ -16,10 +16,14 @@ class AgencyMergePreview {
     required this.certifications,
     required this.courses,
     required this.diverIds,
+    this.levels = 0,
   });
 
   final int certifications;
   final int courses;
+
+  /// The agency's custom certifications, which move under the built-in.
+  final int levels;
 
   /// Every diver whose certifications or courses reference the agency.
   final Set<String> diverIds;
@@ -85,9 +89,13 @@ class CustomAgencyMerger {
         if (_moves(r, customId)) r,
     ];
     final courses = await _courseRows(customId);
+    final levels = await (_db.select(
+      _db.customCertificationLevels,
+    )..where((t) => t.agencyId.equals(customId))).get();
     return AgencyMergePreview(
       certifications: certs.length,
       courses: courses.length,
+      levels: levels.length,
       diverIds: {
         for (final r in [...certs, ...courses])
           ?r.readNullable<String>('diver_id'),

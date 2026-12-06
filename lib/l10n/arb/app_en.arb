@@ -2967,6 +2967,8 @@
       }
     }
   },
+  "certificationAgencies_merge_levels": "{count, plural, =1{Its 1 custom certification moves to {name}.} other{Its {count} custom certifications move to {name}.}}",
+  "@certificationAgencies_merge_levels": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
   "certificationAgencies_merge_othersSeparator": ", ",
   "@certificationAgencies_merge_othersSeparator": {
     "description": "Between the names of other divers in the merge confirmation."

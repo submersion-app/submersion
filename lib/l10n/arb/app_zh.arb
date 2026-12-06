@@ -1367,6 +1367,7 @@
   "certificationAgencies_merge_body": "{usage} 将移至内置的 {name}，此自定义机构将被删除。",
   "certificationAgencies_merge_bodyUnused": "没有内容使用此自定义机构。它将被删除，今后将提供 {name}。",
   "certificationAgencies_merge_others": "其中包括 {names} 的记录。",
+  "certificationAgencies_merge_levels": "{count, plural, other{其 {count} 个自定义证书将移至 {name}。}}",
   "certificationAgencies_merge_othersSeparator": "、",
   "certificationAgencies_merge_confirm": "切换",
   "certificationAgencies_customLevelLabel": "{name}（自定义）",
