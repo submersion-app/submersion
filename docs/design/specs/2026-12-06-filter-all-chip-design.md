@@ -55,13 +55,13 @@ calls `onClear` only when the chip is being selected (tapping it while
 already selected does nothing, so it cannot be unticked into a meaningless
 state).
 
-Rows (15), each gaining the chip as its first child:
+Rows (16), each gaining the chip as its first child:
 
 | Sheet | Rows |
 | --- | --- |
 | Site filter | Site type, Tags |
 | Dive Refine | Weekdays, Water type, My role, Tags, Tank configuration, Tank extras, Equipment |
-| Equipment filter | Each choice attribute row, Location |
+| Equipment filter | Tags, each choice attribute row, Location |
 | Media library filter | Tags, Attachment kind |
 | Pre-dive session filter | Checklist, Status |
 

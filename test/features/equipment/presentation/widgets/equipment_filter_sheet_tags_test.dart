@@ -133,9 +133,43 @@ void main() {
     expect(container.read(equipmentFilterProvider).tagIds, isEmpty);
   });
 
+  testWidgets('the All chip leads the tags and clears them (#2028)', (
+    tester,
+  ) async {
+    const allKey = ValueKey('equipment_filter_tag_all');
+    bool allSelected() => tester
+        .widget<FilterChip>(
+          find.descendant(
+            of: find.byKey(allKey),
+            matching: find.byType(FilterChip),
+          ),
+        )
+        .selected;
+    final container = await open(
+      tester,
+      tags: [travel],
+      filter: const EquipmentFilterState(tagIds: {'t1'}),
+    );
+
+    await tester.ensureVisible(find.byKey(allKey));
+    expect(allSelected(), isFalse);
+    await tester.tap(find.byKey(allKey));
+    await tester.pumpAndSettle();
+    expect(allSelected(), isTrue);
+    expect(tester.widget<FilterChip>(travelChip).selected, isFalse);
+    await tester.tap(find.byKey(const ValueKey('equipment_filter_apply')));
+    await tester.pumpAndSettle();
+
+    expect(container.read(equipmentFilterProvider).tagIds, isEmpty);
+  });
+
   testWidgets('no equipment tags hides the group', (tester) async {
     await open(tester, tags: [night]);
 
     expect(find.text('Tags'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('equipment_filter_tag_all')),
+      findsNothing,
+    );
   });
 }
