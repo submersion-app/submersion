@@ -50,39 +50,56 @@ class MediaScrubberEntry extends Equatable {
   final String? diveCenterId;
   final String? attachedDiveCenterName;
 
+  /// Marks a [copyWith] argument the caller left out, so an explicit null
+  /// clears the field.
+  static const Object _undefined = Object();
+
+  /// Sentinel-based for the nullable fields, as `MediaLibraryEntry.copyWith`
+  /// is, so a caller can clear one back to null.
   MediaScrubberEntry copyWith({
     String? id,
     DateTime? takenAt,
-    String? fileName,
-    int? fileSize,
     bool? isFavorite,
-    String? diveId,
-    int? diveNumber,
-    DateTime? diveDateTime,
-    String? siteName,
-    String? siteId,
-    String? attachedSiteName,
-    String? equipmentId,
-    String? attachedEquipmentName,
-    String? diveCenterId,
-    String? attachedDiveCenterName,
+    Object? fileName = _undefined,
+    Object? fileSize = _undefined,
+    Object? diveId = _undefined,
+    Object? diveNumber = _undefined,
+    Object? diveDateTime = _undefined,
+    Object? siteName = _undefined,
+    Object? siteId = _undefined,
+    Object? attachedSiteName = _undefined,
+    Object? equipmentId = _undefined,
+    Object? attachedEquipmentName = _undefined,
+    Object? diveCenterId = _undefined,
+    Object? attachedDiveCenterName = _undefined,
   }) => MediaScrubberEntry(
     id: id ?? this.id,
     takenAt: takenAt ?? this.takenAt,
-    fileName: fileName ?? this.fileName,
-    fileSize: fileSize ?? this.fileSize,
     isFavorite: isFavorite ?? this.isFavorite,
-    diveId: diveId ?? this.diveId,
-    diveNumber: diveNumber ?? this.diveNumber,
-    diveDateTime: diveDateTime ?? this.diveDateTime,
-    siteName: siteName ?? this.siteName,
-    siteId: siteId ?? this.siteId,
-    attachedSiteName: attachedSiteName ?? this.attachedSiteName,
-    equipmentId: equipmentId ?? this.equipmentId,
-    attachedEquipmentName: attachedEquipmentName ?? this.attachedEquipmentName,
-    diveCenterId: diveCenterId ?? this.diveCenterId,
-    attachedDiveCenterName:
-        attachedDiveCenterName ?? this.attachedDiveCenterName,
+    fileName: fileName == _undefined ? this.fileName : fileName as String?,
+    fileSize: fileSize == _undefined ? this.fileSize : fileSize as int?,
+    diveId: diveId == _undefined ? this.diveId : diveId as String?,
+    diveNumber: diveNumber == _undefined ? this.diveNumber : diveNumber as int?,
+    diveDateTime: diveDateTime == _undefined
+        ? this.diveDateTime
+        : diveDateTime as DateTime?,
+    siteName: siteName == _undefined ? this.siteName : siteName as String?,
+    siteId: siteId == _undefined ? this.siteId : siteId as String?,
+    attachedSiteName: attachedSiteName == _undefined
+        ? this.attachedSiteName
+        : attachedSiteName as String?,
+    equipmentId: equipmentId == _undefined
+        ? this.equipmentId
+        : equipmentId as String?,
+    attachedEquipmentName: attachedEquipmentName == _undefined
+        ? this.attachedEquipmentName
+        : attachedEquipmentName as String?,
+    diveCenterId: diveCenterId == _undefined
+        ? this.diveCenterId
+        : diveCenterId as String?,
+    attachedDiveCenterName: attachedDiveCenterName == _undefined
+        ? this.attachedDiveCenterName
+        : attachedDiveCenterName as String?,
   );
 
   @override
