@@ -372,7 +372,10 @@ class _PlanTile extends ConsumerWidget {
                 } else if (value == 'duplicate' && seriesId != null) {
                   await ref
                       .read(divePlanSeriesRepositoryProvider)
-                      .duplicateSeries(seriesId);
+                      .duplicateSeries(
+                        seriesId,
+                        diverId: ref.read(currentDiverIdProvider),
+                      );
                 } else if (value == 'duplicate') {
                   // The copy is the active diver's, whoever owns the source.
                   await repository.duplicatePlan(

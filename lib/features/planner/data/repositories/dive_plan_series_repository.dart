@@ -248,7 +248,11 @@ class DivePlanSeriesRepository {
   /// One transaction: each dive is copied as a plan before the series row
   /// exists, so a failure part way must not leave those copies behind as
   /// plans of their own.
-  Future<StoredSeries?> duplicateSeries(String id) async {
+  ///
+  /// The copy is a first save, so it belongs to [diverId], the diver making
+  /// it, or to the source's owner when none is named (issue #4074), as
+  /// `DivePlanRepository.duplicatePlan` does for a single plan.
+  Future<StoredSeries?> duplicateSeries(String id, {String? diverId}) async {
     final source = await getSeries(id);
     if (source == null) return null;
     final name = '${source.name} (copy)';
@@ -281,7 +285,7 @@ class DivePlanSeriesRepository {
         StoredSeries(
           id: _uuid.v4(),
           name: name,
-          diverId: source.diverId,
+          diverId: diverId ?? source.diverId,
           followedDiveId: source.followedDiveId,
           dives: dives,
         ),

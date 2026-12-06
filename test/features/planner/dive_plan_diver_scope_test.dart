@@ -4,6 +4,8 @@ import 'package:submersion/core/database/database.dart' as db;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/divers/data/repositories/diver_owned_rows.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_series_repository.dart';
+import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 
@@ -113,6 +115,39 @@ void main() {
       final copy = await repository.duplicatePlan('p1');
 
       expect(await storedOwner(copy!.id), 'diver-a');
+    });
+  });
+
+  group('duplicateSeries owner', () {
+    Future<void> saveSeries({String? diverId}) =>
+        DivePlanSeriesRepository(plans: repository).saveSeries(
+          StoredSeries(
+            id: 'series',
+            name: 'Reef day',
+            diverId: diverId,
+            dives: [StoredSeriesDive(plan: plan('s-1'))],
+          ),
+        );
+
+    test('the copy belongs to the diver named', () async {
+      await saveSeries();
+
+      final copy = await DivePlanSeriesRepository(
+        plans: repository,
+      ).duplicateSeries('series', diverId: 'diver-b');
+
+      expect(copy!.diverId, 'diver-b');
+      expect(await storedOwner(copy.dives.single.plan.id), 'diver-b');
+    });
+
+    test('with no diver named the copy keeps the source\'s', () async {
+      await saveSeries(diverId: 'diver-a');
+
+      final copy = await DivePlanSeriesRepository(
+        plans: repository,
+      ).duplicateSeries('series');
+
+      expect(copy!.diverId, 'diver-a');
     });
   });
 
