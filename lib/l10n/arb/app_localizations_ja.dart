@@ -40143,13 +40143,46 @@ class AppLocalizationsJa extends AppLocalizations {
       '各ダイブ中とダイブ後の心拍数、夜間のHRV、前夜の睡眠を追加します。';
 
   @override
+  String get settings_appleHealth_export_title => 'ダイビングをApple Healthに保存';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      '新規・編集したダイビングは、Apple Healthとフィットネスで水中ダイビングのワークアウトになります。消費エネルギーは保存しないため、ムーブリングへの寄与はわずかです。';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return '$date以降のダイビング';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => '以前のダイビングも保存';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle => '保存を開始する日付を選んでください';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Apple Healthに保存中: $done / $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return '保存: $saved。スキップ: $skipped。';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return '失敗: $count。';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return '対象：$name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'ヘルスケアデータはこのデバイスにローカルに保存され、第三者と共有されることはありません。SubmersionはApple HealthKitからデータを読み取るだけで、HealthKitにデータを書き込むことはありません。';
+      'ヘルスケアデータはこのデバイスにローカルに保存され、第三者と共有されることはありません。SubmersionはApple HealthKitからデータを読み取り、書き込むのは保存を選んだダイビングだけです。';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy => 'Apple HealthKitを利用';
@@ -44378,6 +44411,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_menu_addHeartRate => 'Apple Healthから心拍数を追加';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      '設定 > プライバシーとセキュリティ > ヘルスケアで Submersion にワークアウトの保存を許可してください';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Apple Healthにダイビングを保存するにはiOSまたはiPadOS 17以降が必要です';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

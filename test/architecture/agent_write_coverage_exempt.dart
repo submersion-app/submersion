@@ -35,6 +35,8 @@ final exempt = <String, String>{
       'reminders scheduled from records, rewritten when they change',
   'lib/features/maps/data/repositories/offline_map_repository.dart:*':
       'map downloads kept on this device',
+  'lib/features/dive_import/data/repositories/health_export_record_store.dart:*':
+      'which dives this device saved to Apple Health, device bookkeeping',
   'lib/features/reef/data/repositories/reef_cache_dao.dart:*': 'a cache',
   'lib/features/tides/data/repositories/noaa_station_cache_repository.dart:*':
       'a cache',

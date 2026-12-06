@@ -65425,6 +65425,54 @@ abstract class AppLocalizations {
   /// **'Adds heart rate during and after each dive, overnight HRV and the sleep before it.'**
   String get settings_appleHealth_metrics_subtitle;
 
+  /// No description provided for @settings_appleHealth_export_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Save dives to Apple Health'**
+  String get settings_appleHealth_export_title;
+
+  /// No description provided for @settings_appleHealth_export_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.'**
+  String get settings_appleHealth_export_subtitle;
+
+  /// Under the Save dives to Apple Health switch: the first date saved
+  ///
+  /// In en, this message translates to:
+  /// **'Dives from {date}'**
+  String settings_appleHealth_export_since(String date);
+
+  /// No description provided for @settings_appleHealth_backfill_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Also save earlier dives'**
+  String get settings_appleHealth_backfill_title;
+
+  /// No description provided for @settings_appleHealth_backfill_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the first date to save dives from'**
+  String get settings_appleHealth_backfill_subtitle;
+
+  /// No description provided for @settings_appleHealth_backfill_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving dives to Apple Health: {done} of {total}'**
+  String settings_appleHealth_backfill_progress(int done, int total);
+
+  /// No description provided for @settings_appleHealth_backfill_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {saved}. Skipped: {skipped}.'**
+  String settings_appleHealth_backfill_done(int saved, int skipped);
+
+  /// Added after the saved and skipped counts when saving earlier dives to Apple Health, when Health refused some of them.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {count}.'**
+  String settings_appleHealth_backfill_failed(int count);
+
   /// Under an Apple Health switch: the diver whose dives it writes to
   ///
   /// In en, this message translates to:
@@ -65434,7 +65482,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_dataSources_appleHealth_privacy.
   ///
   /// In en, this message translates to:
-  /// **'Your health data is stored locally on this device and is never shared with third parties. Submersion only reads data from Apple HealthKit and does not write any data back to HealthKit.'**
+  /// **'Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.'**
   String get settings_dataSources_appleHealth_privacy;
 
   /// No description provided for @settings_dataSources_appleHealth_poweredBy.
@@ -72585,6 +72633,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add heart rate from Apple Health'**
   String get diveLog_detail_menu_addHeartRate;
+
+  /// No description provided for @diveLog_appleHealth_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Submersion to save workouts in Settings > Privacy & Security > Health'**
+  String get diveLog_appleHealth_denied;
+
+  /// No description provided for @diveLog_appleHealth_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving dives to Apple Health needs iOS or iPadOS 17 or later'**
+  String get diveLog_appleHealth_unavailable;
 
   /// No description provided for @diveLog_detail_linkedIncidents.
   ///

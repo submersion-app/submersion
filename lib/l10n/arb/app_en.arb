@@ -25360,6 +25360,50 @@
   "settings_appleHealth_autoImport_subtitle": "New dives from your watch appear when you open the app.",
   "settings_appleHealth_metrics_title": "Heart rate, recovery and sleep",
   "settings_appleHealth_metrics_subtitle": "Adds heart rate during and after each dive, overnight HRV and the sleep before it.",
+  "settings_appleHealth_export_title": "Save dives to Apple Health",
+  "settings_appleHealth_export_subtitle": "New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.",
+  "settings_appleHealth_export_since": "Dives from {date}",
+  "@settings_appleHealth_export_since": {
+    "description": "Under the Save dives to Apple Health switch: the first date saved",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_appleHealth_backfill_title": "Also save earlier dives",
+  "settings_appleHealth_backfill_subtitle": "Choose the first date to save dives from",
+  "settings_appleHealth_backfill_progress": "Saving dives to Apple Health: {done} of {total}",
+  "@settings_appleHealth_backfill_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_appleHealth_backfill_done": "Saved: {saved}. Skipped: {skipped}.",
+  "@settings_appleHealth_backfill_done": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_appleHealth_backfill_failed": "Failed: {count}.",
+  "@settings_appleHealth_backfill_failed": {
+    "description": "Added after the saved and skipped counts when saving earlier dives to Apple Health, when Health refused some of them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settings_appleHealth_boundDiver": "For: {name}",
   "@settings_appleHealth_boundDiver": {
     "description": "Under an Apple Health switch: the diver whose dives it writes to",
@@ -25369,7 +25413,7 @@
       }
     }
   },
-  "settings_dataSources_appleHealth_privacy": "Your health data is stored locally on this device and is never shared with third parties. Submersion only reads data from Apple HealthKit and does not write any data back to HealthKit.",
+  "settings_dataSources_appleHealth_privacy": "Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.",
   "settings_dataSources_appleHealth_poweredBy": "Powered by Apple HealthKit",
   "diveLog_edit_label_windSpeed": "Wind Speed",
   "diveLog_edit_label_windDirection": "Wind Direction",
@@ -28165,6 +28209,8 @@
   "diveLog_detail_loggedWith": "Logged with",
   "diveLog_detail_loggedWithPlanned": "awaiting their dive computer",
   "diveLog_detail_menu_addHeartRate": "Add heart rate from Apple Health",
+  "diveLog_appleHealth_denied": "Allow Submersion to save workouts in Settings > Privacy & Security > Health",
+  "diveLog_appleHealth_unavailable": "Saving dives to Apple Health needs iOS or iPadOS 17 or later",
   "diveLog_detail_linkedIncidents": "{count, plural, =1{1 near-miss linked to this dive} other{{count} near-misses linked to this dive}}",
   "@diveLog_detail_linkedIncidents": {
     "placeholders": {
