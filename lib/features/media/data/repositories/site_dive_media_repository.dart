@@ -48,9 +48,9 @@ class SiteDiveMediaRepository {
       countMediaFromDives(DiveMediaScope.site(siteId));
 
   /// How many media items the dives in [scope] hold; see
-  /// [countMediaFromDivesAtSite]. A center's count reads its dives by
-  /// `dive_center_id`, which has no index of its own: one dives scan, then
-  /// `idx_media_dive_taken`.
+  /// [countMediaFromDivesAtSite]. A center's count reads its dives through
+  /// `idx_dives_dive_center_id`, then `idx_media_dive_taken`, as a site's
+  /// does through `idx_dives_site_id`.
   // stats-scope-exempt: counts a displayed gallery, which shows the media of
   // excluded dives like the logbook shows the dives themselves.
   Future<int> countMediaFromDives(DiveMediaScope scope) async {

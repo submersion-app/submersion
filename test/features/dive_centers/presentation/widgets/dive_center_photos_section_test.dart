@@ -126,6 +126,31 @@ void main() {
     expect(find.byType(MediaThumbnailTile), findsNWidgets(2));
   });
 
+  testWidgets('the viewer offers no Unlink for a photo not saved yet', (
+    tester,
+  ) async {
+    // Its row is written at Save, so an unlink from the viewer, which
+    // writes on its own, would find nothing and the Save would link it
+    // anyway. The card's own selection takes it back.
+    final session = sitting();
+    await pump(tester, photos: [photo('a')], editing: session);
+    addMediaToSitting(session, [
+      HeldMediaRow((item: photo('held', minute: 5), enrichment: null)),
+    ]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('held')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final viewer = tester.widget<MediaViewerPage>(find.byType(MediaViewerPage));
+    final offered = {
+      for (final item in viewer.mediaList)
+        item.id: viewerOffersUnlink(viewer.unlinkScope, item),
+    };
+    expect(offered, {'held': false, 'a': true});
+  });
+
   testWidgets('Unlink in the open card hides the photo and asks nothing', (
     tester,
   ) async {

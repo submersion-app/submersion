@@ -124,6 +124,28 @@ void main() {
     );
   });
 
+  test('deleting a center keeps a photo the diver kept in the library, with '
+      'dive_center_id cleared and stamped', () async {
+    final id = await photo();
+    await (db.update(db.media)..where((m) => m.id.equals(id))).write(
+      const MediaCompanion(retainInLibrary: Value(true)),
+    );
+    await SyncRepository().clearPendingRecords();
+
+    await repository.deleteDiveCenter('c1');
+
+    final kept = await row(id);
+    expect(kept, isNotNull);
+    expect(kept!.diveCenterId, isNull);
+    expect(kept.retainInLibrary, isTrue);
+    expect(await tombstones(id), 0);
+    final pending = await SyncRepository().getPendingRecords();
+    expect(
+      pending.any((r) => r.entityType == 'media' && r.recordId == id),
+      isTrue,
+    );
+  });
+
   test('a center delete that fails leaves its photos as they were', () async {
     final only = await photo();
     final shared = await photo(dive: 'd1');

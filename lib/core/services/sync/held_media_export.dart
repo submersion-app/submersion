@@ -80,8 +80,8 @@ bool isDeliberateHeldMediaDelete(
   return schema != null && schema >= minimumSchema;
 }
 
-/// Whether any of [peers] other than [fencedPeerIds] would delete media kept
-/// with no place.
+/// Whether any of [peers] other than [fencedPeerIds] would delete media the
+/// hold covers: kept with no place, or linked only to a dive center.
 bool olderPeersPresent(
   Iterable<SyncManifest> peers,
   Set<String> fencedPeerIds,

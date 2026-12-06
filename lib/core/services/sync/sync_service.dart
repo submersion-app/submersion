@@ -918,8 +918,9 @@ class SyncService {
         0.8,
         _l10n.settings_cloudSync_progress_publishing,
       );
-      // Media kept with no place stays out of the export while a device in
-      // the library would delete it (issue #5122). Rows held back before go
+      // Media kept with no place, and a dive center's own photos, stay out
+      // of the export while a device in the library would delete them
+      // (issues #5122, #1744). Rows held back before go
       // out once it is safe: stamped again before the export reads them.
       // Peers on another library epoch are inert (the reader skips them),
       // so they never hold anything back.

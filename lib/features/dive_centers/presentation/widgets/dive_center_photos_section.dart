@@ -4,6 +4,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/helpers/dive_center_photo_import_helper.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -59,15 +60,20 @@ class DiveCenterPhotosSection extends ConsumerStatefulWidget {
       _DiveCenterPhotosSectionState();
 }
 
+/// What the card reads from providers, watched once in its build.
+typedef _Watched = ({
+  AsyncValue<List<MediaItem>> stored,
+  Map<String, LearnedAspect>? learned,
+  bool canAttach,
+  UnitFormatterSettings settings,
+});
+
 class _DiveCenterPhotosSectionState
     extends ConsumerState<DiveCenterPhotosSection> {
   final SelectionController _selection = SelectionController();
 
   /// Page state only: every visit opens on the strip.
   bool _expanded = false;
-
-  /// A browser shows the photos it can and links none (issue #4121).
-  bool get _canAttach => ref.watch(deviceCapabilitiesProvider).mediaAttach;
 
   /// Whether a change may be made: only in the open card.
   bool get _canAct => widget.editing != null;
@@ -100,16 +106,33 @@ class _DiveCenterPhotosSectionState
 
   @override
   Widget build(BuildContext context) {
+    // Watched here rather than in the builders below: flutter_riverpod drops
+    // a watch made in a builder callback at the end of every build and
+    // takes it again.
+    final watched = (
+      stored: ref.watch(mediaForDiveCenterProvider(widget.center.id)),
+      // The first layout waits for the learned shapes, as the dive photos
+      // card's does, so a photo stored sideways never lays out wide and
+      // jumps.
+      learned: ref.watch(mediaLearnedAspectsProvider).value,
+      // A browser shows the photos it can and links none (issue #4121).
+      canAttach: ref.watch(deviceCapabilitiesProvider).mediaAttach,
+      settings: ref.watch(unitFormatterProvider).settings,
+    );
     final sitting = widget.editing ?? widget.shown;
-    if (sitting == null) return _buildStored(context, null);
+    if (sitting == null) return _buildStored(context, watched, null);
     return ListenableBuilder(
       listenable: sitting,
-      builder: (context, _) => _buildStored(context, sitting),
+      builder: (context, _) => _buildStored(context, watched, sitting),
     );
   }
 
-  Widget _buildStored(BuildContext context, EditSession<DiveCenter>? sitting) {
-    final stored = ref.watch(mediaForDiveCenterProvider(widget.center.id));
+  Widget _buildStored(
+    BuildContext context,
+    _Watched watched,
+    EditSession<DiveCenter>? sitting,
+  ) {
+    final stored = watched.stored;
     // The sitting's photos (those it unlinked gone, those it added in),
     // newest first.
     final photosAsync = stored.whenData(
@@ -117,6 +140,9 @@ class _DiveCenterPhotosSectionState
           .reversed
           .toList(),
     );
+    final storedIds = {
+      for (final m in stored.value ?? const <MediaItem>[]) m.id,
+    };
     final visibleIds =
         photosAsync.value?.map((m) => m.id).toList() ?? const <String>[];
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -130,20 +156,20 @@ class _DiveCenterPhotosSectionState
       child: ValueListenableBuilder<SelectionState>(
         valueListenable: _selection,
         builder: (context, selection, _) =>
-            _buildCard(context, photosAsync, selection),
+            _buildCard(context, watched, photosAsync, storedIds, selection),
       ),
     );
   }
 
   Widget _buildCard(
     BuildContext context,
+    _Watched watched,
     AsyncValue<List<MediaItem>> photosAsync,
+    Set<String> storedIds,
     SelectionState selection,
   ) {
     final l10n = context.l10n;
-    // The first layout waits for the learned shapes, as the dive photos
-    // card's does, so a photo stored sideways never lays out wide and jumps.
-    final learned = ref.watch(mediaLearnedAspectsProvider).value;
+    final learned = watched.learned;
     final photos = learned == null ? null : photosAsync.value;
 
     return Card(
@@ -178,9 +204,22 @@ class _DiveCenterPhotosSectionState
                     ],
                   )
                 else
-                  _header(context, photos ?? const [], hasMore),
+                  _header(
+                    context,
+                    photos ?? const [],
+                    hasMore,
+                    canAttach: watched.canAttach,
+                  ),
                 const SizedBox(height: Spacing.s12),
-                _body(context, photosAsync, photos, ratios, selection),
+                _body(
+                  context,
+                  photosAsync,
+                  photos,
+                  ratios,
+                  selection,
+                  settings: watched.settings,
+                  storedIds: storedIds,
+                ),
               ],
             );
           },
@@ -189,7 +228,12 @@ class _DiveCenterPhotosSectionState
     );
   }
 
-  Widget _header(BuildContext context, List<MediaItem> photos, bool hasMore) {
+  Widget _header(
+    BuildContext context,
+    List<MediaItem> photos,
+    bool hasMore, {
+    required bool canAttach,
+  }) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     return Row(
@@ -211,7 +255,7 @@ class _DiveCenterPhotosSectionState
                   : l10n.media_siteDivePhotos_showAll,
             ),
           ),
-        if (_canAttach && _canAct && photos.isNotEmpty)
+        if (canAttach && _canAct && photos.isNotEmpty)
           IconButton(
             key: const ValueKey('enter_selection'),
             icon: Icon(Icons.checklist, color: colorScheme.primary),
@@ -220,7 +264,7 @@ class _DiveCenterPhotosSectionState
             onPressed: _selection.enterExplicit,
           ),
         RecordCardPencil(cardTitle: l10n.diveCenters_photos_title),
-        if (_canAttach && _canAct)
+        if (canAttach && _canAct)
           IconButton(
             key: const ValueKey('dive_center_photos_add'),
             icon: Icon(Icons.add_photo_alternate, color: colorScheme.primary),
@@ -243,13 +287,27 @@ class _DiveCenterPhotosSectionState
     ).first.count;
   }
 
+  /// [photos] as the viewer gets them. A photo the sitting added carries no
+  /// center link there, so the viewer offers no Unlink for it: its row is
+  /// written only at Save, so the viewer's own unlink would find nothing and
+  /// the Save would link it anyway. The card's selection takes it back.
+  static List<MediaItem> _forViewer(
+    List<MediaItem> photos,
+    Set<String> storedIds,
+  ) => [
+    for (final m in photos)
+      storedIds.contains(m.id) ? m : m.copyWith(diveCenterId: null),
+  ];
+
   Widget _body(
     BuildContext context,
     AsyncValue<List<MediaItem>> async,
     List<MediaItem>? photos,
     List<double>? ratios,
-    SelectionState selection,
-  ) {
+    SelectionState selection, {
+    required UnitFormatterSettings settings,
+    required Set<String> storedIds,
+  }) {
     final l10n = context.l10n;
     if (photos != null && photos.isEmpty) {
       return MediaEmptyState(
@@ -258,7 +316,6 @@ class _DiveCenterPhotosSectionState
       );
     }
     if (photos != null && ratios != null) {
-      final settings = ref.watch(unitFormatterProvider).settings;
       return JustifiedMediaBlock(
         ratios: ratios,
         rowHeight: kDivePhotoRowHeight,
@@ -272,7 +329,7 @@ class _DiveCenterPhotosSectionState
                 ? _selection.toggle(item.id)
                 : openMediaViewer(
                     context,
-                    photos,
+                    _forViewer(photos, storedIds),
                     item.id,
                     unlinkScope: ViewerUnlinkScope.diveCenter,
                   ),

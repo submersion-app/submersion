@@ -98,7 +98,7 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
                   (ref.watch(mediaForDiveCenterProvider(stored.id)).value ??
                           const [])
                       .isNotEmpty)) ...[
-            const Divider(height: 32),
+            const Divider(height: Spacing.s32),
             _framed(
               DiveCenterCardId.photos,
               DiveCenterPhotosSection(

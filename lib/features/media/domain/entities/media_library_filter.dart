@@ -30,7 +30,9 @@ enum MediaHealthFilter { missing }
 /// - [site]: no dive, `site_id` is set (a site map, a rules board). A dive
 ///   photo is never a site picture because its dive has a site.
 /// - [equipment]: no dive or site, `equipment_id` is set.
-/// - [unlinked]: none of the three.
+/// - [diveCenter]: no dive, site or gear, `dive_center_id` is set: the
+///   diver's own picture of a dive center (issue #1744).
+/// - [unlinked]: none of the four.
 ///
 /// Declared in the order the filter sheet and the active chip list them.
 enum MediaAttachmentKind { dive, site, equipment, diveCenter, unlinked }
