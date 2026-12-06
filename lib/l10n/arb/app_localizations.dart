@@ -63973,7 +63973,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_maxDuration_limitGasOut.
   ///
   /// In en, this message translates to:
-  /// **'empty'**
+  /// **'cylinder empty'**
   String get divePlanner_maxDuration_limitGasOut;
 
   /// No description provided for @divePlanner_maxDuration_limitMinGas.

@@ -18954,7 +18954,7 @@
   "divePlanner_maxDuration_unknown": "تحتاج المدة القصوى إلى ضغط بداية وحجم للأسطوانات",
   "divePlanner_maxDuration_failed": "تعذّر حساب المدة القصوى",
   "divePlanner_maxDuration_limitOn": "{limit}، {cylinder}",
-  "divePlanner_maxDuration_limitGasOut": "فارغة",
+  "divePlanner_maxDuration_limitGasOut": "الأسطوانة فارغة",
   "divePlanner_maxDuration_limitMinGas": "الحد الأدنى للغاز",
   "divePlanner_maxDuration_limitTurn": "ضغط العودة",
   "divePlanner_maxDuration_limitReserve": "الاحتياطي",

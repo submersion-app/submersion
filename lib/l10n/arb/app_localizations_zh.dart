@@ -38584,7 +38584,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => '用尽';
+  String get divePlanner_maxDuration_limitGasOut => '气瓶用尽';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => '最低气量';

@@ -40400,7 +40400,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => 'empty';
+  String get divePlanner_maxDuration_limitGasOut => 'cylinder empty';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => 'minimum gas';

@@ -18954,7 +18954,7 @@
   "divePlanner_maxDuration_unknown": "A maximális időtartamhoz a palackoknak töltőnyomás és térfogat kell",
   "divePlanner_maxDuration_failed": "A maximális időtartamot nem sikerült kiszámítani",
   "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
-  "divePlanner_maxDuration_limitGasOut": "üres",
+  "divePlanner_maxDuration_limitGasOut": "palack üres",
   "divePlanner_maxDuration_limitMinGas": "minimális gáz",
   "divePlanner_maxDuration_limitTurn": "fordulási nyomás",
   "divePlanner_maxDuration_limitReserve": "tartalék",

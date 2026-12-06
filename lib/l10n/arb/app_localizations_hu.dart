@@ -40839,7 +40839,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => 'üres';
+  String get divePlanner_maxDuration_limitGasOut => 'palack üres';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => 'minimális gáz';

@@ -4060,7 +4060,7 @@
   "divePlanner_maxDuration_unknown": "Für die maximale Dauer brauchen die Flaschen Fülldruck und Volumen",
   "divePlanner_maxDuration_failed": "Die maximale Dauer konnte nicht berechnet werden",
   "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
-  "divePlanner_maxDuration_limitGasOut": "leer",
+  "divePlanner_maxDuration_limitGasOut": "Flasche leer",
   "divePlanner_maxDuration_limitMinGas": "Mindestgas",
   "divePlanner_maxDuration_limitTurn": "Umkehrdruck",
   "divePlanner_maxDuration_limitReserve": "Reserve",

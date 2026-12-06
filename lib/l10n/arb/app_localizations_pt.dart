@@ -41042,7 +41042,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => 'vazio';
+  String get divePlanner_maxDuration_limitGasOut => 'cilindro vazio';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => 'gás mínimo';

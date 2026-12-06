@@ -18954,7 +18954,7 @@
   "divePlanner_maxDuration_unknown": "La durée maximale nécessite une pression de départ et un volume sur les blocs",
   "divePlanner_maxDuration_failed": "La durée maximale n'a pas pu être calculée",
   "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
-  "divePlanner_maxDuration_limitGasOut": "vide",
+  "divePlanner_maxDuration_limitGasOut": "bouteille vide",
   "divePlanner_maxDuration_limitMinGas": "gaz minimum",
   "divePlanner_maxDuration_limitTurn": "pression de demi-tour",
   "divePlanner_maxDuration_limitReserve": "réserve",

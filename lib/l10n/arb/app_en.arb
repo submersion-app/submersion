@@ -24697,7 +24697,7 @@
   "divePlanner_maxDuration_failed": "The maximum duration could not be worked out",
   "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
   "@divePlanner_maxDuration_limitOn": {"placeholders": {"limit": {"type": "String"}, "cylinder": {"type": "String"}}},
-  "divePlanner_maxDuration_limitGasOut": "empty",
+  "divePlanner_maxDuration_limitGasOut": "cylinder empty",
   "divePlanner_maxDuration_limitMinGas": "minimum gas",
   "divePlanner_maxDuration_limitTurn": "turn pressure",
   "divePlanner_maxDuration_limitReserve": "reserve",

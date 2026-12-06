@@ -18954,7 +18954,7 @@
   "divePlanner_maxDuration_unknown": "La duración máxima necesita presión inicial y volumen en las botellas",
   "divePlanner_maxDuration_failed": "No se pudo calcular la duración máxima",
   "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
-  "divePlanner_maxDuration_limitGasOut": "vacía",
+  "divePlanner_maxDuration_limitGasOut": "botella vacía",
   "divePlanner_maxDuration_limitMinGas": "gas mínimo",
   "divePlanner_maxDuration_limitTurn": "presión de retorno",
   "divePlanner_maxDuration_limitReserve": "reserva",

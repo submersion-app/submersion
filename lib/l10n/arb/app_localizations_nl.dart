@@ -40801,7 +40801,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => 'leeg';
+  String get divePlanner_maxDuration_limitGasOut => 'fles leeg';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => 'minimumgas';

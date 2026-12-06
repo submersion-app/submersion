@@ -18954,7 +18954,7 @@
   "divePlanner_maxDuration_unknown": "Voor de maximale duur hebben de flessen een vuldruk en een volume nodig",
   "divePlanner_maxDuration_failed": "De maximale duur kon niet worden berekend",
   "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
-  "divePlanner_maxDuration_limitGasOut": "leeg",
+  "divePlanner_maxDuration_limitGasOut": "fles leeg",
   "divePlanner_maxDuration_limitMinGas": "minimumgas",
   "divePlanner_maxDuration_limitTurn": "keerdruk",
   "divePlanner_maxDuration_limitReserve": "reserve",

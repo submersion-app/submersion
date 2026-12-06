@@ -39272,7 +39272,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => '空';
+  String get divePlanner_maxDuration_limitGasOut => 'シリンダー空';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => 'ミニマムガス';

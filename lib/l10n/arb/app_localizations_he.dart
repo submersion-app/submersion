@@ -40077,7 +40077,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => 'ריק';
+  String get divePlanner_maxDuration_limitGasOut => 'המיכל ריק';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => 'גז מינימלי';

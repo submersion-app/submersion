@@ -41169,7 +41169,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => 'vide';
+  String get divePlanner_maxDuration_limitGasOut => 'bouteille vide';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => 'gaz minimum';

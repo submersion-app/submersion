@@ -12000,7 +12000,7 @@
   "divePlanner_maxDuration_unknown": "最大時間にはシリンダーの充填圧と容量が必要です",
   "divePlanner_maxDuration_failed": "最大時間を計算できませんでした",
   "divePlanner_maxDuration_limitOn": "{limit}、{cylinder}",
-  "divePlanner_maxDuration_limitGasOut": "空",
+  "divePlanner_maxDuration_limitGasOut": "シリンダー空",
   "divePlanner_maxDuration_limitMinGas": "ミニマムガス",
   "divePlanner_maxDuration_limitTurn": "ターンプレッシャー",
   "divePlanner_maxDuration_limitReserve": "リザーブ",

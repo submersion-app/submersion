@@ -41666,7 +41666,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_maxDuration_limitGasOut => 'فارغة';
+  String get divePlanner_maxDuration_limitGasOut => 'الأسطوانة فارغة';
 
   @override
   String get divePlanner_maxDuration_limitMinGas => 'الحد الأدنى للغاز';

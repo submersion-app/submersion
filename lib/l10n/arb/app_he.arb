@@ -18954,7 +18954,7 @@
   "divePlanner_maxDuration_unknown": "משך הזמן המרבי דורש לחץ התחלתי ונפח במיכלים",
   "divePlanner_maxDuration_failed": "לא ניתן היה לחשב את משך הזמן המרבי",
   "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
-  "divePlanner_maxDuration_limitGasOut": "ריק",
+  "divePlanner_maxDuration_limitGasOut": "המיכל ריק",
   "divePlanner_maxDuration_limitMinGas": "גז מינימלי",
   "divePlanner_maxDuration_limitTurn": "לחץ חזרה",
   "divePlanner_maxDuration_limitReserve": "רזרבה",
