@@ -15,6 +15,7 @@ import 'package:submersion/features/species_id/domain/services/species_crops.dar
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 
 final _log = LoggerService.forClass(SpeciesCropSheet);
 
@@ -97,14 +98,19 @@ Future<void> openSuggestionCrops(
   required MediaItem item,
   required SpeciesSuggestion suggestion,
   ValueChanged<Duration>? onMoment,
-}) {
+}) async {
   final candidate = suggestion.top.candidate;
+  // Read here, where nothing may have watched them yet (issue #5448).
+  final names = await ref
+      .read(packNamesProvider.future)
+      .catchError((Object _) => PackNames.empty);
+  if (!context.mounted) return;
   return _openCrops(
     context,
     ref,
     item: item,
     subject: CropSubject(
-      name: candidateDisplayName(context.l10n, candidate),
+      name: candidateDisplayName(context.l10n, candidate, names),
       scientificName: candidate.scientificName,
       suggested: true,
     ),
