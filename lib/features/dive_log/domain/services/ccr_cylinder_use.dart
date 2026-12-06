@@ -27,6 +27,8 @@ class CcrCylinderUse {
     required this.tankId,
     this.loopLiters = 0,
     this.loopRate,
+    this.loopBar = 0,
+    this.loopBarRate,
     this.bailoutBar = 0,
     this.bailoutLiters = 0,
     this.bailoutWindows = const [],
@@ -40,6 +42,16 @@ class CcrCylinderUse {
   /// [loopLiters] per minute of the dive's loop time, in L/min. Null when
   /// there is no loop gas or no loop time.
   final double? loopRate;
+
+  /// Pressure lost on the loop, in bar; 0 when none. Known whether or not
+  /// the cylinder's size is, so a cylinder logged without one still has a
+  /// rate (issue #1908).
+  final double loopBar;
+
+  /// [loopBar] per minute of the dive's loop time, in bar/min, with no depth
+  /// correction (as [loopRate]). Null when there is no loop gas or no loop
+  /// time.
+  final double? loopBarRate;
 
   /// Pressure lost after a bailout, in bar, summed over the stretches this
   /// cylinder was breathed; 0 when none.
@@ -242,10 +254,13 @@ CcrCylinderUse _cylinderUse({
     }
   }
 
-  final loopBar = _totalBar(loopDrops);
-  if (!_isMarkedLoopGas(tank) && loopBar <= kMinUnmarkedLoopDropBar) {
+  if (!_isMarkedLoopGas(tank) &&
+      _totalBar(loopDrops) <= kMinUnmarkedLoopDropBar) {
     loopDrops = const [];
   }
+  // After the minimum drop, so a cylinder that only cooled has no rate here
+  // either.
+  final loopBar = _totalBar(loopDrops);
 
   final volume = consumptionVolume(tank, tanks);
   double litersOf(List<_Drop> drops) {
@@ -269,6 +284,8 @@ CcrCylinderUse _cylinderUse({
     tankId: tank.id,
     loopLiters: loopLiters,
     loopRate: _perMinute(loopLiters, loopSeconds),
+    loopBar: loopBar,
+    loopBarRate: _perMinute(loopBar, loopSeconds),
     bailoutBar: _totalBar(bailoutDrops),
     bailoutLiters: litersOf(bailoutDrops),
     bailoutWindows: bailoutWindows,
@@ -317,8 +334,8 @@ List<_Drop> _dropsAcross(
 double _totalBar(List<_Drop> drops) =>
     drops.fold(0.0, (total, drop) => total + drop.from - drop.to);
 
-double? _perMinute(double liters, int seconds) =>
-    liters > 0 && seconds > 0 ? liters / (seconds / 60) : null;
+double? _perMinute(double amount, int seconds) =>
+    amount > 0 && seconds > 0 ? amount / (seconds / 60) : null;
 
 /// Whether the timeline reads [tank] as loop gas, an untagged cylinder
 /// included (see [ccrCylinderRole]).
