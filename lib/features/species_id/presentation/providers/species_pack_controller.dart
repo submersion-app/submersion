@@ -152,8 +152,16 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         published != null &&
         installed.manifest.adoptableFrom(published, engine: engineName)) {
       try {
-        installed = await store.adoptManifest(installed, published);
+        final names = await _downloadNewNames(installed, published);
+        installed = await store.adoptManifest(
+          installed,
+          published,
+          names: names,
+        );
         ref.invalidate(installedSpeciesPackProvider);
+      } on PackDownloadException catch (e) {
+        // Taken at the next check: the names file is all it would download.
+        _log.warning('Could not download the pack names', error: e);
       } on FileSystemException catch (e) {
         _log.warning('Could not take the republished model manifest', error: e);
       }
@@ -184,6 +192,28 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         resumable: await _hasPartial(published.packVersion),
       );
     }
+  }
+
+  /// The names file [published] lists, downloaded and verified beside
+  /// [installed] when it is not the one installed (issue #5448); null when
+  /// there is nothing new to download.
+  Future<File?> _downloadNewNames(
+    InstalledPack installed,
+    SpeciesPackManifest published,
+  ) async {
+    final entry = published.namesEntry;
+    if (entry == null || entry == installed.manifest.namesEntry) return null;
+    final dest = File(
+      ref.read(speciesPackStoreProvider).namesDownloadPath(installed),
+    );
+    await ref
+        .read(speciesPackDownloaderProvider)
+        .downloadFile(
+          url: ref.read(speciesPackManifestClientProvider).fileUrl(entry),
+          file: entry,
+          dest: dest,
+        );
+    return dest;
   }
 
   /// Downloads every file of the published pack for this device, then

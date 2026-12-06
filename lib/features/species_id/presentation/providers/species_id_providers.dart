@@ -24,6 +24,7 @@ import 'package:submersion/features/settings/presentation/providers/serial_prefe
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/engines/platform_vision_engine.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_crop_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
@@ -74,6 +75,18 @@ final speciesPackStoreProvider = Provider<SpeciesPackStore>((ref) {
 final installedSpeciesPackProvider = FutureProvider<InstalledPack?>(
   (ref) => ref.watch(speciesPackStoreProvider).installed(),
 );
+
+/// The installed pack's names in the app's other languages (issue #5448),
+/// none without a pack or without a names file.
+final packNamesProvider = FutureProvider<PackNames>((ref) async {
+  final pack = await ref.watch(installedSpeciesPackProvider.future);
+  if (pack == null) return PackNames.empty;
+  return ref.watch(speciesPackStoreProvider).readNames(pack);
+});
+
+/// [packNamesProvider] for a widget: none until they are read.
+PackNames packNamesNow(WidgetRef ref) =>
+    ref.watch(packNamesProvider).value ?? PackNames.empty;
 
 /// Whether a photo is analysed when it is opened in the viewer. Per device,
 /// on by default.

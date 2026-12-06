@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_downloader.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
@@ -59,7 +60,7 @@ class _Downloader extends SpeciesPackDownloader {
 }
 
 class _Store extends SpeciesPackStore {
-  _Store(String root) : super(supportPath: () async => root, engine: 'coreml');
+  _Store(this.base) : super(supportPath: () async => base, engine: 'coreml');
 
   InstalledPack? current;
   var installs = 0;
@@ -87,12 +88,28 @@ class _Store extends SpeciesPackStore {
     );
   }
 
+  /// The names file each adoption moved in, null where it had none.
+  final adoptedNames = <String?>[];
+  PackNames names = PackNames.empty;
+
+  @override
+  String namesDownloadPath(InstalledPack pack) =>
+      p.join(base, 'names.json.download');
+
+  final String base;
+
+  @override
+  Future<PackNames> readNames(InstalledPack pack) async =>
+      pack.manifest.namesEntry == null ? PackNames.empty : names;
+
   @override
   Future<InstalledPack> adoptManifest(
     InstalledPack pack,
-    SpeciesPackManifest manifest,
-  ) async {
+    SpeciesPackManifest manifest, {
+    File? names,
+  }) async {
     adopted++;
+    adoptedNames.add(names?.path);
     return current = InstalledPack(
       manifest: manifest,
       directory: pack.directory,
@@ -534,6 +551,74 @@ void main() {
       expect(store.adopted, 1);
       expect(downloader.calls, downloads);
       expect((state() as PackInstalled).updateBytes, isNull);
+    });
+
+    // Issue #5448: names reach a device that has the pack without the pack.
+    group('that only adds names', () {
+      SpeciesPackManifest withNames() => SpeciesPackManifest.parse(
+        manifestJson((m) {
+          (m['naming']! as Map<String, Object?>)['provisional'] = false;
+          (m['files']! as List).add({
+            'name': SpeciesPackManifest.namesFile,
+            'engine': SpeciesPackManifest.sharedEngine,
+            'size': 9,
+            'sha256': 'd' * 64,
+          });
+        }),
+      );
+
+      test('downloads the names file alone and takes the manifest', () async {
+        client.manifest = measured();
+        await controller().refresh();
+        await controller().download();
+        await container.read(installedSpeciesPackProvider.future);
+        downloader.downloaded.clear();
+        store.names = const PackNames({
+          2: {'de': 'Braunes Schwalbenschwanz'},
+        });
+        client.manifest = withNames();
+
+        await controller().refresh();
+
+        expect(downloader.downloaded, [SpeciesPackManifest.namesFile]);
+        expect(store.adopted, 1);
+        expect(store.adoptedNames.single, endsWith('names.json.download'));
+        expect((state() as PackInstalled).updateBytes, isNull);
+        final names = await container.read(packNamesProvider.future);
+        expect(names.nameFor(2, 'de'), 'Braunes Schwalbenschwanz');
+      });
+
+      test('a failed names download leaves the old manifest', () async {
+        client.manifest = measured();
+        await controller().refresh();
+        await controller().download();
+        downloader.failure = const PackDownloadException(
+          PackDownloadFailure.network,
+        );
+        client.manifest = withNames();
+
+        await controller().refresh();
+
+        expect(store.adopted, 0);
+        expect(store.current!.manifest.namesEntry, isNull);
+        expect(state(), isA<PackInstalled>());
+      });
+
+      test('names already installed are not downloaded again', () async {
+        client.manifest = withNames();
+        await controller().refresh();
+        await controller().download();
+        downloader.downloaded.clear();
+
+        await controller().refresh();
+
+        expect(downloader.downloaded, isEmpty);
+        expect(store.adopted, 0);
+      });
+    });
+
+    test('without a pack there are no names', () async {
+      expect(await container.read(packNamesProvider.future), PackNames.empty);
     });
 
     test('that changes a bar is not taken', () async {
