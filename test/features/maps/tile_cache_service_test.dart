@@ -147,14 +147,19 @@ void main() {
       expect(timeouts.idleTimeout, TileCacheService.tileIdleTimeout);
     });
 
-    test('an uninitialized cache hands maps no provider', () {
-      // Every map passes this straight to TileLayer.tileProvider, where null
-      // means flutter_map's own network provider: a cache that failed to
-      // start must still leave the maps working.
-      expect(
-        TileCacheService.instance.tileProviderFor(urlTemplate: osm),
-        isNull,
+    test('an uninitialized cache hands maps a network provider', () {
+      // A cache that failed to start, and every map on the web, must still
+      // leave the maps working, uncached.
+      final provider = TileCacheService.instance.tileProviderFor(
+        urlTemplate: osm,
       );
+
+      expect(provider, isA<NetworkTileProvider>());
+      // Two maps showing the same tile share one load through the
+      // ImageCache. An aborting provider cancels it when one map drops the
+      // tile, and the other is handed a transparent tile as a success: no
+      // error, no retry, a blank hole for good (issue #5442).
+      expect((provider as NetworkTileProvider).abortObsoleteRequests, isFalse);
     });
 
     test('a different loading strategy is a different cache key', () {

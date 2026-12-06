@@ -19,6 +19,18 @@ two things together left a hole there permanently:
    `EvictErrorTileStrategy.none`, and even an evicting strategy only drops an
    error tile once it leaves the view. A still map never asks for it again.
 
+3. **Aborted shared loads turn into transparent tiles** (found while
+   testing on the web, with the demo logbook). Without the tile cache (the
+   web, or a cache that failed to start) maps used flutter_map's default
+   `NetworkTileProvider`, which aborts a tile's request once the layer drops
+   the tile. Two postcards whose first site is the same request the same
+   tiles for their initial camera and share each load through the
+   ImageCache (the image providers compare equal by URL). When one map's
+   camera fit drops a tile, the abort ends the shared load, and flutter_map
+   hands every listener a transparent tile as a success: the other map
+   draws nothing there, logs no error and never retries. Two of the five
+   demo postcards stayed entirely blue this way.
+
 ## Change
 
 - **Deadlines** (`tile_cache_service.dart`): each per-template client is a
@@ -31,6 +43,11 @@ two things together left a hole there permanently:
   basemap and labels layers pass `TileLoadRetrier.onTileError` as
   `errorTileCallback`. A failed tile is evicted from the ImageCache and
   loaded again in place after 2 s, 6 s and 15 s, then given up on.
+- **No aborts** (`TileCacheService.tileProviderFor`): without the cache it
+  now returns a `NetworkTileProvider` with `abortObsoleteRequests: false`
+  over the same client with deadlines, instead of null (flutter_map's
+  aborting default). This also covers the chart overlays and the geofence
+  map, which use the same method.
 - **Moving maps** also get `EvictErrorTileStrategy.notVisibleRespectMargin`,
   so a tile still failed after the retries is asked for afresh when the user
   pans it out of view and back.
@@ -49,6 +66,7 @@ two things together left a hole there permanently:
 | Which errors to retry | All but a 4xx refusal (408 excepted) | Every error alike | A 404/403 answers the same again, and a 429 means the server limits the client: three more requests per tile would press it harder. |
 | A map style switch | The attempt count belongs to the tile's image provider; a pending retry for the old provider is dropped | Count per tile only | flutter_map reloads the same `TileImage` through a new provider; a tile that used its retries offline would otherwise get none under the new style, and an old timer would reload a tile that already loaded. |
 | Abort a timed-out request | Not in this change | Abort through `cancelLoading` or an abortable request | `TimeoutHttpClient` abandons rather than aborts, as it does for every caller; the OS ends the socket. Worth its own change to `TimeoutHttpClient` if it shows up. |
+| Aborted shared loads | Never abort (`abortObsoleteRequests: false`) | Give each map its own provider key; patch flutter_map | The abort is what poisons a shared load. A request for a tile already off screen finishes and fills the cache, which the FMTC provider on native platforms has always done anyway (it does not support cancelling). |
 | Chart overlays (NOAA, seamarks) | Unchanged | Same retry | Transparent overlays leave no visible hole when a tile is missing; the basemap is what reads as broken. |
 
 ## Stress test

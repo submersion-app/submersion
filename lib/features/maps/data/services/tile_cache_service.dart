@@ -379,14 +379,22 @@ class TileCacheService {
     // coverage:ignore-end
   }
 
-  /// The browse provider for [urlTemplate], or null until [initialize] has
-  /// succeeded.
+  /// The provider a map hands to `TileLayer.tileProvider`: the caching
+  /// browse provider once [initialize] has succeeded, otherwise a plain
+  /// network provider, so a cache that failed to start, and every map on the
+  /// web, still works, just uncached.
   ///
-  /// This is what a map hands to `TileLayer.tileProvider`: null there means
-  /// flutter_map's own network provider, so a cache that failed to start
-  /// leaves the maps working, just uncached.
-  FMTCTileProvider? tileProviderFor({required String urlTemplate}) =>
-      isInitialized ? getTileProvider(urlTemplate: urlTemplate) : null;
+  /// The network provider never aborts a request (issue #5442). Two maps
+  /// showing the same tile share one load through the ImageCache; flutter_map
+  /// aborts it when one map drops the tile and hands the other a transparent
+  /// tile as a success, so that map keeps a blank hole with no error to
+  /// retry. It uses the same client with deadlines as the cache.
+  TileProvider tileProviderFor({required String urlTemplate}) => isInitialized
+      ? getTileProvider(urlTemplate: urlTemplate)
+      : NetworkTileProvider(
+          httpClient: _httpClientFor(urlTemplate),
+          abortObsoleteRequests: false,
+        );
 
   /// One HTTP client per tile URL template, shared by every provider this
   /// service builds for that template.
