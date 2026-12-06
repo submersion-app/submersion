@@ -207,6 +207,17 @@ void main() {
     expect(b.documents, isNull);
   });
 
+  testWidgets('without the medical feed, the Documents light still warns', (
+    tester,
+  ) async {
+    // The clearance feed is loading or failed: the documents chip keeps the
+    // diver's own expired clearance so the lapse is never silenced.
+    final own = _clearance(expiresInDays: -1);
+    final b = await _build(tester, _gauges(attention: [own]));
+    expect(b.medical, isNull);
+    expect(b.documents!.tone, HomeLightTone.alert);
+  });
+
   testWidgets("a buddy's clearance stays in the Documents light", (
     tester,
   ) async {

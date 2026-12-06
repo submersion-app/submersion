@@ -322,11 +322,14 @@ List<HomeStatusLight> buildHomeStatusLights(
   // Documents (issue #2613). An expired medical clearance is hardened like
   // insurance; everything else follows the hide. The diver's own clearances
   // speak through the Medical light (issue #4994), so they are left out here
-  // and never warn twice; a buddy's stays.
+  // and never warn twice; a buddy's stays. Until the Medical light has its
+  // clearance (loading, or its query failed) they stay here, so a lapse is
+  // never silenced.
+  final medicalSpeaks = g.medicalClearance != null;
   final docsShown = shown(HomeChipType.documents);
   final docs = [
     for (final e in g.attentionDocuments)
-      if (!_isOwnClearance(e.$1) &&
+      if (!(medicalSpeaks && _isOwnClearance(e.$1)) &&
           (docsShown ||
               (e.$1.type == DocumentType.medicalClearance &&
                   e.$2.kind == DocumentExpiryKind.expired)))

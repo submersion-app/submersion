@@ -64,6 +64,10 @@ List<Document> withoutSupersededClearances(List<Document> documents) {
 /// diver's clearances carries a date, the most recently created one stands
 /// in, so a clearance recorded without dates is still one tap away. Null
 /// when the diver has no clearance.
+///
+/// [documents] are one diver's (DocumentRepository.
+/// getMedicalClearancesForDiver): the pick is per holder, so a mix of
+/// divers would return an arbitrary one of theirs.
 Document? ownCurrentClearance(Iterable<Document> documents) {
   final own = [
     for (final d in documents)
