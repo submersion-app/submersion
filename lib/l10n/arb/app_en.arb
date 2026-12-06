@@ -18458,6 +18458,8 @@
   "settings_data_sync_status_off": "Only on this device",
   "settings_data_sync_status_synced": "Synced {when}",
   "@settings_data_sync_status_synced": {"placeholders": {"when": {"type": "String"}}},
+  "settings_data_sync_lastSynced": "Last synced {when}",
+  "@settings_data_sync_lastSynced": {"placeholders": {"when": {"type": "String"}}},
   "settings_data_sync_status_folder": "Kept in step by your folder's sync service",
   "settings_data_backups_status_plain": "Backed up {when}",
   "@settings_data_backups_status_plain": {"placeholders": {"when": {"type": "String"}}},

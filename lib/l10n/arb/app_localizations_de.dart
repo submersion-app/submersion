@@ -31497,6 +31497,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Zuletzt synchronisiert $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'Wird vom Sync-Dienst deines Ordners abgeglichen';
 

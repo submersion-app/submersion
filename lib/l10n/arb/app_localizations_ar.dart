@@ -31934,6 +31934,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'آخر مزامنة: $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'تُبقيها خدمة المزامنة الخاصة بمجلدك محدّثة';
 

@@ -8981,6 +8981,7 @@
   "settings_data_backups_status_folder": "Backup {when}, cópia na sua pasta de backups",
   "settings_data_sync_status_off": "Apenas neste dispositivo",
   "settings_data_sync_status_synced": "Sincronizado {when}",
+  "settings_data_sync_lastSynced": "Última sincronização: {when}",
   "settings_data_sync_status_folder": "Mantido em dia pelo serviço de sincronização da sua pasta",
   "settings_data_backups_status_plain": "Backup {when}",
   "settings_data_setUpFeature": "Configurar {feature}",

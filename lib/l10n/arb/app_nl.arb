@@ -8981,6 +8981,7 @@
   "settings_data_backups_status_folder": "Back-up {when}, kopie in je back-upmap",
   "settings_data_sync_status_off": "Alleen op dit apparaat",
   "settings_data_sync_status_synced": "Gesynchroniseerd {when}",
+  "settings_data_sync_lastSynced": "Laatst gesynchroniseerd {when}",
   "settings_data_sync_status_folder": "Bijgehouden door de synchronisatiedienst van je map",
   "settings_data_backups_status_plain": "Back-up {when}",
   "settings_data_setUpFeature": "{feature} instellen",

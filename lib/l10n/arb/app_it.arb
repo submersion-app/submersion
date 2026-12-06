@@ -8700,6 +8700,7 @@
   "settings_data_backups_status_folder": "Backup {when}, copia nella tua cartella di backup",
   "settings_data_sync_status_off": "Solo su questo dispositivo",
   "settings_data_sync_status_synced": "Sincronizzato {when}",
+  "settings_data_sync_lastSynced": "Ultima sincronizzazione: {when}",
   "settings_data_sync_status_folder": "Mantenuto allineato dal servizio di sincronizzazione della tua cartella",
   "settings_data_backups_status_plain": "Backup {when}",
   "settings_data_setUpFeature": "Configura {feature}",

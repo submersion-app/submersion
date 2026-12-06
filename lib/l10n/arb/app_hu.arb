@@ -8700,6 +8700,7 @@
   "settings_data_backups_status_folder": "Mentve {when}, másolat a mentési mappádban",
   "settings_data_sync_status_off": "Csak ezen az eszközön",
   "settings_data_sync_status_synced": "Szinkronizálva {when}",
+  "settings_data_sync_lastSynced": "Utolsó szinkronizálás: {when}",
   "settings_data_sync_status_folder": "A mappád szinkronizálási szolgáltatása tartja naprakészen",
   "settings_data_backups_status_plain": "Mentve {when}",
   "settings_data_setUpFeature": "{feature} beállítása",

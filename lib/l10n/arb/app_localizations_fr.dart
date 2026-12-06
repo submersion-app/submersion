@@ -31628,6 +31628,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Dernière synchronisation : $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'Tenu à jour par le service de synchronisation de votre dossier';
 

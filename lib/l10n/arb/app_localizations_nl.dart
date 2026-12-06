@@ -31370,6 +31370,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Laatst gesynchroniseerd $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'Bijgehouden door de synchronisatiedienst van je map';
 

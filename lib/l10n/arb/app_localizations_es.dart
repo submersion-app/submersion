@@ -31579,6 +31579,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Última sincronización: $when';
+  }
+
+  @override
   String get settings_data_sync_status_folder =>
       'La mantiene al día el servicio de sincronización de tu carpeta';
 

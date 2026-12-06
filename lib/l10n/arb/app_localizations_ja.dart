@@ -30182,6 +30182,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return '最終同期：$when';
+  }
+
+  @override
   String get settings_data_sync_status_folder => 'フォルダーの同期サービスで同期しています';
 
   @override

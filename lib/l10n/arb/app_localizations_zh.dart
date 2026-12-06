@@ -29728,6 +29728,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settings_data_sync_lastSynced(String when) {
+    return '上次同步：$when';
+  }
+
+  @override
   String get settings_data_sync_status_folder => '由您文件夹的同步服务保持同步';
 
   @override
