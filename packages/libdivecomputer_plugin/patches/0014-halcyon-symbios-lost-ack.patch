@@ -1,0 +1,41 @@
+diff --git a/src/halcyon_symbios.c b/src/halcyon_symbios.c
+index edad290..a79c778 100644
+--- a/src/halcyon_symbios.c
++++ b/src/halcyon_symbios.c
+@@ -289,6 +289,7 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 
+ 	unsigned int counter = 1;
+ 	unsigned int nbytes = 0;
++	unsigned int nduplicates = 0; /* Submersion patch (Symbios lost ACK) */
+ 	while (1) {
+ 		// Receive the data block.
+ 		unsigned int len = 0;
+@@ -345,6 +346,28 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 		// Verify the sequence number.
+ 		unsigned int id = array_uint16_le (payload);
+ 		unsigned int seqnum = id & 0x7FFF;
++
++		/* Submersion patch (Symbios lost ACK): a copy of the previous
++		 * block means the device never got the ACK for it, so the NAK
++		 * made it send that block again instead of the next one. Drop
++		 * the copy and repeat the ACK. */
++		if (nbytes != 0 && seqnum == ((counter - 1) & 0x7FFF)) {
++			if (nduplicates++ >= MAXRETRIES) {
++				ERROR (abstract->context, "Reached the maximum number of retries.");
++				status = DC_STATUS_PROTOCOL;
++				goto error_exit;
++			}
++
++			WARNING (abstract->context, "Received block %04x again; repeating its ACK.", seqnum);
++			status = halcyon_symbios_send (device, ACK, NULL, 0);
++			if (status != DC_STATUS_SUCCESS) {
++				ERROR (abstract->context, "Failed to send the ACK.");
++				goto error_exit;
++			}
++			continue;
++		}
++		nduplicates = 0;
++
+ 		if (seqnum != counter) {
+ 			ERROR (abstract->context, "Unexpected block sequence number (%04x %04x).", seqnum, counter);
+ 			status = DC_STATUS_PROTOCOL;

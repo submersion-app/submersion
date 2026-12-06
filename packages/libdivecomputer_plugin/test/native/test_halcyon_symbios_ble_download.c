@@ -6,6 +6,10 @@
 // (status, logbook and dive requests, ACK to advance, NAK to re-send the
 // current block) and can lose one block, deliver it late, or go silent.
 //
+// Issue #5276: the device can also lose an ACK. It then never sends the next
+// block, and the NAK that follows the timeout makes it re-send the block the
+// driver already has, which the driver used to reject as out of sequence.
+//
 // Every check here is an assert, so a build that defines NDEBUG would pass
 // without checking anything.
 #undef NDEBUG
@@ -27,7 +31,14 @@
 #define CMD_ACK 0x06
 #define CMD_NAK 0x15
 
-typedef enum { FAULT_NONE, FAULT_LOST, FAULT_LATE, FAULT_SILENT } fault_t;
+typedef enum {
+    FAULT_NONE,
+    FAULT_LOST,
+    FAULT_LATE,
+    FAULT_SILENT,
+    FAULT_ACK_LOST,
+    FAULT_ACK_DEAF,  // every ACK from fault_after_seq on is lost
+} fault_t;
 
 typedef struct {
     // Notifications waiting to be read, one packet each.
@@ -46,7 +57,8 @@ typedef struct {
     int streaming;
 
     // The fault hits the block that answers the ACK of block fault_after_seq
-    // in file fault_file (0 is the logbook, 1 the first dive).
+    // in file fault_file (0 is the logbook, 1 the first dive). FAULT_ACK_LOST
+    // drops that ACK itself, so the device stays on block fault_after_seq.
     fault_t fault;
     int fault_file;
     unsigned int fault_after_seq;
@@ -211,6 +223,13 @@ static int fake_write(void *userdata, const void *data, size_t size,
         break;
     case CMD_ACK:
         if (!io->streaming) break;
+        if ((io->fault == FAULT_ACK_LOST || io->fault == FAULT_ACK_DEAF) &&
+            (!io->fault_done || io->fault == FAULT_ACK_DEAF) &&
+            io->files_started - 1 == io->fault_file &&
+            io->seq == io->fault_after_seq) {
+            io->fault_done = 1;
+            break;  // the ACK never reaches the firmware
+        }
         if (io->offset + io->block_bytes >= io->file_size) {
             io->streaming = 0;
             io->files_completed++;
@@ -373,6 +392,44 @@ static void test_silent_device_still_fails_after_the_retries(void) {
     printf("PASS: test_silent_device_still_fails_after_the_retries\n");
 }
 
+// The reporter's trace: the ACK of block 0x7d was lost, the read timed out,
+// and the NAK brought back block 0x7d instead of 0x7e.
+static void test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_ACK_LOST, 0, 1);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 1));
+    assert(rc == LIBDC_STATUS_SUCCESS);
+    assert(io.files_completed == 1);
+    assert(io.naks == 1);
+    assert(io.timeouts == 1);
+    assert(strstr(io.trace, "TSPN") != NULL);
+    printf("PASS: test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate\n");
+}
+
+static void test_lost_dive_ack_takes_the_resent_block_as_a_duplicate(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_ACK_LOST, 1, 2);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 2));
+    assert(rc == LIBDC_STATUS_SUCCESS);
+    assert(io.files_started == 2);
+    assert(io.files_completed == 2);
+    assert(io.naks == 1);
+    printf("PASS: test_lost_dive_ack_takes_the_resent_block_as_a_duplicate\n");
+}
+
+// The copy is only accepted a bounded number of times: a device that never
+// takes an ACK still fails instead of looping forever.
+static void test_device_that_drops_every_ack_still_fails(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_ACK_DEAF, 0, 1);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 1));
+    assert(rc == LIBDC_STATUS_PROTOCOL);
+    assert(io.files_completed == 0);
+    assert(io.naks == 4);
+    assert(io.timeouts == 4);
+    printf("PASS: test_device_that_drops_every_ack_still_fails\n");
+}
+
 int main(void) {
     build_fixtures();
     test_clean_transfer_uses_a_five_second_timeout();
@@ -380,6 +437,9 @@ int main(void) {
     test_lost_dive_block_is_requested_again();
     test_late_block_is_purged_before_the_nak();
     test_silent_device_still_fails_after_the_retries();
+    test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate();
+    test_lost_dive_ack_takes_the_resent_block_as_a_duplicate();
+    test_device_that_drops_every_ack_still_fails();
     printf("All Halcyon Symbios BLE download tests passed.\n");
     return 0;
 }
