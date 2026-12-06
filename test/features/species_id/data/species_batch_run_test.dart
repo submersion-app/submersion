@@ -614,6 +614,35 @@ void main() {
       expect(s.divesDone, 2);
     });
 
+    test('a card run that ended before the video step is not replaced by '
+        'it', () async {
+      media = {
+        ...media,
+        'd4': [item('e1', 'd4')],
+      };
+      gate = Completer<void>();
+      batch.start(
+        SpeciesBatchPlan(dives: [planned('d1'), planned('d3'), planned('d4')]),
+      );
+      await pumpEventQueue();
+      gate!.complete();
+      gate = Completer<void>();
+      await pumpEventQueue();
+      expect(asked.last, 'c1');
+      // The diver starts d1 from its card while d3's photo is looked at: it
+      // runs whole before d4's step, and has ended by d1's video step.
+      unawaited(runs.start('d1'));
+      gate!.complete();
+      gate = null;
+      await batch.done;
+
+      expect(asked, ['a1', 'c1', 'a1', 'av', 'e1']);
+      final s = batch.state!;
+      expect(s.itemsDone, s.itemsPlanned);
+      expect(s.divesDone, 3);
+      expect(s.phase, SpeciesBatchPhase.finished);
+    });
+
     test('keeps the steps for a restart, which carries on in the same '
         'pass', () async {
       batch.start(
