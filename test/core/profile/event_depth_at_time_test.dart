@@ -33,6 +33,16 @@ void main() {
     expect(at(const [(300, 20.0), (100, 5.0)], 300), 20.0);
   });
 
+  test('an event between unsorted samples is interpolated by time', () {
+    expect(at(const [(1200, 10.0), (0, 0.0), (600, 30.0)], 300), 15.0);
+    expect(at(const [(600, 30.0), (1200, 10.0), (0, 0.0)], 900), 20.0);
+  });
+
+  test('an event past either end of unsorted samples takes the nearest', () {
+    expect(at(const [(120, 8.0), (60, 5.0)], 10), 5.0);
+    expect(at(const [(120, 8.0), (60, 5.0)], 200), 8.0);
+  });
+
   test('an event past either end takes the nearest sample', () {
     expect(at(profile, 1500), 10.0);
     expect(at(const [(60, 5.0), (120, 8.0)], 10), 5.0);

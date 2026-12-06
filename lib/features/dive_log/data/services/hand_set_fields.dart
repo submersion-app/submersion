@@ -230,8 +230,10 @@ class HandSetChange extends HandSetReviewChange {
 /// [replace].
 ///
 /// [replace] holds the changes the diver chose the parse for, as a preview
-/// showed them. One whose stored value has changed since (a sync, another
-/// edit) is kept: the diver never saw the value it would now replace.
+/// showed them. One is kept when either side has moved since: the stored
+/// value (a sync, another edit), or the value [parse] would write (a parse
+/// that no longer reads as the preview did). The diver chose the value they
+/// saw, never another.
 ///
 /// [kept] lists, in [HandSetField] order, each kept field the parse would
 /// have changed: what the preview offers and the bulk re-parse counts. A
@@ -245,9 +247,12 @@ class HandSetChange extends HandSetReviewChange {
   final keys = HandSetMarks.decode(stored.handSetFields);
   final marked = HandSetMarks.fieldsOf(keys);
   if (marked.isEmpty) return (companion: parse, kept: const []);
+  final written = stored.copyWithCompanion(parse);
   final replacing = {
     for (final change in replace)
-      if (change.field.valueIn(stored) == change.storedValue) change.field,
+      if (change.field.valueIn(stored) == change.storedValue &&
+          change.field.valueIn(written) == change.parsedValue)
+        change.field,
   };
 
   // In HandSetField order, the marked fields this write leaves as stored.
@@ -255,7 +260,6 @@ class HandSetChange extends HandSetReviewChange {
     for (final field in HandSetField.values)
       if (marked.contains(field) && !replacing.contains(field)) field,
   ];
-  final written = stored.copyWithCompanion(parse);
   final kept = [
     for (final field in keeping)
       if (field.valueIn(stored) != field.valueIn(written))

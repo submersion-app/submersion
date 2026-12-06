@@ -10,15 +10,17 @@ double? eventDepthAtTime<T>(
 }) {
   if (points.isEmpty) return null;
 
-  // Find the two bracketing points
+  // The nearest points either side by time, not by list order: a profile
+  // read in any order brackets the event the same way.
   T? before;
   T? after;
 
   for (final point in points) {
-    if (time(point) <= timestamp) {
+    final t = time(point);
+    if (t <= timestamp && (before == null || t > time(before))) {
       before = point;
     }
-    if (time(point) >= timestamp && after == null) {
+    if (t >= timestamp && (after == null || t < time(after))) {
       after = point;
     }
   }

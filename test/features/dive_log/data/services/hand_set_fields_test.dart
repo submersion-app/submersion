@@ -230,6 +230,26 @@ void main() {
       },
     );
 
+    test('a replacement the parse no longer reads as shown is kept', () async {
+      // The diver chose the parse's 20 degrees; this parse reads 22, which
+      // they never saw.
+      final stored = await insertDive(handSetFields: '["waterTemp"]');
+      final guarded = keepHandSetFields(
+        parse,
+        stored,
+        replace: const [
+          HandSetChange(
+            field: HandSetField.waterTemp,
+            storedValue: 24.0,
+            parsedValue: 20.0,
+          ),
+        ],
+      );
+      expect(guarded.companion.waterTemp.present, isFalse);
+      expect(guarded.companion.handSetFields.present, isFalse);
+      expect([for (final c in guarded.kept) c.field], [HandSetField.waterTemp]);
+    });
+
     test('every marked field keeps all of its columns', () async {
       final stored = await insertDive(
         handSetFields: HandSetMarks.encode({
