@@ -115,10 +115,27 @@ void main() {
   });
 
   group('states', () {
-    test('a plan already over a limit reports it instead of a maximum', () {
+    test('a segment already too long finds the shorter maximum', () {
+      // 60 minutes at 20 m is past every limit of a single 12 L.
+      final plan = _ocPlan(bottomMinutes: 60);
+      expect(_breachAt(plan, 'bottom', 60), isNotNull);
+      final result = _solver.solve(plan, segmentId: 'bottom');
+      expect(result.status, MaxSegmentDurationStatus.found);
+      final max = result.maxMinutes!;
+      expect(max, lessThan(60));
+      expect(_breachAt(plan, 'bottom', max), isNull);
+      expect(result.limit, _breachAt(plan, 'bottom', max + 1));
+      // The same answer as from a duration within the limit.
+      expect(_solver.solve(_ocPlan(), segmentId: 'bottom').maxMinutes, max);
+    });
+
+    test('a limit broken even at one minute reports it instead of a '
+        'maximum', () {
+      // Filled below the reserve: any breathing breaks it.
       final plan = _ocPlan(
-        tanks: [_backGas.copyWith(volume: 3.0, startPressure: 100)],
+        tanks: [_backGas.copyWith(volume: 3.0, startPressure: 40)],
       );
+      expect(_breachAt(plan, 'bottom', 1), isNotNull);
       final result = _solver.solve(plan, segmentId: 'bottom');
       expect(result.status, MaxSegmentDurationStatus.alreadyExceeded);
       expect(result.maxMinutes, isNull);

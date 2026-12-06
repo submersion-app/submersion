@@ -40799,6 +40799,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'Túl hosszú: max. $minutes perc ($limit)';
+  }
+
+  @override
   String get divePlanner_maxDuration_apply => 'Alkalmaz';
 
   @override

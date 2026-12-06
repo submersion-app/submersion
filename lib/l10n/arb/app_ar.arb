@@ -18945,6 +18945,7 @@
   "divePlanner_segmentEditor_splitAtRate": "استخدام المعدل المُهيأ",
   "divePlanner_segmentEditor_splitAtRateHint": "الانتقال بالمعدل المُهيأ، وبقية المدة كوقت ثبات",
   "divePlanner_maxDuration_found": "الحد الأقصى {minutes} د ({limit})",
+  "divePlanner_maxDuration_tooLong": "طويل جدًا: الحد الأقصى {minutes} د ({limit})",
   "divePlanner_maxDuration_apply": "تطبيق",
   "divePlanner_maxDuration_computing": "جارٍ حساب المدة القصوى…",
   "divePlanner_maxDuration_exceeded": "تم تجاوز حد الغاز بالفعل ({limit})",

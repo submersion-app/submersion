@@ -18945,6 +18945,7 @@
   "divePlanner_segmentEditor_splitAtRate": "使用设定速率",
   "divePlanner_segmentEditor_splitAtRateHint": "以设定速率移动，剩余时间作为停留时间",
   "divePlanner_maxDuration_found": "最长 {minutes} 分钟({limit})",
+  "divePlanner_maxDuration_tooLong": "过长:最长 {minutes} 分钟({limit})",
   "divePlanner_maxDuration_apply": "应用",
   "divePlanner_maxDuration_computing": "正在计算最长时间…",
   "divePlanner_maxDuration_exceeded": "已超出气体限制({limit})",

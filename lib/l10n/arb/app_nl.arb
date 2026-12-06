@@ -18945,6 +18945,7 @@
   "divePlanner_segmentEditor_splitAtRate": "Geconfigureerde snelheid gebruiken",
   "divePlanner_segmentEditor_splitAtRateHint": "Reizen met de geconfigureerde snelheid, de rest van de duur als hangtijd",
   "divePlanner_maxDuration_found": "Max. {minutes} min ({limit})",
+  "divePlanner_maxDuration_tooLong": "Te lang: max. {minutes} min ({limit})",
   "divePlanner_maxDuration_apply": "Toepassen",
   "divePlanner_maxDuration_computing": "Maximale duur wordt berekend…",
   "divePlanner_maxDuration_exceeded": "Gaslimiet al overschreden ({limit})",

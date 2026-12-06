@@ -11991,6 +11991,7 @@
   "divePlanner_segmentEditor_splitAtRate": "設定した速度を使用",
   "divePlanner_segmentEditor_splitAtRateHint": "設定した速度で移動し、残りの時間を滞在時間とします",
   "divePlanner_maxDuration_found": "最大 {minutes} 分({limit})",
+  "divePlanner_maxDuration_tooLong": "長すぎます: 最大 {minutes} 分({limit})",
   "divePlanner_maxDuration_apply": "適用",
   "divePlanner_maxDuration_computing": "最大時間を計算中…",
   "divePlanner_maxDuration_exceeded": "ガスの限界をすでに超えています({limit})",

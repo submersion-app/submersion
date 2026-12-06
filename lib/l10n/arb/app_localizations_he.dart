@@ -40038,6 +40038,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'ארוך מדי: מקס׳ $minutes דק׳ ($limit)';
+  }
+
+  @override
   String get divePlanner_maxDuration_apply => 'החל';
 
   @override

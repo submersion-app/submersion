@@ -104,8 +104,11 @@ The limits are the reserve at the end of the dive, the minimum gas and, if you
 set a turn rule, the turn pressure as you leave the bottom, and on a rebreather
 the reserve in every bailout cylinder. CNS, OTU, ESOT and a new decompression
 obligation do not shorten it; they are listed as a note. On a multi-level dive,
-open the segment you want to extend. If a gas limit is already broken, the
-editor says which one instead.
+open the segment you want to extend. If the duration you entered is already
+too long, the hint turns into a warning with the shorter maximum, *Too long:
+max. 11 min (bailout reserve, Bailout)*, and **Apply** shortens the field to
+it. Only when even one minute breaks a limit, because the limit is broken
+elsewhere in the plan, does the editor just name it.
 
 For a quick start, choose **Quick Plan** from the menu: give a depth (5 to
 40 m, default 18) and a bottom time (up to 120 minutes, default 45), and it

@@ -76,6 +76,44 @@ void main() {
     expect(button.onPressed, isNull);
   });
 
+  testWidgets('a field longer than the maximum warns and applies the '
+      'shorter one', (tester) async {
+    int? applied;
+    await tester.pumpWidget(
+      _harness(
+        const MaxSegmentDuration(
+          status: MaxSegmentDurationStatus.found,
+          maxMinutes: 11,
+          limit: SegmentGasBreach(SegmentGasLimit.bailoutReserve, 'nope'),
+        ),
+        currentMinutes: 13,
+        onApply: (m) => applied = m,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Too long: max. 11 min (bailout reserve, --)'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.warning_amber), findsOneWidget);
+    await tester.tap(find.text('Apply'));
+    expect(applied, 11);
+  });
+
+  testWidgets('a maximum above the field is no warning', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        const MaxSegmentDuration(
+          status: MaxSegmentDurationStatus.found,
+          maxMinutes: 37,
+          limit: SegmentGasBreach(SegmentGasLimit.reserve, 'nope'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.warning_amber), findsNothing);
+  });
+
   testWidgets('lists the notes', (tester) async {
     await tester.pumpWidget(
       _harness(

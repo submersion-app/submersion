@@ -234,9 +234,11 @@ class MaxSegmentDurationSolver {
       reservePressure: resolved.reservePressure,
     );
     if (baseBreach != null) {
-      return MaxSegmentDuration(
-        status: MaxSegmentDurationStatus.alreadyExceeded,
-        limit: baseBreach,
+      return _shorterMaximum(
+        current: current,
+        breach: baseBreach,
+        base: base,
+        probe: probe,
       );
     }
 
@@ -274,6 +276,50 @@ class MaxSegmentDurationSolver {
       if (result.breach != null) {
         high = mid;
         highBreach = result.breach;
+      } else {
+        low = mid;
+        lowOutcome = result.outcome;
+      }
+    }
+    return MaxSegmentDuration(
+      status: MaxSegmentDurationStatus.found,
+      maxMinutes: low,
+      limit: highBreach,
+      notes: _notes(base, lowOutcome),
+    );
+  }
+
+  /// The maximum for a segment whose [current] duration already breaks a
+  /// limit: searched downward from [current], so the editor offers the
+  /// longest duration that fits rather than only the breach. Only when even
+  /// one minute breaks a limit, which then lies elsewhere in the plan, does
+  /// the answer stay [MaxSegmentDurationStatus.alreadyExceeded].
+  MaxSegmentDuration _shorterMaximum({
+    required int current,
+    required SegmentGasBreach breach,
+    required PlanOutcome base,
+    required ({PlanOutcome outcome, SegmentGasBreach? breach}) Function(int)
+    probe,
+  }) {
+    const floor = 1;
+    final atFloor = current > floor ? probe(floor) : null;
+    if (atFloor == null || atFloor.breach != null) {
+      return MaxSegmentDuration(
+        status: MaxSegmentDurationStatus.alreadyExceeded,
+        limit: atFloor?.breach ?? breach,
+      );
+    }
+    // [low] passes, [high] breaks.
+    var low = floor;
+    var lowOutcome = atFloor.outcome;
+    var high = current;
+    var highBreach = breach;
+    while (high - low > 1) {
+      final mid = (low + high) ~/ 2;
+      final result = probe(mid);
+      if (result.breach != null) {
+        high = mid;
+        highBreach = result.breach!;
       } else {
         low = mid;
         lowOutcome = result.outcome;

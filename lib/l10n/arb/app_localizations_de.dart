@@ -40945,6 +40945,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'Zu lang: max. $minutes min ($limit)';
+  }
+
+  @override
   String get divePlanner_maxDuration_apply => 'Übernehmen';
 
   @override

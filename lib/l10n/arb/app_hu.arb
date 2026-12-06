@@ -18945,6 +18945,7 @@
   "divePlanner_segmentEditor_splitAtRate": "Beállított sebesség használata",
   "divePlanner_segmentEditor_splitAtRateHint": "Utazás a beállított sebességgel, a fennmaradó idő tartózkodási időként",
   "divePlanner_maxDuration_found": "Max. {minutes} perc ({limit})",
+  "divePlanner_maxDuration_tooLong": "Túl hosszú: max. {minutes} perc ({limit})",
   "divePlanner_maxDuration_apply": "Alkalmaz",
   "divePlanner_maxDuration_computing": "A maximális időtartam számítása…",
   "divePlanner_maxDuration_exceeded": "A gázhatár már túllépve ({limit})",

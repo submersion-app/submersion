@@ -18945,6 +18945,7 @@
   "divePlanner_segmentEditor_splitAtRate": "Usar a taxa configurada",
   "divePlanner_segmentEditor_splitAtRateHint": "Viaja à taxa configurada, o resto da duração como tempo de permanência",
   "divePlanner_maxDuration_found": "Máx. {minutes} min ({limit})",
+  "divePlanner_maxDuration_tooLong": "Longo demais: máx. {minutes} min ({limit})",
   "divePlanner_maxDuration_apply": "Aplicar",
   "divePlanner_maxDuration_computing": "A calcular a duração máxima…",
   "divePlanner_maxDuration_exceeded": "Limite de gás já ultrapassado ({limit})",

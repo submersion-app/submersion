@@ -4053,6 +4053,7 @@
   "divePlanner_segmentEditor_splitAtRate": "Konfigurierte Rate verwenden",
   "divePlanner_segmentEditor_splitAtRateHint": "Reise mit der konfigurierten Rate, der Rest der Dauer als Haltezeit",
   "divePlanner_maxDuration_found": "Max. {minutes} min ({limit})",
+  "divePlanner_maxDuration_tooLong": "Zu lang: max. {minutes} min ({limit})",
   "divePlanner_maxDuration_apply": "Übernehmen",
   "divePlanner_maxDuration_computing": "Maximale Dauer wird berechnet …",
   "divePlanner_maxDuration_exceeded": "Gasgrenze bereits überschritten ({limit})",

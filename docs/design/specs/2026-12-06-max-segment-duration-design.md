@@ -73,8 +73,11 @@ current duration (e.g. "CNS above 100%").
 
 `MaxSegmentDurationSolver.solve(plan, segmentId, startState)`:
 
-1. Evaluate the plan as given. Broken already: result `alreadyExceeded` with
-   the limit and cylinder.
+1. Evaluate the plan as given. Broken already: probe the segment at one
+   minute. Still broken: result `alreadyExceeded` with the limit and
+   cylinder. Otherwise binary search between one minute and the current
+   duration, result `found` with a maximum below the field, which the hint
+   shows as a warning ("Too long: max. N min").
 2. Missing inputs: no cylinder with a start pressure and volume that the
    limits could read: result `unknown` with the gap.
 3. Grow the duration exponentially (+1, +2, +4 ... min) until a probe breaks a
@@ -108,8 +111,8 @@ depth and duration and start later, so their gas and the extra deco count.
 | Multi-level | the segment open in the dialog grows, whole plan recomputed | redistributing time | redistribution is its own feature |
 | Worst-case instant | the bailout's existing worst case (most liters) is checked per cylinder | per-cylinder worst instant | one schedule per plan, same as the chart and table show |
 | Search cost | exponential + binary search in the background runner | linear minute steps | 10-15 probes instead of up to 600 |
-| Already broken | message naming the limit, no maximum | offer a shorter duration | the issue asks for the maximum; shortening is the warnings' job |
-| Breach elsewhere in the plan | also "already exceeded", naming the limit and cylinder | ignore breaches the segment does not cause | a plan that already breaks a limit has no safe maximum; the message says where |
+| Field already too long | search downward and offer the shorter maximum as a warning | message naming the limit, no maximum (first version) | user feedback: a new segment opens at 20 min and an existing one at its own duration, so the maximum must show on opening without editing the field first |
+| Breach elsewhere in the plan (even one minute breaks it) | "already exceeded", naming the limit and cylinder | ignore breaches the segment does not cause | a plan that already breaks a limit has no safe maximum; the message says where |
 | Usable bailout gas | summed per cylinder, each floored at 0 | total less every cylinder's reserve | a cylinder already below its reserve must not take gas from the others |
 | Stale bailout result | its issues join the warnings only while current | keep the last result's issues | a warning the plan as it stands may no longer have |
 | Level in feet | a depth left at the start depth as displayed saves the exact start depth | exact metre comparison | 100 ft is 30.48 m; whole-foot rounding would turn a level leg into a slow ascent |

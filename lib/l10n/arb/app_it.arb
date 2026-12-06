@@ -18945,6 +18945,7 @@
   "divePlanner_segmentEditor_splitAtRate": "Usa la velocità configurata",
   "divePlanner_segmentEditor_splitAtRateHint": "Viaggio alla velocità configurata, il resto della durata come tempo di sosta",
   "divePlanner_maxDuration_found": "Max. {minutes} min ({limit})",
+  "divePlanner_maxDuration_tooLong": "Troppo lungo: max. {minutes} min ({limit})",
   "divePlanner_maxDuration_apply": "Applica",
   "divePlanner_maxDuration_computing": "Calcolo della durata massima…",
   "divePlanner_maxDuration_exceeded": "Limite del gas già superato ({limit})",

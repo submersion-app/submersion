@@ -105,18 +105,38 @@ class _Result extends ConsumerWidget {
       case MaxSegmentDurationStatus.noLimit:
       case MaxSegmentDurationStatus.found:
         final max = result.maxMinutes!;
-        final label = result.status == MaxSegmentDurationStatus.found
-            ? l10n.divePlanner_maxDuration_found(
+        // The field already holds more than fits: said as a warning, with
+        // the shorter maximum to apply.
+        final tooLong =
+            result.status == MaxSegmentDurationStatus.found &&
+            max < currentMinutes;
+        final error = theme.colorScheme.error;
+        final label = result.status != MaxSegmentDurationStatus.found
+            ? l10n.divePlanner_maxDuration_noLimit('$max')
+            : tooLong
+            ? l10n.divePlanner_maxDuration_tooLong(
                 '$max',
                 limitText(result.limit!),
               )
-            : l10n.divePlanner_maxDuration_noLimit('$max');
+            : l10n.divePlanner_maxDuration_found(
+                '$max',
+                limitText(result.limit!),
+              );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Expanded(child: Text(label, style: small)),
+                if (tooLong) ...[
+                  Icon(Icons.warning_amber, size: 16, color: error),
+                  const SizedBox(width: Spacing.s6),
+                ],
+                Expanded(
+                  child: Text(
+                    label,
+                    style: tooLong ? small?.copyWith(color: error) : small,
+                  ),
+                ),
                 if (result.status == MaxSegmentDurationStatus.found)
                   TextButton(
                     onPressed: max == currentMinutes

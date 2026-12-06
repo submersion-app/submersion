@@ -18945,6 +18945,7 @@
   "divePlanner_segmentEditor_splitAtRate": "Utiliser la vitesse configurée",
   "divePlanner_segmentEditor_splitAtRateHint": "Déplacement à la vitesse configurée, le reste de la durée en palier",
   "divePlanner_maxDuration_found": "Max. {minutes} min ({limit})",
+  "divePlanner_maxDuration_tooLong": "Trop long : max. {minutes} min ({limit})",
   "divePlanner_maxDuration_apply": "Appliquer",
   "divePlanner_maxDuration_computing": "Calcul de la durée maximale…",
   "divePlanner_maxDuration_exceeded": "Limite de gaz déjà dépassée ({limit})",

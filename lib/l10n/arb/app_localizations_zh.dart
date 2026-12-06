@@ -38547,6 +38547,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return '过长:最长 $minutes 分钟($limit)';
+  }
+
+  @override
   String get divePlanner_maxDuration_apply => '应用';
 
   @override

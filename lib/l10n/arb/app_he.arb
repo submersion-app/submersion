@@ -18945,6 +18945,7 @@
   "divePlanner_segmentEditor_splitAtRate": "השתמש בקצב המוגדר",
   "divePlanner_segmentEditor_splitAtRateHint": "נסיעה בקצב המוגדר, שאר משך הזמן כזמן שהייה",
   "divePlanner_maxDuration_found": "מקס׳ {minutes} דק׳ ({limit})",
+  "divePlanner_maxDuration_tooLong": "ארוך מדי: מקס׳ {minutes} דק׳ ({limit})",
   "divePlanner_maxDuration_apply": "החל",
   "divePlanner_maxDuration_computing": "מחשב את משך הזמן המרבי…",
   "divePlanner_maxDuration_exceeded": "מגבלת הגז כבר נחצתה ({limit})",

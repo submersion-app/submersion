@@ -24677,6 +24677,8 @@
   "divePlanner_segmentEditor_splitAtRateHint": "Travel at the configured rate, the rest of the duration as hold time",
   "divePlanner_maxDuration_found": "Max. {minutes} min ({limit})",
   "@divePlanner_maxDuration_found": {"placeholders": {"minutes": {"type": "String"}, "limit": {"type": "String"}}},
+  "divePlanner_maxDuration_tooLong": "Too long: max. {minutes} min ({limit})",
+  "@divePlanner_maxDuration_tooLong": {"placeholders": {"minutes": {"type": "String"}, "limit": {"type": "String"}}},
   "divePlanner_maxDuration_apply": "Apply",
   "divePlanner_maxDuration_computing": "Working out the maximum duration…",
   "divePlanner_maxDuration_exceeded": "Gas limit already exceeded ({limit})",

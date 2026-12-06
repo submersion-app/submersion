@@ -63916,6 +63916,12 @@ abstract class AppLocalizations {
   /// **'Max. {minutes} min ({limit})'**
   String divePlanner_maxDuration_found(String minutes, String limit);
 
+  /// No description provided for @divePlanner_maxDuration_tooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long: max. {minutes} min ({limit})'**
+  String divePlanner_maxDuration_tooLong(String minutes, String limit);
+
   /// No description provided for @divePlanner_maxDuration_apply.
   ///
   /// In en, this message translates to:
