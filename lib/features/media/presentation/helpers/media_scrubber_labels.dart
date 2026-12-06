@@ -86,7 +86,11 @@ List<ScrubberMarker> mediaScrubberMarkers(
   final bucketOf = byGroup
       ? (MediaScrubberEntry e) => (
           key: _groupKey(e),
-          label: _groupLabel(e, units, l10n),
+          // A dive's number alone: the marker column is narrow, and the
+          // panel's value names the whole group.
+          label: e.diveId != null && e.diveNumber != null
+              ? '#${e.diveNumber}'
+              : _groupLabel(e, units, l10n),
           repeat: null,
         )
       : _bucketer(entries, view, field, units);

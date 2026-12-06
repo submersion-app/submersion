@@ -255,10 +255,12 @@ void main() {
       ]);
     });
 
+    // A dive's marker is its number alone: the track column is narrow, and
+    // the panel's value names the whole group.
     test('By dive marks each group at its first photo', () {
       final entries = [
-        _e('a', diveId: 'd1', number: 2),
-        _e('b', diveId: 'd1', number: 2),
+        _e('a', diveId: 'd1', number: 2, site: 'Blue Hole'),
+        _e('b', diveId: 'd1', number: 2, site: 'Blue Hole'),
         _e('c', diveId: 'd2', number: 1),
         _e('d', siteId: 's1', attachedSite: 'Salt Pier'),
         _e('e'),
