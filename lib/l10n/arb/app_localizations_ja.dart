@@ -53642,6 +53642,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_sortField_serviceDue => 'メンテナンス期限';
 
   @override
+  String get enum_sortField_hoseLength => 'ホースの長さ';
+
+  @override
   String get listViewMode_tooltip => '表示モード';
 
   @override

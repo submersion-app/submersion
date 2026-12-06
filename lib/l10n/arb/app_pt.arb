@@ -16390,6 +16390,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Tempo de Fundo",
   "enum_sortField_serviceDue": "Manutenção Pendente",
+  "enum_sortField_hoseLength": "Comprimento da mangueira",
   "listViewMode_tooltip": "Modo de visualização",
   "marineLife_speciesManage_errorLoading": "Erro ao carregar espécies: {error}",
   "settings_appearance_header_cards": "Cartões",

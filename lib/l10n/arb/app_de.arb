@@ -16542,6 +16542,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Grundzeit",
   "enum_sortField_serviceDue": "Wartung fällig",
+  "enum_sortField_hoseLength": "Schlauchlänge",
   "listViewMode_tooltip": "Ansichtsmodus",
   "marineLife_speciesManage_errorLoading": "Fehler beim Laden der Arten: {error}",
   "settings_appearance_header_cards": "Karten",

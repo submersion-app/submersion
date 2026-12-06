@@ -55996,6 +55996,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Révision due';
 
   @override
+  String get enum_sortField_hoseLength => 'Longueur du flexible';
+
+  @override
   String get listViewMode_tooltip => 'Mode d’affichage';
 
   @override

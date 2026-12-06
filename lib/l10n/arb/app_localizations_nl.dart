@@ -55545,6 +55545,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Service nodig';
 
   @override
+  String get enum_sortField_hoseLength => 'Slanglengte';
+
+  @override
   String get listViewMode_tooltip => 'Weergavemodus';
 
   @override

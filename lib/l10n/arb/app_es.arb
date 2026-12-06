@@ -16390,6 +16390,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Tiempo de fondo",
   "enum_sortField_serviceDue": "Servicio pendiente",
+  "enum_sortField_hoseLength": "Longitud del latiguillo",
   "listViewMode_tooltip": "Modo de vista",
   "marineLife_speciesManage_errorLoading": "Error al cargar las especies: {error}",
   "settings_appearance_header_cards": "Tarjetas",

@@ -16390,6 +16390,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "底部时间",
   "enum_sortField_serviceDue": "需要维护",
+  "enum_sortField_hoseLength": "软管长度",
   "listViewMode_tooltip": "视图模式",
   "marineLife_speciesManage_errorLoading": "加载物种时出错：{error}",
   "settings_appearance_header_cards": "卡片",

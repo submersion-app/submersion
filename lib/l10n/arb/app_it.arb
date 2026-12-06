@@ -16390,6 +16390,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Tempo di fondo",
   "enum_sortField_serviceDue": "Manutenzione prevista",
+  "enum_sortField_hoseLength": "Lunghezza della frusta",
   "listViewMode_tooltip": "Modalità di visualizzazione",
   "marineLife_speciesManage_errorLoading": "Errore nel caricamento delle specie: {error}",
   "settings_appearance_header_cards": "Schede",

@@ -15,6 +15,7 @@ import 'package:submersion/features/equipment/data/repositories/equipment_reposi
 import 'package:submersion/features/equipment/data/repositories/service_kind_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_record_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_field.dart';
 import 'package:submersion/features/equipment/data/services/loaded_service_clocks.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -303,12 +304,28 @@ Comparator<EquipmentItem> equipmentSortComparator(
       sort.field == EquipmentSortField.purchaseDate ||
       sort.field == EquipmentSortField.lastServiceDate;
 
+  // Read once per item, as the names are: the attribute lookup walks the
+  // item's attribute list (issue #2149).
+  final lengths = <String, double?>{};
+  double? lengthOf(EquipmentItem item) => lengths.putIfAbsent(
+    item.id,
+    () => item.attrNum(EquipmentAttrKeys.hoseLength),
+  );
+  final byLength = sort.field == EquipmentSortField.hoseLength;
+
   return (a, b) {
     if (byDate) {
       // Undated gear sorts last in BOTH directions, so flipping the direction
       // never buries the dated items the diver was looking for.
       final aMissing = dateOf(a) == null;
       final bMissing = dateOf(b) == null;
+      if (aMissing != bMissing) return aMissing ? 1 : -1;
+    }
+    if (byLength) {
+      // Gear with no hose length (every non-hose, and a hose whose length
+      // was never typed) sorts last in both directions, as undated gear does.
+      final aMissing = lengthOf(a) == null;
+      final bMissing = lengthOf(b) == null;
       if (aMissing != bMissing) return aMissing ? 1 : -1;
     }
 
@@ -330,6 +347,9 @@ Comparator<EquipmentItem> equipmentSortComparator(
           final db = serviceUrgency[b.id]?.dueDate;
           primary = (da ?? DateTime(9999)).compareTo(db ?? DateTime(9999));
         }
+      case EquipmentSortField.hoseLength:
+        final la = lengthOf(a), lb = lengthOf(b);
+        primary = la == null || lb == null ? 0 : la.compareTo(lb);
     }
     if (sort.direction == SortDirection.descending) primary = -primary;
     if (primary != 0) return primary;

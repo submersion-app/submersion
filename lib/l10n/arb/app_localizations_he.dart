@@ -54700,6 +54700,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_sortField_serviceDue => 'טיפול נדרש';
 
   @override
+  String get enum_sortField_hoseLength => 'אורך הצינור';
+
+  @override
   String get listViewMode_tooltip => 'מצב תצוגה';
 
   @override

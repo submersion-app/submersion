@@ -16390,6 +16390,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Fenéken töltött idő",
   "enum_sortField_serviceDue": "Esedékes szerviz",
+  "enum_sortField_hoseLength": "Tömlő hossza",
   "listViewMode_tooltip": "Nézet mód",
   "marineLife_speciesManage_errorLoading": "Hiba a fajok betöltésekor: {error}",
   "settings_appearance_header_cards": "Kártyák",

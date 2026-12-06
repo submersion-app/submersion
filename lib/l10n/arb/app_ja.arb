@@ -16682,6 +16682,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "ボトムタイム",
   "enum_sortField_serviceDue": "メンテナンス期限",
+  "enum_sortField_hoseLength": "ホースの長さ",
   "listViewMode_tooltip": "表示モード",
   "marineLife_speciesManage_errorLoading": "種の読み込み中にエラーが発生しました：{error}",
   "settings_appearance_header_cards": "カード",

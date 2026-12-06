@@ -16390,6 +16390,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "זמן תחתית",
   "enum_sortField_serviceDue": "טיפול נדרש",
+  "enum_sortField_hoseLength": "אורך הצינור",
   "listViewMode_tooltip": "מצב תצוגה",
   "marineLife_speciesManage_errorLoading": "שגיאה בטעינת המינים: {error}",
   "settings_appearance_header_cards": "כרטיסים",

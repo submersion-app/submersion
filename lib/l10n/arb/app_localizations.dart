@@ -87765,6 +87765,12 @@ abstract class AppLocalizations {
   /// **'Service Due'**
   String get enum_sortField_serviceDue;
 
+  /// Equipment page sort option (issue #2149): hoses shortest first by their stored length; gear with no hose length sorts last.
+  ///
+  /// In en, this message translates to:
+  /// **'Hose Length'**
+  String get enum_sortField_hoseLength;
+
   /// No description provided for @listViewMode_tooltip.
   ///
   /// In en, this message translates to:
