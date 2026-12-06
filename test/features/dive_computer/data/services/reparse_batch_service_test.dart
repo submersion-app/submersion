@@ -432,6 +432,29 @@ void main() {
       expect(operations.single.label, ChangeLogLabels.reparse);
     });
 
+    test('a transmitter registration that throws fails no dive and stops '
+        'no run', () async {
+      await addDive('d1');
+      await addDive('d2');
+      await addSource(id: 's1', diveId: 'd1');
+      await addSource(id: 's2', diveId: 'd2');
+      final registered = <String>[];
+
+      final result = await ReparseBatchService(
+        ReparseService(db: db),
+        scheduleRefresh: (_) {},
+        registerTransmitters: (diveIds) async {
+          registered.addAll(diveIds);
+          throw StateError('database is locked');
+        },
+      ).run(['d1', 'd2'], parseFn: okParse);
+
+      expect(registered, ['d1', 'd2']);
+      expect(result.failures, isEmpty);
+      expect(result.succeeded, 2);
+      expect(await lastParsedAt('s2'), isNotNull);
+    });
+
     test('files the transmitter a re-parse registers under its operation, '
         'so Undo takes it back too', () async {
       // The registrar works on the app database (#3676); the batch's is this
