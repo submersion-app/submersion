@@ -233,8 +233,8 @@ void main() {
     test(
       'a dive carrying only Precipitation.none does NOT count as weather',
       () {
-        // WeatherMapper never returns null precipitation, so a dive whose
-        // lookup resolved nothing still stores `none`. The header draws no
+        // WeatherMapper turned a missing reading into `none` before #5427,
+        // so a dive whose lookup resolved nothing may still store it. The header draws no
         // glyph for it, so treating it as "this day has weather" would skip the
         // backfill and leave the day permanently badge-free.
         final story = storyWith(

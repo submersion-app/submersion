@@ -1601,6 +1601,78 @@ class DiveRepository {
     }
   }
 
+  /// Replaces a dive's weather with fetched conditions, for a dive the diver
+  /// moved to another site and asked to have the weather there (#5427).
+  ///
+  /// Every value the fetch returned overwrites the stored one; a value it did
+  /// not return keeps the stored one. Air temperature and surface pressure
+  /// are only filled when empty, as the manual fetch does: they are often the
+  /// dive computer's own readings. The description is never touched. The
+  /// source and fetch time are always stamped. Returns whether the dive was
+  /// there to write.
+  Future<bool> replaceDiveConditions(
+    String diveId, {
+    double? windSpeed,
+    CurrentDirection? windDirection,
+    CloudCover? cloudCover,
+    Precipitation? precipitation,
+    double? humidity,
+    int? weatherCode,
+    double? airTemp,
+    double? surfacePressure,
+    required WeatherSource source,
+    required DateTime fetchedAt,
+  }) async {
+    try {
+      final wrote = await _db.transaction(() async {
+        final row = await (_db.select(
+          _db.dives,
+        )..where((t) => t.id.equals(diveId))).getSingleOrNull();
+        if (row == null) return false;
+
+        Value<T> put<T extends Object>(T? incoming) =>
+            incoming == null ? const Value.absent() : Value(incoming);
+        Value<T> fill<T extends Object>(T? current, T? incoming) =>
+            current == null ? put(incoming) : const Value.absent();
+
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
+          DivesCompanion(
+            windSpeed: put(windSpeed),
+            windDirection: put(windDirection?.name),
+            cloudCover: put(cloudCover?.name),
+            precipitation: put(precipitation?.name),
+            humidity: put(humidity),
+            weatherCode: put(weatherCode),
+            airTemp: fill(row.airTemp, airTemp),
+            surfacePressure: fill(row.surfacePressure, surfacePressure),
+            weatherSource: Value(source.name),
+            weatherFetchedAt: Value(_weatherStamp(fetchedAt)),
+            updatedAt: Value(now),
+          ),
+        );
+        // Inside the transaction so the row and its pending marker either both
+        // land or neither does.
+        await _syncRepository.markRecordPending(
+          entityType: 'dives',
+          recordId: diveId,
+          localUpdatedAt: now,
+        );
+        return true;
+      });
+
+      if (wrote) SyncEventBus.notifyLocalChange();
+      return wrote;
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to replace conditions on dive: $diveId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   /// Dives that could be given a site from a GPS point (dive-computer entry
   /// or exit fix, or a GPS-tagged photo) and still need one: no site, or a
   /// site without coordinates. Dives whose suggestion was dismissed are
