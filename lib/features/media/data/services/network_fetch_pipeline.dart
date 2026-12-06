@@ -60,6 +60,7 @@ class NetworkInsertRequest {
     this.equipmentId,
     this.observationId,
     this.tripId,
+    this.diveCenterId,
     this.id,
     this.unplaced = false,
   }) : assert(
@@ -68,10 +69,11 @@ class NetworkInsertRequest {
                siteId,
                equipmentId,
                tripId,
+               diveCenterId,
              ].where((id) => id != null).length ==
              (unplaced ? 0 : 1),
-         'exactly one of diveId / siteId / equipmentId / tripId, or none '
-         'when unplaced',
+         'exactly one of diveId / siteId / equipmentId / tripId / '
+         'diveCenterId, or none when unplaced',
        );
 
   final ResolvedNetworkMedia media;
@@ -84,6 +86,9 @@ class NetworkInsertRequest {
 
   /// The trip the photo belongs to itself, with no dive (issue #1746).
   final String? tripId;
+
+  /// A dive center's own photo (issue #1744).
+  final String? diveCenterId;
 
   /// Kept in the library with no dive, site or gear (issue #5122): the row
   /// goes in with `retain_in_library` set.
@@ -102,6 +107,7 @@ class NetworkInsertRequest {
     equipmentId: equipmentId,
     observationId: observationId,
     tripId: tripId,
+    diveCenterId: diveCenterId,
     id: id,
     unplaced: unplaced,
   );
@@ -211,6 +217,7 @@ class NetworkFetchPipeline {
               siteId: Value(request.siteId),
               equipmentId: Value(request.equipmentId),
               tripId: Value(request.tripId),
+              diveCenterId: Value(request.diveCenterId),
               retainInLibrary: Value(request.unplaced),
               observationId: Value(request.observationId),
               latitude: Value(entry?.latitude ?? result?.lat),

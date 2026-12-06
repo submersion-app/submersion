@@ -108,26 +108,36 @@ void main() {
       );
 
   group('the thresholds', () {
-    test('the trip rung is 417, above the kept-media rung', () {
-      expect(heldTripMediaSchemaVersion, 417);
+    test('the trip rung is 418, above the kept-media and center rungs', () {
+      expect(heldTripMediaSchemaVersion, 418);
       expect(heldMediaSchemaVersion, lessThan(heldTripMediaSchemaVersion));
+      expect(centerMediaSchemaVersion, lessThan(heldTripMediaSchemaVersion));
     });
 
     test('a trip-only row is held, a trip row with a site is not', () {
-      expect(isUnplacedKeptMediaRow({'tripId': 't1'}), isTrue);
-      expect(isUnplacedKeptMediaRow({'tripId': 't1', 'siteId': 's1'}), isFalse);
-      expect(isUnplacedKeptMediaRow({'retainInLibrary': false}), isFalse);
+      expect(isTripOnlyMediaRow({'tripId': 't1'}), isTrue);
+      expect(isHeldCandidateMediaRow({'tripId': 't1'}), isTrue);
+      expect(isTripOnlyMediaRow({'tripId': 't1', 'siteId': 's1'}), isFalse);
+      expect(isHeldCandidateMediaRow({'retainInLibrary': false}), isFalse);
     });
 
     test('a delete of a trip row needs a writer on the trip rung', () {
       String hlc(String device) => Hlc(1, 0, device).toString();
-      final schemas = {'a': 416, 'b': 417, 'c': 405};
+      final schemas = {'a': 417, 'b': 418, 'c': 405};
       expect(
-        isDeliberateHeldMediaDelete(hlc('a'), schemas, tripRow: true),
+        isDeliberateHeldMediaDelete(
+          hlc('a'),
+          schemas,
+          minimumSchema: heldTripMediaSchemaVersion,
+        ),
         isFalse,
       );
       expect(
-        isDeliberateHeldMediaDelete(hlc('b'), schemas, tripRow: true),
+        isDeliberateHeldMediaDelete(
+          hlc('b'),
+          schemas,
+          minimumSchema: heldTripMediaSchemaVersion,
+        ),
         isTrue,
       );
       // A kept row with no trip keeps its own threshold.
@@ -163,7 +173,7 @@ void main() {
     expect(await HeldMediaStore().heldIds(), isEmpty);
   });
 
-  test('a delete of a trip row from a v416 device is not applied', () async {
+  test('a delete of a trip row from a v417 device is not applied', () async {
     await addMedia('dinner', tripId: 't1');
     await SyncRepository().clearAllSyncRecords();
 
@@ -172,7 +182,7 @@ void main() {
     expect(await MediaRepository().getMediaById('dinner'), isNotNull);
   });
 
-  test('a delete of a trip row from a v417 device is applied', () async {
+  test('a delete of a trip row from a v418 device is applied', () async {
     await addMedia('dinner', tripId: 't1');
     await SyncRepository().clearAllSyncRecords();
 

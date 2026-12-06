@@ -23,6 +23,11 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v287: dive_tanks.passport_id (issue #2650).
     await _assertTankPassportIdColumn();
 
+    // v417: media.dive_center_id and its index (issue #1744). Every media
+    // read selects the whole row, so a database without the rung would
+    // throw on the first read.
+    await _assertMediaDiveCenterIdColumn();
+
     // v400: service_records.firmware_version (issue #5104). Every service
     // record read selects the whole row, for the same reason.
     await _assertFirmwareRecordColumn();
@@ -82,7 +87,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v382: dives.hand_set_fields (issue #4909), for the same reason.
     await _assertDiveHandSetFieldsColumn();
 
-    // v417: media.trip_id (issue #1746). Every media read selects the whole
+    // v418: media.trip_id (issue #1746). Every media read selects the whole
     // row, for the same reason as the tank columns.
     await _assertMediaTripIdColumn();
 

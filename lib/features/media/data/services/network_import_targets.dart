@@ -34,6 +34,10 @@ NetworkInsertRequest _request(
         equipmentId: equipmentId,
         observationId: observationId,
       ),
+    DiveCenterAttachTarget(:final diveCenterId) => NetworkInsertRequest(
+      media: media,
+      diveCenterId: diveCenterId,
+    ),
     UnplacedAttachTarget() => NetworkInsertRequest(
       media: media,
       unplaced: true,

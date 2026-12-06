@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/connections/presentation/widgets/highlight_key.dart';
+import 'package:submersion/features/connections/domain/views/highlight_mode.dart';
+import 'package:submersion/features/connections/domain/views/connections_display.dart';
+import 'package:submersion/features/connections/presentation/providers/connections_display_provider.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
@@ -108,7 +112,7 @@ void main() {
   ) async {
     await _pump(tester);
     expect(find.byKey(const ValueKey('preset-circle')), findsOneWidget);
-    expect(find.text('Custom map'), findsOneWidget);
+    expect(find.text('Build your own'), findsOneWidget);
     expect(find.text('Summary'), findsOneWidget);
     expect(
       find.text('Kiyan Griffin'),
@@ -132,6 +136,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Centred on'), findsOneWidget);
+    expect(
+      find.text('Centre the map on one buddy, site, trip or anything else.'),
+      findsOneWidget,
+    );
+    expect(find.text('Reach'), findsOneWidget);
+    expect(find.text('Direct'), findsOneWidget);
+    expect(find.text('3 steps'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('entity-search'))).dy,
+      lessThan(tester.getTopLeft(find.text('Reach')).dy),
+    );
     expect(find.text('Buddies (1)'), findsOneWidget);
     expect(find.text('Sites (1)'), findsOneWidget);
 
@@ -145,7 +160,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey('hops')),
-        matching: find.text('2'),
+        matching: find.text('2 steps'),
       ),
     );
     await tester.pumpAndSettle();
@@ -238,5 +253,79 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(c.read(connectionsViewProvider).focus, shark);
+  });
+
+  testWidgets('what to show comes first, Everything first', (tester) async {
+    await _pump(tester);
+    expect(find.text('What to show'), findsOneWidget);
+    final modes = tester.widget<SegmentedButton<ConnectionsMode>>(
+      find.byType(SegmentedButton<ConnectionsMode>),
+    );
+    expect(modes.segments.first.value, ConnectionsMode.map);
+    expect(find.text('Everything'), findsOneWidget);
+    expect(
+      find.text(
+        'Ready-made maps of how your buddies, sites, trips and gear connect.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('what-to-show'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const ValueKey('appearance'))).dy),
+    );
+  });
+
+  testWidgets('Appearance hides in table views and comes back as it was', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    expect(find.text('Color by'), findsOneWidget);
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(view: ConnectionsViewKind.pairs));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('appearance')), findsNothing);
+    expect(find.text('Color by'), findsNothing);
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(view: ConnectionsViewKind.graph));
+    await tester.pumpAndSettle();
+    expect(find.text('Color by'), findsOneWidget);
+  });
+
+  testWidgets('the selected preset is described, an edited one is not', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    expect(
+      find.text('Your buddies and the sites you dived together.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('preset-circle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Buddies who dived together.'), findsOneWidget);
+    await c
+        .read(connectionsViewProvider.notifier)
+        .update((s) => s.editMap(s.mapSpec.withMinimum(2)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('preset-description')), findsNothing);
+  });
+
+  testWidgets('a closed Appearance key also hides in table views', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    await c
+        .read(connectionsViewProvider.notifier)
+        .update((s) => s.withHighlight(HighlightMode.groups));
+    await tester.pumpAndSettle();
+    expect(find.byType(HighlightKey), findsOneWidget);
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(view: ConnectionsViewKind.matrix));
+    await tester.pumpAndSettle();
+    expect(find.byType(HighlightKey), findsNothing);
   });
 }

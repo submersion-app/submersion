@@ -97,8 +97,18 @@ class MediaLibraryRepository {
           MediaAttachmentKind.site => noDive & noTrip & m.siteId.isNotNull(),
           MediaAttachmentKind.equipment =>
             noDive & noTrip & noSite & m.equipmentId.isNotNull(),
+          MediaAttachmentKind.diveCenter =>
+            noDive &
+                noTrip &
+                noSite &
+                m.equipmentId.isNull() &
+                m.diveCenterId.isNotNull(),
           MediaAttachmentKind.unlinked =>
-            noDive & noTrip & noSite & m.equipmentId.isNull(),
+            noDive &
+                noTrip &
+                noSite &
+                m.equipmentId.isNull() &
+                m.diveCenterId.isNull(),
         },
     ].reduce((a, b) => a | b);
   }
@@ -404,6 +414,7 @@ class MediaLibraryRepository {
       final e = _db.equipment;
       // The row's own trip (issue #1746), for its By dive group.
       final t = _db.trips;
+      final c = _db.diveCenters;
 
       final groupKeys = libraryGroupKeys(
         grouping.forSort(sort.field),
@@ -414,6 +425,7 @@ class MediaLibraryRepository {
         attachedSites: attached,
         equipment: e,
         trips: t,
+        diveCenters: c,
       );
 
       Expression<bool> where = _baseWhere(diverId, filter);
@@ -452,6 +464,7 @@ class MediaLibraryRepository {
               leftOuterJoin(attached, attached.id.equalsExp(m.siteId)),
               leftOuterJoin(e, e.id.equalsExp(m.equipmentId)),
               leftOuterJoin(t, t.id.equalsExp(m.tripId)),
+              leftOuterJoin(c, c.id.equalsExp(m.diveCenterId)),
             ])
             ..addColumns([
               for (final key in groupKeys) key.expression,
@@ -489,6 +502,7 @@ class MediaLibraryRepository {
           attachedSiteName: row.readTableOrNull(attached)?.name,
           attachedEquipmentName: row.readTableOrNull(e)?.name,
           attachedTripName: row.readTableOrNull(t)?.name,
+          attachedDiveCenterName: row.readTableOrNull(c)?.name,
           hasPeople: row.read(LibraryTileMarkers.hasPeople) ?? false,
           hasSpecies: row.read(LibraryTileMarkers.hasSpecies) ?? false,
           hasTimeInDive: row.read(LibraryTileMarkers.hasTimeInDive) ?? false,
@@ -754,7 +768,8 @@ class MediaLibraryRepository {
   /// the side-trip links its trip filter takes in (issue #3658), `dives` and
   /// `dive_sites` give the trip and site filters, each row's dive header and
   /// the name of the site a dive-less row is attached to, `equipment` names
-  /// an equipment-attached row's group (issue #4149), `equipment_shares`
+  /// an equipment-attached row's group (issue #4149), `dive_centers` a
+  /// center photo's (issue #1744), `equipment_shares`
   /// decides whose gear photos an Equipment pick shows (issue #3355), and
   /// `tags`, `buddies`
   /// and `divers` decide whether a facet applies at all
@@ -775,6 +790,7 @@ class MediaLibraryRepository {
           _db.diveSites,
           _db.equipment,
           _db.equipmentShares,
+          _db.diveCenters,
           _db.tags,
           _db.buddies,
           _db.divers,

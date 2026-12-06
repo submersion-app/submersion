@@ -42,9 +42,9 @@ Future<void> moveTripMediaToDive(
   SyncEventBus.notifyLocalChange();
 }
 
-/// Splits [mediaIds] for an unlink from their trip: rows a dive, site or
-/// gear item still links are kept with the trip cleared, the rest leave the
-/// library (as the dive and site unlinks do).
+/// Splits [mediaIds] for an unlink from their trip: rows a dive, site, gear
+/// item or dive center still links are kept with the trip cleared, the rest
+/// leave the library (as the dive and site unlinks do).
 Future<({List<String> deletable, List<String> keptIds})> partitionForTripUnlink(
   AppDatabase db,
   List<String> mediaIds,
@@ -56,7 +56,10 @@ Future<({List<String> deletable, List<String> keptIds})> partitionForTripUnlink(
   final deletable = <String>[];
   final keptIds = <String>[];
   for (final row in rows) {
-    if (row.diveId != null || row.siteId != null || row.equipmentId != null) {
+    if (row.diveId != null ||
+        row.siteId != null ||
+        row.equipmentId != null ||
+        row.diveCenterId != null) {
       keptIds.add(row.id);
     } else {
       deletable.add(row.id);

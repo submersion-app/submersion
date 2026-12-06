@@ -124,6 +124,15 @@ class Media extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
+  // v417: dive center photo (issue #1744). The diver's own pictures of a
+  // center (the shop, the boats, the team), linked like a site attachment.
+  // Same SET NULL semantics as [equipmentId]: the repository's deletion
+  // partition decides whether a leftover row dies or survives.
+  TextColumn get diveCenterId => text().nullable().references(
+    DiveCenters,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// The check-in (equipment_observations.id) this gear photo backs up; null
   /// for an identification photo (v352, issue #3355). No foreign key: sync
@@ -131,7 +140,7 @@ class Media extends Table {
   /// reader treats an id with no check-in as none.
   TextColumn get observationId => text().nullable()();
 
-  /// v417: the trip this photo belongs to when it belongs to no dive
+  /// v418: the trip this photo belongs to when it belongs to no dive
   /// (issue #1746): dinner with buddies, the boat ride out. A row with a
   /// trip has no dive. Same SET NULL semantics as [equipmentId]: the trip
   /// deletion cascade decides whether a leftover row dies or survives.

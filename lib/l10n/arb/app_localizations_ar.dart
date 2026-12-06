@@ -15,7 +15,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_around_centredOn => 'المركز';
 
   @override
-  String get connections_around_hops => 'الخطوات';
+  String get connections_around_hops => 'المدى';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطوة',
+      many: '$count خطوة',
+      few: '$count خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'مباشر';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -100,7 +117,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_caption_thicker => 'الخطوط الأسمك تعني غوصات أكثر.';
 
   @override
-  String get connections_editor_kinds => 'الأنواع';
+  String get connections_editor_kinds => 'إظهار';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -108,18 +125,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'الروابط';
+  String get connections_editor_links => 'ربط';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count غوصة مشتركة على الأقل',
-      many: '$count غوصة مشتركة على الأقل',
-      few: '$count غوصات مشتركة على الأقل',
-      two: 'غوصتان مشتركتان على الأقل',
-      one: 'غوصة مشتركة واحدة على الأقل',
+      other: 'فقط حيث يتشاركان $count غوصة على الأقل',
+      many: 'فقط حيث يتشاركان $count غوصة على الأقل',
+      few: 'فقط حيث يتشاركان $count غوصات على الأقل',
+      two: 'فقط حيث يتشاركان غوصتين على الأقل',
+      one: 'فقط حيث يتشاركان غوصة واحدة على الأقل',
     );
     return '$_temp0';
   }
@@ -129,6 +146,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'خريطة مخصصة';
+
+  @override
+  String get connections_editor_buildTitle => 'أنشئ خريطتك';
 
   @override
   String get connections_filter_allFilters => 'كل عوامل التصفية';
@@ -146,7 +166,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_mode_around => 'حول عنصر واحد';
 
   @override
-  String get connections_mode_map => 'الخريطة الكاملة';
+  String get connections_mode_map => 'الكل';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'اللون والتخطيط والتسميات والخطوط';
+
+  @override
+  String get connections_appearance_title => 'المظهر';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'وسّط الخريطة على رفيق أو موقع أو رحلة أو أي شيء آخر.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'خرائط جاهزة توضح كيف يرتبط رفقاؤك ومواقعك ورحلاتك ومعداتك.';
+
+  @override
+  String get connections_whatToShow_title => 'ما يُعرض';
 
   @override
   String get connections_preset_centers => 'المراكز والأشخاص';
@@ -179,7 +217,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_preset_where => 'من يغوص أين';
 
   @override
-  String get connections_presets_title => 'الإعدادات المسبقة';
+  String get connections_presetInfo_gearRoad =>
+      'المعدات والرحلات التي رافقتك فيها ومراكز الغوص.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'المواقع والأنواع وأنواع الغوص التي قمت بها هناك.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'الرفقاء والرحلات والمواقع، كلها مترابطة.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'مراكز الغوص والرفقاء الذين غصت معهم هناك.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'المعدات التي استخدمتها في الغوصات نفسها.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'المواقع والأنواع التي رأيتها هناك.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'رفقاؤك والرحلات التي قمتم بها معًا.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'رفقاؤك والمواقع التي غصتم فيها معًا.';
+
+  @override
+  String get connections_presetInfo_circle => 'الرفقاء الذين غاصوا معًا.';
 
   @override
   String get connections_savedMap_badge => 'خريطة محفوظة';
@@ -295,9 +365,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'الحداثة';
-
-  @override
-  String get connections_display_title => 'العرض';
 
   @override
   String get connections_layout_title => 'التخطيط';
@@ -5981,9 +6048,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_tooltip_relayout => 'إعادة الترتيب';
 
   @override
-  String get connections_tooltip_showWholeWeb => 'العودة إلى الخريطة الكاملة';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7064,7 +7128,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُلغى ربط $count صورة به. تبقى الأصول في مكانها.',
+      many: 'سيُلغى ربط $count صورة به. تبقى الأصول في مكانها.',
+      few: 'سيُلغى ربط $count صور به. تبقى الأصول في مكانها.',
+      two: 'سيُلغى ربط صورتين به. يبقى الأصلان في مكانهما.',
+      one: 'سيُلغى ربط صورة واحدة به. يبقى الأصل في مكانه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'حذف مركز الغوص';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'صورة مركز الغوص';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'أضف صورًا لمركز الغوص هذا: المتجر والقوارب والفريق.';
+
+  @override
+  String get diveCenters_photos_add => 'إضافة صور';
+
+  @override
+  String get diveCenters_photos_title => 'الصور';
 
   @override
   String get diveCenters_empty_button => 'أضف أول مركز غوص';
@@ -23290,6 +23381,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'صور المعدات';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'صور مركز الغوص';
+
+  @override
   String get media_library_diveHeaderHint => 'فتح هذه الغطسة';
 
   @override
@@ -23303,6 +23397,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String media_library_equipmentHeader(String name) {
     return 'المعدات: $name';
+  }
+
+  @override
+  String media_library_diveCenterHeader(String name) {
+    return 'مركز الغوص: $name';
   }
 
   @override
@@ -23320,7 +23419,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_library_equipmentHeaderHint => 'فتح هذه المعدات';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'فتح مركز الغوص هذا';
+
+  @override
   String get media_library_untitledEquipment => 'معدات بدون اسم';
+
+  @override
+  String get media_library_untitledDiveCenter => 'مركز غوص بدون اسم';
 
   @override
   String get media_library_viewMode_byDive => 'حسب الغطسة';
@@ -23433,6 +23538,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromTrip => 'إلغاء الربط بالرحلة';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'يزيل هذا العنصر من مكتبتك مع نسخه السحابية وصوره المصغرة، ما لم تستخدمه غطسة أو موقع غوص أو قطعة معدات. لا يتأثر ملفك الأصلي.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'سيُلغى ربطه بمركز الغوص هذا عند الحفظ';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'إلغاء الربط بمركز الغوص';
 
   @override
   String get media_viewer_unlinkFromGear => 'إلغاء الربط بالمعدات';
@@ -31519,6 +31635,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => 'عدم الإظهار مرة أخرى';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => 'إعداد';
 
   @override
   String get settings_speciesId_intro =>
@@ -62539,6 +62658,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'جهاز آخر';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نسخة احتياطية',
+      many: '$count نسخة احتياطية',
+      few: '$count نسخ احتياطية',
+      two: 'نسختان احتياطيتان',
+      one: 'نسخة احتياطية واحدة',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نسخة احتياطية',
+      many: '$count نسخة احتياطية',
+      few: '$count نسخ احتياطية',
+      two: 'نسختان احتياطيتان',
+      one: 'نسخة احتياطية واحدة',
+    );
+    return '$date، $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'الشهر التالي';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label، مثبّتة';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'الشهر السابق';
+
+  @override
+  String get backup_history_view_calendar => 'التقويم';
+
+  @override
+  String get backup_history_view_list => 'قائمة';
+
+  @override
   String get backup_history_device_thisDevice => 'هذا الجهاز';
 
   @override
@@ -66064,6 +66228,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'في $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'في مجلد التطبيق الخاص بـ Submersion، الذي لا يعرضه Google Drive. استعِد من السجل.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'في مجلد iCloud الخاص بـ Submersion، الذي لا يعرضه iCloud Drive. استعِد من السجل.';
+
+  @override
   String get settings_backups_addCopyAccount => 'نسخة في حساب آخر أيضًا';
 
   @override
@@ -66713,6 +66890,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'المعدات';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'مركز الغوص';
 
   @override
   String get media_library_filter_attachedUnlinked => 'غير مرتبطة';
@@ -68387,6 +68567,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'ربط بمركز غوص';
+
+  @override
   String get media_import_review_linkToGear => 'ربط بمعدات';
 
   @override
@@ -69323,11 +69506,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'الخط الأسمك يعني غطسات مشتركة أكثر بين النقطتين اللتين يربطهما.';
 
   @override
-  String get info_term_hops_label => 'القفزات';
+  String get info_term_hops_label => 'المدى';
 
   @override
   String get info_term_hops_body =>
-      'عدد الروابط بعيدًا عن النقطة المختارة التي يصل إليها العرض. قفزة واحدة تعرض اتصالاتها المباشرة فقط.';
+      'مدى امتداد الخريطة من مركزها. يعرض «مباشر» ما يشارك غوصة معه؛ وتضيف «خطوتان» ما يشارك غوصة مع تلك العناصر.';
 
   @override
   String get info_term_lastStop_label => 'التوقف الأخير';

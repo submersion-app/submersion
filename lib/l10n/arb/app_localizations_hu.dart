@@ -15,7 +15,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_around_centredOn => 'Középpontban';
 
   @override
-  String get connections_around_hops => 'Lépések';
+  String get connections_around_hops => 'Hatótáv';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lépés',
+      one: '$count lépés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Közvetlen';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -97,7 +111,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A vastagabb vonal több merülést jelent.';
 
   @override
-  String get connections_editor_kinds => 'Típusok';
+  String get connections_editor_kinds => 'Megjelenítés';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -105,15 +119,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Kapcsolatok';
+  String get connections_editor_links => 'Összekötés';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Legalább $count közös merülés',
-      one: 'Legalább 1 közös merülés',
+      other: 'Csak ahol legalább $count közös merülés van',
+      one: 'Csak ahol legalább 1 közös merülés van',
     );
     return '$_temp0';
   }
@@ -123,6 +137,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Egyéni térkép';
+
+  @override
+  String get connections_editor_buildTitle => 'Saját összeállítás';
 
   @override
   String get connections_filter_allFilters => 'Összes szűrő';
@@ -140,7 +157,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_mode_around => 'Egy elem körül';
 
   @override
-  String get connections_mode_map => 'Teljes térkép';
+  String get connections_mode_map => 'Minden';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'Szín, elrendezés, feliratok, vonalak';
+
+  @override
+  String get connections_appearance_title => 'Megjelenés';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Igazítsd a térképet egy búvártárs, merülőhely, út vagy bármi más köré.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Kész térképek arról, hogyan kapcsolódnak a búvártársaid, merülőhelyeid, útjaid és felszerelésed.';
+
+  @override
+  String get connections_whatToShow_title => 'Mit mutasson';
 
   @override
   String get connections_preset_centers => 'Központok és emberek';
@@ -173,7 +208,40 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_preset_where => 'Ki hol merül';
 
   @override
-  String get connections_presets_title => 'Előbeállítások';
+  String get connections_presetInfo_gearRoad =>
+      'Felszerelés, az utak, amelyeken veled volt, és a búvárközpontok.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Merülőhelyek, fajok és az ott végzett merüléstípusok.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Búvártársak, utak és merülőhelyek, mind összekötve.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'Búvárközpontok és a búvártársak, akikkel ott merültél.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'Felszerelés, amelyet ugyanazokon a merüléseken használtál.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'Merülőhelyek és a fajok, amelyeket ott láttál.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'A búvártársaid és az utak, amelyeken együtt voltatok.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'A búvártársaid és a merülőhelyek, ahol együtt merültetek.';
+
+  @override
+  String get connections_presetInfo_circle =>
+      'Búvártársak, akik együtt merültek.';
 
   @override
   String get connections_savedMap_badge => 'Mentett térkép';
@@ -280,9 +348,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Frissesség';
-
-  @override
-  String get connections_display_title => 'Megjelenítés';
 
   @override
   String get connections_layout_title => 'Elrendezés';
@@ -5858,9 +5923,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_tooltip_relayout => 'Újrarendezés';
 
   @override
-  String get connections_tooltip_showWholeWeb => 'Vissza a teljes térképhez';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6910,7 +6972,31 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotó leválik róla. Az eredetik ott maradnak, ahol vannak.',
+      one: '1 fotó leválik róla. Az eredeti ott marad, ahol van.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Búvárközpont törlése';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Búvárközpont fotója';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Adj hozzá fotókat erről a búvárközpontról: az üzletről, a hajókról, a csapatról.';
+
+  @override
+  String get diveCenters_photos_add => 'Fotók hozzáadása';
+
+  @override
+  String get diveCenters_photos_title => 'Fotók';
 
   @override
   String get diveCenters_empty_button => 'Első búvárközpont hozzáadása';
@@ -22765,6 +22851,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Felszerelés képei';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'Búvárközpont képei';
+
+  @override
   String get media_library_diveHeaderHint => 'Merülés megnyitása';
 
   @override
@@ -22778,6 +22867,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String media_library_equipmentHeader(String name) {
     return 'Felszerelés: $name';
+  }
+
+  @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Búvárközpont: $name';
   }
 
   @override
@@ -22795,7 +22889,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_library_equipmentHeaderHint => 'Felszerelés megnyitása';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Búvárközpont megnyitása';
+
+  @override
   String get media_library_untitledEquipment => 'Névtelen felszerelés';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Névtelen búvárközpont';
 
   @override
   String get media_library_viewMode_byDive => 'Merülés szerint';
@@ -22900,6 +23000,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromTrip => 'Leválasztás az utazásról';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Eltávolítja ezt az elemet a könyvtárból a felhős másolataival és bélyegképeivel együtt, hacsak egy merülés, merülőhely vagy felszerelés még használja. Az eredeti fájlt nem érinti.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Mentéskor leválik erről a búvárközpontról';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter =>
+      'Leválasztás a búvárközpontról';
 
   @override
   String get media_viewer_unlinkFromGear => 'Leválasztás a felszerelésről';
@@ -30982,6 +31094,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => 'Ne mutasd újra';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => 'Beállítás';
 
   @override
   String get settings_speciesId_intro =>
@@ -61260,6 +61375,45 @@ class AppLocalizationsHu extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'Másik eszköz';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentés',
+      one: '1 mentés',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mentés',
+      one: '1 mentés',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'Következő hónap';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, rögzítve';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'Előző hónap';
+
+  @override
+  String get backup_history_view_calendar => 'Naptár';
+
+  @override
+  String get backup_history_view_list => 'Lista';
+
+  @override
   String get backup_history_device_thisDevice => 'Ez az eszköz';
 
   @override
@@ -64715,6 +64869,19 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'Helye: $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'A Submersion privát alkalmazásmappájában, amelyet a Google Drive nem jelenít meg. Visszaállítás: Előzmények.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'A Submersion privát iCloud-mappájában, amelyet az iCloud Drive nem jelenít meg. Visszaállítás: Előzmények.';
+
+  @override
   String get settings_backups_addCopyAccount => 'Másolás egy másik fiókba is';
 
   @override
@@ -65263,6 +65430,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'Felszerelés';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Búvárközpont';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Nem csatolt';
@@ -66885,6 +67055,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'Csatolás búvárközponthoz';
+
+  @override
   String get media_import_review_linkToGear => 'Csatolás felszereléshez';
 
   @override
@@ -67817,11 +67990,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A vastagabb vonal több közös merülést jelent az általa összekötött két pont között.';
 
   @override
-  String get info_term_hops_label => 'Lépések';
+  String get info_term_hops_label => 'Hatótáv';
 
   @override
   String get info_term_hops_body =>
-      'Hány kapcsolatnyira terjed a nézet a kiválasztott ponttól. Egy lépés csak a közvetlen kapcsolatait mutatja.';
+      'Milyen messzire ér a térkép a középpontjától. A Közvetlen azt mutatja, ami közös merülésben van vele; a 2 lépés hozzáadja azt, ami ezekkel van közös merülésben.';
 
   @override
   String get info_term_lastStop_label => 'Utolsó megálló';

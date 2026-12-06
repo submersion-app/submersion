@@ -133,8 +133,20 @@ abstract class AppLocalizations {
   /// No description provided for @connections_around_hops.
   ///
   /// In en, this message translates to:
-  /// **'Hops'**
+  /// **'Reach'**
   String get connections_around_hops;
+
+  /// No description provided for @connections_reach_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} step} other{{count} steps}}'**
+  String connections_reach_steps(int count);
+
+  /// No description provided for @connections_reach_direct.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get connections_reach_direct;
 
   /// No description provided for @connections_around_kindChip.
   ///
@@ -247,7 +259,7 @@ abstract class AppLocalizations {
   /// No description provided for @connections_editor_kinds.
   ///
   /// In en, this message translates to:
-  /// **'Kinds'**
+  /// **'Show'**
   String get connections_editor_kinds;
 
   /// No description provided for @connections_editor_link.
@@ -259,13 +271,13 @@ abstract class AppLocalizations {
   /// No description provided for @connections_editor_links.
   ///
   /// In en, this message translates to:
-  /// **'Links'**
+  /// **'Connect'**
   String get connections_editor_links;
 
   /// No description provided for @connections_editor_minShared.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{At least 1 shared dive} other{At least {count} shared dives}}'**
+  /// **'{count, plural, =1{Only where they share at least {count} dive} other{Only where they share at least {count} dives}}'**
   String connections_editor_minShared(int count);
 
   /// No description provided for @connections_editor_saveAsMap.
@@ -279,6 +291,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom map'**
   String get connections_editor_title;
+
+  /// No description provided for @connections_editor_buildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own'**
+  String get connections_editor_buildTitle;
 
   /// No description provided for @connections_filter_allFilters.
   ///
@@ -307,14 +325,44 @@ abstract class AppLocalizations {
   /// No description provided for @connections_mode_around.
   ///
   /// In en, this message translates to:
-  /// **'Around one entity'**
+  /// **'Around one'**
   String get connections_mode_around;
 
   /// No description provided for @connections_mode_map.
   ///
   /// In en, this message translates to:
-  /// **'Whole map'**
+  /// **'Everything'**
   String get connections_mode_map;
+
+  /// No description provided for @connections_appearance_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color, layout, labels, lines'**
+  String get connections_appearance_subtitle;
+
+  /// No description provided for @connections_appearance_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get connections_appearance_title;
+
+  /// No description provided for @connections_mode_aroundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre the map on one buddy, site, trip or anything else.'**
+  String get connections_mode_aroundHint;
+
+  /// No description provided for @connections_mode_mapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made maps of how your buddies, sites, trips and gear connect.'**
+  String get connections_mode_mapHint;
+
+  /// No description provided for @connections_whatToShow_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What to show'**
+  String get connections_whatToShow_title;
 
   /// No description provided for @connections_preset_centers.
   ///
@@ -376,11 +424,59 @@ abstract class AppLocalizations {
   /// **'Who dives where'**
   String get connections_preset_where;
 
-  /// No description provided for @connections_presets_title.
+  /// No description provided for @connections_presetInfo_gearRoad.
   ///
   /// In en, this message translates to:
-  /// **'Presets'**
-  String get connections_presets_title;
+  /// **'Gear, the trips it went on and the centers you dived with.'**
+  String get connections_presetInfo_gearRoad;
+
+  /// No description provided for @connections_presetInfo_reef.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites, marine life and the kinds of dive you did there.'**
+  String get connections_presetInfo_reef;
+
+  /// No description provided for @connections_presetInfo_travel.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies, trips and sites, all linked.'**
+  String get connections_presetInfo_travel;
+
+  /// No description provided for @connections_presetInfo_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centers and the buddies you dived with there.'**
+  String get connections_presetInfo_centers;
+
+  /// No description provided for @connections_presetInfo_gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear you used on the same dives.'**
+  String get connections_presetInfo_gear;
+
+  /// No description provided for @connections_presetInfo_life.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites and the marine life you saw there.'**
+  String get connections_presetInfo_life;
+
+  /// No description provided for @connections_presetInfo_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddies and the trips you took together.'**
+  String get connections_presetInfo_trips;
+
+  /// No description provided for @connections_presetInfo_where.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddies and the sites you dived together.'**
+  String get connections_presetInfo_where;
+
+  /// No description provided for @connections_presetInfo_circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies who dived together.'**
+  String get connections_presetInfo_circle;
 
   /// No description provided for @connections_savedMap_badge.
   ///
@@ -525,12 +621,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recency'**
   String get connections_highlight_recency;
-
-  /// No description provided for @connections_display_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Display'**
-  String get connections_display_title;
 
   /// No description provided for @connections_layout_title.
   ///
@@ -9121,12 +9211,6 @@ abstract class AppLocalizations {
   /// **'Lay out again'**
   String get connections_tooltip_relayout;
 
-  /// No description provided for @connections_tooltip_showWholeWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to the whole map'**
-  String get connections_tooltip_showWholeWeb;
-
   /// No description provided for @connections_filterBar_edges.
   ///
   /// In en, this message translates to:
@@ -10728,11 +10812,41 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete \"{name}\"?'**
   String diveCenters_dialog_deleteMessage(Object name);
 
+  /// No description provided for @diveCenters_dialog_deletePhotosUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo will be unlinked from it. The original stays where it is.} other{{count} photos will be unlinked from it. The originals stay where they are.}}'**
+  String diveCenters_dialog_deletePhotosUnlinked(int count);
+
   /// No description provided for @diveCenters_dialog_deleteTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete Dive Center'**
   String get diveCenters_dialog_deleteTitle;
+
+  /// No description provided for @diveCenters_photos_photoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center photo'**
+  String get diveCenters_photos_photoLabel;
+
+  /// No description provided for @diveCenters_photos_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos of this dive center: the shop, the boats, the team.'**
+  String get diveCenters_photos_empty;
+
+  /// No description provided for @diveCenters_photos_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get diveCenters_photos_add;
+
+  /// No description provided for @diveCenters_photos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get diveCenters_photos_title;
 
   /// No description provided for @diveCenters_empty_button.
   ///
@@ -35817,6 +35931,12 @@ abstract class AppLocalizations {
   /// **'Equipment pictures'**
   String get media_library_sectionEquipmentPictures;
 
+  /// No description provided for @media_library_sectionDiveCenterPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center pictures'**
+  String get media_library_sectionDiveCenterPictures;
+
   /// Accessibility hint for the by-dive group header, which opens the dive
   ///
   /// In en, this message translates to:
@@ -35840,6 +35960,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equipment: {name}'**
   String media_library_equipmentHeader(String name);
+
+  /// By-dive view header for media attached to a dive center but to no dive, site or gear
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center: {name}'**
+  String media_library_diveCenterHeader(String name);
 
   /// Accessibility hint for the by-dive view's site group header, which opens the site
   ///
@@ -35865,11 +35991,23 @@ abstract class AppLocalizations {
   /// **'Open this equipment'**
   String get media_library_equipmentHeaderHint;
 
+  /// No description provided for @media_library_diveCenterHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this dive center'**
+  String get media_library_diveCenterHeaderHint;
+
   /// Name used in the by-dive view's equipment header when the item has no name
   ///
   /// In en, this message translates to:
   /// **'Untitled equipment'**
   String get media_library_untitledEquipment;
+
+  /// No description provided for @media_library_untitledDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled dive center'**
+  String get media_library_untitledDiveCenter;
 
   /// Library view mode: grouped by dive
   ///
@@ -36014,6 +36152,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink from trip'**
   String get media_viewer_unlinkFromTrip;
+
+  /// No description provided for @media_viewer_unlinkConfirmDiveCenterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmDiveCenterBody;
+
+  /// No description provided for @media_viewer_unlinkHeldDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this dive center when you save'**
+  String get media_viewer_unlinkHeldDiveCenter;
+
+  /// No description provided for @media_viewer_unlinkFromDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from dive center'**
+  String get media_viewer_unlinkFromDiveCenter;
 
   /// Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save.
   ///
@@ -49223,6 +49379,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t show again'**
   String get speciesId_downloadPrompt_dismiss;
+
+  /// The button on the species model download prompt that opens Settings > Species identification, where the model is downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get speciesId_downloadPrompt_setUp;
 
   /// No description provided for @settings_speciesId_intro.
   ///
@@ -96166,6 +96328,48 @@ abstract class AppLocalizations {
   /// **'Another device'**
   String get backup_history_device_anotherDevice;
 
+  /// Heading above the backups of the day selected in the backup calendar: the date, then how many backups it has.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {count, plural, =1{1 backup} other{{count} backups}}'**
+  String backup_calendar_dayHeading(String date, int count);
+
+  /// Screen reader label of a day in the backup calendar: the date and how many backups were made that day.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {count, plural, =1{1 backup} other{{count} backups}}'**
+  String backup_calendar_dayLabel(String date, int count);
+
+  /// Tooltip of the arrow that shows the next month in the backup calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get backup_calendar_nextMonth;
+
+  /// Screen reader label of a backup calendar day that holds a pinned backup: the day's label (date and backup count), then that it is pinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, pinned'**
+  String backup_calendar_dayLabelPinned(String label);
+
+  /// Tooltip of the arrow that shows the previous month in the backup calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get backup_calendar_previousMonth;
+
+  /// Segment of the backup history switch that shows the backups on a month calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get backup_history_view_calendar;
+
+  /// Segment of the backup history switch that shows the backups as a list.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get backup_history_view_list;
+
   /// Shown on a backup history row made by the device the app is running on.
   ///
   /// In en, this message translates to:
@@ -101783,6 +101987,24 @@ abstract class AppLocalizations {
   /// **'Also copy to {account}'**
   String settings_backups_alsoCopyTo(String account);
 
+  /// Backups page: under a copy row, the folder in that account where backup copies are kept (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In {folder}'**
+  String settings_backups_copyFolder(String folder);
+
+  /// Backups page: under a Google Drive copy row, says the copies are in the app's private Drive folder, which Drive never lists, and are restored from the History section (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In Submersion\'s private app folder, which Google Drive does not list. Restore from History.'**
+  String get settings_backups_copyHiddenGoogleDrive;
+
+  /// Backups page: under an iCloud copy row, says the copies are in the app's private iCloud folder, which iCloud Drive never lists, and are restored from the History section (issue #5411)
+  ///
+  /// In en, this message translates to:
+  /// **'In Submersion\'s private iCloud folder, which iCloud Drive does not list. Restore from History.'**
+  String get settings_backups_copyHiddenICloud;
+
   /// Backups page: adds an extra account each backup is also copied to
   ///
   /// In en, this message translates to:
@@ -102454,6 +102676,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equipment'**
   String get media_library_filter_attachedEquipment;
+
+  /// No description provided for @media_library_filter_attachedDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center'**
+  String get media_library_filter_attachedDiveCenter;
 
   /// Attached to filter choice: media attached to nothing
   ///
@@ -104806,6 +105034,12 @@ abstract class AppLocalizations {
   /// **'Delete this check-in? Its {count, plural, =1{photo} other{{count} photos}} will be removed from Submersion. The files themselves are not touched.'**
   String equipment_photos_deleteCheckInWithPhotos(int count);
 
+  /// No description provided for @media_import_review_linkToDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to dive center'**
+  String get media_import_review_linkToDiveCenter;
+
   /// No description provided for @media_import_review_linkToGear.
   ///
   /// In en, this message translates to:
@@ -106351,13 +106585,13 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_hops_label.
   ///
   /// In en, this message translates to:
-  /// **'Hops'**
+  /// **'Reach'**
   String get info_term_hops_label;
 
   /// No description provided for @info_term_hops_body.
   ///
   /// In en, this message translates to:
-  /// **'How many links away from the chosen point the view reaches. One hop shows its direct connections only.'**
+  /// **'How far the map reaches from its centre. Direct shows what shares a dive with it; 2 steps adds what shares a dive with those.'**
   String get info_term_hops_body;
 
   /// No description provided for @info_term_lastStop_label.

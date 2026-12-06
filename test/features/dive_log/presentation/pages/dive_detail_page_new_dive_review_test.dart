@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_mirror_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
@@ -24,6 +26,7 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import '../../../../helpers/pump_until.dart';
+import '../../../../helpers/temp_dir.dart';
 import '../../../../helpers/test_database.dart';
 import 'dive_detail_page_new_dive_harness.dart';
 import 'dive_detail_page_unlock_harness.dart';
@@ -91,6 +94,44 @@ class _FakeImport implements MediaImportService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Returns a copied-scan path that no longer exists.
+class _MissingCopyImport implements MediaImportService {
+  _MissingCopyImport(this.dir);
+
+  final Directory dir;
+  var calls = 0;
+
+  @override
+  Future<PreparedMedia> prepareLocalFileForDive({
+    required File sourceFile,
+    required String diveId,
+    DateTime? takenAt,
+    double? latitude,
+    double? longitude,
+    String subdirectory = kScannedLogsSubdirectory,
+  }) async {
+    calls++;
+    final now = DateTime.utc(2026);
+    final missing = p.join(dir.path, 'missing_copy.jpg');
+    return (
+      item: MediaItem(
+        id: 'scan',
+        diveId: diveId,
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.localFile,
+        filePath: missing,
+        takenAt: takenAt ?? now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+      enrichment: null,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// What the whole-branch review of plan 8 found (issue #4527).
 void main() {
   setUp(setUpTestDatabase);
@@ -104,9 +145,7 @@ void main() {
     scan = File(p.join(dir.path, 'page.jpg'))
       ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xE0]);
   });
-  tearDown(() {
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
-  });
+  tearDown(() => deleteTempDir(dir));
 
   Future<void> typeNote(WidgetTester tester, String text) async {
     final field = find.descendant(
@@ -186,7 +225,7 @@ void main() {
     tester,
   ) async {
     final import = _FakeImport(dir);
-    await pumpNewDivePage(
+    final page = await pumpNewDivePage(
       tester,
       request: NewDiveRequest(prefill: DivePrefill(photoPath: scan.path)),
       extra: [mediaImportServiceProvider.overrideWithValue(import)],
@@ -204,7 +243,11 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await settle(tester);
     await tester.tap(find.text('Discard'));
-    await settle(tester);
+    await pumpUntil(
+      tester,
+      () => location(page.router) == '/home',
+      reason: 'cancelled new dive pops back to home',
+    );
     // The page removes the copy fire and forget, real IO.
     await pumpUntilRealAsync(
       tester,
@@ -213,6 +256,44 @@ void main() {
     );
 
     expect(File(import.copies.single).existsSync(), isFalse);
+    expect(scan.existsSync(), isTrue);
+  });
+
+  testWidgets('Cancel still leaves when a copied scan path is already gone', (
+    tester,
+  ) async {
+    final import = _MissingCopyImport(dir);
+    final warnings = <LogEntry>[];
+    final sub = LoggerService.logStream.listen((entry) {
+      if (entry.message.contains('copied scan')) warnings.add(entry);
+    });
+    addTearDown(sub.cancel);
+    final page = await pumpNewDivePage(
+      tester,
+      request: NewDiveRequest(prefill: DivePrefill(photoPath: scan.path)),
+      extra: [mediaImportServiceProvider.overrideWithValue(import)],
+    );
+    await pumpUntilRealAsync(
+      tester,
+      () => import.calls > 0,
+      reason: 'prefill reached prepareLocalFileForDive',
+    );
+
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    await tester.tap(find.text('Discard'));
+    await pumpUntil(
+      tester,
+      () => location(page.router) == '/home',
+      reason: 'cancelled new dive pops back to home',
+    );
+    // The delete is real IO started fire and forget: give it real time,
+    // longer than every retry together, to finish or to report.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+
+    expect(warnings, isEmpty, reason: 'a copy already gone is not a failure');
     expect(scan.existsSync(), isTrue);
   });
 

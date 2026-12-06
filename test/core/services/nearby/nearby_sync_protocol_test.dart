@@ -211,8 +211,14 @@ void main() {
   });
 
   // Issue #5122: media kept with no place stays away from a peer whose
-  // build would delete it, and goes to one that keeps it.
+  // build would delete it, and goes to one that keeps it. Issue #1744: the
+  // hold lasts until the peer knows dive center photos, so a peer between
+  // the two builds is held from too. Issue #1746: and until it knows the
+  // photos on a trip itself.
   for (final (schema, holds) in [
+    (heldMediaSchemaVersion - 1, true),
+    (centerMediaSchemaVersion - 1, true),
+    (centerMediaSchemaVersion, true),
     (heldTripMediaSchemaVersion - 1, true),
     (heldTripMediaSchemaVersion, false),
   ]) {

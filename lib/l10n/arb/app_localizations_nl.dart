@@ -15,7 +15,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get connections_around_centredOn => 'Gecentreerd op';
 
   @override
-  String get connections_around_hops => 'Stappen';
+  String get connections_around_hops => 'Bereik';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stappen',
+      one: '$count stap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Direct';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -97,7 +111,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dikkere lijnen betekenen meer duiken.';
 
   @override
-  String get connections_editor_kinds => 'Soorten';
+  String get connections_editor_kinds => 'Tonen';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -105,15 +119,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Koppelingen';
+  String get connections_editor_links => 'Verbinden';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Minstens $count gedeelde duiken',
-      one: 'Minstens 1 gedeelde duik',
+      other: 'Alleen waar ze minstens $count duiken delen',
+      one: 'Alleen waar ze minstens 1 duik delen',
     );
     return '$_temp0';
   }
@@ -123,6 +137,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Eigen kaart';
+
+  @override
+  String get connections_editor_buildTitle => 'Zelf samenstellen';
 
   @override
   String get connections_filter_allFilters => 'Alle filters';
@@ -140,7 +157,25 @@ class AppLocalizationsNl extends AppLocalizations {
   String get connections_mode_around => 'Rond één item';
 
   @override
-  String get connections_mode_map => 'Volledige kaart';
+  String get connections_mode_map => 'Alles';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'Kleur, indeling, labels, lijnen';
+
+  @override
+  String get connections_appearance_title => 'Weergave';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Centreer de kaart op een buddy, duikplek, reis of iets anders.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Kant-en-klare kaarten van hoe je buddy\'s, duikplekken, reizen en uitrusting samenhangen.';
+
+  @override
+  String get connections_whatToShow_title => 'Wat te tonen';
 
   @override
   String get connections_preset_centers => 'Duikcentra en mensen';
@@ -173,7 +208,40 @@ class AppLocalizationsNl extends AppLocalizations {
   String get connections_preset_where => 'Wie duikt waar';
 
   @override
-  String get connections_presets_title => 'Voorinstellingen';
+  String get connections_presetInfo_gearRoad =>
+      'Uitrusting, de reizen waarop die mee ging en de duikcentra.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Duikplekken, soorten en de duiktypen die je daar deed.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Buddy\'s, reizen en duikplekken, allemaal verbonden.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'Duikcentra en de buddy\'s met wie je daar dook.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'Uitrusting die je bij dezelfde duiken gebruikte.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'Duikplekken en de soorten die je daar zag.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'Je buddy\'s en de reizen die jullie samen hebben gemaakt.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'Je buddy\'s en de duikplekken waar jullie samen hebben gedoken.';
+
+  @override
+  String get connections_presetInfo_circle =>
+      'Buddy\'s die samen hebben gedoken.';
 
   @override
   String get connections_savedMap_badge => 'Opgeslagen kaart';
@@ -280,9 +348,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Recentheid';
-
-  @override
-  String get connections_display_title => 'Weergave';
 
   @override
   String get connections_layout_title => 'Indeling';
@@ -5836,9 +5901,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get connections_tooltip_relayout => 'Opnieuw schikken';
 
   @override
-  String get connections_tooltip_showWholeWeb => 'Terug naar de hele kaart';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6884,7 +6946,32 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count foto\'s worden ervan losgekoppeld. De originelen blijven waar ze zijn.',
+      one: '1 foto wordt ervan losgekoppeld. Het origineel blijft waar het is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Duikcentrum verwijderen';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Foto van duikcentrum';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Voeg foto\'s van dit duikcentrum toe: de winkel, de boten, het team.';
+
+  @override
+  String get diveCenters_photos_add => 'Foto\'s toevoegen';
+
+  @override
+  String get diveCenters_photos_title => 'Foto\'s';
 
   @override
   String get diveCenters_empty_button => 'Voeg je eerste duikcentrum toe';
@@ -22727,6 +22814,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Afbeeldingen van uitrusting';
 
   @override
+  String get media_library_sectionDiveCenterPictures =>
+      'Afbeeldingen van duikcentrum';
+
+  @override
   String get media_library_diveHeaderHint => 'Deze duik openen';
 
   @override
@@ -22740,6 +22831,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String media_library_equipmentHeader(String name) {
     return 'Uitrusting: $name';
+  }
+
+  @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Duikcentrum: $name';
   }
 
   @override
@@ -22757,7 +22853,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_library_equipmentHeaderHint => 'Deze uitrusting openen';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Dit duikcentrum openen';
+
+  @override
   String get media_library_untitledEquipment => 'Naamloze uitrusting';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Naamloos duikcentrum';
 
   @override
   String get media_library_viewMode_byDive => 'Per duik';
@@ -22861,6 +22963,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromTrip => 'Ontkoppelen van reis';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Verwijdert dit item uit je bibliotheek, met de cloudkopieën en miniaturen, tenzij een duik, duikstek of uitrustingsstuk het nog gebruikt. Je originele bestand blijft ongemoeid.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Wordt bij opslaan losgekoppeld van dit duikcentrum';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Loskoppelen van duikcentrum';
 
   @override
   String get media_viewer_unlinkFromGear => 'Ontkoppelen van uitrusting';
@@ -30952,6 +31065,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => 'Niet meer tonen';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => 'Instellen';
 
   @override
   String get settings_speciesId_intro =>
@@ -61229,6 +61345,45 @@ class AppLocalizationsNl extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'Ander apparaat';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count back-ups',
+      one: '1 back-up',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count back-ups',
+      one: '1 back-up',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'Volgende maand';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, vastgemaakt';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'Vorige maand';
+
+  @override
+  String get backup_history_view_calendar => 'Kalender';
+
+  @override
+  String get backup_history_view_list => 'Lijst';
+
+  @override
   String get backup_history_device_thisDevice => 'Dit apparaat';
 
   @override
@@ -64683,6 +64838,19 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'In $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'In de privé-appmap van Submersion, die Google Drive niet toont. Zet terug via Geschiedenis.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'In de privé-iCloud-map van Submersion, die iCloud Drive niet toont. Zet terug via Geschiedenis.';
+
+  @override
   String get settings_backups_addCopyAccount =>
       'Ook naar een ander account kopiëren';
 
@@ -65250,6 +65418,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'Uitrusting';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Duikcentrum';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Niet gekoppeld';
@@ -66880,6 +67051,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'Aan duikcentrum koppelen';
+
+  @override
   String get media_import_review_linkToGear => 'Aan uitrusting koppelen';
 
   @override
@@ -67812,11 +67986,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een dikkere lijn betekent meer gedeelde duiken tussen de twee punten die hij verbindt.';
 
   @override
-  String get info_term_hops_label => 'Stappen';
+  String get info_term_hops_label => 'Bereik';
 
   @override
   String get info_term_hops_body =>
-      'Hoeveel verbanden ver vanaf het gekozen punt de weergave reikt. Eén stap toont alleen de directe verbanden.';
+      'Hoe ver de kaart vanaf het middelpunt reikt. Direct toont wat een duik ermee deelt; 2 stappen voegt toe wat een duik deelt met die.';
 
   @override
   String get info_term_lastStop_label => 'Laatste stop';

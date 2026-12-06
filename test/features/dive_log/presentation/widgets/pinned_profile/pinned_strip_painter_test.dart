@@ -29,7 +29,7 @@ void main() {
   PinnedStripPainter painter({
     PlotMapping? from,
     double morph = 0,
-    List<int>? ndlCurve,
+    List<int?>? ndlCurve,
     List<double>? ceilingCurve,
     List<double>? decoStopCurve,
     List<double>? decoZoneCurve,

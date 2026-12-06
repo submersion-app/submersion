@@ -44,6 +44,7 @@ class BackupPreferences {
   static const String _extraCopyAccountsKey = 'backup_extra_copy_accounts';
   static const String _lastExtraCopyMissingKey =
       'backup_last_extra_copy_missing';
+  static const String _historyViewKey = 'backup_history_view';
 
   final SharedPreferences _prefs;
 
@@ -180,6 +181,15 @@ class BackupPreferences {
 
   Future<void> setPinMarkersSynced(String state) async {
     await _prefs.setString(_pinMarkersSyncedKey, state);
+  }
+
+  /// How the History section shows the backups (issue #5398), by name;
+  /// null when never chosen. Kept here rather than in the database so a
+  /// restore or a sync never changes this device's choice.
+  String? get historyView => _prefs.getString(_historyViewKey);
+
+  Future<void> setHistoryView(String name) async {
+    await _prefs.setString(_historyViewKey, name);
   }
 
   Future<void> setLastBackupTime(DateTime time) async {

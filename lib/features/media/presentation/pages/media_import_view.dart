@@ -78,6 +78,7 @@ abstract final class MediaImportView {
     final byDive = <String, List<AssetInfo>>{};
     final bySite = <String, List<AssetInfo>>{};
     final byEquipment = <EquipmentAttachTarget, List<AssetInfo>>{};
+    final byCenter = <String, List<AssetInfo>>{};
     final unplaced = <AssetInfo>[];
     for (final MapEntry(:key, :value) in targets.entries) {
       final asset = byId[key];
@@ -89,6 +90,8 @@ abstract final class MediaImportView {
           bySite.putIfAbsent(siteId, () => []).add(asset);
         case EquipmentAttachTarget():
           byEquipment.putIfAbsent(value, () => []).add(asset);
+        case DiveCenterAttachTarget(:final diveCenterId):
+          byCenter.putIfAbsent(diveCenterId, () => []).add(asset);
         case UnplacedAttachTarget():
           unplaced.add(asset);
         // The library review never offers a trip: only a trip's own picker
@@ -151,6 +154,19 @@ abstract final class MediaImportView {
           selectedAssets: value,
           equipmentId: key.equipmentId,
           observationId: key.observationId,
+        );
+        linked += result.imported.length;
+        importedIds.addAll(result.imported.map((m) => m.id));
+        failures.addAll(result.failures);
+      } catch (e) {
+        failGroup(value, e);
+      }
+    }
+    for (final MapEntry(:key, :value) in byCenter.entries) {
+      try {
+        final result = await service.importPhotosForDiveCenter(
+          selectedAssets: value,
+          diveCenterId: key,
         );
         linked += result.imported.length;
         importedIds.addAll(result.imported.map((m) => m.id));

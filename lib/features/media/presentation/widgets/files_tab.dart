@@ -78,6 +78,7 @@ class FilesTab extends ConsumerWidget {
     SiteAttachTarget() ||
     TripAttachTarget() ||
     EquipmentAttachTarget() ||
+    DiveCenterAttachTarget() ||
     UnplacedAttachTarget() ||
     null => null,
   };
@@ -333,6 +334,17 @@ class FilesTab extends ConsumerWidget {
         gear.equipmentId,
         observationId: gear.observationId,
       );
+      hold([
+        for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
+      ]);
+      navigator.pop();
+      return;
+    }
+    // Opened from a sitting on a dive center (issue #1744): every file is
+    // the center's, linked, held until Save.
+    final center = target;
+    if (hold != null && center is DiveCenterAttachTarget) {
+      final rows = await notifier.heldDiveCenterRows(center.diveCenterId);
       hold([
         for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
       ]);

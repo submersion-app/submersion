@@ -15,7 +15,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_around_centredOn => 'Centred on';
 
   @override
-  String get connections_around_hops => 'Hops';
+  String get connections_around_hops => 'Reach';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '$count step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Direct';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -96,7 +110,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_caption_thicker => 'Thicker lines mean more dives.';
 
   @override
-  String get connections_editor_kinds => 'Kinds';
+  String get connections_editor_kinds => 'Show';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -104,15 +118,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Links';
+  String get connections_editor_links => 'Connect';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'At least $count shared dives',
-      one: 'At least 1 shared dive',
+      other: 'Only where they share at least $count dives',
+      one: 'Only where they share at least $count dive',
     );
     return '$_temp0';
   }
@@ -122,6 +136,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Custom map';
+
+  @override
+  String get connections_editor_buildTitle => 'Build your own';
 
   @override
   String get connections_filter_allFilters => 'All filters';
@@ -136,10 +153,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_loading => 'Loading connections';
 
   @override
-  String get connections_mode_around => 'Around one entity';
+  String get connections_mode_around => 'Around one';
 
   @override
-  String get connections_mode_map => 'Whole map';
+  String get connections_mode_map => 'Everything';
+
+  @override
+  String get connections_appearance_subtitle => 'Color, layout, labels, lines';
+
+  @override
+  String get connections_appearance_title => 'Appearance';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Centre the map on one buddy, site, trip or anything else.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Ready-made maps of how your buddies, sites, trips and gear connect.';
+
+  @override
+  String get connections_whatToShow_title => 'What to show';
 
   @override
   String get connections_preset_centers => 'Centers and people';
@@ -172,7 +206,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_preset_where => 'Who dives where';
 
   @override
-  String get connections_presets_title => 'Presets';
+  String get connections_presetInfo_gearRoad =>
+      'Gear, the trips it went on and the centers you dived with.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Sites, marine life and the kinds of dive you did there.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Buddies, trips and sites, all linked.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'Dive centers and the buddies you dived with there.';
+
+  @override
+  String get connections_presetInfo_gear => 'Gear you used on the same dives.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'Sites and the marine life you saw there.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'Your buddies and the trips you took together.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'Your buddies and the sites you dived together.';
+
+  @override
+  String get connections_presetInfo_circle => 'Buddies who dived together.';
 
   @override
   String get connections_savedMap_badge => 'Saved map';
@@ -279,9 +344,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Recency';
-
-  @override
-  String get connections_display_title => 'Display';
 
   @override
   String get connections_layout_title => 'Layout';
@@ -5786,9 +5848,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_tooltip_relayout => 'Lay out again';
 
   @override
-  String get connections_tooltip_showWholeWeb => 'Back to the whole map';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6824,7 +6883,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count photos will be unlinked from it. The originals stay where they are.',
+      one: '1 photo will be unlinked from it. The original stays where it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Delete Dive Center';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'Dive center photo';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Add photos of this dive center: the shop, the boats, the team.';
+
+  @override
+  String get diveCenters_photos_add => 'Add photos';
+
+  @override
+  String get diveCenters_photos_title => 'Photos';
 
   @override
   String get diveCenters_empty_button => 'Add Your First Dive Center';
@@ -22529,6 +22613,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'Equipment pictures';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'Dive center pictures';
+
+  @override
   String get media_library_diveHeaderHint => 'Open this dive';
 
   @override
@@ -22542,6 +22629,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String media_library_equipmentHeader(String name) {
     return 'Equipment: $name';
+  }
+
+  @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Dive center: $name';
   }
 
   @override
@@ -22559,7 +22651,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_library_equipmentHeaderHint => 'Open this equipment';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Open this dive center';
+
+  @override
   String get media_library_untitledEquipment => 'Untitled equipment';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Untitled dive center';
 
   @override
   String get media_library_viewMode_byDive => 'By dive';
@@ -22663,6 +22761,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Will be unlinked from this dive center when you save';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Unlink from dive center';
 
   @override
   String get media_viewer_unlinkFromGear => 'Unlink from gear';
@@ -30643,6 +30752,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => 'Don\'t show again';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => 'Set up';
 
   @override
   String get settings_speciesId_intro =>
@@ -60665,6 +60777,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'Another device';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backups',
+      one: '1 backup',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backups',
+      one: '1 backup',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'Next month';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, pinned';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'Previous month';
+
+  @override
+  String get backup_history_view_calendar => 'Calendar';
+
+  @override
+  String get backup_history_view_list => 'List';
+
+  @override
   String get backup_history_device_thisDevice => 'This device';
 
   @override
@@ -64094,6 +64245,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'In $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'In Submersion\'s private app folder, which Google Drive does not list. Restore from History.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'In Submersion\'s private iCloud folder, which iCloud Drive does not list. Restore from History.';
+
+  @override
   String get settings_backups_addCopyAccount => 'Copy to another account too';
 
   @override
@@ -64640,6 +64804,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'Equipment';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Dive center';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Unlinked';
@@ -66258,6 +66425,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'Link to dive center';
+
+  @override
   String get media_import_review_linkToGear => 'Link to equipment';
 
   @override
@@ -67186,11 +67356,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A thicker line means more dives shared by the two points it joins.';
 
   @override
-  String get info_term_hops_label => 'Hops';
+  String get info_term_hops_label => 'Reach';
 
   @override
   String get info_term_hops_body =>
-      'How many links away from the chosen point the view reaches. One hop shows its direct connections only.';
+      'How far the map reaches from its centre. Direct shows what shares a dive with it; 2 steps adds what shares a dive with those.';
 
   @override
   String get info_term_lastStop_label => 'Last stop';

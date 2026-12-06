@@ -15,7 +15,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get connections_around_centredOn => 'במרכז';
 
   @override
-  String get connections_around_hops => 'צעדים';
+  String get connections_around_hops => 'טווח';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צעדים',
+      one: 'צעד אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'ישיר';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -93,7 +107,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'קווים עבים יותר פירושם יותר צלילות.';
 
   @override
-  String get connections_editor_kinds => 'סוגים';
+  String get connections_editor_kinds => 'הצגה';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -101,15 +115,15 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'קישורים';
+  String get connections_editor_links => 'חיבור';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'לפחות $count צלילות משותפות',
-      one: 'לפחות צלילה משותפת אחת',
+      other: 'רק היכן שיש להם לפחות $count צלילות משותפות',
+      one: 'רק היכן שיש להם לפחות צלילה משותפת אחת',
     );
     return '$_temp0';
   }
@@ -119,6 +133,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'מפה מותאמת';
+
+  @override
+  String get connections_editor_buildTitle => 'בנו מפה משלכם';
 
   @override
   String get connections_filter_allFilters => 'כל המסננים';
@@ -136,7 +153,24 @@ class AppLocalizationsHe extends AppLocalizations {
   String get connections_mode_around => 'סביב פריט אחד';
 
   @override
-  String get connections_mode_map => 'מפה מלאה';
+  String get connections_mode_map => 'הכול';
+
+  @override
+  String get connections_appearance_subtitle => 'צבע, פריסה, תוויות, קווים';
+
+  @override
+  String get connections_appearance_title => 'מראה';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'מרכזו את המפה על שותף, אתר, טיול או כל דבר אחר.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'מפות מוכנות של הקשרים בין השותפים, האתרים, הטיולים והציוד שלכם.';
+
+  @override
+  String get connections_whatToShow_title => 'מה להציג';
 
   @override
   String get connections_preset_centers => 'מרכזים ואנשים';
@@ -169,7 +203,37 @@ class AppLocalizationsHe extends AppLocalizations {
   String get connections_preset_where => 'מי צולל איפה';
 
   @override
-  String get connections_presets_title => 'הגדרות מוכנות';
+  String get connections_presetInfo_gearRoad =>
+      'ציוד, הטיולים שבהם היה איתכם ומרכזי הצלילה.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'אתרים, מינים וסוגי הצלילה שעשיתם בהם.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'שותפים, טיולים ואתרים, כולם מקושרים.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'מרכזי צלילה והשותפים שצללתם איתם שם.';
+
+  @override
+  String get connections_presetInfo_gear => 'ציוד ששימש באותן צלילות.';
+
+  @override
+  String get connections_presetInfo_life => 'אתרים והמינים שראיתם בהם.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'השותפים שלכם והטיולים שעשיתם יחד.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'השותפים שלכם והאתרים שבהם צללתם יחד.';
+
+  @override
+  String get connections_presetInfo_circle => 'שותפים שצללו יחד.';
 
   @override
   String get connections_savedMap_badge => 'מפה שמורה';
@@ -276,9 +340,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'עדכניות';
-
-  @override
-  String get connections_display_title => 'תצוגה';
 
   @override
   String get connections_layout_title => 'פריסה';
@@ -5745,9 +5806,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get connections_tooltip_relayout => 'סידור מחדש';
 
   @override
-  String get connections_tooltip_showWholeWeb => 'חזרה למפה המלאה';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6779,7 +6837,31 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תמונות ינותקו ממנו. המקורות נשארים במקומם.',
+      one: 'תמונה אחת תנותק ממנו. המקור נשאר במקומו.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'למחוק מרכז צלילה';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'תמונת מרכז צלילה';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'הוסיפו תמונות של מרכז הצלילה: החנות, הסירות, הצוות.';
+
+  @override
+  String get diveCenters_photos_add => 'הוספת תמונות';
+
+  @override
+  String get diveCenters_photos_title => 'תמונות';
 
   @override
   String get diveCenters_empty_button => 'הוסף את מרכז הצלילה הראשון שלך';
@@ -22370,6 +22452,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => 'תמונות ציוד';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'תמונות מרכז צלילה';
+
+  @override
   String get media_library_diveHeaderHint => 'פתיחת צלילה זו';
 
   @override
@@ -22383,6 +22468,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String media_library_equipmentHeader(String name) {
     return 'ציוד: $name';
+  }
+
+  @override
+  String media_library_diveCenterHeader(String name) {
+    return 'מרכז צלילה: $name';
   }
 
   @override
@@ -22400,7 +22490,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_library_equipmentHeaderHint => 'פתיחת ציוד זה';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'פתיחת מרכז צלילה זה';
+
+  @override
   String get media_library_untitledEquipment => 'ציוד ללא שם';
+
+  @override
+  String get media_library_untitledDiveCenter => 'מרכז צלילה ללא שם';
 
   @override
   String get media_library_viewMode_byDive => 'לפי צלילה';
@@ -22504,6 +22600,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromTrip => 'בטל קישור לטיול';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'מסיר פריט זה מהספרייה, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם צלילה, אתר צלילה או פריט ציוד עדיין משתמשים בו. הקובץ המקורי אינו מושפע.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'ינותק ממרכז צלילה זה בעת השמירה';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'ניתוק ממרכז הצלילה';
 
   @override
   String get media_viewer_unlinkFromGear => 'בטל קישור לציוד';
@@ -30385,6 +30492,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => 'לא להציג שוב';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => 'הגדרה';
 
   @override
   String get settings_speciesId_intro =>
@@ -60312,6 +60422,45 @@ class AppLocalizationsHe extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'מכשיר אחר';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count גיבויים',
+      one: 'גיבוי אחד',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count גיבויים',
+      one: 'גיבוי אחד',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'החודש הבא';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, מוצמד';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'החודש הקודם';
+
+  @override
+  String get backup_history_view_calendar => 'לוח שנה';
+
+  @override
+  String get backup_history_view_list => 'רשימה';
+
+  @override
   String get backup_history_device_thisDevice => 'מכשיר זה';
 
   @override
@@ -63732,6 +63881,19 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return 'ב-$folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'בתיקיית האפליקציה הפרטית של Submersion, ש-Google Drive לא מציג. אפשר לשחזר מהיסטוריה.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'בתיקיית iCloud הפרטית של Submersion, ש-iCloud Drive לא מציג. אפשר לשחזר מהיסטוריה.';
+
+  @override
   String get settings_backups_addCopyAccount => 'העתקה גם לחשבון נוסף';
 
   @override
@@ -64292,6 +64454,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => 'ציוד';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'מרכז צלילה';
 
   @override
   String get media_library_filter_attachedUnlinked => 'לא מקושרים';
@@ -65895,6 +66060,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'קישור למרכז צלילה';
+
+  @override
   String get media_import_review_linkToGear => 'קישור לציוד';
 
   @override
@@ -66820,11 +66988,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'קו עבה יותר פירושו יותר צלילות משותפות לשתי הנקודות שהוא מחבר.';
 
   @override
-  String get info_term_hops_label => 'קפיצות';
+  String get info_term_hops_label => 'טווח';
 
   @override
   String get info_term_hops_body =>
-      'לכמה קשרים מהנקודה שנבחרה התצוגה מגיעה. קפיצה אחת מציגה רק את הקשרים הישירים שלה.';
+      'עד כמה רחוק המפה מגיעה מהמרכז שלה. ישיר מציג את מה שחולק איתו צלילה; 2 צעדים מוסיף את מה שחולק צלילה עם אלה.';
 
   @override
   String get info_term_lastStop_label => 'העצירה האחרונה';

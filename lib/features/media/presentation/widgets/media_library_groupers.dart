@@ -55,6 +55,15 @@ class EquipmentGroupHeader extends MediaLibraryGroupHeader {
   final String? name;
 }
 
+/// Header for the by-dive mode's group of rows that are photos of a dive
+/// center and of no dive, site or gear (issue #1744).
+class DiveCenterGroupHeader extends MediaLibraryGroupHeader {
+  DiveCenterGroupHeader({required this.diveCenterId, this.name});
+
+  final String diveCenterId;
+  final String? name;
+}
+
 /// Header for the timeline mode: one group per local calendar day, with the
 /// month carried alongside so the renderer can emit a month header whenever
 /// it changes between consecutive groups.
@@ -70,8 +79,8 @@ class DateGroupHeader extends MediaLibraryGroupHeader {
 ///
 /// A row goes under its dive; with no dive, under its trip (issue #1746);
 /// then under the site it is attached to; then under its equipment item
-/// (issue #4149). Rows attached to
-/// none of them collect into a single Unlinked group appended last.
+/// (issue #4149); then its dive center (issue #1744). Rows attached to none
+/// of them collect into a single Unlinked group appended last.
 List<MediaLibraryGroup> groupByDive(List<MediaLibraryEntry> entries) {
   final groups = <_GroupKey, List<MediaLibraryEntry>>{};
   final unlinked = <MediaLibraryEntry>[];
@@ -93,7 +102,7 @@ List<MediaLibraryGroup> groupByDive(List<MediaLibraryEntry> entries) {
 
 typedef _GroupKey = ({_GroupKind kind, String id});
 
-enum _GroupKind { dive, trip, site, equipment }
+enum _GroupKind { dive, trip, site, equipment, diveCenter }
 
 _GroupKey? _groupKeyOf(MediaItem item) {
   if (item.diveId case final id?) return (kind: _GroupKind.dive, id: id);
@@ -101,6 +110,9 @@ _GroupKey? _groupKeyOf(MediaItem item) {
   if (item.siteId case final id?) return (kind: _GroupKind.site, id: id);
   if (item.equipmentId case final id?) {
     return (kind: _GroupKind.equipment, id: id);
+  }
+  if (item.diveCenterId case final id?) {
+    return (kind: _GroupKind.diveCenter, id: id);
   }
   return null;
 }
@@ -124,6 +136,10 @@ MediaLibraryGroupHeader _headerFor(_GroupKey key, MediaLibraryEntry first) =>
       _GroupKind.equipment => EquipmentGroupHeader(
         equipmentId: key.id,
         name: first.attachedEquipmentName,
+      ),
+      _GroupKind.diveCenter => DiveCenterGroupHeader(
+        diveCenterId: key.id,
+        name: first.attachedDiveCenterName,
       ),
     };
 

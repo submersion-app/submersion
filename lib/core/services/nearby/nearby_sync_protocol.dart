@@ -486,9 +486,11 @@ class NearbySyncProtocol {
 
   /// What this direction sends, or null for nothing.
   Future<NearbyOutgoing?> _prepare(NearbyWatermarks theirs) async {
-    // Media kept with no place stays away from a peer whose build would
-    // delete it (issue #5122). A peer that keeps it is sent what was held
-    // back before: stamped again, so the watermarks below show it.
+    // Media kept with no place, a dive center's own photos and the photos on
+    // a trip itself stay away from a peer whose build would delete them
+    // (issues #5122, #1744, #1746). A
+    // peer that keeps them is sent what was held back before: stamped
+    // again, so the watermarks below show it.
     final holdUnplacedMedia =
         _channel.peer.schemaVersion < heldTripMediaSchemaVersion;
     final released = holdUnplacedMedia ? 0 : await _engine.releaseHeldMedia();

@@ -39,6 +39,10 @@ Future<bool> confirmViewerUnlink(
         ref
             .read(mediaUnlinkServiceProvider)
             .idsWithUserMetadataAtRiskForSite(ids),
+      ViewerUnlinkScope.diveCenter =>
+        ref
+            .read(mediaUnlinkServiceProvider)
+            .idsWithUserMetadataAtRiskForDiveCenter(ids),
       _ => ref.read(mediaRepositoryProvider).idsWithUserMetadata(ids),
     };
   } catch (error, stackTrace) {
@@ -71,6 +75,11 @@ Future<bool> _ask(
       l10n.equipment_photos_removeConfirmTitle(1),
       l10n.media_viewer_unlinkConfirmGearBody,
       l10n.equipment_photos_remove,
+    ),
+    ViewerUnlinkScope.diveCenter => (
+      l10n.media_siteMediaSection_unlinkSelectedTitle(1),
+      l10n.media_viewer_unlinkConfirmDiveCenterBody,
+      l10n.media_diveMediaSection_unlinkButton,
     ),
     ViewerUnlinkScope.library => (
       l10n.media_library_unlinkConfirmTitle(1),

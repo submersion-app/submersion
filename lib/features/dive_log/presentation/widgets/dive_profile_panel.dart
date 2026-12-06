@@ -385,9 +385,10 @@ class _DiveProfilePanelContentState
               labelCeilingAsCalculated:
                   analysis?.computerStopsWithCalculatedCeiling ?? false,
               hasComputerStopInfo: analysis?.hasComputerStopInfo,
+              recordedComputerMetrics: analysis?.recordedComputerMetrics,
               ascentRates: analysis?.ascentRates,
               events: chartEvents,
-              ndlCurve: analysis?.ndlCurve,
+              ndlCurve: analysis?.displayNdlCurve,
               sacCurve: analysis?.smoothedSacCurve,
               environment: analysis?.environment ?? DiveEnvironment.standard,
               ppO2Curve: analysis?.ppO2Curve,
@@ -403,11 +404,11 @@ class _DiveProfilePanelContentState
               gfCurve: analysis?.gfCurve,
               surfaceGfCurve: analysis?.surfaceGfCurve,
               meanDepthCurve: analysis?.meanDepthCurve,
-              ttsCurve: analysis?.ttsCurve,
+              ttsCurve: analysis?.displayTtsCurve,
               gasSwitchEfficiency: analysis?.gasSwitchEfficiency,
               counterdiffusion: analysis?.counterdiffusion,
               gtrCurve: analysis?.gtrCurve,
-              cnsCurve: analysis?.cnsCurve,
+              cnsCurve: analysis?.displayCnsCurve,
               otuCurve: analysis?.otuCurve,
               // As the detail and fullscreen charts (#3109, #5308): the
               // curve is in bar of the reference cylinder, and the dive's

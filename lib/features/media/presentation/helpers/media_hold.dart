@@ -61,6 +61,7 @@ MediaItem networkPreview(NetworkInsertRequest request) {
     diveId: request.diveId,
     siteId: request.siteId,
     tripId: request.tripId,
+    diveCenterId: request.diveCenterId,
     mediaType: MediaType.photo,
     sourceType: MediaSourceType.networkUrl,
     url: media.result?.url ?? media.uri.toString(),

@@ -134,9 +134,8 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     // Drag the sheet open first, as a diver would: at its opening height the
-    // tags may not be built yet (the Attached to chips wrap to more lines
-    // since the Trip kind, issue #1746), and ensureVisible can leave the
-    // chip under the pinned Apply bar.
+    // tag section can lie past what the sheet has built, and ensureVisible
+    // can leave the chip under the pinned Apply bar.
     await tester.drag(find.text('Attached to'), const Offset(0, -600));
     await tester.pumpAndSettle();
 

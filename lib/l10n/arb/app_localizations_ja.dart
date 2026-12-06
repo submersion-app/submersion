@@ -15,7 +15,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_around_centredOn => '中心';
 
   @override
-  String get connections_around_hops => 'ホップ数';
+  String get connections_around_hops => '範囲';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countステップ',
+      one: '$countステップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => '直接';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -85,7 +99,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_caption_thicker => '線が太いほどダイブ本数が多いことを表します。';
 
   @override
-  String get connections_editor_kinds => '種類';
+  String get connections_editor_kinds => '表示';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -93,15 +107,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'リンク';
+  String get connections_editor_links => 'つなぐ';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '共通のダイブ$count本以上',
-      one: '共通のダイブ1本以上',
+      other: '共通のダイブが$count本以上ある場合のみ',
+      one: '共通のダイブが1本以上ある場合のみ',
     );
     return '$_temp0';
   }
@@ -111,6 +125,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'カスタムマップ';
+
+  @override
+  String get connections_editor_buildTitle => '自分で作成';
 
   @override
   String get connections_filter_allFilters => 'すべてのフィルター';
@@ -128,7 +145,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_mode_around => '1つの項目を中心に';
 
   @override
-  String get connections_mode_map => 'マップ全体';
+  String get connections_mode_map => 'すべて';
+
+  @override
+  String get connections_appearance_subtitle => '色、レイアウト、ラベル、線';
+
+  @override
+  String get connections_appearance_title => '外観';
+
+  @override
+  String get connections_mode_aroundHint => 'バディ、サイト、トリップなど1つを中心にマップを表示します。';
+
+  @override
+  String get connections_mode_mapHint => 'バディ、サイト、トリップ、器材のつながりを示す既成のマップです。';
+
+  @override
+  String get connections_whatToShow_title => '表示する内容';
 
   @override
   String get connections_preset_centers => 'ダイブセンターと人';
@@ -161,7 +193,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_preset_where => '誰がどこで潜ったか';
 
   @override
-  String get connections_presets_title => 'プリセット';
+  String get connections_presetInfo_gearRoad => '器材と、持って行ったトリップ、利用したダイブセンターです。';
+
+  @override
+  String get connections_presetInfo_reef => 'サイト、生物、そこでのダイブの種類です。';
+
+  @override
+  String get connections_presetInfo_travel => 'バディ、トリップ、サイトをすべてつなげます。';
+
+  @override
+  String get connections_presetInfo_centers => 'ダイブセンターと、そこで一緒に潜ったバディです。';
+
+  @override
+  String get connections_presetInfo_gear => '同じダイブで使った器材です。';
+
+  @override
+  String get connections_presetInfo_life => 'サイトと、そこで見た生物です。';
+
+  @override
+  String get connections_presetInfo_trips => 'バディと、一緒に行ったトリップです。';
+
+  @override
+  String get connections_presetInfo_where => 'バディと、一緒に潜ったサイトです。';
+
+  @override
+  String get connections_presetInfo_circle => '一緒に潜ったバディ同士です。';
 
   @override
   String get connections_savedMap_badge => '保存済みマップ';
@@ -268,9 +324,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => '新しさ';
-
-  @override
-  String get connections_display_title => '表示';
 
   @override
   String get connections_layout_title => 'レイアウト';
@@ -5645,9 +5698,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_tooltip_relayout => 'レイアウトし直す';
 
   @override
-  String get connections_tooltip_showWholeWeb => 'マップ全体に戻る';
-
-  @override
   String connections_filterBar_edges(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6667,7 +6717,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+      one: '1枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'ダイブセンターを削除';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'ダイブセンターの写真';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'このダイブセンターの写真を追加しましょう（ショップ、ボート、スタッフなど）。';
+
+  @override
+  String get diveCenters_photos_add => '写真を追加';
+
+  @override
+  String get diveCenters_photos_title => '写真';
 
   @override
   String get diveCenters_empty_button => '最初のダイブセンターを追加';
@@ -22024,6 +22098,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionEquipmentPictures => '器材の写真';
 
   @override
+  String get media_library_sectionDiveCenterPictures => 'ダイブセンターの写真';
+
+  @override
   String get media_library_diveHeaderHint => 'このダイブを開く';
 
   @override
@@ -22037,6 +22114,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String media_library_equipmentHeader(String name) {
     return '器材：$name';
+  }
+
+  @override
+  String media_library_diveCenterHeader(String name) {
+    return 'ダイブセンター：$name';
   }
 
   @override
@@ -22054,7 +22136,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_equipmentHeaderHint => 'この器材を開く';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'このダイブセンターを開く';
+
+  @override
   String get media_library_untitledEquipment => '無題の器材';
+
+  @override
+  String get media_library_untitledDiveCenter => '無題のダイブセンター';
 
   @override
   String get media_library_viewMode_byDive => 'ダイブ別';
@@ -22156,6 +22244,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromTrip => 'トリップとのリンクを解除';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'ダイブ、ダイブサイト、器材のいずれかがまだ使用していない限り、この項目をクラウドのコピーとサムネイルとともにライブラリから削除します。元のファイルには影響しません。';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter => '保存するとこのダイブセンターからリンク解除されます';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'ダイブセンターからリンク解除';
 
   @override
   String get media_viewer_unlinkFromGear => '器材とのリンクを解除';
@@ -29794,6 +29892,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get speciesId_downloadPrompt_dismiss => '今後表示しない';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => '設定する';
 
   @override
   String get settings_speciesId_intro =>
@@ -59042,6 +59143,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_history_device_anotherDevice => '別の端末';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
+    );
+    return '$date、$_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => '次の月';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label、ピン留め済み';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => '前の月';
+
+  @override
+  String get backup_history_view_calendar => 'カレンダー';
+
+  @override
+  String get backup_history_view_list => 'リスト';
+
+  @override
   String get backup_history_device_thisDevice => 'この端末';
 
   @override
@@ -62420,6 +62560,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_backups_copyFolder(String folder) {
+    return '保存先: $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'Google ドライブには表示されない Submersion 専用のアプリフォルダにあります。履歴から復元できます。';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'iCloud Drive には表示されない Submersion 専用の iCloud フォルダにあります。履歴から復元できます。';
+
+  @override
   String get settings_backups_addCopyAccount => '別のアカウントにもコピー';
 
   @override
@@ -62953,6 +63106,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedEquipment => '器材';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'ダイブセンター';
 
   @override
   String get media_library_filter_attachedUnlinked => '未リンク';
@@ -64529,6 +64685,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'ダイブセンターにリンク';
+
+  @override
   String get media_import_review_linkToGear => '器材にリンク';
 
   @override
@@ -65434,11 +65593,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '線が太いほど、その線で結ばれた2点が共有するダイブが多いことを示します。';
 
   @override
-  String get info_term_hops_label => 'ホップ数';
+  String get info_term_hops_label => '範囲';
 
   @override
   String get info_term_hops_body =>
-      '選んだ点から何本のつながり先まで表示するかを示します。1ホップでは直接のつながりだけを表示します。';
+      'マップが中心からどこまで広がるかを示します。直接では中心と同じダイブにあるものを、2ステップではさらにそれらと同じダイブにあるものを表示します。';
 
   @override
   String get info_term_lastStop_label => '最終停止';

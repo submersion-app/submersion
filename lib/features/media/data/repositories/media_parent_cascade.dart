@@ -21,6 +21,7 @@ class DyingMediaParents {
     this.siteIds = const {},
     this.equipmentIds = const {},
     this.tripIds = const {},
+    this.diveCenterIds = const {},
     this.buddyIds = const {},
   });
 
@@ -31,6 +32,9 @@ class DyingMediaParents {
   /// Trips whose own photos (issue #1746) lose their home.
   final Set<String> tripIds;
 
+  /// Dive centers whose own photos (issue #1744) would lose their center.
+  final Set<String> diveCenterIds;
+
   /// Buddies whose signatures would lose their signer. A signer is not a
   /// logbook link, so it never keeps a row alive or dooms one.
   final Set<String> buddyIds;
@@ -40,6 +44,7 @@ class DyingMediaParents {
       siteIds.isEmpty &&
       equipmentIds.isEmpty &&
       tripIds.isEmpty &&
+      diveCenterIds.isEmpty &&
       buddyIds.isEmpty;
 }
 
@@ -53,6 +58,7 @@ class MediaSurvivor {
     this.siteId,
     this.equipmentId,
     this.tripId,
+    this.diveCenterId,
     this.signerId,
   });
 
@@ -61,6 +67,7 @@ class MediaSurvivor {
   final String? siteId;
   final String? equipmentId;
   final String? tripId;
+  final String? diveCenterId;
   final String? signerId;
 }
 
@@ -125,16 +132,19 @@ bool mediaRowLivesOn(MediaData row, DyingMediaParents parents) =>
     (row.siteId != null && !parents.siteIds.contains(row.siteId)) ||
     (row.equipmentId != null &&
         !parents.equipmentIds.contains(row.equipmentId)) ||
-    (row.tripId != null && !parents.tripIds.contains(row.tripId));
+    (row.tripId != null && !parents.tripIds.contains(row.tripId)) ||
+    (row.diveCenterId != null &&
+        !parents.diveCenterIds.contains(row.diveCenterId));
 
 /// Reads what a deletion of [parents] does to media. Call it before the
 /// deletion: afterwards ON DELETE SET NULL has already cleared the links
 /// this classifies by.
 ///
 /// A row is doomed when it has at least one logbook link (dive, site,
-/// equipment or trip) and every one of them is dying: the same "linked to the
-/// logbook" definition as `MediaRepository.isLinkedToLogbook`. Anything else
-/// the query reaches survives, with its dying links named.
+/// equipment, trip or dive center) and every one of them is dying: the
+/// same "linked to the logbook" definition as
+/// `MediaRepository.isLinkedToLogbook`. Anything else the query reaches
+/// survives, with its dying links named.
 Future<MediaCascadePlan> planMediaCascade(
   AppDatabase db,
   DyingMediaParents parents,
@@ -161,6 +171,7 @@ Future<MediaCascadePlan> planMediaCascade(
   await reach(parents.siteIds, (m, c) => m.siteId.isIn(c));
   await reach(parents.equipmentIds, (m, c) => m.equipmentId.isIn(c));
   await reach(parents.tripIds, (m, c) => m.tripId.isIn(c));
+  await reach(parents.diveCenterIds, (m, c) => m.diveCenterId.isIn(c));
   await reach(parents.buddyIds, (m, c) => m.signerId.isIn(c));
 
   final doomed = <domain.MediaItem>[];
@@ -170,7 +181,8 @@ Future<MediaCascadePlan> planMediaCascade(
         row.diveId != null ||
         row.siteId != null ||
         row.equipmentId != null ||
-        row.tripId != null;
+        row.tripId != null ||
+        row.diveCenterId != null;
     if (linked && !mediaRowLivesOn(row, parents)) {
       doomed.add(mediaItemFromRow(row));
     } else {
@@ -181,6 +193,7 @@ Future<MediaCascadePlan> planMediaCascade(
           siteId: _dyingOf(row.siteId, parents.siteIds),
           equipmentId: _dyingOf(row.equipmentId, parents.equipmentIds),
           tripId: _dyingOf(row.tripId, parents.tripIds),
+          diveCenterId: _dyingOf(row.diveCenterId, parents.diveCenterIds),
           signerId: _dyingOf(row.signerId, parents.buddyIds),
         ),
       );
@@ -274,6 +287,7 @@ Future<void> unlinkMediaFromDeletedParents(
           'site_id = NULLIF(site_id, ?), '
           'equipment_id = NULLIF(equipment_id, ?), '
           'trip_id = NULLIF(trip_id, ?), '
+          'dive_center_id = NULLIF(dive_center_id, ?), '
           'signer_id = NULLIF(signer_id, ?), '
           'updated_at = ? '
           'WHERE id = ?',
@@ -282,6 +296,7 @@ Future<void> unlinkMediaFromDeletedParents(
             Variable<String>(s.siteId),
             Variable<String>(s.equipmentId),
             Variable<String>(s.tripId),
+            Variable<String>(s.diveCenterId),
             Variable<String>(s.signerId),
             Variable<int>(now),
             Variable<String>(s.id),

@@ -472,8 +472,10 @@ final exempt = <String, String>{
   for (final method in const [
     'lib/features/media/data/repositories/media_repository.dart:createMedia',
     'lib/features/media/data/repositories/media_repository.dart:dismissPendingSuggestion',
+    'lib/features/media/data/repositories/media_repository.dart:linkMediaToDiveCenter',
     'lib/features/media/data/repositories/media_repository.dart:linkMediaToEquipment',
     'lib/features/media/data/repositories/media_repository.dart:linkMediaToSite',
+    'lib/features/media/data/repositories/media_repository.dart:unlinkFromDiveCenter',
     'lib/features/media/data/repositories/media_repository.dart:unlinkFromEquipment',
     'lib/features/media/data/repositories/media_repository.dart:unlinkFromSite',
     'lib/features/media/data/repositories/media_repository.dart:updateMedia',

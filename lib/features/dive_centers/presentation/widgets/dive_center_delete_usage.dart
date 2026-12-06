@@ -7,37 +7,51 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 final _log = LoggerService.forClass(DiveCenterRepository);
 
-/// How many dives a delete of [centerIds] would leave without a center, for
-/// its confirmation: a center delete keeps the dives that used it, with the
-/// center cleared (issue #1952).
+/// What a delete of some dive centers leaves behind, for its confirmation.
+typedef DiveCenterDeleteUsage = ({int dives, int photos});
+
+/// How many dives a delete of [centerIds] would leave without a center (a
+/// center delete keeps them, with the center cleared, issue #1952), and how
+/// many photos it unlinks (issue #1744).
 ///
-/// The count only informs the confirmation, so a failed read opens it
+/// The counts only inform the confirmation, so a failed read opens it
 /// without one rather than blocking the delete.
-Future<int> readDiveCenterDeleteUsage(
+Future<DiveCenterDeleteUsage> readDiveCenterDeleteUsage(
   WidgetRef ref,
   List<String> centerIds,
 ) async {
-  try {
-    return await ref
-        .read(diveCenterRepositoryProvider)
-        .getLinkedDiveCount(centerIds);
-  } catch (e, stackTrace) {
-    _log.warning(
-      'Could not count the dives a dive center delete unlinks',
-      error: e,
-      stackTrace: stackTrace,
-    );
-    return 0;
+  final repository = ref.read(diveCenterRepositoryProvider);
+  Future<int> count(String what, Future<int> Function() read) async {
+    try {
+      return await read();
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not count the $what a dive center delete unlinks',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return 0;
+    }
   }
+
+  return (
+    dives: await count('dives', () => repository.getLinkedDiveCount(centerIds)),
+    photos: await count(
+      'photos',
+      () => repository.getLinkedPhotoCount(centerIds),
+    ),
+  );
 }
 
-/// [body], then a paragraph saying how many dives keep going without their
-/// center when [diveCount] is not zero.
+/// [body], then a paragraph for each kind of thing [usage] says the delete
+/// leaves behind: dives without their center, photos unlinked.
 String withDiveCenterDeleteUsage(
   AppLocalizations l10n,
   String body,
-  int diveCount,
+  DiveCenterDeleteUsage usage,
 ) => [
   body,
-  if (diveCount > 0) l10n.diveCenters_dialog_deleteDivesKept(diveCount),
+  if (usage.dives > 0) l10n.diveCenters_dialog_deleteDivesKept(usage.dives),
+  if (usage.photos > 0)
+    l10n.diveCenters_dialog_deletePhotosUnlinked(usage.photos),
 ].join('\n\n');

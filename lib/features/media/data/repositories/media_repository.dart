@@ -350,6 +350,7 @@ class MediaRepository {
               diveId: Value(item.diveId),
               siteId: Value(item.siteId),
               equipmentId: Value(item.equipmentId),
+              diveCenterId: Value(item.diveCenterId),
               observationId: Value(item.observationId),
               tripId: Value(item.tripId),
               filePath: Value(item.filePath ?? ''),
@@ -497,6 +498,7 @@ class MediaRepository {
             siteId: Value(item.siteId),
             equipmentId: Value(item.equipmentId),
             tripId: Value(item.tripId),
+            diveCenterId: Value(item.diveCenterId),
             filePath: Value(item.filePath ?? ''),
             fileType: Value(mediaTypeToDbString(item.mediaType)),
             platformAssetId: Value(item.platformAssetId),
@@ -1897,6 +1899,7 @@ class MediaRepository {
             'SELECT local_path FROM media '
             'WHERE dive_id IS NULL AND site_id IS NULL '
             'AND equipment_id IS NULL AND trip_id IS NULL '
+            'AND dive_center_id IS NULL '
             'AND retain_in_library = 1 '
             'AND local_path IS NOT NULL',
           )
@@ -2241,11 +2244,14 @@ class MediaRepository {
   /// document would be swept as unreferenced (issue #1517).
   ///
   /// The trip arm keeps a photo on a trip itself (issue #1746).
+  /// The dive center arm does the same for a center's own photos (issue
+  /// #1744).
   static Expression<bool> isLinkedToLogbook($MediaTable m) =>
       m.diveId.isNotNull() |
       m.siteId.isNotNull() |
       m.equipmentId.isNotNull() |
-      m.tripId.isNotNull();
+      m.tripId.isNotNull() |
+      m.diveCenterId.isNotNull();
 
   /// Splits a dying dive's media (orphan-prevention spec 4.2): `doomed`
   /// rows die with the dive (dive-only; full items because the blob-delete
@@ -2279,7 +2285,8 @@ class MediaRepository {
           row.retainInLibrary ||
           row.siteId != null ||
           row.equipmentId != null ||
-          row.tripId != null;
+          row.tripId != null ||
+          row.diveCenterId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2365,7 +2372,8 @@ class MediaRepository {
           row.retainInLibrary ||
           row.diveId != null ||
           row.equipmentId != null ||
-          row.tripId != null;
+          row.tripId != null ||
+          row.diveCenterId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2424,7 +2432,8 @@ class MediaRepository {
           row.retainInLibrary ||
           row.diveId != null ||
           row.siteId != null ||
-          row.tripId != null;
+          row.tripId != null ||
+          row.diveCenterId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2660,7 +2669,10 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.siteId != null || row.equipmentId != null || row.tripId != null) {
+      if (row.siteId != null ||
+          row.equipmentId != null ||
+          row.tripId != null ||
+          row.diveCenterId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);
@@ -2683,7 +2695,10 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.diveId != null || row.equipmentId != null || row.tripId != null) {
+      if (row.diveId != null ||
+          row.equipmentId != null ||
+          row.tripId != null ||
+          row.diveCenterId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);
@@ -2705,7 +2720,10 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.diveId != null || row.siteId != null || row.tripId != null) {
+      if (row.diveId != null ||
+          row.siteId != null ||
+          row.tripId != null ||
+          row.diveCenterId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);
@@ -2928,6 +2946,16 @@ class MediaRepository {
     mediaIds,
     const MediaCompanion(equipmentId: Value(null), observationId: Value(null)),
   );
+
+  /// Same mechanic for a dive center's own photos (issue #1744), for media
+  /// a dive, site or piece of gear still needs, and for a delete of the
+  /// center that keeps such rows.
+  Future<void> unlinkFromDiveCenter(List<String> mediaIds) =>
+      _unlinkColumns(mediaIds, const MediaCompanion(diveCenterId: Value(null)));
+
+  /// Attaches the dive center link, same sync-safe shape.
+  Future<void> linkMediaToDiveCenter(List<String> mediaIds, String centerId) =>
+      _unlinkColumns(mediaIds, MediaCompanion(diveCenterId: Value(centerId)));
 
   /// Attaches the equipment link, same sync-safe shape.
   Future<void> linkMediaToEquipment(

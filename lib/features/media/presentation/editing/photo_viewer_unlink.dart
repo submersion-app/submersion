@@ -23,6 +23,10 @@ enum ViewerUnlinkScope {
   /// uses is kept.
   gear,
 
+  /// The dive center the photo is one of (issue #1744). A row a dive, site
+  /// or gear item still uses is kept.
+  diveCenter,
+
   /// Every link: the library and the map.
   library,
 }
@@ -37,6 +41,7 @@ bool viewerOffersUnlink(ViewerUnlinkScope? scope, MediaItem item) =>
       ViewerUnlinkScope.trip => item.diveId != null || item.tripId != null,
       ViewerUnlinkScope.site => item.siteId != null,
       ViewerUnlinkScope.gear => item.equipmentId != null,
+      ViewerUnlinkScope.diveCenter => item.diveCenterId != null,
       ViewerUnlinkScope.library => true,
     };
 
@@ -50,6 +55,7 @@ SittingMediaWriters viewerUnlinkWriters(
   ViewerUnlinkScope.trip => SittingMediaWriters.forTrip(read),
   ViewerUnlinkScope.site => SittingMediaWriters.forSite(read),
   ViewerUnlinkScope.gear => SittingMediaWriters.forEquipment(read),
+  ViewerUnlinkScope.diveCenter => SittingMediaWriters.forDiveCenter(read),
   ViewerUnlinkScope.library => SittingMediaWriters.forLibrary(read),
 };
 
