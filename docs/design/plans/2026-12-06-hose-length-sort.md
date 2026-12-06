@@ -14,7 +14,7 @@
 
 - No schema, sync, repository or query change.
 - The dive gear arrangement (`EquipmentItemSortField`) is not touched.
-- UI copy: "Hose length" (sentence case), translated in all 12 ARB files.
+- UI copy: "Hose Length" in English, Title Case like the sibling sort options ("Service Due"); the other 11 ARB files reuse their existing hose length field label.
 - Lengths display through `formatAttributeValue` (item unit first, then the diver's short-length unit).
 - No literals for colours or type styles (`docs/developer/ui-conventions.md`).
 

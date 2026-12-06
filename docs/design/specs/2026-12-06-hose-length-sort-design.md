@@ -8,7 +8,7 @@ position rather than by reading every name.
 
 ## Goals
 
-- A **Hose length** option in the Equipment page's sort sheet.
+- A **Hose Length** option in the Equipment page's sort sheet.
 - While it is the active sort, each hose row shows its length, so the order
   is readable at a glance.
 
@@ -31,7 +31,8 @@ position rather than by reading every name.
 ## Design
 
 - **Sort sheet:** `EquipmentSortField.hoseLength` after Service Due, with a
-  straighten icon and a localized "Hose length" label. Saved per diver like
+  straighten icon and a localized "Hose Length" label (Title Case, like the
+  other sort options). Saved per diver like
   the other sorts; a build without the value decodes it as unknown and falls
   back to the starting sort (Name).
 - **Order:** ascending is shortest first; the direction arrow reverses it.

@@ -12,7 +12,7 @@ void _hoseLengthSortTests() {
         if (metres != null)
           EquipmentAttribute.curated(
             equipmentId: id,
-            key: 'hose_length_m',
+            key: EquipmentAttrKeys.hoseLength,
             valueNum: metres,
           ),
       ],
