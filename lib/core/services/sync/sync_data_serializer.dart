@@ -325,6 +325,7 @@ class SyncData {
   final List<Map<String, dynamic>> itineraryDays;
   final List<Map<String, dynamic>> tripDayWeather;
   final List<Map<String, dynamic>> tripSiteWishes;
+  final List<Map<String, dynamic>> siteTypeDiveTypes;
   final List<Map<String, dynamic>> tripCosts;
   final List<Map<String, dynamic>> tripCylinders;
   final List<Map<String, dynamic>> tripCylinderEvents;
@@ -494,6 +495,7 @@ class SyncData {
     this.itineraryDays = const [],
     this.tripDayWeather = const [],
     this.tripSiteWishes = const [],
+    this.siteTypeDiveTypes = const [],
     this.tripCosts = const [],
     this.tripCylinders = const [],
     this.tripCylinderEvents = const [],
@@ -645,6 +647,7 @@ class SyncData {
     'itineraryDays': itineraryDays,
     'tripDayWeather': tripDayWeather,
     'tripSiteWishes': tripSiteWishes,
+    'siteTypeDiveTypes': siteTypeDiveTypes,
     'tripCosts': tripCosts,
     'tripCylinders': tripCylinders,
     'tripCylinderEvents': tripCylinderEvents,
@@ -803,6 +806,7 @@ class SyncData {
       itineraryDays: _parseList(json['itineraryDays']),
       tripDayWeather: _parseList(json['tripDayWeather']),
       tripSiteWishes: _parseList(json['tripSiteWishes']),
+      siteTypeDiveTypes: _parseList(json['siteTypeDiveTypes']),
       tripCosts: _parseList(json['tripCosts']),
       tripCylinders: _parseList(json['tripCylinders']),
       tripCylinderEvents: _parseList(json['tripCylinderEvents']),
@@ -1345,6 +1349,12 @@ class SyncDataSerializer {
     ),
     (key: 'tripDayWeather', table: _db.tripDayWeather, blob: false, full: null),
     (key: 'tripSiteWishes', table: _db.tripSiteWishes, blob: false, full: null),
+    (
+      key: 'siteTypeDiveTypes',
+      table: _db.siteTypeDiveTypes,
+      blob: false,
+      full: null,
+    ),
     (key: 'tripCosts', table: _db.tripCosts, blob: false, full: null),
     (key: 'tripCylinders', table: _db.tripCylinders, blob: false, full: null),
     (
@@ -3009,6 +3019,10 @@ class SyncDataSerializer {
         'tripSiteWishes',
         () => _exportTripSiteWishes(hlcSince),
       ),
+      siteTypeDiveTypes: await _safeExport(
+        'siteTypeDiveTypes',
+        () => _exportSiteTypeDiveTypes(hlcSince),
+      ),
       tripCosts: await _safeExport(
         'tripCosts',
         () => _exportTripCosts(hlcSince),
@@ -4154,6 +4168,11 @@ class SyncDataSerializer {
           _db.tripSiteWishes,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'siteTypeDiveTypes':
+        final row = await (_db.select(
+          _db.siteTypeDiveTypes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'tripCosts':
         final row = await (_db.select(
           _db.tripCosts,
@@ -4906,6 +4925,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         final rows = await (_db.select(
           _db.tripSiteWishes,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'siteTypeDiveTypes':
+        final rows = await (_db.select(
+          _db.siteTypeDiveTypes,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'tripCosts':
@@ -5771,6 +5795,108 @@ class SyncDataSerializer {
       checkedOffAt: Value(latest.checkedOffAt),
       updatedAt: latest.updatedAt,
       hlc: Value(latest.hlc),
+    );
+  }
+
+  /// Applies incoming `site_type_dive_types` rows (v420, issue #2026).
+  ///
+  /// A row has its own uuid and a unique (diver, site type, dive type) key,
+  /// so two devices that each edit the same pair while apart mint two ids
+  /// for it. As for trip wishes ([_applyTripSiteWishRows]), both copies are
+  /// settled into one: the lowest id survives and carries `linked` from the
+  /// copy changed last ([_settleMappingRows]), and a pending sync mark on a
+  /// replaced local copy moves to the survivor.
+  Future<void> _applySiteTypeDiveTypeRows(
+    List<Map<String, dynamic>> records,
+  ) async {
+    if (records.isEmpty) return;
+    final incoming = <(String, String, String), SiteTypeDiveTypeRow>{};
+    for (final r in records.map(SiteTypeDiveTypeRow.fromJson)) {
+      final key = (r.diverId, r.siteTypeId, r.diveTypeId);
+      final held = incoming[key];
+      incoming[key] = held == null ? r : _settleMappingRows(held, r);
+    }
+    final diverIds = {for (final (diverId, _, _) in incoming.keys) diverId};
+    final local = {
+      for (final row in await (_db.select(
+        _db.siteTypeDiveTypes,
+      )..where((t) => t.diverId.isIn(diverIds))).get())
+        (row.diverId, row.siteTypeId, row.diveTypeId): row,
+    };
+    await _db.batch((batch) {
+      for (final MapEntry(key: key, value: row) in incoming.entries) {
+        final rival = local[key];
+        if (rival == null || rival.id == row.id) {
+          _upsertMappingRow(batch, row);
+          continue;
+        }
+        final settled = _settleMappingRows(rival, row);
+        if (settled.id == rival.id) {
+          if (settled != rival) _upsertMappingRow(batch, settled);
+          continue;
+        }
+        batch.customStatement(
+          'UPDATE sync_records SET record_id = ? '
+          "WHERE entity_type = 'siteTypeDiveTypes' AND record_id = ? "
+          'AND NOT EXISTS (SELECT 1 FROM sync_records '
+          "WHERE entity_type = 'siteTypeDiveTypes' AND record_id = ?)",
+          [settled.id, rival.id, settled.id],
+        );
+        batch.customStatement('DELETE FROM site_type_dive_types WHERE id = ?', [
+          rival.id,
+        ]);
+        _upsertMappingRow(batch, settled);
+      }
+    });
+    _db.notifyUpdates({TableUpdate.onTable(_db.siteTypeDiveTypes)});
+  }
+
+  /// One mapping row from two copies of the same pair: the lower id, with
+  /// `linked` and the clocks of the copy changed last, decided as
+  /// [_settleWishes] decides it.
+  static SiteTypeDiveTypeRow _settleMappingRows(
+    SiteTypeDiveTypeRow a,
+    SiteTypeDiveTypeRow b,
+  ) {
+    final (low, high) = a.id.compareTo(b.id) <= 0 ? (a, b) : (b, a);
+    final (lh, hh) = (low.hlc, high.hlc);
+    final highLater = lh != null && hh != null && lh != hh
+        ? hh.compareTo(lh) > 0
+        : high.updatedAt > low.updatedAt;
+    final latest = highLater ? high : low;
+    return low.copyWith(
+      linked: latest.linked,
+      updatedAt: latest.updatedAt,
+      hlc: Value(latest.hlc),
+    );
+  }
+
+  /// Stages [row] over the mapping row of the same id, or as a new one.
+  static void _upsertMappingRow(Batch batch, SiteTypeDiveTypeRow row) {
+    batch.customStatement(
+      'INSERT INTO site_type_dive_types '
+      '(id, diver_id, site_type_id, dive_type_id, linked, created_at, '
+      'updated_at, hlc) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET '
+      'diver_id = excluded.diver_id, '
+      'site_type_id = excluded.site_type_id, '
+      'dive_type_id = excluded.dive_type_id, '
+      'linked = excluded.linked, '
+      'created_at = excluded.created_at, '
+      'updated_at = excluded.updated_at, '
+      'hlc = excluded.hlc '
+      'ON CONFLICT DO NOTHING',
+      [
+        row.id,
+        row.diverId,
+        row.siteTypeId,
+        row.diveTypeId,
+        row.linked ? 1 : 0,
+        row.createdAt,
+        row.updatedAt,
+        row.hlc,
+      ],
     );
   }
 
@@ -6697,6 +6823,9 @@ class SyncDataSerializer {
         return;
       case 'tripSiteWishes':
         await _applyTripSiteWishRows([data]);
+        return;
+      case 'siteTypeDiveTypes':
+        await _applySiteTypeDiveTypeRows([data]);
         return;
       case 'tripCosts':
         await _db
@@ -8010,6 +8139,9 @@ class SyncDataSerializer {
         return;
       case 'tripSiteWishes':
         await _applyTripSiteWishRows(records);
+        return;
+      case 'siteTypeDiveTypes':
+        await _applySiteTypeDiveTypeRows(records);
         return;
       case 'tripCosts':
         await _db.batch(
@@ -9387,6 +9519,8 @@ class SyncDataSerializer {
         return plain(_db.tripDayWeather, _db.tripDayWeather.id);
       case 'tripSiteWishes':
         return plain(_db.tripSiteWishes, _db.tripSiteWishes.id);
+      case 'siteTypeDiveTypes':
+        return plain(_db.siteTypeDiveTypes, _db.siteTypeDiveTypes.id);
       case 'tripCosts':
         return plain(_db.tripCosts, _db.tripCosts.id);
       case 'tripCylinders':
@@ -9992,6 +10126,8 @@ class SyncDataSerializer {
         return _db.tripDayWeather;
       case 'tripSiteWishes':
         return _db.tripSiteWishes;
+      case 'siteTypeDiveTypes':
+        return _db.siteTypeDiveTypes;
       case 'tripCosts':
         return _db.tripCosts;
       case 'tripCylinders':
@@ -10515,6 +10651,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         await (_db.delete(
           _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'siteTypeDiveTypes':
+        await (_db.delete(
+          _db.siteTypeDiveTypes,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'tripCosts':
@@ -11775,6 +11916,18 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     final query = _db.select(_db.tripSiteWishes);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The diver's site type to dive type mapping (v420, issue #2026).
+  Future<List<Map<String, dynamic>>> _exportSiteTypeDiveTypes(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.siteTypeDiveTypes);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }

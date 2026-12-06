@@ -57,6 +57,7 @@ class SyncRepository {
     'itineraryDays': (table: 'trip_itinerary_days', pk: 'id'),
     'tripDayWeather': (table: 'trip_day_weather', pk: 'id'),
     'tripSiteWishes': (table: 'trip_site_wishes', pk: 'id'),
+    'siteTypeDiveTypes': (table: 'site_type_dive_types', pk: 'id'),
     'tripCosts': (table: 'trip_costs', pk: 'id'),
     'tripCylinders': (table: 'trip_cylinders', pk: 'id'),
     'tripCylinderEvents': (table: 'trip_cylinder_events', pk: 'id'),
