@@ -343,9 +343,10 @@ abstract final class EquipmentAttributeCatalog {
     dimension: AttributeDimension.thicknessMm,
   );
 
-  /// How a wrist-or-console device is carried. Shared by the dive computer,
-  /// the instrument family and the compass: one key, one set of translations,
-  /// no chance of the three drifting apart per locale.
+  /// How a wrist-or-console device is carried. Shared by the dive computer
+  /// and the compass; the instrument family uses [_instrumentMount], the same
+  /// key with `naked` added. One key, one set of translations, no chance of
+  /// the three drifting apart per locale.
   static const _mount = EquipmentAttributeDef(
     key: 'mount',
     kind: AttributeKind.choice,
@@ -1087,8 +1088,9 @@ abstract final class EquipmentAttributeCatalog {
     for (final def in purchase) def.key: def,
     for (final def in appearance) def.key: def,
     for (final def in firmware) def.key: def,
-    // Mount is declared three times; the key-only lookup must see every
-    // choice any type offers, not whichever type the loop met last.
+    // Three types offer Mount through two definitions; the key-only lookup
+    // must see every choice any type offers, not whichever type the loop
+    // met last.
     _instrumentMount.key: _instrumentMount,
   };
 

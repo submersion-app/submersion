@@ -591,4 +591,32 @@ void main() {
     // diver picks a mount.
     expect(cleared, isNull);
   });
+
+  testWidgets('a type change from instrument to computer keeps the open '
+      'form usable with a naked mount (issue #1808)', (tester) async {
+    // The same form rebuilt for the new type: the Mount field keeps its
+    // state across the rebuild, so the stray value must be dropped there
+    // too, not only on a fresh open.
+    final naked = {
+      'mount': EquipmentAttribute.curated(
+        equipmentId: '',
+        key: 'mount',
+      ).copyWith(valueText: 'naked'),
+    };
+    await pumpSection(
+      tester,
+      type: EquipmentType.instrument,
+      values: naked,
+      onChanged: (_) {},
+    );
+    expect(find.text('Naked'), findsOneWidget);
+    await pumpSection(
+      tester,
+      type: EquipmentType.computer,
+      values: naked,
+      onChanged: (_) {},
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Naked'), findsNothing);
+  });
 }
