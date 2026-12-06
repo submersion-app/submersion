@@ -255,6 +255,7 @@ class SiteTableEditorEntity
       exitMethods: methods(SiteField.exitMethod, s.exitMethods),
       isShared: s.isShared,
       sharedLibraryId: s.sharedLibraryId,
+      coverMediaId: s.coverMediaId,
     );
   }
 }

@@ -5465,6 +5465,7 @@ class DiveRepository {
       gasSwitchesEdited: row.gasSwitchesEdited,
       handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
+      coverMediaId: row.coverMediaId,
       tags: tags,
       // CCR/SCR rebreather fields (v1.5)
       diveMode: DiveMode.fromCode(row.diveMode),
@@ -5940,6 +5941,7 @@ class DiveRepository {
       gasSwitchesEdited: row.gasSwitchesEdited,
       handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
+      coverMediaId: row.coverMediaId,
       tags: tags,
       // CCR/SCR rebreather fields (v1.5)
       diveMode: DiveMode.fromCode(row.diveMode),

@@ -89,6 +89,11 @@ class DiveSite extends Equatable {
   /// personal site.
   final String? sharedLibraryId;
 
+  /// The photo chosen to stand for this site (issue #2023), or null. A soft
+  /// reference: `CoverPhotoRepository` decides whether it still qualifies.
+  /// Written only by the cover writer, never by a general save.
+  final String? coverMediaId;
+
   /// The id of the built-in catalogue record this site was adopted from;
   /// null for a site the diver made by hand. It records where the site came
   /// from: written when the site is created, never by an ordinary edit.
@@ -133,6 +138,7 @@ class DiveSite extends Equatable {
     this.exitMethods = const [],
     this.isShared = false,
     this.sharedLibraryId,
+    this.coverMediaId,
     this.catalogueId,
     this.catalogueAnswers = SiteCatalogueAnswers.empty,
   });
@@ -259,6 +265,8 @@ class DiveSite extends Equatable {
     bool? isShared,
     String? sharedLibraryId,
     bool clearSharedLibraryId = false,
+    String? coverMediaId,
+    bool clearCoverMediaId = false,
     String? catalogueId,
     bool clearCatalogueId = false,
     SiteCatalogueAnswers? catalogueAnswers,
@@ -327,6 +335,9 @@ class DiveSite extends Equatable {
       sharedLibraryId: clearSharedLibraryId
           ? null
           : (sharedLibraryId ?? this.sharedLibraryId),
+      coverMediaId: clearCoverMediaId
+          ? null
+          : (coverMediaId ?? this.coverMediaId),
       catalogueId: clearCatalogueId ? null : (catalogueId ?? this.catalogueId),
       catalogueAnswers: catalogueAnswers ?? this.catalogueAnswers,
     );
@@ -366,6 +377,7 @@ class DiveSite extends Equatable {
     exitMethods,
     isShared,
     sharedLibraryId,
+    coverMediaId,
     catalogueId,
     catalogueAnswers,
   ];

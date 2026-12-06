@@ -163,6 +163,9 @@ class DiveSplitService {
                   // dive's computer; this dive runs on another clock, and
                   // the media stays behind (issue #4539).
                   mediaTimeOffsetSeconds: const Value(0),
+                  // The cover is one of the original dive's photos, which
+                  // stay behind with it (issue #2023).
+                  coverMediaId: const Value(null),
                   computerId: Value(source.computerId),
                   diveComputerModel: Value(source.computerModel),
                   diveComputerSerial: Value(source.computerSerial),

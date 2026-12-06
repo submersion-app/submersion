@@ -26,6 +26,7 @@ domain.Trip tripFromRow(Trip row) {
     diversSharingCylinders: row.diversSharingCylinders,
     divesPerDayTarget: row.divesPerDayTarget,
     parentTripId: row.parentTripId,
+    coverMediaId: row.coverMediaId,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
   );
