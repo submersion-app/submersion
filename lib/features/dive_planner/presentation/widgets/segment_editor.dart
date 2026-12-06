@@ -7,6 +7,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/presentation/providers/max_segment_duration_provider.dart';
+import 'package:submersion/features/planner/presentation/widgets/max_duration_hint.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
@@ -183,6 +185,17 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
                 ),
                 onChanged: (_) => setState(() {}),
               ),
+              // The longest duration within every gas limit (#5426).
+              MaxDurationHint(
+                request: _maxDurationRequest(units),
+                currentMinutes: _summaryValue(
+                  _durationController,
+                  integer: true,
+                ).toInt(),
+                onApply: (minutes) => setState(() {
+                  _durationController.text = '$minutes';
+                }),
+              ),
 
               // Only meaningful when this segment actually changes depth --
               // a level leg has no travel portion for a rate to govern.
@@ -320,14 +333,29 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     );
   }
 
+  /// The id a new segment is saved under, fixed for the dialog's life so the
+  /// max-duration hint and the save name the same segment.
+  late final String _newId = _uuid.v4();
+
+  /// What the max-duration hint works out for: the segment as the fields
+  /// stand, while they can be read and it holds time at its depth (a level
+  /// leg, or one split into travel and a hold). Null otherwise.
+  MaxDurationRequest? _maxDurationRequest(UnitFormatter units) {
+    final depth = readNumber(_depthController.text);
+    final duration = readNumber(_durationController.text, integer: true);
+    if (depth is! NumberValue || duration is! NumberValue) return null;
+    final level = units.depthToMeters(depth.value) == widget.startDepth;
+    if (!level && !_splitAtConfiguredRate) return null;
+    return (
+      segment: _segmentFrom(units, depth.value, duration.value.toInt()),
+      isNew: widget.segment == null,
+    );
+  }
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final settings = ref.read(settingsProvider);
     final units = UnitFormatter(settings);
-
-    final selectedTank = widget.availableTanks.firstWhere(
-      (t) => t.id == _selectedTankId,
-    );
 
     // Parse values in user's units and convert to meters for storage
     final depthUserUnits = _savedValue(_depthController);
@@ -336,9 +364,23 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
       integer: true,
     ).toInt();
 
+    widget.onSave(_segmentFrom(units, depthUserUnits, durationMinutes));
+    Navigator.pop(context);
+  }
+
+  /// The segment the fields describe, with [depthUserUnits] in the diver's
+  /// depth unit.
+  PlanSegment _segmentFrom(
+    UnitFormatter units,
+    double depthUserUnits,
+    int durationMinutes,
+  ) {
+    final selectedTank = widget.availableTanks.firstWhere(
+      (t) => t.id == _selectedTankId,
+    );
     final existing = widget.segment;
-    final segment = PlanSegment(
-      id: existing?.id ?? _uuid.v4(),
+    return PlanSegment(
+      id: existing?.id ?? _newId,
       targetDepth: units.depthToMeters(depthUserUnits),
       durationSeconds: durationMinutes * 60,
       tankId: _selectedTankId,
@@ -351,9 +393,6 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
       splitAtConfiguredRate: _splitAtConfiguredRate,
       order: existing?.order ?? 0,
     );
-
-    widget.onSave(segment);
-    Navigator.pop(context);
   }
 }
 
