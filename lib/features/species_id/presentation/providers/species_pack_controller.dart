@@ -99,7 +99,8 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   SpeciesPackManifest? _published;
   var _cancelled = false;
 
-  /// Whether the last check read the published manifest.
+  /// Whether the check under way has read the published manifest. Only
+  /// one check runs at a time, so it is that check's own.
   var _fetched = false;
   final _log = LoggerService.forClass(SpeciesPackController);
 
@@ -122,14 +123,18 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   /// A call while a check is under way waits for that one rather than
   /// starting another (the page opened during the background check), so
   /// two checks never download the names file at once.
-  Future<void> refresh() {
-    if (_busy) return Future.value();
+  Future<void> refresh() => _check();
+
+  /// [refresh], completing with whether that check read the published
+  /// manifest. A caller that joins a check under way gets its answer.
+  Future<bool> _check() {
+    if (_busy) return Future.value(false);
     return _refreshing ??= _guardedRefresh().whenComplete(
       () => _refreshing = null,
     );
   }
 
-  Future<void>? _refreshing;
+  Future<bool>? _refreshing;
 
   /// [refresh] after something changed the pack: a check already under way
   /// read the pack before the change, so it is waited out and a new one
@@ -139,13 +144,15 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     await refresh();
   }
 
-  Future<void> _guardedRefresh() async {
+  Future<bool> _guardedRefresh() async {
+    _fetched = false;
     try {
       await _refresh();
     } on Object catch (e) {
       _log.warning('Could not check the marine life model', error: e);
       state = const PackFailed(reason: PackDownloadFailure.network, bytes: 0);
     }
+    return _fetched;
   }
 
   Future<void> _refresh() async {
@@ -159,7 +166,6 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final store = ref.read(speciesPackStoreProvider);
     var installed = await store.installed();
     SpeciesPackManifest? published;
-    _fetched = false;
     try {
       published = await ref.read(speciesPackManifestClientProvider).fetch();
       _fetched = true;
@@ -250,11 +256,9 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       if (since != null && !since.isNegative && since < backgroundInterval) {
         return;
       }
-      // Cleared first: a refresh that returns before fetching (busy, or no
-      // engine) must not count as a check an earlier refresh made.
-      _fetched = false;
-      await refresh();
-      if (_fetched) {
+      // Only a check that read the manifest counts: not one that returned
+      // before fetching (busy, or no engine).
+      if (await _check()) {
         await prefs.setInt(
           SettingsKeys.speciesPackLastCheck,
           at.millisecondsSinceEpoch,

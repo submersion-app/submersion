@@ -788,6 +788,25 @@ void main() {
       expect(await nameIn('de'), 'Brauner Chromis');
     });
 
+    test(
+      'is the app\'s own name for a catalogue candidate, as shown',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            settingsProvider.overrideWith(
+              (ref) => MockSettingsNotifier(const AppSettings(locale: 'de')),
+            ),
+            packNamesProvider.overrideWith((ref) async => names),
+          ],
+        );
+        addTearDown(container.dispose);
+        expect(
+          await packCandidateNameNow(container.read(refProvider), parrotfish),
+          'Königin-Papageifisch',
+        );
+      },
+    );
+
     test('is English in English and in a language the app lacks', () async {
       expect(await nameIn('en'), 'Brown Chromis');
       expect(await nameIn('xx'), 'Brown Chromis');

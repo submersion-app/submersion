@@ -1,3 +1,5 @@
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
@@ -31,6 +33,20 @@ class PackSpeciesRenamer {
           _key(candidate.scientificName): candidate,
     };
     if (byScientificName.isEmpty) return 0;
+    // The app's work, not the diver's: one automatic operation in the
+    // change log, never a manual edit per species.
+    return ChangeLogScope.automatic(
+      DatabaseService.instance.databaseOrNull,
+      label: ChangeLogLabels.marineLifeId,
+      body: () => _rename(byScientificName, names, languageCode),
+    );
+  }
+
+  Future<int> _rename(
+    Map<String, PackCandidate> byScientificName,
+    PackNames names,
+    String languageCode,
+  ) async {
     var renamed = 0;
     for (final species in await _species.getAllSpecies()) {
       final scientificName = species.scientificName;

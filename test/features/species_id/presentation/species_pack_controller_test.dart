@@ -138,8 +138,14 @@ class _Store extends SpeciesPackStore {
     current = null;
   }
 
+  /// Holds a check after its fetch, until completed.
+  Completer<void>? sizeGate;
+
   @override
-  Future<int> sizeBytes() async => current == null ? 0 : 123;
+  Future<int> sizeBytes() async {
+    await sizeGate?.future;
+    return current == null ? 0 : 123;
+  }
 }
 
 class _Service extends RecordingIdentificationService {
@@ -768,6 +774,28 @@ void main() {
       await controller().checkInBackground(now: () => morning);
       expect(fetches, 1);
     });
+
+    test(
+      'a check that joins one which read the manifest is remembered',
+      () async {
+        await installPack();
+        store.sizeGate = Completer<void>();
+        final page = controller().refresh(); // fetches, then waits
+        await pumpEventQueue();
+
+        final background = controller().checkInBackground(now: () => morning);
+        await pumpEventQueue();
+        store.sizeGate!.complete();
+        store.sizeGate = null;
+        await Future.wait([page, background]);
+
+        expect(fetches, 1);
+        expect(
+          prefs.getInt(SettingsKeys.speciesPackLastCheck),
+          morning.millisecondsSinceEpoch,
+        );
+      },
+    );
 
     test('a check that read nothing is not remembered', () async {
       await installPack();
