@@ -42555,6 +42555,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => '裸装';
+
+  @override
   String get attrChoice_connectivity_ble => '蓝牙 (BLE)';
 
   @override

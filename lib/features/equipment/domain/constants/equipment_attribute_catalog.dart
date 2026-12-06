@@ -352,6 +352,17 @@ abstract final class EquipmentAttributeCatalog {
     choiceKeys: ['wrist', 'console', 'hud'],
   );
 
+  /// The instrument family's Mount: the shared choices plus `naked`, a gauge
+  /// run bare on its high-pressure hose with no boot or console (issue
+  /// #1808). A computer or a compass cannot be carried that way, so only
+  /// instruments offer it. Kept an in-order superset of [_mount], because a
+  /// lookup by key alone ([defFor]) resolves to this list.
+  static const _instrumentMount = EquipmentAttributeDef(
+    key: 'mount',
+    kind: AttributeKind.choice,
+    choiceKeys: ['wrist', 'console', 'hud', 'naked'],
+  );
+
   /// How warm the garment is, in the four steps drysuit makers actually
   /// print on a label. Undergarments are sold by warmth rating rather than by
   /// millimetres, so [EquipmentAttrKeys.thicknessMm] would be the wrong
@@ -756,7 +767,7 @@ abstract final class EquipmentAttributeCatalog {
         kind: AttributeKind.number,
         dimension: AttributeDimension.depthM,
       ),
-      _mount,
+      _instrumentMount,
     ],
     EquipmentType.compass: [
       EquipmentAttributeDef(
@@ -1076,6 +1087,9 @@ abstract final class EquipmentAttributeCatalog {
     for (final def in purchase) def.key: def,
     for (final def in appearance) def.key: def,
     for (final def in firmware) def.key: def,
+    // Mount is declared three times; the key-only lookup must see every
+    // choice any type offers, not whichever type the loop met last.
+    _instrumentMount.key: _instrumentMount,
   };
 
   /// Definition for a curated key, or null for unknown/custom keys.

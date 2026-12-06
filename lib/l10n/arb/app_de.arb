@@ -13024,6 +13024,7 @@
   "attrChoice_mount_wrist": "Handgelenk",
   "attrChoice_mount_console": "Konsole",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "Nackt",
   "attrChoice_connectivity_ble": "Bluetooth (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "Infrarot",

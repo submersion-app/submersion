@@ -12879,6 +12879,7 @@
   "attrChoice_mount_wrist": "Muñeca",
   "attrChoice_mount_console": "Consola",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "Sin funda",
   "attrChoice_connectivity_ble": "Bluetooth (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "Infrarrojos",

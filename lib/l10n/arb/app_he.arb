@@ -12879,6 +12879,7 @@
   "attrChoice_mount_wrist": "פרק יד",
   "attrChoice_mount_console": "קונסולה",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "חשוף",
   "attrChoice_connectivity_ble": "Bluetooth (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "אינפרא אדום",

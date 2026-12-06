@@ -70713,6 +70713,12 @@ abstract class AppLocalizations {
   /// **'HUD'**
   String get attrChoice_mount_hud;
 
+  /// Mount choice for a gauge run bare on its high-pressure hose, with no boot or console
+  ///
+  /// In en, this message translates to:
+  /// **'Naked'**
+  String get attrChoice_mount_naked;
+
   /// No description provided for @attrChoice_connectivity_ble.
   ///
   /// In en, this message translates to:

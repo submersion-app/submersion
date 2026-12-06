@@ -12879,6 +12879,7 @@
   "attrChoice_mount_wrist": "معصم",
   "attrChoice_mount_console": "كونسول",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "مكشوف",
   "attrChoice_connectivity_ble": "بلوتوث (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "الأشعة تحت الحمراء",
