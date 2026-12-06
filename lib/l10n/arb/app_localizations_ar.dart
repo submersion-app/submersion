@@ -72254,6 +72254,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String settings_offline_downloadingName(String name) {
+    return 'جارٍ تنزيل $name';
+  }
+
+  @override
   String get settings_offline_keepOpen =>
       'تعمل التنزيلات أثناء فتح Submersion. لتنزيل أول كبير، أبقِه مفتوحًا على Wi-Fi.';
 

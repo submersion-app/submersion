@@ -19,6 +19,7 @@ import 'package:submersion/features/media_store/data/offline_copies_keeper.dart'
 import 'package:submersion/features/media_store/data/offline_copies_summary_loader.dart';
 import 'package:submersion/features/media_store/data/offline_copies_triggers.dart';
 import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
 
@@ -242,6 +243,26 @@ void main() {
 
       expect(library.hasListener, isTrue);
       expect(network.hasListener, isTrue);
+    });
+
+    test('the summary is released when nothing reads it', () async {
+      final c = ProviderContainer(
+        overrides: [
+          offlineCopiesPoliciesProvider.overrideWithValue(
+            OfflineCopiesPolicies(prefs: prefs),
+          ),
+          offlineCopiesKeeperProvider.overrideWith((ref) async => keeper),
+          keptCopyStoreProvider.overrideWith((ref) async => null),
+        ],
+      );
+      addTearDown(c.dispose);
+      final sub = c.listen(offlineCopiesSummaryProvider, (_, _) {});
+      await pumpEventQueue();
+
+      sub.close();
+      await pumpEventQueue();
+
+      expect(c.exists(offlineCopiesSummaryProvider), isFalse);
     });
 
     test('with both switches off the store runtime is never built', () async {

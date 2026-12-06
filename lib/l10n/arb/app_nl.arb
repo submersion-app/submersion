@@ -20486,6 +20486,7 @@
   "settings_offline_holdNoStore": "Verbind {store} op dit apparaat om kopieën te bewaren",
   "settings_offline_holdNoStoreGeneric": "Verbind het cloudaccount op dit apparaat om kopieën te bewaren",
   "settings_offline_downloading": "{name} downloaden, {done} van {total}",
+  "settings_offline_downloadingName": "{name} downloaden",
   "settings_offline_keepOpen": "Downloads lopen zolang Submersion open is. Laat het voor een grote eerste download open op wifi.",
   "settings_offline_failures": "{count, plural, =1{1 kon niet worden gedownload} other{{count} konden niet worden gedownload}}",
   "settings_offline_failuresTitle": "Niet gedownload",

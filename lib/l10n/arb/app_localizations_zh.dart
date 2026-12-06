@@ -66635,6 +66635,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settings_offline_downloadingName(String name) {
+    return '正在下载 $name';
+  }
+
+  @override
   String get settings_offline_keepOpen =>
       '下载仅在 Submersion 打开时进行。首次下载量较大时，请在 Wi-Fi 下保持打开。';
 

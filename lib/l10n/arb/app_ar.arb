@@ -20486,6 +20486,7 @@
   "settings_offline_holdNoStore": "اربط {store} على هذا الجهاز للاحتفاظ بالنسخ",
   "settings_offline_holdNoStoreGeneric": "اربط الحساب السحابي على هذا الجهاز للاحتفاظ بالنسخ",
   "settings_offline_downloading": "جارٍ تنزيل {name}، {done} من {total}",
+  "settings_offline_downloadingName": "جارٍ تنزيل {name}",
   "settings_offline_keepOpen": "تعمل التنزيلات أثناء فتح Submersion. لتنزيل أول كبير، أبقِه مفتوحًا على Wi-Fi.",
   "settings_offline_failures": "{count, plural, one{تعذّر تنزيل عنصر واحد} two{تعذّر تنزيل عنصرين} few{تعذّر تنزيل {count} عناصر} many{تعذّر تنزيل {count} عنصرًا} other{تعذّر تنزيل {count} عنصر}}",
   "settings_offline_failuresTitle": "تعذّر التنزيل",

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -153,9 +154,9 @@ void main() {
 
   test('resolvedFilePathProvider plays a kept copy with no store attached '
       '(issue #5443)', () async {
-    final kept = File('${Directory.systemTemp.path}/kept_${pid}_5443.mov')
-      ..writeAsStringSync('movie');
-    addTearDown(() => kept.deleteSync());
+    final dir = Directory.systemTemp.createTempSync('kept_5443_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final kept = File(p.join(dir.path, 'kept.mov'))..writeAsStringSync('movie');
     final c = ProviderContainer(
       overrides: [
         mediaStoreRuntimeProvider.overrideWith((ref) async => null),

@@ -152,6 +152,22 @@ class KeptCopyFailuresRepository {
     await (_db.delete(_table)..where((t) => t.contentHash.isIn(stale))).go();
   }
 
+  /// The earliest scheduled retry among [among], or null when none of them
+  /// waits on a time (no failure, or every one waits for the diver).
+  Future<DateTime?> nextAttempt({required Set<String> among}) async {
+    int? earliest;
+    for (final row in await (_db.select(
+      _table,
+    )..where((t) => t.nextAttemptAt.isNotNull())).get()) {
+      if (!among.contains(row.contentHash)) continue;
+      final at = row.nextAttemptAt!;
+      if (earliest == null || at < earliest) earliest = at;
+    }
+    return earliest == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(earliest);
+  }
+
   /// Every failure, oldest first.
   Stream<List<KeptCopyFailure>> watch() =>
       (_db.select(_table)..orderBy([(t) => OrderingTerm.asc(t.updatedAt)]))

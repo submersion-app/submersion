@@ -152,8 +152,11 @@ class WebDavMediaObjectStore
     } on _RangeIgnored {
       // A server that ignores Range sends the whole object every time:
       // fetched chunk by chunk, it would come down once per chunk. One
-      // streamed download replaces the partial instead.
+      // streamed download replaces the partial instead. It cannot stop part
+      // way, so a cancel is honoured before it starts and after it ends.
+      if (isCancelled?.call() ?? false) throw const DownloadCancelled();
       await getFile(key, partial, onProgress: onProgress);
+      if (isCancelled?.call() ?? false) throw const DownloadCancelled();
     }
   }
 

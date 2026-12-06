@@ -69655,6 +69655,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String settings_offline_downloadingName(String name) {
+    return 'מוריד את $name';
+  }
+
+  @override
   String get settings_offline_keepOpen =>
       'ההורדות פועלות כל עוד Submersion פתוח. להורדה ראשונה גדולה, השאירו אותו פתוח ב-Wi-Fi.';
 

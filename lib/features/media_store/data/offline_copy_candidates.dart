@@ -66,10 +66,15 @@ class OfflineCopyCandidates {
 
   AppDatabase get _db => _dbOverride ?? DatabaseService.instance.database;
 
-  static const _localToMe = '''
-    origin_device_id = ?2
+  /// A row this device holds as its own file or gallery item, with this
+  /// device's id at the numbered parameter [deviceParam].
+  static String _localToMeAt(int deviceParam) =>
+      '''
+    origin_device_id = ?$deviceParam
     AND source_type IN ('localFile', 'platformGallery')
     AND is_orphaned = 0''';
+
+  static final _localToMe = _localToMeAt(2);
 
   /// The eligible rows of [types], a SQL filter over `m`.
   static String _eligible(String types) =>
@@ -106,8 +111,14 @@ class OfflineCopyCandidates {
           '''
       WITH eligible AS (${_eligible(types)}),
       ranked AS (
-        SELECT id, content_hash, file_type, original_filename, local_path,
-          taken_at, created_at,
+        SELECT id, content_hash, file_type, taken_at, created_at,
+          -- The store key's extension comes from the filename; a row with
+          -- none borrows another row's, as identical bytes share a format.
+          COALESCE(original_filename,
+            MAX(original_filename) OVER (PARTITION BY content_hash))
+            AS fname,
+          COALESCE(local_path, MAX(local_path) OVER (PARTITION BY content_hash))
+            AS lpath,
           ROW_NUMBER() OVER (
             PARTITION BY content_hash
             ORDER BY COALESCE(taken_at, created_at) DESC, created_at DESC, id
@@ -141,11 +152,40 @@ class OfflineCopyCandidates {
                 ? null
                 : DateTime.fromMillisecondsSinceEpoch(stamp),
             hasThumb: row.readNullable<int>('tup') != null,
-            originalFilename: row.readNullable<String>('original_filename'),
-            localPath: row.readNullable<String>('local_path'),
+            originalFilename: row.readNullable<String>('fname'),
+            localPath: row.readNullable<String>('lpath'),
           );
         }(),
     ];
+  }
+
+  /// The hashes a kept copy may stay for: a photo or video of a kept type
+  /// that some row still names and this device does not hold itself,
+  /// whichever store stamped it, if any. Copies leave only when the item is
+  /// gone, became local, or its type was switched off, never because the
+  /// attached store changed (a diver moving to another account keeps every
+  /// copy that still plays).
+  Future<Set<String>> keepable({
+    required bool videos,
+    required bool photos,
+    required String deviceId,
+  }) async {
+    final types = _typeFilter(videos: videos, photos: photos);
+    if (types == null) return const {};
+    final rows = await _db
+        .customSelect(
+          '''
+      SELECT DISTINCT m.content_hash AS hash FROM media m
+      WHERE m.content_hash IS NOT NULL
+        AND ($types)
+        AND m.content_hash NOT IN (
+          SELECT content_hash FROM media
+          WHERE content_hash IS NOT NULL AND ${_localToMeAt(1)})''',
+          variables: [Variable.withString(deviceId)],
+          readsFrom: {_db.media},
+        )
+        .get();
+    return {for (final row in rows) row.read<String>('hash')};
   }
 
   /// Each hash's media type, for every photo and video with a hash: the
@@ -194,7 +234,8 @@ class OfflineCopyCandidates {
   }
 
   /// Emits when the eligible set may have changed: a cheap signature of the
-  /// hashed rows (count and latest stamps), not every row.
+  /// hashed rows (count, latest stamps and latest edit, which moves when a
+  /// row is relinked to this device), not every row.
   Stream<void> changes() => _db
       .customSelect(
         '''
@@ -202,7 +243,8 @@ class OfflineCopyCandidates {
         MAX(remote_compressed_uploaded_at) AS cup, MAX(created_at) AS created,
         MAX(remote_thumb_uploaded_at) AS tup, COUNT(remote_thumb_uploaded_at)
           AS thumbs,
-        MAX(remote_store_id) AS store, SUM(is_orphaned) AS orphans
+        MAX(remote_store_id) AS store, SUM(is_orphaned) AS orphans,
+        MAX(updated_at) AS edited
       FROM media WHERE content_hash IS NOT NULL''',
         readsFrom: {_db.media},
       )

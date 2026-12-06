@@ -229,11 +229,13 @@ class _StatusTile extends StatelessWidget {
       return ListTile(
         leading: const Icon(Icons.downloading),
         title: Text(
-          l10n.settings_offline_downloading(
-            name,
-            formatBytes(done),
-            total == null ? '?' : formatBytes(total),
-          ),
+          total == null
+              ? l10n.settings_offline_downloadingName(name)
+              : l10n.settings_offline_downloading(
+                  name,
+                  formatBytes(done),
+                  formatBytes(total),
+                ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),

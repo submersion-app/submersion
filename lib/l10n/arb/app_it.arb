@@ -20486,6 +20486,7 @@
   "settings_offline_holdNoStore": "Collega {store} su questo dispositivo per conservare le copie",
   "settings_offline_holdNoStoreGeneric": "Collega l'account cloud su questo dispositivo per conservare le copie",
   "settings_offline_downloading": "Download di {name}, {done} di {total}",
+  "settings_offline_downloadingName": "Download di {name}",
   "settings_offline_keepOpen": "I download avvengono mentre Submersion è aperto. Per un primo download grande, lascialo aperto in Wi-Fi.",
   "settings_offline_failures": "{count, plural, =1{1 non scaricato} other{{count} non scaricati}}",
   "settings_offline_failuresTitle": "Non scaricati",

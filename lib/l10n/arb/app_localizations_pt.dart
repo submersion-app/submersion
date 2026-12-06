@@ -71073,6 +71073,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String settings_offline_downloadingName(String name) {
+    return 'Transferindo $name';
+  }
+
+  @override
   String get settings_offline_keepOpen =>
       'As transferências ocorrem enquanto o Submersion está aberto. Para uma primeira transferência grande, mantenha-o aberto no Wi-Fi.';
 

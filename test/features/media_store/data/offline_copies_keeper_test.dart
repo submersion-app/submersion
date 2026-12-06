@@ -652,4 +652,86 @@ void main() {
     expect(await kept.keptHashes(), {item.hash});
     expect(store.downloads, isEmpty);
   });
+
+  test('a copy whose row another store stamped stays kept', () async {
+    final item = _Item(utf8.encode('from the old store'));
+    await kept.put(item.hash, await source(item.bytes), thumb: false);
+    await db
+        .into(db.media)
+        .insert(
+          MediaCompanion.insert(
+            id: 'old',
+            filePath: '/old',
+            fileType: const Value('video'),
+            contentHash: Value(item.hash),
+            remoteUploadedAt: const Value(1000),
+            remoteStoreId: const Value('old-store'),
+            originDeviceId: const Value('peer'),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+
+    await keeper.reconcile();
+
+    expect(await kept.keptHashes(), {item.hash});
+  });
+
+  test('a failed download is tried again when its wait is over', () async {
+    final item = await video();
+    store.beforePiece = (key, piece) => throw const MediaStoreException(
+      'boom',
+      kind: MediaStoreErrorKind.transient,
+    );
+
+    await keeper.reconcile();
+
+    final failure = (await failures.find(item.hash))!;
+    expect(keeper.scheduledRetryAt, failure.nextAttemptAt);
+  });
+
+  test('an offline promotion keeps the cached poster too', () async {
+    final item = await video(thumb: true);
+    await cache.put(
+      item.hash,
+      MediaCacheKind.original,
+      await source(item.bytes),
+      extension: 'mov',
+    );
+    await cache.put(
+      item.hash,
+      MediaCacheKind.thumb,
+      await source([7, 7]),
+      extension: 'jpg',
+    );
+    network.kind = NetworkKind.offline;
+
+    await keeper.reconcile();
+
+    final thumb = await kept.find(item.hash, thumb: true);
+    expect(await thumb!.readAsBytes(), [7, 7]);
+  });
+
+  test('a store runtime that fails to build reads as no store', () async {
+    await video();
+    final failing = OfflineCopiesKeeper(
+      candidates: candidates,
+      kept: kept,
+      failures: failures,
+      policies: policies,
+      network: network,
+      storage: DeviceStorageService(
+        host: DeviceStorageHost.ffi,
+        ffiSpace: (_) => space,
+      ),
+      runtime: () => Future.error(StateError('credentials expired')),
+      deviceId: () async => 'me',
+      prefs: prefs,
+    );
+    addTearDown(failing.dispose);
+
+    await failing.reconcile();
+
+    expect(failing.current.hold, KeeperHold.noStore);
+  });
 }

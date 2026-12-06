@@ -20485,6 +20485,7 @@
   "settings_offline_holdNoStore": "コピーを保存するには、このデバイスで {store} に接続してください",
   "settings_offline_holdNoStoreGeneric": "コピーを保存するには、このデバイスでクラウドアカウントに接続してください",
   "settings_offline_downloading": "{name} をダウンロード中、{total} 中 {done}",
+  "settings_offline_downloadingName": "{name} をダウンロード中",
   "settings_offline_keepOpen": "ダウンロードは Submersion を開いている間に行われます。最初の大きなダウンロードでは、Wi-Fi 接続で開いたままにしてください。",
   "settings_offline_failures": "{count, plural, =1{1 件をダウンロードできませんでした} other{{count} 件をダウンロードできませんでした}}",
   "settings_offline_failuresTitle": "ダウンロードできなかった項目",

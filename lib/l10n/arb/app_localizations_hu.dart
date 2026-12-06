@@ -70664,6 +70664,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String settings_offline_downloadingName(String name) {
+    return '$name letöltése';
+  }
+
+  @override
   String get settings_offline_keepOpen =>
       'A letöltések addig futnak, amíg a Submersion nyitva van. Nagy első letöltésnél hagyd nyitva Wi-Fin.';
 

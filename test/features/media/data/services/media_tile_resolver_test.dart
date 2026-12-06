@@ -4,6 +4,7 @@ import 'dart:ui' show Size;
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -468,7 +469,7 @@ void main() {
     }
 
     setUp(() {
-      keptFile = File('${root.path}/kept.mov')..writeAsStringSync('kept');
+      keptFile = File(p.join(root.path, 'kept.mov'))..writeAsStringSync('kept');
     });
 
     test('a kept copy plays with no store attached', () async {
@@ -504,7 +505,8 @@ void main() {
     });
 
     test('a file here wins over a kept copy', () async {
-      final local = File('${root.path}/local.jpg')..writeAsStringSync('l');
+      final local = File(p.join(root.path, 'local.jpg'))
+        ..writeAsStringSync('l');
       native.data = FileData(file: local, servedFrom: ServedFrom.localDisk);
 
       final r = await withKept().resolve(

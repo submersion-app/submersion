@@ -40976,6 +40976,8 @@
   "@settings_offline_holdNoStoreGeneric": {"description": "Offline page status: no store is connected on this device and its name is unknown"},
   "settings_offline_downloading": "Downloading {name}, {done} of {total}",
   "@settings_offline_downloading": {"description": "Offline page status: the file being downloaded and its progress in bytes", "placeholders": {"name": {"type": "String"}, "done": {"type": "String"}, "total": {"type": "String"}}},
+  "settings_offline_downloadingName": "Downloading {name}",
+  "@settings_offline_downloadingName": {"description": "Offline page status: the file being downloaded, before its size is known", "placeholders": {"name": {"type": "String"}}},
   "settings_offline_keepOpen": "Downloads run while Submersion is open. For a large first download, keep it open on Wi-Fi.",
   "@settings_offline_keepOpen": {"description": "Offline page hint while many items remain: downloads only run with the app open"},
   "settings_offline_failures": "{count, plural, =1{1 couldn't download} other{{count} couldn't download}}",

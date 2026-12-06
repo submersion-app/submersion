@@ -209,7 +209,8 @@ final offlineFailureItemProvider = FutureProvider.family<MediaItem?, String>((
 }, isAutoDispose: true);
 
 /// Counts and sizes for the Offline page and its row, recomputed when an
-/// item starts or finishes and when the failures change.
+/// item starts or finishes, when the failures change and when the library
+/// does. Released when nothing shows it, so its watches stop with the page.
 final offlineCopiesSummaryProvider = StreamProvider<OfflineCopiesSummary>((
   ref,
 ) async* {
@@ -255,4 +256,4 @@ final offlineCopiesSummaryProvider = StreamProvider<OfflineCopiesSummary>((
   await for (final _ in ticks.stream) {
     yield await load();
   }
-});
+}, isAutoDispose: true);

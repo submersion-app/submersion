@@ -110612,6 +110612,12 @@ abstract class AppLocalizations {
   /// **'Downloading {name}, {done} of {total}'**
   String settings_offline_downloading(String name, String done, String total);
 
+  /// Offline page status: the file being downloaded, before its size is known
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name}'**
+  String settings_offline_downloadingName(String name);
+
   /// Offline page hint while many items remain: downloads only run with the app open
   ///
   /// In en, this message translates to:

@@ -20611,6 +20611,7 @@
   "settings_offline_holdNoStore": "{store} auf diesem Gerät verbinden, um Kopien zu behalten",
   "settings_offline_holdNoStoreGeneric": "Cloud-Konto auf diesem Gerät verbinden, um Kopien zu behalten",
   "settings_offline_downloading": "{name} wird geladen, {done} von {total}",
+  "settings_offline_downloadingName": "{name} wird geladen",
   "settings_offline_keepOpen": "Downloads laufen, solange Submersion geöffnet ist. Für einen großen ersten Download Submersion im WLAN geöffnet lassen.",
   "settings_offline_failures": "{count, plural, =1{1 konnte nicht geladen werden} other{{count} konnten nicht geladen werden}}",
   "settings_offline_failuresTitle": "Nicht geladen",

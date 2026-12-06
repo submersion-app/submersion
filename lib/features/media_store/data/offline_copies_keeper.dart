@@ -97,6 +97,12 @@ class OfflineCopiesKeeper {
   bool _cancel = false;
   bool _disposed = false;
   DateTime? _lastProgressAt;
+  Timer? _retryTimer;
+  DateTime? _scheduledRetryAt;
+
+  /// When a failed download is next tried, if one waits on a time. Nothing
+  /// else wakes the keeper when a backoff ends, so it sets its own timer.
+  DateTime? get scheduledRetryAt => _scheduledRetryAt;
 
   Stream<OfflineCopiesStatus> get status => _status.stream;
   OfflineCopiesStatus get current => _current;
@@ -145,10 +151,20 @@ class OfflineCopiesKeeper {
       _emit(const OfflineCopiesStatus(hold: KeeperHold.off));
       return;
     }
-    final runtime = await _runtime().timeout(
-      _runtimeTimeout,
-      onTimeout: () => null,
-    );
+    _retryTimer?.cancel();
+    _scheduledRetryAt = null;
+    KeeperRuntime? runtime;
+    try {
+      runtime = await _runtime().timeout(
+        _runtimeTimeout,
+        onTimeout: () => null,
+      );
+    } on Object catch (e) {
+      // A runtime that failed to build (credentials expired, an account
+      // gone) is no store here, and the page says so.
+      _log.info('No media store for offline copies', error: e);
+      runtime = null;
+    }
     if (runtime == null) {
       // No store, no reconcile: nothing is fetched and nothing is removed.
       // A store that is only unreachable for now (credentials locked, an
@@ -178,10 +194,14 @@ class OfflineCopiesKeeper {
       if (!await _failures.isDue(candidate)) continue;
       // A copy already in the media cache needs no network and no room.
       if (await _promote(runtime, candidate)) {
-        if (candidate.hasThumb && !thumbs.contains(candidate.contentHash)) {
-          if (await _networkAllows() && await _keepThumb(runtime, candidate)) {
-            thumbs.add(candidate.contentHash);
-          }
+        if (candidate.hasThumb &&
+            !thumbs.contains(candidate.contentHash) &&
+            await _keepThumb(
+              runtime,
+              candidate,
+              fromStore: await _networkAllows(),
+            )) {
+          thumbs.add(candidate.contentHash);
         }
         continue;
       }
@@ -195,7 +215,7 @@ class OfflineCopiesKeeper {
       if (outcome == _Outcome.kept &&
           candidate.hasThumb &&
           !thumbs.contains(candidate.contentHash)) {
-        if (await _keepThumb(runtime, candidate)) {
+        if (await _keepThumb(runtime, candidate, fromStore: true)) {
           thumbs.add(candidate.contentHash);
         }
       }
@@ -209,7 +229,10 @@ class OfflineCopiesKeeper {
         break;
       }
     }
-    if (hold == KeeperHold.none && !_again && await _networkAllows()) {
+    if (!_again) {
+      // Posters of copies already kept: from the media cache always, from
+      // the store only when the network allows.
+      final fromStore = hold == KeeperHold.none && await _networkAllows();
       for (final candidate in wanted) {
         if (_disposed || _again) break;
         final hash = candidate.contentHash;
@@ -219,10 +242,18 @@ class OfflineCopiesKeeper {
             !versions.containsKey(hash)) {
           continue;
         }
-        await _keepThumb(runtime, candidate);
+        await _keepThumb(runtime, candidate, fromStore: fromStore);
       }
     }
-    await _tail(wanted);
+    await _tail(
+      wanted,
+      keepable: await _candidates.keepable(
+        videos: videos,
+        photos: photos,
+        deviceId: await _deviceId(),
+      ),
+    );
+    await _scheduleRetry({for (final c in wanted) c.contentHash});
     _emit(
       OfflineCopiesStatus(hold: hold, freeBytes: freeBytes, running: false),
     );
@@ -426,13 +457,18 @@ class OfflineCopiesKeeper {
   }
 
   /// Fetches [c]'s thumbnail into the pool: from the media cache when it is
-  /// there, else from the store. Best-effort: a missing thumb fails nothing.
-  /// True when it is kept.
-  Future<bool> _keepThumb(KeeperRuntime runtime, KeepCandidate c) async {
+  /// there, else from the store when [fromStore] allows. Best-effort: a
+  /// missing thumb fails nothing. True when it is kept.
+  Future<bool> _keepThumb(
+    KeeperRuntime runtime,
+    KeepCandidate c, {
+    required bool fromStore,
+  }) async {
     final hash = c.contentHash;
+    final cached = await runtime.cache?.peekThumb(hash);
+    if (cached == null && !fromStore) return false;
     final temp = await _kept.partialFile('$hash$_thumbSuffix');
     try {
-      final cached = await runtime.cache?.peekThumb(hash);
       if (cached != null) {
         await cached.copy(temp.path);
       } else {
@@ -452,11 +488,16 @@ class OfflineCopiesKeeper {
     }
   }
 
-  /// Removes what is no longer wanted: kept copies, failures and partials.
-  Future<void> _tail(List<KeepCandidate> wanted) async {
+  /// Removes what is no longer wanted: kept copies no row of a kept type
+  /// names any more (or that became local), failures and partials of items
+  /// no longer wanted. A copy whose row another store stamped stays.
+  Future<void> _tail(
+    List<KeepCandidate> wanted, {
+    required Set<String> keepable,
+  }) async {
     final hashes = {for (final c in wanted) c.contentHash};
     for (final hash in await _kept.keptHashes()) {
-      if (!hashes.contains(hash)) await _kept.remove(hash);
+      if (!keepable.contains(hash)) await _kept.remove(hash);
     }
     await _failures.keepOnly(hashes);
     // A partial of an object no longer wanted, or of another variant of a
@@ -472,6 +513,20 @@ class OfflineCopiesKeeper {
       if (!live.contains(name)) await _kept.discardPartial(name);
     }
     await _sweepDaily();
+  }
+
+  /// Wakes the keeper when the earliest failed download among [wanted] is
+  /// due again.
+  Future<void> _scheduleRetry(Set<String> wanted) async {
+    final next = await _failures.nextAttempt(among: wanted);
+    if (next == null || _disposed) return;
+    _scheduledRetryAt = next;
+    final wait = next.difference(_clock.now());
+    _retryTimer?.cancel();
+    _retryTimer = Timer(
+      wait.isNegative ? Duration.zero : wait + const Duration(seconds: 1),
+      () => unawaited(reconcile()),
+    );
   }
 
   Future<void> _sweepDaily() async {
@@ -507,6 +562,7 @@ class OfflineCopiesKeeper {
   void dispose() {
     _disposed = true;
     _cancel = true;
+    _retryTimer?.cancel();
     _status.close();
   }
 

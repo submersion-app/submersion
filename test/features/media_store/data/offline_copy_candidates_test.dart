@@ -289,4 +289,52 @@ void main() {
 
     expect(events.length, greaterThan(before));
   });
+
+  test(
+    'keepable covers rows any store stamped, or none, but not local ones',
+    () async {
+      await row(hash: 'other', storeId: 'old-store');
+      await row(hash: 'unstamped', uploaded: null);
+      await row(hash: 'mine', origin: _me, source: 'localFile');
+      await row(hash: 'photo', type: 'photo');
+
+      expect(
+        await candidates.keepable(videos: true, photos: false, deviceId: _me),
+        {'other', 'unstamped'},
+      );
+    },
+  );
+
+  test('changes emits when a row is relinked to this device', () async {
+    await row(id: 'r1');
+    final events = <void>[];
+    final sub = candidates.changes().listen(events.add);
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+    final before = events.length;
+
+    await (db.update(db.media)..where((t) => t.id.equals('r1'))).write(
+      const MediaCompanion(
+        sourceType: Value('localFile'),
+        originDeviceId: Value(_me),
+        updatedAt: Value(5),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(events.length, greaterThan(before));
+  });
+
+  test(
+    "a row with no filename takes another row's for the store key",
+    () async {
+      await row(id: 'older', hash: 'same', takenAt: 1, filename: 'clip.mov');
+      await row(id: 'newer', hash: 'same', takenAt: 2, filename: null);
+
+      final found = (await wanted()).single;
+
+      expect(found.mediaId, 'newer');
+      expect(found.originalFilename, 'clip.mov');
+    },
+  );
 }

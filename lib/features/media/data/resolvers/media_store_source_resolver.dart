@@ -46,7 +46,7 @@ class MediaStoreSourceResolver implements MediaSourceResolver {
   @override
   Future<MediaSourceData> resolve(MediaItem item) async {
     final copy = await kept?.call(item, thumbnail: false);
-    if (copy != null) return copy;
+    if (copy != null) return _keptAnswer(copy);
     final fn = remote();
     if (fn == null) {
       // No store configured: the bytes exist, this device just cannot reach
@@ -63,7 +63,7 @@ class MediaStoreSourceResolver implements MediaSourceResolver {
     required Size target,
   }) async {
     final copy = await kept?.call(item, thumbnail: true);
-    if (copy != null) return copy;
+    if (copy != null) return _keptAnswer(copy);
     final fn = remote();
     if (fn == null) {
       return const UnavailableData(kind: UnavailableKind.unauthenticated);
@@ -81,6 +81,27 @@ class MediaStoreSourceResolver implements MediaSourceResolver {
     }
     return resolve(item);
   }
+
+  /// A kept copy, marked as proving nothing about the store: for these rows
+  /// the store is the source, and a copy on this device says nothing of
+  /// whether it still holds the item. Unmarked, a tile served from it would
+  /// clear the synced missing flag of an item the store has lost.
+  static MediaSourceData _keptAnswer(MediaSourceData copy) => switch (copy) {
+    FileData(
+      :final file,
+      :final isPoster,
+      :final servedFrom,
+      :final servedTier,
+    ) =>
+      FileData(
+        file: file,
+        isPoster: isPoster,
+        originUntouched: true,
+        servedFrom: servedFrom,
+        servedTier: servedTier,
+      ),
+    _ => copy,
+  };
 
   @override
   Future<VerifyResult> verify(MediaItem item) async {

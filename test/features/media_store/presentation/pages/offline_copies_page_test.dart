@@ -34,6 +34,8 @@ void main() {
     List<KeptCopyFailure> failureList = const [],
     Map<String, MediaItem> items = const {},
     String? store = 'Google Drive',
+    // An indeterminate progress bar never settles.
+    bool settle = true,
   }) async {
     final settings = FakeOfflineSettings((
       videos: videos,
@@ -61,7 +63,12 @@ void main() {
         const OfflineCopiesPage(),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     return settings;
   }
 
@@ -108,6 +115,22 @@ void main() {
       find.byType(LinearProgressIndicator),
     );
     expect(bar.value, closeTo(340 / 900, 0.001));
+  });
+
+  testWidgets('before its size is known a download shows only its name', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      status: const OfflineCopiesStatus(
+        running: true,
+        currentName: 'GOPR0042.MP4',
+        currentBytes: 0,
+      ),
+      settle: false,
+    );
+
+    expect(find.text('Downloading GOPR0042.MP4'), findsOneWidget);
   });
 
   testWidgets('low storage names the free space', (tester) async {

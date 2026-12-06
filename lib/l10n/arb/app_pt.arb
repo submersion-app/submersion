@@ -20486,6 +20486,7 @@
   "settings_offline_holdNoStore": "Conecte {store} neste dispositivo para guardar cópias",
   "settings_offline_holdNoStoreGeneric": "Conecte a conta na nuvem neste dispositivo para guardar cópias",
   "settings_offline_downloading": "Transferindo {name}, {done} de {total}",
+  "settings_offline_downloadingName": "Transferindo {name}",
   "settings_offline_keepOpen": "As transferências ocorrem enquanto o Submersion está aberto. Para uma primeira transferência grande, mantenha-o aberto no Wi-Fi.",
   "settings_offline_failures": "{count, plural, =1{{count} não foi transferido} other{{count} não foram transferidos}}",
   "settings_offline_failuresTitle": "Não transferidos",

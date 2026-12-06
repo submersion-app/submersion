@@ -20486,6 +20486,7 @@
   "settings_offline_holdNoStore": "Csatlakoztasd a(z) {store} fiókot ezen az eszközön a másolatok megtartásához",
   "settings_offline_holdNoStoreGeneric": "Csatlakoztasd a felhőfiókot ezen az eszközön a másolatok megtartásához",
   "settings_offline_downloading": "{name} letöltése, {done} / {total}",
+  "settings_offline_downloadingName": "{name} letöltése",
   "settings_offline_keepOpen": "A letöltések addig futnak, amíg a Submersion nyitva van. Nagy első letöltésnél hagyd nyitva Wi-Fin.",
   "settings_offline_failures": "{count, plural, =1{1 elemet nem sikerült letölteni} other{{count} elemet nem sikerült letölteni}}",
   "settings_offline_failuresTitle": "Nem letöltött elemek",

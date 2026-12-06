@@ -20486,6 +20486,7 @@
   "settings_offline_holdNoStore": "יש לחבר את {store} במכשיר הזה כדי לשמור עותקים",
   "settings_offline_holdNoStoreGeneric": "יש לחבר את חשבון הענן במכשיר הזה כדי לשמור עותקים",
   "settings_offline_downloading": "מוריד את {name}, {done} מתוך {total}",
+  "settings_offline_downloadingName": "מוריד את {name}",
   "settings_offline_keepOpen": "ההורדות פועלות כל עוד Submersion פתוח. להורדה ראשונה גדולה, השאירו אותו פתוח ב-Wi-Fi.",
   "settings_offline_failures": "{count, plural, =1{פריט אחד לא הורד} other{{count} פריטים לא הורדו}}",
   "settings_offline_failuresTitle": "לא הורדו",

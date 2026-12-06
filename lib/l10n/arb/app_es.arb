@@ -20486,6 +20486,7 @@
   "settings_offline_holdNoStore": "Conecta {store} en este dispositivo para guardar copias",
   "settings_offline_holdNoStoreGeneric": "Conecta la cuenta en la nube en este dispositivo para guardar copias",
   "settings_offline_downloading": "Descargando {name}, {done} de {total}",
+  "settings_offline_downloadingName": "Descargando {name}",
   "settings_offline_keepOpen": "Las descargas funcionan mientras Submersion está abierto. Para una primera descarga grande, déjalo abierto con wifi.",
   "settings_offline_failures": "{count, plural, =1{1 no se pudo descargar} other{{count} no se pudieron descargar}}",
   "settings_offline_failuresTitle": "No se pudieron descargar",

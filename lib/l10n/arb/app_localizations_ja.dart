@@ -68174,6 +68174,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settings_offline_downloadingName(String name) {
+    return '$name をダウンロード中';
+  }
+
+  @override
   String get settings_offline_keepOpen =>
       'ダウンロードは Submersion を開いている間に行われます。最初の大きなダウンロードでは、Wi-Fi 接続で開いたままにしてください。';
 
