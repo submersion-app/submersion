@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'blocked_network.dart';
 import 'fake_hosts.dart';
+import 'redirect_following.dart';
 
 /// Opens [url] with [method] through the harness's HttpClient, lets [prepare]
 /// adjust the request, and returns the final response with its body.
@@ -315,6 +316,66 @@ void main() {
         expect(otherHop.headers['authorization'], isNull);
       },
     );
+  });
+
+  group('an aborted request', () {
+    test('fails at close when aborted before it', () async {
+      serveFakeHost('old.example.test', const FakeResponse(200));
+      final request = RedirectFollowingRequest(
+        FakeHostClientRequest('GET', Uri.parse('https://old.example.test/')),
+        (method, url) => fail('no hop should open'),
+      );
+
+      request.abort();
+
+      await expectLater(request.close(), throwsA(isA<HttpException>()));
+      expect(fakeHostRequests, isEmpty);
+    });
+
+    test('opens no further hop once aborted mid-redirect', () async {
+      serveFakeHost(
+        'old.example.test',
+        const FakeResponse.redirect('https://new.example.test/'),
+      );
+      serveFakeHost('new.example.test', const FakeResponse(200));
+      late final RedirectFollowingRequest request;
+      HttpClientRequest? hop;
+      request = RedirectFollowingRequest(
+        FakeHostClientRequest('GET', Uri.parse('https://old.example.test/')),
+        (method, url) async {
+          // The abort lands while the next hop is being opened.
+          request.abort(const HttpException('stop'));
+          return hop = FakeHostClientRequest(method, url);
+        },
+      );
+
+      await expectLater(
+        request.close(),
+        throwsA(
+          isA<HttpException>().having(
+            (error) => error.message,
+            'message',
+            'stop',
+          ),
+        ),
+      );
+      await expectLater(hop!.done, throwsA(isA<HttpException>()));
+      expect(fakeHostRequests.map((request) => request.url.host), [
+        'old.example.test',
+      ]);
+    });
+  });
+
+  group('the harness client', () {
+    test('still throws an unsupported scheme synchronously', () {
+      final client = HttpClient();
+      addTearDown(() => client.close(force: true));
+
+      expect(
+        () => client.getUrl(Uri.parse('ftp://127.0.0.1/')),
+        throwsArgumentError,
+      );
+    });
   });
 
   group('a loopback server that answers with a redirect', () {

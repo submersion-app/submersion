@@ -180,7 +180,10 @@ class FakeHostClientRequest implements HttpClientRequest {
         method: method,
         url: uri,
         body: utf8.decode(_body.takeBytes(), allowMalformed: true),
-        headers: _headers._values,
+        headers: Map<String, List<String>>.unmodifiable({
+          for (final MapEntry(:key, :value) in _headers._values.entries)
+            key: List<String>.unmodifiable(value),
+        }),
       );
       _requests = [..._requests, request];
       try {

@@ -146,9 +146,13 @@ class _RoutingHttpClient implements HttpClient {
 
   final HttpClient _inner;
 
+  /// Not async: dart:io throws some errors (an unsupported scheme, a closed
+  /// client) synchronously, and those must still escape the same way.
   @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) async =>
-      RedirectFollowingRequest(await _openHop(method, url), _openHop);
+  Future<HttpClientRequest> openUrl(String method, Uri url) => _openHop(
+    method,
+    url,
+  ).then((request) => RedirectFollowingRequest(request, _openHop));
 
   /// One request to [url] that does not follow redirects on its own.
   Future<HttpClientRequest> _openHop(String method, Uri url) =>
