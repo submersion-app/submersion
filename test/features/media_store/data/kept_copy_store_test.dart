@@ -63,6 +63,7 @@ void main() {
       'full',
     );
     expect(await store.keptHashes(), {_hash});
+    expect(await store.keptThumbHashes(), {_hash});
   });
 
   test('a dangling row reads as missing and is dropped', () async {

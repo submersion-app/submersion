@@ -1,0 +1,457 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:clock/clock.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/media_store/media_object_store.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/core/services/media_store/offline_copies_policies.dart';
+import 'package:submersion/core/services/media_store/resumable_download.dart';
+import 'package:submersion/core/services/media_store/store_keys.dart';
+import 'package:submersion/core/services/storage/device_storage_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media_store/data/kept_copy_failures_repository.dart';
+import 'package:submersion/features/media_store/data/kept_copy_store.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
+import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
+
+/// The store this device reads, when it has a usable one.
+typedef KeeperRuntime = ({
+  MediaObjectStore store,
+  String storeId,
+  MediaCacheStore? cache,
+});
+
+const _gib = 1024 * 1024 * 1024;
+const _thumbSuffix = '.thumb';
+
+/// Keeps a copy of every store-backed photo and video the diver chose on this
+/// device, so they open with no connection (issue #5443).
+///
+/// A reconcile loop, not a queue: each pass compares what the library wants
+/// kept with what is kept, downloads what is missing one item at a time,
+/// newest first, and removes what is no longer wanted. Runs only while the
+/// app does; a download cut short leaves a partial file that the next pass
+/// resumes.
+class OfflineCopiesKeeper {
+  OfflineCopiesKeeper({
+    required OfflineCopyCandidates candidates,
+    required KeptCopyStore kept,
+    required KeptCopyFailuresRepository failures,
+    required OfflineCopiesPolicies policies,
+    required NetworkStatusService network,
+    required DeviceStorageService storage,
+    required Future<KeeperRuntime?> Function() runtime,
+    required Future<String> Function() deviceId,
+    SharedPreferences? prefs,
+    Clock clock = const Clock(),
+  }) : _candidates = candidates,
+       _kept = kept,
+       _failures = failures,
+       _policies = policies,
+       _network = network,
+       _storage = storage,
+       _runtime = runtime,
+       _deviceId = deviceId,
+       _prefs = prefs,
+       _clock = clock;
+
+  final OfflineCopyCandidates _candidates;
+  final KeptCopyStore _kept;
+  final KeptCopyFailuresRepository _failures;
+  final OfflineCopiesPolicies _policies;
+  final NetworkStatusService _network;
+  final DeviceStorageService _storage;
+  final Future<KeeperRuntime?> Function() _runtime;
+  final Future<String> Function() _deviceId;
+  final SharedPreferences? _prefs;
+  final Clock _clock;
+
+  static const lastSweepKey = 'media_keep_last_sweep';
+  static const _progressEvery = Duration(milliseconds: 250);
+
+  final _log = LoggerService.forClass(
+    OfflineCopiesKeeper,
+    category: LogCategory.media,
+  );
+  final _status = StreamController<OfflineCopiesStatus>.broadcast();
+  OfflineCopiesStatus _current = const OfflineCopiesStatus();
+  Future<void>? _running;
+  bool _again = false;
+  bool _cancel = false;
+  bool _disposed = false;
+  DateTime? _lastProgressAt;
+
+  Stream<OfflineCopiesStatus> get status => _status.stream;
+  OfflineCopiesStatus get current => _current;
+
+  void _emit(OfflineCopiesStatus status) {
+    _current = status;
+    if (!_status.isClosed) _status.add(status);
+  }
+
+  /// Runs a pass, or, while one runs, asks for exactly one more after it.
+  Future<void> reconcile() {
+    if (_disposed) return Future.value();
+    final running = _running;
+    if (running != null) {
+      _again = true;
+      return running;
+    }
+    return _running = _loop().whenComplete(() => _running = null);
+  }
+
+  Future<void> _loop() async {
+    do {
+      _again = false;
+      try {
+        await _pass();
+      } on Object catch (e, stack) {
+        _log.warning('Offline copies pass failed', error: e, stackTrace: stack);
+        _emit(_current.copyWith(running: false, clearCurrent: true));
+      }
+    } while (_again && !_disposed);
+  }
+
+  /// Stops the download under way at its next chunk.
+  void cancelCurrent() => _cancel = true;
+
+  Future<bool> _wants(MediaType type) async => switch (type) {
+    MediaType.video => await _policies.keepVideos(),
+    MediaType.photo => await _policies.keepPhotos(),
+    _ => false,
+  };
+
+  Future<void> _pass() async {
+    final videos = await _policies.keepVideos();
+    final photos = await _policies.keepPhotos();
+    if (!videos && !photos) {
+      _emit(const OfflineCopiesStatus(hold: KeeperHold.off));
+      return;
+    }
+    final runtime = await _runtime();
+    if (runtime == null) {
+      // No store, no reconcile: nothing is fetched and nothing removed.
+      _emit(const OfflineCopiesStatus(hold: KeeperHold.noStore));
+      return;
+    }
+    _emit(const OfflineCopiesStatus(running: true));
+    final wanted = await _candidates.wanted(
+      videos: videos,
+      photos: photos,
+      storeId: runtime.storeId,
+      deviceId: await _deviceId(),
+    );
+    final versions = await _kept.keptVersions();
+    final thumbs = await _kept.keptThumbHashes();
+    final toFetch = [
+      for (final c in wanted)
+        if (_needsFetch(c, versions)) c,
+    ];
+    var hold = KeeperHold.none;
+    int? freeBytes;
+    for (final candidate in toFetch) {
+      if (_disposed || _again) break;
+      if (!await _wants(candidate.type)) continue;
+      if (!await _failures.isDue(candidate)) continue;
+      final gate = await _gate(runtime.store, candidate);
+      if (gate != null) {
+        hold = gate.hold;
+        freeBytes = gate.free;
+        break;
+      }
+      final outcome = await _keep(runtime, candidate);
+      if (outcome == _Outcome.kept && candidate.hasThumb) {
+        await _keepThumb(runtime, candidate);
+        thumbs.add(candidate.contentHash);
+      }
+      if (outcome == _Outcome.lowStorage) {
+        hold = KeeperHold.lowStorage;
+        freeBytes = (await _storage.space(_kept.root.path))?.free;
+        break;
+      }
+      if (outcome == _Outcome.cancelled) {
+        _again = true;
+        break;
+      }
+    }
+    if (hold == KeeperHold.none && !_again) {
+      for (final candidate in wanted) {
+        if (_disposed || _again) break;
+        if (!candidate.hasThumb || thumbs.contains(candidate.contentHash)) {
+          continue;
+        }
+        if (!versions.containsKey(candidate.contentHash)) continue;
+        await _keepThumb(runtime, candidate);
+      }
+    }
+    await _tail(wanted);
+    _emit(
+      OfflineCopiesStatus(hold: hold, freeBytes: freeBytes, running: false),
+    );
+  }
+
+  /// Whether [c] needs downloading: nothing kept, a kept rendition where the
+  /// store now has the original, or a kept rendition older than the store's.
+  /// A kept original (no source version) is never fetched again.
+  bool _needsFetch(KeepCandidate c, Map<String, int?> versions) {
+    if (!versions.containsKey(c.contentHash)) return true;
+    final version = versions[c.contentHash];
+    if (version == null) return false;
+    if (!c.rendition) return true;
+    final stamp = c.storeStamp?.millisecondsSinceEpoch;
+    return stamp != null && version < stamp;
+  }
+
+  /// The first gate [candidate] fails, or null when it may be fetched.
+  Future<({KeeperHold hold, int? free})?> _gate(
+    MediaObjectStore store,
+    KeepCandidate candidate,
+  ) async {
+    switch (await _network.current()) {
+      case NetworkKind.offline:
+        return (hold: KeeperHold.offline, free: null);
+      case NetworkKind.cellular:
+        if (!await _policies.useCellular()) {
+          return (hold: KeeperHold.waitingForWifi, free: null);
+        }
+      case NetworkKind.unmetered:
+        break;
+    }
+    final space = await _storage.space(_kept.root.path);
+    if (space == null) return null;
+    final floor = max(2 * _gib, space.total ~/ 20);
+    final size = await _sizeOf(store, candidate);
+    final partial = await _kept.partialFile(candidate.contentHash);
+    final held = await partial.exists() ? await partial.length() : 0;
+    final needed = max(0, (size ?? 0) - held);
+    if (space.free - needed < floor) {
+      return (hold: KeeperHold.lowStorage, free: space.free);
+    }
+    return null;
+  }
+
+  /// The object's size, or null when the store cannot say. A failure here
+  /// is left for the download to meet and record.
+  Future<int?> _sizeOf(MediaObjectStore store, KeepCandidate c) async {
+    try {
+      return (await store.head(_objectKey(c)))?.sizeBytes;
+    } on Object {
+      return null;
+    }
+  }
+
+  String _objectKey(KeepCandidate c) => c.rendition
+      ? StoreKeys.renditionKey(
+          c.contentHash,
+          ext: StoreKeys.renditionExtension(isVideo: c.type == MediaType.video),
+        )
+      : StoreKeys.objectKey(
+          c.contentHash,
+          extension: StoreKeys.extensionFor(c.originalFilename),
+        );
+
+  static final _extPattern = RegExp(r'^[a-z0-9]{1,8}$');
+
+  /// The kept file's extension: AVFoundation opens a video by its name, so
+  /// an unknown store extension falls back to the uploader's path, then to
+  /// mp4, as the cached original's does.
+  String _keptExtension(KeepCandidate c) {
+    final isVideo = c.type == MediaType.video;
+    if (c.rendition) return StoreKeys.renditionExtension(isVideo: isVideo);
+    final ext = StoreKeys.extensionFor(c.originalFilename);
+    if (ext != StoreKeys.unknownExtension || !isVideo) return ext;
+    final path = c.localPath ?? '';
+    final dot = path.lastIndexOf('.');
+    if (dot >= 0 && dot < path.length - 1) {
+      final fromPath = path.substring(dot + 1).toLowerCase();
+      if (_extPattern.hasMatch(fromPath)) return fromPath;
+    }
+    return 'mp4';
+  }
+
+  Future<_Outcome> _keep(KeeperRuntime runtime, KeepCandidate c) async {
+    final hash = c.contentHash;
+    final version = c.rendition ? c.storeStamp?.millisecondsSinceEpoch : null;
+    final extension = _keptExtension(c);
+    final cache = runtime.cache;
+    if (cache != null &&
+        await _kept.promoteFrom(
+          cache,
+          hash,
+          rendition: c.rendition,
+          sourceVersion: version,
+          extension: extension,
+        )) {
+      await _failures.clear(hash);
+      return _Outcome.kept;
+    }
+    _cancel = false;
+    final name = c.originalFilename ?? hash;
+    _lastProgressAt = null;
+    _emit(
+      OfflineCopiesStatus(running: true, currentName: name, currentBytes: 0),
+    );
+    final partial = await _kept.partialFile(hash);
+    try {
+      await _download(runtime.store, _objectKey(c), partial);
+      if (!c.rendition &&
+          (await sha256OfFile(partial)).hash.toLowerCase() !=
+              hash.toLowerCase()) {
+        await _kept.discardPartial(hash);
+        await _failures.record(
+          c,
+          KeptCopyErrorKind.hashMismatch,
+          'downloaded bytes do not match',
+        );
+        return _Outcome.failed;
+      }
+      if (!await _wants(c.type)) {
+        await _kept.discardPartial(hash);
+        return _Outcome.cancelled;
+      }
+      await _kept.put(
+        hash,
+        partial,
+        thumb: false,
+        extension: extension,
+        sourceVersion: version,
+      );
+      await _failures.clear(hash);
+      return _Outcome.kept;
+    } on DownloadCancelled {
+      if (!await _wants(c.type)) await _kept.discardPartial(hash);
+      return _Outcome.cancelled;
+    } on Object catch (e) {
+      if (_isNoSpace(e)) return _Outcome.lowStorage;
+      final notFound =
+          e is MediaStoreException && e.kind == MediaStoreErrorKind.notFound;
+      if (notFound) await _kept.discardPartial(hash);
+      await _failures.record(
+        c,
+        notFound ? KeptCopyErrorKind.notFound : KeptCopyErrorKind.transient,
+        e.toString(),
+      );
+      return _Outcome.failed;
+    } finally {
+      _emit(_current.copyWith(clearCurrent: true));
+    }
+  }
+
+  Future<void> _download(MediaObjectStore store, String key, File partial) {
+    void progress(int done, int? total) {
+      final now = _clock.now();
+      final last = _lastProgressAt;
+      if (last != null &&
+          now.difference(last) < _progressEvery &&
+          (total == null || done < total)) {
+        return;
+      }
+      _lastProgressAt = now;
+      _emit(_current.copyWith(currentBytes: done, currentTotal: total));
+    }
+
+    if (store is ResumableDownloadStore) {
+      return (store as ResumableDownloadStore).getFileFrom(
+        key,
+        partial,
+        onProgress: progress,
+        isCancelled: () => _cancel || _disposed,
+      );
+    }
+    // A store that cannot resume (iCloud) starts over.
+    if (_cancel || _disposed) throw const DownloadCancelled();
+    return store.getFile(key, partial, onProgress: progress);
+  }
+
+  /// Fetches [c]'s thumbnail into the pool: from the media cache when it is
+  /// there, else from the store. Best-effort: a missing thumb fails nothing.
+  Future<void> _keepThumb(KeeperRuntime runtime, KeepCandidate c) async {
+    final hash = c.contentHash;
+    final temp = await _kept.partialFile('$hash$_thumbSuffix');
+    try {
+      final cached = await runtime.cache?.peekThumb(hash);
+      if (cached != null) {
+        await cached.copy(temp.path);
+      } else {
+        await runtime.store.getFile(StoreKeys.thumbKey(hash), temp);
+      }
+      await _kept.put(hash, temp, thumb: true);
+    } on Object catch (e) {
+      _log.info('No offline thumbnail for $hash', error: e);
+      await _kept.discardPartial('$hash$_thumbSuffix');
+    }
+  }
+
+  /// Removes what is no longer wanted: kept copies, failures and partials.
+  Future<void> _tail(List<KeepCandidate> wanted) async {
+    final hashes = {for (final c in wanted) c.contentHash};
+    for (final hash in await _kept.keptHashes()) {
+      if (!hashes.contains(hash)) await _kept.remove(hash);
+    }
+    await _failures.keepOnly(hashes);
+    for (final name in await _kept.partialHashes()) {
+      final hash = name.endsWith(_thumbSuffix)
+          ? name.substring(0, name.length - _thumbSuffix.length)
+          : name;
+      if (!hashes.contains(hash)) await _kept.discardPartial(name);
+    }
+    await _sweepDaily();
+  }
+
+  Future<void> _sweepDaily() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final now = _clock.now().millisecondsSinceEpoch;
+    final last = prefs.getInt(lastSweepKey) ?? 0;
+    if (now - last < const Duration(days: 1).inMilliseconds) return;
+    await _kept.dropMissing();
+    await prefs.setInt(lastSweepKey, now);
+  }
+
+  /// Removes every kept copy of [type], and its partial downloads: the
+  /// diver turned its switch off.
+  Future<void> removeType(MediaType type) async {
+    final types = await _candidates.typesOfHashes();
+    for (final hash in await _kept.keptHashes()) {
+      if (types[hash] == type) await _kept.remove(hash);
+    }
+    for (final name in await _kept.partialHashes()) {
+      final hash = name.endsWith(_thumbSuffix)
+          ? name.substring(0, name.length - _thumbSuffix.length)
+          : name;
+      if (types[hash] == type) await _kept.discardPartial(name);
+    }
+  }
+
+  /// Removes every kept copy, partial and failure.
+  Future<void> removeAll() async {
+    cancelCurrent();
+    await _kept.clearAll();
+    await _failures.keepOnly(const {});
+  }
+
+  void dispose() {
+    _disposed = true;
+    _cancel = true;
+    _status.close();
+  }
+
+  static bool _isNoSpace(Object e) {
+    Object? error = e;
+    for (var depth = 0; depth < 3 && error != null; depth++) {
+      if (error is FileSystemException) {
+        final code = error.osError?.errorCode;
+        return code == 28 || code == 112;
+      }
+      error = error is MediaStoreException ? error.cause : null;
+    }
+    return false;
+  }
+}
+
+enum _Outcome { kept, failed, cancelled, lowStorage }
