@@ -55904,6 +55904,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Manutenção Pendente';
 
   @override
+  String get enum_sortField_hoseLength => 'Comprimento da mangueira';
+
+  @override
   String get listViewMode_tooltip => 'Modo de visualização';
 
   @override

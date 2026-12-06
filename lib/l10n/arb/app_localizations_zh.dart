@@ -52512,6 +52512,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_sortField_serviceDue => '需要维护';
 
   @override
+  String get enum_sortField_hoseLength => '软管长度';
+
+  @override
   String get listViewMode_tooltip => '视图模式';
 
   @override

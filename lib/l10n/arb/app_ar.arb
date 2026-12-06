@@ -16398,6 +16398,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "وقت القاع",
   "enum_sortField_serviceDue": "الصيانة مستحقة",
+  "enum_sortField_hoseLength": "طول الخرطوم",
   "listViewMode_tooltip": "وضع العرض",
   "marineLife_speciesManage_errorLoading": "خطأ أثناء تحميل الأنواع: {error}",
   "settings_appearance_header_cards": "البطاقات",

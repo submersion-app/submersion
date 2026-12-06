@@ -16398,6 +16398,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Bodemtijd",
   "enum_sortField_serviceDue": "Service nodig",
+  "enum_sortField_hoseLength": "Slanglengte",
   "listViewMode_tooltip": "Weergavemodus",
   "marineLife_speciesManage_errorLoading": "Fout bij het laden van soorten: {error}",
   "settings_appearance_header_cards": "Kaarten",

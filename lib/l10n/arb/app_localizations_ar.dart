@@ -56729,6 +56729,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_sortField_serviceDue => 'الصيانة مستحقة';
 
   @override
+  String get enum_sortField_hoseLength => 'طول الخرطوم';
+
+  @override
   String get listViewMode_tooltip => 'وضع العرض';
 
   @override

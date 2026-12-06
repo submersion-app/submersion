@@ -68,6 +68,12 @@ class EquipmentListSortSheet extends ConsumerWidget {
     // change can run after the sheet is closed (it waits for the diver's
     // settings to load), so it must not touch this widget's ref.
     void updateSort({EquipmentSortField? field, SortDirection? direction}) {
+      // The table re-sorts its rows by any column header the diver clicked,
+      // which would hide the order picked here (issue #2149). The table's
+      // sheet is the one without the grouping, so it hands the order back.
+      if (!showGrouping) {
+        ref.read(equipmentTableConfigProvider.notifier).clearSort();
+      }
       ref.read(settingsProvider.notifier).updateListArrangements((saved) {
         final current =
             decodeSortState(saved.equipmentSort, EquipmentSortField.values) ??

@@ -55957,6 +55957,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Servicio pendiente';
 
   @override
+  String get enum_sortField_hoseLength => 'Longitud del latiguillo';
+
+  @override
   String get listViewMode_tooltip => 'Modo de vista';
 
   @override

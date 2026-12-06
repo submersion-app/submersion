@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_field.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_type_order.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -12,6 +13,8 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_lis
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/models/entity_table_config.dart';
+import 'package:submersion/shared/providers/entity_table_config_providers.dart';
 
 import '../../../support/recording_arrangement_settings.dart';
 
@@ -66,6 +69,19 @@ void main() {
         appSettingsRepositoryProvider.overrideWithValue(fake),
         // The sort and arrangement are saved for the diver (issue #3748).
         settingsProvider.overrideWith((ref) => fake.settings),
+        // The table's column sort, which the table-mode sheet clears
+        // (issue #2149); unsaved, so no diver or database is needed.
+        equipmentTableConfigProvider.overrideWith(
+          (ref) => EntityTableConfigNotifier<EquipmentField>(
+            defaultConfig: EntityTableViewConfig<EquipmentField>(
+              columns: [
+                EntityTableColumnConfig(field: EquipmentField.itemName),
+                EntityTableColumnConfig(field: EquipmentField.brand),
+              ],
+            ),
+            fieldFromName: EquipmentFieldAdapter.instance.fieldFromName,
+          ),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -365,5 +381,60 @@ void main() {
     // The table never uses the arrangement, so its sheet must not start
     // the arrangement notifier's settings read and subscription either.
     expect(fake.reads, 0);
+  });
+
+  // Issue #2149: a column-header sort would otherwise keep the table in its
+  // own order, so a field picked here (Hose Length among them) did nothing.
+  group('the table-mode sheet takes over from a column sort', () {
+    testWidgets('picking a field clears the column sort', (tester) async {
+      await pumpSheet(tester, showGrouping: false);
+      container
+          .read(equipmentTableConfigProvider.notifier)
+          .setSortField(EquipmentField.brand);
+
+      await tester.tap(find.text('Hose Length'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(equipmentTableConfigProvider).sortField, isNull);
+      expect(
+        container.read(equipmentSortProvider).field,
+        EquipmentSortField.hoseLength,
+      );
+      // Let the table config's debounced save timer run out.
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('flipping the direction clears the column sort', (
+      tester,
+    ) async {
+      await pumpSheet(tester, showGrouping: false);
+      container
+          .read(equipmentTableConfigProvider.notifier)
+          .setSortField(EquipmentField.brand);
+
+      await tester.tap(find.byIcon(Icons.arrow_downward).first);
+      await tester.pumpAndSettle();
+
+      expect(container.read(equipmentTableConfigProvider).sortField, isNull);
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('the card-mode sheet leaves the column sort alone', (
+      tester,
+    ) async {
+      await pumpSheet(tester);
+      container
+          .read(equipmentTableConfigProvider.notifier)
+          .setSortField(EquipmentField.brand);
+
+      await tester.tap(find.text('Purchase Date'));
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(equipmentTableConfigProvider).sortField,
+        EquipmentField.brand,
+      );
+      await tester.pump(const Duration(seconds: 1));
+    });
   });
 }

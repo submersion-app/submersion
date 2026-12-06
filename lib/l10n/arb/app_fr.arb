@@ -16398,6 +16398,7 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Temps au fond",
   "enum_sortField_serviceDue": "Révision due",
+  "enum_sortField_hoseLength": "Longueur du flexible",
   "listViewMode_tooltip": "Mode d’affichage",
   "marineLife_speciesManage_errorLoading": "Erreur lors du chargement des espèces : {error}",
   "settings_appearance_header_cards": "Fiches",

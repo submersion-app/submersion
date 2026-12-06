@@ -55611,6 +55611,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Esedékes szerviz';
 
   @override
+  String get enum_sortField_hoseLength => 'Tömlő hossza';
+
+  @override
   String get listViewMode_tooltip => 'Nézet mód';
 
   @override

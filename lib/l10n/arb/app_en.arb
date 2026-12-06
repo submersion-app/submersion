@@ -32937,6 +32937,8 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Bottom Time",
   "enum_sortField_serviceDue": "Service Due",
+  "enum_sortField_hoseLength": "Hose Length",
+  "@enum_sortField_hoseLength": {"description": "Equipment page sort option (issue #2149): hoses shortest first by their stored length; gear with no hose length sorts last."},
   "listViewMode_tooltip": "View mode",
   "marineLife_speciesManage_errorLoading": "Error loading species: {error}",
   "settings_appearance_header_cards": "Cards",

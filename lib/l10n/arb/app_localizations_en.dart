@@ -55108,6 +55108,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Service Due';
 
   @override
+  String get enum_sortField_hoseLength => 'Hose Length';
+
+  @override
   String get listViewMode_tooltip => 'View mode';
 
   @override

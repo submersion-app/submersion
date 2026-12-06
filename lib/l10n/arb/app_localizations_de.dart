@@ -55808,6 +55808,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Wartung fällig';
 
   @override
+  String get enum_sortField_hoseLength => 'Schlauchlänge';
+
+  @override
   String get listViewMode_tooltip => 'Ansichtsmodus';
 
   @override

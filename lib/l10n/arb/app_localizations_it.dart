@@ -55938,6 +55938,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Manutenzione prevista';
 
   @override
+  String get enum_sortField_hoseLength => 'Lunghezza della frusta';
+
+  @override
   String get listViewMode_tooltip => 'Modalità di visualizzazione';
 
   @override
