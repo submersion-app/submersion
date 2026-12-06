@@ -4972,11 +4972,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'Fotó készítése';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Hiba a fotó kiválasztásakor: $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'Válasszon képesítést, vagy adjon meg egy címet';
 

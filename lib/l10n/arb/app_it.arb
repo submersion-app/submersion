@@ -1316,7 +1316,6 @@
   "certifications_edit_photo_chooseFromGallery": "Scegli dalla galleria",
   "certifications_edit_photo_removeTooltip": "Rimuovi foto {label}",
   "certifications_edit_photo_takePhoto": "Scatta foto",
-  "certifications_edit_snackBar_errorPhoto": "Errore nella selezione della foto: {error}",
   "certifications_edit_validation_certificationOrTitleRequired": "Scegli una certificazione o inserisci un titolo",
   "certifications_list_button_retry": "Riprova",
   "certifications_list_empty_button": "Aggiungi la tua prima certificazione",
