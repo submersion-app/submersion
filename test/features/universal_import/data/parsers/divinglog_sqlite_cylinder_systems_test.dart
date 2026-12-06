@@ -230,6 +230,31 @@ void main() {
     });
   }
 
+  test('a Logbook system that differs from Tank row 0 is kept in the '
+      'notes', () async {
+    final dive = await _dive(
+      _logbook(
+        primarySystem: '3',
+        primaryInTankTable: true,
+        primaryTankRowSystem: 0,
+      ),
+    );
+    expect(dive['diveMode'], 'scr');
+    expect(dive['notes'], 'System: PSCR');
+  });
+
+  test('a DiveMate file keeps its own Tank.SupplyType meaning', () async {
+    final dive = await _dive(
+      _logbook(
+        program: 'DiveMate',
+        primaryInTankTable: true,
+        extras: [(o2: 100, system: 2)],
+      ),
+    );
+    expect(dive['diveMode'], isNull);
+    expect(_roles(dive), ['backGas', 'backGas']);
+  });
+
   test('gauge mode from the computer settings is kept', () async {
     final dive = await _dive(
       _logbook(

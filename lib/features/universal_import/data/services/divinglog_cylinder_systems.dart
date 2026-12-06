@@ -40,7 +40,12 @@ abstract final class DivingLogCylinderSystems {
       for (final t in raw.tanks)
         t.systemCode ?? (t.tankId == 0 ? logbookCode : null),
     ];
-    final logbookOnTank = raw.tanks.any((t) => t.tankId == 0);
+    // Whether cylinder 0 carries the Logbook code, so its role and note are
+    // already that cylinder's. A Tank row 0 with a code of its own does not.
+    final logbookOnTank = [
+      for (var i = 0; i < raw.tanks.length; i++)
+        if (raw.tanks[i].tankId == 0) codes[i],
+    ].contains(logbookCode);
     // The Logbook code counts even when a Tank row 0 has a code of its own:
     // it is the dive's System, and the one Subsurface reads the mode from.
     final allCodes = [...codes, logbookCode];
