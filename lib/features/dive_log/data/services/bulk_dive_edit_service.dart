@@ -11,6 +11,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_tank_undo_writer.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
@@ -494,11 +495,24 @@ class BulkDiveEditService {
             throw UnsupportedError('Use TankSpecsOp to update tanks in place');
         }
       case TankSpecsOp(:final specs, :final fields, :final slotRoles):
+        // Read here, inside the transaction, so only what this edit set is
+        // compared: a cylinder value it changes is the diver's from now on,
+        // kept by a re-parse or resync, as the dive page's Save marks it
+        // (issue #5057). Undo restores the rows, marks included. Cylinders
+        // an add or replace inserts are new, so nothing is marked there.
+        final rowsBefore = await (_db.select(
+          _db.diveTanks,
+        )..where((t) => t.diveId.isIn(ids))).get();
         await _diveRepo.bulkUpdateTankSpecs(
           ids,
           specs,
           fields,
           slotRoles: slotRoles,
+        );
+        await markCylinderHandSetChanges(
+          _db,
+          rowsBefore,
+          issueRowClock: _sync.issueRowClock,
         );
       case WeightsOp(:final mode, :final weights):
         switch (mode) {
