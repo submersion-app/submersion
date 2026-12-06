@@ -1858,10 +1858,6 @@ class ReparseService {
     return List<CylinderHandSetChange>.unmodifiable(kept);
   }
 
-  /// The start and end pressures the profile gives each cylinder whose
-  /// parsed summary lacks them (air-integrated transmitters store pressure
-  /// in the sample stream, not the tank header), by parsed tank index. Only
-  /// the missing end is set; a cylinder with no clean reading is absent.
   /// [diveId]'s cylinders in the order the dive page lists them: by
   /// `tank_order`, then by when each was stored, since a legacy import can
   /// leave several at one order.
@@ -1896,6 +1892,10 @@ class ReparseService {
       if (points.isNotEmpty) index,
   };
 
+  /// The start and end pressures the profile gives each cylinder whose
+  /// parsed summary lacks them (air-integrated transmitters store pressure
+  /// in the sample stream, not the tank header), by parsed tank index. Only
+  /// the missing end is set; a cylinder with no clean reading is absent.
   Map<int, ({double? start, double? end})> _backfilledEndpoints(
     pigeon.ParsedDive parsed,
   ) {
