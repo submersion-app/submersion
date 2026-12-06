@@ -2143,6 +2143,13 @@ class UddfExportBuilders {
           if (includeIdentity && transmitterSerial != null) {
             builder.element('transmitterserial', nest: transmitterSerial);
           }
+          // The values the diver set by hand (app-specific, issue #5057):
+          // without them a restored dive's next re-parse or resync would
+          // overwrite those values.
+          final handSetFields = tank.handSetFields;
+          if (handSetFields != null && handSetFields.isNotEmpty) {
+            builder.element('handsetfields', nest: handSetFields);
+          }
         },
       );
     }
