@@ -3182,6 +3182,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backup_section_history => 'Cronologia';
 
   @override
+  String get backup_section_storage => 'Archiviazione';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'Ultimo backup: $time';
   }
@@ -4253,6 +4256,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'Aggiornamento IART';
 
   @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'Aggiornamento (altre agenzie)';
+
+  @override
   String get currencyRule_first_aid_24mo_name => 'Rinnovo primo soccorso e RCP';
 
   @override
@@ -4798,6 +4805,89 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String certificationAgencies_sharedBy(String name) {
     return 'Condiviso da $name';
+  }
+
+  @override
+  String get certificationAgencies_group_all => 'Tutte';
+
+  @override
+  String get certificationAgencies_group_recreational => 'Ricreativo';
+
+  @override
+  String get certificationAgencies_group_technical => 'Tecnico';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'Altre agenzie';
+
+  @override
+  String get certificationAgencies_group_legacy => 'Storiche';
+
+  @override
+  String get certificationAgencies_picker_title => 'Scegli agenzia';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'Scegli agenzie';
+
+  @override
+  String get certificationAgencies_picker_search => 'Cerca agenzie';
+
+  @override
+  String get certificationAgencies_picker_noMatch =>
+      'Nessuna agenzia corrisponde';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name ora è un\'agenzia integrata.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Passa a $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Passare a $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return 'L\'agenzia integrata $name riceverà: $usage. Questa agenzia personalizzata verrà rimossa.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Nulla usa questa agenzia personalizzata. Verrà rimossa e d\'ora in poi verrà proposta $name.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'Sono inclusi i dati di $names.';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Le sue $count certificazioni personalizzate passano a $name.',
+      one: 'La sua certificazione personalizzata passa a $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Passa';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (personalizzato)';
   }
 
   @override
@@ -41977,13 +42067,49 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiunge la frequenza cardiaca durante e dopo ogni immersione, l\'HRV notturna e il sonno precedente.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Salva le immersioni in Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Le immersioni nuove e modificate diventano allenamenti di immersione in Apple Health e Fitness. Non viene salvata l\'energia bruciata, quindi contano poco per l\'anello Movimento.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Immersioni dal $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Salva anche le immersioni precedenti';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Scegli la prima data da cui salvare le immersioni';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Salvataggio in Apple Health: $done di $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Salvate: $saved. Saltate: $skipped.';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'Non riuscite: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Per: $name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'I tuoi dati sanitari sono archiviati localmente su questo dispositivo e non vengono mai condivisi con terze parti. Submersion legge soltanto i dati da Apple HealthKit e non scrive alcun dato in HealthKit.';
+      'I tuoi dati sanitari sono archiviati localmente su questo dispositivo e non vengono mai condivisi con terze parti. Submersion legge i dati da Apple HealthKit e vi scrive solo le immersioni che salvi lì.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -46371,6 +46497,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Aggiungi frequenza cardiaca da Apple Health';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Consenti a Submersion di salvare gli allenamenti in Impostazioni > Privacy e sicurezza > Salute';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Per salvare le immersioni in Apple Health serve iOS o iPadOS 17 o successivo';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

@@ -33,9 +33,17 @@ class AgencyLogoTile extends StatelessWidget {
   /// text scales with the box, as the badges before logos did.
   final double badgeFontSize;
 
-  /// The badge text: at most the first four characters of [name].
-  /// Counts user-perceived characters, so an emoji is never split.
-  static String abbreviate(String name) => name.characters.take(4).toString();
+  /// The badge text: at most the first four characters of [name], without
+  /// a trailing space or punctuation, so NSS-CDS reads NSS rather than
+  /// NSS- (issue #1648). Counts user-perceived characters, so an emoji is
+  /// never split.
+  static String abbreviate(String name) {
+    final head = name.characters.take(4).toString();
+    final trimmed = head.replaceFirst(_trailingSeparators, '');
+    return trimmed.isEmpty ? head : trimmed;
+  }
+
+  static final _trailingSeparators = RegExp(r'[\s\p{P}]+$', unicode: true);
 
   @override
   Widget build(BuildContext context) {
