@@ -32,6 +32,7 @@ void main() {
   Future<List<DiveTank>> pump(
     WidgetTester tester, {
     AppSettings settings = const AppSettings(),
+    DiveTank shown = tank,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -61,7 +62,7 @@ void main() {
           home: Scaffold(
             body: SingleChildScrollView(
               child: TankEditor(
-                tank: tank,
+                tank: shown,
                 tankNumber: 1,
                 onChanged: changes.add,
                 onRemove: () {},
@@ -118,6 +119,36 @@ void main() {
     expect(edited.startPressure, 206.843);
     expect(edited.volume, 11.0947);
     expect(edited.workingPressure, 206.843);
+  });
+
+  testWidgets('a preset that reads like the shown size still sets its own', (
+    tester,
+  ) async {
+    // 11.07 L and 207.2 bar read "11.1" and "207", as an AL80 does.
+    final changes = await pump(
+      tester,
+      shown: const DiveTank(
+        id: 't',
+        volume: 11.07,
+        workingPressure: 207.2,
+        gasMix: GasMix(o2: 21),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('tank-preset-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AL80').last);
+    await tester.pumpAndSettle();
+
+    final picked = changes.last;
+    expect(picked.presetName, 'al80');
+    expect(picked.volume, TankPresets.al80.volumeLiters);
+    expect(picked.workingPressure, TankPresets.al80.workingPressureBar);
+
+    // An edit after the pick keeps the preset's exact values too.
+    await tester.enterText(field('End Pressure'), '50');
+    expect(changes.last.volume, TankPresets.al80.volumeLiters);
+    expect(changes.last.workingPressure, TankPresets.al80.workingPressureBar);
   });
 }
 
