@@ -94,10 +94,11 @@ One row per (diver, site type, dive type): a uniqueness backstop in
 `beforeOpen`, and sync applies by that natural key so two devices that made
 the same link do not end with two rows (last writer by hlc wins on `linked`).
 
-A row is written only when it differs from the name match: ticking a
-name-matched pair that has an unlinked row deletes the row (or sets
-`linked`, builder's call, as long as the effective mapping is right on every
-device); unticking a non-matched linked pair deletes its row.
+A row is first written when the diver changes a pair from the name match.
+Once written it is updated, never deleted, even when the diver changes the
+pair back to agreeing with the name match: sync settles two devices' copies
+of a pair by its natural key and clock, and a tombstone of one device's row
+id could not reach the other device's copy (found in review of PR #5467).
 
 Deleting a site type or a dive type deletes its mapping rows. Deleting a
 diver deletes theirs (`diver_delete_steps`).
@@ -109,8 +110,8 @@ An empty array is allowed and means "this site adds no dive types". Ids that
 no longer name a dive type the reading diver has (a deleted custom type, or
 another diver's custom type on a shared library site) are dropped when read.
 
-Schema: one rung (the next free number at build time; main holds 419 and
-open work claims 418), creating the table and the column, both re-asserted
+Schema: one rung, v421 (main held 420 when the branch merged it),
+creating the table and the column, both re-asserted
 in `beforeOpen`. No backfill, so the compatibility floor does not move. The
 column belongs to the site row, so it travels wherever the site row does;
 the builder checks each site serializer, document bridge and conflict field

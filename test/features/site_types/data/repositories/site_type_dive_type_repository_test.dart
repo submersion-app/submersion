@@ -69,7 +69,10 @@ void main() {
     expect((all.single.diveTypeId, all.single.linked), ('wreck', false));
   });
 
-  test('ticking the name match again deletes its row', () async {
+  // A row once written is kept and updated, never deleted, so a peer's
+  // copy of the same pair settles against it by clock (sync applies the
+  // table by its natural key; a tombstone could not reach the peer's id).
+  test('ticking the name match again keeps its row, now agreeing', () async {
     for (final selected in [
       <String>{},
       {'wreck'},
@@ -81,7 +84,9 @@ void main() {
         selectedDiveTypeIds: selected,
       );
     }
-    expect(await rows(), isEmpty);
+    final all = await rows();
+    expect(all, hasLength(1));
+    expect((all.single.diveTypeId, all.single.linked), ('wreck', true));
   });
 
   test('a mapping equal to the name match stores nothing', () async {

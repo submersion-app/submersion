@@ -34,9 +34,11 @@ class SiteTypeDiveTypeRepository {
   }
 
   /// Makes [siteType] add exactly [selectedDiveTypeIds] of [diveTypes] for
-  /// [diverId], storing only what differs from the name match: a pair that
-  /// agrees with it has no row, one that does not has a row saying which
-  /// way it goes.
+  /// [diverId]. A pair the diver never changed from the name match has no
+  /// row; a changed pair gets one saying which way it goes. A row once
+  /// written is updated, never deleted, even back to agreeing with the name
+  /// match: sync settles two devices' copies of a pair by its natural key
+  /// and clock, which a tombstone of one device's id could not reach.
   Future<void> setMapping({
     required String diverId,
     required SiteTypeEntity siteType,
@@ -64,18 +66,7 @@ class SiteTypeDiveTypeRepository {
         for (final type in diveTypes) {
           final wanted = selectedDiveTypeIds.contains(type.id);
           final row = existing[type.id];
-          if (wanted == matched.contains(type.id)) {
-            if (row == null) continue;
-            await (_db.delete(
-              _db.siteTypeDiveTypes,
-            )..where((t) => t.id.equals(row.id))).go();
-            await _syncRepository.logDeletion(
-              entityType: 'siteTypeDiveTypes',
-              recordId: row.id,
-            );
-            changed = true;
-            continue;
-          }
+          if (row == null && wanted == matched.contains(type.id)) continue;
           if (row != null && row.linked == wanted) continue;
           final id = row?.id ?? _uuid.v4();
           await _db
