@@ -267,7 +267,7 @@ void main() {
     const names = '{"2": {"de": "Braunes Schwalbenschwanz"}}';
 
     test('are read from the pack', () async {
-      final manifest = _manifest('2026.11.1');
+      final manifest = _withNames('2026.11.1');
       await stage(manifest);
       final pack = await store.install(manifest);
       File(p.join(pack.directory, 'names.json')).writeAsStringSync(names);
@@ -275,6 +275,16 @@ void main() {
       final read = await store.readNames(pack);
 
       expect(read.nameFor(2, 'de'), 'Braunes Schwalbenschwanz');
+    });
+
+    test('are none when the manifest lists no names file', () async {
+      final manifest = _manifest('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      // Left by an older build, or by a cleanup that failed.
+      File(p.join(pack.directory, 'names.json')).writeAsStringSync(names);
+
+      expect(await store.readNames(pack), PackNames.empty);
     });
 
     test('are none without a names file, or with a broken one', () async {
@@ -288,7 +298,7 @@ void main() {
     });
 
     test('an install keeps the names file it downloaded', () async {
-      final manifest = _manifest('2026.11.1');
+      final manifest = _withNames('2026.11.1');
       await stage(manifest);
       final staged = await store.staging(manifest.packVersion);
       File(p.join(staged.path, 'names.json')).writeAsStringSync(names);

@@ -250,6 +250,9 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       if (since != null && !since.isNegative && since < backgroundInterval) {
         return;
       }
+      // Cleared first: a refresh that returns before fetching (busy, or no
+      // engine) must not count as a check an earlier refresh made.
+      _fetched = false;
       await refresh();
       if (_fetched) {
         await prefs.setInt(

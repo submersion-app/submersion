@@ -22,11 +22,15 @@ Future<void> namePackSpeciesAtLaunch(ProviderContainer container) async {
 }
 
 /// Runs [renamePackSpeciesIn] for this container: what the pack controller
-/// calls once names arrive or a pack is installed, and tests replace.
-final packSpeciesRenameProvider = Provider<Future<void> Function()>(
-  (ref) =>
-      () => renamePackSpeciesIn(ref.container),
-);
+/// calls once names arrive or a pack is installed, and what launch calls.
+/// One pass at a time: a call while one runs joins it, so two passes never
+/// both read a row in English and write it twice. Tests replace it.
+final packSpeciesRenameProvider = Provider<Future<void> Function()>((ref) {
+  Future<void>? running;
+  return () => running ??= renamePackSpeciesIn(
+    ref.container,
+  ).whenComplete(() => running = null);
+});
 
 /// Renames the diver's species still named in a pack candidate's English
 /// name to its name in the app's language (issue #5448), with the

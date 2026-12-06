@@ -769,6 +769,16 @@ void main() {
       expect(fetches, 1);
     });
 
+    test('a check that read nothing is not remembered', () async {
+      await installPack();
+      await controller().refresh(); // read the manifest
+      engine.available = VisionAvailability.deviceNotEligible;
+
+      await controller().checkInBackground(now: () => morning);
+
+      expect(prefs.getInt(SettingsKeys.speciesPackLastCheck), isNull);
+    });
+
     test('a failed fetch is not remembered', () async {
       await installPack();
       client.failure = const PackDownloadException(PackDownloadFailure.network);

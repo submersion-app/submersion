@@ -207,9 +207,11 @@ class SpeciesPackStore {
   Future<bool> hasNames(InstalledPack pack) => File(_namesPath(pack)).exists();
 
   /// [pack]'s names in the app's other languages (issue #5448). None when
-  /// the pack has no names file or a broken one: names are a nicety, and
-  /// the pack still names crops in English. Never throws.
+  /// its manifest lists no names file (one left on disk is not the pack's),
+  /// or the file is missing or broken: names are a nicety, and the pack
+  /// still names crops in English. Never throws.
   Future<PackNames> readNames(InstalledPack pack) async {
+    if (pack.manifest.namesEntry == null) return PackNames.empty;
     final file = File(_namesPath(pack));
     try {
       if (!await file.exists()) return PackNames.empty;

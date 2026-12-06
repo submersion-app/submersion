@@ -27,9 +27,11 @@ class _Store extends SpeciesPackStore {
 
   final InstalledPack? pack;
   final bool throws;
+  var installedReads = 0;
 
   @override
   Future<InstalledPack?> installed() async {
+    installedReads++;
     if (throws) throw StateError('disk');
     return pack;
   }
@@ -174,6 +176,26 @@ void main() {
       await run;
       expect(repo.updated, isEmpty);
     });
+  });
+
+  // Review of #5448: one pass at a time, so no row is written twice.
+  test('a rename asked for during another joins it', () async {
+    final store = _Store(pack: _pack);
+    final container = ProviderContainer(
+      overrides: [
+        speciesPackStoreProvider.overrideWithValue(store),
+        speciesRepositoryProvider.overrideWithValue(_Species([_brownChromis])),
+        settingsProvider.overrideWith(
+          (ref) => MockSettingsNotifier(const AppSettings(locale: 'de')),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final rename = container.read(packSpeciesRenameProvider);
+
+    await Future.wait([rename(), rename()]);
+
+    expect(store.installedReads, 1);
   });
 
   // Review of #5448: the check comes first, so names it brings are used.
