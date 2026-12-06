@@ -389,7 +389,7 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
       NumberBlank() || NumberInvalid() => null,
     };
     if (typed == null) return 0;
-    if (!text.contains(RegExp('[.,]'))) {
+    if (!typedDecimalSeparator(text)) {
       for (final exact in [own, widget.startDepth]) {
         if (typed == units.convertDepth(exact).roundToDouble()) return exact;
       }
