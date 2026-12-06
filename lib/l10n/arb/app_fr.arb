@@ -1647,7 +1647,12 @@
   "common_action_delete": "Supprimer",
   "connections_title": "Connexions",
   "connections_mode_around": "Autour d'un élément",
-  "connections_mode_map": "Carte complète",
+  "connections_mode_map": "Tout",
+  "connections_appearance_subtitle": "Couleur, disposition, étiquettes, traits",
+  "connections_appearance_title": "Apparence",
+  "connections_mode_aroundHint": "Centrez la carte sur un binôme, un site, un voyage ou autre chose.",
+  "connections_mode_mapHint": "Des cartes toutes prêtes des liens entre vos binômes, sites, voyages et équipement.",
+  "connections_whatToShow_title": "Que montrer",
   "connections_tab_view": "Vue",
   "connections_tab_filter": "Filtre",
   "connections_tab_filterCount": "Filtre ({count})",
@@ -1659,9 +1664,17 @@
     }
   },
   "connections_tab_details": "Détails",
-  "connections_presets_title": "Préréglages",
   "connections_preset_circle": "Cercle de plongée",
   "connections_preset_where": "Qui plonge où",
+  "connections_presetInfo_gearRoad": "Le matériel, les voyages où il vous a suivi et les centres de plongée.",
+  "connections_presetInfo_reef": "Les sites, les espèces et les types de plongée que vous y avez faits.",
+  "connections_presetInfo_travel": "Binômes, voyages et sites, tous reliés.",
+  "connections_presetInfo_centers": "Les centres de plongée et les binômes avec qui vous y avez plongé.",
+  "connections_presetInfo_gear": "Le matériel utilisé lors des mêmes plongées.",
+  "connections_presetInfo_life": "Les sites et les espèces que vous y avez vues.",
+  "connections_presetInfo_trips": "Vos binômes et les voyages que vous avez faits ensemble.",
+  "connections_presetInfo_where": "Vos binômes et les sites où vous avez plongé ensemble.",
+  "connections_presetInfo_circle": "Les binômes qui ont plongé ensemble.",
   "connections_preset_trips": "Voyages et personnes",
   "connections_preset_life": "Sites par espèces",
   "connections_preset_gear": "Équipement ensemble",
@@ -1671,8 +1684,9 @@
   "connections_preset_gearRoad": "Équipement en voyage",
   "connections_preset_edited": "modifié",
   "connections_editor_title": "Carte personnalisée",
-  "connections_editor_kinds": "Types",
-  "connections_editor_links": "Liens",
+  "connections_editor_buildTitle": "Créez la vôtre",
+  "connections_editor_kinds": "Afficher",
+  "connections_editor_links": "Relier",
   "connections_editor_link": "{a} avec {b}",
   "@connections_editor_link": {
     "placeholders": {
@@ -1684,7 +1698,7 @@
       }
     }
   },
-  "connections_editor_minShared": "{count, plural, =1{Au moins {count} plongée commune} other{Au moins {count} plongées communes}}",
+  "connections_editor_minShared": "{count, plural, =1{Seulement s'ils partagent au moins {count} plongée} other{Seulement s'ils partagent au moins {count} plongées}}",
   "@connections_editor_minShared": {
     "placeholders": {
       "count": {
@@ -1709,7 +1723,9 @@
   "connections_savedMap_badge": "Carte enregistrée",
   "connections_around_searchHint": "Rechercher binômes, sites, voyages et plus",
   "connections_around_centredOn": "Centré sur",
-  "connections_around_hops": "Sauts",
+  "connections_around_hops": "Portée",
+  "connections_reach_steps": "{count, plural, =1{{count} pas} other{{count} pas}}",
+  "connections_reach_direct": "Direct",
   "connections_around_show": "Afficher",
   "connections_caption_circle": "Une ligne relie deux binômes qui ont plongé ensemble.",
   "connections_caption_where": "Une ligne signifie que vous avez plongé sur ce site avec ce binôme.",
@@ -1753,7 +1769,6 @@
   "connections_highlight_byKind": "Type",
   "connections_highlight_groups": "Groupes",
   "connections_highlight_recency": "Ancienneté",
-  "connections_display_title": "Affichage",
   "connections_layout_title": "Disposition",
   "connections_layout_web": "Toile",
   "connections_layout_radial": "Radiale",
@@ -1833,7 +1848,6 @@
   "connections_filter_none": "Aucun filtre actif.",
   "connections_loading": "Chargement des connexions",
   "connections_tooltip_relayout": "Réorganiser",
-  "connections_tooltip_showWholeWeb": "Retour à la carte complète",
   "connections_filterBar_edges": "{count, plural, =1{{count} connexion} other{{count} connexions}}",
   "@connections_filterBar_edges": {
     "placeholders": {
@@ -19691,8 +19705,8 @@
   "info_term_colourBy_body": "Type colore chaque point selon ce qu'il est, groupes colore les ensembles qui plongent ensemble, et récence estompe les liens sans plongée récente.",
   "info_term_weightedEdges_label": "Liens pondérés",
   "info_term_weightedEdges_body": "Une ligne plus épaisse signifie plus de plongées partagées par les deux points qu'elle relie.",
-  "info_term_hops_label": "Sauts",
-  "info_term_hops_body": "Combien de liens à partir du point choisi la vue atteint. Un saut montre seulement ses connexions directes.",
+  "info_term_hops_label": "Portée",
+  "info_term_hops_body": "Jusqu'où la carte s'étend depuis son centre. Direct montre ce qui partage une plongée avec lui ; 2 pas ajoute ce qui partage une plongée avec ceux-ci.",
   "info_term_lastStop_label": "Dernier palier",
   "info_term_lastStop_body": "La profondeur du palier le moins profond. Un dernier palier plus profond se tient plus facilement avec la houle mais dure plus longtemps.",
   "info_term_ascentStages_label": "Étapes de la remontée",

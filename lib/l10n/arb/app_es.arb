@@ -1647,7 +1647,12 @@
   "common_action_delete": "Eliminar",
   "connections_title": "Conexiones",
   "connections_mode_around": "Alrededor de un elemento",
-  "connections_mode_map": "Mapa completo",
+  "connections_mode_map": "Todo",
+  "connections_appearance_subtitle": "Color, disposición, etiquetas, líneas",
+  "connections_appearance_title": "Apariencia",
+  "connections_mode_aroundHint": "Centra el mapa en un compañero, un punto de buceo, un viaje o cualquier otra cosa.",
+  "connections_mode_mapHint": "Mapas listos de cómo se conectan tus compañeros, puntos de buceo, viajes y equipo.",
+  "connections_whatToShow_title": "Qué mostrar",
   "connections_tab_view": "Vista",
   "connections_tab_filter": "Filtro",
   "connections_tab_filterCount": "Filtro ({count})",
@@ -1659,9 +1664,17 @@
     }
   },
   "connections_tab_details": "Detalles",
-  "connections_presets_title": "Predefinidos",
   "connections_preset_circle": "Círculo de buceo",
   "connections_preset_where": "Quién bucea dónde",
+  "connections_presetInfo_gearRoad": "Equipo, los viajes en los que estuvo y los centros de buceo con los que buceaste.",
+  "connections_presetInfo_reef": "Puntos de buceo, especies y los tipos de inmersión que hiciste allí.",
+  "connections_presetInfo_travel": "Compañeros, viajes y puntos de buceo, todos enlazados.",
+  "connections_presetInfo_centers": "Centros de buceo y los compañeros con los que buceaste allí.",
+  "connections_presetInfo_gear": "Equipo que usaste en las mismas inmersiones.",
+  "connections_presetInfo_life": "Puntos de buceo y las especies que viste allí.",
+  "connections_presetInfo_trips": "Tus compañeros y los viajes que hiciste con ellos.",
+  "connections_presetInfo_where": "Tus compañeros y los puntos de buceo donde buceaste con ellos.",
+  "connections_presetInfo_circle": "Compañeros que bucearon juntos.",
   "connections_preset_trips": "Viajes y personas",
   "connections_preset_life": "Puntos por especies",
   "connections_preset_gear": "Equipo en conjunto",
@@ -1671,8 +1684,9 @@
   "connections_preset_gearRoad": "Equipo de viaje",
   "connections_preset_edited": "editado",
   "connections_editor_title": "Mapa personalizado",
-  "connections_editor_kinds": "Tipos",
-  "connections_editor_links": "Enlaces",
+  "connections_editor_buildTitle": "Crea el tuyo",
+  "connections_editor_kinds": "Mostrar",
+  "connections_editor_links": "Conectar",
   "connections_editor_link": "{a} con {b}",
   "@connections_editor_link": {
     "placeholders": {
@@ -1684,7 +1698,7 @@
       }
     }
   },
-  "connections_editor_minShared": "{count, plural, =1{Al menos 1 inmersión compartida} other{Al menos {count} inmersiones compartidas}}",
+  "connections_editor_minShared": "{count, plural, =1{Solo donde compartan al menos 1 inmersión} other{Solo donde compartan al menos {count} inmersiones}}",
   "@connections_editor_minShared": {
     "placeholders": {
       "count": {
@@ -1709,7 +1723,9 @@
   "connections_savedMap_badge": "Mapa guardado",
   "connections_around_searchHint": "Buscar compañeros, puntos, viajes y otros",
   "connections_around_centredOn": "Centrado en",
-  "connections_around_hops": "Saltos",
+  "connections_around_hops": "Alcance",
+  "connections_reach_steps": "{count, plural, =1{{count} paso} other{{count} pasos}}",
+  "connections_reach_direct": "Directo",
   "connections_around_show": "Mostrar",
   "connections_caption_circle": "Una línea une a dos compañeros que bucearon juntos.",
   "connections_caption_where": "Una línea indica que buceaste en ese punto con ese compañero.",
@@ -1753,7 +1769,6 @@
   "connections_highlight_byKind": "Tipo",
   "connections_highlight_groups": "Grupos",
   "connections_highlight_recency": "Antigüedad",
-  "connections_display_title": "Visualización",
   "connections_layout_title": "Disposición",
   "connections_layout_web": "Red",
   "connections_layout_radial": "Radial",
@@ -1833,7 +1848,6 @@
   "connections_filter_none": "No hay filtros activos.",
   "connections_loading": "Cargando conexiones",
   "connections_tooltip_relayout": "Reorganizar",
-  "connections_tooltip_showWholeWeb": "Volver al mapa completo",
   "connections_filterBar_edges": "{count, plural, =1{1 conexión} other{{count} conexiones}}",
   "@connections_filterBar_edges": {
     "placeholders": {
@@ -19691,8 +19705,8 @@
   "info_term_colourBy_body": "Tipo colorea cada punto según lo que es, grupos colorea los conjuntos que bucean juntos y reciente atenúa los vínculos sin inmersiones recientes.",
   "info_term_weightedEdges_label": "Vínculos ponderados",
   "info_term_weightedEdges_body": "Una línea más gruesa significa más inmersiones compartidas por los dos puntos que une.",
-  "info_term_hops_label": "Saltos",
-  "info_term_hops_body": "Cuántos vínculos desde el punto elegido abarca la vista. Con uno se ven solo sus conexiones directas.",
+  "info_term_hops_label": "Alcance",
+  "info_term_hops_body": "Hasta dónde llega el mapa desde su centro. Directo muestra lo que comparte una inmersión con él; 2 pasos añade lo que comparte una inmersión con esos.",
   "info_term_lastStop_label": "Última parada",
   "info_term_lastStop_body": "La profundidad de la parada de descompresión más somera. Una última parada más profunda es más fácil de mantener con oleaje, pero dura más.",
   "info_term_ascentStages_label": "Tramos del ascenso",

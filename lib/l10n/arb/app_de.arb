@@ -1673,7 +1673,12 @@
   "common_action_delete": "Löschen",
   "connections_title": "Verbindungen",
   "connections_mode_around": "Rund um einen Eintrag",
-  "connections_mode_map": "Gesamte Karte",
+  "connections_mode_map": "Alles",
+  "connections_appearance_subtitle": "Farbe, Anordnung, Beschriftungen, Linien",
+  "connections_appearance_title": "Darstellung",
+  "connections_mode_aroundHint": "Zentriere die Karte auf einen Buddy, einen Tauchplatz, eine Reise oder etwas anderes.",
+  "connections_mode_mapHint": "Fertige Karten, die zeigen, wie deine Buddys, Tauchplätze, Reisen und Ausrüstung zusammenhängen.",
+  "connections_whatToShow_title": "Was angezeigt wird",
   "connections_tab_view": "Ansicht",
   "connections_tab_filter": "Filter",
   "connections_tab_filterCount": "Filter ({count})",
@@ -1685,9 +1690,17 @@
     }
   },
   "connections_tab_details": "Details",
-  "connections_presets_title": "Vorlagen",
   "connections_preset_circle": "Tauchkreis",
   "connections_preset_where": "Wer taucht wo",
+  "connections_presetInfo_gearRoad": "Ausrüstung, die Reisen, auf denen sie dabei war, und die Tauchbasen.",
+  "connections_presetInfo_reef": "Tauchplätze, Arten und die Tauchgangsarten dort.",
+  "connections_presetInfo_travel": "Buddys, Reisen und Tauchplätze, alle miteinander verbunden.",
+  "connections_presetInfo_centers": "Tauchbasen und die Buddys, mit denen du dort getaucht bist.",
+  "connections_presetInfo_gear": "Ausrüstung, die du bei denselben Tauchgängen benutzt hast.",
+  "connections_presetInfo_life": "Tauchplätze und die Arten, die du dort gesehen hast.",
+  "connections_presetInfo_trips": "Deine Buddys und die Reisen, die ihr zusammen gemacht habt.",
+  "connections_presetInfo_where": "Deine Buddys und die Tauchplätze, an denen ihr zusammen getaucht seid.",
+  "connections_presetInfo_circle": "Buddys, die zusammen getaucht sind.",
   "connections_preset_trips": "Reisen und Personen",
   "connections_preset_life": "Plätze nach Arten",
   "connections_preset_gear": "Ausrüstung zusammen",
@@ -1697,8 +1710,9 @@
   "connections_preset_gearRoad": "Ausrüstung unterwegs",
   "connections_preset_edited": "bearbeitet",
   "connections_editor_title": "Eigene Karte",
-  "connections_editor_kinds": "Arten",
-  "connections_editor_links": "Verbindungen",
+  "connections_editor_buildTitle": "Eigene erstellen",
+  "connections_editor_kinds": "Anzeigen",
+  "connections_editor_links": "Verbinden",
   "connections_editor_link": "{a} mit {b}",
   "@connections_editor_link": {
     "placeholders": {
@@ -1710,7 +1724,7 @@
       }
     }
   },
-  "connections_editor_minShared": "{count, plural, =1{Mindestens 1 gemeinsamer Tauchgang} other{Mindestens {count} gemeinsame Tauchgänge}}",
+  "connections_editor_minShared": "{count, plural, =1{Nur wo sie mindestens 1 gemeinsamen Tauchgang haben} other{Nur wo sie mindestens {count} gemeinsame Tauchgänge haben}}",
   "@connections_editor_minShared": {
     "placeholders": {
       "count": {
@@ -1735,7 +1749,9 @@
   "connections_savedMap_badge": "Gespeicherte Karte",
   "connections_around_searchHint": "Buddys, Plätze, Reisen und mehr suchen",
   "connections_around_centredOn": "Zentriert auf",
-  "connections_around_hops": "Schritte",
+  "connections_around_hops": "Reichweite",
+  "connections_reach_steps": "{count, plural, =1{{count} Schritt} other{{count} Schritte}}",
+  "connections_reach_direct": "Direkt",
   "connections_around_show": "Anzeigen",
   "connections_caption_circle": "Eine Linie verbindet zwei Buddys, die zusammen getaucht sind.",
   "connections_caption_where": "Eine Linie heißt: Du warst mit diesem Buddy an diesem Tauchplatz.",
@@ -1779,7 +1795,6 @@
   "connections_highlight_byKind": "Art",
   "connections_highlight_groups": "Gruppen",
   "connections_highlight_recency": "Aktualität",
-  "connections_display_title": "Darstellung",
   "connections_layout_title": "Anordnung",
   "connections_layout_web": "Netz",
   "connections_layout_radial": "Radial",
@@ -1859,7 +1874,6 @@
   "connections_filter_none": "Keine Filter aktiv.",
   "connections_loading": "Verbindungen werden geladen",
   "connections_tooltip_relayout": "Neu anordnen",
-  "connections_tooltip_showWholeWeb": "Zurück zur ganzen Karte",
   "connections_filterBar_edges": "{count, plural, =1{1 Verbindung} other{{count} Verbindungen}}",
   "@connections_filterBar_edges": {
     "placeholders": {
@@ -19816,8 +19830,8 @@
   "info_term_colourBy_body": "Art färbt jeden Punkt nach seinem Typ, Gruppen färben die Grüppchen, die zusammen tauchen, und Aktualität blendet Verbindungen aus, die lange nicht getaucht wurden.",
   "info_term_weightedEdges_label": "Gewichtete Verbindungen",
   "info_term_weightedEdges_body": "Eine dickere Linie bedeutet mehr gemeinsame Tauchgänge der beiden verbundenen Punkte.",
-  "info_term_hops_label": "Schritte",
-  "info_term_hops_body": "Wie viele Verbindungen vom gewählten Punkt aus die Ansicht reicht. Ein Schritt zeigt nur die direkten Verbindungen.",
+  "info_term_hops_label": "Reichweite",
+  "info_term_hops_body": "Wie weit die Karte von ihrer Mitte aus reicht. Direkt zeigt, was einen Tauchgang mit ihr teilt; 2 Schritte fügen hinzu, was einen Tauchgang mit diesen teilt.",
   "info_term_lastStop_label": "Letzter Stopp",
   "info_term_lastStop_body": "Die Tiefe des flachsten Dekostopps. Ein tieferer letzter Stopp lässt sich bei Dünung leichter halten, dauert aber länger.",
   "info_term_ascentStages_label": "Aufstiegsabschnitte",

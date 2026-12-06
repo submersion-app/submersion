@@ -133,8 +133,20 @@ abstract class AppLocalizations {
   /// No description provided for @connections_around_hops.
   ///
   /// In en, this message translates to:
-  /// **'Hops'**
+  /// **'Reach'**
   String get connections_around_hops;
+
+  /// No description provided for @connections_reach_steps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} step} other{{count} steps}}'**
+  String connections_reach_steps(int count);
+
+  /// No description provided for @connections_reach_direct.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get connections_reach_direct;
 
   /// No description provided for @connections_around_kindChip.
   ///
@@ -247,7 +259,7 @@ abstract class AppLocalizations {
   /// No description provided for @connections_editor_kinds.
   ///
   /// In en, this message translates to:
-  /// **'Kinds'**
+  /// **'Show'**
   String get connections_editor_kinds;
 
   /// No description provided for @connections_editor_link.
@@ -259,13 +271,13 @@ abstract class AppLocalizations {
   /// No description provided for @connections_editor_links.
   ///
   /// In en, this message translates to:
-  /// **'Links'**
+  /// **'Connect'**
   String get connections_editor_links;
 
   /// No description provided for @connections_editor_minShared.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{At least 1 shared dive} other{At least {count} shared dives}}'**
+  /// **'{count, plural, =1{Only where they share at least {count} dive} other{Only where they share at least {count} dives}}'**
   String connections_editor_minShared(int count);
 
   /// No description provided for @connections_editor_saveAsMap.
@@ -279,6 +291,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom map'**
   String get connections_editor_title;
+
+  /// No description provided for @connections_editor_buildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your own'**
+  String get connections_editor_buildTitle;
 
   /// No description provided for @connections_filter_allFilters.
   ///
@@ -307,14 +325,44 @@ abstract class AppLocalizations {
   /// No description provided for @connections_mode_around.
   ///
   /// In en, this message translates to:
-  /// **'Around one entity'**
+  /// **'Around one'**
   String get connections_mode_around;
 
   /// No description provided for @connections_mode_map.
   ///
   /// In en, this message translates to:
-  /// **'Whole map'**
+  /// **'Everything'**
   String get connections_mode_map;
+
+  /// No description provided for @connections_appearance_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Color, layout, labels, lines'**
+  String get connections_appearance_subtitle;
+
+  /// No description provided for @connections_appearance_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get connections_appearance_title;
+
+  /// No description provided for @connections_mode_aroundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Centre the map on one buddy, site, trip or anything else.'**
+  String get connections_mode_aroundHint;
+
+  /// No description provided for @connections_mode_mapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made maps of how your buddies, sites, trips and gear connect.'**
+  String get connections_mode_mapHint;
+
+  /// No description provided for @connections_whatToShow_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What to show'**
+  String get connections_whatToShow_title;
 
   /// No description provided for @connections_preset_centers.
   ///
@@ -376,11 +424,59 @@ abstract class AppLocalizations {
   /// **'Who dives where'**
   String get connections_preset_where;
 
-  /// No description provided for @connections_presets_title.
+  /// No description provided for @connections_presetInfo_gearRoad.
   ///
   /// In en, this message translates to:
-  /// **'Presets'**
-  String get connections_presets_title;
+  /// **'Gear, the trips it went on and the centers you dived with.'**
+  String get connections_presetInfo_gearRoad;
+
+  /// No description provided for @connections_presetInfo_reef.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites, marine life and the kinds of dive you did there.'**
+  String get connections_presetInfo_reef;
+
+  /// No description provided for @connections_presetInfo_travel.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies, trips and sites, all linked.'**
+  String get connections_presetInfo_travel;
+
+  /// No description provided for @connections_presetInfo_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centers and the buddies you dived with there.'**
+  String get connections_presetInfo_centers;
+
+  /// No description provided for @connections_presetInfo_gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear you used on the same dives.'**
+  String get connections_presetInfo_gear;
+
+  /// No description provided for @connections_presetInfo_life.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites and the marine life you saw there.'**
+  String get connections_presetInfo_life;
+
+  /// No description provided for @connections_presetInfo_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddies and the trips you took together.'**
+  String get connections_presetInfo_trips;
+
+  /// No description provided for @connections_presetInfo_where.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddies and the sites you dived together.'**
+  String get connections_presetInfo_where;
+
+  /// No description provided for @connections_presetInfo_circle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddies who dived together.'**
+  String get connections_presetInfo_circle;
 
   /// No description provided for @connections_savedMap_badge.
   ///
@@ -525,12 +621,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recency'**
   String get connections_highlight_recency;
-
-  /// No description provided for @connections_display_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Display'**
-  String get connections_display_title;
 
   /// No description provided for @connections_layout_title.
   ///
@@ -9120,12 +9210,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lay out again'**
   String get connections_tooltip_relayout;
-
-  /// No description provided for @connections_tooltip_showWholeWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to the whole map'**
-  String get connections_tooltip_showWholeWeb;
 
   /// No description provided for @connections_filterBar_edges.
   ///
@@ -106327,13 +106411,13 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_hops_label.
   ///
   /// In en, this message translates to:
-  /// **'Hops'**
+  /// **'Reach'**
   String get info_term_hops_label;
 
   /// No description provided for @info_term_hops_body.
   ///
   /// In en, this message translates to:
-  /// **'How many links away from the chosen point the view reaches. One hop shows its direct connections only.'**
+  /// **'How far the map reaches from its centre. Direct shows what shares a dive with it; 2 steps adds what shares a dive with those.'**
   String get info_term_hops_body;
 
   /// No description provided for @info_term_lastStop_label.

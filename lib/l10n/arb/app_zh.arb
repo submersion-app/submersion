@@ -1727,7 +1727,12 @@
   "common_action_delete": "删除",
   "connections_title": "关联",
   "connections_mode_around": "围绕单个条目",
-  "connections_mode_map": "完整图谱",
+  "connections_mode_map": "全部",
+  "connections_appearance_subtitle": "颜色、布局、标签、连线",
+  "connections_appearance_title": "外观",
+  "connections_mode_aroundHint": "以某个潜伴、潜点、行程或其他内容为中心显示图谱。",
+  "connections_mode_mapHint": "现成的图谱，展示潜伴、潜点、行程和装备之间的联系。",
+  "connections_whatToShow_title": "显示内容",
   "connections_tab_view": "视图",
   "connections_tab_filter": "筛选",
   "connections_tab_filterCount": "筛选（{count}）",
@@ -1739,9 +1744,17 @@
     }
   },
   "connections_tab_details": "详情",
-  "connections_presets_title": "预设",
   "connections_preset_circle": "潜伴圈",
   "connections_preset_where": "谁在哪里潜水",
+  "connections_presetInfo_gearRoad": "装备、它随行的行程以及你合作过的潜店。",
+  "connections_presetInfo_reef": "潜点、物种以及你在那里的潜水类型。",
+  "connections_presetInfo_travel": "潜伴、行程和潜点，全部相连。",
+  "connections_presetInfo_centers": "潜店以及你在那里一起潜水的潜伴。",
+  "connections_presetInfo_gear": "在同一次潜水中使用的装备。",
+  "connections_presetInfo_life": "潜点以及你在那里见到的物种。",
+  "connections_presetInfo_trips": "你的潜伴以及你们一起去过的行程。",
+  "connections_presetInfo_where": "你的潜伴以及你们一起潜过的潜点。",
+  "connections_presetInfo_circle": "一起潜过水的潜伴。",
   "connections_preset_trips": "行程与人",
   "connections_preset_life": "按物种看潜点",
   "connections_preset_gear": "一起使用的装备",
@@ -1751,8 +1764,9 @@
   "connections_preset_gearRoad": "旅途中的装备",
   "connections_preset_edited": "已编辑",
   "connections_editor_title": "自定义图谱",
-  "connections_editor_kinds": "类型",
-  "connections_editor_links": "连线",
+  "connections_editor_buildTitle": "自行创建",
+  "connections_editor_kinds": "显示",
+  "connections_editor_links": "连接",
   "connections_editor_link": "{a} 与 {b}",
   "@connections_editor_link": {
     "placeholders": {
@@ -1764,7 +1778,7 @@
       }
     }
   },
-  "connections_editor_minShared": "{count, plural, =1{至少 1 次共同潜水} other{至少 {count} 次共同潜水}}",
+  "connections_editor_minShared": "{count, plural, =1{仅限至少有 1 次共同潜水的} other{仅限至少有 {count} 次共同潜水的}}",
   "@connections_editor_minShared": {
     "placeholders": {
       "count": {
@@ -1789,7 +1803,9 @@
   "connections_savedMap_badge": "已保存的图谱",
   "connections_around_searchHint": "搜索潜伴、潜点、行程等",
   "connections_around_centredOn": "中心",
-  "connections_around_hops": "跳数",
+  "connections_around_hops": "范围",
+  "connections_reach_steps": "{count, plural, =1{{count} 步} other{{count} 步}}",
+  "connections_reach_direct": "直接",
   "connections_around_show": "显示",
   "connections_caption_circle": "连线表示两位潜伴一起潜过水。",
   "connections_caption_where": "连线表示你和该潜伴在该潜点潜过水。",
@@ -1833,7 +1849,6 @@
   "connections_highlight_byKind": "类型",
   "connections_highlight_groups": "群组",
   "connections_highlight_recency": "新近程度",
-  "connections_display_title": "显示",
   "connections_layout_title": "布局",
   "connections_layout_web": "网状",
   "connections_layout_radial": "放射状",
@@ -1913,7 +1928,6 @@
   "connections_filter_none": "没有启用的筛选。",
   "connections_loading": "正在加载关联",
   "connections_tooltip_relayout": "重新排列",
-  "connections_tooltip_showWholeWeb": "返回完整图谱",
   "connections_filterBar_edges": "{count, plural, =1{1 条关联} other{{count} 条关联}}",
   "@connections_filterBar_edges": {
     "placeholders": {
@@ -19691,8 +19705,8 @@
   "info_term_colourBy_body": "类型按每个点的种类着色，分组为一起潜水的群体着色，新近程度会淡化近期没有潜水的连线。",
   "info_term_weightedEdges_label": "加权连线",
   "info_term_weightedEdges_body": "连线越粗，表示它连接的两点共同参与的潜水越多。",
-  "info_term_hops_label": "跳数",
-  "info_term_hops_body": "视图从所选点向外延伸的连线层数。一跳只显示其直接连接。",
+  "info_term_hops_label": "范围",
+  "info_term_hops_body": "图谱从中心向外延伸的范围。直接显示与其有共同潜水的条目；2 步还会加入与这些条目有共同潜水的条目。",
   "info_term_lastStop_label": "最后停留",
   "info_term_lastStop_body": "最浅减压停留的深度。较深的最后停留在涌浪中更容易保持，但耗时更长。",
   "info_term_ascentStages_label": "上升阶段",

@@ -15,7 +15,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_around_centredOn => 'Centred on';
 
   @override
-  String get connections_around_hops => 'Hops';
+  String get connections_around_hops => 'Reach';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '$count step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Direct';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -96,7 +110,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_caption_thicker => 'Thicker lines mean more dives.';
 
   @override
-  String get connections_editor_kinds => 'Kinds';
+  String get connections_editor_kinds => 'Show';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -104,15 +118,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Links';
+  String get connections_editor_links => 'Connect';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'At least $count shared dives',
-      one: 'At least 1 shared dive',
+      other: 'Only where they share at least $count dives',
+      one: 'Only where they share at least $count dive',
     );
     return '$_temp0';
   }
@@ -122,6 +136,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Custom map';
+
+  @override
+  String get connections_editor_buildTitle => 'Build your own';
 
   @override
   String get connections_filter_allFilters => 'All filters';
@@ -136,10 +153,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_loading => 'Loading connections';
 
   @override
-  String get connections_mode_around => 'Around one entity';
+  String get connections_mode_around => 'Around one';
 
   @override
-  String get connections_mode_map => 'Whole map';
+  String get connections_mode_map => 'Everything';
+
+  @override
+  String get connections_appearance_subtitle => 'Color, layout, labels, lines';
+
+  @override
+  String get connections_appearance_title => 'Appearance';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Centre the map on one buddy, site, trip or anything else.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Ready-made maps of how your buddies, sites, trips and gear connect.';
+
+  @override
+  String get connections_whatToShow_title => 'What to show';
 
   @override
   String get connections_preset_centers => 'Centers and people';
@@ -172,7 +206,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_preset_where => 'Who dives where';
 
   @override
-  String get connections_presets_title => 'Presets';
+  String get connections_presetInfo_gearRoad =>
+      'Gear, the trips it went on and the centers you dived with.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Sites, marine life and the kinds of dive you did there.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Buddies, trips and sites, all linked.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'Dive centers and the buddies you dived with there.';
+
+  @override
+  String get connections_presetInfo_gear => 'Gear you used on the same dives.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'Sites and the marine life you saw there.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'Your buddies and the trips you took together.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'Your buddies and the sites you dived together.';
+
+  @override
+  String get connections_presetInfo_circle => 'Buddies who dived together.';
 
   @override
   String get connections_savedMap_badge => 'Saved map';
@@ -279,9 +344,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Recency';
-
-  @override
-  String get connections_display_title => 'Display';
 
   @override
   String get connections_layout_title => 'Layout';
@@ -5784,9 +5846,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Lay out again';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Back to the whole map';
 
   @override
   String connections_filterBar_edges(int count) {
@@ -67171,11 +67230,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A thicker line means more dives shared by the two points it joins.';
 
   @override
-  String get info_term_hops_label => 'Hops';
+  String get info_term_hops_label => 'Reach';
 
   @override
   String get info_term_hops_body =>
-      'How many links away from the chosen point the view reaches. One hop shows its direct connections only.';
+      'How far the map reaches from its centre. Direct shows what shares a dive with it; 2 steps adds what shares a dive with those.';
 
   @override
   String get info_term_lastStop_label => 'Last stop';
