@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
+import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
@@ -530,6 +532,252 @@ void main() {
       expect(tag.sightingId, 's2');
       expect(tag.unconfirmed, isFalse);
     });
+  });
+
+  group('a confirmed tag on another dive', () {
+    Future<List<String>> speciesOnDive(String diveId) async => [
+      for (final s in await SpeciesRepository().getSightingsForDive(diveId))
+        s.speciesId,
+    ];
+
+    test(
+      'links a sighting of the twin\'s dive, as tagging by hand does',
+      () async {
+        final p = await pair();
+        await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+
+        await merger.merge([p]);
+
+        final tag = (await species.findTag('new', 'sp_tang'))!;
+        expect(tag.unconfirmed, isFalse);
+        expect(tag.sightingId, isNotNull);
+        expect(await speciesOnDive('d2'), ['sp_tang']);
+      },
+    );
+
+    test('confirms the twin\'s app tag with a sighting of its dive', () async {
+      final p = await pair();
+      await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+      await species.addTag(
+        mediaId: 'new',
+        speciesId: 'sp_tang',
+        unconfirmed: true,
+      );
+
+      await merger.merge([p]);
+
+      final tag = (await species.findTag('new', 'sp_tang'))!;
+      expect(tag.unconfirmed, isFalse);
+      expect(tag.sightingId, isNotNull);
+      expect(await speciesOnDive('d2'), ['sp_tang']);
+    });
+  });
+
+  test('the sighting an app tag made on the missing row\'s dive goes when '
+      'the photo is now on another dive', () async {
+    final sighting = await SpeciesRepository().addSighting(
+      diveId: 'd1',
+      speciesId: 'sp_tang',
+    );
+    final p = await pair();
+    await species.addTag(
+      mediaId: 'old',
+      speciesId: 'sp_tang',
+      sightingId: sighting.id,
+      unconfirmed: true,
+      createdSighting: true,
+    );
+
+    await merger.merge([p]);
+
+    expect(await SpeciesRepository().getSightingsForDive('d1'), isEmpty);
+    final tag = (await species.findTag('new', 'sp_tang'))!;
+    expect(tag.unconfirmed, isTrue);
+    expect(tag.sightingId, isNull);
+  });
+
+  test('a species cover of the missing row moves to the twin, with its '
+      'crop on the same animal', () async {
+    await insertTestDiver('me');
+    final p = await pair();
+    await identifications.storeRun(
+      run(mediaId: 'old'),
+      insert: [identification('i-old', mediaId: 'old')],
+      deleteIds: const [],
+    );
+    await identifications.storeRun(
+      run(mediaId: 'new'),
+      insert: [identification('i-new', mediaId: 'new')],
+      deleteIds: const [],
+    );
+    final covers = SpeciesCoverRepository();
+    await covers.setCover(
+      diverId: 'me',
+      speciesId: 'sp_tang',
+      mediaId: 'old',
+      identificationId: 'i-old',
+    );
+
+    await merger.merge([p]);
+
+    final cover = (await covers.coversFor('me'))['sp_tang']!;
+    expect(cover.mediaId, 'new');
+    expect(cover.identificationId, 'i-new');
+  });
+
+  test('the missing row\'s site goes to a twin with none', () async {
+    await insertTestSite('reef', 'Reef');
+    final p = await pair();
+    await db.customStatement(
+      "UPDATE media SET site_id = 'reef' WHERE id = 'old'",
+    );
+
+    await merger.merge([p]);
+
+    expect((await media.getMediaById('new'))!.siteId, 'reef');
+  });
+
+  group('another name the diver gave an animal the app accepted', () {
+    Future<void> renamedOnTheMissingRow() async {
+      await identifications.storeRun(
+        run(mediaId: 'old'),
+        insert: [
+          identification(
+            'i-old',
+            mediaId: 'old',
+            decision: IdentificationDecision.accepted,
+            decidedSpeciesId: 'sp_grouper',
+          ),
+        ],
+        deleteIds: const [],
+      );
+      await species.addTag(mediaId: 'old', speciesId: 'sp_grouper');
+      await species.addTag(
+        mediaId: 'new',
+        speciesId: 'sp_tang',
+        unconfirmed: true,
+      );
+    }
+
+    test('goes to the twin, and the app\'s tag of its guess with it', () async {
+      final p = await pair();
+      await renamedOnTheMissingRow();
+      await identifications.storeRun(
+        run(mediaId: 'new'),
+        insert: [
+          identification(
+            'i-new',
+            mediaId: 'new',
+            decision: IdentificationDecision.accepted,
+            decidedSpeciesId: 'sp_tang',
+          ),
+        ],
+        deleteIds: const [],
+      );
+
+      await merger.merge([p]);
+
+      final tags = {
+        for (final t in await species.getTagsForMedia('new'))
+          t.speciesId: t.unconfirmed,
+      };
+      expect(tags, {'sp_grouper': false});
+      final twin = (await identifications.forMedia('new')).single;
+      expect(twin.decision, IdentificationDecision.accepted);
+      expect(twin.decidedSpeciesId, 'sp_grouper');
+    });
+
+    test('keeps the app\'s tag while another animal on the twin is still '
+        'accepted as its guess', () async {
+      final p = await pair();
+      await renamedOnTheMissingRow();
+      await identifications.storeRun(
+        run(mediaId: 'new'),
+        insert: [
+          identification(
+            'i-new',
+            mediaId: 'new',
+            decision: IdentificationDecision.accepted,
+            decidedSpeciesId: 'sp_tang',
+          ),
+          identification(
+            'i-other',
+            mediaId: 'new',
+            decision: IdentificationDecision.accepted,
+            decidedSpeciesId: 'sp_tang',
+          ).copyWith(
+            box: const IdentificationBox(
+              x: 0.6,
+              y: 0.6,
+              width: 0.2,
+              height: 0.2,
+            ),
+          ),
+        ],
+        deleteIds: const [],
+      );
+
+      await merger.merge([p]);
+
+      expect((await species.findTag('new', 'sp_tang'))?.unconfirmed, isTrue);
+    });
+  });
+
+  test('a dismissal carried to the twin\'s other identifications keeps its '
+      'own time', () async {
+    const otherBox = IdentificationBox(x: 0.6, y: 0.6, width: 0.2, height: 0.2);
+    final p = await pair();
+    await identifications.storeRun(
+      run(mediaId: 'old'),
+      insert: [
+        identification(
+          'i-1',
+          mediaId: 'old',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_tang',
+          decidedAt: fixtureT0,
+        ).copyWith(box: otherBox),
+        identification(
+          'i-2',
+          mediaId: 'old',
+          decision: IdentificationDecision.rejected,
+          decidedSpeciesId: 'sp_tang',
+          decidedAt: fixtureT1,
+        ),
+      ],
+      deleteIds: const [],
+    );
+    await identifications.storeRun(
+      run(mediaId: 'new'),
+      insert: [
+        identification(
+          'n-1',
+          mediaId: 'new',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_tang',
+        ),
+        identification(
+          'n-2',
+          mediaId: 'new',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_tang',
+        ).copyWith(box: otherBox),
+      ],
+      deleteIds: const [],
+    );
+    await species.addTag(
+      mediaId: 'new',
+      speciesId: 'sp_tang',
+      unconfirmed: true,
+    );
+
+    await merger.merge([p]);
+
+    final twin = {
+      for (final i in await identifications.forMedia('new')) i.id: i,
+    };
+    expect(twin['n-2']!.decision, IdentificationDecision.rejected);
+    expect(twin['n-2']!.decidedAt!.isAtSameMomentAs(fixtureT1), isTrue);
   });
 
   test('the held deletes are drained once, after the merges commit', () async {

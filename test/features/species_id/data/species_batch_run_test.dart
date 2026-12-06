@@ -692,6 +692,60 @@ void main() {
       expect(cardRunCoversPhotos(null, photos: 0), isFalse);
     });
 
+    test('a batch stopped while it waits for a card run that left the '
+        'photos undone counts none of that run', () async {
+      media = {
+        ...media,
+        'd1': [item('a1', 'd1'), item('a2', 'd1'), video('av', 'd1')],
+      };
+      gate = Completer<void>();
+      unawaited(runs.start('d1'));
+      batch.start(SpeciesBatchPlan(dives: [planned('d1'), planned('d3')]));
+      await pumpEventQueue();
+      // The diver stops the card's run while a1 is looked at, and the batch.
+      runs.cancel('d1');
+      batch.cancel();
+      gate!.complete();
+      gate = null;
+      await batch.done;
+
+      final s = batch.state!;
+      expect(s.phase, SpeciesBatchPhase.cancelled);
+      expect(s.itemsDone, 0);
+      expect(s.summary.photos, 0);
+    });
+
+    test('a run waiting for the device to cool down does not hold auto '
+        'sync; one going or paused for the background does', () {
+      const going = DiveSpeciesRunState(
+        diveId: 'd1',
+        phase: DiveRunPhase.running,
+      );
+      expect(going.holdsAutoSync, isTrue);
+      expect(
+        going
+            .copyWith(
+              phase: DiveRunPhase.paused,
+              pauseReason: () => DiveRunPause.background,
+            )
+            .holdsAutoSync,
+        isTrue,
+      );
+      expect(
+        going
+            .copyWith(
+              phase: DiveRunPhase.paused,
+              pauseReason: () => DiveRunPause.tooHot,
+            )
+            .holdsAutoSync,
+        isFalse,
+      );
+      expect(
+        going.copyWith(phase: DiveRunPhase.finished).holdsAutoSync,
+        isFalse,
+      );
+    });
+
     test('keeps the steps for a restart, which carries on in the same '
         'pass', () async {
       batch.start(

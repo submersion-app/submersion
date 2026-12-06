@@ -1568,6 +1568,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
         // devices whose post-sync work rewrites each other's rows would
         // otherwise keep triggering each other's follow-ups.
         if (succeeded && followUpAllowed && state.pendingChanges > 0) {
+          // While bulk work holds auto sync it keeps writing, so this would
+          // run after every held sync, next to the work (issue #5406): an
+          // automatic run leaves what is left to the hold, like a change.
+          if (runAuto && _held.defer()) return;
           _log.info(
             'Running a follow-up sync for ${state.pendingChanges} changes '
             'made after the publish',

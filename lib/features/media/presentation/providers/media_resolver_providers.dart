@@ -48,6 +48,8 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart'
+    show speciesCoverRepositoryProvider;
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart'
     show identificationCropStoreProvider;
@@ -420,6 +422,13 @@ final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
       rejectAppTag: (mediaId, speciesId) => ref
           .read(speciesTaggingServiceProvider)
           .rejectTag(mediaId: mediaId, speciesId: speciesId),
+      // A confirmed tag on the twin's dive links its sighting, as tagging
+      // by hand does.
+      sightingFor: (diveId, speciesId) => ref
+          .read(speciesTaggingServiceProvider)
+          .sightingIdFor(diveId, speciesId),
+      speciesCovers: ref.read(speciesCoverRepositoryProvider),
+      gearPhotos: ref.read(gearPhotoRepositoryProvider),
       promoteCrops: (mediaId, ids) =>
           ref.read(identificationCropStoreProvider).promote(mediaId, ids),
     ).merge(pairs),

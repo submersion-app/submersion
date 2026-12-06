@@ -55,7 +55,7 @@ class SpeciesTaggingService {
     if (diveId == null) {
       return _tags.addTag(mediaId: mediaId, speciesId: speciesId);
     }
-    final sightingId = await _sightingIdFor(diveId, speciesId);
+    final sightingId = await sightingIdFor(diveId, speciesId);
     return _tags.addTag(
       mediaId: mediaId,
       speciesId: speciesId,
@@ -145,7 +145,7 @@ class SpeciesTaggingService {
     String? sightingId;
     if (tag.sightingId == null) {
       final diveId = (await _media.getMediaById(mediaId))?.diveId;
-      if (diveId != null) sightingId = await _sightingIdFor(diveId, speciesId);
+      if (diveId != null) sightingId = await sightingIdFor(diveId, speciesId);
     }
     await _tags.confirmTag(
       mediaId: mediaId,
@@ -257,7 +257,7 @@ class SpeciesTaggingService {
           for (final tag in await _tags.getTagsForMedia(mediaId)) {
             final sightingId = tag.unconfirmed
                 ? await _existingSightingId(diveId, tag.speciesId)
-                : await _sightingIdFor(diveId, tag.speciesId);
+                : await sightingIdFor(diveId, tag.speciesId);
             await _tags.setTagSighting(
               mediaId: mediaId,
               speciesId: tag.speciesId,
@@ -277,7 +277,9 @@ class SpeciesTaggingService {
     return null;
   }
 
-  Future<String> _sightingIdFor(String diveId, String speciesId) async {
+  /// The sighting of [speciesId] on [diveId], logged now when the dive has
+  /// none: what a tag on a dive photo links, by hand or confirmed.
+  Future<String> sightingIdFor(String diveId, String speciesId) async {
     final existing = await _existingSightingId(diveId, speciesId);
     if (existing != null) return existing;
     final created = await _species.addSighting(

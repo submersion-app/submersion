@@ -338,9 +338,11 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
           );
           if (_disposed) return;
           ended = runs.stateOf(dive.diveId);
-        } else if (dive.only == MediaType.video) {
+        } else if (dive.only == MediaType.video ||
+            (!cardCovered && !photosCovered)) {
           // The card's run looked at the photos again, which the batch
-          // counted already: the dive is done, its result on the card.
+          // counted already, or the batch stopped before its own step ran:
+          // the dive's result is on the card, not the batch's.
           ended = null;
         }
       }

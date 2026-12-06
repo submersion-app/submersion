@@ -54,8 +54,12 @@ with a few minutes of video holds back the photos of every dive after it.
    out its 5 s, or an auto sync queued behind one in flight, is deferred when
    the hold is taken. Coming back to the app while held defers the library's
    sync the same way, and still syncs shared libraries, which the run does
-   not write.
-   The logbook-wide run and a dive's own run take a hold while active.
+   not write. An automatic sync's follow-up (run when the sync left changes
+   behind) is deferred to the hold too, or it would run after every held
+   sync.
+   The logbook-wide run and a dive's own run take a hold while active, but
+   not while a run waits for the device to cool down: that wait lasts until
+   the diver carries on and writes nothing.
 2. **Photos of every dive first, then the videos.** The logbook-wide run is
    split into steps (`speciesBatchSteps`): a photo step for every dive, then
    a video step for every dive with videos. A dive without videos stays one
@@ -153,17 +157,24 @@ review is in #5404; no separate issue for this part.
    carries over, never overwriting the twin:
    - species tags; a confirmed tag confirms the twin's app tag of the same
      species; the sighting link only when both rows are on the same dive,
-     filling a twin's tag that has none and never replacing its own;
+     filling a twin's tag that has none and never replacing its own. On
+     another dive a confirmed tag links that dive's sighting, found or
+     logged as tagging by hand does, and the sighting an app tag created on
+     the missing row's dive goes as dismissing the tag would take it;
    - people by the rule every writer keeps (`isDuplicatePersonTag`): a
      person or video moment the twin lacks is added, and a box only fills a
      tag of the twin's that has none; tags and gear;
    - the caption when the twin has none, the favourite when either is;
+   - the site and gear item the row stands for when the twin has none, and
+     the species covers (crop moved to the same animal) and gear covers
+     that name the missing row;
    - species ID decisions onto the twin's identification of the same animal
      (boxes overlapping by at least half) that the diver has not decided:
      undecided, or accepted only through the app's own tag. A rejection of a
      species the app tagged on the twin takes that tag, as dismissing it on
-     Species to review does. The crops of identifications named now are
-     moved to sync.
+     Species to review does. Another name for an animal the app accepted
+     takes the app's tag once nothing on the twin is still accepted as that
+     species. The crops of identifications named now are moved to sync.
    Each pair is read again and merged in its own transaction, the missing
    row removed through Unlink's path as a held delete (a final one waits
    for a running species analysis, which writes outside the transaction),

@@ -227,7 +227,7 @@ final diveSpeciesRunProvider =
       // Auto sync waits while any dive's run is going (issue #5406).
       final hold = AutoSyncHoldSwitch(ref.read(autoSyncHoldsProvider));
       final removeListener = run.addListener(
-        (runs) => hold.set(runs.values.any((r) => r.isActive)),
+        (runs) => hold.set(runs.values.any((r) => r.holdsAutoSync)),
       );
       ref.onDispose(() {
         WidgetsBinding.instance.removeObserver(lifecycle);

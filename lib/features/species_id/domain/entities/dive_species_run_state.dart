@@ -96,6 +96,11 @@ class DiveSpeciesRunState extends Equatable {
       phase == DiveRunPhase.running ||
       phase == DiveRunPhase.paused;
 
+  /// Whether the run is writing, or about to, so auto sync waits for it
+  /// (issue #5406). Not while it waits for the diver to carry on after the
+  /// device cooled down, which can take hours and writes nothing.
+  bool get holdsAutoSync => isActive && pauseReason != DiveRunPause.tooHot;
+
   DiveSpeciesRunState copyWith({
     DiveRunPhase? phase,
     DiveRunPause? Function()? pauseReason,
