@@ -259,4 +259,20 @@ void main() {
     expect(heldTripPhotos(session), isEmpty);
     expect(session.changedCardIds, isEmpty);
   });
+
+  test('a move supersedes an earlier unlink of the same photo', () async {
+    final stored = await MediaRepository().createMedia(
+      photo('kept', 'x').copyWith(diveId: null, tripId: 't1'),
+    );
+    final session = await open();
+    unlinkMediaInSitting(session, {'kept'});
+    expect(sittingMedia(session).unlinked, {'kept'});
+
+    moveMediaToDiveInSitting(session, {stored: 'd1'});
+
+    // Save runs unlinks before moves: a pending unlink would delete the
+    // row the move then cannot find.
+    expect(sittingMedia(session).unlinked, isEmpty);
+    expect(sittingMedia(session).moved.keys, {'kept'});
+  });
 }

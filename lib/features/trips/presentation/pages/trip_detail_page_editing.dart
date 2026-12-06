@@ -41,6 +41,21 @@ mixin _TripDetailPageEditing
   VoidCallback? get onOpenedSittingEnded => widget.onSittingEnded;
 
   @override
+  void initState() {
+    super.initState();
+    // A locked page is in the slot from the start, so a drop on it is
+    // refused rather than held in an unlocked page of the trip beneath.
+    _tellDropSlot();
+  }
+
+  @override
+  void didUpdateWidget(TripDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The list's pane can hand this page another trip.
+    _tellDropSlot();
+  }
+
+  @override
   void onEditChanged() {
     _tellDropSlot();
     noteOpenedSittingEnded();

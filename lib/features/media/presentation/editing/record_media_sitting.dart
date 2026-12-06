@@ -373,11 +373,14 @@ void moveMediaToDiveInSitting<T>(
   Map<MediaItem, String> diveByItem,
 ) {
   final held = sittingMedia(session);
+  final ids = {for (final item in diveByItem.keys) item.id};
   _set(
     session,
     SittingMedia(
       added: held.added,
-      unlinked: held.unlinked,
+      // The move supersedes an earlier unlink of the same photo: Save runs
+      // unlinks first, and one would delete the row the move then needs.
+      unlinked: held.unlinked.difference(ids),
       replaced: held.replaced,
       categories: held.categories,
       moved: {
