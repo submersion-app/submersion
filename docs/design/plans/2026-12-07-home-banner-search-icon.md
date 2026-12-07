@@ -4,7 +4,7 @@
 
 **Goal:** The Home welcome banner shows search as the round magnifying-glass button at every desktop width; phones and tablets keep no search.
 
-**Architecture:** `HeroSearchButton` keeps only its icon form. `HeroHeader` drops the 960-point pill switch: desktop always uses today's narrow-desktop row; the phone row is unchanged.
+**Architecture:** `HeroSearchButton` keeps only its icon form. `HeroHeader` drops the pill: desktop always shows greeting, stats, search, logo. A `LayoutBuilder` keeps the greeting's own 320-point slot from a 960-point desktop row (so names wrap no sooner than beside the pill) and shares the row a third to two thirds below it; the phone row is unchanged.
 
 **Tech Stack:** Flutter, Riverpod, flutter_test.
 
@@ -47,8 +47,8 @@
 
 **Interfaces:** Consumes `HeroSearchButton()` from Task 1.
 
-- [ ] Step 1: Replace the pill-specific layout tests (pill right of stats, 300 cap, startup-width pill, 320 greeting slot) with: at 1035, 1600 and 800 desktop widths the search button sits between the stats and the logo; phone banners (400 with 412 dives, 500 with 15,000 and with none) show no search; text scale 1.6 at 800, 1000, 1160 does not overflow and shows the button.
+- [ ] Step 1: Replace the pill-specific layout tests (pill right of stats, 300 cap, startup-width pill) with: at 900, 1089, 1300 and 1600 desktop widths the search button sits between the stats and the logo; at 1089 and 1300 the greeting keeps its 320-point slot; at 900 it shares the row with the stats, the stats twice its width; phone banners (400 with 412 dives, 500 with 15,000 and with none) show no search; text scale 1.6 at 800, 1000, 1160 does not overflow and shows the button.
 - [ ] Step 2: Run the file; the desktop icon tests fail.
-- [ ] Step 3: Drop `_searchPillRowWidth`, `_statsMaxWidth`, `_greetingSlot` and the `LayoutBuilder`; greeting is `Expanded`; desktop adds `Expanded(flex: 2, child: _QuietStats())` then a 12 gap; then `HeroSearchButton()`, all inside the desktop branch.
+- [ ] Step 3: Drop the pill row and `_statsMaxWidth`. Keep the `LayoutBuilder` and `_greetingSlot({required bool ownWidth, required Widget child})`: `ownWidth` is `isDesktop && constraints.maxWidth >= _greetingSlotRowWidth` (960), giving `ConstrainedBox(maxWidth: _greetingMaxWidth)` (320), else `Expanded`. Desktop adds `Expanded(flex: 2, child: _QuietStats())`, a 12 gap and `HeroSearchButton()`, all inside the desktop branch.
 - [ ] Step 4: Run the layout test, `hero_header_test.dart` and `hero_search_button_test.dart`; all pass. `dart format .`, `flutter analyze`.
 - [ ] Step 5: Commit `feat(dashboard): Home banner search as an icon at every desktop width`.
