@@ -21353,6 +21353,132 @@ abstract class AppLocalizations {
   /// **'Merge Selected'**
   String get diveSites_list_selection_mergeTooltip;
 
+  /// Selection action that opens bulk edit for the checked sites (issue #1973)
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get diveSites_list_selection_editTooltip;
+
+  /// Title of the site bulk edit page
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Edit {count} site} other{Edit {count} sites}}'**
+  String diveSites_bulkEdit_title(int count);
+
+  /// No description provided for @diveSites_bulkEdit_sectionClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'Types and tags'**
+  String get diveSites_bulkEdit_sectionClassification;
+
+  /// No description provided for @diveSites_bulkEdit_sectionAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry and exit'**
+  String get diveSites_bulkEdit_sectionAccess;
+
+  /// No description provided for @diveSites_bulkEdit_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get diveSites_bulkEdit_none;
+
+  /// How many selected library sites the profile may not edit and so are left out
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} library site you can\'t edit is skipped} other{{count} library sites you can\'t edit are skipped}}'**
+  String diveSites_bulkEdit_skipped(int count);
+
+  /// No description provided for @diveSites_bulkEdit_allSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these sites can be edited here: they belong to a shared site library you can only read.'**
+  String get diveSites_bulkEdit_allSkipped;
+
+  /// Bulk site edit page body when every selected site was deleted before the page loaded, so there is nothing to edit
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected sites exist any more.'**
+  String get diveSites_bulkEdit_allGone;
+
+  /// No description provided for @diveSites_bulkEdit_nothingToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on a field to change it on every site.'**
+  String get diveSites_bulkEdit_nothingToSave;
+
+  /// No description provided for @diveSites_bulkEdit_confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply changes?'**
+  String get diveSites_bulkEdit_confirmTitle;
+
+  /// No description provided for @diveSites_bulkEdit_confirmApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get diveSites_bulkEdit_confirmApply;
+
+  /// Confirmation line for a field set on every site
+  ///
+  /// In en, this message translates to:
+  /// **'Set {field} to {value}'**
+  String diveSites_bulkEdit_setField(String field, String value);
+
+  /// Confirmation line for a field cleared on every site
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {field}'**
+  String diveSites_bulkEdit_clearField(String field);
+
+  /// Confirmation line: entry or exit methods added to every site
+  ///
+  /// In en, this message translates to:
+  /// **'Add {methods} to {field}'**
+  String diveSites_bulkEdit_methodsAdd(String methods, String field);
+
+  /// Confirmation line: entry or exit methods removed from every site
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {methods} from {field}'**
+  String diveSites_bulkEdit_methodsRemove(String methods, String field);
+
+  /// Heading over the tags and types being added
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Adding to {count} site} other{Adding to all {count} sites}}'**
+  String diveSites_bulkEdit_confirmAdding(int count);
+
+  /// Heading over the tags and types being removed
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Removing from {count} site} other{Removing from all {count} sites}}'**
+  String diveSites_bulkEdit_confirmRemoving(int count);
+
+  /// No description provided for @diveSites_bulkEdit_membershipEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'None on the selected sites yet'**
+  String get diveSites_bulkEdit_membershipEmpty;
+
+  /// SnackBar after a site bulk edit, with Undo
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Updated {count} site} other{Updated {count} sites}}'**
+  String diveSites_bulkEdit_done(int count);
+
+  /// No description provided for @diveSites_bulkEdit_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the changes. Try again.'**
+  String get diveSites_bulkEdit_failed;
+
+  /// No description provided for @diveSites_bulkEdit_loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the selected sites.'**
+  String get diveSites_bulkEdit_loadFailed;
+
   /// No description provided for @diveSites_list_sort_title.
   ///
   /// In en, this message translates to:

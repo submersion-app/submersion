@@ -13331,6 +13331,121 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => 'מיזוג נבחרים';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'עריכה';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עריכת $count אתרים',
+      one: 'עריכת אתר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'סוגים ותגיות';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'כניסה ויציאה';
+
+  @override
+  String get diveSites_bulkEdit_none => 'ללא';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרי ספרייה שאין לך הרשאה לערוך ידולגו',
+      one: 'אתר ספרייה אחד שאין לך הרשאה לערוך ידולג',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'לא ניתן לערוך כאן אף אחד מהאתרים האלה: הם שייכים לספריית אתרים משותפת שאפשר רק לקרוא בה.';
+
+  @override
+  String get diveSites_bulkEdit_allGone => 'אף אחד מהאתרים שנבחרו כבר לא קיים.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'הפעילו שדה כדי לשנות אותו בכל האתרים.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'להחיל את השינויים?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'החלה';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return 'הגדרת $field ל$value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'ניקוי $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return 'הוספת $methods ל$field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return 'הסרת $methods מ$field';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוספה לכל $count האתרים',
+      one: 'הוספה לאתר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הסרה מכל $count האתרים',
+      one: 'הסרה מאתר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty => 'עדיין אין באתרים שנבחרו';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרים עודכנו',
+      one: 'אתר אחד עודכן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'לא ניתן היה לשמור את השינויים. נסו שוב.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'לא ניתן היה לטעון את האתרים שנבחרו.';
+
+  @override
   String get diveSites_list_sort_title => 'מיין אתרים';
 
   @override

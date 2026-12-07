@@ -13540,6 +13540,124 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geselecteerde samenvoegen';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'Bewerken';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stekken bewerken',
+      one: '$count stek bewerken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Typen en tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'In- en uitstap';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Geen';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count bibliotheekstekken die je niet mag bewerken worden overgeslagen',
+      one: '$count bibliotheekstek die je niet mag bewerken wordt overgeslagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Geen van deze stekken kan hier worden bewerkt: ze horen bij een gedeelde stekbibliotheek die je alleen mag lezen.';
+
+  @override
+  String get diveSites_bulkEdit_allGone =>
+      'Geen van de geselecteerde stekken bestaat nog.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Zet een veld aan om het op elke stek te wijzigen.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Wijzigingen toepassen?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Toepassen';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$field instellen op $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$field wissen';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '$methods toevoegen aan $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '$methods verwijderen uit $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Toevoegen aan alle $count stekken',
+      one: 'Toevoegen aan $count stek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Verwijderen van alle $count stekken',
+      one: 'Verwijderen van $count stek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Nog geen op de geselecteerde stekken';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stekken bijgewerkt',
+      one: '$count stek bijgewerkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'De wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'De geselecteerde stekken konden niet worden geladen.';
+
+  @override
   String get diveSites_list_sort_title => 'Stekken sorteren';
 
   @override

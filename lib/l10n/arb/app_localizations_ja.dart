@@ -13112,6 +13112,113 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => '選択項目を統合';
 
   @override
+  String get diveSites_list_selection_editTooltip => '編集';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトを編集',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => '種類とタグ';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'エントリーとエキジット';
+
+  @override
+  String get diveSites_bulkEdit_none => 'なし';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '編集できないライブラリのサイト$count件はスキップされます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'これらのサイトはここでは編集できません。閲覧のみ可能な共有サイトライブラリに属しています。';
+
+  @override
+  String get diveSites_bulkEdit_allGone => '選択したサイトはどれももう存在しません。';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave => '項目をオンにすると、すべてのサイトで変更できます。';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => '変更を適用しますか？';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => '適用';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$fieldを$valueに設定';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$fieldをクリア';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '$fieldに$methodsを追加';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '$fieldから$methodsを削除';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトに追加',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトから削除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty => '選択したサイトにはまだありません';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトを更新しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed => '変更を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed => '選択したサイトを読み込めませんでした。';
+
+  @override
   String get diveSites_list_sort_title => 'サイトを並べ替え';
 
   @override

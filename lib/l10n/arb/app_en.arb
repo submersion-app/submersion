@@ -8319,6 +8319,28 @@
   "diveSites_list_search_noResults": "No sites found for \"{query}\"",
   "diveSites_list_search_placeholder": "Search sites...",
   "diveSites_list_selection_mergeTooltip": "Merge Selected",
+  "diveSites_list_selection_editTooltip": "Edit",
+  "diveSites_bulkEdit_title": "{count, plural, one{Edit {count} site} other{Edit {count} sites}}",
+  "diveSites_bulkEdit_sectionClassification": "Types and tags",
+  "diveSites_bulkEdit_sectionAccess": "Entry and exit",
+  "diveSites_bulkEdit_none": "None",
+  "diveSites_bulkEdit_skipped": "{count, plural, one{{count} library site you can't edit is skipped} other{{count} library sites you can't edit are skipped}}",
+  "diveSites_bulkEdit_allSkipped": "None of these sites can be edited here: they belong to a shared site library you can only read.",
+  "diveSites_bulkEdit_allGone": "None of the selected sites exist any more.",
+  "@diveSites_bulkEdit_allGone": {"description": "Bulk site edit page body when every selected site was deleted before the page loaded, so there is nothing to edit"},
+  "diveSites_bulkEdit_nothingToSave": "Turn on a field to change it on every site.",
+  "diveSites_bulkEdit_confirmTitle": "Apply changes?",
+  "diveSites_bulkEdit_confirmApply": "Apply",
+  "diveSites_bulkEdit_setField": "Set {field} to {value}",
+  "diveSites_bulkEdit_clearField": "Clear {field}",
+  "diveSites_bulkEdit_methodsAdd": "Add {methods} to {field}",
+  "diveSites_bulkEdit_methodsRemove": "Remove {methods} from {field}",
+  "diveSites_bulkEdit_confirmAdding": "{count, plural, one{Adding to {count} site} other{Adding to all {count} sites}}",
+  "diveSites_bulkEdit_confirmRemoving": "{count, plural, one{Removing from {count} site} other{Removing from all {count} sites}}",
+  "diveSites_bulkEdit_membershipEmpty": "None on the selected sites yet",
+  "diveSites_bulkEdit_done": "{count, plural, one{Updated {count} site} other{Updated {count} sites}}",
+  "diveSites_bulkEdit_failed": "Could not save the changes. Try again.",
+  "diveSites_bulkEdit_loadFailed": "Could not load the selected sites.",
   "diveSites_list_sort_title": "Sort Sites",
   "diveSites_group_noCountry": "No country",
   "diveSites_group_noBodyOfWater": "No body of water",
@@ -8702,6 +8724,90 @@
   },
   "@diveSites_list_selection_mergeTooltip": {
     "description": "Tooltip for the merge button in multi-select mode"
+  },
+  "@diveSites_list_selection_editTooltip": {
+    "description": "Selection action that opens bulk edit for the checked sites (issue #1973)"
+  },
+  "@diveSites_bulkEdit_title": {
+    "description": "Title of the site bulk edit page",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_skipped": {
+    "description": "How many selected library sites the profile may not edit and so are left out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_setField": {
+    "description": "Confirmation line for a field set on every site",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_clearField": {
+    "description": "Confirmation line for a field cleared on every site",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_methodsAdd": {
+    "description": "Confirmation line: entry or exit methods added to every site",
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_methodsRemove": {
+    "description": "Confirmation line: entry or exit methods removed from every site",
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_confirmAdding": {
+    "description": "Heading over the tags and types being added",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_confirmRemoving": {
+    "description": "Heading over the tags and types being removed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_done": {
+    "description": "SnackBar after a site bulk edit, with Undo",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "@diveSites_edit_merge_confirmBody": {
     "placeholders": {

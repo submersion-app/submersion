@@ -71,6 +71,7 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_list_page
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_edit_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_merge_page.dart';
+import 'package:submersion/features/dive_sites/presentation/pages/site_bulk_edit_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_gap_review_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_import_page.dart';
@@ -728,6 +729,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'catalogue-review',
                 name: 'siteCatalogueReview',
                 builder: (context, state) => const CatalogueGapReviewPage(),
+              ),
+              // Edit the checked sites together (issue #1973). A reload or a
+              // bookmark hands it no sites: the list.
+              GoRoute(
+                path: 'bulk-edit',
+                name: 'bulkEditSites',
+                redirect: (context, state) {
+                  final ids = (state.extra as List<dynamic>?)?.cast<String>();
+                  return (ids == null || ids.isEmpty) ? '/sites' : null;
+                },
+                builder: (context, state) => SiteBulkEditPage(
+                  siteIds:
+                      (state.extra as List<dynamic>?)?.cast<String>() ??
+                      const <String>[],
+                ),
               ),
               GoRoute(
                 path: 'merge',
