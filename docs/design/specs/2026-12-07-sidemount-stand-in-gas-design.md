@@ -162,9 +162,11 @@ setting, and returns the per-cylinder changes (gas and role) or nothing when
 the dive does not qualify. It is called from four places.
 
 1. **Download.** In `DiveImportService`, on the parsed tanks, after
-   `applyTransmitterRegistry`, before the rows are written, on all three
-   download paths: a new dive (`_importNewDive`), a download onto a dive
-   already in the log (`_updateExistingDive`, replace and re-download), and a
+   `applyTransmitterRegistry`, before the rows are written, on two download
+   paths (the third, a planned dive's attach, is left out: see the final
+   review note below): a new dive (`_importNewDive`), and a download onto a
+   dive already in the log (`_updateExistingDive`, replace and re-download).
+   As first designed, also a
    download attached to a planned dive (`attachToPlannedDive`). The sidemount
    roles win over a role the registry stamped, because the computer setting is
    the more specific statement about this dive. A size, label or gear link the
@@ -246,8 +248,9 @@ automatic undo.
 ### Dives from two computers
 
 On a consolidated dive, the rule looks only at the cylinders the setting's
-computer reported (matched by `computerId`). A cylinder another computer also
-logged (`sharedComputerIds`) is still this computer's.
+computer reported (matched by `computerId`). A cylinder another computer owns
+that this one also logged (`sharedComputerIds`) is left out of the sweep,
+since its source index is the other computer's (final review I2).
 
 ## Things the builder must check
 

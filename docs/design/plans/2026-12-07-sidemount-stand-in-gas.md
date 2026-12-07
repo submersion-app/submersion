@@ -14,7 +14,7 @@
 
 - Close mixes: O2 within `kStandInGasMaxDifferencePct = 3.0` points AND helium within 3.0 points. Identical mixes qualify.
 - Transmitter 1 is parsed tank index 0 / `sourceTankIndex` 0; Transmitter 2 is index 1. A null `sourceTankIndex` means the same as `tankOrder`.
-- Qualifying (automatic paths): open-circuit dive; exactly two breathing (`TankRole.isBreathingGas`) cylinders from this computer, slots 0 and 1; both with transmitter readings (a start or end pressure from the computer, or a pressure series); mixes close.
+- Qualifying (automatic paths): open-circuit dive; exactly two breathing (`TankRole.isBreathingGas`) cylinders with transmitter readings (a start or end pressure from the computer, or a pressure series) from this computer, slots 0 and 1; mixes close. A gas with no readings neither blocks nor joins the pair (changed by the final review, I1).
 - Setting defaults: off, real gas slot 0, left slot 0. Columns `sidemount_stand_in INTEGER NOT NULL DEFAULT 0`, `stand_in_real_slot INTEGER NOT NULL DEFAULT 0`, `stand_in_left_slot INTEGER NOT NULL DEFAULT 0`.
 - Schema v424 (renumber with `currentSchemaVersion` and `migrationVersions` if main moves). Additive; the sync floor does not move. Tables and rungs never go in `database.dart` beyond the version constant and the list entry.
 - Never overwrite a cylinder field marked hand-set (`CylinderHandSetField.gasMix`), nor a role the diver chose (null `roleSource` and not the parser's `openCircuitGasRole` guess).
