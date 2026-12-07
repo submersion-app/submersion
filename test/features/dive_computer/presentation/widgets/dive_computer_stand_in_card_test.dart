@@ -19,7 +19,7 @@ void main() {
 
   testWidgets('off: the switch and no picks', (tester) async {
     await tester.pumpWidget(
-      host(const DiveComputerStandInCard(shown: off, storedOn: false)),
+      host(const DiveComputerStandInCard(shown: off, stored: off)),
     );
 
     expect(find.text('Sidemount with a stand-in gas'), findsOneWidget);
@@ -43,7 +43,7 @@ void main() {
       host(
         DiveComputerStandInCard(
           shown: off,
-          storedOn: false,
+          stored: off,
           onChanged: (next) => held = next,
         ),
       ),
@@ -61,7 +61,7 @@ void main() {
       host(
         DiveComputerStandInCard(
           shown: on,
-          storedOn: false,
+          stored: off,
           onChanged: (next) => held = next,
         ),
       ),
@@ -80,7 +80,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      host(const DiveComputerStandInCard(shown: on, storedOn: true)),
+      host(const DiveComputerStandInCard(shown: on, stored: on)),
     );
 
     expect(
@@ -100,7 +100,7 @@ void main() {
       host(
         DiveComputerStandInCard(
           shown: on,
-          storedOn: true,
+          stored: on,
           onApplyPast: () => asked++,
         ),
       ),
@@ -108,6 +108,24 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('stand_in_apply_past')));
     expect(asked, 1);
+  });
+
+  // Review M4: the button runs the saved setting, so it hides while the card
+  // holds a different one.
+  testWidgets('Apply to past dives hides while a different choice is held', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        DiveComputerStandInCard(
+          shown: const (on: true, realSlot: 1, leftSlot: 0),
+          stored: on,
+          onApplyPast: () {},
+        ),
+      ),
+    );
+
+    expect(find.byKey(const ValueKey('stand_in_apply_past')), findsNothing);
   });
 
   group('offerStandInSweep', () {

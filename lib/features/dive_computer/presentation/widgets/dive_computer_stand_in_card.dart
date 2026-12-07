@@ -10,19 +10,20 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// cylinder the real gas and makes the pair Sidemount Left and Right.
 ///
 /// [shown] is the choice to show; [onChanged], null while the page is locked
-/// or the card closed, takes a new one. [storedOn] says the saved setting
-/// is on, which is when [onApplyPast] is offered.
+/// or the card closed, takes a new one. [stored] is the saved choice:
+/// [onApplyPast] runs it, so it is offered only while it is on and the card
+/// holds no other.
 class DiveComputerStandInCard extends StatelessWidget {
   const DiveComputerStandInCard({
     super.key,
     required this.shown,
-    required this.storedOn,
+    required this.stored,
     this.onChanged,
     this.onApplyPast,
   });
 
   final StandInChoice shown;
-  final bool storedOn;
+  final StandInChoice stored;
   final ValueChanged<StandInChoice>? onChanged;
   final VoidCallback? onApplyPast;
 
@@ -99,7 +100,7 @@ class DiveComputerStandInCard extends StatelessWidget {
               ),
             ),
           ],
-          if (storedOn && onApplyPast != null)
+          if (stored.on && shown == stored && onApplyPast != null)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 Spacing.s8,

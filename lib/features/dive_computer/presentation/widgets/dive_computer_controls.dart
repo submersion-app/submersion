@@ -158,7 +158,7 @@ class _Controls extends ConsumerWidget {
           shown:
               (session == null ? null : heldStandInChoice(session)) ??
               storedStandInChoice(computer),
-          storedOn: computer.sidemountStandIn,
+          stored: storedStandInChoice(computer),
           onChanged: _standInChange(ref, controller),
           onApplyPast: () => runDiveComputerOperation(
             operations,
