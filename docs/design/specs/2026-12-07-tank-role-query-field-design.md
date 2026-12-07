@@ -47,14 +47,14 @@ collections all compile from the same registry, each one gains the field.
 - `tankQueryEntity` (`lib/features/dive_log/query/dive_child_query_entities.dart`)
   gains `QueryField(key: 'role', type: FieldType.enumName, sql: '{r}.tank_role',
   labelKey: 'query_tanks_role', enumValues: TankRole names in declaration order)`.
-- The raw column is read, so a suit inflation bottle is findable by role (the
+- It is not limited to breathing gas, so a suit inflation bottle is findable by role (the
   O2 and He fields leave it out because it holds no breathing gas; its role
   is still a fact about the dive).
-- Empty form: `({r}.tank_role IS NULL OR TRIM({r}.tank_role) = '')`. The column
-  is non-null with a default, so `tanks.role:none` matches nothing in practice;
-  the clause only keeps the field's empty form defined.
-- A role name this build does not know (from a newer peer) stays as stored;
-  it matches only a condition naming it.
+- An empty or unknown role (a newer peer's) reads as back gas, the fallback
+  `TankRole.fromName` and the tank configuration classifier use, so a cylinder
+  the dive page shows as back gas matches `role = backGas`. The field compiles
+  to `CASE WHEN tank_role IN (<known names>) THEN tank_role ELSE 'backGas' END`.
+- The role is therefore never unset: `tanks.role:none` matches nothing.
 - Labels: `query_tanks_role` ("Role") in every ARB locale, and the value
   labeller in `app_query_labels.dart` maps the field's values through the
   existing `TankRoleDisplay.localizedName`, so the builder and the text

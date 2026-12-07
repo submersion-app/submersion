@@ -33,6 +33,13 @@ QueryField _text(String subject, String key, String column) => QueryField(
   labelKey: 'query_${subject}_$key',
 );
 
+/// A cylinder's role as the app reads it: the stored name when this build
+/// knows it, else back gas ([TankRole.fromName]'s fallback).
+final _tankRoleSql =
+    "(CASE WHEN {r}.tank_role IN "
+    "(${TankRole.values.map((r) => "'${r.name}'").join(', ')}) "
+    "THEN {r}.tank_role ELSE '${TankRole.backGas.name}' END)";
+
 final tankQueryEntity = QueryEntity(
   subject: QuerySubject.tanks,
   table: 'dive_tanks',
@@ -57,13 +64,16 @@ final tankQueryEntity = QueryEntity(
     ),
     // What the cylinder was for (issue #5495), so `tanks[role = backGas and
     // o2 > 21]` finds a nitrox dive and not an air dive with a nitrox deco
-    // bottle. Read raw: a suit inflation bottle's role is a fact about the
-    // dive even though its gas is not breathed.
+    // bottle. Not limited to breathing gas: a suit inflation bottle's role is
+    // a fact about the dive even though its gas is not breathed. An empty or
+    // unknown role (a newer peer's) reads as back gas, as TankRole.fromName
+    // and the tank configuration classifier read it, so a cylinder the dive
+    // shows as back gas matches `role = backGas`; the role is never unset.
     QueryField(
       key: 'role',
       type: FieldType.enumName,
-      sql: '{r}.tank_role',
-      emptySql: "({r}.tank_role IS NULL OR TRIM({r}.tank_role) = '')",
+      sql: _tankRoleSql,
+      emptySql: '0',
       labelKey: 'query_tanks_role',
       enumValues: [for (final role in TankRole.values) role.name],
     ),

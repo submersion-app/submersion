@@ -54,6 +54,10 @@ void main() {
     await dive('argon');
     await tank('argon', 0, 'backGas', 21);
     await tank('argon', 1, 'suitInflation', 21);
+    await dive('future');
+    await tank('future', 0, 'roleFromANewerApp', 32);
+    await dive('blank');
+    await tank('blank', 0, '', 32);
   });
 
   tearDown(tearDownTestDatabase);
@@ -84,11 +88,34 @@ void main() {
   }
 
   test('an O2 condition alone also matches a deco bottle', () async {
-    expect(await ids('tanks.o2 > 21'), {'nx', 'airDeco', 'sm'});
+    expect(await ids('tanks.o2 > 21'), {
+      'nx',
+      'airDeco',
+      'sm',
+      'future',
+      'blank',
+    });
   });
 
   test('role and O2 together test the same cylinder', () async {
-    expect(await ids('tanks[role = backGas and o2 > 21]'), {'nx'});
+    expect(await ids('tanks[role = backGas and o2 > 21]'), {
+      'nx',
+      'future',
+      'blank',
+    });
+  });
+
+  // The role the app shows: TankRole.fromName reads an unknown or empty
+  // role as back gas, and so does the tank configuration classifier.
+  test('an unknown or empty role reads as back gas', () async {
+    expect(await ids('tanks.role = backGas'), {
+      'nx',
+      'airDeco',
+      'argon',
+      'future',
+      'blank',
+    });
+    expect(await ids('tanks.role:none'), isEmpty);
   });
 
   test('a role list matches either role', () async {
