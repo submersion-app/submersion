@@ -18,11 +18,13 @@ List<String> swellHeaders(DepthUnit unit) => [
   'Swell Max (${unit.symbol})',
 ];
 
-/// A swell band edge in [unit]: up to two decimals, trailing zeros dropped,
-/// so 1.25 m stays on its edge.
+/// A swell band edge in [unit], as the chip captions show it: up to two
+/// decimals in metres, trailing zeros dropped, so 1.25 m stays on its edge;
+/// one in feet ("1.6-4.1 ft").
 String _edge(double? meters, DepthUnit unit) {
   if (meters == null) return '';
-  final text = DepthUnit.meters.convert(meters, unit).toStringAsFixed(2);
+  final digits = unit == DepthUnit.meters ? 2 : 1;
+  final text = DepthUnit.meters.convert(meters, unit).toStringAsFixed(digits);
   return text.replaceFirst(RegExp(r'\.?0+$'), '');
 }
 

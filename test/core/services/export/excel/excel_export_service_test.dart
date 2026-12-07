@@ -156,6 +156,34 @@ void main() {
       expect(cell(2, 'Swell Max (m)'), '1.25');
     });
 
+    test(
+      'swell range ends in feet keep one decimal, as the chips (#5197)',
+      () async {
+        final bytes = await service.generateExcelBytes(
+          dives: [
+            makeDive(
+              id: 'd1',
+              diveNumber: 1,
+            ).copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25),
+          ],
+          sites: const [],
+          equipment: const [],
+          depthUnit: DepthUnit.feet,
+          temperatureUnit: TemperatureUnit.celsius,
+          pressureUnit: PressureUnit.bar,
+          volumeUnit: VolumeUnit.liters,
+          dateFormat: DateFormatPreference.yyyymmdd,
+        );
+
+        final sheet = xl.Excel.decodeBytes(bytes).tables['Dives']!;
+        final header = [for (final c in sheet.rows.first) c?.value?.toString()];
+        String? cell(String name) =>
+            sheet.rows[1][header.indexOf(name)]?.value?.toString();
+        expect(cell('Swell Min (ft)'), '1.6');
+        expect(cell('Swell Max (ft)'), '4.1');
+      },
+    );
+
     test('a measured dive leaves the range columns empty', () async {
       // A measurement beside a stale range, as an old device's sync leaves.
       final bytes = await service.generateExcelBytes(
