@@ -553,6 +553,21 @@ void main() {
       },
     );
 
+    test('a removal shows no pack while its own check waits', () async {
+      final gate = await installThenHang();
+      client.gate = null;
+      await controller().refresh();
+      expect(state(), isA<PackInstalled>());
+      client.gate = gate;
+      final removing = controller().remove();
+      await pumpEventQueue();
+      expect(store.current, isNull);
+      expect(state(), isNot(isA<PackInstalled>()));
+      gate.complete();
+      await removing;
+      expect(state(), isA<PackNotInstalled>());
+    });
+
     test(
       'a download while the check waits is not replaced by its answer',
       () async {

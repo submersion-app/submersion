@@ -165,6 +165,10 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         },
         credits: installed.manifest.credits,
       );
+    } else if (state is PackInstalled) {
+      // Gone from the device (just removed): never shown as installed
+      // while the network is asked what can be downloaded.
+      state = const PackChecking();
     }
     SpeciesPackManifest? published;
     try {

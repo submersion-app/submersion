@@ -407,6 +407,22 @@ void main() {
     );
   });
 
+  testWidgets('a check the server answered with an error does not blame the '
+      'connection', (tester) async {
+    await pump(
+      tester,
+      const PackFailed(reason: PackDownloadFailure.httpStatus, bytes: 0),
+    );
+    expect(
+      find.text(
+        'Could not reach the download server. Check your connection and try '
+        'again.',
+      ),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('species_id_retry')), findsOneWidget);
+  });
+
   testWidgets('a download that stopped part way says it did not finish', (
     tester,
   ) async {
