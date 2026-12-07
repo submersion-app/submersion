@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:http/http.dart' as http;
-
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/services/network_url_resolver.dart';
 
 const _log = LoggerService('InventoryPhotoFetch');
 
@@ -13,57 +12,38 @@ const inventoryPhotoFetchMaxBytes = 50 * 1024 * 1024;
 
 const _timeout = Duration(seconds: 30);
 
-/// The bytes at [url], a gear photo linked by URL, sent with [headers]; null
-/// when the server says no, the body is over [inventoryPhotoFetchMaxBytes],
-/// or the network fails. Never throws.
+/// The bytes at [url], a gear photo linked by URL; null when the server says
+/// no, the body is over [inventoryPhotoFetchMaxBytes], the time runs out or
+/// the network fails. Never throws.
 ///
-/// The body is read as a stream and dropped as soon as it passes the cap, so
-/// a link to a huge file never sits whole in memory. Logs name only the
-/// host: a URL's query may carry a signature or a token.
+/// Fetched through [resolver], the app's one path for network media: it
+/// follows each redirect itself and looks credentials up for every hop, so
+/// one host's sign-in never travels to another, and it drops a body as soon
+/// as it passes the cap. Logs name only the host: a URL's query may carry a
+/// signature or a token.
 Future<Uint8List?> fetchInventoryPhoto(
+  NetworkUrlResolver resolver,
   Uri url,
-  Map<String, String> headers, {
-  http.Client? client,
-}) async {
-  final httpClient = client ?? _newClient();
-  try {
-    return await _read(httpClient, url, headers).timeout(_timeout);
-  } on Object catch (e) {
-    final reason = e is http.ClientException ? e.message : '${e.runtimeType}';
-    _log.warning('Photo from ${url.host} not fetched: $reason');
-    return null;
-  } finally {
-    if (client == null) httpClient.close();
-  }
-}
-
-Future<Uint8List?> _read(
-  http.Client client,
-  Uri url,
-  Map<String, String> headers,
 ) async {
-  final request = http.Request('GET', url)..headers.addAll(headers);
-  final response = await client.send(request);
-  if (response.statusCode != 200) {
-    _log.warning('Photo from ${url.host} answered ${response.statusCode}');
-    return null;
-  }
-  final declared = response.contentLength;
-  if (declared != null && declared > inventoryPhotoFetchMaxBytes) {
-    _log.warning('Photo from ${url.host} is too large to print');
-    return null;
-  }
-  final body = BytesBuilder(copy: false);
-  // Leaving the loop cancels the stream, so a body past the cap is never
-  // read to its end.
-  await for (final chunk in response.stream) {
-    if (body.length + chunk.length > inventoryPhotoFetchMaxBytes) {
-      _log.warning('Photo from ${url.host} is too large to print');
-      return null;
+  try {
+    final result = await resolver.fetch(
+      url,
+      maxBytes: inventoryPhotoFetchMaxBytes,
+      timeout: _timeout,
+    );
+    switch (result) {
+      case NetworkBytesOk(:final bytes):
+        return bytes;
+      case NetworkBytesUnauthenticated():
+        _log.warning('Photo from ${url.host} needs a sign-in');
+      case NetworkBytesError(:final statusCode):
+        _log.warning(
+          'Photo from ${url.host} not fetched'
+          '${statusCode == null ? '' : ' (HTTP $statusCode)'}',
+        );
     }
-    body.add(chunk);
+  } on Object catch (e) {
+    _log.warning('Photo from ${url.host} not fetched: ${e.runtimeType}');
   }
-  return body.takeBytes();
+  return null;
 }
-
-http.Client _newClient() => http.Client();

@@ -35,8 +35,7 @@ class InventoryPhotoLoader {
     required MediaSourceResolverRegistry registry,
     required Future<MediaSourceData?> Function(MediaItem item) remote,
     required Future<File> Function() stagingFile,
-    required Future<Uint8List?> Function(Uri url, Map<String, String> headers)
-    fetch,
+    required Future<Uint8List?> Function(Uri url) fetch,
     Future<ImageResizeResult> Function(ImageResizeRequest request) resize =
         resizeToJpegFileNative,
   }) : _identificationPhotos = identificationPhotos,
@@ -54,8 +53,7 @@ class InventoryPhotoLoader {
   final MediaSourceResolverRegistry _registry;
   final Future<MediaSourceData?> Function(MediaItem item) _remote;
   final Future<File> Function() _stagingFile;
-  final Future<Uint8List?> Function(Uri url, Map<String, String> headers)
-  _fetch;
+  final Future<Uint8List?> Function(Uri url) _fetch;
   final Future<ImageResizeResult> Function(ImageResizeRequest request) _resize;
 
   /// The photos of [items], in print order, keyed by item id. An item with no
@@ -151,8 +149,10 @@ class InventoryPhotoLoader {
   Future<MediaSourceData?> _source(MediaItem item, int edge) async {
     var native = await _native(item, edge);
     // A photo linked by URL is downloaded like any photo not on this device.
-    if (native case NetworkData(:final url, :final headers)) {
-      final bytes = await _fetch(url, headers);
+    // Only the URL is passed on: [_fetch] looks the credentials up for each
+    // host it reaches, so a redirect never carries this host's sign-in.
+    if (native case NetworkData(:final url)) {
+      final bytes = await _fetch(url);
       native = bytes == null ? null : BytesData(bytes: bytes);
     }
     if (native is FileData || native is BytesData) return native;

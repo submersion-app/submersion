@@ -17,6 +17,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_l
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_gear_ids_providers.dart';
@@ -27,6 +28,7 @@ import 'package:submersion/features/trips/presentation/providers/trip_providers.
 /// widget test's fake zone.
 final inventoryPhotoLoaderProvider = Provider<InventoryPhotoLoader>((ref) {
   final photos = ref.watch(gearPhotoRepositoryProvider);
+  final network = ref.watch(networkUrlResolverProvider);
   // Taken now, not read from [ref] at download time: a rebuild mid-export
   // disposes this ref, and the loader already handed out must keep working.
   // A store that fails to start is no store.
@@ -40,7 +42,7 @@ final inventoryPhotoLoaderProvider = Provider<InventoryPhotoLoader>((ref) {
     // The original, not the store's thumb: 512 px cannot show a serial label.
     remote: (item) async =>
         (await runtime)?.resolver.tryResolveRemote(item, thumbnail: false),
-    fetch: fetchInventoryPhoto,
+    fetch: (url) => fetchInventoryPhoto(network, url),
     stagingFile: () async => File(
       p.join(
         Directory.systemTemp.path,

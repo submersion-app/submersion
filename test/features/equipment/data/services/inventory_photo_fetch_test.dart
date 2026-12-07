@@ -6,8 +6,28 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/equipment/data/services/inventory_photo_fetch.dart';
+import 'package:submersion/features/media/data/services/network_credentials_service.dart';
+import 'package:submersion/features/media/data/services/network_url_resolver.dart';
 
 const _chunk = 1024 * 1024;
+
+/// Saved credentials per host, as the credentials service keeps them.
+class _Creds implements NetworkCredentialsService {
+  _Creds(this.byHost);
+
+  final Map<String, Map<String, String>> byHost;
+
+  @override
+  Future<Map<String, String>?> headersFor(Uri uri) async => byHost[uri.host];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+NetworkUrlResolver _resolver(
+  http.Client client, [
+  Map<String, Map<String, String>> creds = const {},
+]) => NetworkUrlResolver(client: client, credentials: _Creds(creds));
 
 /// A body of [chunks] one-MiB chunks that counts how many were read.
 ({Stream<List<int>> stream, int Function() read}) _body(int chunks) {
@@ -23,21 +43,57 @@ const _chunk = 1024 * 1024;
 }
 
 void main() {
-  test('a declared length over the cap is refused unread', () async {
+  final url = Uri.parse('https://example.com/reg.jpg');
+
+  test('a redirect to another host carries none of the first host\'s '
+      'credentials', () async {
+    final sent = <String, String?>{};
+    final client = MockClient((request) async {
+      sent[request.url.host] = request.headers['Authorization'];
+      return request.url.host == 'example.com'
+          ? http.Response('', 302, headers: {'location': 'https://cdn.test/r'})
+          : http.Response.bytes([1, 2, 3], 200);
+    });
+
+    final bytes = await fetchInventoryPhoto(
+      _resolver(client, {
+        'example.com': {'Authorization': 'Bearer t'},
+      }),
+      url,
+    );
+
+    expect(bytes, Uint8List.fromList([1, 2, 3]));
+    expect(sent, {'example.com': 'Bearer t', 'cdn.test': null});
+  });
+
+  test('returns the body, sent with the host\'s credentials', () async {
+    Map<String, String>? sent;
+    final client = MockClient((request) async {
+      sent = request.headers;
+      return http.Response.bytes([1, 2, 3], 200);
+    });
+
+    final bytes = await fetchInventoryPhoto(
+      _resolver(client, {
+        'example.com': {'Authorization': 'Bearer t'},
+      }),
+      url,
+    );
+
+    expect(bytes, Uint8List.fromList([1, 2, 3]));
+    expect(sent?['Authorization'], 'Bearer t');
+  });
+
+  test('a declared length over the cap is refused before its body', () async {
     final body = _body(60);
     final client = MockClient.streaming(
       (request, _) async =>
           http.StreamedResponse(body.stream, 200, contentLength: 60 * _chunk),
     );
 
-    final bytes = await fetchInventoryPhoto(
-      Uri.parse('https://example.com/huge.tif'),
-      const {},
-      client: client,
-    );
-
-    expect(bytes, isNull);
-    expect(body.read(), 0);
+    expect(await fetchInventoryPhoto(_resolver(client), url), isNull);
+    // Cancelling the body starts it, so its first chunk is all that runs.
+    expect(body.read(), lessThanOrEqualTo(1));
   });
 
   test('an undeclared body stops being read past the cap', () async {
@@ -46,13 +102,7 @@ void main() {
       (request, _) async => http.StreamedResponse(body.stream, 200),
     );
 
-    final bytes = await fetchInventoryPhoto(
-      Uri.parse('https://example.com/huge.tif'),
-      const {},
-      client: client,
-    );
-
-    expect(bytes, isNull);
+    expect(await fetchInventoryPhoto(_resolver(client), url), isNull);
     expect(body.read(), lessThan(60));
   });
 
@@ -63,9 +113,8 @@ void main() {
     final client = MockClient((_) async => http.Response('no', 403));
 
     await fetchInventoryPhoto(
+      _resolver(client),
       Uri.parse('https://photos.example.com/reg.jpg?k=s3cr3t'),
-      const {},
-      client: client,
     );
     await pumpEventQueue();
 
@@ -74,48 +123,18 @@ void main() {
     expect(messages.join('\n'), contains('photos.example.com'));
   });
 
-  final url = Uri.parse('https://example.com/reg.jpg');
-
-  test('returns the body of a successful response', () async {
-    Map<String, String>? sent;
-    final client = MockClient((request) async {
-      sent = request.headers;
-      return http.Response.bytes([1, 2, 3], 200);
-    });
-
-    final bytes = await fetchInventoryPhoto(url, const {
-      'Authorization': 'Bearer t',
-    }, client: client);
-
-    expect(bytes, Uint8List.fromList([1, 2, 3]));
-    expect(sent?['Authorization'], 'Bearer t');
-  });
-
   test('a failed response is no photo', () async {
     final client = MockClient((_) async => http.Response('gone', 404));
-    expect(await fetchInventoryPhoto(url, const {}, client: client), isNull);
+    expect(await fetchInventoryPhoto(_resolver(client), url), isNull);
   });
 
-  test('a body over the cap is no photo', () async {
-    final client = MockClient(
-      (_) async =>
-          http.Response.bytes(Uint8List(inventoryPhotoFetchMaxBytes + 1), 200),
-    );
-    expect(await fetchInventoryPhoto(url, const {}, client: client), isNull);
+  test('a refused sign-in is no photo', () async {
+    final client = MockClient((_) async => http.Response('', 401));
+    expect(await fetchInventoryPhoto(_resolver(client), url), isNull);
   });
 
   test('a network error is no photo', () async {
     final client = MockClient((_) async => throw http.ClientException('off'));
-    expect(await fetchInventoryPhoto(url, const {}, client: client), isNull);
-  });
-
-  test('without a client it makes and closes its own', () async {
-    // Nothing listens on port 1, so the request fails at once.
-    final bytes = await fetchInventoryPhoto(
-      Uri.parse('http://127.0.0.1:1/reg.jpg'),
-      const {},
-    );
-
-    expect(bytes, isNull);
+    expect(await fetchInventoryPhoto(_resolver(client), url), isNull);
   });
 }

@@ -2,6 +2,8 @@ import 'dart:ui' show Size;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
@@ -10,12 +12,15 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_r
 import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/data/services/network_credentials_service.dart';
+import 'package:submersion/features/media/data/services/network_url_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
@@ -78,6 +83,11 @@ class _Store implements MediaStoreResolver {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _NoCredentials implements NetworkCredentialsService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _ObjectStore implements MediaObjectStore {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -91,6 +101,12 @@ void main() {
         gearPhotoRepositoryProvider.overrideWithValue(_Photos()),
         mediaSourceResolverRegistryProvider.overrideWithValue(
           MediaSourceResolverRegistry({MediaSourceType.localFile: _NotHere()}),
+        ),
+        networkUrlResolverProvider.overrideWithValue(
+          NetworkUrlResolver(
+            client: MockClient((_) async => http.Response('', 404)),
+            credentials: _NoCredentials(),
+          ),
         ),
         mediaStoreRuntimeProvider.overrideWith(
           (ref) async => MediaStoreRuntime(
