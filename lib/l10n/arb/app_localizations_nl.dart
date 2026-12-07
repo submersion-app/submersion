@@ -40904,12 +40904,61 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Duur (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate =>
-      'Geconfigureerde snelheid gebruiken';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Afdalen met $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Reizen met de geconfigureerde snelheid, de rest van de duur als hangtijd';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Opstijgen met $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Resterende tijd op $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Afdaling $from → $to met $rate ($travel min), daarna $hold min op $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Opstijging $from → $to met $rate ($travel min), daarna $hold min op $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Afdaling $from → $to met $rate duurt $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Opstijging $from → $to met $rate duurt $travel min';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Segment bewerken';

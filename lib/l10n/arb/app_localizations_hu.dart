@@ -40944,12 +40944,61 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Időtartam (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate =>
-      'Beállított sebesség használata';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Süllyedés $rate sebességgel';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Utazás a beállított sebességgel, a fennmaradó idő tartózkodási időként';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Emelkedés $rate sebességgel';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Hátralévő idő $depth mélységben';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Süllyedés $from -> $to, $rate ($travel perc), utána $hold perc $to mélységben';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Emelkedés $from -> $to, $rate ($travel perc), utána $hold perc $to mélységben';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Süllyedés $from -> $to, $rate: $travel perc';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Emelkedés $from -> $to, $rate: $travel perc';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Szegmens szerkesztése';

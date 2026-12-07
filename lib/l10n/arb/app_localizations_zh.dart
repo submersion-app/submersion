@@ -38678,10 +38678,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => '时长 (分钟)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => '使用设定速率';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return '以 $rate 下降';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint => '以设定速率移动，剩余时间作为停留时间';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return '以 $rate 上升';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return '剩余时间停留在 $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '下降 $from → $to，$rate（$travel 分钟），然后在 $to 停留 $hold 分钟';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '上升 $from → $to，$rate（$travel 分钟），然后在 $to 停留 $hold 分钟';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '下降 $from → $to，$rate，需 $travel 分钟';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '上升 $from → $to，$rate，需 $travel 分钟';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => '编辑段落';

@@ -39366,11 +39366,61 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => '時間（分）';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => '設定した速度を使用';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return '$rateで潜降';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      '設定した速度で移動し、残りの時間を滞在時間とします';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return '$rateで浮上';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return '残り時間は$depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '潜降$from → $to（$rate、$travel分）、その後$toで$hold分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '浮上$from → $to（$rate、$travel分）、その後$toで$hold分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '潜降$from → $to（$rate）は$travel分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '浮上$from → $to（$rate）は$travel分';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'セグメントを編集';

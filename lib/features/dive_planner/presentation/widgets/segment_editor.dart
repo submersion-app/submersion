@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -40,6 +41,12 @@ class SegmentEditor extends ConsumerStatefulWidget {
   /// name, and the segment is saved on it (#3220).
   final bool tankLocked;
 
+  /// The plan's resolved descent and ascent rates in m/min: the ones
+  /// `expandRateSplitSegments` flies a rate-split leg at, so the checkbox
+  /// and the summary line name the same rate the profile uses (#5424).
+  final double descentRate;
+  final double ascentRate;
+
   /// Callback when segment is saved.
   final ValueChanged<PlanSegment> onSave;
 
@@ -47,6 +54,8 @@ class SegmentEditor extends ConsumerStatefulWidget {
     super.key,
     this.segment,
     this.startDepth = 0,
+    required this.descentRate,
+    required this.ascentRate,
     required this.availableTanks,
     this.tankLocked = false,
     required this.onSave,
@@ -69,6 +78,12 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   /// across the depth change (#3264). The segment itself is unaffected --
   /// one entry in the list, the same authored duration either way.
   late bool _splitAtConfiguredRate;
+
+  /// Whether the diver has typed in the depth or duration field. Until
+  /// then the segment's own values stand, not the rounded ones the fields
+  /// show (#5431).
+  bool _depthEdited = false;
+  bool _durationEdited = false;
 
   @override
   void initState() {
@@ -114,18 +129,6 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     NumberBlank() || NumberInvalid() => 0,
   };
 
-  /// A field's value for saving. Blank is 0 (a surface target, or an
-  /// instantaneous leg), as before; unreadable text never gets here because
-  /// [_save] validates first.
-  double _savedValue(
-    TextEditingController controller, {
-    bool integer = false,
-  }) => switch (readNumber(controller.text, integer: integer)) {
-    NumberValue(:final value) => value,
-    NumberBlank() => 0,
-    NumberInvalid() => 0, // unreachable: validate() blocked the save
-  };
-
   @override
   void dispose() {
     _depthController.dispose();
@@ -150,98 +153,106 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
             ? context.l10n.divePlanner_segmentEditor_addTitle
             : context.l10n.divePlanner_segmentEditor_editTitle,
       ),
-      content: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // What the numbers below add up to. Shown rather than asked, so
-              // the inference is visible instead of magic.
-              _DerivedPhaseLine(summary: _phaseSummary(units)),
-              const SizedBox(height: 16),
+      // A fixed width, so the summary line wraps rather than widening the
+      // dialog: the split summary is far longer than the average one, and
+      // ticking the box used to make the whole dialog jump (#5424). Narrow
+      // screens still clamp it to what fits.
+      content: SizedBox(
+        width: 400,
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // What the numbers below add up to. Shown rather than asked, so
+                // the inference is visible instead of magic.
+                _DerivedPhaseLine(summary: _phaseSummary(units)),
+                const SizedBox(height: 16),
 
-              // Target depth
-              NumberField(
-                controller: _depthController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.divePlanner_segmentEditor_depth(
-                    units.depthSymbol,
-                  ),
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 16),
-
-              // Duration input
-              NumberField(
-                controller: _durationController,
-                integer: true,
-                decoration: InputDecoration(
-                  labelText: context.l10n.divePlanner_segmentEditor_duration,
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-
-              // Only meaningful when this segment actually changes depth --
-              // a level leg has no travel portion for a rate to govern.
-              if (units.depthToMeters(_summaryValue(_depthController)) !=
-                  widget.startDepth)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: _splitAtConfiguredRate,
-                  title: Text(
-                    context.l10n.divePlanner_segmentEditor_splitAtRate,
-                  ),
-                  subtitle: Text(
-                    context.l10n.divePlanner_segmentEditor_splitAtRateHint,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  onChanged: (value) {
-                    setState(() => _splitAtConfiguredRate = value ?? false);
-                  },
-                ),
-              const SizedBox(height: 16),
-
-              // Tank selection -- or, with one tank the segment can
-              // breathe, just that tank's name.
-              if (widget.tankLocked)
-                InputDecorator(
+                // Target depth
+                NumberField(
+                  controller: _depthController,
                   decoration: InputDecoration(
-                    labelText: context.l10n.divePlanner_segmentEditor_tankGas,
-                  ),
-                  child: Text(
-                    widget.availableTanks.first.name ??
-                        widget.availableTanks.first.gasMix.name,
-                  ),
-                )
-              else
-                InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: context.l10n.divePlanner_segmentEditor_tankGas,
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _selectedTankId,
-                      isExpanded: true,
-                      isDense: true,
-                      items: widget.availableTanks.map((tank) {
-                        return DropdownMenuItem(
-                          value: tank.id,
-                          child: Text(tank.name ?? tank.gasMix.name),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _selectedTankId = value);
-                        }
-                      },
+                    labelText: context.l10n.divePlanner_segmentEditor_depth(
+                      units.depthSymbol,
                     ),
                   ),
+                  onChanged: (_) => setState(() => _depthEdited = true),
                 ),
-            ],
+                const SizedBox(height: 16),
+
+                // Duration input
+                NumberField(
+                  controller: _durationController,
+                  integer: true,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.divePlanner_segmentEditor_duration,
+                  ),
+                  onChanged: (_) => setState(() => _durationEdited = true),
+                ),
+
+                // Only meaningful when this segment actually changes depth --
+                // a level leg has no travel portion for a rate to govern.
+                if (_targetMeters(units) != widget.startDepth)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _splitAtConfiguredRate,
+                    // Names the direction and the rate itself, and where the
+                    // time the travel leaves over is spent (#5424).
+                    title: Text(_splitTitle(units)),
+                    subtitle: Text(
+                      context.l10n.divePlanner_segmentEditor_splitRemainder(
+                        units.formatDepth(_targetMeters(units), decimals: 0),
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    onChanged: (value) {
+                      setState(() => _splitAtConfiguredRate = value ?? false);
+                    },
+                  ),
+                const SizedBox(height: 16),
+
+                // Tank selection -- or, with one tank the segment can
+                // breathe, just that tank's name.
+                if (widget.tankLocked)
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: context.l10n.divePlanner_segmentEditor_tankGas,
+                    ),
+                    child: Text(
+                      widget.availableTanks.first.name ??
+                          widget.availableTanks.first.gasMix.name,
+                    ),
+                  )
+                else
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: context.l10n.divePlanner_segmentEditor_tankGas,
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedTankId,
+                        isExpanded: true,
+                        isDense: true,
+                        items: widget.availableTanks.map((tank) {
+                          return DropdownMenuItem(
+                            value: tank.id,
+                            child: Text(tank.name ?? tank.gasMix.name),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _selectedTankId = value);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -265,24 +276,70 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
   /// makes that call, not this dialog.
   String _phaseSummary(UnitFormatter units) {
     final l10n = context.l10n;
-    final targetUserUnits = _summaryValue(_depthController);
-    final targetMeters = units.depthToMeters(targetUserUnits);
-    final durationMinutes = _summaryValue(
-      _durationController,
-      integer: true,
-    ).toInt();
-    final startDisplay = units.formatDepth(widget.startDepth, decimals: 0);
-    final targetDisplay = units.formatDepth(targetMeters, decimals: 0);
+    final targetMeters = _targetMeters(units);
+    final durationSeconds = _durationSeconds();
+    final decimals = _summaryDepthDecimals(units, targetMeters);
+    final startDisplay = units.formatDepth(
+      widget.startDepth,
+      decimals: decimals,
+    );
+    final targetDisplay = units.formatDepth(targetMeters, decimals: decimals);
 
     if (targetMeters == widget.startDepth) {
       return l10n.divePlanner_segmentEditor_derivedLevel(targetDisplay);
     }
 
+    final descending = targetMeters > widget.startDepth;
+    final rate = _configuredRate(descending: descending);
+    // Checked, the leg is flown the way expandRateSplitSegments flies it:
+    // travel at the configured rate, then a hold for whatever time is left,
+    // or the travel alone, stretched, when the duration is too short for it.
+    if (_splitAtConfiguredRate && rate > 0) {
+      final travelSeconds = PlanSegment.travelSeconds(
+        metres: targetMeters - widget.startDepth,
+        ratePerMinute: rate,
+      );
+      final holdSeconds = durationSeconds - travelSeconds;
+      final rateText = _formatRate(units, rate);
+      final travel = formatMinutesSeconds(travelSeconds);
+      if (holdSeconds <= 0) {
+        return descending
+            ? l10n.divePlanner_segmentEditor_derivedDescentTravelOnly(
+                startDisplay,
+                targetDisplay,
+                rateText,
+                travel,
+              )
+            : l10n.divePlanner_segmentEditor_derivedAscentTravelOnly(
+                startDisplay,
+                targetDisplay,
+                rateText,
+                travel,
+              );
+      }
+      final hold = formatMinutesSeconds(holdSeconds);
+      return descending
+          ? l10n.divePlanner_segmentEditor_derivedDescentSplit(
+              startDisplay,
+              targetDisplay,
+              rateText,
+              travel,
+              hold,
+            )
+          : l10n.divePlanner_segmentEditor_derivedAscentSplit(
+              startDisplay,
+              targetDisplay,
+              rateText,
+              travel,
+              hold,
+            );
+    }
+
     // A rate needs a duration to divide by; without one the leg is an
     // instantaneous depth change and only its direction is known.
-    final rateDisplay = durationMinutes > 0
+    final rateDisplay = durationSeconds > 0
         ? units.formatDepthRate(
-            (targetMeters - widget.startDepth).abs() / durationMinutes,
+            (targetMeters - widget.startDepth).abs() / (durationSeconds / 60),
             decimals: 1,
           )
         : null;
@@ -311,6 +368,81 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
           );
   }
 
+  /// The target depth in meters (#5431).
+  ///
+  /// The field shows a whole number in the diver's unit, so reading it back
+  /// would move an untouched 23.4 m to 23 m, or an imperial 60 m to 60.05 m.
+  /// Until the diver edits the field, the segment's own depth stands.
+  /// Typed as a whole number, a value that is exactly how the segment's own
+  /// depth or the start depth is shown means that exact depth, so typing
+  /// the shown value back changes nothing and a level leg stays level in
+  /// any unit. A typed decimal ("23.0") is taken as typed, and a blank field
+  /// is the surface, as it always was.
+  double _targetMeters(UnitFormatter units) {
+    final own = widget.segment?.targetDepth ?? widget.startDepth;
+    if (!_depthEdited) return own;
+    final text = _depthController.text;
+    final typed = switch (readNumber(text)) {
+      NumberValue(:final value) => value,
+      // Blank is the surface; unreadable text shows its own error and
+      // never gets saved, so 0 only feeds the summary meanwhile.
+      NumberBlank() || NumberInvalid() => null,
+    };
+    if (typed == null) return 0;
+    if (!typedDecimalSeparator(text)) {
+      for (final exact in [own, widget.startDepth]) {
+        if (typed == units.convertDepth(exact).roundToDouble()) return exact;
+      }
+    }
+    return units.depthToMeters(typed);
+  }
+
+  /// The duration in seconds (#5431): the segment's own, to the second,
+  /// until the diver changes the minutes the field shows. A logged dive
+  /// taken into the planner or a DPV mission carries seconds the field
+  /// cannot show, and typing the shown minutes back keeps them.
+  int _durationSeconds() {
+    final segment = widget.segment;
+    final minutes = _summaryValue(_durationController, integer: true).toInt();
+    if (segment != null &&
+        (!_durationEdited || minutes == segment.durationSeconds ~/ 60)) {
+      return segment.durationSeconds;
+    }
+    return minutes * 60;
+  }
+
+  /// Decimals for the summary's depths: none, unless the start and the
+  /// target differ by less than one shown unit, which would otherwise read
+  /// "Descent 23m → 23m".
+  int _summaryDepthDecimals(UnitFormatter units, double targetMeters) {
+    if (targetMeters == widget.startDepth) return 0;
+    final start = units.formatDepth(widget.startDepth, decimals: 0);
+    final target = units.formatDepth(targetMeters, decimals: 0);
+    return start == target ? 1 : 0;
+  }
+
+  /// The rate a rate-split leg in this direction is flown at, in m/min.
+  double _configuredRate({required bool descending}) =>
+      descending ? widget.descentRate : widget.ascentRate;
+
+  /// "Descend at 18m/min" or "Ascend at 9m/min", by the leg's direction.
+  String _splitTitle(UnitFormatter units) {
+    final descending = _targetMeters(units) > widget.startDepth;
+    final rate = _formatRate(units, _configuredRate(descending: descending));
+    return descending
+        ? context.l10n.divePlanner_segmentEditor_splitDescendAt(rate)
+        : context.l10n.divePlanner_segmentEditor_splitAscendAt(rate);
+  }
+
+  /// A configured rate in the diver's units: whole when it is whole in
+  /// those units ("18m/min"), one decimal otherwise ("4.5m/min",
+  /// "29.5ft/min").
+  String _formatRate(UnitFormatter units, double metersPerMin) {
+    final shown = units.convertDepth(metersPerMin);
+    final whole = (shown - shown.roundToDouble()).abs() < 0.05;
+    return units.formatDepthRate(metersPerMin, decimals: whole ? 0 : 1);
+  }
+
   /// Convert controller values from meters to user's preferred units.
   void _convertControllersToUserUnits(UnitFormatter units) {
     // The seed is always readable; it came from formatDecimalForInput.
@@ -329,18 +461,14 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
       (t) => t.id == _selectedTankId,
     );
 
-    // Parse values in user's units and convert to meters for storage
-    final depthUserUnits = _savedValue(_depthController);
-    final durationMinutes = _savedValue(
-      _durationController,
-      integer: true,
-    ).toInt();
-
+    // validate() has passed, so a field reads as its number or, blank, as 0
+    // (a surface target, or an instantaneous leg). An untouched field keeps
+    // the segment's exact value rather than the rounded one it shows (#5431).
     final existing = widget.segment;
     final segment = PlanSegment(
       id: existing?.id ?? _uuid.v4(),
-      targetDepth: units.depthToMeters(depthUserUnits),
-      durationSeconds: durationMinutes * 60,
+      targetDepth: _targetMeters(units),
+      durationSeconds: _durationSeconds(),
       tankId: _selectedTankId,
       gasMix: selectedTank.gasMix,
       // Carried through rather than dropped: the old editor rebuilt the

@@ -89,6 +89,14 @@ planner shows whether each one is a descent, a level stretch or an ascent, and
 you can drag segments into a new order. You only describe the part of the dive
 you choose; the ascent and the decompression stops are always computed.
 
+A segment that changes depth spreads that change over its whole duration. To
+travel at your plan's rate instead, tick **Descend at …** (or **Ascend at …**)
+in the segment editor: the rate it names is the plan's descent or ascent rate,
+and the rest of the duration is spent at the target depth. The line at the top
+of the editor shows the split, for example *Descent 0m → 60m at 22m/min
+(2:44 min), then 26:16 min at 60m*. A duration too short for the travel is
+stretched to the travel time.
+
 You can also edit on the chart: drag a point to move it, double-tap to add one,
 and right-click (or long press) for a gas menu. With a point selected, the arrow
 keys change its depth (up and down) or its time by a minute (left and right),

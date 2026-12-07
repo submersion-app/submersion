@@ -217,10 +217,15 @@ class SegmentList extends ConsumerWidget {
         : planState.segments.last.targetDepth;
 
     final tanks = _breathableTanks(planState);
+    // The rates the list's own durations and the profile fly a rate-split
+    // leg at, so the editor names the same ones (#5424).
+    final config = ref.read(resolvedPlanEngineConfigProvider);
     showDialog(
       context: context,
       builder: (context) => SegmentEditor(
         startDepth: startDepth,
+        descentRate: config.descentRate,
+        ascentRate: config.ascentRate,
         availableTanks: tanks,
         tankLocked: _tankLocked(planState, tanks),
         onSave: (segment) {
@@ -268,11 +273,14 @@ class SegmentList extends ConsumerWidget {
         : 0.0;
 
     final tanks = _breathableTanks(planState, segment: segment);
+    final config = ref.read(resolvedPlanEngineConfigProvider);
     showDialog(
       context: context,
       builder: (context) => SegmentEditor(
         segment: segment,
         startDepth: startDepth,
+        descentRate: config.descentRate,
+        ascentRate: config.ascentRate,
         availableTanks: tanks,
         tankLocked: _tankLocked(planState, tanks),
         onSave: (updated) {
