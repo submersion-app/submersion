@@ -77,10 +77,11 @@ void main() {
   testWidgets('the header editor offers the cover controls (issue #2023)', (
     tester,
   ) async {
-    await pumpTripPage(tester, trip: redSea);
+    // With a cover held, the controls offer Remove and Choose.
+    await pumpTripPage(tester, trip: redSea.copyWith(coverMediaId: 'm1'));
     await openHeader(tester);
     expect(find.text(l.media_cover_choose), findsOneWidget);
-    expect(find.text(l.media_cover_remove), findsNothing);
+    expect(find.text(l.media_cover_remove), findsOneWidget);
   });
 
   group('values', () {

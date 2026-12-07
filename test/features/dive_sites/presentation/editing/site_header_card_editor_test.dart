@@ -321,6 +321,23 @@ void main() {
       expect(find.byType(CoverBand), findsOneWidget);
     });
 
+    testWidgets('a site with no photos offers no cover controls', (
+      tester,
+    ) async {
+      await pumpSiteEditor(
+        tester,
+        site,
+        (session) => SiteHeaderCardEditor(session: session),
+        overrides: [
+          mediaResolverOverride(),
+          coverCandidatesProvider.overrideWith((ref, key) async => const []),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l.media_cover_choose), findsNothing);
+      expect(find.byType(CoverEditActions), findsNothing);
+    });
+
     testWidgets('Remove clears the held cover', (tester) async {
       final h = await pumpSiteEditor(
         tester,

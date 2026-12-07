@@ -138,14 +138,17 @@ void main() {
   ) async {
     await pumpEditor(tester, Dive(id: 'd1', dateTime: DateTime.utc(2026, 5)));
     final l10n = l10nOf(tester);
-    expect(find.text(l10n.media_cover_choose), findsOneWidget);
+    // No photos to choose from: nothing to offer.
+    expect(find.text(l10n.media_cover_choose), findsNothing);
     expect(find.text(l10n.media_cover_remove), findsNothing);
 
     await pumpEditor(
       tester,
       Dive(id: 'd1', dateTime: DateTime.utc(2026, 5), coverMediaId: 'm1'),
     );
+    // A cover held: it can be removed, or another chosen.
     expect(find.text(l10n.media_cover_remove), findsOneWidget);
+    expect(find.text(l10n.media_cover_choose), findsOneWidget);
   });
 
   testWidgets('rows show in the order of the hero', (tester) async {

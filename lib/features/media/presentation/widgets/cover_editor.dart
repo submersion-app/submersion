@@ -56,7 +56,8 @@ class HeaderCoverBand extends StatelessWidget {
 
 /// The cover controls of an unlocked header card (issue #2023): the held
 /// cover's band, Choose and Remove. Holds the choice in [session] until
-/// Save. Nothing for a record not saved yet, which has no photos to choose.
+/// Save. Nothing for a record not saved yet, or one with no photo to
+/// choose and no cover held.
 class CoverEditor<T> extends ConsumerWidget {
   const CoverEditor({
     super.key,
@@ -78,6 +79,14 @@ class CoverEditor<T> extends ConsumerWidget {
       listenable: session,
       builder: (context, _) {
         final id = session.valueOf(field);
+        // A record with no photo to choose offers nothing, unless it holds
+        // a cover to remove; nothing either while the photos are read.
+        final candidates = ref
+            .watch(coverCandidatesProvider((owner: owner, ownerId: ownerId)))
+            .value;
+        if (id == null && (candidates == null || candidates.isEmpty)) {
+          return const SizedBox.shrink();
+        }
         final item = id == null
             ? null
             : ref
