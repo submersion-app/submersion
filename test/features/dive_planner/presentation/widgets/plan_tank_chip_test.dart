@@ -135,10 +135,13 @@ void main() {
     await tester.pumpWidget(_loopChips(fontFamily: family));
     expect(tester.takeException(), isNull);
     // The label, not the chip: the chip keeps a 48 px tap target either way.
-    final oxygenLabel = find.ancestor(
-      of: find.textContaining('O₂ Supply'),
-      matching: find.byType(Column),
-    );
+    // Nearest first: the label's own Column, not any above it.
+    final oxygenLabel = find
+        .ancestor(
+          of: find.textContaining('O₂ Supply'),
+          matching: find.byType(Column),
+        )
+        .first;
     final heightBefore = tester.getSize(oxygenLabel).height;
 
     await tester.runAsync(
