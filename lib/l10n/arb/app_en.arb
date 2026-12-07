@@ -17955,6 +17955,14 @@
   "settings_conflict_field_visibilityScaleExcellentM": "Excellent visibility from",
   "settings_conflict_field_visibilityScaleGoodM": "Good visibility from",
   "settings_conflict_field_visibilityScaleModerateM": "Moderate visibility from",
+  "settings_conflict_field_visibilityScaleFreshPreset": "Fresh water visibility scale",
+  "settings_conflict_field_visibilityScaleBrackishPreset": "Brackish visibility scale",
+  "settings_conflict_field_visibilityScaleFreshExcellentM": "Fresh water: Excellent visibility from",
+  "settings_conflict_field_visibilityScaleFreshGoodM": "Fresh water: Good visibility from",
+  "settings_conflict_field_visibilityScaleFreshModerateM": "Fresh water: Moderate visibility from",
+  "settings_conflict_field_visibilityScaleBrackishExcellentM": "Brackish water: Excellent visibility from",
+  "settings_conflict_field_visibilityScaleBrackishGoodM": "Brackish water: Good visibility from",
+  "settings_conflict_field_visibilityScaleBrackishModerateM": "Brackish water: Moderate visibility from",
   "settings_conflict_field_volume": "Volume",
   "settings_conflict_field_volumeL": "Volume",
   "settings_conflict_field_ratedCapacityCuft": "Rated capacity",
@@ -30294,6 +30302,7 @@
     }
   },
   "settings_visibilityScale_customUnset": "Set your own distances",
+  "settings_visibilityScale_sameAsSalt": "Same as salt",
   "settings_visibilityScale_customHelp": "Enter the shortest distance that still counts for each label.",
   "insights_conditions_visibility_legacySuffix": "{band} (logged before measurement)",
   "@insights_conditions_visibility_legacySuffix": {
