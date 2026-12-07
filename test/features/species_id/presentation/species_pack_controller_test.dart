@@ -80,8 +80,13 @@ class _Store extends SpeciesPackStore {
   final heldAtInstall = <bool>[];
   final heldAtRemoval = <bool>[];
 
+  Object? installedFailure;
+
   @override
-  Future<InstalledPack?> installed() async => current;
+  Future<InstalledPack?> installed() async {
+    if (installedFailure != null) throw installedFailure!;
+    return current;
+  }
 
   @override
   Future<InstalledPack> install(SpeciesPackManifest manifest) async {
@@ -796,6 +801,13 @@ void main() {
         );
       },
     );
+
+    test('never throws when the pack cannot be read', () async {
+      store.installedFailure = const FileSystemException('disk');
+      await controller().checkInBackground(now: () => morning);
+      expect(fetches, 0);
+      expect(prefs.getInt(SettingsKeys.speciesPackLastCheck), isNull);
+    });
 
     test('a check that read nothing is not remembered', () async {
       await installPack();

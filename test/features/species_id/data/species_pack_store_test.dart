@@ -288,7 +288,7 @@ void main() {
     });
 
     test('are none without a names file, or with a broken one', () async {
-      final manifest = _manifest('2026.11.1');
+      final manifest = _withNames('2026.11.1');
       await stage(manifest);
       final pack = await store.install(manifest);
       expect(await store.readNames(pack), PackNames.empty);

@@ -14,6 +14,7 @@ import 'package:submersion/features/species_id/data/camera/camera_frame_jpeg.dar
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/live_naming_controller.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -305,6 +306,44 @@ void main() {
 
     expect(find.text('Walhai?'), findsOneWidget);
     expect(find.text('Whale Shark?'), findsNothing);
+  });
+
+  // Issue #5448: a species outside the catalogue in the pack's name for
+  // the diver's language.
+  testWidgets('a pack species is labelled with the pack\'s name', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SizedBox(
+          width: 300,
+          height: 400,
+          child: LiveLabelOverlay(
+            names: PackNames({
+              1: {'de': 'Falscher Clownfisch'},
+            }),
+            labels: LiveLabels.boxes([
+              LiveBox(
+                box: IdentificationBox(x: 0.1, y: 0.1, width: 0.3, height: 0.2),
+                candidate: PackCandidate(
+                  gbifKey: 1,
+                  scientificName: 'Amphiprion ocellaris',
+                  commonName: 'Clownfish',
+                  category: SpeciesCategory.fish,
+                ),
+                track: 0,
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Falscher Clownfisch?'), findsOneWidget);
   });
 
   test('only Android keeps frames coming while recording', () {
