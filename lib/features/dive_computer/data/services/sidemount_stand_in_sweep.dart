@@ -25,7 +25,11 @@ typedef _TankWrite = ({
 ///
 /// A cylinder is this computer's when it names it, or names none on a dive
 /// the computer is primary for; its transmitter slot is its source index, or
-/// its order on a row from before v200. Planned dives are left out. A gas
+/// its order on a row from before v200. A row a reassignment left without a
+/// parsed tank, and a cylinder the diver added on a dive whose computer rows
+/// are attributed, are not the computer's. Planned dives are left out, and
+/// so are cylinders another computer owns that this one also logged
+/// (`shared_computer_ids`): their source index is the other computer's. A gas
 /// marked as set by hand stays, and so does a role the diver chose: only a
 /// role the setting wrote, or the importer's O2 guess, is replaced.
 class SidemountStandInSweep {
@@ -52,66 +56,88 @@ class SidemountStandInSweep {
   /// Applies the setting to the computer's dives and returns how many
   /// changed.
   Future<int> apply(String computerId, StandInSetting setting) async {
-    final changed = <String>[];
+    var changed = const <String>[];
     await ChangeLogScope.run(
       db,
       source: ChangeLogSource.manual,
       label: ChangeLogLabels.sidemountStandIn,
       body: () => db.transaction(() async {
-        final plan = await _plan(computerId, setting);
-        final now = DateTime.now().millisecondsSinceEpoch;
-        for (final MapEntry(key: diveId, value: writes) in plan.entries) {
-          for (final w in writes) {
-            await (db.update(
-              db.diveTanks,
-            )..where((t) => t.id.equals(w.tankId))).write(
-              DiveTanksCompanion(
-                o2Percent: w.mix == null
-                    ? const Value.absent()
-                    : Value(w.mix!.o2),
-                hePercent: w.mix == null
-                    ? const Value.absent()
-                    : Value(w.mix!.he),
-                tankRole: w.role == null
-                    ? const Value.absent()
-                    : Value(w.role!.name),
-                roleSource: w.role == null
-                    ? const Value.absent()
-                    : Value(TankRoleSource.sidemountStandIn.name),
-                hlc: Value(await _sync.issueRowClock()),
-              ),
-            );
-            await _sync.markRecordPending(
-              entityType: 'diveTanks',
-              recordId: w.tankId,
-              localUpdatedAt: now,
-            );
-          }
-          await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
-            DivesCompanion(updatedAt: Value(now)),
-          );
-          await _sync.markRecordPending(
-            entityType: 'dives',
-            recordId: diveId,
-            localUpdatedAt: now,
-          );
-          changed.add(diveId);
-        }
+        changed = await _write(await _plan(computerId, setting));
       }),
     );
-    if (changed.isNotEmpty) {
-      SyncEventBus.notifyLocalChange();
-      _afterDiveWrites(changed);
-    }
+    _announce(changed);
     return changed.length;
+  }
+
+  /// Applies the setting to the one dive [diveId], inside the caller's
+  /// History entry (a download onto a dive already in the log), answering
+  /// whether it changed.
+  Future<bool> applyToDive(
+    String computerId,
+    String diveId,
+    StandInSetting setting,
+  ) async {
+    final changed = await db.transaction(
+      () async => _write(await _plan(computerId, setting, diveId: diveId)),
+    );
+    _announce(changed);
+    return changed.isNotEmpty;
+  }
+
+  void _announce(List<String> changed) {
+    if (changed.isEmpty) return;
+    SyncEventBus.notifyLocalChange();
+    _afterDiveWrites(changed);
+  }
+
+  /// Writes [plan], stamping each cylinder and dive for sync, and returns
+  /// the dives it changed.
+  Future<List<String>> _write(Map<String, List<_TankWrite>> plan) async {
+    final changed = <String>[];
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final MapEntry(key: diveId, value: writes) in plan.entries) {
+      for (final w in writes) {
+        await (db.update(
+          db.diveTanks,
+        )..where((t) => t.id.equals(w.tankId))).write(
+          DiveTanksCompanion(
+            o2Percent: w.mix == null ? const Value.absent() : Value(w.mix!.o2),
+            hePercent: w.mix == null ? const Value.absent() : Value(w.mix!.he),
+            tankRole: w.role == null
+                ? const Value.absent()
+                : Value(w.role!.name),
+            roleSource: w.role == null
+                ? const Value.absent()
+                : Value(TankRoleSource.sidemountStandIn.name),
+            hlc: Value(await _sync.issueRowClock()),
+          ),
+        );
+        await _sync.markRecordPending(
+          entityType: 'diveTanks',
+          recordId: w.tankId,
+          localUpdatedAt: now,
+        );
+      }
+      await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
+        DivesCompanion(updatedAt: Value(now)),
+      );
+      await _sync.markRecordPending(
+        entityType: 'dives',
+        recordId: diveId,
+        localUpdatedAt: now,
+      );
+      changed.add(diveId);
+    }
+    return changed;
   }
 
   /// The writes per dive, for each of the computer's dives with at least
   /// one.
   Future<Map<String, List<_TankWrite>>> _plan(
     String computerId,
-    StandInSetting setting,
-  ) async {
+    StandInSetting setting, {
+    String? diveId,
+  }) async {
     final rows = await db
         .customSelect(
           'SELECT t.id, t.dive_id, t.o2_percent, t.he_percent, t.tank_role, '
@@ -121,8 +147,20 @@ class SidemountStandInSweep {
           'WHERE s.tank_id = t.id) AS has_series '
           'FROM dive_tanks t JOIN dives d ON d.id = t.dive_id '
           'WHERE (t.computer_id = ?1 OR (t.computer_id IS NULL AND '
-          'd.computer_id = ?1)) AND d.is_planned = 0',
-          variables: [Variable.withString(computerId)],
+          'd.computer_id = ?1)) AND d.is_planned = 0 '
+          // A row a reassignment left without a parsed tank.
+          'AND COALESCE(t.source_tank_index, 0) != -1 '
+          // A cylinder the diver added on a dive whose computer rows are
+          // attributed: no computer and no source. On a dive from before
+          // either was tracked, every row looks like that and all count.
+          'AND NOT (t.computer_id IS NULL AND t.source_tank_index IS NULL '
+          'AND EXISTS (SELECT 1 FROM dive_tanks o WHERE o.dive_id = t.dive_id '
+          'AND o.computer_id IS NOT NULL)) '
+          'AND (?2 IS NULL OR t.dive_id = ?2)',
+          variables: [
+            Variable.withString(computerId),
+            Variable<String>(diveId),
+          ],
           readsFrom: {db.diveTanks, db.dives, db.tankPressureSeries},
         )
         .get();
@@ -164,8 +202,11 @@ class SidemountStandInSweep {
           t.read<String?>('hand_set_fields'),
         ).contains(CylinderHandSetField.gasMix.name);
         final mixChanges = o2 != change.o2 || he != change.he;
+        // As on download and re-parse, the setting outranks a role read
+        // off the transmitter's name.
         final roleIsComputers =
             source == TankRoleSource.sidemountStandIn.name ||
+            source == TankRoleSource.transmitterName.name ||
             (source == null && role == openCircuitGasRole(o2));
         final roleChanges =
             roleIsComputers &&

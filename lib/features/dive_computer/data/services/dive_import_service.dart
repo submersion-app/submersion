@@ -265,6 +265,16 @@ typedef DefaultTankPresetLoader =
 /// Loads the transmitter registry of the diver a dive is imported for (null
 /// for the active diver), at import time so an entry saved a moment ago
 /// applies to the next download (issue #2050).
+/// Fixes the stored cylinders of the dive [diveId] with the computer
+/// [computerId]'s sidemount stand-in [setting] (issue #5484), after a
+/// download onto a dive already in the log has linked their switches.
+typedef StandInStoredFix =
+    Future<void> Function(
+      String computerId,
+      String diveId,
+      StandInSetting setting,
+    );
+
 typedef ImportTransmitterMatcherLoader =
     Future<TransmitterMatcher> Function(String? diverId);
 
@@ -297,6 +307,7 @@ class DiveImportService {
   final OmitUnusedOcGasesLoader? _omitUnusedOcGasesForImports;
   final TrimTankPressureAtSurfacingLoader? _trimAtSurfacingForImports;
   final ImportTripResolver? _tripForImports;
+  final StandInStoredFix? _standInStoredFix;
   final Set<String> _unmatchedSerials = {};
   static final _log = LoggerService.forClass(DiveImportService);
 
@@ -309,6 +320,7 @@ class DiveImportService {
     OmitUnusedOcGasesLoader? omitUnusedOcGasesForImports,
     TrimTankPressureAtSurfacingLoader? trimTankPressureAtSurfacingForImports,
     ImportTripResolver? tripForImports,
+    StandInStoredFix? standInStoredFix,
   }) : _repository = repository,
        _diveRepository = diveRepository,
        _parser = parser ?? const DiveParser(),
@@ -316,7 +328,8 @@ class DiveImportService {
        _transmitterMatcherForImports = transmitterMatcherForImports,
        _omitUnusedOcGasesForImports = omitUnusedOcGasesForImports,
        _trimAtSurfacingForImports = trimTankPressureAtSurfacingForImports,
-       _tripForImports = tripForImports;
+       _tripForImports = tripForImports,
+       _standInStoredFix = standInStoredFix;
 
   /// Serials seen on tanks imported through this service that matched no
   /// registry entry. Accumulated across the per-dive entry points so the
@@ -1110,11 +1123,8 @@ class DiveImportService {
     // The stored cylinders stay as they are (#2517); a cylinder this
     // download adds arrives as a sidemount pair's, and the switches link by
     // slot where the pair shares its gas (issue #5484).
-    tanks = applySidemountStandIn(
-      tanks,
-      await _loadStandInSetting(computerId),
-      mode: dive.diveMode,
-    );
+    final standIn = await _loadStandInSetting(computerId);
+    tanks = applySidemountStandIn(tanks, standIn, mode: dive.diveMode);
 
     // Re-import using the existing dive's start time so that importProfile
     // matches it back to the same dive row.
@@ -1164,6 +1174,11 @@ class DiveImportService {
       addMissingTanks: true,
       trimTankPressureAtSurfacing: trimTankPressureAtSurfacing,
     );
+    // The stored cylinders, now their switches are linked by slot.
+    final storedFix = _standInStoredFix;
+    if (standIn != null && storedFix != null) {
+      await storedFix(computerId, existingDiveId, standIn);
+    }
   }
 
   /// Attach [dive]'s download to the planned dive [targetDiveId] (issue
@@ -1202,13 +1217,12 @@ class DiveImportService {
     final trimTankPressureAtSurfacing = await loadTrimTankPressureAtSurfacing(
       diverId,
     );
-    final tanks = applySidemountStandIn(
-      _parser.parseTanks(
-        dive,
-        trimTankPressureAtSurfacing: trimTankPressureAtSurfacing,
-      ),
-      await _loadStandInSetting(computerId),
-      mode: dive.diveMode,
+    // No sidemount stand-in here (issue #5484): the planned dive's cylinders
+    // were merged from the plan by mix and carry no transmitter slot, so a
+    // re-parse or the cylinders card fixes a stand-in on such a dive.
+    final tanks = _parser.parseTanks(
+      dive,
+      trimTankPressureAtSurfacing: trimTankPressureAtSurfacing,
     );
     final attachedTo = await _repository.importProfile(
       computerId: computerId,

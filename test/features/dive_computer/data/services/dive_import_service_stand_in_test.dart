@@ -17,6 +17,7 @@ import 'dive_import_service_test.mocks.dart';
 void main() {
   late MockDiveComputerRepository repo;
   late MockDiveRepository diveRepo;
+  final storedFixes = <(String, String, ({int realSlot, int leftSlot}))>[];
 
   DiveComputer computerWith({bool standIn = true}) => DiveComputer(
     id: 'g2hud',
@@ -31,6 +32,7 @@ void main() {
   ).thenAnswer((_) async => computerWith(standIn: standIn));
 
   setUp(() {
+    storedFixes.clear();
     repo = MockDiveComputerRepository();
     diveRepo = MockDiveRepository();
     when(
@@ -156,6 +158,9 @@ void main() {
     repository: repo,
     diveRepository: diveRepo,
     defaultTankPresetForImports: preset == null ? null : (_) async => preset,
+    standInStoredFix: (computerId, diveId, setting) async {
+      storedFixes.add((computerId, diveId, setting));
+    },
   );
 
   void expectSidemountAir(List<TankData> tanks) {
@@ -255,10 +260,51 @@ void main() {
       defaultResolution: ConflictResolution.replaceSource,
     );
 
+    // A cylinder the download adds arrives fixed; the stored ones, which the
+    // download keeps, are fixed once it has linked their switches.
     expectSidemountAir(writtenTanks());
+    expect(storedFixes, [('g2hud', 'existing-1', (realSlot: 0, leftSlot: 0))]);
   });
 
-  test('a download attached to a planned dive is fixed too', () async {
+  test('a new dive needs no stored fix', () async {
+    stubComputer();
+    await service().importDives(dives: [hudDive()], computer: computerWith());
+
+    expect(storedFixes, isEmpty);
+  });
+
+  test('setting off: a re-download fixes nothing stored', () async {
+    stubComputer(standIn: false);
+    when(
+      repo.findMatchingDiveWithScore(
+        profileStartTime: anyNamed('profileStartTime'),
+        toleranceMinutes: anyNamed('toleranceMinutes'),
+        durationSeconds: anyNamed('durationSeconds'),
+        maxDepth: anyNamed('maxDepth'),
+        diverId: anyNamed('diverId'),
+      ),
+    ).thenAnswer(
+      (_) async => const DiveMatchResult(
+        diveId: 'existing-1',
+        score: 0.95,
+        timeDifferenceMs: 0,
+      ),
+    );
+    await service().importDives(
+      dives: [hudDive()],
+      computer: computerWith(standIn: false),
+      mode: ImportMode.all,
+      defaultResolution: ConflictResolution.replaceSource,
+    );
+
+    expect(storedFixes, isEmpty);
+  });
+
+  // Review C1: a planned dive's cylinders are merged from the plan by mix
+  // and carry no transmitter slot, so the attach leaves the computer's
+  // gases for a re-parse or the cylinders card to fix.
+  test('a download attached to a planned dive keeps the computer\'s '
+      'gases', () async {
     stubComputer();
     await service().attachToPlannedDive(
       hudDive(),
@@ -273,6 +319,9 @@ void main() {
       ),
     );
 
-    expectSidemountAir(writtenTanks());
+    expect(writtenTanks().map((t) => (t.o2Percent, t.role)), [
+      (21.0, 'backGas'),
+      (22.0, 'backGas'),
+    ]);
   });
 }

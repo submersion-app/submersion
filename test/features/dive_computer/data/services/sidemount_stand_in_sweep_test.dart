@@ -54,6 +54,10 @@ void main() {
     String role = 'backGas',
     double? start = 200,
     String? handSet,
+    String? computerId,
+    int? sourceIndex,
+    bool legacySlot = false,
+    String? roleSource,
   }) => db
       .into(db.diveTanks)
       .insert(
@@ -63,8 +67,10 @@ void main() {
           o2Percent: Value(o2),
           startPressure: Value(start),
           tankOrder: Value(slot),
-          sourceTankIndex: Value(slot),
+          sourceTankIndex: Value(legacySlot ? null : (sourceIndex ?? slot)),
           tankRole: Value(role),
+          roleSource: Value(roleSource),
+          computerId: Value(computerId),
           handSetFields: Value(handSet),
         ),
       );
@@ -144,5 +150,97 @@ void main() {
 
     expect(await row('sm1'), (21.0, 'backGas', null));
     expect(await row('sm2'), (22.0, 'backGas', null));
+  });
+
+  // Review C1: a re-download onto a dive already in the log fixes that one
+  // dive's stored cylinders, inside the download's own History entry.
+  test(
+    'applyToDive fixes one dive and opens no History entry of its own',
+    () async {
+      await seedLog();
+      await dive('sm2');
+      await tank('sm2a', 'sm2', 0, 21);
+      await tank('sm2b', 'sm2', 1, 22);
+
+      final changed = await SidemountStandInSweep(
+        db: db,
+      ).applyToDive('g2hud', 'sm2', setting);
+
+      expect(changed, isTrue);
+      expect(await row('sm2b'), (21.0, 'sidemountRight', 'sidemountStandIn'));
+      // The other qualifying dive is left for the sweep.
+      expect(await row('sm2'), (22.0, 'backGas', null));
+      final ops = await (db.select(
+        db.changeLogOperations,
+      )..where((o) => o.label.equals(ChangeLogLabels.sidemountStandIn))).get();
+      expect(ops, isEmpty);
+    },
+  );
+
+  // Review I2: a cylinder the diver added in the editor is not one the
+  // computer reported, so it neither blocks the pair nor joins it.
+  test(
+    'a cylinder the diver added beside the computer\'s pair is left out',
+    () async {
+      await dive('pony');
+      await tank('p1', 'pony', 0, 21, computerId: 'g2hud');
+      await tank('p2', 'pony', 1, 22, computerId: 'g2hud');
+      await tank('p3', 'pony', 2, 21, legacySlot: true);
+
+      expect(await SidemountStandInSweep(db: db).apply('g2hud', setting), 1);
+      expect(await row('p2'), (21.0, 'sidemountRight', 'sidemountStandIn'));
+      expect(await row('p3'), (21.0, 'backGas', null));
+    },
+  );
+
+  test('a cylinder the diver added in a failed transmitter\'s place is not '
+      'made half a pair', () async {
+    await dive('half');
+    await tank('h1', 'half', 0, 21, computerId: 'g2hud');
+    await tank('h2', 'half', 1, 21, legacySlot: true);
+
+    expect(await SidemountStandInSweep(db: db).apply('g2hud', setting), 0);
+    expect(await row('h2'), (21.0, 'backGas', null));
+  });
+
+  test('a row a reassignment left without a parsed tank is left out', () async {
+    await dive('re');
+    await tank('r1', 're', 0, 21, computerId: 'g2hud');
+    await tank('r2', 're', 1, 22, computerId: 'g2hud');
+    await tank('r3', 're', 2, 21, computerId: 'g2hud', sourceIndex: -1);
+
+    expect(await SidemountStandInSweep(db: db).apply('g2hud', setting), 1);
+    expect(await row('r3'), (21.0, 'backGas', null));
+  });
+
+  test(
+    'a dive from before sources were tracked still counts by order',
+    () async {
+      await dive('legacy');
+      await tank('l1', 'legacy', 0, 21, legacySlot: true);
+      await tank('l2', 'legacy', 1, 22, legacySlot: true);
+
+      expect(await SidemountStandInSweep(db: db).apply('g2hud', setting), 1);
+      expect(await row('l2'), (21.0, 'sidemountRight', 'sidemountStandIn'));
+    },
+  );
+
+  // Review M2: the setting outranks a role read off the transmitter's name,
+  // as on download and re-parse.
+  test('a role read off the transmitter\'s name is replaced', () async {
+    await dive('named');
+    await tank(
+      'n1',
+      'named',
+      0,
+      21,
+      role: 'stage',
+      roleSource: 'transmitterName',
+    );
+    await tank('n2', 'named', 1, 22);
+
+    await SidemountStandInSweep(db: db).apply('g2hud', setting);
+
+    expect(await row('n1'), (21.0, 'sidemountLeft', 'sidemountStandIn'));
   });
 }
