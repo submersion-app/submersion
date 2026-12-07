@@ -286,15 +286,6 @@ extension BeforeOpenBackstops on AppDatabase {
     // (same parallel-branch version-collision self-heal).
     await _assertTravelGasColumn();
 
-    // v427 backstop: the dive_plan_tanks diluent-also-bailout column (issue
-    // #5499). Every plan read selects the whole tank row, so a database that
-    // arrives by restore or sync-adopt without it would throw.
-    await _assertDiluentAlsoBailoutColumn();
-
-    // v428 backstop: the dive_plans profile-notes column (issue #3533), for
-    // the same reason: every plan read selects the whole row.
-    await _assertPlanAnnotationsColumn();
-
     // v191 backstop: re-assert the dive_plans per-band ascent rate
     // columns. A database that arrives by restore or sync-adopt never
     // runs onUpgrade, and reading a plan without them throws.

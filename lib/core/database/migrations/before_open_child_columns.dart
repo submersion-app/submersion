@@ -73,6 +73,14 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v334: equipment_locations.buddy_id (issue #3790), for the same reason.
     await _assertEquipmentLocationBuddyColumn();
 
+    // v427: dive_plan_tanks.diluent_also_bailout (issue #5499). Every plan
+    // read selects the whole tank row, for the same reason.
+    await _assertDiluentAlsoBailoutColumn();
+
+    // v428: dive_plans.annotations_json (issue #3533). Every plan read
+    // selects the whole row, for the same reason.
+    await _assertPlanAnnotationsColumn();
+
     // v338: incidents.observation_id (issue #3062), for the same reason.
     await _assertIncidentObservationColumn();
 
