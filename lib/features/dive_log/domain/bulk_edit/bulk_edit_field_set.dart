@@ -94,6 +94,8 @@ class BulkScalarInputs {
     this.currentDirection,
     this.currentStrength,
     this.swellHeight,
+    this.swellMinMeters,
+    this.swellMaxMeters,
     this.surfaceConditions,
     this.entryMethod,
     this.exitMethod,
@@ -150,6 +152,11 @@ class BulkScalarInputs {
   final String? currentDirection;
   final String? currentStrength;
   final double? swellHeight;
+
+  /// Low and high end of a swell range (issue #5197), set only when the
+  /// diver picked a band. Exclusive of [swellHeight].
+  final double? swellMinMeters;
+  final double? swellMaxMeters;
   final String? surfaceConditions;
   final String? entryMethod;
   final String? exitMethod;
@@ -234,7 +241,13 @@ DivesCompanion buildScalarCompanion(
       BulkField.currentStrength => c.copyWith(
         currentStrength: Value(i.currentStrength),
       ),
-      BulkField.swellHeight => c.copyWith(swellHeight: Value(i.swellHeight)),
+      // One swell shape (issue #5197): a height clears a range, so a typed
+      // number (here, or in the table editor) never leaves both.
+      BulkField.swellHeight => c.copyWith(
+        swellHeight: Value(i.swellHeight),
+        swellMinMeters: Value(i.swellHeight == null ? i.swellMinMeters : null),
+        swellMaxMeters: Value(i.swellHeight == null ? i.swellMaxMeters : null),
+      ),
       BulkField.surfaceConditions => c.copyWith(
         surfaceConditions: Value(i.surfaceConditions),
       ),

@@ -319,6 +319,8 @@ Object? _queriedValue(
   DiveField.waterTemp => dive.waterTemp,
   DiveField.airTemp => dive.airTemp,
   DiveField.visibility => dive.visibilityMeters,
+  // A band pick reads as no height, so its cell offers nothing (#5197).
+  DiveField.swellHeight => dive.swellHeight,
   DiveField.totalWeight => dive.recordedWeightKg,
   DiveField.bottomTime => dive.bottomTime,
   DiveField.runtime => dive.measuredRuntime,

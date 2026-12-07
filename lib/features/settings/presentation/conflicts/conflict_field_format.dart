@@ -3,6 +3,7 @@ import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/number_display.dart';
+import 'package:submersion/core/utils/swell_number.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
@@ -103,6 +104,8 @@ String _format(
     FieldKind.depth => units.formatDepth(number),
     FieldKind.distance => units.formatDistance(number),
     FieldKind.visibility => units.formatVisibility(number),
+    FieldKind.swellEdge =>
+      '${units.swellRangeNumber(number)}${units.depthSymbol}',
     FieldKind.geoDistance => units.formatGeoDistance(number),
     FieldKind.pressure => units.formatPressure(number),
     FieldKind.surfacePressure => units.formatSurfacePressure(number),

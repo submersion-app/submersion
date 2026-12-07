@@ -382,7 +382,7 @@ class UddfFullExportService {
           components: components,
           gearLinkDives: dives,
           diveBuddies: diveBuddies,
-          visibilityRangeDives: dives,
+          bandPickDives: dives,
           streamed: sections,
         );
 

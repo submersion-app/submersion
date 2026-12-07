@@ -12,6 +12,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var deviceNameHandler: DeviceNameHandler? = null
     private var systemProxyHandler: SystemProxyHandler? = null
     private var cardEmulationHandler: CardEmulationHandler? = null
+    private var deviceStorageHandler: DeviceStorageHandler? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -45,6 +46,12 @@ class MainActivity : FlutterFragmentActivity() {
             CardEmulationHandler.CHANNEL,
         )
         cardEmulationHandler = CardEmulationHandler(this, cardEmulationChannel)
+
+        val deviceStorageChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            DeviceStorageHandler.CHANNEL,
+        )
+        deviceStorageHandler = DeviceStorageHandler(deviceStorageChannel)
     }
 
     override fun onPause() {

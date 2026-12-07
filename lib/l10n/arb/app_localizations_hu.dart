@@ -48783,6 +48783,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_visibilityBand_poor => 'Gyenge';
 
   @override
+  String get enum_swellBand_none => 'Nincs';
+
+  @override
+  String get enum_swellBand_small => 'Kicsi';
+
+  @override
+  String get enum_swellBand_medium => 'Közepes';
+
+  @override
+  String get enum_swellBand_high => 'Nagy';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -59376,6 +59388,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Fajoldal';
 
   @override
+  String get media_species_notThisOne => 'Nem ez az';
+
+  @override
   String get media_species_cropSuggested => 'Javaslat, nincs címkézve';
 
   @override
@@ -59385,6 +59400,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'Ezen a fotón címkézve';
+
+  @override
+  String get media_species_taggedOnVideo => 'Ezen a videón címkézve';
 
   @override
   String media_species_removeTag(String name) {
@@ -63763,6 +63781,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_dives_visibility => 'Látótávolság';
+
+  @override
+  String get query_dives_swell => 'Hullámmagasság';
 
   @override
   String get query_dives_waterTemp => 'Vízhőmérséklet';
@@ -71150,6 +71171,249 @@ class AppLocalizationsHu extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Legfeljebb $max merülést adj meg';
   }
+
+  @override
+  String get settings_offline_title => 'Offline ezen az eszközön';
+
+  @override
+  String get settings_offline_rowOff => 'Ki';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videók és fotók, $totalString videóból $keptString';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videók, $totalString közül $keptString megtartva';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Fotók, $totalString közül $keptString megtartva';
+  }
+
+  @override
+  String get settings_offline_keepVideos =>
+      'Videók megtartása ezen az eszközön';
+
+  @override
+  String get settings_offline_keepPhotos => 'Fotók megtartása ezen az eszközön';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString közül $keptString megtartva, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Mind a $totalString megtartva, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'Még nincs mit megtartani';
+
+  @override
+  String get settings_offline_useMobileData => 'Mobiladat használata';
+
+  @override
+  String get settings_offline_waitsForWifi => 'Ki: a letöltések Wi-Fire várnak';
+
+  @override
+  String get settings_offline_limit => 'Tárhelykorlát';
+
+  @override
+  String get settings_offline_limitNone => 'Nincs korlát';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Megtartja a legújabb fotókat és videókat, amelyek beleférnek. A régebbiek a(z) $store szolgáltatásból játszódnak le.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Korlát GB-ban';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Adj meg egy egész számot 1 és $maxString között';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle =>
+      'Csökkented a tárhelykorlátot?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Tárhelykorlát elérve: másolatok $date óta. A régebbiek a(z) $store szolgáltatásból játszódnak le.';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString elem nagyobb a teljes korlátnál, ezért a(z) $store szolgáltatásból játszódnak le.',
+      one:
+          '$countString elem nagyobb a teljes korlátnál, ezért a(z) $store szolgáltatásból játszódik le.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Várakozás Wi-Fire';
+
+  @override
+  String get settings_offline_holdOffline => 'Nincs kapcsolat';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'Szüneteltetve: $free szabad ezen az eszközön';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'Csatlakoztasd a(z) $store fiókot ezen az eszközön a másolatok megtartásához';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'Csatlakoztasd a felhőfiókot ezen az eszközön a másolatok megtartásához';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return '$name letöltése, $done / $total';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return '$name letöltése';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'A letöltések addig futnak, amíg a Submersion nyitva van. Nagy első letöltésnél hagyd nyitva Wi-Fin.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString elemet nem sikerült letölteni',
+      one: '1 elemet nem sikerült letölteni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'Nem letöltött elemek';
+
+  @override
+  String get settings_offline_retry => 'Újra';
+
+  @override
+  String get settings_offline_retryAll => 'Mind újra';
+
+  @override
+  String get settings_offline_errorNotFound => 'Nincs a felhőmásolatban';
+
+  @override
+  String get settings_offline_errorHash => 'A letöltött fájl nem egyezett';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'Nem sikerült csatlakozni. Később újra próbálkozik.';
+
+  @override
+  String get settings_offline_remove => 'Offline másolatok eltávolítása';
+
+  @override
+  String get settings_offline_removeConfirmTitle =>
+      'Eltávolítod az offline másolatokat?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString másolatot ($size) eltávolít erről az eszközről. A(z) $store helyen megmaradnak.',
+      one:
+          '1 másolatot ($size) eltávolít erről az eszközről. A(z) $store helyen megmarad.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle =>
+      'Eltávolítod a megtartott videókat?';
+
+  @override
+  String get settings_offline_offPhotosTitle =>
+      'Eltávolítod a megtartott fotókat?';
+
+  @override
+  String get settings_offline_removeAction => 'Eltávolítás';
+
+  @override
+  String get settings_offline_theCloud => 'felhő';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies =>
+      'Offline másolatok';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

@@ -4,8 +4,11 @@
   is backed up as before, except the marine life model pack: it is large (about
   800 MB), can be downloaded again, and would push the app over Auto Backup's
   25 MB limit, which skips the whole backup. Application support is the app's
-  files directory, so the pack is species_id/pack/ there.
+  files directory, so the pack is species_id/pack/ there. Offline copies of
+  photos and videos (Submersion/media_kept/) are left out for the same reasons:
+  they are copies of the media store's files and can be downloaded again.
 -->
 <full-backup-content>
     <exclude domain="file" path="species_id/pack/" />
+    <exclude domain="file" path="Submersion/media_kept/" />
 </full-backup-content>

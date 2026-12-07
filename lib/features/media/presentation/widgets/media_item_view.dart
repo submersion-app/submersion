@@ -18,6 +18,7 @@ import 'package:submersion/features/media/presentation/providers/network_headers
 import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
 import 'package:submersion/features/media/presentation/widgets/limited_access_actions.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 part 'media_item_view_placeholders.dart';
@@ -487,6 +488,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           remote: () async =>
               (await ref.read(mediaStoreRuntimeProvider.future))?.resolver,
           probeRemote: () => ref.read(mediaStoreProbeResolverProvider.future),
+          kept: ref.read(keptCopiesLookupProvider).find,
         ).resolve(
           widget.item,
           thumbnail: widget.thumbnail,

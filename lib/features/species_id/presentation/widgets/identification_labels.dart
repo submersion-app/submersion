@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
@@ -15,6 +14,7 @@ import 'package:submersion/features/species_id/domain/services/identification_ru
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
+import 'package:submersion/features/species_id/presentation/widgets/tagged_identification_sheet.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -59,7 +59,8 @@ bool identificationLabelTap(int viewId, Offset globalPosition) {
 ///
 /// A pill or dot takes taps only when [holdIn] is given: the sitting a
 /// name picked on it is held in until Save (issue #4527). A suggestion's
-/// pill opens its crop view, a tagged one its species page, and a dot the
+/// pill opens its crop view, a tagged one its own sheet (its species page,
+/// or dismissing that one animal, issue #5165), and a dot the
 /// species picker, naming that animal. Without it they are see-through to
 /// whatever is under them. No pill reaches below [floor] (issue #4762).
 class IdentificationLabels extends ConsumerWidget {
@@ -192,7 +193,7 @@ class IdentificationLabels extends ConsumerWidget {
               label: name,
               onTap: session == null
                   ? null
-                  : () => _openPill(context, label, found, session),
+                  : () => _openPill(context, label, found, session, name),
               child: Padding(
                 padding: EdgeInsets.symmetric(
                   vertical:
@@ -258,10 +259,21 @@ class IdentificationLabels extends ConsumerWidget {
     TrackLabel label,
     MediaIdentification found,
     EditSession<PhotoRecord> session,
+    String name,
   ) {
     if (label.kind == TrackLabelKind.accepted) {
-      final id = label.speciesId;
-      if (id != null) context.push('/species/$id');
+      showModalBottomSheet<void>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        builder: (_) => TaggedIdentificationSheet(
+          item: item,
+          found: found,
+          name: name,
+          speciesId: label.speciesId,
+          sitting: session,
+        ),
+      );
       return;
     }
     final top = found.top;

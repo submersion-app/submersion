@@ -13,6 +13,10 @@ class FakeDropboxServer {
 
   final List<http.Request> captured = [];
 
+  /// Answers a ranged download with the whole file (200), as a server or
+  /// proxy that ignores `Range` does.
+  bool ignoresRange = false;
+
   final Map<String, BytesBuilder> _sessions = {};
   int _sessionCounter = 0;
 
@@ -44,7 +48,7 @@ class FakeDropboxServer {
         final body = files[target];
         if (body == null) return _notFound();
         final range = request.headers['Range'] ?? request.headers['range'];
-        if (range != null) {
+        if (range != null && !ignoresRange) {
           final match = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(range)!;
           final start = int.parse(match.group(1)!);
           final end = int.parse(match.group(2)!).clamp(0, body.length - 1);

@@ -62,6 +62,8 @@ const Set<String> kHumanDiveFields = {
   'currentDirection',
   'currentStrength',
   'swellHeight',
+  'swellMinMeters',
+  'swellMaxMeters',
   'entryMethod',
   'exitMethod',
   'waterType',

@@ -81,7 +81,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // columns.
     await _assertDiveComputerAutoDownloadDisabledColumn();
 
-    // v425: dive_computers' sidemount stand-in setting (issue #5484), for the
+    // v426: dive_computers' sidemount stand-in setting (issue #5484), for the
     // same reason.
     await _assertDiveComputerStandInColumns();
 
@@ -101,6 +101,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v421: media.trip_id (issue #1746). Every media read selects the whole
     // row, for the same reason as the tank columns.
     await _assertMediaTripIdColumn();
+    // v425: dives.swell_min_meters / swell_max_meters (issue #5197). Every
+    // dive read selects the whole row, for the same reason as the tank
+    // columns.
+    await _assertSwellRangeColumns();
 
     // v384: trip_checklist_items.equipment_id (issue #4934).
     await _assertTripChecklistEquipmentColumn();

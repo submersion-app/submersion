@@ -5,6 +5,7 @@ import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/imported_computer_identity.dart';
+import 'package:submersion/core/domain/swell/swell_band.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/database/database.dart'
     show DiveDataSourcesCompanion, DiveSitesCompanion, DivesCompanion;
@@ -3243,6 +3244,17 @@ class UddfEntityImporter {
         asDoubleOrNull(diveData['visibilityMinMeters']),
         asDoubleOrNull(diveData['visibilityMaxMeters']),
       );
+      // Swell likewise (issue #5197); a height wins over a range, and an
+      // unreadable one (negative, not finite) imports as no height.
+      final swellHeight = readableSwellHeight(
+        asDoubleOrNull(diveData['swellHeight']),
+      );
+      final swellRange = swellHeight != null
+          ? null
+          : MetreRange.tryParse(
+              asDoubleOrNull(diveData['swellMinMeters']),
+              asDoubleOrNull(diveData['swellMaxMeters']),
+            );
       var dive = Dive(
         id: diveId,
         diverId: diverId,
@@ -3297,7 +3309,9 @@ class UddfEntityImporter {
           diveData['currentStrength'],
           CurrentStrength.values,
         ),
-        swellHeight: asDoubleOrNull(diveData['swellHeight']),
+        swellHeight: swellHeight,
+        swellMinMeters: swellRange?.minM,
+        swellMaxMeters: swellRange?.maxM,
         entryMethod: _parseEnum(diveData['entryMethod'], EntryMethod.values),
         exitMethod: _parseEnum(diveData['exitMethod'], EntryMethod.values),
         waterType: importedWaterType == linkedSite?.waterType

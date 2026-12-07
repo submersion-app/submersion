@@ -65,6 +65,8 @@ void main() {
     String? currentStrength,
     String? currentDirection,
     double? swellHeight,
+    double? swellMin,
+    double? swellMax,
     double? altitude,
     String? exitMethod,
   }) async {
@@ -89,6 +91,8 @@ void main() {
             currentStrength: Value(currentStrength),
             currentDirection: Value(currentDirection),
             swellHeight: Value(swellHeight),
+            swellMinMeters: Value(swellMin),
+            swellMaxMeters: Value(swellMax),
             altitude: Value(altitude),
             exitMethod: Value(exitMethod),
             createdAt: Value(ms),
@@ -96,6 +100,15 @@ void main() {
           ),
         );
   }
+
+  test('reads a swell band pick as its range (#5197)', () async {
+    await insertDive('a', swellMin: 0.5, swellMax: 1.25);
+
+    final r = (await repository.getConditionsRows()).single;
+    expect(r.swellHeight, isNull);
+    expect(r.swellMinMeters, 0.5);
+    expect(r.swellMaxMeters, 1.25);
+  });
 
   test('maps every condition column', () async {
     await insertDive(

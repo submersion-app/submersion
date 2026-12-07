@@ -2,14 +2,17 @@
 <!--
   Backup and device transfer on Android 12 and later
   (android:dataExtractionRules). Everything is kept as before, except the
-  marine life model pack (species_id/pack/ in the files directory): it is
+  marine life model pack (species_id/pack/ in the files directory) and the
+  offline copies of photos and videos (Submersion/media_kept/): both are
   large and can be downloaded again. See backup_rules.xml.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="species_id/pack/" />
+        <exclude domain="file" path="Submersion/media_kept/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="species_id/pack/" />
+        <exclude domain="file" path="Submersion/media_kept/" />
     </device-transfer>
 </data-extraction-rules>

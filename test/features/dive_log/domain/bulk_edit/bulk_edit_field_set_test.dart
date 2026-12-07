@@ -144,6 +144,25 @@ void main() {
     expect(c.visibility, const Value<String?>(null));
   });
 
+  test('a bulk swell range writes both ends and clears the height '
+      '(issue #5197)', () {
+    final c = buildScalarCompanion({
+      BulkField.swellHeight,
+    }, BulkScalarInputs(swellMinMeters: 0.1, swellMaxMeters: 0.5));
+    expect(c.swellMinMeters, const Value<double?>(0.1));
+    expect(c.swellMaxMeters, const Value<double?>(0.5));
+    expect(c.swellHeight, const Value<double?>(null));
+  });
+
+  test('a bulk swell height clears a range (issue #5197)', () {
+    final c = buildScalarCompanion({
+      BulkField.swellHeight,
+    }, BulkScalarInputs(swellHeight: 0.7, swellMinMeters: 0.1));
+    expect(c.swellHeight, const Value<double?>(0.7));
+    expect(c.swellMinMeters, const Value<double?>(null));
+    expect(c.swellMaxMeters, const Value<double?>(null));
+  });
+
   test('a bulk cost writes its currency with it (#5286)', () {
     final c = buildScalarCompanion({
       BulkField.cost,

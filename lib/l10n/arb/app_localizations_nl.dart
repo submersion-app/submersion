@@ -48753,6 +48753,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_visibilityBand_poor => 'Slecht';
 
   @override
+  String get enum_swellBand_none => 'Geen';
+
+  @override
+  String get enum_swellBand_small => 'Klein';
+
+  @override
+  String get enum_swellBand_medium => 'Middel';
+
+  @override
+  String get enum_swellBand_high => 'Hoog';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -59349,6 +59361,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Soortpagina';
 
   @override
+  String get media_species_notThisOne => 'Niet deze';
+
+  @override
   String get media_species_cropSuggested => 'Suggestie, niet getagd';
 
   @override
@@ -59358,6 +59373,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'Getagd op deze foto';
+
+  @override
+  String get media_species_taggedOnVideo => 'Getagd op deze video';
 
   @override
   String media_species_removeTag(String name) {
@@ -63727,6 +63745,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_dives_visibility => 'Zicht';
+
+  @override
+  String get query_dives_swell => 'Deiningshoogte';
 
   @override
   String get query_dives_waterTemp => 'Watertemperatuur';
@@ -71168,6 +71189,245 @@ class AppLocalizationsNl extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Voer $max duiken of minder in';
   }
+
+  @override
+  String get settings_offline_title => 'Offline op dit apparaat';
+
+  @override
+  String get settings_offline_rowOff => 'Uit';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Video\'s en foto\'s, $keptString van $totalString video\'s';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Video\'s, $keptString van $totalString bewaard';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Foto\'s, $keptString van $totalString bewaard';
+  }
+
+  @override
+  String get settings_offline_keepVideos => 'Video\'s op dit apparaat bewaren';
+
+  @override
+  String get settings_offline_keepPhotos => 'Foto\'s op dit apparaat bewaren';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$keptString van $totalString bewaard, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Alle $totalString bewaard, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'Nog niets om te bewaren';
+
+  @override
+  String get settings_offline_useMobileData => 'Mobiele data gebruiken';
+
+  @override
+  String get settings_offline_waitsForWifi => 'Uit: downloads wachten op wifi';
+
+  @override
+  String get settings_offline_limit => 'Opslaglimiet';
+
+  @override
+  String get settings_offline_limitNone => 'Geen limiet';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Bewaart de nieuwste foto\'s en video\'s die passen. Oudere worden afgespeeld vanuit $store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Limiet in GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Voer een heel getal van 1 tot $maxString in';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'Opslaglimiet verlagen?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Opslaglimiet bereikt: kopieën vanaf $date. Oudere worden afgespeeld vanuit $store.';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString items zijn groter dan de hele limiet. Ze worden afgespeeld vanuit $store.',
+      one:
+          '$countString item is groter dan de hele limiet. Het wordt afgespeeld vanuit $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Wachten op wifi';
+
+  @override
+  String get settings_offline_holdOffline => 'Geen verbinding';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'Gepauzeerd: $free vrij op dit apparaat';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'Verbind $store op dit apparaat om kopieën te bewaren';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'Verbind het cloudaccount op dit apparaat om kopieën te bewaren';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return '$name downloaden, $done van $total';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return '$name downloaden';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'Downloads lopen zolang Submersion open is. Laat het voor een grote eerste download open op wifi.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString konden niet worden gedownload',
+      one: '1 kon niet worden gedownload',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'Niet gedownload';
+
+  @override
+  String get settings_offline_retry => 'Opnieuw';
+
+  @override
+  String get settings_offline_retryAll => 'Alles opnieuw';
+
+  @override
+  String get settings_offline_errorNotFound => 'Niet in de cloudkopie';
+
+  @override
+  String get settings_offline_errorHash =>
+      'Het gedownloade bestand kwam niet overeen';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'Geen verbinding. Later opnieuw geprobeerd.';
+
+  @override
+  String get settings_offline_remove => 'Offline kopieën verwijderen';
+
+  @override
+  String get settings_offline_removeConfirmTitle =>
+      'Offline kopieën verwijderen?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Verwijdert $countString kopieën, $size, van dit apparaat. Ze blijven in $store.',
+      one: 'Verwijdert 1 kopie, $size, van dit apparaat. Die blijft in $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle =>
+      'Bewaarde video\'s verwijderen?';
+
+  @override
+  String get settings_offline_offPhotosTitle => 'Bewaarde foto\'s verwijderen?';
+
+  @override
+  String get settings_offline_removeAction => 'Verwijderen';
+
+  @override
+  String get settings_offline_theCloud => 'de cloud';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'Offline kopieën';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

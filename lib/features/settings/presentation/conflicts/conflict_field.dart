@@ -14,6 +14,10 @@ enum FieldKind {
   /// (issue #5214), so 0.5 m and 1 m never read alike.
   visibility,
 
+  /// One end of a swell band pick in metres, in the depth unit as the chips
+  /// show it (issue #5197): 1.25 m stays 1.25 m rather than 1.3 m.
+  swellEdge,
+
   /// Metres that may run to kilometres (track totals), auto-scaled.
   geoDistance,
   pressure,

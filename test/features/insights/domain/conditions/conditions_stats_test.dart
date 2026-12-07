@@ -5,6 +5,7 @@ import 'package:submersion/core/deco/altitude_calculator.dart';
 import 'package:submersion/features/insights/domain/conditions/condition_bands.dart';
 import 'package:submersion/features/insights/domain/conditions/conditions_row.dart';
 import 'package:submersion/features/insights/domain/conditions/conditions_stats.dart';
+import 'package:submersion/features/insights/domain/conditions/swell_insight_band.dart';
 
 void main() {
   const metric = ConditionsUnits(
@@ -15,6 +16,12 @@ void main() {
     temperature: TemperatureUnit.fahrenheit,
     depth: DepthUnit.feet,
   );
+
+  /// The swell counts of the four bands, in order.
+  List<int> swellCounts(ConditionsStats stats) => [
+    for (final c in stats.swellHeight.counts)
+      if (c.value != SwellInsightBand.spansBands) c.count,
+  ];
 
   var seq = 0;
   ConditionsRow row({
@@ -29,6 +36,8 @@ void main() {
     CurrentStrength? currentStrength,
     CurrentDirection? currentDirection,
     double? swellHeight,
+    double? swellMin,
+    double? swellMax,
     double? altitude,
     EntryMethod? exitMethod,
   }) {
@@ -46,6 +55,8 @@ void main() {
       currentStrength: currentStrength,
       currentDirection: currentDirection,
       swellHeight: swellHeight,
+      swellMinMeters: swellMin,
+      swellMaxMeters: swellMax,
       altitude: altitude,
       exitMethod: exitMethod,
     );
@@ -188,7 +199,7 @@ void main() {
     expect(stats.windSpeed.bands.map((b) => b.count), [0, 1, 0, 0, 0]);
     expect(stats.humidity.bands.map((b) => b.count), [0, 0, 1, 0]);
     expect(stats.surfacePressure.bands.map((b) => b.count), [0, 0, 1, 0]);
-    expect(stats.swellHeight.bands.map((b) => b.count), [0, 0, 1, 0]);
+    expect(swellCounts(stats), [0, 0, 0, 1]);
   });
 
   test('numeric fields re-bin in imperial units', () {
@@ -205,7 +216,62 @@ void main() {
     // 9.72 kts displays as "10", so it starts the 10-15 band.
     expect(stats.windSpeed.bands.map((b) => b.count), [0, 0, 1, 0, 0]);
     expect(stats.surfacePressure.bands.map((b) => b.count), [0, 0, 1, 0]);
-    expect(stats.swellHeight.bands.map((b) => b.count), [0, 0, 1, 0]);
+    expect(swellCounts(stats), [0, 0, 1, 0]);
+  });
+
+  group('swell by band (#5197)', () {
+    test('the four bands always show, each a count', () {
+      final stats = ConditionsStats.fromRows([
+        row(swellHeight: 0),
+        row(swellHeight: 0.3),
+        row(swellHeight: 0.3),
+        row(),
+      ], metric);
+      expect(stats.swellHeight.counts.map((c) => c.value), [
+        SwellInsightBand.none,
+        SwellInsightBand.small,
+        SwellInsightBand.medium,
+        SwellInsightBand.high,
+      ]);
+      expect(swellCounts(stats), [1, 2, 0, 0]);
+      expect(stats.swellHeight.recorded, 3);
+      expect(stats.swellHeight.unrecordedDiveIds, hasLength(1));
+    });
+
+    test('a height is banded as shown', () {
+      expect(
+        swellCounts(ConditionsStats.fromRows([row(swellHeight: 0.05)], metric)),
+        [0, 1, 0, 0],
+      );
+      expect(
+        swellCounts(
+          ConditionsStats.fromRows([row(swellHeight: 1.2497)], imperial),
+        ),
+        [0, 0, 0, 1],
+      );
+    });
+
+    test('a band range counts in its band', () {
+      final stats = ConditionsStats.fromRows([
+        row(swellMin: 0.5, swellMax: 1.25),
+        row(swellMax: 0.1),
+      ], metric);
+      expect(swellCounts(stats), [1, 0, 1, 0]);
+    });
+
+    test('an imported range crossing an edge counts as Spans bands', () {
+      final stats = ConditionsStats.fromRows([
+        row(swellMin: 0.3, swellMax: 0.8),
+      ], metric);
+      expect(stats.swellHeight.counts.last, (
+        value: SwellInsightBand.spansBands,
+        count: 1,
+      ));
+      expect(
+        stats.swellHeight.diveIdsByValue[SwellInsightBand.spansBands],
+        hasLength(1),
+      );
+    });
   });
 
   test('air temperature trend is dated, in Celsius, with dive ids', () {

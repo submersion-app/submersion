@@ -589,11 +589,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 424) await _assertVisibilityScaleWaterTypeColumns();
     if (from < 424) await reportProgress();
 
-    // v425 (issue #5484): a dive computer's sidemount stand-in setting, three
-    // dive_computers columns defaulting to off. Additive, no backfill;
-    // re-asserted in beforeOpen. The floor does not move. Numbered 425: main
-    // holds 422 to 424.
-    if (from < 425) await _assertDiveComputerStandInColumns();
+    // v425 (issue #5197): dives.swell_min_meters / swell_max_meters, a swell
+    // band picked instead of a height. Nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 425: main holds 424.
+    if (from < 425) await _assertSwellRangeColumns();
     if (from < 425) await reportProgress();
+
+    // v426 (issue #5484): a dive computer's sidemount stand-in setting, three
+    // dive_computers columns defaulting to off. Additive, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 426: main
+    // holds 422 to 425.
+    if (from < 426) await _assertDiveComputerStandInColumns();
+    if (from < 426) await reportProgress();
   }
 }

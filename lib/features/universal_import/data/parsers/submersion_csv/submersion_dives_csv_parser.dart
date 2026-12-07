@@ -47,6 +47,9 @@ class SubmersionDivesCsvParser implements ImportParser {
     CsvColumns.visibility,
     CsvColumns.visibilityMin,
     CsvColumns.visibilityMax,
+    CsvColumns.swellHeight,
+    CsvColumns.swellMin,
+    CsvColumns.swellMax,
     CsvColumns.startPressure,
     CsvColumns.endPressure,
     CsvColumns.tankVolume,
@@ -132,6 +135,7 @@ class SubmersionDivesCsvParser implements ImportParser {
       final time = table.time(row, 'Time');
       final visibilityMeters = table.quantity(row, CsvColumns.visibility);
       final visibilityRange = _visibilityRange(table, row);
+      final swellRange = _swellRange(table, row);
 
       final dive = <String, dynamic>{
         // Dive times are wall clocks stored UTC-flagged, like every other
@@ -155,6 +159,11 @@ class SubmersionDivesCsvParser implements ImportParser {
         // A band-picked range (issue #3226); the importer validates it.
         'visibilityMinMeters': visibilityRange.min,
         'visibilityMaxMeters': visibilityRange.max,
+        // A height, or a band pick's range (issue #5197); the importer
+        // keeps one shape and validates the range.
+        'swellHeight': table.quantity(row, CsvColumns.swellHeight),
+        'swellMinMeters': swellRange.min,
+        'swellMaxMeters': swellRange.max,
         // A pre-v144 dive carries only the bucket; a measured distance wins.
         'visibility': visibilityMeters == null
             ? _enumName(
@@ -417,16 +426,27 @@ double? _withoutConversionNoise(double? meters, CsvUnit? unit) =>
 ({double? min, double? max}) _visibilityRange(
   SubmersionCsvTable table,
   List<String> row,
+) => _range(table, row, CsvColumns.visibilityMin, CsvColumns.visibilityMax);
+
+/// As [_visibilityRange], for a swell band pick (issue #5197).
+({double? min, double? max}) _swellRange(
+  SubmersionCsvTable table,
+  List<String> row,
+) => _range(table, row, CsvColumns.swellMin, CsvColumns.swellMax);
+
+({double? min, double? max}) _range(
+  SubmersionCsvTable table,
+  List<String> row,
+  CsvColumn minColumn,
+  CsvColumn maxColumn,
 ) {
-  final min = table.quantity(row, CsvColumns.visibilityMin);
-  final max = table.quantity(row, CsvColumns.visibilityMax);
-  final minUnreadable =
-      min == null && table.text(row, CsvColumns.visibilityMin.base) != null;
-  final maxUnreadable =
-      max == null && table.text(row, CsvColumns.visibilityMax.base) != null;
+  final min = table.quantity(row, minColumn);
+  final max = table.quantity(row, maxColumn);
+  final minUnreadable = min == null && table.text(row, minColumn.base) != null;
+  final maxUnreadable = max == null && table.text(row, maxColumn.base) != null;
   if (minUnreadable || maxUnreadable) return (min: null, max: null);
   return (
-    min: _withoutConversionNoise(min, table.unitOf(CsvColumns.visibilityMin)),
-    max: _withoutConversionNoise(max, table.unitOf(CsvColumns.visibilityMax)),
+    min: _withoutConversionNoise(min, table.unitOf(minColumn)),
+    max: _withoutConversionNoise(max, table.unitOf(maxColumn)),
   );
 }

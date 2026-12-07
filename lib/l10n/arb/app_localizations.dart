@@ -76157,6 +76157,30 @@ abstract class AppLocalizations {
   /// **'Poor'**
   String get enum_visibilityBand_poor;
 
+  /// Swell band: flat calm, under 0.1 m (issue #5197)
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get enum_swellBand_none;
+
+  /// Swell band: 0.1 to 0.5 m
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get enum_swellBand_small;
+
+  /// Swell band: 0.5 to 1.25 m
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get enum_swellBand_medium;
+
+  /// Swell band: 1.25 m and up
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get enum_swellBand_high;
+
   /// No description provided for @visibility_range_between.
   ///
   /// In en, this message translates to:
@@ -93079,6 +93103,12 @@ abstract class AppLocalizations {
   /// **'Species page'**
   String get media_species_openSpeciesPage;
 
+  /// Button on the sheet a tagged animal's label opens on a photo or video: dismisses that one detection, for a box the app drew on the wrong thing or a second box on the same animal, and keeps the species tagged (issue #5165).
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one'**
+  String get media_species_notThisOne;
+
   /// Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it.
   ///
   /// In en, this message translates to:
@@ -93096,6 +93126,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tagged on this photo'**
   String get media_species_taggedOnPhoto;
+
+  /// Under the name on the sheet a tagged animal's label opens on a video: says the diver tagged this species on the video (issue #5165).
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged on this video'**
+  String get media_species_taggedOnVideo;
 
   /// No description provided for @media_species_removeTag.
   ///
@@ -99978,6 +100014,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visibility'**
   String get query_dives_visibility;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Swell height'**
+  String get query_dives_swell;
 
   /// Field label in the query builder
   ///
@@ -111317,6 +111359,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter {max} dives or fewer'**
   String trips_costs_estimate_divesTooMany(int max);
+
+  /// Photos & videos row and page title: copies of the store's media kept on this device (issue #5443)
+  ///
+  /// In en, this message translates to:
+  /// **'Offline on this device'**
+  String get settings_offline_title;
+
+  /// Offline row subtitle when both switches are off
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settings_offline_rowOff;
+
+  /// Offline row subtitle with both switches on: videos kept of videos wanted
+  ///
+  /// In en, this message translates to:
+  /// **'Videos and photos, {kept} of {total} videos'**
+  String settings_offline_rowVideosAndPhotos(int kept, int total);
+
+  /// Offline row subtitle with only videos kept
+  ///
+  /// In en, this message translates to:
+  /// **'Videos, {kept} of {total} kept'**
+  String settings_offline_rowVideos(int kept, int total);
+
+  /// Offline row subtitle with only photos kept
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, {kept} of {total} kept'**
+  String settings_offline_rowPhotos(int kept, int total);
+
+  /// Offline page switch: keep every store-backed video on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Keep videos on this device'**
+  String get settings_offline_keepVideos;
+
+  /// Offline page switch: keep every store-backed photo on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Keep photos on this device'**
+  String get settings_offline_keepPhotos;
+
+  /// Offline page switch subtitle: how many are kept and their size
+  ///
+  /// In en, this message translates to:
+  /// **'{kept} of {total} kept, {size}'**
+  String settings_offline_keptLine(int kept, int total, String size);
+
+  /// Offline page switch subtitle: everything is kept
+  ///
+  /// In en, this message translates to:
+  /// **'All {total} kept, {size}'**
+  String settings_offline_allKept(int total, String size);
+
+  /// Offline page switch subtitle: no item of this type is in the cloud copy yet
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to keep yet'**
+  String get settings_offline_nothingYet;
+
+  /// Offline page switch: allow downloads over a cellular connection
+  ///
+  /// In en, this message translates to:
+  /// **'Use cellular data'**
+  String get settings_offline_useMobileData;
+
+  /// Offline page subtitle of the cellular switch while it is off
+  ///
+  /// In en, this message translates to:
+  /// **'Off: downloads wait for Wi-Fi'**
+  String get settings_offline_waitsForWifi;
+
+  /// Offline page row for the storage limit on kept copies
+  ///
+  /// In en, this message translates to:
+  /// **'Storage limit'**
+  String get settings_offline_limit;
+
+  /// Storage limit row subtitle, and dialog button, for no limit
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get settings_offline_limitNone;
+
+  /// Storage limit dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the newest photos and videos that fit. Older ones play from {store}.'**
+  String settings_offline_limitBody(String store);
+
+  /// Label of the storage limit field, in gigabytes; use the language's own GB symbol
+  ///
+  /// In en, this message translates to:
+  /// **'Limit in GB'**
+  String get settings_offline_limitField;
+
+  /// Error under the storage limit field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to {max}'**
+  String settings_offline_limitInvalid(int max);
+
+  /// Confirmation title when a lower storage limit removes kept copies
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the storage limit?'**
+  String get settings_offline_limitLowerTitle;
+
+  /// Offline page status when the storage limit stops the newest-first keeping; date is the oldest kept item's date
+  ///
+  /// In en, this message translates to:
+  /// **'Storage limit reached: copies back to {date}. Older ones play from {store}.'**
+  String settings_offline_limitReached(String date, String store);
+
+  /// Offline page status: how many items are larger than the whole storage limit on their own, so are skipped and play from the store
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} item is larger than the whole limit. It plays from {store}.} other{{count} items are larger than the whole limit. They play from {store}.}}'**
+  String settings_offline_limitTooLarge(int count, String store);
+
+  /// Offline page status: on cellular data with the cellular switch off
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi'**
+  String get settings_offline_holdWaitingForWifi;
+
+  /// Offline page status: no network connection
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get settings_offline_holdOffline;
+
+  /// Offline page status: downloads paused to leave room on the device
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: {free} free on this device'**
+  String settings_offline_holdLowStorage(String free);
+
+  /// Offline page status: the store holding the copies is not connected on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {store} on this device to keep copies'**
+  String settings_offline_holdNoStore(String store);
+
+  /// Offline page status: no store is connected on this device and its name is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the cloud account on this device to keep copies'**
+  String get settings_offline_holdNoStoreGeneric;
+
+  /// Offline page status: the file being downloaded and its progress in bytes
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name}, {done} of {total}'**
+  String settings_offline_downloading(String name, String done, String total);
+
+  /// Offline page status: the file being downloaded, before its size is known
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name}'**
+  String settings_offline_downloadingName(String name);
+
+  /// Offline page hint while many items remain: downloads only run with the app open
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads run while Submersion is open. For a large first download, keep it open on Wi-Fi.'**
+  String get settings_offline_keepOpen;
+
+  /// Offline page row: how many items failed to download
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 couldn\'t download} other{{count} couldn\'t download}}'**
+  String settings_offline_failures(int count);
+
+  /// Title of the sheet listing items that failed to download
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download'**
+  String get settings_offline_failuresTitle;
+
+  /// Button: try one failed download again
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get settings_offline_retry;
+
+  /// Button: try every failed download again
+  ///
+  /// In en, this message translates to:
+  /// **'Retry all'**
+  String get settings_offline_retryAll;
+
+  /// Failure reason: the store has no such object
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the cloud copy'**
+  String get settings_offline_errorNotFound;
+
+  /// Failure reason: the downloaded bytes did not match the item's hash
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file didn\'t match'**
+  String get settings_offline_errorHash;
+
+  /// Failure reason: a network or server error, retried with backoff
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Trying again later.'**
+  String get settings_offline_errorTransient;
+
+  /// Offline page action: remove every kept copy and turn both switches off
+  ///
+  /// In en, this message translates to:
+  /// **'Remove offline copies'**
+  String get settings_offline_remove;
+
+  /// Confirmation title for removing every offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove offline copies?'**
+  String get settings_offline_removeConfirmTitle;
+
+  /// Confirmation body: what removing offline copies frees, and that the cloud copies stay
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removes 1 copy, {size}, from this device. It stays in {store}.} other{Removes {count} copies, {size}, from this device. They stay in {store}.}}'**
+  String settings_offline_removeBody(int count, String size, String store);
+
+  /// Confirmation title when turning the keep videos switch off
+  ///
+  /// In en, this message translates to:
+  /// **'Remove kept videos?'**
+  String get settings_offline_offVideosTitle;
+
+  /// Confirmation title when turning the keep photos switch off
+  ///
+  /// In en, this message translates to:
+  /// **'Remove kept photos?'**
+  String get settings_offline_offPhotosTitle;
+
+  /// Confirmation button: remove the copies
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get settings_offline_removeAction;
+
+  /// Stand-in for the store's name when it is unknown, as in: They stay in the cloud
+  ///
+  /// In en, this message translates to:
+  /// **'the cloud'**
+  String get settings_offline_theCloud;
+
+  /// Storage usage category: offline copies of photos and videos
+  ///
+  /// In en, this message translates to:
+  /// **'Offline copies'**
+  String get settings_storageUsage_category_offlineCopies;
 
   /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
   ///

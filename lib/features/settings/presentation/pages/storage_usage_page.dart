@@ -240,6 +240,8 @@ class StorageUsageRow extends ConsumerWidget {
         l10n.settings_storageUsage_category_mediaCacheThumbs,
       StorageCategoryId.mediaCacheRenditions =>
         l10n.settings_storageUsage_category_mediaCacheRenditions,
+      StorageCategoryId.offlineCopies =>
+        l10n.settings_storageUsage_category_offlineCopies,
       StorageCategoryId.mediaCacheStaging =>
         l10n.settings_storageUsage_category_mediaCacheStaging,
       StorageCategoryId.mediaCacheTranscode =>

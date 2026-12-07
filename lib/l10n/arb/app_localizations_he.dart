@@ -47891,6 +47891,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_visibilityBand_poor => 'ירודה';
 
   @override
+  String get enum_swellBand_none => 'אין';
+
+  @override
+  String get enum_swellBand_small => 'קטן';
+
+  @override
+  String get enum_swellBand_medium => 'בינוני';
+
+  @override
+  String get enum_swellBand_high => 'גבוה';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -58466,6 +58478,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_species_openSpeciesPage => 'דף המין';
 
   @override
+  String get media_species_notThisOne => 'לא זה';
+
+  @override
   String get media_species_cropSuggested => 'הצעה, לא תויג';
 
   @override
@@ -58475,6 +58490,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'מתויגים בתמונה זו';
+
+  @override
+  String get media_species_taggedOnVideo => 'מתויגים בסרטון זה';
 
   @override
   String media_species_removeTag(String name) {
@@ -62778,6 +62796,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_dives_visibility => 'ראות';
+
+  @override
+  String get query_dives_swell => 'גובה גלים';
 
   @override
   String get query_dives_waterTemp => 'טמפרטורת המים';
@@ -70129,6 +70150,241 @@ class AppLocalizationsHe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'יש להזין $max צלילות לכל היותר';
   }
+
+  @override
+  String get settings_offline_title => 'לא מקוון במכשיר הזה';
+
+  @override
+  String get settings_offline_rowOff => 'כבוי';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'סרטונים ותמונות, $keptString מתוך $totalString סרטונים';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'סרטונים, $keptString מתוך $totalString נשמרו';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'תמונות, $keptString מתוך $totalString נשמרו';
+  }
+
+  @override
+  String get settings_offline_keepVideos => 'שמירת סרטונים במכשיר הזה';
+
+  @override
+  String get settings_offline_keepPhotos => 'שמירת תמונות במכשיר הזה';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$keptString מתוך $totalString נשמרו, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'כל $totalString נשמרו, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'אין עדיין מה לשמור';
+
+  @override
+  String get settings_offline_useMobileData => 'שימוש בנתונים סלולריים';
+
+  @override
+  String get settings_offline_waitsForWifi => 'כבוי: ההורדות ממתינות ל-Wi-Fi';
+
+  @override
+  String get settings_offline_limit => 'מגבלת אחסון';
+
+  @override
+  String get settings_offline_limitNone => 'ללא מגבלה';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'שומר את התמונות והסרטונים החדשים ביותר שנכנסים. ישנים יותר מופעלים מ-$store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'מגבלה ב-GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'יש להזין מספר שלם מ-1 עד $maxString';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'להוריד את מגבלת האחסון?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'הגעת למגבלת האחסון: עותקים מ-$date. ישנים יותר מופעלים מ-$store.';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString פריטים גדולים מכל המגבלה. הם מופעלים מ-$store.',
+      one: 'פריט אחד גדול מכל המגבלה. הוא מופעל מ-$store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'ממתין ל-Wi-Fi';
+
+  @override
+  String get settings_offline_holdOffline => 'אין חיבור';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'מושהה: $free פנויים במכשיר הזה';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'יש לחבר את $store במכשיר הזה כדי לשמור עותקים';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'יש לחבר את חשבון הענן במכשיר הזה כדי לשמור עותקים';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return 'מוריד את $name, $done מתוך $total';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return 'מוריד את $name';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'ההורדות פועלות כל עוד Submersion פתוח. להורדה ראשונה גדולה, השאירו אותו פתוח ב-Wi-Fi.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString פריטים לא הורדו',
+      one: 'פריט אחד לא הורד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'לא הורדו';
+
+  @override
+  String get settings_offline_retry => 'ניסיון חוזר';
+
+  @override
+  String get settings_offline_retryAll => 'ניסיון חוזר לכולם';
+
+  @override
+  String get settings_offline_errorNotFound => 'לא נמצא בעותק בענן';
+
+  @override
+  String get settings_offline_errorHash => 'הקובץ שהורד לא תאם';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'לא ניתן להתחבר. ניסיון חוזר מאוחר יותר.';
+
+  @override
+  String get settings_offline_remove => 'הסרת עותקים לא מקוונים';
+
+  @override
+  String get settings_offline_removeConfirmTitle =>
+      'להסיר את העותקים הלא מקוונים?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מסיר $countString עותקים, $size, מהמכשיר הזה. הם נשארים ב$store.',
+      one: 'מסיר עותק אחד, $size, מהמכשיר הזה. הוא נשאר ב$store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => 'להסיר את הסרטונים השמורים?';
+
+  @override
+  String get settings_offline_offPhotosTitle => 'להסיר את התמונות השמורות?';
+
+  @override
+  String get settings_offline_removeAction => 'הסרה';
+
+  @override
+  String get settings_offline_theCloud => 'ענן';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies =>
+      'עותקים לא מקוונים';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>
