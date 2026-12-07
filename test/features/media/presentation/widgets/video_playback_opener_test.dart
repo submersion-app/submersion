@@ -492,6 +492,47 @@ void main() {
       expect(released, ['/scoped/clip.mp4']);
     });
 
+    test(
+      'an opener disposed while it opens lets the lease go at once',
+      () async {
+        final gate = platform.createGate = Completer<void>();
+        final opener = VideoPlaybackOpener(
+          const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+          release: release,
+          file: file,
+          lease: lease,
+        );
+        final opening = opener.open();
+        await pumpEventQueue();
+        expect(leased, ['bm-1']);
+        opener.dispose();
+        expect(released, isEmpty);
+        gate.complete();
+        await opening;
+        await pumpEventQueue();
+        expect(released, ['/scoped/clip.mp4']);
+        // Not held for a dispose that already came.
+        opener.dispose();
+        await pumpEventQueue();
+        expect(released, ['/scoped/clip.mp4']);
+      },
+    );
+
+    test('a release that throws is logged, not left unhandled', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) async => VideoFileLease(
+          '/scoped/clip.mp4',
+          release: () async => throw StateError('no session'),
+        ),
+      );
+      await opener.open();
+      opener.dispose();
+      await pumpEventQueue();
+    });
+
     test('a file that fails to open lets its lease go', () async {
       // As video_player names a file: a drive letter on Windows.
       platform.failing.add(

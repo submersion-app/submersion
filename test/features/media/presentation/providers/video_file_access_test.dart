@@ -185,6 +185,32 @@ void main() {
       expect(lease!.path, '/scoped/dive.mp4');
     });
 
+    test('a lease that fails after its timeout is only logged', () async {
+      final arriving = Completer<VideoFileLease?>();
+      await expectLater(
+        leaseWithin(arriving.future, const Duration(milliseconds: 10)),
+        throwsA(isA<TimeoutException>()),
+      );
+      // Unhandled, this would fail the test from the zone.
+      arriving.completeError(StateError('resolve failed'));
+      await pumpEventQueue();
+    });
+
+    test('a late lease whose release throws is only logged', () async {
+      final arriving = Completer<VideoFileLease?>();
+      await expectLater(
+        leaseWithin(arriving.future, const Duration(milliseconds: 10)),
+        throwsA(isA<TimeoutException>()),
+      );
+      arriving.complete(
+        VideoFileLease(
+          '/scoped/dive.mp4',
+          release: () async => throw StateError('no session'),
+        ),
+      );
+      await pumpEventQueue();
+    });
+
     test('a lease that arrives late is let go at once', () async {
       final arriving = Completer<VideoFileLease?>();
       final released = <String>[];
