@@ -1,6 +1,7 @@
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
@@ -48,6 +49,7 @@ domain.DiveSite mapDiveSiteRow(DiveSite row) {
     openingHours: decodeOpeningHours(row.openingHours),
     altitude: row.altitude,
     entryMethods: decodeEntryMethods(row.entryMethod),
+    diveTypeIds: decodeSiteDiveTypeIds(row.diveTypeIds),
     exitMethods: decodeEntryMethods(row.exitMethod),
     isShared: row.isShared,
     sharedLibraryId: row.sharedLibraryId,

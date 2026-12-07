@@ -5615,6 +5615,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_action_copyLink => '复制链接';
 
   @override
+  String get common_filter_all => '全部';
+
+  @override
   String get common_link_couldNotOpen => '无法打开链接';
 
   @override
@@ -6287,6 +6290,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => '未登记保险';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return '体检证明有效期至 $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return '体检证明 $date 到期';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => '体检证明已过期';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => '体检证明已记录';
 
   @override
   String get dashboard_gauges_noFlyClear => '禁飞 0:00';
@@ -7960,16 +7979,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => '最低水温';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return '平均 $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return '最高 $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -12923,6 +12932,112 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_list_selection_mergeTooltip => '合并所选';
+
+  @override
+  String get diveSites_list_selection_editTooltip => '编辑';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '编辑 $count 个潜水地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => '类型和标签';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => '入水和出水';
+
+  @override
+  String get diveSites_bulkEdit_none => '无';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '将跳过 $count 个你无法编辑的库潜水地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped => '这些潜水地点都无法在此编辑：它们属于你只能查看的共享地点库。';
+
+  @override
+  String get diveSites_bulkEdit_allGone => '所选的潜水地点都已不存在。';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave => '打开某个字段即可在所有潜水地点上更改它。';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => '应用更改？';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => '应用';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '将$field设为$value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '清除$field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '向$field添加$methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '从$field移除$methods';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '添加到全部 $count 个潜水地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从全部 $count 个潜水地点移除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty => '所选潜水地点上还没有';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $count 个潜水地点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed => '无法保存更改，请重试。';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed => '无法加载所选潜水地点。';
 
   @override
   String get diveSites_list_sort_title => '排序潜水点';
@@ -28459,6 +28574,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documents_field_issuerInsurance => '保险公司';
 
   @override
+  String get documents_field_issuerMedical => '医生';
+
+  @override
   String get documents_field_referenceNumber => '编号';
 
   @override
@@ -28748,6 +28866,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => '文档';
+
+  @override
+  String get settings_homeChips_medical => '体检证明';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -66627,4 +66748,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '请输入不超过 $max 次潜水';
   }
+
+  @override
+  String get settings_conflict_field_linked => '已关联';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => '此处的潜水类型';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return '添加 $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => '不添加潜水类型';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return '$name 的潜水类型';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      '将此类型的潜点分配给潜水时，会添加此处勾选的潜水类型。拥有自己潜水类型的潜点会改用其自己的类型。';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return '名称匹配：$names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name（已隐藏）';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => '此处的潜水类型';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return '来自潜点类型：$names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => '潜点类型未提供';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => '为此潜点选择';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => '使用潜点类型默认值';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => '此潜点不添加潜水类型';
 }

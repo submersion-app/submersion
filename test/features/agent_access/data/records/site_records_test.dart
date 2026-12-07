@@ -130,6 +130,15 @@ void main() {
       expect(doc.keys, isNot(contains('location')));
     });
 
+    // Issue #2026: null follows the site's types, a list replaces them.
+    test('a site carries its own dive types, or null', () async {
+      expect((await h.one('sites', 'mine'))!['dive_type_ids'], isNull);
+      await (db.update(db.diveSites)..where((s) => s.id.equals('mine'))).write(
+        const DiveSitesCompanion(diveTypeIds: Value('["cave"]')),
+      );
+      expect((await h.one('sites', 'mine'))!['dive_type_ids'], ['cave']);
+    });
+
     test('another profile\'s private site is missing', () async {
       expect(await h.one('sites', 'theirs'), isNull);
     });

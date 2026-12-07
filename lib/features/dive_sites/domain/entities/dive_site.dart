@@ -83,6 +83,11 @@ class DiveSite extends Equatable {
 
   /// The ways out of the water at this site. Empty means "same as entry".
   final List<EntryMethod> exitMethods;
+
+  /// The dive types this site adds to a dive it is assigned to (issue
+  /// #2026). Null follows the site's types and the diver's mapping; a list,
+  /// even empty, replaces them.
+  final List<String>? diveTypeIds;
   final bool isShared;
 
   /// The shared site library this site belongs to (issue #2567); null for a
@@ -136,6 +141,7 @@ class DiveSite extends Equatable {
     this.altitude,
     this.entryMethods = const [],
     this.exitMethods = const [],
+    this.diveTypeIds,
     this.isShared = false,
     this.sharedLibraryId,
     this.coverMediaId,
@@ -262,6 +268,8 @@ class DiveSite extends Equatable {
     double? altitude,
     List<EntryMethod>? entryMethods,
     List<EntryMethod>? exitMethods,
+    List<String>? diveTypeIds,
+    bool clearDiveTypeIds = false,
     bool? isShared,
     String? sharedLibraryId,
     bool clearSharedLibraryId = false,
@@ -330,6 +338,7 @@ class DiveSite extends Equatable {
           : openingHours ?? this.openingHours,
       altitude: clearAltitude ? null : altitude ?? this.altitude,
       entryMethods: entryMethods ?? this.entryMethods,
+      diveTypeIds: clearDiveTypeIds ? null : diveTypeIds ?? this.diveTypeIds,
       exitMethods: exitMethods ?? this.exitMethods,
       isShared: isShared ?? this.isShared,
       sharedLibraryId: clearSharedLibraryId
@@ -375,6 +384,7 @@ class DiveSite extends Equatable {
     altitude,
     entryMethods,
     exitMethods,
+    diveTypeIds,
     isShared,
     sharedLibraryId,
     coverMediaId,

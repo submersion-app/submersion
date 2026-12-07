@@ -566,10 +566,19 @@ extension RungsFromV340 on AppDatabase {
     if (from < 421) await _assertMediaTripIdColumn();
     if (from < 421) await reportProgress();
 
+    // v422 (issue #2026): site_type_dive_types, the diver's edits to which
+    // dive types a site type adds, and dive_sites.dive_type_ids, a site's
+    // own list. A new synced table and a nullable column, no backfill, so
+    // the floor does not move. Both re-asserted in beforeOpen. Numbered
+    // 422: main holds 421.
+    if (from < 422) await _assertSiteTypeDiveTypesTable();
+    if (from < 422) await _assertSiteDiveTypeIdsColumn();
+    if (from < 422) await reportProgress();
+
     // v423 (issue #2023): cover_media_id on dive_sites, dives and trips, the
     // photo a diver chose to stand for the record. Nullable, no backfill,
     // re-asserted in beforeOpen. The floor does not move. Numbered 423: main
-    // holds 421 and open work (#5467) claims 422.
+    // holds 422.
     if (from < 423) await _assertCoverMediaColumns();
     if (from < 423) await reportProgress();
   }

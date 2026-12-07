@@ -36,6 +36,19 @@ final siteCoverField = EditField<DiveSite, String?>(
       : site.copyWith(coverMediaId: id),
 );
 
+/// The dive types the site adds to a dive it is assigned to (issue #2026),
+/// edited on the header block. Null follows the site's types.
+final siteDiveTypeIdsField = EditField<DiveSite, List<String>?>(
+  id: 'diveTypeIds',
+  cardId: siteHeaderCardId,
+  read: (site) => site.diveTypeIds,
+  write: (site, ids) => ids == null
+      ? site.copyWith(clearDiveTypeIds: true)
+      : site.copyWith(diveTypeIds: ids),
+  // By content: every pick builds a new list, and the same ids are no edit.
+  equals: (a, b) => a == null ? b == null : b != null && listEquals(a, b),
+);
+
 /// The site's water, edited on the header block.
 final siteWaterTypeField = EditField<DiveSite, WaterType?>(
   id: 'waterType',
@@ -259,6 +272,7 @@ final List<EditField<DiveSite, Object?>> siteSittingFields = [
   siteNameField,
   siteCoverField,
   siteWaterTypeField,
+  siteDiveTypeIdsField,
   siteDescriptionField,
   siteMinDepthField,
   siteMaxDepthField,

@@ -5865,6 +5865,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_action_copyLink => 'Copy link';
 
   @override
+  String get common_filter_all => 'All';
+
+  @override
   String get common_link_couldNotOpen => 'Could not open the link';
 
   @override
@@ -6549,6 +6552,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => 'No insurance on file';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Medical valid to $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Medical expires $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Medical expired';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Medical clearance on file';
 
   @override
   String get dashboard_gauges_noFlyClear => 'No-fly 0:00';
@@ -8271,16 +8290,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => 'Min Water Temp';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'avg $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'max $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -13401,6 +13410,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_list_selection_mergeTooltip => 'Merge Selected';
+
+  @override
+  String get diveSites_list_selection_editTooltip => 'Edit';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Edit $count sites',
+      one: 'Edit $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Types and tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Entry and exit';
+
+  @override
+  String get diveSites_bulkEdit_none => 'None';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count library sites you can\'t edit are skipped',
+      one: '$count library site you can\'t edit is skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'None of these sites can be edited here: they belong to a shared site library you can only read.';
+
+  @override
+  String get diveSites_bulkEdit_allGone =>
+      'None of the selected sites exist any more.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Turn on a field to change it on every site.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Apply changes?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Apply';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return 'Set $field to $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'Clear $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return 'Add $methods to $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return 'Remove $methods from $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adding to all $count sites',
+      one: 'Adding to $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removing from all $count sites',
+      one: 'Removing from $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'None on the selected sites yet';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Updated $count sites',
+      one: 'Updated $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Could not save the changes. Try again.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Could not load the selected sites.';
 
   @override
   String get diveSites_list_sort_title => 'Sort Sites';
@@ -29736,6 +29862,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Insurer';
 
   @override
+  String get documents_field_issuerMedical => 'Doctor';
+
+  @override
   String get documents_field_referenceNumber => 'Number';
 
   @override
@@ -30028,6 +30157,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Documents';
+
+  @override
+  String get settings_homeChips_medical => 'Medical clearance';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -70027,4 +70159,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Enter $max dives or fewer';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Linked';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Dive types here';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Adds $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Adds no dive types';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Dive types for $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Matches by name: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (hidden)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Dive types here';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'From site types: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'None from site types';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Choose for this site';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'Use site type defaults';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'No dive types from this site';
 }

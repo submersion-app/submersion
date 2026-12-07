@@ -24,6 +24,7 @@ import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 
 /// Opens the library filter sheet. Returns when it closes; the sheet writes
@@ -190,7 +191,8 @@ class _MediaLibraryFilterSheetState
     final tags = (ref.watch(tagsProvider).value ?? const <Tag>[])
         .where((t) => t.appliesTo(TagScope.media) || _tagIds.contains(t.id))
         .toList();
-    if (tags.isEmpty) return const SizedBox.shrink();
+    // A held tag that has since gone still needs the row, so All can clear it.
+    if (tags.isEmpty && _tagIds.isEmpty) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -206,6 +208,11 @@ class _MediaLibraryFilterSheetState
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('media_filter_tag_all'),
+                selected: _tagIds.isEmpty,
+                onClear: () => setState(() => _tagIds = {}),
+              ),
               for (final tag in tags)
                 FilterChip(
                   key: ValueKey('media_filter_tag_${tag.id}'),

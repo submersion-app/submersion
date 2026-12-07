@@ -137,9 +137,7 @@ class DocumentFormFields extends StatelessWidget {
         TextFormField(
           controller: controllers.issuer,
           decoration: InputDecoration(
-            labelText: _insurance
-                ? l10n.documents_field_issuerInsurance
-                : l10n.documents_field_issuer,
+            labelText: documentIssuerLabel(l10n, type),
           ),
         ),
         gap,

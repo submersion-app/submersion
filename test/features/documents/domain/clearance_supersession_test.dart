@@ -170,4 +170,88 @@ void main() {
       current,
     ]);
   });
+
+  group('ownCurrentClearance', () {
+    const buddy = DocumentOwner(DocumentOwnerKind.buddy, 'b1');
+
+    test('the latest own clearance, by expiry', () {
+      expect(
+        ownCurrentClearance([
+          doc('old', expiry: DateTime(2024, 3)),
+          doc('new', expiry: DateTime(2027, 3)),
+        ])?.id,
+        'new',
+      );
+    });
+
+    test('a buddy clearance never counts', () {
+      final theirs = doc('theirs', expiry: DateTime(2030), owner: buddy);
+      expect(
+        ownCurrentClearance([doc('mine', expiry: DateTime(2025)), theirs])?.id,
+        'mine',
+      );
+      expect(ownCurrentClearance([theirs]), isNull);
+    });
+
+    test("a clearance filed under a trip is still the diver's own", () {
+      expect(
+        ownCurrentClearance([
+          doc(
+            'trip',
+            expiry: DateTime(2027),
+            owner: const DocumentOwner(DocumentOwnerKind.trip, 't1'),
+          ),
+        ])?.id,
+        'trip',
+      );
+    });
+
+    test('undated clearances fall back to the newest created', () {
+      expect(
+        ownCurrentClearance([
+          doc('first', created: DateTime(2025)),
+          doc('second', created: DateTime(2026)),
+        ])?.id,
+        'second',
+      );
+    });
+
+    test('undated clearances created together keep the higher id', () {
+      final same = DateTime(2026, 5);
+      expect(
+        ownCurrentClearance([
+          doc('b', created: same),
+          doc('a', created: same),
+        ])?.id,
+        'b',
+      );
+      expect(
+        ownCurrentClearance([
+          doc('a', created: same),
+          doc('b', created: same),
+        ])?.id,
+        'b',
+      );
+    });
+
+    test('a dated clearance outranks a newer undated one', () {
+      expect(
+        ownCurrentClearance([
+          doc('dated', expiry: DateTime(2020), created: DateTime(2020)),
+          doc('undated', created: DateTime(2026)),
+        ])?.id,
+        'dated',
+      );
+    });
+
+    test('other document types and an empty list give null', () {
+      expect(ownCurrentClearance(const []), isNull);
+      expect(
+        ownCurrentClearance([
+          doc('p', type: DocumentType.permit, expiry: DateTime(2030)),
+        ]),
+        isNull,
+      );
+    });
+  });
 }

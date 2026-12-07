@@ -5823,6 +5823,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get common_action_copyLink => 'העתקת קישור';
 
   @override
+  String get common_filter_all => 'הכול';
+
+  @override
   String get common_link_couldNotOpen => 'לא ניתן לפתוח את הקישור';
 
   @override
@@ -6506,6 +6509,22 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => 'אין ביטוח רשום';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'אישור רפואי בתוקף עד $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'האישור הרפואי פג ב-$date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'תוקף האישור הרפואי פג';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'אישור רפואי שמור';
 
   @override
   String get dashboard_gauges_noFlyClear => 'איסור טיסה 0:00';
@@ -8221,16 +8240,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'ממוצע $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'מרבית $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -13313,6 +13322,121 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveSites_list_selection_mergeTooltip => 'מיזוג נבחרים';
+
+  @override
+  String get diveSites_list_selection_editTooltip => 'עריכה';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עריכת $count אתרים',
+      one: 'עריכת אתר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'סוגים ותגיות';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'כניסה ויציאה';
+
+  @override
+  String get diveSites_bulkEdit_none => 'ללא';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרי ספרייה שאין לך הרשאה לערוך ידולגו',
+      one: 'אתר ספרייה אחד שאין לך הרשאה לערוך ידולג',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'לא ניתן לערוך כאן אף אחד מהאתרים האלה: הם שייכים לספריית אתרים משותפת שאפשר רק לקרוא בה.';
+
+  @override
+  String get diveSites_bulkEdit_allGone => 'אף אחד מהאתרים שנבחרו כבר לא קיים.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'הפעילו שדה כדי לשנות אותו בכל האתרים.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'להחיל את השינויים?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'החלה';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return 'הגדרת $field ל$value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'ניקוי $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return 'הוספת $methods ל$field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return 'הסרת $methods מ$field';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוספה לכל $count האתרים',
+      one: 'הוספה לאתר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הסרה מכל $count האתרים',
+      one: 'הסרה מאתר אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty => 'עדיין אין באתרים שנבחרו';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרים עודכנו',
+      one: 'אתר אחד עודכן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'לא ניתן היה לשמור את השינויים. נסו שוב.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'לא ניתן היה לטעון את האתרים שנבחרו.';
 
   @override
   String get diveSites_list_sort_title => 'מיין אתרים';
@@ -29480,6 +29604,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documents_field_issuerInsurance => 'חברת הביטוח';
 
   @override
+  String get documents_field_issuerMedical => 'רופא';
+
+  @override
   String get documents_field_referenceNumber => 'מספר';
 
   @override
@@ -29771,6 +29898,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'מסמכים';
+
+  @override
+  String get settings_homeChips_medical => 'אישור רפואי';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -69648,4 +69778,58 @@ class AppLocalizationsHe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'יש להזין $max צלילות לכל היותר';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'מקושר';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'סוגי צלילה כאן';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'מוסיף $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'לא מוסיף סוגי צלילה';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'סוגי צלילה עבור $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'שיוך אתר מסוג זה לצלילה מוסיף את סוגי הצלילה המסומנים כאן. אתר עם סוגי צלילה משלו משתמש בהם במקום זאת.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'תואם לפי שם: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (מוסתר)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'סוגי צלילה כאן';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'מסוגי האתר: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'אין מסוגי האתר';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'בחירה לאתר זה';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'שימוש בברירות המחדל של סוגי האתר';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'אין סוגי צלילה מאתר זה';
 }

@@ -5920,6 +5920,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get common_action_copyLink => 'Link kopiëren';
 
   @override
+  String get common_filter_all => 'Alle';
+
+  @override
   String get common_link_couldNotOpen => 'Kan de link niet openen';
 
   @override
@@ -6612,6 +6615,22 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => 'Geen verzekering geregistreerd';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Medische keuring geldig tot $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Medische keuring verloopt $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Medische keuring verlopen';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Medische keuring vastgelegd';
 
   @override
   String get dashboard_gauges_noFlyClear => 'Vliegverbod 0:00';
@@ -8346,16 +8365,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => 'Min. watertemp.';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'gem. $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'max. $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -13522,6 +13531,124 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveSites_list_selection_mergeTooltip =>
       'Geselecteerde samenvoegen';
+
+  @override
+  String get diveSites_list_selection_editTooltip => 'Bewerken';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stekken bewerken',
+      one: '$count stek bewerken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Typen en tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'In- en uitstap';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Geen';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count bibliotheekstekken die je niet mag bewerken worden overgeslagen',
+      one: '$count bibliotheekstek die je niet mag bewerken wordt overgeslagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Geen van deze stekken kan hier worden bewerkt: ze horen bij een gedeelde stekbibliotheek die je alleen mag lezen.';
+
+  @override
+  String get diveSites_bulkEdit_allGone =>
+      'Geen van de geselecteerde stekken bestaat nog.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Zet een veld aan om het op elke stek te wijzigen.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Wijzigingen toepassen?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Toepassen';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$field instellen op $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$field wissen';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '$methods toevoegen aan $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '$methods verwijderen uit $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Toevoegen aan alle $count stekken',
+      one: 'Toevoegen aan $count stek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Verwijderen van alle $count stekken',
+      one: 'Verwijderen van $count stek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Nog geen op de geselecteerde stekken';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stekken bijgewerkt',
+      one: '$count stek bijgewerkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'De wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'De geselecteerde stekken konden niet worden geladen.';
 
   @override
   String get diveSites_list_sort_title => 'Stekken sorteren';
@@ -30045,6 +30172,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Verzekeraar';
 
   @override
+  String get documents_field_issuerMedical => 'Arts';
+
+  @override
   String get documents_field_referenceNumber => 'Nummer';
 
   @override
@@ -30340,6 +30470,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Documenten';
+
+  @override
+  String get settings_homeChips_medical => 'Medische keuring';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -70680,4 +70813,58 @@ class AppLocalizationsNl extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Voer $max duiken of minder in';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Gekoppeld';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Duiktypen hier';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Voegt $names toe';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Voegt geen duiktypen toe';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Duiktypen voor $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Als je een duikstek van dit type aan een duik koppelt, worden de hier aangevinkte duiktypen toegevoegd. Een duikstek met eigen duiktypen gebruikt die in plaats daarvan.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Zelfde naam: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (verborgen)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Duiktypen hier';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Uit de stektypen: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'Geen uit de stektypen';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Kiezen voor deze stek';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Standaard van de stektypen gebruiken';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'Geen duiktypen van deze stek';
 }

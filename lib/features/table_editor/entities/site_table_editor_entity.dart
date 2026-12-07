@@ -250,6 +250,8 @@ class SiteTableEditorEntity
       website: pick<String?>(SiteField.website, s.website),
       // Not a column: kept as it is (issue #5073).
       openingHours: s.openingHours,
+      // Not a column of the table; kept as the site has it (issue #2026).
+      diveTypeIds: s.diveTypeIds,
       altitude: pick<double?>(SiteField.altitude, s.altitude),
       entryMethods: methods(SiteField.entryType, s.entryMethods),
       exitMethods: methods(SiteField.exitMethod, s.exitMethods),

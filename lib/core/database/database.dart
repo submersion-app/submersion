@@ -43,6 +43,7 @@ import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
 import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
+import 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 import 'package:submersion/core/database/tables/dive_center_price_tables.dart';
 import 'package:submersion/core/database/tables/trip_cost_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
@@ -90,6 +91,7 @@ export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
 export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
+export 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 export 'package:submersion/core/database/tables/dive_center_price_tables.dart';
 export 'package:submersion/core/database/tables/trip_cost_tables.dart';
 export 'package:submersion/core/database/tables/trip_tables.dart';
@@ -250,6 +252,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
+    // The diver's site type to dive type mapping (v422, issue #2026)
+    SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,
     ChecklistTemplates,
@@ -2001,10 +2005,14 @@ class AppDatabase extends _$AppDatabase {
     // dive (issue #1746). Nullable, no backfill; the floor does not move.
     // Numbered 421: main holds 418 to 420.
     421,
+    // v422 (issue #2026): site_type_dive_types, the diver's edits to which
+    // dive types a site type adds, and dive_sites.dive_type_ids, a site's
+    // own list. A new synced table and a nullable column, no backfill; the
+    // floor does not move. Numbered 422: main holds 421.
+    422,
     // v423: cover_media_id on dive_sites, dives and trips, the photo a diver
     // chose to stand for the record (issue #2023). Nullable, no backfill;
-    // the floor does not move. Numbered 423: main holds 421 and open work
-    // (#5467) claims 422.
+    // the floor does not move. Numbered 423: main holds 422.
     423,
   ];
 

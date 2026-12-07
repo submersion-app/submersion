@@ -27,6 +27,17 @@ class ScratchFileGone implements Exception {
   String toString() => 'ScratchFileGone($name)';
 }
 
+/// A file kept from the Identify viewer is a photo library asset the dive
+/// already links, so keeping it would link it twice (issue #5400).
+class ScratchAlreadyLinked implements Exception {
+  const ScratchAlreadyLinked(this.name);
+
+  final String name;
+
+  @override
+  String toString() => 'ScratchAlreadyLinked($name)';
+}
+
 /// What a keep did: the new row's id per scratch id kept, and why each of
 /// the rest failed.
 class KeepResult {
@@ -53,7 +64,9 @@ class ScratchKeeper {
     required Future<MediaItem> Function(MediaItem scratchItem) linkFile,
     Future<void> Function(MediaItem kept)? afterKeep,
     void Function(String mediaId)? onMediaCreated,
+    Future<Set<String>> Function(String diveId)? galleryIdsOnDive,
   }) : _session = session,
+       _galleryIdsOnDive = galleryIdsOnDive,
        _onMediaCreated = onMediaCreated,
        _media = media,
        _identifications = identifications,
@@ -84,6 +97,10 @@ class ScratchKeeper {
   /// Told each kept row's id, as an import tells it: the media store
   /// queues the file for upload.
   final void Function(String mediaId)? _onMediaCreated;
+
+  /// The library assets a dive already links, as this device knows them.
+  /// Null reads the ids the dive's rows store.
+  final Future<Set<String>> Function(String diveId)? _galleryIdsOnDive;
   final MediaIdentificationRepository _scratchIdentifications;
   final IdentificationEmbeddingRepository _scratchEmbeddings;
   final SpeciesRepository _scratchSpecies;
@@ -102,11 +119,19 @@ class ScratchKeeper {
   ) async {
     final kept = <String, String>{};
     final failures = <String, Object>{};
+    // Read once for the whole keep, and added to as files are kept, so two
+    // of one asset in the same keep make one row.
+    final onDive = switch (target) {
+      DiveAttachTarget(:final diveId) => _DiveGalleryIds(
+        () => _readGalleryIds(diveId),
+      ),
+      _ => null,
+    };
     for (final id in scratchIds) {
       final item = _session.items.where((i) => i.id == id).firstOrNull;
       if (item == null || _session.isKept(id)) continue;
       try {
-        kept[id] = await _keepOne(item, target, tags[id] ?? const []);
+        kept[id] = await _keepOne(item, target, tags[id] ?? const [], onDive);
         _session.markKept(id);
       } catch (error, stackTrace) {
         _log.error('Could not keep $id', error: error, stackTrace: stackTrace);
@@ -116,12 +141,38 @@ class ScratchKeeper {
     return KeepResult(keptIds: kept, failures: failures);
   }
 
+  /// The library assets [diveId] already links: the Gallery tab and the
+  /// Files tab leave those out, and so does Keep. Empty when they cannot be
+  /// read, as in the Files tab: that only lets a duplicate through, where a
+  /// failure would stop every file in the keep.
+  Future<Set<String>> _readGalleryIds(String diveId) async {
+    try {
+      return await _galleryIdsOnDive?.call(diveId) ??
+          {
+            for (final row in await _media.getGalleryLinksForDive(diveId))
+              ?row.platformAssetId,
+          };
+    } on Object catch (error, stackTrace) {
+      _log.warning(
+        'Could not read the photos dive $diveId links',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const {};
+    }
+  }
+
   Future<String> _keepOne(
     MediaItem item,
     MediaAttachTarget target,
     List<SpeciesTagChip> tags,
+    _DiveGalleryIds? onDive,
   ) async {
     final linked = await _linkFile(item);
+    final assetId = linked.platformAssetId;
+    if (assetId != null && onDive != null && await onDive.contains(assetId)) {
+      throw ScratchAlreadyLinked(linked.originalFilename ?? linked.id);
+    }
     final id = const Uuid().v4();
     final MediaItem saved;
     try {
@@ -154,6 +205,7 @@ class ScratchKeeper {
       await _undoOutsideLogbook(item, id);
       rethrow;
     }
+    if (assetId != null) onDive?.add(assetId);
     _onMediaCreated?.call(saved.id);
     // The file is kept: an error from what follows a keep (auto-apply) is
     // logged, never turned into a failed keep.
@@ -245,5 +297,24 @@ class ScratchKeeper {
         description: found.description,
       );
     }
+  }
+}
+
+/// The library assets one dive links, for the length of one keep: read on
+/// first use, then added to as files are kept onto it.
+class _DiveGalleryIds {
+  _DiveGalleryIds(this._read);
+
+  final Future<Set<String>> Function() _read;
+  Future<Set<String>>? _ids;
+
+  Future<bool> contains(String assetId) async =>
+      (await (_ids ??= _read().then((ids) => {...ids}))).contains(assetId);
+
+  /// Called once [assetId] is kept on the dive, after [contains] read the
+  /// dive's links.
+  void add(String assetId) {
+    final ids = _ids;
+    if (ids != null) _ids = ids.then((set) => {...set, assetId});
   }
 }

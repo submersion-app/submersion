@@ -34,6 +34,7 @@ void main() {
     'trip_itinerary_days': 'itineraryDays',
     'trip_day_weather': 'tripDayWeather',
     'trip_site_wishes': 'tripSiteWishes',
+    'site_type_dive_types': 'siteTypeDiveTypes',
     'trip_costs': 'tripCosts',
     'trip_cylinders': 'tripCylinders',
     'trip_cylinder_events': 'tripCylinderEvents',

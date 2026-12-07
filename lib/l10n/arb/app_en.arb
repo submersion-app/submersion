@@ -3690,6 +3690,10 @@
   "common_action_clearRating": "Clear rating",
   "common_action_close": "Close",
   "common_action_copyLink": "Copy link",
+  "common_filter_all": "All",
+  "@common_filter_all": {
+    "description": "Leading chip of a multi-select filter row; ticked when the row filters nothing, and tapping it clears the row"
+  },
   "common_link_couldNotOpen": "Could not open the link",
   "common_action_continue": "Continue",
   "common_action_delete": "Delete",
@@ -4161,6 +4165,24 @@
   },
   "dashboard_gauges_insuranceExpired": "Insurance expired",
   "dashboard_gauges_noInsurance": "No insurance on file",
+  "dashboard_gauges_medicalOk": "Medical valid to {date}",
+  "@dashboard_gauges_medicalOk": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboard_gauges_medicalExpires": "Medical expires {date}",
+  "@dashboard_gauges_medicalExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboard_gauges_medicalExpired": "Medical expired",
+  "dashboard_gauges_medicalOnFile": "Medical clearance on file",
   "dashboard_gauges_noFlyClear": "No-fly 0:00",
   "dashboard_gauges_flightWindow": "Dive window {hours}:{minutes}",
   "@dashboard_gauges_flightWindow": {
@@ -5072,10 +5094,6 @@
   "diveLog_detail_stat_maxDepth": "Max Depth",
   "diveLog_detail_stat_runtime": "Runtime",
   "diveLog_detail_stat_minWaterTemp": "Min Water Temp",
-  "diveLog_detail_stat_avgTempValue": "avg {value}",
-  "@diveLog_detail_stat_avgTempValue": {"placeholders": {"value": {"type": "String"}}},
-  "diveLog_detail_stat_maxTempValue": "max {value}",
-  "@diveLog_detail_stat_maxTempValue": {"placeholders": {"value": {"type": "String"}}},
   "diveLog_detail_tagCount": "{count} {count, plural, =1{tag} other{tags}}",
   "diveLog_detail_tideCalculated": "Calculated from tide model",
   "diveLog_detail_tooltip_addToFavorites": "Add to favorites",
@@ -8301,6 +8319,28 @@
   "diveSites_list_search_noResults": "No sites found for \"{query}\"",
   "diveSites_list_search_placeholder": "Search sites...",
   "diveSites_list_selection_mergeTooltip": "Merge Selected",
+  "diveSites_list_selection_editTooltip": "Edit",
+  "diveSites_bulkEdit_title": "{count, plural, one{Edit {count} site} other{Edit {count} sites}}",
+  "diveSites_bulkEdit_sectionClassification": "Types and tags",
+  "diveSites_bulkEdit_sectionAccess": "Entry and exit",
+  "diveSites_bulkEdit_none": "None",
+  "diveSites_bulkEdit_skipped": "{count, plural, one{{count} library site you can't edit is skipped} other{{count} library sites you can't edit are skipped}}",
+  "diveSites_bulkEdit_allSkipped": "None of these sites can be edited here: they belong to a shared site library you can only read.",
+  "diveSites_bulkEdit_allGone": "None of the selected sites exist any more.",
+  "@diveSites_bulkEdit_allGone": {"description": "Bulk site edit page body when every selected site was deleted before the page loaded, so there is nothing to edit"},
+  "diveSites_bulkEdit_nothingToSave": "Turn on a field to change it on every site.",
+  "diveSites_bulkEdit_confirmTitle": "Apply changes?",
+  "diveSites_bulkEdit_confirmApply": "Apply",
+  "diveSites_bulkEdit_setField": "Set {field} to {value}",
+  "diveSites_bulkEdit_clearField": "Clear {field}",
+  "diveSites_bulkEdit_methodsAdd": "Add {methods} to {field}",
+  "diveSites_bulkEdit_methodsRemove": "Remove {methods} from {field}",
+  "diveSites_bulkEdit_confirmAdding": "{count, plural, one{Adding to {count} site} other{Adding to all {count} sites}}",
+  "diveSites_bulkEdit_confirmRemoving": "{count, plural, one{Removing from {count} site} other{Removing from all {count} sites}}",
+  "diveSites_bulkEdit_membershipEmpty": "None on the selected sites yet",
+  "diveSites_bulkEdit_done": "{count, plural, one{Updated {count} site} other{Updated {count} sites}}",
+  "diveSites_bulkEdit_failed": "Could not save the changes. Try again.",
+  "diveSites_bulkEdit_loadFailed": "Could not load the selected sites.",
   "diveSites_list_sort_title": "Sort Sites",
   "diveSites_group_noCountry": "No country",
   "diveSites_group_noBodyOfWater": "No body of water",
@@ -8684,6 +8724,90 @@
   },
   "@diveSites_list_selection_mergeTooltip": {
     "description": "Tooltip for the merge button in multi-select mode"
+  },
+  "@diveSites_list_selection_editTooltip": {
+    "description": "Selection action that opens bulk edit for the checked sites (issue #1973)"
+  },
+  "@diveSites_bulkEdit_title": {
+    "description": "Title of the site bulk edit page",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_skipped": {
+    "description": "How many selected library sites the profile may not edit and so are left out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_setField": {
+    "description": "Confirmation line for a field set on every site",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_clearField": {
+    "description": "Confirmation line for a field cleared on every site",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_methodsAdd": {
+    "description": "Confirmation line: entry or exit methods added to every site",
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_methodsRemove": {
+    "description": "Confirmation line: entry or exit methods removed from every site",
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_confirmAdding": {
+    "description": "Heading over the tags and types being added",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_confirmRemoving": {
+    "description": "Heading over the tags and types being removed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_done": {
+    "description": "SnackBar after a site bulk edit, with Undo",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "@diveSites_edit_merge_confirmBody": {
     "placeholders": {
@@ -17909,6 +18033,7 @@
   "documents_field_title": "Title",
   "documents_field_issuer": "Issued by",
   "documents_field_issuerInsurance": "Insurer",
+  "documents_field_issuerMedical": "Doctor",
   "documents_field_referenceNumber": "Number",
   "documents_field_referenceNumberInsurance": "Policy number",
   "documents_field_issueDate": "Issued",
@@ -18096,6 +18221,7 @@
     }
   },
   "settings_homeChips_documents": "Documents",
+  "settings_homeChips_medical": "Medical clearance",
   "notifications_document_expiresSoon_title": "{title} expires soon",
   "@notifications_document_expiresSoon_title": {
     "placeholders": {
@@ -40995,5 +41121,24 @@
   "diveCenters_prices_diveCountTooMany": "A package covers at most {max} dives",
   "@diveCenters_prices_diveCountTooMany": {"description": "Dive center price sheet: error when a package's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
   "trips_costs_estimate_divesTooMany": "Enter {max} dives or fewer",
-  "@trips_costs_estimate_divesTooMany": {"description": "Trip cost estimate sheet: error when the trip's dive count is above the limit", "placeholders": {"max": {"type": "int"}}}
+  "@trips_costs_estimate_divesTooMany": {"description": "Trip cost estimate sheet: error when the trip's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
+  "settings_conflict_field_linked": "Linked",
+  "settings_conflict_field_siteDiveTypeIds": "Dive types here",
+  "siteTypes_addsDiveTypes": "Adds {names}",
+  "@siteTypes_addsDiveTypes": {"description": "Site types page: the dive types a site type adds, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "siteTypes_addsNoDiveTypes": "Adds no dive types",
+  "siteTypes_mappingSheet_title": "Dive types for {name}",
+  "@siteTypes_mappingSheet_title": {"description": "Title of the sheet editing which dive types a site type adds", "placeholders": {"name": {"type": "String"}}},
+  "siteTypes_mappingSheet_hint": "Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.",
+  "siteTypes_mappingSheet_matchesByName": "Matches by name: {names}",
+  "@siteTypes_mappingSheet_matchesByName": {"description": "Mapping sheet: the dive types a site type matches by name, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "siteTypes_mappingSheet_hiddenType": "{name} (hidden)",
+  "@siteTypes_mappingSheet_hiddenType": {"description": "A hidden dive type shown in a picker because it is still selected", "placeholders": {"name": {"type": "String"}}},
+  "diveSites_diveTypesHere": "Dive types here",
+  "diveSites_diveTypesFromSiteTypes": "From site types: {names}",
+  "@diveSites_diveTypesFromSiteTypes": {"description": "Site editor: the dive types the site's types add, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "diveSites_diveTypesNoneFromSiteTypes": "None from site types",
+  "diveSites_diveTypesChooseForSite": "Choose for this site",
+  "diveSites_diveTypesUseDefaults": "Use site type defaults",
+  "diveSites_diveTypesNoneFromSite": "No dive types from this site"
 }

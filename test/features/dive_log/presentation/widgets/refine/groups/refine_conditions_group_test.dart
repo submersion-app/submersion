@@ -87,13 +87,51 @@ void main() {
 
   testWidgets('water type chips toggle', (tester) async {
     final h = await pump(tester);
-    final chip = find.byType(FilterChip).first;
+    final chip = find.widgetWithText(FilterChip, 'Salt Water');
     await tester.tap(chip);
     await tester.pump();
     expect(h.draft.waterTypes, hasLength(1));
     await tester.tap(chip);
     await tester.pump();
     expect(h.draft.waterTypes, isEmpty);
+  });
+
+  group('water type All chip (issue #2028)', () {
+    bool allSelected(WidgetTester tester) => tester
+        .widget<FilterChip>(
+          find.descendant(
+            of: find.byKey(kRefineWaterTypeAllChipKey),
+            matching: find.byType(FilterChip),
+          ),
+        )
+        .selected;
+
+    testWidgets('is ticked with no water type chosen', (tester) async {
+      await pump(tester);
+      expect(allSelected(tester), isTrue);
+    });
+
+    testWidgets('Not recorded alone unticks it', (tester) async {
+      await pump(tester, initial: const DiveFilterState(noWaterType: true));
+      expect(allSelected(tester), isFalse);
+    });
+
+    testWidgets('clears the types and Not recorded in one tap', (tester) async {
+      final h = await pump(
+        tester,
+        initial: const DiveFilterState(
+          waterTypes: [WaterType.salt],
+          noWaterType: true,
+          minDepth: 10,
+        ),
+      );
+      expect(allSelected(tester), isFalse);
+      await tester.tap(find.byKey(kRefineWaterTypeAllChipKey));
+      await tester.pump();
+      expect(h.draft.waterTypes, isEmpty);
+      expect(h.draft.noWaterType, isNull);
+      expect(h.draft.minDepth, 10, reason: 'other fields stay');
+    });
   });
 
   testWidgets('the not recorded chip toggles beside the water types', (

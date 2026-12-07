@@ -4,7 +4,6 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_temperature_stats.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_locations_map.dart';
@@ -42,10 +41,9 @@ class DiveHeroHeader extends ConsumerWidget {
   /// own, it is the minimum the computer logged, and is labelled so.
   final double? waterTemp;
 
-  /// The profile's average and warmest temperature, shown under the minimum
-  /// (issue #5273), and its coldest, shown as the minimum when the dive
-  /// stores none. Null shows the stored minimum alone.
-  final ProfileTemperatureStats? profileTemperatures;
+  /// The profile's coldest temperature, shown as the minimum when the dive
+  /// stores none (issue #5273).
+  final double? profileMinimumTemp;
 
   /// Runtime text in place of [formatRuntime] of the dive.
   final String? runtimeText;
@@ -79,7 +77,7 @@ class DiveHeroHeader extends ConsumerWidget {
     required this.units,
     this.maxDepth,
     this.waterTemp,
-    this.profileTemperatures,
+    this.profileMinimumTemp,
     this.runtimeText,
     this.bottomTimeText,
     this.belowTitle,
@@ -310,8 +308,8 @@ class DiveHeroHeader extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Row(
-            // Top-aligned: the temperature column can run a line or two
-            // longer than the others.
+            // Top-aligned: a label that wraps in another language makes its
+            // column a line longer than the others.
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _statItem(
@@ -336,19 +334,9 @@ class DiveHeroHeader extends ConsumerWidget {
                 context,
                 Icons.thermostat,
                 units.formatTemperature(
-                  waterTemp ?? dive.waterTemp ?? profileTemperatures?.minimum,
+                  waterTemp ?? dive.waterTemp ?? profileMinimumTemp,
                 ),
                 context.l10n.diveLog_detail_stat_minWaterTemp,
-                details: [
-                  if (profileTemperatures case final temps?) ...[
-                    context.l10n.diveLog_detail_stat_avgTempValue(
-                      units.formatTemperature(temps.average),
-                    ),
-                    context.l10n.diveLog_detail_stat_maxTempValue(
-                      units.formatTemperature(temps.maximum),
-                    ),
-                  ],
-                ],
               ),
             ],
           ),
@@ -429,17 +417,16 @@ class DiveHeroHeader extends ConsumerWidget {
     );
   }
 
-  /// One stat column: icon, value, label, then any [details] in smaller
-  /// type. Each column takes an equal share of the row and wraps its text,
-  /// so a long label in another language or unit stays inside its share at
-  /// a phone's width rather than overflowing the card.
+  /// One stat column: icon, value, label. Each column takes an equal share
+  /// of the row and wraps its text, so a long label in another language or
+  /// unit stays inside its share at a phone's width rather than overflowing
+  /// the card.
   Widget _statItem(
     BuildContext context,
     IconData icon,
     String value,
-    String label, {
-    List<String> details = const [],
-  }) {
+    String label,
+  ) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     return Expanded(
@@ -457,12 +444,6 @@ class DiveHeroHeader extends ConsumerWidget {
             style: theme.textTheme.bodySmall?.copyWith(color: muted),
             textAlign: TextAlign.center,
           ),
-          for (final detail in details)
-            Text(
-              detail,
-              style: theme.textTheme.labelSmall?.copyWith(color: muted),
-              textAlign: TextAlign.center,
-            ),
         ],
       ),
     );
