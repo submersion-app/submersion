@@ -119,4 +119,71 @@ void main() {
     expect(read, ['/plain/dive.mp4']);
     expect(await access(platform)(read: reader), isNull);
   });
+
+  // Issue #5502: a bookmark that resolves stale is replaced by the fresh one
+  // the native resolve minted while it held access.
+  group('a stale bookmark', () {
+    VideoFileAccess staleAccess(_RecordingStorage storage) {
+      final c = ProviderContainer(
+        overrides: [
+          localBookmarkStorageProvider.overrideWithValue(storage),
+          localMediaPlatformProvider.overrideWithValue(_StalePlatform()),
+          videoBookmarksApplyProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c.read(videoFileAccessProvider);
+    }
+
+    test('is replaced by the fresh one', () async {
+      final storage = _RecordingStorage();
+      await staleAccess(storage)(bookmarkRef: 'bm-1', read: reader);
+      expect(read, ['/scoped/dive.mp4']);
+      expect(storage.written, {
+        'bm-1': [9, 9],
+      });
+    });
+
+    test('that cannot be stored still reads the file', () async {
+      final storage = _RecordingStorage(failWrites: true);
+      await staleAccess(storage)(bookmarkRef: 'bm-1', read: reader);
+      expect(read, ['/scoped/dive.mp4']);
+    });
+  });
+}
+
+class _RecordingStorage implements LocalBookmarkStorage {
+  _RecordingStorage({this.failWrites = false});
+  final bool failWrites;
+  final Map<String, Uint8List> written = {};
+
+  @override
+  Future<Uint8List?> read(String bookmarkRef) async =>
+      Uint8List.fromList([1, 2, 3]);
+
+  @override
+  Future<void> write(String bookmarkRef, Uint8List blob) async {
+    if (failWrites) throw StateError('keychain locked');
+    written[bookmarkRef] = blob;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _StalePlatform implements LocalMediaPlatform {
+  @override
+  Future<ResolvedBookmark> resolveBookmark(Uint8List blob) async =>
+      ResolvedBookmark(
+        bookmarkRef: 'lease-1',
+        filePath: '/scoped/dive.mp4',
+        stale: true,
+        refreshedBookmark: Uint8List.fromList([9, 9]),
+      );
+
+  @override
+  Future<void> releaseBookmark(String bookmarkRef) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

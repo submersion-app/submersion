@@ -19,6 +19,7 @@ import 'package:submersion/features/media/domain/color/video_color_track.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/data/services/bookmark_refresh.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
 
 final _log = LoggerService.forClass(VideoTrackKey);
@@ -83,7 +84,14 @@ final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
       ResolvedBookmark? lease;
       try {
         final blob = await storage.read(bookmarkRef);
-        if (blob != null) lease = await platform.resolveBookmark(blob);
+        if (blob != null) {
+          lease = await platform.resolveBookmark(blob);
+          await storeRefreshedBookmark(
+            storage,
+            bookmarkRef,
+            lease.refreshedBookmark,
+          );
+        }
       } on Object catch (e, stackTrace) {
         // An unreadable bookmark is not fatal: the plain path may still open.
         _log.warning(

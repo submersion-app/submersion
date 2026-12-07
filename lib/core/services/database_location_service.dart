@@ -574,7 +574,11 @@ class DatabaseLocationService {
   /// - The bookmark is invalid or cannot be resolved
   /// - The platform doesn't support security-scoped bookmarks
   ///
-  /// If the bookmark is stale, it will be logged but access may still work.
+  /// A stale bookmark (the folder moved, or an OS upgrade aged it) still
+  /// resolves, so its folder is returned, and a fresh bookmark is made from
+  /// that folder while access is held and stored in its place, as the backup
+  /// folder's is (issue #5502). Best-effort: a failed refresh keeps the old
+  /// bookmark, which works for now.
   Future<String?> resolveStoredBookmark() async {
     if (!SecurityScopedBookmarkService.isSupported) {
       return null;
@@ -602,8 +606,15 @@ class DatabaseLocationService {
       }
 
       if (result.isStale) {
-        debugPrint('Security-scoped bookmark is stale, may need recreation');
-        // Note: Stale bookmarks often still work, so we continue
+        debugPrint('Security-scoped bookmark is stale, re-creating it');
+        try {
+          if (!await createAndStoreBookmark(result.path)) {
+            debugPrint('Stale bookmark kept: a fresh one could not be made');
+          }
+        } catch (e) {
+          // The stale bookmark resolved, so the folder is still reachable.
+          debugPrint('Stale bookmark kept: $e');
+        }
       }
 
       debugPrint('Security-scoped bookmark resolved to: ${result.path}');

@@ -58,8 +58,9 @@ class SecurityScopedBookmarkService {
   /// Returns a [BookmarkResolveResult] with the path and stale status,
   /// or null if resolution fails.
   ///
-  /// If the bookmark is stale (folder was moved/renamed), a new bookmark
-  /// should be created after the user reselects the folder.
+  /// A stale bookmark (folder was moved/renamed) still resolves; the caller
+  /// re-creates it from the returned path while access is held, as
+  /// `DatabaseLocationService.resolveStoredBookmark` does (issue #5502).
   static Future<BookmarkResolveResult?> resolveBookmark(
     Uint8List bookmarkData,
   ) async {
