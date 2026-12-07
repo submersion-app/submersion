@@ -11,6 +11,7 @@ import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_certification_currency.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
+import 'package:submersion/core/services/export/uddf/uddf_swell_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
@@ -796,7 +797,8 @@ class UddfExportBuilders {
     // <computertissue> block (issue #2557); a dive without any writes none.
     List<Dive>? computerTissueDives,
     // The dives whose visibility range goes in the <visibilityranges> block
-    // (issue #3226); a dive without one writes none.
+    // (issue #3226), and whose swell band pick goes in the <swellranges>
+    // block (issue #5197); a dive without one writes none.
     List<Dive>? visibilityRangeDives,
     // A streamed backup (issue #4249) has already written the sections that
     // carry the dives' recordings: the computer tissue, the data sources and
@@ -843,6 +845,7 @@ class UddfExportBuilders {
         roleRows.isNotEmpty ||
         (computerTissueDives?.any(UddfComputerTissue.hasData) ?? false) ||
         (visibilityRangeDives?.any(UddfVisibilityRange.hasData) ?? false) ||
+        (visibilityRangeDives?.any(UddfSwellRange.hasData) ?? false) ||
         (certifications?.isNotEmpty ?? false) ||
         !currency.isEmpty ||
         (diveCenters?.isNotEmpty ?? false) ||
@@ -1577,6 +1580,11 @@ class UddfExportBuilders {
             // Each band-picked dive's visibility range, which the standard
             // <visibility> element cannot hold.
             UddfVisibilityRange.write(
+              builder,
+              visibilityRangeDives ?? const <Dive>[],
+            );
+            // And each band-picked swell (issue #5197), for the same reason.
+            UddfSwellRange.write(
               builder,
               visibilityRangeDives ?? const <Dive>[],
             );
