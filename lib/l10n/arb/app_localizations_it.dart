@@ -18969,6 +18969,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Creazione dell\'inventario...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Aggiunta foto ($done di $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Inventario esportato';
 
   @override
@@ -19010,6 +19015,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get equipmentReport_sheet_showPricesHelp =>
       'Disattiva per un elenco doganale';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Includi foto';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'La copertina di ogni articolo nell\'elenco e poi le sue foto';
 
   @override
   String get equipmentReport_sheet_gear => 'Attrezzatura';
@@ -19088,6 +19100,31 @@ class AppLocalizationsIt extends AppLocalizations {
       locale: localeName,
       other: '$count articoli non hanno prezzo.',
       one: '$count articolo non ha prezzo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'Foto';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable =>
+      'Non su questo dispositivo';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count altre';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count foto non sono su questo dispositivo e vengono stampate come cornici vuote.',
+      one:
+          '$count foto non è su questo dispositivo e viene stampata come cornice vuota.',
     );
     return '$_temp0';
   }
@@ -23452,11 +23489,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nav_search => 'Cerca';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'Disponibile $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'Gas di bailout insufficiente per il caso peggiore';
 
@@ -23467,6 +23499,49 @@ class AppLocalizationsIt extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return 'Necessario $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'Bombola di bailout sotto la riserva di $threshold nel caso peggiore';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'La bombola di bailout si svuota nel caso peggiore';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'Utilizzabile $usable (totale $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Gas di bailout';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'La sufficienza del gas di bailout viene verificata bombola per bombola: anche se la somma basta, una bombola può scendere sotto la riserva. Viene allora evidenziata in rosso ed elencata negli avvisi.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Necessario';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'Il gas necessario alla risalita d\'emergenza nel caso peggiore: il circuito si guasta nel momento peggiore, poi la fase di ipercapnia (se attiva) e la risalita a circuito aperto con il consumo sotto stress, soste deco incluse.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Utilizzabile';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'Il contenuto di tutte le bombole di bailout meno la riserva di $reserve di ciascuna (Impostazione, Gas, Riserva).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Totale';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'Il contenuto completo di tutte le bombole di bailout, fino a vuote.';
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (circuito aperto)';
@@ -41182,12 +41257,137 @@ class AppLocalizationsIt extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Durata (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate =>
-      'Usa la velocità configurata';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Discesa a $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Viaggio alla velocità configurata, il resto della durata come tempo di sosta';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Risalita a $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Tempo restante a $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Discesa $from → $to a $rate ($travel min), poi $hold min a $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Risalita $from → $to a $rate ($travel min), poi $hold min a $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Discesa $from → $to a $rate: $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Risalita $from → $to a $rate: $travel min';
+  }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Max. $minutes min ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'Troppo lungo: max. $minutes min ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Applica';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'Calcolo della durata massima…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'Limite del gas già superato ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'Nessun limite del gas entro $minutes min';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'La durata massima richiede pressione iniziale e volume sulle bombole';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'Impossibile calcolare la durata massima';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'bombola vuota';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'gas minimo';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'pressione di inversione';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'riserva';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve =>
+      'riserva di bailout';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'A questa durata: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS oltre il 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS alto';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU alto';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT alto';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'decompressione obbligatoria';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Modifica segmento';
@@ -57274,6 +57474,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get autoUpdate_banner_install => 'Installa';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'L\'aggiornamento è ancora in download. La sua finestra si aprirà quando sarà pronto.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Aggiorna con: $command';
   }
@@ -67844,6 +68048,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_photos_clearCover => 'Rimuovi foto di copertina';
 
   @override
+  String get media_cover_choose => 'Scegli foto di copertina';
+
+  @override
+  String get media_cover_remove => 'Rimuovi foto di copertina';
+
+  @override
+  String get media_cover_useAsCover => 'Usa come foto di copertina';
+
+  @override
+  String get media_cover_chooserTitle => 'Scegli una foto di copertina';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Aggiungi foto per scegliere una foto di copertina';
+
+  @override
+  String get media_cover_semanticLabel => 'Foto di copertina';
+
+  @override
   String get equipment_photos_remove => 'Rimuovi';
 
   @override
@@ -70777,6 +71000,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'Cerca immersioni, siti, compagni, attrezzatura';
+
+  @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
 
   @override
   String get equipment_typeGroup_lifeSupport => 'Respirazione';

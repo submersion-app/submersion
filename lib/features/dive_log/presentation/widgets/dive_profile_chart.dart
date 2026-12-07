@@ -3617,24 +3617,48 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         // arena-winning recognizer so it does not also scroll an enclosing page
         // (the chart lives inside a SingleChildScrollView) and is not fought by
         // fl_chart's own recognizers.
-        void zoomAt(Offset localPosition, double zoomDelta) {
-          if (zoomDelta == 0) return;
-          _activePointerKind = PointerDeviceKind.trackpad;
-          final box = constraints.biggest;
+        //
+        // The window zoomed by [factor] about [localPosition], shared by the
+        // trackpad and the wheel.
+        ChartViewport zoomedAt(Offset localPosition, double factor) {
           final insets = _plotInsets(constraints.maxWidth, units);
           final focal = chartFocalFraction(
             localPosition,
-            box,
+            constraints.biggest,
             left: insets.left,
             right: insets.right,
             top: insets.top,
             bottom: insets.bottom,
           );
-          _viewport = _zoomBy(
-            _viewport,
-            focal.fx,
-            focal.fy,
+          return _zoomBy(_viewport, focal.fx, focal.fy, factor);
+        }
+
+        void zoomAt(Offset localPosition, double zoomDelta) {
+          if (zoomDelta == 0) return;
+          _activePointerKind = PointerDeviceKind.trackpad;
+          _viewport = zoomedAt(
+            localPosition,
             math.pow(2, zoomDelta).toDouble(),
+          );
+        }
+
+        // A zoom that changes nothing (out of the whole dive, in past the
+        // limit) is left to the page, so scrolling the page with the pointer
+        // over an unzoomed chart is not stopped by it (issue #5478).
+        bool zoomWouldAct(Offset localPosition, double factor) =>
+            !zoomedAt(localPosition, factor).sameWindowAs(_viewport);
+
+        // Scroll-to-zoom acts only over the plot; over an axis the scroll
+        // belongs to the page (issue #5478).
+        bool inPlot(Offset localPosition) {
+          final insets = _plotInsets(constraints.maxWidth, units);
+          return chartPlotContains(
+            localPosition,
+            constraints.biggest,
+            left: insets.left,
+            right: insets.right,
+            top: insets.top,
+            bottom: insets.bottom,
           );
         }
 
@@ -3651,7 +3675,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                       TrackpadZoomGestureRecognizer
                     >(
                       () => TrackpadZoomGestureRecognizer(debugOwner: this),
-                      (recognizer) => recognizer.onZoom = zoomAt,
+                      (recognizer) => recognizer
+                        ..onZoom = zoomAt
+                        ..claimsGestureAt = inPlot
+                        ..wouldAct = (at, zoomDelta, _) =>
+                            zoomDelta != 0 &&
+                            zoomWouldAct(at, math.pow(2, zoomDelta).toDouble()),
                     ),
             },
             child: Listener(
@@ -3834,20 +3863,23 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
               // TrackpadZoomGestureRecognizer above (it wins the gesture arena so
               // it cannot also scroll the enclosing page).
               onPointerSignal: (event) {
-                if (event is PointerScrollEvent) {
-                  final box = constraints.biggest;
-                  final insets = _plotInsets(constraints.maxWidth, units);
-                  final focal = chartFocalFraction(
-                    event.localPosition,
-                    box,
-                    left: insets.left,
-                    right: insets.right,
-                    top: insets.top,
-                    bottom: insets.bottom,
-                  );
-                  final factor = event.scrollDelta.dy < 0 ? 1.1 : 1 / 1.1;
-                  _viewport = _zoomBy(_viewport, focal.fx, focal.fy, factor);
+                // The pinned copy's window is set from outside, so its own
+                // zoom would be put straight back, and its wheel belongs to
+                // the page (PageScrollForwarder).
+                if (event is! PointerScrollEvent ||
+                    widget.viewport != null ||
+                    !inPlot(event.localPosition)) {
+                  return;
                 }
+                final factor = event.scrollDelta.dy < 0 ? 1.1 : 1 / 1.1;
+                if (!zoomWouldAct(event.localPosition, factor)) return;
+                // Claimed, like the trackpad, so the wheel over the plot
+                // zooms without also scrolling the enclosing page.
+                GestureBinding.instance.pointerSignalResolver.register(
+                  event,
+                  (signal) =>
+                      _viewport = zoomedAt(signal.localPosition, factor),
+                );
               },
               onPointerHover: (event) {
                 _activePointerKind = PointerDeviceKind.mouse;

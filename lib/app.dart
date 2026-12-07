@@ -208,7 +208,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _lifecycleListener = AppLifecycleListener(
       onExitRequested: () => exitGuard.answer(_closeDatabases),
     );
-    registerUpdateMenuChannel(ref);
+    registerUpdateMenuChannel(ref, messenger: _scaffoldMessengerKey);
     registerDisplayZoomMenuChannel(ref);
     // Each share waits until the app can open the page it leads to (see
     // _updateNavigationReady): one that cold-started the app arrives ahead

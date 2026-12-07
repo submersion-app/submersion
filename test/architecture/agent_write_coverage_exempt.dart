@@ -71,6 +71,9 @@ final exempt = <String, String>{
   'lib/features/marine_life/data/repositories/species_repository.dart:resetBuiltInSpecies':
       'restores the bundled catalogue; the edits it undoes are species '
       'updates',
+  'lib/features/marine_life/data/repositories/species_repository.dart:renameIfStill':
+      'the app naming its own pack species in the diver\'s language (issue '
+      '#5448); a diver\'s rename is a species update',
   'lib/features/weight_presets/data/repositories/weight_preset_repository.dart:createFromWeights':
       'a shortcut for a create with entries, which weight_presets covers',
   for (final method in const ['retireEquipment', 'setStatusForMany'])
@@ -495,6 +498,10 @@ final exempt = <String, String>{
     // A gear item's cover photo is picked from its photos (issue #3355).
     'lib/features/equipment/data/repositories/gear_photo_repository.dart:clearCoversNaming',
     'lib/features/equipment/data/repositories/gear_photo_repository.dart:setCover',
+    // A site's, dive's or trip's cover photo is picked from its photos
+    // (issue #2023), as a gear item's is.
+    'lib/features/media/data/repositories/cover_photo_repository.dart:clearCoversNaming',
+    'lib/features/media/data/repositories/cover_photo_repository.dart:setCover',
   ])
     method:
         'media is attached, linked to gear or a site, and captioned in the app; an agent edits what the media writer lists',

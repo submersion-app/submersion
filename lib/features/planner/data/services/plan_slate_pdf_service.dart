@@ -124,7 +124,8 @@ String planSlateBailoutLine(
   final worst = bailout.worstCase;
   return 'TTS ${labels.minutes('${bailoutScheduleMinutes(bailout).tts}')} @ ${units.formatDepth(worst.depthMeters)} '
       '(${units.formatVolume(worst.litersRequired)} / '
-      '${units.formatVolume(bailout.availableLiters)})';
+      // Usable: what the reserve leaves to breathe (#5425).
+      '${units.formatVolume(bailout.usableLiters)})';
 }
 
 /// The slate's header line: plan date, mode, gradient factors, and the

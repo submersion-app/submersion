@@ -30,6 +30,17 @@ final diveNameField = EditField<Dive, String?>(
   equals: _sameWords,
 );
 
+/// The photo chosen to stand for the dive (issue #2023), held on the header
+/// card and written on Save by the cover writer.
+final diveCoverField = EditField<Dive, String?>(
+  id: 'cover',
+  cardId: diveHeaderCardId,
+  read: (dive) => dive.coverMediaId,
+  write: (dive, id) => id == null
+      ? dive.copyWith(clearCoverMediaId: true)
+      : dive.copyWith(coverMediaId: id),
+);
+
 /// The dive's number in the log, held as a whole number in a `double` so the
 /// number row can edit it.
 final diveNumberField = EditField<Dive, double?>(

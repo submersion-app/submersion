@@ -18,6 +18,7 @@ import 'package:submersion/features/species_id/presentation/widgets/tagged_ident
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 
 /// What a tap on a label does, where the label cannot take the tap itself
 /// ([IdentificationLabels.tapsByMarker]); [identificationLabelTap] finds
@@ -158,8 +159,12 @@ class IdentificationLabels extends ConsumerWidget {
     }
 
     final name = label.kind == TrackLabelKind.accepted
-        ? _taggedName(context, label.speciesId, found)
-        : candidateDisplayName(l10n, label.candidate!.candidate);
+        ? _taggedName(context, label.speciesId, found, packNamesNow(ref))
+        : candidateDisplayName(
+            l10n,
+            label.candidate!.candidate,
+            packNamesNow(ref),
+          );
     final pillEdge =
         at.pillCentre.dy +
         (at.pillBelow ? -1 : 1) * TrackLabelGeometry.pillHeight / 2;
@@ -298,6 +303,7 @@ class IdentificationLabels extends ConsumerWidget {
     BuildContext context,
     String? speciesId,
     MediaIdentification found,
+    PackNames names,
   ) {
     final l10n = context.l10n;
     final tagged = speciesId == null ? null : species[speciesId];
@@ -305,7 +311,7 @@ class IdentificationLabels extends ConsumerWidget {
       return localizedSpeciesName(l10n, tagged.id, tagged.commonName);
     }
     final top = found.top;
-    return top == null ? '' : candidateDisplayName(l10n, top.candidate);
+    return top == null ? '' : candidateDisplayName(l10n, top.candidate, names);
   }
 }
 

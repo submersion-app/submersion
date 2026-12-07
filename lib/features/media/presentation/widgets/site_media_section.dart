@@ -25,6 +25,8 @@ import 'package:submersion/shared/selection/selectable_list_scope.dart';
 import 'package:submersion/shared/selection/selection_app_bar.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/selection/selection_state.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/media/presentation/editing/cover_sitting.dart';
 
 /// Section widget displaying a site's direct attachments: maps, entry-point
 /// photos and documents. Media from the dives logged at the site has its
@@ -128,7 +130,17 @@ class _SiteMediaSectionState extends ConsumerState<SiteMediaSection> {
 
     final editing = widget.editing;
     if (confirmed == true && editing != null) {
-      unlinkMediaInSitting(editing, selectedIds.toSet());
+      // A cover among them is cleared with them (issue #2023), unless its
+      // photo is also of a dive here and so still stands for the site.
+      unlinkMediaClearingCover(
+        editing,
+        selectedIds.toSet(),
+        siteCoverField,
+        stillQualifies: {
+          for (final m in media)
+            if (m.diveId != null) m.id,
+        },
+      );
       return BulkActionOutcome.completed;
     }
     // The card closed while the dialog was up: read only now.
@@ -370,6 +382,14 @@ class _SiteMediaSectionState extends ConsumerState<SiteMediaSection> {
                       label: context.l10n.media_siteAttachment_setCategory,
                       onInvoke: () => _setCategoryForSelected(context),
                     ),
+                  // The checked photo as the site's cover (issue #2023).
+                  ?coverSelectionAction(
+                    context,
+                    editing: _readOnly ? null : widget.editing,
+                    field: siteCoverField,
+                    checkedIds: _selection.value.checkedIds,
+                    media: selectionMedia,
+                  ),
                   if (!_editsInPlace)
                     BulkAction(
                       id: 'editDetails',
