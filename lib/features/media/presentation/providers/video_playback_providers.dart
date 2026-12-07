@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/features/media/data/services/single_flight.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_stream_providers.dart';
@@ -57,6 +59,13 @@ final bookmarkedVideoProbeTimeoutProvider = Provider<Duration>(
 
 /// Reads a bookmarked video's first byte, throwing a [FileSystemException]
 /// when the file does not open.
+/// One probe per bookmarked file at a time: dart:io cannot cancel an open
+/// blocked on a share, so a probe that ran out of time keeps running, and
+/// the next open of that file waits on it rather than adding another.
+final bookmarkedVideoProbesProvider = Provider<SingleFlight<void>>(
+  (ref) => SingleFlight<void>(),
+);
+
 final bookmarkedVideoProbeProvider = Provider<Future<void> Function(String)>(
   (ref) =>
       (path) => File(path).openRead(0, 1).drain<void>(),
@@ -128,7 +137,7 @@ Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
   }
   final timeout = ref.read(bookmarkedVideoProbeTimeoutProvider);
   final probe = ref.read(bookmarkedVideoProbeProvider);
-  final elapsed = Stopwatch()..start();
+  final elapsed = clock.stopwatch()..start();
   final VideoFileLease? lease;
   try {
     lease = await leaseWithin(
@@ -142,7 +151,11 @@ Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
   if (lease == null) return null;
   try {
     final left = timeout - elapsed.elapsed;
-    await probe(lease.path).timeout(left.isNegative ? Duration.zero : left);
+    final path = lease.path;
+    await ref
+        .read(bookmarkedVideoProbesProvider)
+        .run(path, () => probe(path))
+        .timeout(left.isNegative ? Duration.zero : left);
     return FilePlayback(lease.path, bookmarkRef: bookmark);
   } on FileSystemException {
     return null;

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
 
@@ -68,7 +69,8 @@ class VideoPlaybackOpener {
   /// every file from its plain path.
   final VideoFileLeaser? _lease;
 
-  /// How long a file's player may take to open. A file is on this device
+  /// How long a file may take to open, its bookmark's resolve and its
+  /// player's initialisation together. A file is on this device
   /// (or a mounted share), so a player that has not opened by then never
   /// will; a stream has no such limit, a slow network being no failure.
   final Duration fileOpenTimeout;
@@ -109,17 +111,22 @@ class VideoPlaybackOpener {
     switch (playback) {
       case FilePlayback(:final path, :final bookmarkRef):
         final leaser = _lease;
-        // Within the same limit as the open: resolving the bookmark touches
-        // the volume, which a share that dropped can leave waiting.
+        // One limit for the whole open, the bookmark's resolve included: it
+        // touches the volume, which a share that dropped can leave waiting.
+        final elapsed = clock.stopwatch()..start();
         final lease = bookmarkRef == null || leaser == null
             ? null
             : await leaseWithin(
                 leaser(path: path, bookmarkRef: bookmarkRef),
                 fileOpenTimeout,
               );
+        final left = fileOpenTimeout - elapsed.elapsed;
         final controller = _file(lease?.path ?? path);
         try {
-          await _initialize(controller, timeout: fileOpenTimeout);
+          await _initialize(
+            controller,
+            timeout: left.isNegative ? Duration.zero : left,
+          );
         } on Object {
           _release(controller);
           if (lease != null) _letGo(lease);

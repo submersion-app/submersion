@@ -532,6 +532,25 @@ void main() {
       expect(created, isEmpty);
     });
 
+    test('the resolve and the player share one time limit', () async {
+      // The bookmark takes 40 ms of a 50 ms limit and the player opens 30 ms
+      // after that: within a limit of its own it would open, but only 10 ms
+      // of the shared one is left.
+      final gate = platform.createGate = Completer<void>();
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) =>
+            Future.delayed(const Duration(milliseconds: 40), () {
+              Timer(const Duration(milliseconds: 30), gate.complete);
+              return const VideoFileLease('/scoped/clip.mp4');
+            }),
+        fileOpenTimeout: const Duration(milliseconds: 50),
+      );
+      await expectLater(opener.open(), throwsA(isA<TimeoutException>()));
+    });
+
     test('no lease to be had plays the plain path', () async {
       final opener = VideoPlaybackOpener(
         const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),

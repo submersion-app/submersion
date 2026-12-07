@@ -11,6 +11,7 @@ import 'package:submersion/features/media/data/repositories/local_asset_cache_re
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
+import 'package:submersion/features/media/data/services/single_flight.dart';
 import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
@@ -33,6 +34,14 @@ final linkedVolumeOnlineProvider = Provider<Future<bool> Function(String)>(
 /// that dropped without unmounting can leave both waiting for good.
 final linkedFileStatTimeoutProvider = Provider<Duration>(
   (ref) => const Duration(seconds: 30),
+);
+
+/// One volume probe and stat per linked file at a time: dart:io cannot
+/// cancel a stat blocked on a share, so an open that gave up on one leaves
+/// it running, and the next open of that file waits on it rather than
+/// adding another.
+final linkedFileStatsProvider = Provider<SingleFlight<bool>>(
+  (ref) => SingleFlight<bool>(),
 );
 
 /// Provider for the local asset resolution cache (singleton).
@@ -213,7 +222,8 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
 /// time. Out of reach otherwise, so the row plays from the store instead of
 /// waiting on a share that dropped. A volume probe that throws is taken as
 /// online, leaving the answer to the file itself, as `LocalFileResolver`
-/// does.
+/// does. A stat still running from an earlier open is waited on, not
+/// repeated ([linkedFileStatsProvider]).
 Future<bool> _linkedFileStands(Ref ref, String path) async {
   final volumeOnline = ref.read(linkedVolumeOnlineProvider);
   Future<bool> stands() async {
@@ -227,7 +237,10 @@ Future<bool> _linkedFileStands(Ref ref, String path) async {
   }
 
   try {
-    return await stands().timeout(ref.read(linkedFileStatTimeoutProvider));
+    return await ref
+        .read(linkedFileStatsProvider)
+        .run(path, stands)
+        .timeout(ref.read(linkedFileStatTimeoutProvider));
   } on TimeoutException {
     _log.warning('A linked file did not answer in time: $path');
     return false;

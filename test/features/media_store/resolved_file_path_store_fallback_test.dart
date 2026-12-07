@@ -155,6 +155,26 @@ void main() {
       expect(await File(path!).readAsBytes(), bytes);
     });
 
+    test('a stat still running is waited on by the next open', () async {
+      // dart:io cannot cancel a stat blocked on a share: each open that
+      // gave up on one would otherwise leave another behind.
+      final (item, _, _) = await linkedOnShare();
+      var probes = 0;
+      final c = containerWith([
+        linkedVolumeOnlineProvider.overrideWithValue((_) {
+          probes++;
+          return Completer<bool>().future;
+        }),
+        linkedFileStatTimeoutProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
+      ]);
+      await c.read(resolvedFilePathProvider(item).future);
+      await pumpEventQueue();
+      await c.read(resolvedFilePathProvider(item).future);
+      expect(probes, 1);
+    });
+
     test('a volume probe that throws is taken as online', () async {
       final (item, _, local) = await linkedOnShare();
       final c = containerWith([

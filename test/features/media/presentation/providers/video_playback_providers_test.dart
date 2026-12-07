@@ -160,6 +160,29 @@ void main() {
       expect(released, [scoped]);
     });
 
+    test('a probe still running is waited on by the next open', () async {
+      var probes = 0;
+      final container = linkedContainer(
+        leaseTo: scoped,
+        found: '/store.mp4',
+        extra: [
+          bookmarkedVideoProbeProvider.overrideWithValue((_) {
+            probes++;
+            return Completer<void>().future;
+          }),
+          bookmarkedVideoProbeTimeoutProvider.overrideWithValue(
+            const Duration(milliseconds: 20),
+          ),
+        ],
+      );
+      await container.read(videoPlaybackProvider(linked).future);
+      await pumpEventQueue();
+      await container.read(videoPlaybackProvider(linked).future);
+      expect(probes, 1);
+      // Each open let go of its own access when it gave up.
+      expect(released, [scoped, scoped]);
+    });
+
     test('a bookmark that never resolves plays as before', () async {
       final container = containerWith([
         videoBookmarksApplyProvider.overrideWithValue(true),
