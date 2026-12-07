@@ -7054,6 +7054,8 @@
   "plannerCanvas_turnRule_custom": "Aangepast",
   "plannerCanvas_turnRule_halves": "Helften",
   "plannerCanvas_turnRule_none": "Geen",
+  "plannerCanvas_turnRule_quarters": "Kwarten",
+  "plannerCanvas_turnRule_sixths": "Zesden",
   "plannerCanvas_turnRule_thirds": "Derden",
   "plannerMission_buddyPicker_empty": "Nog geen buddy’s",
   "plannerMission_buddyPicker_me": "Ik",

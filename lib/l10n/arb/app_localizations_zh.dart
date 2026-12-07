@@ -23066,6 +23066,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_turnRule_none => '无';
 
   @override
+  String get plannerCanvas_turnRule_quarters => '四分之一';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => '六分之一';
+
+  @override
   String get plannerCanvas_turnRule_thirds => '三分之一';
 
   @override

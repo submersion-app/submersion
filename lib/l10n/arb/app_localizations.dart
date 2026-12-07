@@ -37953,6 +37953,18 @@ abstract class AppLocalizations {
   /// **'None'**
   String get plannerCanvas_turnRule_none;
 
+  /// No description provided for @plannerCanvas_turnRule_quarters.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarters'**
+  String get plannerCanvas_turnRule_quarters;
+
+  /// No description provided for @plannerCanvas_turnRule_sixths.
+  ///
+  /// In en, this message translates to:
+  /// **'Sixths'**
+  String get plannerCanvas_turnRule_sixths;
+
   /// No description provided for @plannerCanvas_turnRule_thirds.
   ///
   /// In en, this message translates to:

@@ -7054,6 +7054,8 @@
   "plannerCanvas_turnRule_custom": "Personalizada",
   "plannerCanvas_turnRule_halves": "Mitades",
   "plannerCanvas_turnRule_none": "Ninguna",
+  "plannerCanvas_turnRule_quarters": "Cuartos",
+  "plannerCanvas_turnRule_sixths": "Sextos",
   "plannerCanvas_turnRule_thirds": "Tercios",
   "plannerMission_buddyPicker_empty": "Aún no hay compañeros",
   "plannerMission_buddyPicker_me": "Yo",

@@ -6773,6 +6773,8 @@
   "plannerCanvas_turnRule_custom": "מותאם אישית",
   "plannerCanvas_turnRule_halves": "חצאים",
   "plannerCanvas_turnRule_none": "ללא",
+  "plannerCanvas_turnRule_quarters": "רבעים",
+  "plannerCanvas_turnRule_sixths": "שישיות",
   "plannerCanvas_turnRule_thirds": "שלישים",
   "plannerMission_buddyPicker_empty": "עדיין אין בני זוג",
   "plannerMission_buddyPicker_me": "אני",

@@ -23397,6 +23397,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_turnRule_none => 'なし';
 
   @override
+  String get plannerCanvas_turnRule_quarters => '4分の1ルール';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => '6分の1ルール';
+
+  @override
   String get plannerCanvas_turnRule_thirds => '3分の1ルール';
 
   @override

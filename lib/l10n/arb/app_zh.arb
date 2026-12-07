@@ -7199,6 +7199,8 @@
   "plannerCanvas_turnRule_custom": "自定义",
   "plannerCanvas_turnRule_halves": "对半",
   "plannerCanvas_turnRule_none": "无",
+  "plannerCanvas_turnRule_quarters": "四分之一",
+  "plannerCanvas_turnRule_sixths": "六分之一",
   "plannerCanvas_turnRule_thirds": "三分之一",
   "plannerMission_buddyPicker_empty": "暂无潜伴",
   "plannerMission_buddyPicker_me": "我",

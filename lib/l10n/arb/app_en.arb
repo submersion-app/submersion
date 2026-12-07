@@ -15632,6 +15632,8 @@
   "plannerCanvas_turnRule_custom": "Custom",
   "plannerCanvas_turnRule_halves": "Halves",
   "plannerCanvas_turnRule_none": "None",
+  "plannerCanvas_turnRule_quarters": "Quarters",
+  "plannerCanvas_turnRule_sixths": "Sixths",
   "plannerCanvas_turnRule_thirds": "Thirds",
   "planning_appBar_title": "Planning",
   "planning_card_decoCalculator_subtitle": "Plan dives with decompression stops",

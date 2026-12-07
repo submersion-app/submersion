@@ -23781,6 +23781,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerCanvas_turnRule_none => 'ללא';
 
   @override
+  String get plannerCanvas_turnRule_quarters => 'רבעים';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'שישיות';
+
+  @override
   String get plannerCanvas_turnRule_thirds => 'שלישים';
 
   @override

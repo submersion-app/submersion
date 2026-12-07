@@ -24164,6 +24164,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerCanvas_turnRule_none => 'Geen';
 
   @override
+  String get plannerCanvas_turnRule_quarters => 'Kwarten';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Zesden';
+
+  @override
   String get plannerCanvas_turnRule_thirds => 'Derden';
 
   @override

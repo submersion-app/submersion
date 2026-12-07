@@ -6773,6 +6773,8 @@
   "plannerCanvas_turnRule_custom": "Egyéni",
   "plannerCanvas_turnRule_halves": "Felek",
   "plannerCanvas_turnRule_none": "Nincs",
+  "plannerCanvas_turnRule_quarters": "Negyedek",
+  "plannerCanvas_turnRule_sixths": "Hatodok",
   "plannerCanvas_turnRule_thirds": "Harmadok",
   "plannerMission_buddyPicker_empty": "Még nincsenek búvártársak",
   "plannerMission_buddyPicker_me": "Én",

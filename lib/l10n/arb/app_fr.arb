@@ -6773,6 +6773,8 @@
   "plannerCanvas_turnRule_custom": "Personnalisée",
   "plannerCanvas_turnRule_halves": "Moitiés",
   "plannerCanvas_turnRule_none": "Aucune",
+  "plannerCanvas_turnRule_quarters": "Quarts",
+  "plannerCanvas_turnRule_sixths": "Sixièmes",
   "plannerCanvas_turnRule_thirds": "Tiers",
   "plannerMission_buddyPicker_empty": "Pas encore de binômes",
   "plannerMission_buddyPicker_me": "Moi",

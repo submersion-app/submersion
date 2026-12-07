@@ -24770,6 +24770,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerCanvas_turnRule_none => 'بدون';
 
   @override
+  String get plannerCanvas_turnRule_quarters => 'أرباع';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'أسداس';
+
+  @override
   String get plannerCanvas_turnRule_thirds => 'أثلاث';
 
   @override

@@ -24310,6 +24310,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerCanvas_turnRule_none => 'Nessuna';
 
   @override
+  String get plannerCanvas_turnRule_quarters => 'Quarti';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Sesti';
+
+  @override
   String get plannerCanvas_turnRule_thirds => 'Terzi';
 
   @override

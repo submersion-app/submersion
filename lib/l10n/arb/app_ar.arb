@@ -7054,6 +7054,8 @@
   "plannerCanvas_turnRule_custom": "مخصص",
   "plannerCanvas_turnRule_halves": "أنصاف",
   "plannerCanvas_turnRule_none": "بدون",
+  "plannerCanvas_turnRule_quarters": "أرباع",
+  "plannerCanvas_turnRule_sixths": "أسداس",
   "plannerCanvas_turnRule_thirds": "أثلاث",
   "plannerMission_buddyPicker_empty": "لا يوجد رفاق بعد",
   "plannerMission_buddyPicker_me": "أنا",

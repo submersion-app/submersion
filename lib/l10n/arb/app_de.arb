@@ -7210,6 +7210,8 @@
   "plannerCanvas_turnRule_custom": "Benutzerdefiniert",
   "plannerCanvas_turnRule_halves": "Hälften",
   "plannerCanvas_turnRule_none": "Keine",
+  "plannerCanvas_turnRule_quarters": "Viertel",
+  "plannerCanvas_turnRule_sixths": "Sechstel",
   "plannerCanvas_turnRule_thirds": "Drittel",
   "plannerMission_buddyPicker_empty": "Noch keine Buddys",
   "plannerMission_buddyPicker_me": "Ich",

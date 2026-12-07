@@ -6888,6 +6888,8 @@
   "plannerCanvas_turnRule_custom": "カスタム",
   "plannerCanvas_turnRule_halves": "2分の1ルール",
   "plannerCanvas_turnRule_none": "なし",
+  "plannerCanvas_turnRule_quarters": "4分の1ルール",
+  "plannerCanvas_turnRule_sixths": "6分の1ルール",
   "plannerCanvas_turnRule_thirds": "3分の1ルール",
   "planning_appBar_title": "プランニング",
   "planning_card_decoCalculator_subtitle": "減圧停止を含むダイブをプラン",

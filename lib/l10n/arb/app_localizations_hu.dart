@@ -24203,6 +24203,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerCanvas_turnRule_none => 'Nincs';
 
   @override
+  String get plannerCanvas_turnRule_quarters => 'Negyedek';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Hatodok';
+
+  @override
   String get plannerCanvas_turnRule_thirds => 'Harmadok';
 
   @override

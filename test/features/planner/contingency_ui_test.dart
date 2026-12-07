@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_chips.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_settings_section.dart';
@@ -663,9 +664,7 @@ void main() {
     expect(container.read(divePlanNotifierProvider).deviationTimeMinutes, 12);
 
     // Pick a turn-pressure rule from the dropdown.
-    await tester.tap(
-      find.byType(DropdownButtonFormField<domain.TurnPressureRule?>),
-    );
+    await tester.tap(find.byType(DropdownButtonFormField<TurnRuleChoice?>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Thirds').last);
     await tester.pumpAndSettle();
@@ -675,9 +674,7 @@ void main() {
     );
 
     // Custom exposes a fraction field.
-    await tester.tap(
-      find.byType(DropdownButtonFormField<domain.TurnPressureRule?>),
-    );
+    await tester.tap(find.byType(DropdownButtonFormField<TurnRuleChoice?>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Custom').last);
     await tester.pumpAndSettle();
