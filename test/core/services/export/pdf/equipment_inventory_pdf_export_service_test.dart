@@ -45,6 +45,12 @@ EquipmentItem _item(
 /// A real 8 x 8 JPEG, so the PDF embeds an image object.
 final _jpeg = Uint8List.fromList(img.encodeJpg(img.Image(width: 8, height: 8)));
 
+/// A strip ten times taller than wide: at the section's 85 mm width it would
+/// stand 850 mm, taller than a page.
+final _tallJpeg = Uint8List.fromList(
+  img.encodeJpg(img.Image(width: 8, height: 80)),
+);
+
 InventoryItemPhotos _photos(
   int count, {
   bool cover = false,
@@ -245,6 +251,20 @@ void main() {
       model: 'XTX50',
       serial: 'SN-4471',
     );
+
+    test('a very tall photo is capped to fit a page', () async {
+      final report = _report([reg]).withPhotos({
+        reg.id: InventoryItemPhotos(
+          photos: [InventoryPhoto(_tallJpeg)],
+          firstIsCover: false,
+          leftOut: 0,
+        ),
+      });
+      final pdf = await bytes(report);
+
+      expect(pdfImageCount(pdf), 1);
+      expect(pdfPageCount(pdf), 1);
+    });
 
     test('photos off prints as before', () async {
       const off = InventoryReportOptions(includePhotos: false);

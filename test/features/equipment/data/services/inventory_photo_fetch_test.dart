@@ -108,4 +108,14 @@ void main() {
     final client = MockClient((_) async => throw http.ClientException('off'));
     expect(await fetchInventoryPhoto(url, const {}, client: client), isNull);
   });
+
+  test('without a client it makes and closes its own', () async {
+    // Nothing listens on port 1, so the request fails at once.
+    final bytes = await fetchInventoryPhoto(
+      Uri.parse('http://127.0.0.1:1/reg.jpg'),
+      const {},
+    );
+
+    expect(bytes, isNull);
+  });
 }

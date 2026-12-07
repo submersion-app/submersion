@@ -66,6 +66,29 @@ MediaItem _photo(
   updatedAt: DateTime(2026),
 );
 
+/// A staged file whose delete fails, as a file held open elsewhere can.
+class _UndeletableFile implements File {
+  _UndeletableFile(this._real);
+
+  final File _real;
+
+  @override
+  String get path => _real.path;
+
+  @override
+  Future<bool> exists() async => true;
+
+  @override
+  Future<Uint8List> readAsBytes() => _real.readAsBytes();
+
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) async =>
+      throw FileSystemException('busy', path);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 EquipmentItem _item(String id, {String? cover}) => EquipmentItem(
   id: id,
   name: id,
@@ -81,6 +104,8 @@ void main() {
   late ImageResizeOutcome Function(ImageResizeRequest request) outcome;
   late Map<String, List<MediaItem>> photosByItem;
   late Future<MediaSourceData?> Function(MediaItem item) remote;
+  late Set<String> brokenItems;
+  late bool undeletable;
   late List<String> remoteCalls;
   late _FakeResolver network;
   late Future<Uint8List?> Function(Uri url, Map<String, String> headers) fetch;
@@ -96,6 +121,8 @@ void main() {
     outcome = (_) => ImageResizeOutcome.written;
     photosByItem = {};
     remoteCalls = [];
+    brokenItems = {};
+    undeletable = false;
     network = _FakeResolver(MediaSourceType.networkUrl)
       ..onResolve = (item) => NetworkData(
         url: Uri.parse('https://example.com/${item.id}.jpg'),
@@ -110,7 +137,9 @@ void main() {
 
   var counter = 0;
   InventoryPhotoLoader loader() => InventoryPhotoLoader(
-    identificationPhotos: (id) async => photosByItem[id] ?? const [],
+    identificationPhotos: (id) async => brokenItems.contains(id)
+        ? throw StateError('database closed')
+        : photosByItem[id] ?? const [],
     coverFor: (id, coverId) async =>
         photosByItem[id]?.where((m) => m.id == coverId).firstOrNull,
     registry: MediaSourceResolverRegistry({
@@ -120,7 +149,10 @@ void main() {
     }),
     remote: (item) => remote(item),
     fetch: (url, headers) => fetch(url, headers),
-    stagingFile: () async => File(p.join(staging.path, 'out${counter++}.jpg')),
+    stagingFile: () async {
+      final file = File(p.join(staging.path, 'out${counter++}.jpg'));
+      return undeletable ? _UndeletableFile(file) : file;
+    },
     resize: (request) async {
       resizes.add(request);
       final result = outcome(request);
@@ -273,5 +305,30 @@ void main() {
     expect(local.resolved, ['a1', 'a6', 'a5', 'a4']);
     expect(photos['a']!.firstIsCover, isTrue);
     expect(photos['a']!.leftOut, 2);
+  });
+
+  test('an item whose photos cannot be read is left out', () async {
+    brokenItems = {'a'};
+    photosByItem['a'] = [_photo('a1')];
+    photosByItem['b'] = [_photo('b1')];
+    final photos = await loader().load([_item('a'), _item('b')]);
+
+    expect(photos.keys, ['b']);
+  });
+
+  test('a resize that throws leaves the photo unavailable', () async {
+    outcome = (_) => throw StateError('isolate died');
+    photosByItem['reg'] = [_photo('f1')];
+    final photos = await loader().load([_item('reg')]);
+
+    expect(photos['reg']!.photos.single.isAvailable, isFalse);
+  });
+
+  test('a staged file that cannot be deleted keeps the photo', () async {
+    undeletable = true;
+    photosByItem['reg'] = [_photo('f1')];
+    final photos = await loader().load([_item('reg')]);
+
+    expect(photos['reg']!.photos.single.isAvailable, isTrue);
   });
 }
