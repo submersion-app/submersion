@@ -147,8 +147,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final engineName = engine.engineName!;
     final store = ref.read(speciesPackStoreProvider);
     var installed = await store.installed();
+    // The pack's size on disk: a walk over every file, so taken once
+    // unless a republished manifest is adopted below.
+    var bytes = 0;
     if (installed != null) {
-      final bytes = await store.sizeBytes();
+      bytes = await store.sizeBytes();
       if (_superseded(run)) return;
       state = PackInstalled(
         version: installed.manifest.packVersion,
@@ -192,6 +195,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       try {
         installed = await store.adoptManifest(installed, published);
         ref.invalidate(installedSpeciesPackProvider);
+        bytes = await store.sizeBytes();
       } on FileSystemException catch (e) {
         _log.warning('Could not take the republished model manifest', error: e);
       }
@@ -204,7 +208,6 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
               published.supportsEngine(engineName)
           ? published.downloadBytesFor(engineName)
           : null;
-      final bytes = await store.sizeBytes();
       if (_superseded(run)) return;
       state = PackInstalled(
         version: installed.manifest.packVersion,
