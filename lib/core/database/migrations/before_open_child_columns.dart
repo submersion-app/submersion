@@ -143,6 +143,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // (issue #5073). Every site read selects the whole row.
     await _assertSiteContactHoursColumns();
 
+    // v422: dive_sites.dive_type_ids, a site's own dive types (issue
+    // #2026). Every site read selects the whole row.
+    await _assertSiteDiveTypeIdsColumn();
+
     // v372: buddies.country and buddies.country_code (issue #4457). Every
     // buddy read selects the whole row.
     await _assertBuddyCountryColumns();

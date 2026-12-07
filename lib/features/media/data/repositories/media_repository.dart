@@ -2561,6 +2561,90 @@ class MediaRepository {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Moves local-file row [mediaId] onto photo library asset [assetId], the
+  /// row the Gallery tab would have written (issue #5400). For a row whose
+  /// file was file_picker's Android cache copy, cleared since, and whose
+  /// photo a library search found again. The row keeps its id, so its
+  /// caption, tags, enrichment and species findings stay with it; the orphan
+  /// flag lifts. A row that no longer points at [fromPath], the picker copy
+  /// the search was for, is left alone: relinked meanwhile, or repointed at
+  /// another file by the diver or a repair. [fromPath] is matched where the
+  /// resolver read it, `localPath`, else `filePath`. Sync-safe like
+  /// [convertToCloudBacked]: only the pointer columns are written. Returns
+  /// whether the row moved.
+  ///
+  /// A row whose dive, site, gear or dive center already links [assetId]
+  /// is not moved either: the diver added the photo again after the copy
+  /// went, and moving the dead row would show it twice.
+  Future<bool> relinkToGalleryAsset(
+    String mediaId, {
+    required String assetId,
+    required String fromPath,
+  }) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final moved = await _db.transaction(() async {
+      if (await _ownerAlreadyLinks(mediaId, assetId)) return false;
+      final written =
+          await (_db.update(_db.media)..where(
+                (t) =>
+                    t.id.equals(mediaId) &
+                    t.sourceType.equals(MediaSourceType.localFile.name) &
+                    (t.localPath.equals(fromPath) |
+                        (t.localPath.isNull() & t.filePath.equals(fromPath))),
+              ))
+              .write(
+                MediaCompanion(
+                  sourceType: Value(MediaSourceType.platformGallery.name),
+                  platformAssetId: Value(assetId),
+                  localPath: const Value(null),
+                  bookmarkRef: const Value(null),
+                  filePath: const Value(''),
+                  isOrphaned: const Value(false),
+                  lastVerifiedAt: Value(now),
+                  updatedAt: Value(now),
+                ),
+              );
+      if (written == 0) return false;
+      await _syncRepository.markRecordPending(
+        entityType: 'media',
+        recordId: mediaId,
+        localUpdatedAt: now,
+        // The pointer edit restates the verification facts too.
+        alsoStamp: const [SyncFactGroups.mediaVerification],
+      );
+      return true;
+    });
+    if (moved) SyncEventBus.notifyLocalChange();
+    return moved;
+  }
+
+  /// Whether another row on the same dive, site, gear or dive center as row
+  /// [mediaId] already links library asset [assetId].
+  Future<bool> _ownerAlreadyLinks(String mediaId, String assetId) async {
+    final row = await (_db.select(
+      _db.media,
+    )..where((t) => t.id.equals(mediaId))).getSingleOrNull();
+    if (row == null) return false;
+    final owners = [
+      if (row.diveId case final id?) _db.media.diveId.equals(id),
+      if (row.siteId case final id?) _db.media.siteId.equals(id),
+      if (row.equipmentId case final id?) _db.media.equipmentId.equals(id),
+      if (row.diveCenterId case final id?) _db.media.diveCenterId.equals(id),
+    ];
+    if (owners.isEmpty) return false;
+    final twin =
+        await (_db.select(_db.media)
+              ..where(
+                (t) =>
+                    t.id.equals(mediaId).not() &
+                    t.platformAssetId.equals(assetId) &
+                    owners.reduce((a, b) => a | b),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return twin != null;
+  }
+
   /// Converts rows to cloud-backed [MediaSourceType.mediaStore] (Media
   /// section Phase 3): the store becomes the source of truth, the local
   /// pointers clear, and the orphan flag lifts. Refused per row without the

@@ -15,6 +15,7 @@ import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
 import 'package:submersion/shared/widgets/shared_items/shared_item_dialogs.dart';
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_classification_sitting.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_dive_types_field.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/edit_sections/site_type_chips.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
@@ -214,6 +215,8 @@ class _SiteHeaderCardEditorState extends ConsumerState<SiteHeaderCardEditor>
                 );
               },
             ),
+          // What the site adds to a dive it is assigned to (issue #2026).
+          SiteDiveTypesField(session: session),
           ListenableBuilder(
             listenable: session,
             builder: (context, _) =>

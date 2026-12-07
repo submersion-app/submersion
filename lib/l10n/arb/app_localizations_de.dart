@@ -5954,6 +5954,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get common_action_copyLink => 'Link kopieren';
 
   @override
+  String get common_filter_all => 'Alle';
+
+  @override
   String get common_link_couldNotOpen => 'Link konnte nicht geöffnet werden';
 
   @override
@@ -6648,6 +6651,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => 'Keine Versicherung hinterlegt';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Tauchtauglichkeit gültig bis $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Tauchtauglichkeit läuft am $date ab';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Tauchtauglichkeit abgelaufen';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Tauchtauglichkeit hinterlegt';
 
   @override
   String get dashboard_gauges_noFlyClear => 'Flugverbot 0:00';
@@ -8393,16 +8412,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => 'Min. Wassertemp.';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'Ø $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'max. $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -13597,6 +13606,125 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveSites_list_selection_mergeTooltip =>
       'Ausgewählte zusammenführen';
+
+  @override
+  String get diveSites_list_selection_editTooltip => 'Bearbeiten';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchplätze bearbeiten',
+      one: '$count Tauchplatz bearbeiten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Typen und Tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Einstieg und Ausstieg';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Keine';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Bibliotheks-Tauchplätze, die du nicht bearbeiten darfst, werden übersprungen',
+      one:
+          '$count Bibliotheks-Tauchplatz, den du nicht bearbeiten darfst, wird übersprungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Keiner dieser Tauchplätze kann hier bearbeitet werden, denn sie gehören zu einer geteilten Tauchplatzbibliothek, die du nur lesen darfst.';
+
+  @override
+  String get diveSites_bulkEdit_allGone =>
+      'Keiner der ausgewählten Tauchplätze existiert noch.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Aktiviere ein Feld, um es auf allen Tauchplätzen zu ändern.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Änderungen übernehmen?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Übernehmen';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$field auf $value setzen';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$field leeren';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '$methods zu $field hinzufügen';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '$methods aus $field entfernen';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hinzufügen zu allen $count Tauchplätzen',
+      one: 'Hinzufügen zu $count Tauchplatz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Entfernen von allen $count Tauchplätzen',
+      one: 'Entfernen von $count Tauchplatz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Noch keine auf den ausgewählten Tauchplätzen';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchplätze aktualisiert',
+      one: '$count Tauchplatz aktualisiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Die ausgewählten Tauchplätze konnten nicht geladen werden.';
 
   @override
   String get diveSites_list_sort_title => 'Tauchplätze sortieren';
@@ -30168,6 +30296,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Versicherer';
 
   @override
+  String get documents_field_issuerMedical => 'Arzt';
+
+  @override
   String get documents_field_referenceNumber => 'Nummer';
 
   @override
@@ -30465,6 +30596,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Dokumente';
+
+  @override
+  String get settings_homeChips_medical => 'Tauchtauglichkeit';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -71164,4 +71298,60 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineCopies => 'Offline-Kopien';
+
+  @override
+  String get settings_conflict_field_linked => 'Verknüpft';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Tauchgangsarten hier';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Fügt $names hinzu';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Fügt keine Tauchgangsarten hinzu';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tauchgangsarten für $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Wird einem Tauchgang ein Tauchplatz dieses Typs zugewiesen, werden die hier markierten Tauchgangsarten hinzugefügt. Ein Tauchplatz mit eigenen Tauchgangsarten verwendet stattdessen diese.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Namensgleich: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (ausgeblendet)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tauchgangsarten hier';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Aus den Tauchplatztypen: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes =>
+      'Keine aus den Tauchplatztypen';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Für diesen Tauchplatz wählen';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Vorgaben der Tauchplatztypen verwenden';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Keine Tauchgangsarten von diesem Tauchplatz';
 }

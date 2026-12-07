@@ -15,6 +15,7 @@ import 'package:submersion/features/media/data/resolvers/signature_resolver.dart
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/exif_extractor.dart';
 import 'package:submersion/features/media/data/services/library_search_outcome.dart';
+import 'package:submersion/features/media/data/services/picker_copy_relinker.dart';
 import 'package:submersion/features/media/data/services/media_item_verifier.dart';
 import 'package:submersion/features/media/data/services/media_verification_sweep.dart';
 import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
@@ -210,6 +211,31 @@ final Provider<LocalThumbnailCache> localThumbnailCacheProvider =
       return LocalThumbnailCache(store: () => openMediaCacheStore(prefs));
     });
 
+/// Moves rows whose Android picker cache copy the OS cleared onto the
+/// library photo they came from (issue #5400). One for the app, so a row
+/// the library does not hold is searched for once a session.
+// no-tick: a service rather than a cached query result.
+final pickerCopyRelinkerProvider = Provider<PickerCopyRelinker>(
+  (ref) => PickerCopyRelinker(
+    search: const MediaStoreNameSearch(),
+    permission: ref.watch(photoPickerServiceProvider).currentPermission,
+    reader: const PhotoManagerAssetReader(),
+    relink: (item, assetId) => relinkPickerRow(
+      ref.read(mediaRepositoryProvider),
+      item,
+      assetId,
+      // Rows linked on another device carry that device's asset id (#885).
+      linkedOnDive: (diveId) async => ref
+          .read(linkedGalleryAssetsProvider)
+          .idsOnThisDevice(
+            await ref
+                .read(mediaRepositoryProvider)
+                .getGalleryLinksForDive(diveId),
+          ),
+    ),
+  ),
+);
+
 /// Singleton [LocalFileResolver] (Phase 2 — multi-platform).
 // no-tick: builds a resolver SERVICE, not a cached query result. Its one
 // repository call is a write, made inside a callback when a check completes.
@@ -240,6 +266,10 @@ final localFileResolverProvider = Provider<LocalFileResolver>((ref) {
       await ref.read(assetResolutionServiceProvider).findInLibrary(item),
       const PhotoManagerAssetReader(),
     ),
+    // A row linked to an Android picker cache copy the OS has cleared is
+    // moved onto the library photo it came from (issue #5400).
+    relinkPickerCopy: (item) =>
+        ref.read(pickerCopyRelinkerProvider).relink(item),
   );
   // The resolver's fetch gate holds timers that outlive the fetch they bound,
   // so a rebuild or a container teardown with a tile still resolving would

@@ -183,8 +183,14 @@ void main() {
       expect(find.text(label), findsOneWidget, reason: label);
     }
 
+    // A medical clearance's issuer is the doctor (#2253).
+    await t.pumpWidget(form(DocumentType.medicalClearance));
+    expect(find.text('Doctor'), findsOneWidget);
+    expect(find.text(l.documents_field_issuer), findsNothing);
+
     await t.pumpWidget(form(DocumentType.permit));
     expect(find.text(l.documents_field_issuer), findsOneWidget);
+    expect(find.text('Doctor'), findsNothing);
     for (final label in insuranceOnly) {
       expect(find.text(label), findsNothing, reason: label);
     }

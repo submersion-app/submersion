@@ -5713,6 +5713,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_action_copyLink => 'リンクをコピー';
 
   @override
+  String get common_filter_all => 'すべて';
+
+  @override
   String get common_link_couldNotOpen => 'リンクを開けませんでした';
 
   @override
@@ -6391,6 +6394,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => '保険の登録なし';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return '医師の診断書 $dateまで有効';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return '医師の診断書の期限$date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => '医師の診断書の期限切れ';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => '医師の診断書を登録済み';
 
   @override
   String get dashboard_gauges_noFlyClear => '搭乗禁止0:00';
@@ -8079,16 +8098,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => '最低水温';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return '平均 $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return '最高 $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -13094,6 +13103,113 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_list_selection_mergeTooltip => '選択項目を統合';
+
+  @override
+  String get diveSites_list_selection_editTooltip => '編集';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトを編集',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => '種類とタグ';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'エントリーとエキジット';
+
+  @override
+  String get diveSites_bulkEdit_none => 'なし';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '編集できないライブラリのサイト$count件はスキップされます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'これらのサイトはここでは編集できません。閲覧のみ可能な共有サイトライブラリに属しています。';
+
+  @override
+  String get diveSites_bulkEdit_allGone => '選択したサイトはどれももう存在しません。';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave => '項目をオンにすると、すべてのサイトで変更できます。';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => '変更を適用しますか？';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => '適用';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$fieldを$valueに設定';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$fieldをクリア';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '$fieldに$methodsを追加';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '$fieldから$methodsを削除';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトに追加',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトから削除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty => '選択したサイトにはまだありません';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトを更新しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed => '変更を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed => '選択したサイトを読み込めませんでした。';
 
   @override
   String get diveSites_list_sort_title => 'サイトを並べ替え';
@@ -28898,6 +29014,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documents_field_issuerInsurance => '保険会社';
 
   @override
+  String get documents_field_issuerMedical => '医師';
+
+  @override
   String get documents_field_referenceNumber => '番号';
 
   @override
@@ -29188,6 +29307,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'ドキュメント';
+
+  @override
+  String get settings_homeChips_medical => '医師の診断書';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -68369,4 +68491,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineCopies => 'オフラインのコピー';
+
+  @override
+  String get settings_conflict_field_linked => 'リンク';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'ここでのダイビングタイプ';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return '$names を追加';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'ダイビングタイプを追加しない';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return '$name のダイビングタイプ';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'このタイプのサイトをダイブに割り当てると、ここでチェックしたダイビングタイプが追加されます。独自のダイビングタイプを持つサイトでは、そちらが使われます。';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return '名前が一致：$names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name（非表示）';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'ここでのダイビングタイプ';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'サイトタイプから: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'サイトタイプからはなし';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'このサイト用に選ぶ';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'サイトタイプの既定を使う';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'このサイトからはダイビングタイプなし';
 }

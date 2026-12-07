@@ -5959,6 +5959,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_action_copyLink => 'Copiar enlace';
 
   @override
+  String get common_filter_all => 'Todos';
+
+  @override
   String get common_link_couldNotOpen => 'No se pudo abrir el enlace';
 
   @override
@@ -6652,6 +6655,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => 'Sin seguro registrado';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Certificado médico válido hasta $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'El certificado médico vence $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Certificado médico vencido';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Certificado médico registrado';
 
   @override
   String get dashboard_gauges_noFlyClear => 'No volar 0:00';
@@ -8395,16 +8414,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => 'Temp. mín. del agua';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'media $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'máx. $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -13607,6 +13616,123 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveSites_list_selection_mergeTooltip => 'Fusionar seleccionados';
+
+  @override
+  String get diveSites_list_selection_editTooltip => 'Editar';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Editar $count sitios',
+      one: 'Editar $count sitio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Tipos y etiquetas';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Entrada y salida';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Ninguno';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se omiten $count sitios de biblioteca que no puedes editar',
+      one: 'Se omite $count sitio de biblioteca que no puedes editar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Ninguno de estos sitios se puede editar aquí: pertenecen a una biblioteca de sitios compartida que solo puedes leer.';
+
+  @override
+  String get diveSites_bulkEdit_allGone =>
+      'Ninguno de los sitios seleccionados existe ya.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Activa un campo para cambiarlo en todos los sitios.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => '¿Aplicar los cambios?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Aplicar';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return 'Poner $field en $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'Borrar $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return 'Añadir $methods a $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return 'Quitar $methods de $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadiendo a los $count sitios',
+      one: 'Añadiendo a $count sitio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quitando de los $count sitios',
+      one: 'Quitando de $count sitio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Ninguno en los sitios seleccionados todavía';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sitios actualizados',
+      one: '$count sitio actualizado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'No se pudieron guardar los cambios. Inténtalo de nuevo.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'No se pudieron cargar los sitios seleccionados.';
 
   @override
   String get diveSites_list_sort_title => 'Ordenar sitios';
@@ -30246,6 +30372,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Aseguradora';
 
   @override
+  String get documents_field_issuerMedical => 'Médico';
+
+  @override
   String get documents_field_referenceNumber => 'Número';
 
   @override
@@ -30541,6 +30670,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Documentos';
+
+  @override
+  String get settings_homeChips_medical => 'Certificado médico';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -71346,4 +71478,60 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_storageUsage_category_offlineCopies =>
       'Copias sin conexión';
+
+  @override
+  String get settings_conflict_field_linked => 'Vinculado';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds =>
+      'Tipos de inmersión aquí';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Añade $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'No añade tipos de inmersión';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tipos de inmersión para $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Al asignar a una inmersión un sitio de este tipo, se añaden los tipos de inmersión marcados aquí. Un sitio con sus propios tipos de inmersión usa esos en su lugar.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Coincide por nombre: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (oculto)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tipos de inmersión aquí';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'De los tipos de sitio: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes =>
+      'Ninguno de los tipos de sitio';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Elegir para este sitio';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'Usar lo de los tipos de sitio';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Ningún tipo de inmersión de este sitio';
 }

@@ -23,6 +23,10 @@ final exempt = <String, String>{
       'app preferences, not logbook records',
   'lib/features/settings/data/repositories/diver_settings_repository.dart:*':
       'a diver\'s preferences, not logbook records',
+  // Issue #2026: which dive types a site type adds when a site is assigned.
+  'lib/features/site_types/data/repositories/site_type_dive_type_repository.dart:*':
+      'a diver\'s defaults for new dive types, like the dive type default in '
+      'their settings, not logbook records',
   'lib/features/auto_update/data/repositories/update_preferences.dart:*':
       'app preferences',
   'lib/features/backup/data/repositories/backup_preferences.dart:*':
@@ -168,6 +172,9 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_repository.dart:markVerifiedWhileLinkedTo',
     // The move a corrected capture time makes in the background (#5205).
     'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDiveIfStillOn',
+    // Repoints a row whose Android cache copy is gone at the library photo a
+    // search found again, from a tile's read (#5400).
+    'lib/features/media/data/repositories/media_repository.dart:relinkToGalleryAsset',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichment',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichments',
     // A subscribed feed's own columns (issue #5205).

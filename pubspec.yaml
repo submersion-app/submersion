@@ -103,6 +103,10 @@ dependencies:
     path: packages/submersion_transcoder
   permission_handler: ^13.0.1
   file_picker: ^12.0.0
+  # file_picker's Android implementation, named for AndroidPlatformFile: its
+  # safHandle is the only place a pick's content:// URI reaches Dart, which is
+  # how a picked photo is linked to the photo library (issue #5400).
+  android_file_picker: ^1.0.1
   image_picker: ^1.1.2
   share_plus: ^13.3.0
   desktop_drop: ^0.7.0

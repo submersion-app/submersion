@@ -212,9 +212,7 @@ class DocumentDetailsCard extends ConsumerWidget {
         if (text(doc.issuer) case final issuer?)
           _DetailRow(
             icon: Icons.apartment_outlined,
-            label: insurance
-                ? l10n.documents_field_issuerInsurance
-                : l10n.documents_field_issuer,
+            label: documentIssuerLabel(l10n, doc.type),
             value: issuer,
           ),
         if (text(doc.referenceNumber) case final number?)

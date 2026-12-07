@@ -91,6 +91,7 @@ part 'helpers/dive_type_order_migrations.dart';
 part 'helpers/dive_weight_side_migrations.dart';
 part 'helpers/dive_health_migrations.dart';
 part 'helpers/trip_site_wish_migrations.dart';
+part 'helpers/site_dive_type_migrations.dart';
 part 'helpers/dive_center_prices_migrations.dart';
 part 'helpers/dive_media_time_offset_migrations.dart';
 part 'helpers/dive_migrations.dart';

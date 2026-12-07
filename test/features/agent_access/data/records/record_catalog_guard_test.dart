@@ -88,6 +88,9 @@ const _unexposedTables = {
   // What a profile hid from itself; visibility already honours it.
   'site_hides',
   'trip_hides',
+  // A diver's defaults for which dive types a site type adds (issue #2026),
+  // a preference like their settings; dive writes apply it.
+  'site_type_dive_types',
 };
 
 void main() {

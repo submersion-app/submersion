@@ -26,6 +26,8 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 ///
 /// [folderPaths] names the paths a folder scan found, whose unmatched files a
 /// dive does not take on commit (see [FilesTabState.folderPaths]).
+/// [galleryAssetIds] names the photo library asset a path was picked from,
+/// which its row then links to (see [ExtractedFile.galleryAssetId]).
 ///
 /// Takes the [ProviderContainer] rather than a widget's ref because the
 /// metadata reads outlive a frame: the picker that started them may close
@@ -39,6 +41,7 @@ Future<void> stageFilesForReview(
   MediaAttachTarget? target,
   bool Function()? isActive,
   Set<String> folderPaths = const {},
+  Map<String, String> galleryAssetIds = const {},
 }) async {
   bool active() => isActive?.call() ?? true;
 
@@ -54,7 +57,12 @@ Future<void> stageFilesForReview(
     if (!active()) return;
     if (meta != null) {
       extracted.add(
-        ExtractedFile(sourcePath: paths[i], file: file, metadata: meta),
+        ExtractedFile(
+          sourcePath: paths[i],
+          file: file,
+          metadata: meta,
+          galleryAssetId: galleryAssetIds[paths[i]],
+        ),
       );
     }
     // Advance progress unconditionally so isExtracting flips false even when

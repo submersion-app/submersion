@@ -19,6 +19,12 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import '../../../../../../helpers/mock_providers.dart';
 import 'group_test_host.dart';
 
+bool _allSelected(WidgetTester tester, Key key) => tester
+    .widget<FilterChip>(
+      find.descendant(of: find.byKey(key), matching: find.byType(FilterChip)),
+    )
+    .selected;
+
 void main() {
   const hoseHp = EquipmentAttrCondition(
     key: 'hose_type',
@@ -160,6 +166,34 @@ void main() {
     await tester.tap(find.widgetWithText(FilterChip, 'Gauge hose'));
     await tester.pump();
     expect(h.draft.equipmentIds, ['h']);
+  });
+
+  testWidgets('the equipment All chip clears a duplicated id fully', (
+    tester,
+  ) async {
+    final h = await pump(
+      tester,
+      initial: const DiveFilterState(equipmentIds: ['h', 'h']),
+      gear: [hoseItem],
+    );
+    expect(_allSelected(tester, kRefineEquipmentAllChipKey), isFalse);
+    await tester.tap(find.byKey(kRefineEquipmentAllChipKey));
+    await tester.pump();
+    expect(h.draft.equipmentIds, isEmpty);
+    expect(_allSelected(tester, kRefineEquipmentAllChipKey), isTrue);
+  });
+
+  testWidgets('a held item with no gear left keeps the row and its All chip', (
+    tester,
+  ) async {
+    final h = await pump(
+      tester,
+      initial: const DiveFilterState(equipmentIds: ['gone']),
+    );
+    expect(_allSelected(tester, kRefineEquipmentAllChipKey), isFalse);
+    await tester.tap(find.byKey(kRefineEquipmentAllChipKey));
+    await tester.pump();
+    expect(h.draft.equipmentIds, isEmpty);
   });
 
   // Review Focus 3 (the sheet's #1064 rules).
@@ -339,6 +373,33 @@ void main() {
       await tester.pump();
       expect(h.draft.tankExtras, [TankConfigurationExtra.decoGas]);
       expect(h.draft.tankConfigurations, isEmpty);
+    });
+
+    testWidgets('each axis leads with an All chip, ticked when clear', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(_allSelected(tester, kRefineTankConfigAllChipKey), isTrue);
+      expect(_allSelected(tester, kRefineTankExtrasAllChipKey), isTrue);
+    });
+
+    testWidgets('an axis All chip clears only its own axis', (tester) async {
+      final h = await pump(
+        tester,
+        initial: const DiveFilterState(
+          tankConfigurations: [TankBaseConfiguration.sidemount],
+          tankExtras: [TankConfigurationExtra.stages],
+        ),
+      );
+      await tester.tap(find.byKey(kRefineTankConfigAllChipKey));
+      await tester.pump();
+      expect(h.draft.tankConfigurations, isEmpty);
+      expect(h.draft.tankExtras, [TankConfigurationExtra.stages]);
+
+      await tester.ensureVisible(find.byKey(kRefineTankExtrasAllChipKey));
+      await tester.tap(find.byKey(kRefineTankExtrasAllChipKey));
+      await tester.pump();
+      expect(h.draft.tankExtras, isEmpty);
     });
 
     test('each axis counts once toward the group', () {

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'package:equatable/equatable.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
@@ -82,6 +84,10 @@ class MediaLibraryViewModeNotifier extends StateNotifier<MediaLibraryViewMode> {
   }
 }
 
+/// The last revision handed out, shared by every notifier so a new filter,
+/// sort or diver never repeats an old revision.
+int _lastLibraryRevision = 0;
+
 /// Accumulated library pages plus load status.
 class MediaLibraryState extends Equatable {
   const MediaLibraryState({
@@ -90,6 +96,7 @@ class MediaLibraryState extends Equatable {
     this.isLoading = false,
     this.isLoadingMore = false,
     this.error,
+    this.revision = 0,
   });
 
   final List<MediaLibraryEntry> entries;
@@ -103,6 +110,11 @@ class MediaLibraryState extends Equatable {
 
   final Object? error;
 
+  /// Changes whenever a reload from the top changes the rows, and only then:
+  /// the scrubber index refetches on it (issue #5449). Pages appended below
+  /// keep it, since they change no row the index already lists.
+  final int revision;
+
   bool get hasMore => nextCursor != null;
 
   MediaLibraryState copyWith({
@@ -111,6 +123,7 @@ class MediaLibraryState extends Equatable {
     bool? isLoading,
     bool? isLoadingMore,
     Object? error,
+    int? revision,
   }) {
     return MediaLibraryState(
       entries: entries ?? this.entries,
@@ -118,6 +131,7 @@ class MediaLibraryState extends Equatable {
       isLoading: isLoading ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       error: error ?? this.error,
+      revision: revision ?? this.revision,
     );
   }
 
@@ -128,6 +142,7 @@ class MediaLibraryState extends Equatable {
     isLoading,
     isLoadingMore,
     error,
+    revision,
   ];
 }
 
@@ -284,11 +299,22 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
         entries: page.entries,
         nextCursor: page.nextCursor,
         isLoadingMore: state.isLoadingMore,
+        revision: state.revision,
       );
       // Most writes change nothing here (an upload stamp on a row off this
       // filter, a trip rename). Writing anyway rebuilds the view and regroups
       // every loaded row.
-      if (next != state) state = next;
+      // The rows are compared once, so a tick costs one pass over them.
+      final rowsChanged =
+          !listEquals(next.entries, state.entries) ||
+          next.nextCursor != state.nextCursor;
+      if (rowsChanged) {
+        state = next.copyWith(revision: ++_lastLibraryRevision);
+      } else if (state.isLoading || state.error != null) {
+        // Same rows: only the first-load flag or a failed read's error
+        // clears.
+        state = next;
+      }
     } catch (e) {
       if (!mounted) return;
       // The rows are still the best answer there is: a failed read says
@@ -298,6 +324,7 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
         nextCursor: state.nextCursor,
         isLoadingMore: state.isLoadingMore,
         error: e,
+        revision: state.revision,
       );
     }
   }
@@ -356,6 +383,36 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
     return ids;
   }
 
+  /// Loads rows through [id], which the scrubber index lists at
+  /// [targetIndex], for a scrubber drop past the loaded rows (issue #5449).
+  ///
+  /// One read, queued behind every read before it: through the target and a
+  /// page past it, so the rows below the landed photo are there too. Says
+  /// whether [id] is loaded once it is done; false for a row the library no
+  /// longer holds where the index put it, or a failed read.
+  Future<bool> loadThrough(String id, {required int targetIndex}) async {
+    bool holds() => state.entries.any((e) => e.item.id == id);
+    if (holds()) return true;
+    var loaded = false;
+    await _enqueuePaging(() async {
+      if (!mounted) return;
+      if (holds()) {
+        loaded = true;
+        return;
+      }
+      final cursor = state.nextCursor;
+      final missing = targetIndex + 1 - state.entries.length;
+      if (cursor == null || missing <= 0) return;
+      final appended = await _appendAfter(
+        cursor,
+        limit: missing + MediaLibraryRepository.pageSize,
+        keepLoadingMore: true,
+      );
+      loaded = appended && mounted && holds();
+    });
+    return loaded;
+  }
+
   List<String> _loadedIds() => [
     for (final entry in state.entries) entry.item.id,
   ];
@@ -391,6 +448,7 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
         ],
         nextCursor: page.nextCursor,
         isLoadingMore: keepLoadingMore && state.isLoadingMore,
+        revision: state.revision,
       );
       return true;
     } catch (e) {
@@ -400,6 +458,7 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
         nextCursor: cursor,
         isLoadingMore: keepLoadingMore && state.isLoadingMore,
         error: e,
+        revision: state.revision,
       );
       return false;
     }

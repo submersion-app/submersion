@@ -9205,6 +9205,12 @@ abstract class AppLocalizations {
   /// **'Copy link'**
   String get common_action_copyLink;
 
+  /// Leading chip of a multi-select filter row; ticked when the row filters nothing, and tapping it clears the row
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get common_filter_all;
+
   /// No description provided for @common_link_couldNotOpen.
   ///
   /// In en, this message translates to:
@@ -10290,6 +10296,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No insurance on file'**
   String get dashboard_gauges_noInsurance;
+
+  /// No description provided for @dashboard_gauges_medicalOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical valid to {date}'**
+  String dashboard_gauges_medicalOk(String date);
+
+  /// No description provided for @dashboard_gauges_medicalExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical expires {date}'**
+  String dashboard_gauges_medicalExpires(String date);
+
+  /// No description provided for @dashboard_gauges_medicalExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical expired'**
+  String get dashboard_gauges_medicalExpired;
+
+  /// No description provided for @dashboard_gauges_medicalOnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical clearance on file'**
+  String get dashboard_gauges_medicalOnFile;
 
   /// No description provided for @dashboard_gauges_noFlyClear.
   ///
@@ -13005,18 +13035,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Min Water Temp'**
   String get diveLog_detail_stat_minWaterTemp;
-
-  /// No description provided for @diveLog_detail_stat_avgTempValue.
-  ///
-  /// In en, this message translates to:
-  /// **'avg {value}'**
-  String diveLog_detail_stat_avgTempValue(String value);
-
-  /// No description provided for @diveLog_detail_stat_maxTempValue.
-  ///
-  /// In en, this message translates to:
-  /// **'max {value}'**
-  String diveLog_detail_stat_maxTempValue(String value);
 
   /// No description provided for @diveLog_detail_tagCount.
   ///
@@ -21328,6 +21346,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Merge Selected'**
   String get diveSites_list_selection_mergeTooltip;
+
+  /// Selection action that opens bulk edit for the checked sites (issue #1973)
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get diveSites_list_selection_editTooltip;
+
+  /// Title of the site bulk edit page
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Edit {count} site} other{Edit {count} sites}}'**
+  String diveSites_bulkEdit_title(int count);
+
+  /// No description provided for @diveSites_bulkEdit_sectionClassification.
+  ///
+  /// In en, this message translates to:
+  /// **'Types and tags'**
+  String get diveSites_bulkEdit_sectionClassification;
+
+  /// No description provided for @diveSites_bulkEdit_sectionAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry and exit'**
+  String get diveSites_bulkEdit_sectionAccess;
+
+  /// No description provided for @diveSites_bulkEdit_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get diveSites_bulkEdit_none;
+
+  /// How many selected library sites the profile may not edit and so are left out
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} library site you can\'t edit is skipped} other{{count} library sites you can\'t edit are skipped}}'**
+  String diveSites_bulkEdit_skipped(int count);
+
+  /// No description provided for @diveSites_bulkEdit_allSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these sites can be edited here: they belong to a shared site library you can only read.'**
+  String get diveSites_bulkEdit_allSkipped;
+
+  /// Bulk site edit page body when every selected site was deleted before the page loaded, so there is nothing to edit
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected sites exist any more.'**
+  String get diveSites_bulkEdit_allGone;
+
+  /// No description provided for @diveSites_bulkEdit_nothingToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on a field to change it on every site.'**
+  String get diveSites_bulkEdit_nothingToSave;
+
+  /// No description provided for @diveSites_bulkEdit_confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply changes?'**
+  String get diveSites_bulkEdit_confirmTitle;
+
+  /// No description provided for @diveSites_bulkEdit_confirmApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get diveSites_bulkEdit_confirmApply;
+
+  /// Confirmation line for a field set on every site
+  ///
+  /// In en, this message translates to:
+  /// **'Set {field} to {value}'**
+  String diveSites_bulkEdit_setField(String field, String value);
+
+  /// Confirmation line for a field cleared on every site
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {field}'**
+  String diveSites_bulkEdit_clearField(String field);
+
+  /// Confirmation line: entry or exit methods added to every site
+  ///
+  /// In en, this message translates to:
+  /// **'Add {methods} to {field}'**
+  String diveSites_bulkEdit_methodsAdd(String methods, String field);
+
+  /// Confirmation line: entry or exit methods removed from every site
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {methods} from {field}'**
+  String diveSites_bulkEdit_methodsRemove(String methods, String field);
+
+  /// Heading over the tags and types being added
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Adding to {count} site} other{Adding to all {count} sites}}'**
+  String diveSites_bulkEdit_confirmAdding(int count);
+
+  /// Heading over the tags and types being removed
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Removing from {count} site} other{Removing from all {count} sites}}'**
+  String diveSites_bulkEdit_confirmRemoving(int count);
+
+  /// No description provided for @diveSites_bulkEdit_membershipEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'None on the selected sites yet'**
+  String get diveSites_bulkEdit_membershipEmpty;
+
+  /// SnackBar after a site bulk edit, with Undo
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Updated {count} site} other{Updated {count} sites}}'**
+  String diveSites_bulkEdit_done(int count);
+
+  /// No description provided for @diveSites_bulkEdit_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the changes. Try again.'**
+  String get diveSites_bulkEdit_failed;
+
+  /// No description provided for @diveSites_bulkEdit_loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the selected sites.'**
+  String get diveSites_bulkEdit_loadFailed;
 
   /// No description provided for @diveSites_list_sort_title.
   ///
@@ -47628,6 +47772,12 @@ abstract class AppLocalizations {
   /// **'Insurer'**
   String get documents_field_issuerInsurance;
 
+  /// No description provided for @documents_field_issuerMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get documents_field_issuerMedical;
+
   /// No description provided for @documents_field_referenceNumber.
   ///
   /// In en, this message translates to:
@@ -48113,6 +48263,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Documents'**
   String get settings_homeChips_documents;
+
+  /// No description provided for @settings_homeChips_medical.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical clearance'**
+  String get settings_homeChips_medical;
 
   /// No description provided for @notifications_document_expiresSoon_title.
   ///
@@ -110869,6 +111025,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline copies'**
   String get settings_storageUsage_category_offlineCopies;
+
+  /// No description provided for @settings_conflict_field_linked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get settings_conflict_field_linked;
+
+  /// No description provided for @settings_conflict_field_siteDiveTypeIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types here'**
+  String get settings_conflict_field_siteDiveTypeIds;
+
+  /// Site types page: the dive types a site type adds, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {names}'**
+  String siteTypes_addsDiveTypes(String names);
+
+  /// No description provided for @siteTypes_addsNoDiveTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds no dive types'**
+  String get siteTypes_addsNoDiveTypes;
+
+  /// Title of the sheet editing which dive types a site type adds
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types for {name}'**
+  String siteTypes_mappingSheet_title(String name);
+
+  /// No description provided for @siteTypes_mappingSheet_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.'**
+  String get siteTypes_mappingSheet_hint;
+
+  /// Mapping sheet: the dive types a site type matches by name, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Matches by name: {names}'**
+  String siteTypes_mappingSheet_matchesByName(String names);
+
+  /// A hidden dive type shown in a picker because it is still selected
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (hidden)'**
+  String siteTypes_mappingSheet_hiddenType(String name);
+
+  /// No description provided for @diveSites_diveTypesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types here'**
+  String get diveSites_diveTypesHere;
+
+  /// Site editor: the dive types the site's types add, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'From site types: {names}'**
+  String diveSites_diveTypesFromSiteTypes(String names);
+
+  /// No description provided for @diveSites_diveTypesNoneFromSiteTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'None from site types'**
+  String get diveSites_diveTypesNoneFromSiteTypes;
+
+  /// No description provided for @diveSites_diveTypesChooseForSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose for this site'**
+  String get diveSites_diveTypesChooseForSite;
+
+  /// No description provided for @diveSites_diveTypesUseDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Use site type defaults'**
+  String get diveSites_diveTypesUseDefaults;
+
+  /// No description provided for @diveSites_diveTypesNoneFromSite.
+  ///
+  /// In en, this message translates to:
+  /// **'No dive types from this site'**
+  String get diveSites_diveTypesNoneFromSite;
 }
 
 class _AppLocalizationsDelegate

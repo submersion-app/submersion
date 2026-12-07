@@ -6,6 +6,7 @@ import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.da
 import 'package:submersion/features/pre_dive/domain/models/pre_dive_session_filter.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 
 /// Bottom sheet for narrowing the pre-dive checklist session history.
@@ -140,12 +141,23 @@ class _PreDiveSessionFilterSheetState
                     controller: scrollController,
                     padding: const EdgeInsets.all(16),
                     children: [
-                      if (templateNames.isNotEmpty) ...[
+                      // A held checklist with no sessions left still needs
+                      // the row, so All can clear it.
+                      if (templateNames.isNotEmpty ||
+                          _templateNames.isNotEmpty) ...[
                         _SectionLabel(l10n.preDive_sessions_filterChecklist),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
                           children: [
+                            AllFilterChip(
+                              key: const ValueKey(
+                                'pre_dive_filter_checklist_all',
+                              ),
+                              selected: _templateNames.isEmpty,
+                              onClear: () =>
+                                  setState(() => _templateNames = {}),
+                            ),
                             for (final name in templateNames)
                               FilterChip(
                                 label: Text(name),
@@ -168,6 +180,11 @@ class _PreDiveSessionFilterSheetState
                         spacing: 8,
                         runSpacing: 8,
                         children: [
+                          AllFilterChip(
+                            key: const ValueKey('pre_dive_filter_status_all'),
+                            selected: _statuses.isEmpty,
+                            onClear: () => setState(() => _statuses = {}),
+                          ),
                           for (final status in PreDiveSessionStatus.values)
                             FilterChip(
                               label: Text(_statusLabel(status)),
