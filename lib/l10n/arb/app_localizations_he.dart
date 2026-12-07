@@ -15464,6 +15464,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_logCategory_media => 'מדיה';
 
   @override
+  String get enum_logCategory_backup => 'גיבוי';
+
+  @override
   String get enum_visibility_excellent => 'מצוינת (>30m / >100ft)';
 
   @override
@@ -29444,6 +29447,38 @@ class AppLocalizationsHe extends AppLocalizations {
       'ראות בינונית החל מ';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'סולם ראות למים מתוקים';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'סולם ראות למי מלוחן';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'מים מתוקים: ראות מצוינת החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'מים מתוקים: ראות טובה החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'מים מתוקים: ראות בינונית החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'מי מלוחן: ראות מצוינת החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'מי מלוחן: ראות טובה החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'מי מלוחן: ראות בינונית החל מ';
+
+  @override
   String get settings_conflict_field_volume => 'נפח';
 
   @override
@@ -30861,6 +30896,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'פעולה זו תוריד $size ותשמור אותם במכשיר הזה. ייתכן ש-Windows יוריד גם מנוע לכרטיס הגרפי או ל-NPU שלך מ-Microsoft. אפשר להסיר את המודל בכל עת.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'לא ניתן להתחבר לשרת ההורדות. בדקו את החיבור ונסו שוב.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -47911,6 +47950,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_visibilityScale_customUnset => 'הגדר מרחקים משלך';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'כמו מי ים';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'לפי סוג מים';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'משתמש בסולם של מי ים';
+
+  @override
+  String get settings_visibilityScales_title => 'סולמות ראות';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'כל צלילה מדורגת לפי הסולם של סוג המים שלה. צלילות ללא סוג מים משתמשות בסולם של מי ים.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'הזן לכל דרגה את המרחק הקצר ביותר שעדיין נחשב לה.';
 
@@ -56312,6 +56367,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'אין רשומות יומן התואמות למסננים הנוכחיים';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'נשמרים רק אזהרות, שגיאות ופעילות גיבוי ומדיה. הפעל מצב ניפוי באגים כדי לשמור הכול מעכשיו.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'הפעלה';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -69998,6 +70060,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'יש להזין $max צלילות לכל היותר';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'מזג האוויר באתר הצלילה החדש?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'לצלילה זו כבר יש נתוני מזג אוויר. להחליף אותם במזג האוויר ב-$site? טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'השאר';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'החלף';
 
   @override
   String get settings_conflict_field_linked => 'מקושר';

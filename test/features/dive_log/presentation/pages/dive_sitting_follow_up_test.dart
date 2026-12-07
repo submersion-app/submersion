@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/pages/dive_site_weather.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_sitting_follow_up.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_annotations_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/swell_input_mode_provider.dart';
@@ -58,6 +59,11 @@ void main() {
         ),
         divePlanLinkAdoptProvider.overrideWithValue(
           (planId, diveId) => adopted.add((planId, diveId)),
+        ),
+        // The weather fetch has tests of its own; here it never reaches
+        // the network.
+        diveWeatherFetchProvider.overrideWithValue(
+          (dive, location, {required replace}) async => true,
         ),
         diveAnnotationsProvider.overrideWith((ref, id) async {
           count('annotations');

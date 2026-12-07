@@ -288,6 +288,18 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
     final scalarFields = Set<BulkField>.from(_bulkEnabled)
       ..remove(BulkField.diverRole)
       ..remove(BulkField.site);
+    // A band goes to each dive as its own scale's range (issue #5212), so
+    // it leaves the shared scalars.
+    final pickedBand = _bulkEnabled.contains(BulkField.visibility)
+        ? _pickedVisibilityBand
+        : null;
+    final visibilityBand = pickedBand == null
+        ? null
+        : VisibilityBandPick(
+            band: pickedBand,
+            scales: ref.read(settingsProvider).visibilityScales,
+          );
+    if (visibilityBand != null) scalarFields.remove(BulkField.visibility);
     String? notesAppend;
     if (_bulkEnabled.contains(BulkField.notes) && _bulkNotesAppend) {
       scalarFields.remove(BulkField.notes);
@@ -300,6 +312,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
     final ops = _collectCollectionOps();
     final hasScalar = scalars.toColumns(false).isNotEmpty;
     if (!hasScalar &&
+        visibilityBand == null &&
         (notesAppend == null || notesAppend.isEmpty) &&
         ops.isEmpty) {
       // An incomplete tank intent only blocks the save when it is the whole
@@ -431,6 +444,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
           scalars: scalars,
           notesAppend: notesAppend,
           ops: ops,
+          visibilityBand: visibilityBand,
         ),
       );
       // Queue a data-quality rescan of the edited dives (fire-and-forget).

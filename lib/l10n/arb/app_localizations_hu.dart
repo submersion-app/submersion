@@ -15757,6 +15757,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_logCategory_media => 'Média';
 
   @override
+  String get enum_logCategory_backup => 'Biztonsági mentés';
+
+  @override
   String get enum_visibility_excellent => 'Kitűnő (>30m / >100ft)';
 
   @override
@@ -30039,6 +30042,38 @@ class AppLocalizationsHu extends AppLocalizations {
       'Közepes látótávolság ettől';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Látótávolság-skála édesvízben';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Látótávolság-skála félsós vízben';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Édesvíz: Kiváló látótávolság ettől';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Édesvíz: Jó látótávolság ettől';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Édesvíz: Közepes látótávolság ettől';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Félsós víz: Kiváló látótávolság ettől';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Félsós víz: Jó látótávolság ettől';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Félsós víz: Közepes látótávolság ettől';
+
+  @override
   String get settings_conflict_field_volume => 'Térfogat';
 
   @override
@@ -31471,6 +31506,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'Ez $size adatot tölt le, és ezen az eszközön tárolja. A Windows a Microsofttól a videokártyádhoz vagy NPU-dhoz való motort is letölthet. A modellt bármikor eltávolíthatod.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'A letöltési kiszolgáló nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -48801,6 +48840,22 @@ class AppLocalizationsHu extends AppLocalizations {
       'Add meg a saját távolságaidat';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'Mint a sósvíz';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Víztípusonként';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'A sósvízi skálát használja';
+
+  @override
+  String get settings_visibilityScales_title => 'Látótávolság-skálák';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Minden merülés a víztípusának skáláján kap minősítést. A víztípus nélküli merülések a sósvízi skálát használják.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Add meg minden szinthez a legrövidebb távolságot, amely még oda számít.';
 
@@ -57177,6 +57232,13 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Egyetlen naplóbejegyzés sem felel meg a jelenlegi szűrőknek';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Csak a figyelmeztetések, a hibák, valamint a biztonsági mentési és médiaesemények maradnak meg. Kapcsold be a hibakeresési módot, hogy mostantól minden megmaradjon.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Bekapcsolás';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -71016,6 +71078,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Legfeljebb $max merülést adj meg';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Időjárás az új merülőhelyhez?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Ehhez a merüléshez már vannak időjárási adatok. Lecseréled őket a(z) $site időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Megtartás';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Csere';
 
   @override
   String get settings_conflict_field_linked => 'Összekapcsolva';

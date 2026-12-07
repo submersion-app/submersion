@@ -15796,6 +15796,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_logCategory_media => 'Multimedia';
 
   @override
+  String get enum_logCategory_backup => 'Copia de seguridad';
+
+  @override
   String get enum_visibility_excellent => 'Excelente (>30m / >100ft)';
 
   @override
@@ -30215,6 +30218,38 @@ class AppLocalizationsEs extends AppLocalizations {
       'Visibilidad moderada desde';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Escala de visibilidad en agua dulce';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Escala de visibilidad en agua salobre';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Agua dulce: Visibilidad excelente desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Agua dulce: Visibilidad buena desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Agua dulce: Visibilidad moderada desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Agua salobre: Visibilidad excelente desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Agua salobre: Visibilidad buena desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Agua salobre: Visibilidad moderada desde';
+
+  @override
   String get settings_conflict_field_volume => 'Volumen';
 
   @override
@@ -31651,6 +31686,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'Se descargarán $size y se guardarán en este dispositivo. Windows también puede descargar de Microsoft un motor para tu tarjeta gráfica o NPU. Puedes eliminar el modelo cuando quieras.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'No se pudo conectar con el servidor de descargas. Comprueba tu conexión y vuelve a intentarlo.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -49117,6 +49156,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Define tus propias distancias';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'Igual que agua salada';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Por tipo de agua';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Usa la escala de agua salada';
+
+  @override
+  String get settings_visibilityScales_title => 'Escalas de visibilidad';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Cada inmersión se califica con la escala de su tipo de agua. Las inmersiones sin tipo de agua usan la escala de agua salada.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Introduce la distancia más corta que todavía cuenta para cada nivel.';
 
@@ -57548,6 +57604,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Ninguna entrada de registro coincide con los filtros actuales';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Solo se guardan las advertencias, los errores y la actividad de copias de seguridad y multimedia. Activa el modo de depuración para guardarlo todo a partir de ahora.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Activar';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -71493,6 +71556,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Introduce $max inmersiones o menos';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      '¿Tiempo del nuevo punto de buceo?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Esta inmersión ya tiene datos meteorológicos. ¿Sustituirlos por el tiempo en $site? Se conservan la temperatura del aire y la presión en superficie.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Conservar';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Sustituir';
 
   @override
   String get settings_conflict_field_linked => 'Vinculado';

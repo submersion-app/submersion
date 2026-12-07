@@ -15,6 +15,7 @@ import 'package:submersion/core/database/tables/dive_plan_mission_tables.dart';
 import 'package:submersion/core/database/tables/dive_profile_tables.dart';
 import 'package:submersion/core/database/tables/dive_health_tables.dart';
 import 'package:submersion/core/database/tables/dive_tables.dart';
+import 'package:submersion/core/database/tables/diver_settings_tables.dart';
 import 'package:submersion/core/database/tables/diver_tables.dart';
 import 'package:submersion/core/database/tables/equipment_condition_tables.dart';
 import 'package:submersion/core/database/tables/document_tables.dart';
@@ -364,7 +365,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 424;
+  static const int currentSchemaVersion = 425;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2014,10 +2015,14 @@ class AppDatabase extends _$AppDatabase {
     // chose to stand for the record (issue #2023). Nullable, no backfill;
     // the floor does not move. Numbered 423: main holds 422.
     423,
-    // v424: dives.swell_min_meters / swell_max_meters, a swell band picked
-    // instead of a height (issue #5197). Nullable, no backfill; the floor
-    // does not move. Numbered 424: main holds 423.
+    // v424: diver_settings gains a fresh and a brackish visibility scale
+    // (issue #5212). Nullable columns, no backfill; the floor does not move.
+    // Numbered 424: main holds 423.
     424,
+    // v425: dives.swell_min_meters / swell_max_meters, a swell band picked
+    // instead of a height (issue #5197). Nullable, no backfill; the floor
+    // does not move. Numbered 425: main holds 424.
+    425,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

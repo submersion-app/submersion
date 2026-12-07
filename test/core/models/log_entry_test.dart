@@ -24,6 +24,11 @@ void main() {
       expect(LogCategory.fromTag('MED'), LogCategory.media);
     });
 
+    test('backup category round-trips through its tag (#5462)', () {
+      expect(LogCategory.backup.tag, 'BAK');
+      expect(LogCategory.fromTag('BAK'), LogCategory.backup);
+    });
+
     test('fromTag returns null for unknown tags', () {
       expect(LogCategory.fromTag('UNKNOWN'), isNull);
       expect(LogCategory.fromTag(''), isNull);

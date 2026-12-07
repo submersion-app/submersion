@@ -11,7 +11,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
   Future<List<FocusFactorRow>> getFocusFactorRows({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
-    required VisibilityScale visibilityScale,
+    required VisibilityScales visibilityScales,
   }) async {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
@@ -19,7 +19,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
       // Drift binds positionally: the visibility thresholds and the Solo
       // role id sit in the SELECT list, ahead of the WHERE placeholders.
       final params = [
-        ...VisibilityBandSql.params(visibilityScale),
+        ...VisibilityBandSql.params(visibilityScales),
         DiveRole.soloId,
         ?diverId,
         ...df.params,
@@ -38,12 +38,11 @@ extension InsightsRepositoryFocus on InsightsRepository {
           ${measuredRuntimeSecondsSql('d')} / 60.0 AS duration_minutes,
           d.water_temp,
           CASE
-            ${VisibilityBandSql.whenBranches('d.')}
+            ${VisibilityBandSql.whenBranches('d.', waterType: VisibilityBandSql.waterTypeExpr('d', 's'))}
             ELSE 'legacy_' || NULLIF(d.visibility, '')
           END AS visibility_key,
           NULLIF(d.current_strength, '') AS current_strength,
-          COALESCE(NULLIF(d.water_type, ''), NULLIF(s.water_type, ''))
-            AS water_type,
+          ${VisibilityBandSql.waterTypeExpr('d', 's')} AS water_type,
           COALESCE(
             NULLIF(d.entry_method, ''),
             ${singleSiteEntryMethodSql('s.entry_method')}

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/data/repositories/observation_inputs_queries.dart';
@@ -101,7 +102,9 @@ void main() {
   test('focus factor rows read no Other Diver as a buddy', () async {
     final rows = await repository.getFocusFactorRows(
       diverId: 'A',
-      visibilityScale: VisibilityScale.tropical,
+      visibilityScales: const VisibilityScales.uniform(
+        VisibilityScale.tropical,
+      ),
     );
     expect(
       {for (final r in rows) r.diveId: r.buddyKey},

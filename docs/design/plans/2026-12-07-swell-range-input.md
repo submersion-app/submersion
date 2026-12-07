@@ -14,7 +14,7 @@
 
 - Band edges in metres, low inclusive, high exclusive: None `[null, 0.1)`, Small `[0.1, 0.5)`, Medium `[0.5, 1.25)`, High `[1.25, null)`.
 - A typed number is banded **as shown**: round to one decimal in the diver's depth unit, compare with the edges converted to that unit and rounded the same way.
-- Schema v424 adds `dives.swell_min_meters` and `dives.swell_max_meters` (REAL, nullable). No backfill.
+- Schema v425 adds `dives.swell_min_meters` and `dives.swell_max_meters` (REAL, nullable). No backfill.
 - One shape per dive: a non-null `swell_height` writes both range columns as `Value(null)`.
 - Field label stays "Swell height". New device default input mode for swell is Range.
 - Strings go in all 12 ARB files; run `flutter gen-l10n` after editing.
@@ -57,24 +57,24 @@
 - [ ] **Step 4: Run** both test files; expect PASS.
 - [ ] **Step 5: Commit** `feat(dive-log): swell bands and a shared metre range`.
 
-### Task 2: Schema v424, entity and the one-shape write
+### Task 2: Schema v425, entity and the one-shape write
 
 **Files:**
 - Modify: `lib/core/database/tables/dive_tables.dart` (two columns after `swellHeight`, doc comments as visibility's)
 - Modify: `lib/core/database/migrations/helpers/dive_migrations.dart` (`_assertSwellRangeColumns`)
-- Modify: `lib/core/database/migrations/ladder/rungs_v340_onward.dart` (v424 rung), `before_open_child_columns.dart` (backstop), `lib/core/database/database.dart` (`currentSchemaVersion = 424` only)
+- Modify: `lib/core/database/migrations/ladder/rungs_v340_onward.dart` (v425 rung), `before_open_child_columns.dart` (backstop), `lib/core/database/database.dart` (`currentSchemaVersion = 425` only)
 - Modify: `lib/features/dive_log/domain/entities/dive.dart` (`swellMinMeters`, `swellMaxMeters`, `clearSwellMinMeters`, `clearSwellMaxMeters`, `MetreRange? get swellRange`, props)
 - Modify: `lib/features/dive_log/data/repositories/dive_repository_impl.dart` (every companion that sets `swellHeight`, and both row mappers)
-- Test: `test/core/database/migration_v424_swell_range_test.dart` (copy `migration_v278_visibility_range_test.dart`), `test/features/dive_log/data/repositories/dive_repository_swell_range_test.dart`
+- Test: `test/core/database/migration_v425_swell_range_test.dart` (copy `migration_v278_visibility_range_test.dart`), `test/features/dive_log/data/repositories/dive_repository_swell_range_test.dart`
 
 **Interfaces:**
 - Produces: `Dive.swellMinMeters`, `Dive.swellMaxMeters`, `Dive.swellRange`.
 
 - [ ] **Step 1: Failing tests.** Migration: a v421 database gains both columns; running the assert twice is harmless. Repository: create a dive with a range, read back the range; update it with `swellHeight: 0.8` and both range fields still set on the entity, read back `swellHeight == 0.8` and both range columns null; insert with both shapes set, the range columns are null; a dive written with neither keeps nothing; `Dive.swellRange` is null when both are null.
 - [ ] **Step 2: Run** both files; expect FAIL.
-- [ ] **Step 3: Implement.** Column, rung (`if (from < 424) await _assertSwellRangeColumns(); if (from < 424) await reportProgress();`), backstop, entity, repository `Value(dive.swellHeight == null ? dive.swellMinMeters : null)` pattern on every write path. Run `dart run build_runner build --delete-conflicting-outputs` in the background.
+- [ ] **Step 3: Implement.** Column, rung (`if (from < 425) await _assertSwellRangeColumns(); if (from < 425) await reportProgress();`), backstop, entity, repository `Value(dive.swellHeight == null ? dive.swellMinMeters : null)` pattern on every write path. Run `dart run build_runner build --delete-conflicting-outputs` in the background.
 - [ ] **Step 4: Run** both files; expect PASS.
-- [ ] **Step 5: Commit** `feat(dive-log): store a swell range (schema v424)`.
+- [ ] **Step 5: Commit** `feat(dive-log): store a swell range (schema v425)`.
 
 ### Task 3: Merge, mirror, fill, conflicts, sync, agent access
 
@@ -82,7 +82,7 @@
 - Modify: `dive_merge_builder.dart`, `dive_mirror_fields.dart`, `dive_consolidation_field_fill.dart`, `dive_fill_if_empty_repository.dart`, `planned_dive_fill_fields.dart`, `settings/presentation/conflicts/catalogue/dive_log_fields.dart`, `insights/presentation/providers/dive_deco_status_providers.dart` (denylist), `agent_access/data/documents/dive_document.dart`, `agent_access/data/writes/families/dive_writes.dart`; regenerate `sql_column_notes.generated.dart` with its tool.
 - Test: the existing test file of each modified unit (find with `grep -rl visibilityMinMeters test/`), plus a sync hydration test beside visibility's.
 
-- [ ] **Step 1: Failing tests,** one per unit, each the visibility-range test of that unit with swell names: merge takes the first precise, else the first range, never mixes; mirror and conflict catalogue list the two columns with `swellHeight` as one field; fill-if-empty fills a range only when all three are empty; a pre-v424 sync payload hydrates both as null; the agent document shows the range and the write family accepts one.
+- [ ] **Step 1: Failing tests,** one per unit, each the visibility-range test of that unit with swell names: merge takes the first precise, else the first range, never mixes; mirror and conflict catalogue list the two columns with `swellHeight` as one field; fill-if-empty fills a range only when all three are empty; a pre-v425 sync payload hydrates both as null; the agent document shows the range and the write family accepts one.
 - [ ] **Step 2: Run** them; expect FAIL.
 - [ ] **Step 3: Implement** each by mirroring its visibility handling.
 - [ ] **Step 4: Run;** expect PASS.

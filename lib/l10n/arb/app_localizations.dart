@@ -25042,6 +25042,12 @@ abstract class AppLocalizations {
   /// **'Media'**
   String get enum_logCategory_media;
 
+  /// Debug log viewer filter chip for backup and restore activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get enum_logCategory_backup;
+
   /// No description provided for @enum_visibility_excellent.
   ///
   /// In en, this message translates to:
@@ -47472,6 +47478,54 @@ abstract class AppLocalizations {
   /// **'Moderate visibility from'**
   String get settings_conflict_field_visibilityScaleModerateM;
 
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water visibility scale'**
+  String get settings_conflict_field_visibilityScaleFreshPreset;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water visibility scale'**
+  String get settings_conflict_field_visibilityScaleBrackishPreset;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshExcellentM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Excellent visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshExcellentM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshGoodM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Good visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshGoodM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshModerateM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Moderate visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshModerateM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishExcellentM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Excellent visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishGoodM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Good visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishGoodM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishModerateM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Moderate visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishModerateM;
+
   /// No description provided for @settings_conflict_field_volume.
   ///
   /// In en, this message translates to:
@@ -49889,6 +49943,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This downloads {size} and keeps it on this device. Windows may also download an engine for your graphics card or NPU from Microsoft. You can remove the model at any time.'**
   String settings_speciesId_downloadConfirmBodyHardware(String size);
+
+  /// No description provided for @settings_speciesId_checkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the download server. Check your connection and try again.'**
+  String get settings_speciesId_checkFailed;
 
   /// No description provided for @settings_speciesId_downloadFailed.
   ///
@@ -76205,6 +76265,36 @@ abstract class AppLocalizations {
   /// **'Set your own distances'**
   String get settings_visibilityScale_customUnset;
 
+  /// No description provided for @settings_visibilityScale_sameAsSalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as salt'**
+  String get settings_visibilityScale_sameAsSalt;
+
+  /// No description provided for @settings_visibilityScale_perWaterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Per water type'**
+  String get settings_visibilityScale_perWaterType;
+
+  /// No description provided for @settings_visibilityScale_usesSalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the salt water scale'**
+  String get settings_visibilityScale_usesSalt;
+
+  /// No description provided for @settings_visibilityScales_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility scales'**
+  String get settings_visibilityScales_title;
+
+  /// No description provided for @settings_visibilityScales_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.'**
+  String get settings_visibilityScales_intro;
+
   /// No description provided for @settings_visibilityScale_customHelp.
   ///
   /// In en, this message translates to:
@@ -89886,6 +89976,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No log entries match the current filters'**
   String get settings_debugLog_empty;
+
+  /// Banner on the debug log viewer while debug mode is off: says which lines the log file keeps, so a diver filtering for info lines knows why none appear.
+  ///
+  /// In en, this message translates to:
+  /// **'Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.'**
+  String get settings_debugLog_detailOffNotice;
+
+  /// Button on the debug log viewer banner that turns on debug mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get settings_debugLog_detailOffAction;
 
   /// Shown when the log file cannot be read.
   ///
@@ -111119,6 +111221,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter {max} dives or fewer'**
   String trips_costs_estimate_divesTooMany(int max);
+
+  /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new site?'**
+  String get diveLog_edit_siteWeatherReplace_title;
+
+  /// Dive editor: body of the site weather question; site is the new dive site's name
+  ///
+  /// In en, this message translates to:
+  /// **'This dive already has weather data. Replace it with the weather at {site}? Air temperature and surface pressure are kept.'**
+  String diveLog_edit_siteWeatherReplace_body(String site);
+
+  /// Dive editor: site weather question, keep the stored weather
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get diveLog_edit_siteWeatherReplace_keep;
+
+  /// Dive editor: site weather question, replace the weather with the new site's
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get diveLog_edit_siteWeatherReplace_replace;
 
   /// No description provided for @settings_conflict_field_linked.
   ///

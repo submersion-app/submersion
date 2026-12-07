@@ -9603,6 +9603,7 @@
   "enum_logCategory_libdc": "libdc",
   "enum_logCategory_database": "Database",
   "enum_logCategory_media": "Media",
+  "enum_logCategory_backup": "Backup",
   "enum_visibility_excellent": "Excellent (>30m / >100ft)",
   "enum_visibility_good": "Good (15-30m / 50-100ft)",
   "enum_visibility_moderate": "Moderate (5-15m / 15-50ft)",
@@ -17973,6 +17974,14 @@
   "settings_conflict_field_visibilityScaleExcellentM": "Excellent visibility from",
   "settings_conflict_field_visibilityScaleGoodM": "Good visibility from",
   "settings_conflict_field_visibilityScaleModerateM": "Moderate visibility from",
+  "settings_conflict_field_visibilityScaleFreshPreset": "Fresh water visibility scale",
+  "settings_conflict_field_visibilityScaleBrackishPreset": "Brackish water visibility scale",
+  "settings_conflict_field_visibilityScaleFreshExcellentM": "Fresh water: Excellent visibility from",
+  "settings_conflict_field_visibilityScaleFreshGoodM": "Fresh water: Good visibility from",
+  "settings_conflict_field_visibilityScaleFreshModerateM": "Fresh water: Moderate visibility from",
+  "settings_conflict_field_visibilityScaleBrackishExcellentM": "Brackish water: Excellent visibility from",
+  "settings_conflict_field_visibilityScaleBrackishGoodM": "Brackish water: Good visibility from",
+  "settings_conflict_field_visibilityScaleBrackishModerateM": "Brackish water: Moderate visibility from",
   "settings_conflict_field_volume": "Volume",
   "settings_conflict_field_volumeL": "Volume",
   "settings_conflict_field_ratedCapacityCuft": "Rated capacity",
@@ -18563,6 +18572,7 @@
   "@settings_speciesId_downloadConfirmBody": {"placeholders": {"size": {"type": "String"}}},
   "settings_speciesId_downloadConfirmBodyHardware": "This downloads {size} and keeps it on this device. Windows may also download an engine for your graphics card or NPU from Microsoft. You can remove the model at any time.",
   "@settings_speciesId_downloadConfirmBodyHardware": {"placeholders": {"size": {"type": "String"}}},
+  "settings_speciesId_checkFailed": "Could not reach the download server. Check your connection and try again.",
   "settings_speciesId_downloadFailed": "The download did not finish. Try again to continue where it stopped.",
   "settings_speciesId_downloadNoSpace": "There is not enough free space on this device.",
   "settings_speciesId_needsAppUpdate": "This model needs a newer version of Submersion.",
@@ -30454,6 +30464,11 @@
     }
   },
   "settings_visibilityScale_customUnset": "Set your own distances",
+  "settings_visibilityScale_sameAsSalt": "Same as salt",
+  "settings_visibilityScale_perWaterType": "Per water type",
+  "settings_visibilityScale_usesSalt": "Uses the salt water scale",
+  "settings_visibilityScales_title": "Visibility scales",
+  "settings_visibilityScales_intro": "Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.",
   "settings_visibilityScale_customHelp": "Enter the shortest distance that still counts for each label.",
   "insights_conditions_visibility_legacySuffix": "{band} (logged before measurement)",
   "@insights_conditions_visibility_legacySuffix": {
@@ -33868,6 +33883,8 @@
   "settings_debugLog_disableDebugMode": "Disable Debug Mode",
   "settings_debugLog_clearLogs": "Clear Logs",
   "settings_debugLog_empty": "No log entries match the current filters",
+  "settings_debugLog_detailOffNotice": "Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.",
+  "settings_debugLog_detailOffAction": "Turn on",
   "settings_debugLog_loadError": "Error loading logs: {error}",
   "settings_debugLog_copiedSnack": "Filtered logs copied to clipboard",
   "settings_debugLog_savedSnack": "Logs saved to {path}",
@@ -34246,6 +34263,15 @@
   },
   "@settings_debugLog_empty": {
     "description": "Shown when every log entry is filtered out."
+  },
+  "@settings_debugLog_detailOffNotice": {
+    "description": "Banner on the debug log viewer while debug mode is off: says which lines the log file keeps, so a diver filtering for info lines knows why none appear."
+  },
+  "@settings_debugLog_detailOffAction": {
+    "description": "Button on the debug log viewer banner that turns on debug mode."
+  },
+  "@enum_logCategory_backup": {
+    "description": "Debug log viewer filter chip for backup and restore activity."
   },
   "@settings_debugLog_loadError": {
     "description": "Shown when the log file cannot be read.",
@@ -41294,6 +41320,14 @@
   "@diveCenters_prices_diveCountTooMany": {"description": "Dive center price sheet: error when a package's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
   "trips_costs_estimate_divesTooMany": "Enter {max} dives or fewer",
   "@trips_costs_estimate_divesTooMany": {"description": "Trip cost estimate sheet: error when the trip's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
+  "diveLog_edit_siteWeatherReplace_title": "Weather for the new site?",
+  "@diveLog_edit_siteWeatherReplace_title": {"description": "Dive editor: title of the question asked on save when a dive with weather data moved to another located site"},
+  "diveLog_edit_siteWeatherReplace_body": "This dive already has weather data. Replace it with the weather at {site}? Air temperature and surface pressure are kept.",
+  "@diveLog_edit_siteWeatherReplace_body": {"description": "Dive editor: body of the site weather question; site is the new dive site's name", "placeholders": {"site": {"type": "String"}}},
+  "diveLog_edit_siteWeatherReplace_keep": "Keep",
+  "@diveLog_edit_siteWeatherReplace_keep": {"description": "Dive editor: site weather question, keep the stored weather"},
+  "diveLog_edit_siteWeatherReplace_replace": "Replace",
+  "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
   "settings_conflict_field_linked": "Linked",
   "settings_conflict_field_siteDiveTypeIds": "Dive types here",
   "siteTypes_addsDiveTypes": "Adds {names}",

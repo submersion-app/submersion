@@ -15831,6 +15831,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_logCategory_media => 'Médias';
 
   @override
+  String get enum_logCategory_backup => 'Sauvegarde';
+
+  @override
   String get enum_visibility_excellent => 'Excellente (>30m / >100ft)';
 
   @override
@@ -30263,6 +30266,38 @@ class AppLocalizationsFr extends AppLocalizations {
       'Visibilité moyenne à partir de';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Échelle de visibilité en eau douce';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Échelle de visibilité en eau saumâtre';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Eau douce : Excellente visibilité à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Eau douce : Bonne visibilité à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Eau douce : Visibilité moyenne à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Eau saumâtre : Excellente visibilité à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Eau saumâtre : Bonne visibilité à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Eau saumâtre : Visibilité moyenne à partir de';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -31700,6 +31735,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'Cela télécharge $size et les conserve sur cet appareil. Windows peut aussi télécharger depuis Microsoft un moteur pour votre carte graphique ou votre NPU. Vous pouvez supprimer le modèle à tout moment.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'Impossible de joindre le serveur de téléchargement. Vérifiez votre connexion et réessayez.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -49198,6 +49237,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Définissez vos propres distances';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'Comme l\'eau salée';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Par type d\'eau';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Utilise l\'échelle de l\'eau salée';
+
+  @override
+  String get settings_visibilityScales_title => 'Échelles de visibilité';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Chaque plongée est qualifiée selon l\'échelle de son type d\'eau. Les plongées sans type d\'eau utilisent l\'échelle de l\'eau salée.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Saisissez la distance la plus courte qui compte encore pour chaque niveau.';
 
@@ -57614,6 +57670,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Aucune entrée de journal ne correspond aux filtres actuels';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Seuls les avertissements, les erreurs et l\'activité des sauvegardes et des médias sont conservés. Activez le mode débogage pour tout conserver à partir de maintenant.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Activer';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -71590,6 +71653,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Saisissez $max plongées ou moins';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => 'Météo du nouveau site ?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Cette plongée a déjà des données météo. Les remplacer par la météo à $site ? La température de l\'air et la pression en surface sont conservées.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Conserver';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Remplacer';
 
   @override
   String get settings_conflict_field_linked => 'Lié';

@@ -9,6 +9,7 @@ import 'package:submersion/features/backup/presentation/widgets/backup_download_
 import 'package:submersion/features/backup/presentation/widgets/backup_encryption_section.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_extra_copy_rows.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_history_section.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_operation_feedback.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_status_line.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_storage_section.dart';
 import 'package:submersion/features/backup/presentation/widgets/quarantined_databases_section.dart';
@@ -30,40 +31,44 @@ class BackupSettingsPage extends ConsumerWidget {
     if (ref.watch(deviceCapabilitiesProvider).isBrowser) {
       return Scaffold(
         appBar: AppBar(title: Text(context.l10n.settings_backups_title)),
-        body: ListView(
-          children: const [
-            SizedBox(height: 8),
-            BackupOperationMessage(),
-            BackupDownloadTile(),
-            RestoreFromFileTile(),
-            SizedBox(height: 24),
-          ],
+        body: BackupOperationSnackBars(
+          child: ListView(
+            children: const [
+              SizedBox(height: 8),
+              BackupDownloadTile(),
+              RestoreFromFileTile(),
+              SizedBox(height: 24),
+            ],
+          ),
         ),
       );
     }
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.settings_backups_title)),
-      body: ListView(
-        children: const [
-          SizedBox(height: 8),
-          BackupOperationMessage(),
-          BackupStatusLine(),
-          BackupAutoRow(),
-          BackupCopyRow(),
-          BackupExtraCopyRows(),
-          BackupNowTile(),
-          RestoreFromFileTile(),
-          Divider(),
-          BackupStorageSection(),
-          Divider(),
-          BackupEncryptionSection(),
-          Divider(),
-          // Renders nothing when a restore set nothing aside (issue #1923),
-          // and draws its own divider below when it does.
-          QuarantinedDatabasesSection(),
-          BackupHistorySection(),
-          SizedBox(height: 24),
-        ],
+      // Results come as snack bars, so no line appears in the list and
+      // pushes its rows down (issue #5463).
+      body: BackupOperationSnackBars(
+        child: ListView(
+          children: const [
+            SizedBox(height: 8),
+            BackupStatusLine(),
+            BackupAutoRow(),
+            BackupCopyRow(),
+            BackupExtraCopyRows(),
+            BackupNowTile(),
+            RestoreFromFileTile(),
+            Divider(),
+            BackupStorageSection(),
+            Divider(),
+            BackupEncryptionSection(),
+            Divider(),
+            // Renders nothing when a restore set nothing aside (issue #1923),
+            // and draws its own divider below when it does.
+            QuarantinedDatabasesSection(),
+            BackupHistorySection(),
+            SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }

@@ -11,6 +11,7 @@ import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/core/performance/perf_timer.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -1181,13 +1182,13 @@ class InsightsRepository with InsightsChartDives {
   /// dive fell, so it cannot be assigned a calibrated adjective. The page
   /// turns these keys into localized text.
   Future<List<DistributionSegment>> getVisibilityDistribution({
-    required VisibilityScale scale,
+    required VisibilityScales scales,
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
   }) async {
     try {
       final perDive = _visibilityBucketQuery(
-        scale: scale,
+        scales: scales,
         diverId: diverId,
         filter: filter,
       );

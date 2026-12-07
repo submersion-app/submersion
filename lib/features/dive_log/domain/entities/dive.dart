@@ -140,7 +140,7 @@ class Dive extends Equatable {
   final CurrentStrength? currentStrength;
   final double? swellHeight; // meters
 
-  /// Low end of a swell range in meters, inclusive (v424, issue #5197).
+  /// Low end of a swell range in meters, inclusive (v425, issue #5197).
   /// Set when the diver picked a band instead of a height; never together
   /// with [swellHeight].
   final double? swellMinMeters;

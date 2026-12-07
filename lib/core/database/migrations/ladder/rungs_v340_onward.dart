@@ -582,10 +582,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 423) await _assertCoverMediaColumns();
     if (from < 423) await reportProgress();
 
-    // v424 (issue #5197): dives.swell_min_meters / swell_max_meters, a swell
-    // band picked instead of a height. Nullable, no backfill; re-asserted in
-    // beforeOpen. The floor does not move. Numbered 424: main holds 423.
-    if (from < 424) await _assertSwellRangeColumns();
+    // v424 (issue #5212): diver_settings gains a fresh and a brackish
+    // visibility scale. Nullable columns, no backfill (null is "Same as
+    // salt"); re-asserted in beforeOpen. The floor does not move. Numbered
+    // 424: main holds 423.
+    if (from < 424) await _assertVisibilityScaleWaterTypeColumns();
     if (from < 424) await reportProgress();
+
+    // v425 (issue #5197): dives.swell_min_meters / swell_max_meters, a swell
+    // band picked instead of a height. Nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 425: main holds 424.
+    if (from < 425) await _assertSwellRangeColumns();
+    if (from < 425) await reportProgress();
   }
 }

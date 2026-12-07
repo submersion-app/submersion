@@ -15025,6 +15025,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_logCategory_media => '媒体';
 
   @override
+  String get enum_logCategory_backup => '备份';
+
+  @override
   String get enum_visibility_excellent => '极好 (>30m / >100ft)';
 
   @override
@@ -28415,6 +28418,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_visibilityScaleModerateM => '一般能见度起点';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset => '淡水能见度标准';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      '半咸水能见度标准';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      '淡水：极佳能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM => '淡水：良好能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      '淡水：一般能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      '半咸水：极佳能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      '半咸水：良好能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      '半咸水：一般能见度起点';
+
+  @override
   String get settings_conflict_field_volume => '容积';
 
   @override
@@ -29796,6 +29829,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return '这将下载 $size 并保存在此设备上。Windows 还可能从 Microsoft 下载适用于你的显卡或 NPU 的引擎。你可以随时移除该模型。';
   }
+
+  @override
+  String get settings_speciesId_checkFailed => '无法连接到下载服务器。请检查网络连接后重试。';
 
   @override
   String get settings_speciesId_downloadFailed => '下载未完成。重试即可从中断处继续。';
@@ -46172,6 +46208,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_visibilityScale_customUnset => '设置你自己的距离';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => '与海水相同';
+
+  @override
+  String get settings_visibilityScale_perWaterType => '按水域类型';
+
+  @override
+  String get settings_visibilityScale_usesSalt => '使用海水标准';
+
+  @override
+  String get settings_visibilityScales_title => '各水域能见度标准';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      '每次潜水按其水域类型的标准评级。未设置水域类型的潜水使用海水标准。';
+
+  @override
   String get settings_visibilityScale_customHelp => '为每个等级输入仍可计入该等级的最短距离。';
 
   @override
@@ -53944,6 +53996,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_debugLog_empty => '没有日志条目符合当前筛选条件';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      '仅保留警告、错误以及备份和媒体活动。开启调试模式后，从现在起将保留所有记录。';
+
+  @override
+  String get settings_debugLog_detailOffAction => '开启';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -66963,6 +67022,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '请输入不超过 $max 次潜水';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return '此潜水已有天气数据。要替换为$site的天气吗？气温和地面气压将保留。';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => '保留';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => '替换';
 
   @override
   String get settings_conflict_field_linked => '已关联';

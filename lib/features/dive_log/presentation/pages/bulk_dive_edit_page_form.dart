@@ -212,7 +212,13 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
         preciseTouched: true,
         rangeTouched: true,
         original: StoredVisibility.none,
-        scale: _visibilityScale,
+        // A picked band is resolved per dive at save; this range only names
+        // the mode to remember, so the salt scale serves.
+        scale:
+            _bulkVisibilityScaleOf(
+              ref.read(settingsProvider).visibilityScales,
+            ) ??
+            ref.read(settingsProvider).visibilityScales.salt,
       );
 
   Widget _enumDropdown<T extends Object>({

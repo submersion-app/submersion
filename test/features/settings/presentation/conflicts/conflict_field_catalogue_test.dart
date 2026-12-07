@@ -310,4 +310,33 @@ void main() {
     expect(conflictFieldFor('diverSettings', 'plannerScrVo2').kind, logged);
     expect(conflictFieldFor('diverSettings', 'plannerPscrVo2').kind, logged);
   });
+
+  test('an unset fresh or brackish visibility scale reads Same as salt '
+      '(issue #5212)', () {
+    for (final column in [
+      'visibilityScaleFreshPreset',
+      'visibilityScaleBrackishPreset',
+    ]) {
+      expect(
+        formatConflictValue(
+          l10n: l10n,
+          units: const UnitFormatter(AppSettings()),
+          field: conflictFieldFor('diverSettings', column),
+          value: null,
+        ),
+        'Same as salt',
+        reason: column,
+      );
+    }
+    // Every other unset value still reads Not set.
+    expect(
+      formatConflictValue(
+        l10n: l10n,
+        units: const UnitFormatter(AppSettings()),
+        field: conflictFieldFor('diverSettings', 'visibilityScaleGoodM'),
+        value: null,
+      ),
+      l10n.settings_conflict_notSet,
+    );
+  });
 }
