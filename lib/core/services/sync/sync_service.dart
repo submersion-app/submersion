@@ -1546,6 +1546,15 @@ class SyncService {
         deviceId: remotePayload.deviceId,
         lease: kChangeLogLongLease,
         body: () => _serializer.applyInDeferredFkTransaction(() async {
+          // The names the payload's cylinders held here, so the label clear
+          // reads only a name this apply changed (issue #5353).
+          final tankNamesBefore = await tankNamesOf(
+            DatabaseService.instance.database,
+            {
+              for (final tank in remotePayload.data.diveTanks)
+                ?tank['id'] as String?,
+            },
+          );
           final result = await _applyRemotePayloadInner(
             remotePayload,
             localLastSync,
@@ -1561,10 +1570,7 @@ class SyncService {
               for (final series in remotePayload.data.diveProfileSeries)
                 ?series['diveId'] as String?,
             },
-            touchedTankDiveIds: {
-              for (final tank in remotePayload.data.diveTanks)
-                ?tank['diveId'] as String?,
-            },
+            tankNamesBefore: tankNamesBefore,
           );
           return result;
         }),
@@ -1616,11 +1622,16 @@ class SyncService {
   /// touched dives, ahead of the lone-download one, which reads it. One
   /// below v428 files a transmitter's label as the name of the cylinder it
   /// feeds (issue #5353); that clear reads the touched dives and the dives
-  /// of [touchedTankDiveIds], as a cylinder row can arrive alone, and keeps
-  /// a cylinder whose clock names this device or a peer past v428.
+  /// of [tankNamesBefore] (each cylinder the payload carried, with the name
+  /// it held here before the apply). It clears only a name the apply
+  /// changed: a name the row already held was checked when it arrived, or is
+  /// the diver's, and an older peer that edits only a pressure carries it
+  /// back unchanged under its own clock. Of those it also keeps a cylinder
+  /// whose clock names this device or a peer past v428. Null, for a base
+  /// file or an adopted library, sweeps every named cylinder.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,
-    Iterable<String> touchedTankDiveIds = const [],
+    Map<String, String?>? tankNamesBefore,
   }) async {
     try {
       final db = DatabaseService.instance.database;
@@ -1656,20 +1667,22 @@ class SyncService {
       if (await repairCylinderVolumeCubicFeet(db) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.equipmentAttributes)});
       }
-      // A cylinder last written here, or by a peer past the rung, carries a
-      // name the diver chose, which the clear must keep.
+      // Only a name this apply changed; and a cylinder last written here,
+      // or by a peer past the rung, carries a name the diver chose.
+      final renamed = tankNamesBefore == null
+          ? null
+          : await renamedTankIds(db, tankNamesBefore);
       final selfNode = SyncClock.instance.current?.nodeId;
-      if (await clearTransmitterLabelTankNames(
-            db,
-            diveIds: touchedDiveIds == null
-                ? null
-                : {...touchedDiveIds, ...touchedTankDiveIds},
-            writerSchemas: {
-              ..._writerSchemas,
-              ?selfNode: AppDatabase.currentSchemaVersion,
-            },
-          ) >
-          0) {
+      if ((renamed == null || renamed.isNotEmpty) &&
+          await clearTransmitterLabelTankNames(
+                db,
+                tankIds: renamed,
+                writerSchemas: {
+                  ..._writerSchemas,
+                  ?selfNode: AppDatabase.currentSchemaVersion,
+                },
+              ) >
+              0) {
         db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
       }
       if (await foldCustomSpeciesTwins(db, _syncRepository)) {

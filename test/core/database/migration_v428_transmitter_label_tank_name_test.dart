@@ -318,6 +318,32 @@ void main() {
       expect(await nameOf(db, 'unstamped'), isNull);
     });
 
+    test(
+      'renamedTankIds names only a cylinder whose name changed to one',
+      () async {
+        await insertTank(db, 'same', name: 'Left');
+        await insertTank(db, 'renamed', name: 'Left');
+        await insertTank(db, 'cleared', name: 'Left');
+        final before = await tankNamesOf(db, [
+          'same',
+          'renamed',
+          'cleared',
+          'new',
+        ]);
+        expect(before['new'], isNull);
+
+        await db.customStatement(
+          "UPDATE dive_tanks SET tank_name = 'Swift GPS' WHERE id = 'renamed'",
+        );
+        await db.customStatement(
+          "UPDATE dive_tanks SET tank_name = NULL WHERE id = 'cleared'",
+        );
+        await insertTank(db, 'new', name: 'Swift GPS');
+
+        expect(await renamedTankIds(db, before), {'renamed', 'new'});
+      },
+    );
+
     test('scoped to the cylinders it is given', () async {
       await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
       await insertTank(db, 'restored', name: 'Swift GPS', serial: '173691');

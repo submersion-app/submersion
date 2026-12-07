@@ -154,6 +154,38 @@ void main() {
     expect(await nameNow(), 'Swift GPS');
   });
 
+  test('a name the diver chose is kept when an older peer edits only the '
+      'cylinder\'s pressure: the row carries that peer\'s clock, but the '
+      'name did not change here', () async {
+    await labelledTankPayload();
+    // Chosen on a build past the rung, then synced to the older peer.
+    await db.customStatement(
+      "UPDATE dive_tanks SET tank_name = 'Swift GPS' WHERE id = 'tank'",
+    );
+    final local = (await serializer.fetchRecord('diveTanks', 'tank'))!;
+
+    await buildService().debugApplyPayload(
+      payloadOf(
+        SyncData(
+          diveTanks: [
+            {
+              ...local,
+              'startPressure': 210.0,
+              'updatedAt': peerUpdatedAt(),
+              'hlc': peerHlc(),
+            },
+          ],
+        ),
+      ),
+    );
+
+    final row = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('tank'))).getSingle();
+    expect(row.startPressure, 210.0);
+    expect(row.tankName, 'Swift GPS');
+  });
+
   test('a label filed as a name in an older base file is cleared', () async {
     final payload = await labelledTankPayload();
     final dir = await Directory.systemTemp.createTemp('legacy_tank_name');

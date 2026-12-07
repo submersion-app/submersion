@@ -37,10 +37,11 @@ const transmitterLabelClearSchemaVersion = 428;
 ///
 /// Raw SQL, as the other ladder helpers, so it keeps compiling against any
 /// later shape of the generated classes. [diveIds] scopes it to those
-/// dives' cylinders, and [tankIds] to those cylinders. With [writerSchemas] (each device's schema, by id), a
-/// cylinder last written by a build at or past
-/// [transmitterLabelClearSchemaVersion] is kept: that build files no label,
-/// so a name it wrote is one the diver chose, even one equal to the label.
+/// dives' cylinders; [tankIds], when given, to those cylinders alone. With
+/// [writerSchemas] (each device's schema, by id), a cylinder last written
+/// by a build at or past [transmitterLabelClearSchemaVersion] is kept: that
+/// build files no label, so a name it wrote is one the diver chose, even
+/// one equal to the label.
 Future<int> clearTransmitterLabelTankNames(
   DatabaseConnectionUser db, {
   Iterable<String>? diveIds,
@@ -62,21 +63,68 @@ Future<int> clearTransmitterLabelTankNames(
   if (!(await tableColumnNames(db, 'dives')).contains('diver_id')) return 0;
   final registries = await _registries(db);
   if (registries.all.isEmpty) return 0;
-  final scope = (
-    registries: registries,
-    writerSchemas: writerSchemas,
-    tankIds: tankIds?.toSet(),
-  );
-  if (diveIds == null) return _clear(db, scope, null);
-  final ids = diveIds.toSet().toList();
+  final scope = (registries: registries, writerSchemas: writerSchemas);
+  // The narrowest key given: the cylinders themselves, else their dives.
+  final (column, keys) = tankIds != null
+      ? ('id', tankIds)
+      : diveIds != null
+      ? ('dive_id', diveIds)
+      : ('', null);
+  if (keys == null) return _clear(db, scope, null);
+  final ids = keys.toSet().toList();
   var cleared = 0;
   // Chunked well below SQLite's bound-variable limit: one payload can carry
   // a whole library.
   for (var i = 0; i < ids.length; i += _idChunk) {
     final end = i + _idChunk < ids.length ? i + _idChunk : ids.length;
-    cleared += await _clear(db, scope, ids.sublist(i, end));
+    cleared += await _clear(db, scope, (
+      column: column,
+      ids: ids.sublist(i, end),
+    ));
   }
   return cleared;
+}
+
+/// The name each of [tankIds] holds now: null for a cylinder with none, or
+/// one not stored. Read before and after a sync apply, so the label clear
+/// reads only the names it changed ([renamedTankIds]).
+Future<Map<String, String?>> tankNamesOf(
+  DatabaseConnectionUser db,
+  Iterable<String> tankIds,
+) async {
+  final ids = tankIds.toSet().toList();
+  final names = <String, String?>{for (final id in ids) id: null};
+  for (var i = 0; i < ids.length; i += _idChunk) {
+    final chunk = ids.sublist(
+      i,
+      i + _idChunk < ids.length ? i + _idChunk : ids.length,
+    );
+    final rows = await db
+        .customSelect(
+          'SELECT id, tank_name FROM dive_tanks WHERE id IN '
+          '(${List.filled(chunk.length, '?').join(', ')})',
+          variables: [for (final id in chunk) Variable<String>(id)],
+        )
+        .get();
+    for (final row in rows) {
+      names[row.read<String>('id')] = row.read<String?>('tank_name');
+    }
+  }
+  return names;
+}
+
+/// The cylinders of [before] (each with the name [tankNamesOf] read) that
+/// now hold a name they did not hold then.
+Future<Set<String>> renamedTankIds(
+  DatabaseConnectionUser db,
+  Map<String, String?> before,
+) async {
+  if (before.isEmpty) return const {};
+  final after = await tankNamesOf(db, before.keys);
+  return {
+    for (final MapEntry(key: id, value: name) in after.entries)
+      if (name != null && name.trim().isNotEmpty && name != before[id]) id,
+  };
 }
 
 const _idChunk = 500;
@@ -85,13 +133,8 @@ const _idChunk = 500;
 /// import indexes them; empty when the database holds no registry.
 typedef _Registries = ({Map<String?, _Registry> byDiver, _Registry all});
 
-/// What [_clear] matches against, which writers it trusts, and which
-/// cylinders it may clear (all of the dives' when null).
-typedef _Scope = ({
-  _Registries registries,
-  Map<String, int>? writerSchemas,
-  Set<String>? tankIds,
-});
+/// What [_clear] matches against, and which writers it trusts.
+typedef _Scope = ({_Registries registries, Map<String, int>? writerSchemas});
 
 Future<_Registries> _registries(DatabaseConnectionUser db) async {
   final columns = await tableColumnNames(db, 'transmitters');
@@ -144,13 +187,14 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
 Future<int> _clear(
   DatabaseConnectionUser db,
   _Scope scope,
-  List<String>? ids,
+  ({String column, List<String> ids})? filter,
 ) async {
   final writerSchemas = scope.writerSchemas;
-  final tankIds = scope.tankIds;
-  final scoped = ids == null
+  final ids = filter?.ids;
+  final scoped = filter == null
       ? ''
-      : 'AND tk.dive_id IN (${List.filled(ids.length, '?').join(', ')})';
+      : 'AND tk.${filter.column} IN '
+            '(${List.filled(filter.ids.length, '?').join(', ')})';
   final rows = await db
       .customSelect(
         'SELECT tk.id AS id, tk.tank_name AS name, '
@@ -169,9 +213,6 @@ Future<int> _clear(
 
   var cleared = 0;
   for (final row in rows) {
-    if (tankIds != null && !tankIds.contains(row.read<String>('id'))) {
-      continue;
-    }
     if (writerSchemas != null &&
         _writtenSinceLabelClear(row.read<String?>('hlc'), writerSchemas)) {
       continue;

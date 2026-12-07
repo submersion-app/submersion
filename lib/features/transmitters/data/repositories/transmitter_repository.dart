@@ -473,7 +473,7 @@ class TransmitterRepository {
     Iterable<String> slotTankIds = const [],
   }) async {
     final candidates = await _rowsToApply(t, slotTankIds);
-    return _fill([for (final row in candidates) (row, t)]);
+    return _fill([for (final row in candidates) (row, t, null)]);
   }
 
   /// Fills each set-up transmitter onto the tanks of [diveIds] that carry
@@ -530,7 +530,7 @@ class TransmitterRepository {
     };
     final diverOfTank = {for (final t in serialTanks) t.tankId: t.diverId};
     final tankIds = [...entryByTank.keys, ...placedByTank.keys];
-    final pairs = <(DiveTank, Transmitter)>[];
+    final pairs = <(DiveTank, Transmitter, String?)>[];
     final placedRowsByDive = <String, List<DiveTank>>{};
     for (var i = 0; i < tankIds.length; i += 500) {
       final chunk = tankIds.sublist(i, (i + 500).clamp(0, tankIds.length));
@@ -544,7 +544,7 @@ class TransmitterRepository {
               .get();
       for (final row in rows) {
         if (entryByTank[row.id] case final entry?) {
-          pairs.add((row, entry));
+          pairs.add((row, entry, null));
         } else {
           placedRowsByDive.putIfAbsent(row.diveId, () => []).add(row);
         }
@@ -559,7 +559,8 @@ class TransmitterRepository {
       if (configuration == null) continue;
       for (final row in rows) {
         if (configuration.setupFor(placedByTank[row.id]!) case final setup?) {
-          pairs.add((row, setup));
+          // The cylinder's own label names it; an entry's never does.
+          pairs.add((row, setup, setup.label));
         }
       }
     }
@@ -637,10 +638,11 @@ class TransmitterRepository {
     mixesKept: 0,
   );
 
-  /// Writes [transmitterFillFor] for each (cylinder, entry) pair, in one
-  /// transaction; a failure leaves no half-applied dive.
+  /// Writes [transmitterFillFor] for each (cylinder, entry, configuration
+  /// cylinder's name) triple, in one transaction; a failure leaves no
+  /// half-applied dive.
   Future<ApplyToExistingResult> _fill(
-    List<(DiveTank, Transmitter)> pairs,
+    List<(DiveTank, Transmitter, String?)> pairs,
   ) async {
     if (pairs.isEmpty) return _nothingFilled;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -649,8 +651,12 @@ class TransmitterRepository {
     final mixesKeptDives = <String>{};
     final mixFixer = BailoutMixFixer();
     await _db.transaction(() async {
-      for (final (row, t) in pairs) {
-        final companion = transmitterFillFor(row, t);
+      for (final (row, t, cylinderName) in pairs) {
+        final companion = transmitterFillFor(
+          row,
+          t,
+          cylinderName: cylinderName,
+        );
         if (companion == null) continue;
         // An open-circuit entry (bailout, deco, stage) also replaces the
         // importer's 100% O2 default with that gas's own mix, before the role
