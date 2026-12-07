@@ -16,7 +16,9 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_annotations_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/swell_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -165,8 +167,8 @@ bool _tideInputsMoved(Dive before, Dive after) =>
 
 /// What a saved editing sitting on a dive still owes once its write has
 /// gone through: a word about a trip whose dates it moved, a fresh read of
-/// the courses it changed, the visibility input to offer next time, a
-/// fresh read of what the sites it moved the dive between have seen, the
+/// the courses it changed, the visibility and swell inputs to offer next
+/// time, a fresh read of what the sites it moved the dive between have seen, the
 /// dive's tide when its site, time or water type moved, and the altitude of
 /// a site it gave a location.
 ///
@@ -183,6 +185,7 @@ class DiveSittingFollowUp {
       _l10n = context.l10n,
       _units = ref.read(unitFormatterProvider),
       _mode = _modeOrNull(ref),
+      _swellMode = _swellModeOrNull(ref),
       _gearRefresh = ref.read(diveGearRefreshProvider),
       _recordTide = ref.read(diveTideRecordProvider),
       _fillSiteAltitude = ref.read(diveSiteAltitudeFillProvider),
@@ -203,6 +206,22 @@ class DiveSittingFollowUp {
     } catch (error, stackTrace) {
       _log.warning(
         'The visibility input mode cannot be remembered on this device',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
+  /// As [_mode], for the swell input (issue #5197).
+  final SwellInputModeNotifier? _swellMode;
+
+  static SwellInputModeNotifier? _swellModeOrNull(WidgetRef ref) {
+    try {
+      return ref.read(swellInputModeProvider.notifier);
+    } catch (error, stackTrace) {
+      _log.warning(
+        'The swell input mode cannot be remembered on this device',
         error: error,
         stackTrace: stackTrace,
       );
@@ -247,6 +266,11 @@ class DiveSittingFollowUp {
       'remember the visibility input',
       after,
       () => _rememberVisibilityInput(before, after),
+    );
+    await _guarded(
+      'remember the swell input',
+      after,
+      () => _rememberSwellInput(before, after),
     );
     await _guarded(
       'refresh the species of its sites',
@@ -455,6 +479,18 @@ class DiveSittingFollowUp {
     if (remembering == null) return;
     final saved = StoredVisibility.of(after);
     if (saved == StoredVisibility.of(before)) return;
+    final mode = saved.modeToRemember;
+    if (mode == null) return;
+    await remembering.remember(mode);
+  }
+
+  /// The next dive with no swell opens with the input this swell was
+  /// entered in (#5197). Only a new value counts.
+  Future<void> _rememberSwellInput(Dive before, Dive after) async {
+    final remembering = _swellMode;
+    if (remembering == null) return;
+    final saved = StoredSwell.of(after);
+    if (saved == StoredSwell.of(before)) return;
     final mode = saved.modeToRemember;
     if (mode == null) return;
     await remembering.remember(mode);
