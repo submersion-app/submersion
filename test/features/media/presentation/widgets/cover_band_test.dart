@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_chooser_sheet.dart';
+import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+
+import '../support/media_widget_harness.dart';
+
+/// The cover band and the chooser (issue #2023).
+void main() {
+  final photo = testMediaItem(id: 'm1', siteId: 's1');
+
+  Future<void> pumpBand(
+    WidgetTester tester, {
+    String? title = 'Salt Pier',
+    VoidCallback? onTap,
+    List<Widget> actions = const [],
+    double width = 390,
+  }) async {
+    tester.view.physicalSize = Size(width * 2, 900 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      await mediaTestApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              CoverBand(
+                item: photo,
+                title: title,
+                onTap: onTap,
+                actions: actions,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('band shows the title over the photo', (tester) async {
+    await pumpBand(tester);
+    expect(find.byType(MediaItemView), findsOneWidget);
+    expect(find.text('Salt Pier'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Cover photo')), findsWidgets);
+  });
+
+  testWidgets('a long title stays on one line at 320 px', (tester) async {
+    await pumpBand(
+      tester,
+      width: 320,
+      title: 'The Lesser Antilles Marine Park Northern Reef Wall Mooring 14',
+    );
+    expect(tester.takeException(), isNull);
+    final text = tester.widget<Text>(find.textContaining('Lesser Antilles'));
+    expect(text.maxLines, 1);
+    expect(text.overflow, TextOverflow.ellipsis);
+  });
+
+  testWidgets('tapping the band calls onTap', (tester) async {
+    var taps = 0;
+    await pumpBand(tester, onTap: () => taps++);
+    await tester.tap(find.byType(CoverBand));
+    expect(taps, 1);
+  });
+
+  testWidgets('the band is a fixed height whatever the photo', (tester) async {
+    await pumpBand(tester);
+    final phone = tester.getSize(find.byType(CoverBand)).height;
+    await pumpBand(tester, width: 1200);
+    final desktop = tester.getSize(find.byType(CoverBand)).height;
+    expect(phone, greaterThanOrEqualTo(120));
+    expect(desktop, greaterThan(phone));
+    expect(desktop, lessThanOrEqualTo(240));
+  });
+
+  testWidgets('edit actions offer choose, and remove only with a cover', (
+    tester,
+  ) async {
+    var chose = 0;
+    var removed = 0;
+    Future<void> pumpActions(bool hasCover) async => tester.pumpWidget(
+      await mediaTestApp(
+        home: Scaffold(
+          body: CoverEditActions(
+            hasCover: hasCover,
+            onChoose: () => chose++,
+            onRemove: () => removed++,
+          ),
+        ),
+      ),
+    );
+    await pumpActions(false);
+    expect(find.text('Choose cover photo'), findsOneWidget);
+    expect(find.text('Remove cover photo'), findsNothing);
+
+    await pumpActions(true);
+    await tester.tap(find.text('Choose cover photo'));
+    await tester.tap(find.text('Remove cover photo'));
+    expect((chose, removed), (1, 1));
+  });
+
+  group('chooser', () {
+    Future<String?> open(
+      WidgetTester tester,
+      List<String> ids, {
+      Future<void> Function()? then,
+    }) async {
+      String? picked = 'unset';
+      await tester.pumpWidget(
+        await mediaTestApp(
+          overrides: [
+            coverCandidatesProvider((
+              owner: CoverOwner.site,
+              ownerId: 's1',
+            )).overrideWith(
+              (ref) async => [for (final id in ids) testMediaItem(id: id)],
+            ),
+          ],
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async => picked = await showCoverChooserSheet(
+                  context,
+                  owner: CoverOwner.site,
+                  ownerId: 's1',
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await then?.call();
+      await tester.pumpAndSettle();
+      return picked;
+    }
+
+    testWidgets('picking a photo returns its id', (tester) async {
+      final picked = await open(tester, [
+        'm1',
+        'm2',
+      ], then: () => tester.tap(find.byKey(const ValueKey('cover-choice-m2'))));
+      expect(picked, 'm2');
+    });
+
+    testWidgets('no photos shows the empty state', (tester) async {
+      await open(tester, const []);
+      expect(find.text('Choose a cover photo'), findsOneWidget);
+      expect(find.text('Add photos to choose a cover photo'), findsOneWidget);
+    });
+  });
+}

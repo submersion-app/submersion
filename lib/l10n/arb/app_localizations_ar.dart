@@ -68698,6 +68698,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_photos_clearCover => 'إزالة صورة الغلاف';
 
   @override
+  String get media_cover_choose => 'اختيار صورة الغلاف';
+
+  @override
+  String get media_cover_remove => 'إزالة صورة الغلاف';
+
+  @override
+  String get media_cover_useAsCover => 'استخدام كصورة غلاف';
+
+  @override
+  String get media_cover_chooserTitle => 'اختر صورة غلاف';
+
+  @override
+  String get media_cover_chooserEmpty => 'أضف صورًا لاختيار صورة غلاف';
+
+  @override
+  String get media_cover_semanticLabel => 'صورة الغلاف';
+
+  @override
   String get equipment_photos_remove => 'إزالة';
 
   @override

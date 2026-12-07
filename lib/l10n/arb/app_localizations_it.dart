@@ -67604,6 +67604,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_photos_clearCover => 'Rimuovi foto di copertina';
 
   @override
+  String get media_cover_choose => 'Scegli foto di copertina';
+
+  @override
+  String get media_cover_remove => 'Rimuovi foto di copertina';
+
+  @override
+  String get media_cover_useAsCover => 'Usa come foto di copertina';
+
+  @override
+  String get media_cover_chooserTitle => 'Scegli una foto di copertina';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Aggiungi foto per scegliere una foto di copertina';
+
+  @override
+  String get media_cover_semanticLabel => 'Foto di copertina';
+
+  @override
   String get equipment_photos_remove => 'Rimuovi';
 
   @override

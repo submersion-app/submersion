@@ -67641,6 +67641,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_photos_clearCover => 'Quitar foto de portada';
 
   @override
+  String get media_cover_choose => 'Elegir foto de portada';
+
+  @override
+  String get media_cover_remove => 'Quitar foto de portada';
+
+  @override
+  String get media_cover_useAsCover => 'Usar como foto de portada';
+
+  @override
+  String get media_cover_chooserTitle => 'Elige una foto de portada';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Añade fotos para elegir una foto de portada';
+
+  @override
+  String get media_cover_semanticLabel => 'Foto de portada';
+
+  @override
   String get equipment_photos_remove => 'Quitar';
 
   @override

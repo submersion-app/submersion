@@ -105250,6 +105250,42 @@ abstract class AppLocalizations {
   /// **'Remove cover photo'**
   String get equipment_photos_clearCover;
 
+  /// No description provided for @media_cover_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose cover photo'**
+  String get media_cover_choose;
+
+  /// No description provided for @media_cover_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cover photo'**
+  String get media_cover_remove;
+
+  /// No description provided for @media_cover_useAsCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as cover photo'**
+  String get media_cover_useAsCover;
+
+  /// No description provided for @media_cover_chooserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover photo'**
+  String get media_cover_chooserTitle;
+
+  /// No description provided for @media_cover_chooserEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos to choose a cover photo'**
+  String get media_cover_chooserEmpty;
+
+  /// No description provided for @media_cover_semanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get media_cover_semanticLabel;
+
   /// No description provided for @equipment_photos_remove.
   ///
   /// In en, this message translates to:

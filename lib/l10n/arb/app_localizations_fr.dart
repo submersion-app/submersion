@@ -67733,6 +67733,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_photos_clearCover => 'Retirer la photo de couverture';
 
   @override
+  String get media_cover_choose => 'Choisir la photo de couverture';
+
+  @override
+  String get media_cover_remove => 'Retirer la photo de couverture';
+
+  @override
+  String get media_cover_useAsCover => 'Utiliser comme photo de couverture';
+
+  @override
+  String get media_cover_chooserTitle => 'Choisir une photo de couverture';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Ajoutez des photos pour choisir une photo de couverture';
+
+  @override
+  String get media_cover_semanticLabel => 'Photo de couverture';
+
+  @override
   String get equipment_photos_remove => 'Retirer';
 
   @override

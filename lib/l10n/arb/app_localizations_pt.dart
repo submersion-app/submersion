@@ -67567,6 +67567,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_photos_clearCover => 'Remover foto de capa';
 
   @override
+  String get media_cover_choose => 'Escolher foto de capa';
+
+  @override
+  String get media_cover_remove => 'Remover foto de capa';
+
+  @override
+  String get media_cover_useAsCover => 'Usar como foto de capa';
+
+  @override
+  String get media_cover_chooserTitle => 'Escolha uma foto de capa';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Adicione fotos para escolher uma foto de capa';
+
+  @override
+  String get media_cover_semanticLabel => 'Foto de capa';
+
+  @override
   String get equipment_photos_remove => 'Remover';
 
   @override

@@ -67189,6 +67189,25 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_photos_clearCover => 'Omslagfoto verwijderen';
 
   @override
+  String get media_cover_choose => 'Omslagfoto kiezen';
+
+  @override
+  String get media_cover_remove => 'Omslagfoto verwijderen';
+
+  @override
+  String get media_cover_useAsCover => 'Als omslagfoto gebruiken';
+
+  @override
+  String get media_cover_chooserTitle => 'Kies een omslagfoto';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Voeg foto\'s toe om een omslagfoto te kiezen';
+
+  @override
+  String get media_cover_semanticLabel => 'Omslagfoto';
+
+  @override
   String get equipment_photos_remove => 'Verwijderen';
 
   @override
