@@ -1662,6 +1662,53 @@ void main() {
         );
       });
 
+      test('a dive written elsewhere, as a planned dive\'s fill, is counted '
+          'when no configuration fits', () async {
+        final t0 = DateTime.utc(2026, 12, 1);
+        CylinderConfig config(String id, TankRole role) => CylinderConfig(
+          id: id,
+          name: id,
+          items: [
+            CylinderConfigItem(
+              id: '$id-1',
+              configId: id,
+              tankRole: role,
+              transmitterEquipmentId: 'gps',
+              createdAt: t0,
+              updatedAt: t0,
+            ),
+          ],
+          createdAt: t0,
+          updatedAt: t0,
+        );
+        service = DiveImportService(
+          repository: mockComputerRepo,
+          diveRepository: mockDiveRepo,
+          transmitterMatcherForImports: (_) async =>
+              TransmitterMatcher.fromEntries(
+                [
+                  Transmitter(
+                    id: 'k1',
+                    transmitterSerial: '555',
+                    transmitterEquipmentId: 'gps',
+                    label: 'GPS',
+                    createdAt: t0,
+                    updatedAt: t0,
+                  ),
+                ],
+                configurations: [
+                  config('singles', TankRole.backGas),
+                  config('doubles', TankRole.twinSet),
+                ],
+              ),
+        );
+        final dive = diveWithSerialTank('555');
+
+        await service.noteConfigurationFit(dive, computerId: computer.id);
+
+        expect(service.countFittingNoConfiguration([dive]), 1);
+      });
+
       test('importDives reports only its own batch', () async {
         service = DiveImportService(
           repository: mockComputerRepo,

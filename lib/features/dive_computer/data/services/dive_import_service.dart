@@ -348,6 +348,35 @@ class DiveImportService {
   int countFittingNoConfiguration(Iterable<DownloadedDive> dives) =>
       dives.where(_noConfigurationFits.contains).length;
 
+  /// Checks [dive], written by a path that skips this service's own
+  /// registry step (a planned dive's fill), against the diver's cylinder
+  /// configurations, so [countFittingNoConfiguration] counts it when its
+  /// placed transmitters fit none, or more than one (issue #5323).
+  /// Best-effort: a failure never fails the fill that called it.
+  Future<void> noteConfigurationFit(
+    DownloadedDive dive, {
+    required String computerId,
+    String? diverId,
+  }) async {
+    try {
+      final matcher = await _loadTransmitterMatcher(diverId);
+      if (matcher.isEmpty) return;
+      final reach = transmitterRegistryReach(
+        _parser.parseTanks(dive),
+        matcher,
+        computerId: computerId,
+        diveMode: dive.diveMode,
+      );
+      if (reach.unfitted.isNotEmpty) _noConfigurationFits.add(dive);
+    } catch (e, st) {
+      _log.warning(
+        'Checking a filled dive against configurations failed',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
   /// Start a fresh accumulation for the next import run.
   void resetUnmatchedTransmitterSerials() {
     _unmatchedSerials.clear();
