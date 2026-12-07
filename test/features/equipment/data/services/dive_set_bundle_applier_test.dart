@@ -720,6 +720,65 @@ void main() {
     final tanks = await tanksOf('dive1');
     expect(tanks.map((x) => x.volume), [null, closeTo(11.1, 1e-9)]);
   });
+
+  // Another diver's key on a shared transmitter item is theirs: its serial
+  // claims nothing on this diver's dive, as their downloads read only
+  // their own registry.
+  test('another diver\'s key on a shared transmitter claims no tank', () async {
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion.insert(
+            id: 'd2',
+            name: 'd2',
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'gps',
+            name: 'gps',
+            type: 'transmitter',
+            diverId: const Value('d1'),
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await db
+        .into(db.transmitters)
+        .insert(
+          TransmittersCompanion.insert(
+            id: 'theirs',
+            diverId: const Value('d2'),
+            transmitterSerial: const Value('222222'),
+            label: 'theirs',
+            tankRole: 'backGas',
+            transmitterEquipmentId: const Value('gps'),
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await config('onGps', [('backGas', 11.1, 32)]);
+    await (db.update(
+      db.cylinderConfigItems,
+    )..where((i) => i.configId.equals('onGps'))).write(
+      const CylinderConfigItemsCompanion(transmitterEquipmentId: Value('gps')),
+    );
+    await set('rig', configs: ['onGps']);
+    await tank('t0', 'dive1');
+    await tank('t1', 'dive1', order: 1);
+    await (db.update(db.diveTanks)..where((x) => x.id.equals('t1'))).write(
+      const DiveTanksCompanion(transmitterSerial: Value('222222')),
+    );
+
+    await applier.apply(diveId: 'dive1', setIds: ['rig']);
+
+    final tanks = await tanksOf('dive1');
+    expect(tanks.map((x) => x.volume), [closeTo(11.1, 1e-9), null]);
+  });
 }
 
 class _CountingLoader extends SetBundleLoader {

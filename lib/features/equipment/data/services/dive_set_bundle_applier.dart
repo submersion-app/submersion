@@ -303,7 +303,7 @@ class DiveSetBundleApplier {
     final plan = _applier.plan(
       existing: [for (final row in rows) _existing(row)],
       items: cylinders,
-      transmitterSerials: await _transmitterSerials(cylinders),
+      transmitterSerials: await _transmitterSerials(cylinders, diveId),
     );
     var changed = false;
     if (rows.isEmpty) {
@@ -351,15 +351,31 @@ class DiveSetBundleApplier {
   }
 
   /// The serial of each transmitter [cylinders] name (issue #5323), so a
-  /// cylinder claims the tank its transmitter reported.
+  /// cylinder claims the tank its transmitter reported. Read from the keys
+  /// of [diveId]'s own diver, as that diver's downloads read them: another
+  /// diver's key on a shared item claims nothing here. A dive with no
+  /// diver reads the keys that name none.
   Future<Map<String, Set<String>>> _transmitterSerials(
     List<CylinderConfigItem> cylinders,
+    String diveId,
   ) async {
     final ids = {for (final c in cylinders) ?c.transmitterEquipmentId};
     if (ids.isEmpty) return const {};
-    final rows = await (_db.select(
-      _db.transmitters,
-    )..where((t) => t.transmitterEquipmentId.isIn(ids))).get();
+    final dive =
+        await (_db.selectOnly(_db.dives)
+              ..addColumns([_db.dives.diverId])
+              ..where(_db.dives.id.equals(diveId)))
+            .getSingleOrNull();
+    final diverId = dive?.read(_db.dives.diverId);
+    final rows =
+        await (_db.select(_db.transmitters)..where(
+              (t) =>
+                  t.transmitterEquipmentId.isIn(ids) &
+                  (diverId == null
+                      ? t.diverId.isNull()
+                      : t.diverId.equals(diverId)),
+            ))
+            .get();
     final byItem = <String, Set<String>>{};
     for (final row in rows) {
       final serial = normalizeTransmitterSerial(row.transmitterSerial);
