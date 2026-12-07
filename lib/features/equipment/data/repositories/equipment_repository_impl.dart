@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_config_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
@@ -843,6 +844,9 @@ class EquipmentRepository {
         // Registry rows naming the item (as a cylinder or a transmitter)
         // stay; the link is staged, not just nulled.
         await TransmitterRepository().unlinkFromDeletedEquipment(id);
+        // Configuration cylinders naming it as their transmitter (issue
+        // #5323) stay; the link is staged, not just nulled.
+        await CylinderConfigRepository().unlinkFromDeletedEquipment(id);
         // Fill history keeps its passport id and drops the gear link, staged
         // for sync; "Link an existing tag" restores it on a new row.
         await CylinderFillRepository().unlinkFromDeletedEquipment(id);

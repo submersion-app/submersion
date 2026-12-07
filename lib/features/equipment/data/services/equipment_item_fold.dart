@@ -105,6 +105,14 @@ const List<_IdChild> _idChildren = [
     entity: 'equipment',
     unique: [],
   ),
+  // The transmitter a configuration's cylinder names (issue #5323): SET
+  // NULL on delete, so without the move the configuration would lose it.
+  (
+    table: 'cylinder_config_items',
+    column: 'transmitter_equipment_id',
+    entity: 'cylinderConfigItems',
+    unique: [],
+  ),
 ];
 
 /// A junction keyed by ([left], equipment_id), synced under the record id
@@ -134,7 +142,7 @@ const List<_JunctionChild> _viaChildren = [
 /// Everything the diver kept on the item moves: service records and
 /// schedules, check-ins, location history, ownership events, incidents,
 /// parts, tags, shares, trip packing, attributes, equipment sets, dive plan
-/// gear, documents and media. A link the surviving item already has (the
+/// gear, configuration cylinders' transmitters, documents and media. A link the surviving item already has (the
 /// same tag, share, trip or attribute) is dropped, tombstoned. Fields the
 /// surviving item leaves blank take the folded item's values, and both sets
 /// of notes are kept. What is left (derived findings, device-local markers)

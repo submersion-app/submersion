@@ -253,6 +253,35 @@ class CylinderConfigRepository {
     });
   }
 
+  /// Clears every configuration cylinder's link to Transmitter item
+  /// [equipmentId] (issue #5323) and stages each changed row. Call it before
+  /// the item is deleted: ON DELETE SET NULL would clear the link too, but
+  /// moves no clock and stages nothing, so a peer would keep it.
+  Future<void> unlinkFromDeletedEquipment(String equipmentId) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _db.transaction(() async {
+      final rows = await (_db.select(
+        _db.cylinderConfigItems,
+      )..where((t) => t.transmitterEquipmentId.equals(equipmentId))).get();
+      if (rows.isEmpty) return;
+      await (_db.update(
+        _db.cylinderConfigItems,
+      )..where((t) => t.transmitterEquipmentId.equals(equipmentId))).write(
+        CylinderConfigItemsCompanion(
+          transmitterEquipmentId: const Value(null),
+          updatedAt: Value(now),
+        ),
+      );
+      for (final row in rows) {
+        await _syncRepository.markRecordPending(
+          entityType: _itemEntity,
+          recordId: row.id,
+          localUpdatedAt: now,
+        );
+      }
+    });
+  }
+
   /// Queues a rescan of the dives carrying [itemIds]' keys: a transmitter a
   /// configuration names is set up by it (issue #5323), so the
   /// unknown-transmitter finding on those dives follows each change.

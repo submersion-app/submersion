@@ -589,6 +589,42 @@ void main() {
     });
   });
 
+  test('a configuration cylinder naming the folded transmitter names the '
+      'surviving one, staged (issue #5323)', () async {
+    await db
+        .into(db.cylinderConfigs)
+        .insert(
+          CylinderConfigsCompanion.insert(
+            id: 'cfg',
+            diverId: const Value('d1'),
+            name: 'Doubles',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await db
+        .into(db.cylinderConfigItems)
+        .insert(
+          CylinderConfigItemsCompanion.insert(
+            id: 'cyl',
+            configId: 'cfg',
+            tankRole: 'twinSet',
+            transmitterEquipmentId: const Value('from'),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+
+    expect(await fold(), isTrue);
+
+    final cylinder = await (db.select(
+      db.cylinderConfigItems,
+    )..where((t) => t.id.equals('cyl'))).getSingle();
+    expect(cylinder.transmitterEquipmentId, 'into');
+    expect(cylinder.updatedAt, greaterThan(0));
+    expect(await pending('cylinderConfigItems'), contains('cyl'));
+  });
+
   test("another diver's item is never folded", () async {
     await (db.update(db.equipment)..where((t) => t.id.equals('from'))).write(
       const EquipmentCompanion(diverId: Value('d2')),
