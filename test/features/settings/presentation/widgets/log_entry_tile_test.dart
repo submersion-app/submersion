@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/log_entry_tile.dart';
@@ -227,5 +229,30 @@ void main() {
         expect(find.text('Signal lost'), findsOneWidget);
       });
     });
+  });
+
+  group('category tag contrast (#5462)', () {
+    for (final preset in AppThemeRegistry.presets) {
+      for (final brightness in Brightness.values) {
+        test('every tag reads at 4.5:1 on ${preset.id} ${brightness.name}', () {
+          final scheme = AppThemeRegistry.resolveTheme(
+            preset,
+            brightness,
+          ).colorScheme;
+          for (final category in LogCategory.values) {
+            final (:fill, :text) = LogEntryTile.categoryTagColors(
+              category,
+              scheme,
+            );
+            final backdrop = Color.alphaBlend(fill, scheme.surface);
+            expect(
+              contrastRatio(text, backdrop),
+              greaterThanOrEqualTo(4.5),
+              reason: '${category.tag} on ${preset.id} ${brightness.name}',
+            );
+          }
+        });
+      }
+    }
   });
 }

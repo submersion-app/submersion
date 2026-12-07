@@ -35,21 +35,29 @@ class LogEntryTile extends ConsumerWidget {
           ),
           const SizedBox(width: 6),
           // Category tag
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-            decoration: BoxDecoration(
-              color: _categoryColor(entry.category).withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(3),
-            ),
-            child: Text(
-              entry.category.tag,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                color: _categoryColor(entry.category),
-                fontFamily: 'monospace',
-              ),
-            ),
+          Builder(
+            builder: (context) {
+              final (:fill, :text) = categoryTagColors(
+                entry.category,
+                colorScheme,
+              );
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                child: Text(
+                  entry.category.tag,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: text,
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(width: 6),
           // Timestamp
@@ -100,6 +108,21 @@ class LogEntryTile extends ConsumerWidget {
       LogLevel.warning => Colors.orange,
       LogLevel.error => Colors.red,
     };
+  }
+
+  /// The tag's tint and text for [category] on [scheme]. The text is the
+  /// category's hue blended halfway toward [ColorScheme.onSurface], so it
+  /// keeps its hue but reaches 4.5:1 on the tint in light and dark themes
+  /// alike; a fixed hue fell to about 2:1 on dark surfaces (cyan on light).
+  static ({Color fill, Color text}) categoryTagColors(
+    LogCategory category,
+    ColorScheme scheme,
+  ) {
+    final hue = _categoryColor(category);
+    return (
+      fill: hue.withValues(alpha: 0.15),
+      text: Color.lerp(hue, scheme.onSurface, 0.5)!,
+    );
   }
 
   static Color _categoryColor(LogCategory category) {
