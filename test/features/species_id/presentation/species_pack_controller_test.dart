@@ -906,6 +906,25 @@ void main() {
       expect(prefs.getInt(SettingsKeys.speciesPackLastCheck), isNull);
     });
 
+    // Review of #5448: a names file that fails its checksum fails again,
+    // so the check counts for the day rather than repeating the download
+    // at every launch.
+    test('a names file that fails its checksum is remembered', () async {
+      client.manifest = _measured();
+      await installPack();
+      client.manifest = _withNames();
+      downloader.failure = const PackDownloadException(
+        PackDownloadFailure.checksumMismatch,
+      );
+
+      await controller().checkInBackground(now: () => morning);
+
+      expect(
+        prefs.getInt(SettingsKeys.speciesPackLastCheck),
+        morning.millisecondsSinceEpoch,
+      );
+    });
+
     test('a failed fetch is not remembered', () async {
       await installPack();
       client.failure = const PackDownloadException(PackDownloadFailure.network);

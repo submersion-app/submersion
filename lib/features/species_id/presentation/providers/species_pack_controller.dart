@@ -209,9 +209,10 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         if (names != null) unawaited(ref.read(packSpeciesRenameProvider)());
       } on PackDownloadException catch (e) {
         // Taken at the next check: the names file is all it would download.
-        // Not counted as read, so the background check tries again at the
-        // next launch rather than a day later.
-        _fetched = false;
+        // A network failure is not counted as read, so the background check
+        // tries again at the next launch rather than a day later; one that
+        // will fail again (a checksum, a size, a status) waits for the day.
+        if (e.reason == PackDownloadFailure.network) _fetched = false;
         _log.warning('Could not download the pack names', error: e);
       } on FileSystemException catch (e) {
         _log.warning('Could not take the republished model manifest', error: e);
