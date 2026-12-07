@@ -41483,7 +41483,7 @@
   "@cylinderConfigs_transmitter": {"description": "Cylinder configuration editor: label of the field naming the Transmitter gear item on a saved cylinder"},
   "cylinderConfigs_transmitterNone": "None",
   "@cylinderConfigs_transmitterNone": {"description": "Cylinder configuration editor: the transmitter field's choice for a cylinder without a transmitter"},
-  "cylinderConfigs_transmitterHelp": "Downloads that report exactly this configuration's transmitters give this cylinder's tank its role, label and size.",
+  "cylinderConfigs_transmitterHelp": "When a download reports exactly this configuration's transmitters, the cylinder this transmitter reported takes this one's role, label and size.",
   "@cylinderConfigs_transmitterHelp": {"description": "Cylinder configuration editor: helper under the transmitter field, saying what a download does with it"},
   "transmitters_onConfiguration": "Set up by cylinder configurations",
   "@transmitters_onConfiguration": {"description": "Transmitters list and the transmitter section: shown in place of the cylinder setup when a cylinder configuration names this transmitter"},

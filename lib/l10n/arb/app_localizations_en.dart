@@ -70845,7 +70845,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cylinderConfigs_transmitterHelp =>
-      'Downloads that report exactly this configuration\'s transmitters give this cylinder\'s tank its role, label and size.';
+      'When a download reports exactly this configuration\'s transmitters, the cylinder this transmitter reported takes this one\'s role, label and size.';
 
   @override
   String get transmitters_onConfiguration =>

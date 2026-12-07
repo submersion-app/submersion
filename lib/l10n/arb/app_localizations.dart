@@ -111741,7 +111741,7 @@ abstract class AppLocalizations {
   /// Cylinder configuration editor: helper under the transmitter field, saying what a download does with it
   ///
   /// In en, this message translates to:
-  /// **'Downloads that report exactly this configuration\'s transmitters give this cylinder\'s tank its role, label and size.'**
+  /// **'When a download reports exactly this configuration\'s transmitters, the cylinder this transmitter reported takes this one\'s role, label and size.'**
   String get cylinderConfigs_transmitterHelp;
 
   /// Transmitters list and the transmitter section: shown in place of the cylinder setup when a cylinder configuration names this transmitter
