@@ -37,8 +37,9 @@ void main() {
     find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
   );
 
+  /// The row's subtitle, its non-breaking spaces read as spaces.
   String? subtitleOf(WidgetTester tester, String title) =>
-      (rowOf(tester, title).subtitle as Text?)?.data;
+      (rowOf(tester, title).subtitle as Text?)?.data?.replaceAll('\u00a0', ' ');
 
   testWidgets('lists salt, fresh and brackish with fresh and brackish '
       'following salt', (tester) async {
@@ -53,7 +54,7 @@ void main() {
     expect(subtitleOf(tester, 'Fresh Water'), 'Uses the salt water scale');
     expect(
       subtitleOf(tester, 'Salt Water'),
-      'Excellent 30 m+ · Good 15-30 m · Moderate 5-15 m · Poor under 5 m',
+      'Excellent 30 m+ · Good 15-30 m\nModerate 5-15 m · Poor under 5 m',
     );
   });
 
@@ -67,7 +68,7 @@ void main() {
     expect(find.text('Cold water / Inland'), findsOneWidget);
     expect(
       subtitleOf(tester, 'Fresh Water'),
-      'Excellent 12 m+ · Good 6-12 m · Moderate 2-6 m · Poor under 2 m',
+      'Excellent 12 m+ · Good 6-12 m\nModerate 2-6 m · Poor under 2 m',
     );
   });
 

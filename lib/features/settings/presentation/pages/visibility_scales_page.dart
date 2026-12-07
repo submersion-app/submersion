@@ -53,12 +53,14 @@ class VisibilityScalesPage extends ConsumerWidget {
                   title: water.localizedName(l10n),
                   subtitle: preset == null
                       ? l10n.settings_visibilityScale_usesSalt
-                      : visibilityScaleBandLabels(
-                          scale,
-                          l10n,
-                          units,
-                          wholeUnits: preset != VisibilityScalePreset.custom,
-                        ).join(' · '),
+                      : _bandLines(
+                          visibilityScaleBandLabels(
+                            scale,
+                            l10n,
+                            units,
+                            wholeUnits: preset != VisibilityScalePreset.custom,
+                          ),
+                        ),
                   value: preset == null
                       ? l10n.settings_visibilityScale_sameAsSalt
                       : visibilityPresetLabel(l10n, preset),
@@ -75,4 +77,14 @@ class VisibilityScalesPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The four bands as two lines, Excellent and Good over Moderate and Poor,
+/// as the picker lays them out. Each band's own spaces are non-breaking, so
+/// a narrow row breaks only between bands, never inside one ("Poor under" /
+/// "2 m").
+String _bandLines(List<String> labels) {
+  String keep(String label) => label.replaceAll(' ', '\u00a0');
+  return '${keep(labels[0])} · ${keep(labels[1])}\n'
+      '${keep(labels[2])} · ${keep(labels[3])}';
 }
