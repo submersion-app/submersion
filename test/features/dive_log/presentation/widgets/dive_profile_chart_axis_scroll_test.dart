@@ -177,6 +177,29 @@ void main() {
       expect(page.offset, 100);
     });
 
+    testWidgets('down over an unzoomed plot scrolls the page: there is '
+        'nothing to zoom out', (tester) async {
+      final fullSpan = await pumpChart(tester);
+
+      await _wheelDown(tester, _chartRect(tester).center);
+
+      expect(_timeSpan(tester), fullSpan);
+      expect(page.offset, greaterThan(0));
+    });
+
+    testWidgets('down over a zoomed plot zooms out without scrolling', (
+      tester,
+    ) async {
+      await pumpChart(tester);
+      await _wheelIn(tester, _chartRect(tester).center);
+      final zoomedSpan = _timeSpan(tester);
+
+      await _wheelDown(tester, _chartRect(tester).center);
+
+      expect(_timeSpan(tester), greaterThan(zoomedSpan));
+      expect(page.offset, 0);
+    });
+
     testWidgets('does not zoom over the depth axis, and scrolls the page', (
       tester,
     ) async {
@@ -243,6 +266,29 @@ void main() {
       await _trackpadScroll(tester, _chartRect(tester).center, down: true);
 
       expect(_timeSpan(tester), lessThan(fullSpan));
+      expect(page.offset, 0);
+    });
+
+    testWidgets('fingers up over an unzoomed plot scroll the page: there is '
+        'nothing to zoom out', (tester) async {
+      final fullSpan = await pumpChart(tester);
+
+      await _trackpadScroll(tester, _chartRect(tester).center, down: false);
+
+      expect(_timeSpan(tester), fullSpan);
+      expect(page.offset, greaterThan(0));
+    });
+
+    testWidgets('fingers up over a zoomed plot zoom out without scrolling', (
+      tester,
+    ) async {
+      await pumpChart(tester);
+      await _wheelIn(tester, _chartRect(tester).center);
+      final zoomedSpan = _timeSpan(tester);
+
+      await _trackpadScroll(tester, _chartRect(tester).center, down: false);
+
+      expect(_timeSpan(tester), greaterThan(zoomedSpan));
       expect(page.offset, 0);
     });
 

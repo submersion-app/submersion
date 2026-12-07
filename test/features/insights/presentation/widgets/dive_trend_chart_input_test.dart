@@ -223,9 +223,8 @@ void main() {
       expect(span(tester), full);
     });
 
-    testWidgets('the wheel over the plot zooms without scrolling the page', (
-      tester,
-    ) async {
+    /// The chart at the top of a scrolling page, as on Insights.
+    Future<ScrollController> pumpInPage(WidgetTester tester) async {
       final page = ScrollController();
       addTearDown(page.dispose);
       await tester.pumpWidget(
@@ -241,6 +240,52 @@ void main() {
           ),
         ),
       );
+      return page;
+    }
+
+    testWidgets('the wheel down over an unzoomed plot scrolls the page', (
+      tester,
+    ) async {
+      final page = await pumpInPage(tester);
+      final full = span(tester);
+
+      final pointer = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(
+        pointer.hover(tester.getCenter(find.byType(LineChart))),
+      );
+      await tester.sendEventToBinding(pointer.scroll(const Offset(0, 120)));
+      await tester.pump();
+
+      expect(span(tester), full);
+      expect(page.offset, greaterThan(0));
+    });
+
+    testWidgets('fingers up over an unzoomed plot scroll the page', (
+      tester,
+    ) async {
+      final page = await pumpInPage(tester);
+      final full = span(tester);
+
+      final pointer = TestPointer(2, PointerDeviceKind.trackpad);
+      final at = tester.getCenter(find.byType(LineChart));
+      await tester.sendEventToBinding(pointer.panZoomStart(at));
+      for (var i = 1; i <= 3; i++) {
+        await tester.sendEventToBinding(
+          pointer.panZoomUpdate(at, pan: Offset(0, -40.0 * i)),
+        );
+        await tester.pump();
+      }
+      await tester.sendEventToBinding(pointer.panZoomEnd());
+      await tester.pumpAndSettle();
+
+      expect(span(tester), full);
+      expect(page.offset, greaterThan(0));
+    });
+
+    testWidgets('the wheel over the plot zooms without scrolling the page', (
+      tester,
+    ) async {
+      final page = await pumpInPage(tester);
       final full = span(tester);
       page.jumpTo(50);
       await tester.pump();

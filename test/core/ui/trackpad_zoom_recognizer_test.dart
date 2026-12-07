@@ -188,7 +188,7 @@ void main() {
     expect(zooms.every((z) => z == 0), isTrue);
   });
 
-  group('claimsGestureAt', () {
+  group('claimsGestureAt and wouldAct', () {
     const double top = 120;
     const double left = 30;
     // (200, 150) in the detector.
@@ -199,7 +199,9 @@ void main() {
     // origin so a window position and a detector-local one differ.
     Future<({List<double> zooms, ScrollController page})> pumpInPage(
       WidgetTester tester, {
-      required bool Function(Offset localPosition) claimsGestureAt,
+      bool Function(Offset localPosition)? claimsGestureAt,
+      bool Function(Offset localPosition, double zoomDelta, double dx)?
+      wouldAct,
     }) async {
       final zooms = <double>[];
       final page = ScrollController();
@@ -222,6 +224,7 @@ void main() {
                         >(TrackpadZoomGestureRecognizer.new, (r) {
                           r.onZoom = (_, delta) => zooms.add(delta);
                           r.claimsGestureAt = claimsGestureAt;
+                          r.wouldAct = wouldAct;
                         }),
                   },
                   child: const SizedBox(width: 400, height: 300),
@@ -235,9 +238,18 @@ void main() {
       return (zooms: zooms, page: page);
     }
 
-    Future<void> scrollAt(WidgetTester tester, Offset at) async {
+    /// Fingers moving up: a zoom out, or a page scroll down.
+    Future<void> scrollAt(
+      WidgetTester tester,
+      Offset at, {
+      bool leadingStill = false,
+    }) async {
       final pointer = TestPointer(1, PointerDeviceKind.trackpad);
       await tester.sendEventToBinding(pointer.panZoomStart(at));
+      if (leadingStill) {
+        await tester.sendEventToBinding(pointer.panZoomUpdate(at));
+        await tester.pump();
+      }
       for (var i = 1; i <= 3; i++) {
         await tester.sendEventToBinding(
           pointer.panZoomUpdate(at, pan: Offset(0, -40.0 * i)),
@@ -276,6 +288,55 @@ void main() {
       // Asked once, with the start position local to the detector.
       expect(starts, [const Offset(200, 150)]);
       expect(zooms, isEmpty);
+      expect(page.offset, greaterThan(0));
+    });
+
+    testWidgets('a gesture whose first move would act is claimed', (
+      tester,
+    ) async {
+      final asked = <double>[];
+      final (:zooms, :page) = await pumpInPage(
+        tester,
+        wouldAct: (_, zoomDelta, dx) {
+          asked.add(zoomDelta);
+          return true;
+        },
+      );
+      await scrollAt(tester, inDetector);
+
+      expect(asked, hasLength(1), reason: 'asked once, at the first move');
+      expect(asked.single, lessThan(0));
+      expect(zooms, hasLength(3));
+      expect(page.offset, 0);
+    });
+
+    testWidgets('a gesture whose first move would do nothing is left to the '
+        'page', (tester) async {
+      final (:zooms, :page) = await pumpInPage(
+        tester,
+        wouldAct: (_, _, _) => false,
+      );
+      await scrollAt(tester, inDetector);
+
+      expect(zooms, isEmpty);
+      expect(page.offset, greaterThan(0));
+    });
+
+    testWidgets('a still first update does not decide the gesture', (
+      tester,
+    ) async {
+      final asked = <double>[];
+      final (zooms: _, :page) = await pumpInPage(
+        tester,
+        wouldAct: (_, zoomDelta, _) {
+          asked.add(zoomDelta);
+          return false;
+        },
+      );
+      await scrollAt(tester, inDetector, leadingStill: true);
+
+      expect(asked, hasLength(1));
+      expect(asked.single, isNot(0));
       expect(page.offset, greaterThan(0));
     });
   });
