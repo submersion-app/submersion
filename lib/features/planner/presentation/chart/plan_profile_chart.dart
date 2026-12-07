@@ -402,7 +402,9 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                   event.localPosition,
                   radius: mouse ? 16 : 24,
                 );
-          notePress = hit == null && _markerPress == null && !_worstCasePress
+          // A note is hit before a waypoint, as the warning markers are: a
+          // tap opens it, a drag still moves the waypoint under it.
+          notePress = _markerPress == null && !_worstCasePress
               ? hitTestPlanAnnotation(
                   notes,
                   event.localPosition,

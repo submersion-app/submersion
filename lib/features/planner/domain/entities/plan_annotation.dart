@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:characters/characters.dart';
 import 'package:equatable/equatable.dart';
 
 /// The icons a plan note can carry (issue #3533). Stored by name: an unknown
@@ -88,7 +89,10 @@ class PlanAnnotation extends Equatable {
       id: id,
       runtimeSeconds: math.max(0, time.round()),
       depthMeters: math.max(0, depth.toDouble()),
-      tag: tag,
+      // A hand-written or newer file may carry a longer tag than the editor
+      // allows: cut it to the same limit, counted in characters as the
+      // editor counts them.
+      tag: tag.characters.take(maxTagLength).toString(),
       icon: iconName is String
           ? PlanAnnotationIcon.values.asNameMap()[iconName]
           : null,

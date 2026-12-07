@@ -235,6 +235,46 @@ void main() {
       );
     });
 
+    testWidgets('a note on a waypoint opens on a tap; a drag still moves the '
+        'waypoint', (tester) async {
+      final container = await pump(tester);
+      final plan = container.read(divePlanNotifierProvider);
+      final seconds = plan.segments.fold<int>(
+        0,
+        (sum, s) => sum + s.durationSeconds,
+      );
+      container
+          .read(divePlanNotifierProvider.notifier)
+          .addAnnotation(
+            _note.copyWith(runtimeSeconds: seconds, depthMeters: 30),
+          );
+      await tester.pumpAndSettle();
+
+      // The note's point is the pin's bottom centre plus the gap below it,
+      // on the waypoint at the end of the bottom leg.
+      final pin = tester.getRect(
+        find.byKey(const ValueKey('planChartAnnotation_n-1')),
+      );
+      final anchor = pin.bottomCenter + const Offset(0, 6);
+      final before = container.read(divePlanNotifierProvider).segments;
+
+      await tester.tapAt(anchor);
+      await tester.pumpAndSettle();
+      expect(find.text('Edit note'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(container.read(divePlanNotifierProvider).segments, before);
+
+      await tester.dragFrom(anchor, const Offset(0, -60));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit note'), findsNothing);
+      expect(
+        container.read(divePlanNotifierProvider).segments,
+        isNot(before),
+        reason: 'a drag from the waypoint still moves it',
+      );
+    });
+
     testWidgets('a locked plan shows its notes and opens none', (tester) async {
       final container = await pump(tester, locked: true);
       container.read(divePlanNotifierProvider.notifier).addAnnotation(_note);

@@ -140,6 +140,16 @@ void main() {
       expect(restored.annotations.single.tag, 'First T');
     });
 
+    test('an overlong imported tag is cut to the editor limit', () {
+      final note = PlanAnnotation.tryFromJson({
+        'id': 'n',
+        't': 60,
+        'd': 10,
+        'tag': 'x' * 40,
+      })!;
+      expect(note.tag, 'x' * PlanAnnotation.maxTagLength);
+    });
+
     test('a hand-written note without an id is imported', () {
       final map =
           jsonDecode(planToSubplanJson(_plan())) as Map<String, dynamic>;
