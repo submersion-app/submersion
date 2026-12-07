@@ -59295,6 +59295,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Soortpagina';
 
   @override
+  String get media_species_notThisOne => 'Niet deze';
+
+  @override
   String get media_species_cropSuggested => 'Suggestie, niet getagd';
 
   @override
@@ -59304,6 +59307,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'Getagd op deze foto';
+
+  @override
+  String get media_species_taggedOnVideo => 'Getagd op deze video';
 
   @override
   String media_species_removeTag(String name) {

@@ -93013,6 +93013,12 @@ abstract class AppLocalizations {
   /// **'Species page'**
   String get media_species_openSpeciesPage;
 
+  /// Button on the sheet a tagged animal's label opens on a photo or video: dismisses that one detection, for a box the app drew on the wrong thing or a second box on the same animal, and keeps the species tagged (issue #5165).
+  ///
+  /// In en, this message translates to:
+  /// **'Not this one'**
+  String get media_species_notThisOne;
+
   /// Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it.
   ///
   /// In en, this message translates to:
@@ -93030,6 +93036,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tagged on this photo'**
   String get media_species_taggedOnPhoto;
+
+  /// Under the name on the sheet a tagged animal's label opens on a video: says the diver tagged this species on the video (issue #5165).
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged on this video'**
+  String get media_species_taggedOnVideo;
 
   /// No description provided for @media_species_removeTag.
   ///

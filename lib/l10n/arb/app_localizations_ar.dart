@@ -60580,6 +60580,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_openSpeciesPage => 'صفحة النوع';
 
   @override
+  String get media_species_notThisOne => 'ليس هذا';
+
+  @override
   String get media_species_cropSuggested => 'اقتراح، لم يُوسَم';
 
   @override
@@ -60589,6 +60592,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'موسومة في هذه الصورة';
+
+  @override
+  String get media_species_taggedOnVideo => 'موسومة في هذا الفيديو';
 
   @override
   String media_species_removeTag(String name) {

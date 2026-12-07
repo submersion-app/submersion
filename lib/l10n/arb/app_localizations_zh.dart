@@ -55915,6 +55915,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_openSpeciesPage => '物种页面';
 
   @override
+  String get media_species_notThisOne => '不是这个';
+
+  @override
   String get media_species_cropSuggested => '建议，未标记';
 
   @override
@@ -55924,6 +55927,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => '此照片中已标记';
+
+  @override
+  String get media_species_taggedOnVideo => '此视频中已标记';
 
   @override
   String media_species_removeTag(String name) {

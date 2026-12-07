@@ -59774,6 +59774,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Page de l\'espèce';
 
   @override
+  String get media_species_notThisOne => 'Pas celui-ci';
+
+  @override
   String get media_species_cropSuggested => 'Suggestion, non étiquetée';
 
   @override
@@ -59783,6 +59786,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'Identifiées sur cette photo';
+
+  @override
+  String get media_species_taggedOnVideo => 'Identifiées sur cette vidéo';
 
   @override
   String media_species_removeTag(String name) {

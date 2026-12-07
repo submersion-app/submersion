@@ -5,20 +5,43 @@ part of 'media_identification_service.dart';
 /// service's private state.
 extension _FreshRuns on MediaIdentificationService {
   /// Brings [stored]'s dismissals back before a fresh run
-  /// ([reopenDismissed]), and returns the rows as they then stand. Null
+  /// ([reopenDismissed]), and returns the rows as they then stand. Only a
+  /// row still dismissed when it is written comes back: one decided again
+  /// since [stored] was read (a sync from another device) keeps that
+  /// decision. Runs in the item's decision queue, so no dismissal or
+  /// reconcile lands between its read and its write (issue #5165). Null
   /// when another logbook opened meanwhile: nothing is written, and the job
   /// is over.
   Future<List<MediaIdentification>?> _reopen(
     _Job job,
     List<MediaIdentification> stored,
   ) async {
-    final changed = reopenDismissed(stored, now: _now().toUtc());
+    final dismissed = {
+      for (final i in stored)
+        if (i.decision == IdentificationDecision.rejected) i.id,
+    };
     if (_databaseGeneration() != job.generation) {
       job.outcome = RunItemOutcome.skipped;
       return null;
     }
-    if (changed.isEmpty) return stored;
-    await _identifications.updateDecisions(changed);
+    if (dismissed.isEmpty) return stored;
+    var skipped = false;
+    await _decisionWrites.run(job.item.id, () async {
+      final current = await _identifications.forMedia(job.item.id);
+      final changed = reopenDismissed([
+        for (final i in current)
+          if (dismissed.contains(i.id)) i,
+      ], now: _now().toUtc());
+      if (_databaseGeneration() != job.generation) {
+        skipped = true;
+        return;
+      }
+      if (changed.isNotEmpty) await _identifications.updateDecisions(changed);
+    });
+    if (skipped) {
+      job.outcome = RunItemOutcome.skipped;
+      return null;
+    }
     return _identifications.forMedia(job.item.id);
   }
 

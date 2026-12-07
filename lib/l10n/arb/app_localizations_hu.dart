@@ -59320,6 +59320,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Fajoldal';
 
   @override
+  String get media_species_notThisOne => 'Nem ez az';
+
+  @override
   String get media_species_cropSuggested => 'Javaslat, nincs címkézve';
 
   @override
@@ -59329,6 +59332,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'Ezen a fotón címkézve';
+
+  @override
+  String get media_species_taggedOnVideo => 'Ezen a videón címkézve';
 
   @override
   String media_species_removeTag(String name) {
