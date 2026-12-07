@@ -28,9 +28,13 @@ class _ProbeState extends State<_Probe> {
   Widget build(BuildContext context) => const SizedBox();
 }
 
-/// Each route of the app with a redirect, and the full path it sits at.
-List<(String, RouteBase)> _redirecting(List<RouteBase> routes, String base) {
-  final found = <(String, RouteBase)>[];
+/// Each route of the app with a redirect: the full path it sits at, and the
+/// redirect.
+List<(String, GoRouterRedirect)> _redirecting(
+  List<RouteBase> routes,
+  String base,
+) {
+  final found = <(String, GoRouterRedirect)>[];
   for (final route in routes) {
     var path = base;
     if (route is GoRoute) {
@@ -38,7 +42,8 @@ List<(String, RouteBase)> _redirecting(List<RouteBase> routes, String base) {
           ? route.path
           : '${base == '/' ? '' : base}/${route.path}';
     }
-    if (route.redirect != null) found.add((path, route));
+    final redirect = route.redirect;
+    if (redirect != null) found.add((path, redirect));
     found.addAll(_redirecting(route.routes, path));
   }
   return found;
@@ -61,7 +66,11 @@ void main() {
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);
-    final redirecting = _redirecting(router.configuration.routes, '/');
+    final redirecting = [
+      // The router's own redirect runs in the same context on every parse.
+      ('/', router.configuration.topRedirect),
+      ..._redirecting(router.configuration.routes, '/'),
+    ];
     expect(
       redirecting.map((r) => r.$1),
       contains('/settings/section/:sectionId'),
@@ -71,7 +80,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     final offenders = <String>[];
-    for (final (fullPath, route) in redirecting) {
+    for (final (fullPath, redirect) in redirecting) {
       final key = UniqueKey();
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -92,7 +101,7 @@ void main() {
       };
       final location = fullPath.replaceAllMapped(_param, (_) => 'x');
       try {
-        final result = route.redirect!(
+        final result = redirect(
           tester.element(find.byKey(key)),
           GoRouterState(
             router.configuration,
