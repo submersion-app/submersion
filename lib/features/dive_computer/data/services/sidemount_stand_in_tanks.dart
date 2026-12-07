@@ -9,7 +9,8 @@ import 'package:submersion/features/dive_log/domain/services/tank_pressure_serie
 /// ([sidemountStandInChanges]), the stand-in cylinder takes the real gas and
 /// the pair become Sidemount Left and Right, with role source
 /// [TankRoleSource.sidemountStandIn]. Unchanged when [setting] is null or the
-/// dive does not qualify. A cylinder has readings when it has a start or
+/// dive does not qualify, or when the computer did not record the mix of
+/// either cylinder of the pair. A cylinder has readings when it has a start or
 /// end pressure, or its index is in [sampled]: the transmitters the
 /// profile's samples read.
 List<TankData> applySidemountStandIn(
@@ -38,6 +39,11 @@ List<TankData> applySidemountStandIn(
   );
   if (changes == null) return tanks;
   final bySlot = {for (final c in changes) c.slot: c};
+  // A mix the computer did not record is the resolver's default, not a gas
+  // to copy or to judge the pair by, so such a dive stays as parsed.
+  if (tanks.any((t) => bySlot.containsKey(t.index) && !t.mixRecorded)) {
+    return tanks;
+  }
   return [
     for (final t in tanks)
       if (bySlot[t.index] case final change?)
