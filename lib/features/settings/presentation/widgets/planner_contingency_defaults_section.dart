@@ -136,7 +136,11 @@ class _PlannerContingencyDefaultsSectionState
               initialValue: settings.plannerTurnPressureFraction ?? (1 / 3),
               unitSymbol: '',
               accept: (v) => v > 0 && v <= 1,
-              onSaved: notifier.setPlannerTurnPressureFraction,
+              // A fraction saved here stays Custom, even one a preset has.
+              onSaved: (entered) {
+                setState(() => _customPinned = true);
+                notifier.setPlannerTurnPressureFraction(entered);
+              },
             ),
           ],
         ],

@@ -27,10 +27,12 @@ class _ContingencySettingsSectionState
     extends ConsumerState<ContingencySettingsSection> {
   late final TextEditingController _fractionController;
 
-  /// The diver picked Custom themselves (issue #5498): keep the dropdown on
-  /// Custom, with the fraction field showing, even while the stored fraction
-  /// equals a preset's, so typing 0.25 does not snap it to Quarters.
-  bool _customPinned = false;
+  /// The plan whose diver picked Custom, or typed into its fraction field
+  /// (issue #5498): keep its dropdown on Custom, with the field showing,
+  /// even while the stored fraction equals a preset's, so typing 0.25 does
+  /// not snap it to Quarters and take the field away mid-entry. Held by plan
+  /// id, so another plan loaded into this section shows its own choice.
+  String? _customPinnedPlanId;
 
   @override
   void initState() {
@@ -80,13 +82,17 @@ class _ContingencySettingsSectionState
       state.turnPressureFraction,
     );
     final choice =
-        _customPinned &&
+        _customPinnedPlanId == state.id &&
             state.turnPressureRule == domain.TurnPressureRule.custom
         ? TurnRuleChoice.custom
         : storedChoice;
 
     void pick(TurnRuleChoice? picked) {
-      setState(() => _customPinned = picked == TurnRuleChoice.custom);
+      setState(
+        () => _customPinnedPlanId = picked == TurnRuleChoice.custom
+            ? state.id
+            : null,
+      );
       if (picked == null) {
         notifier.updateContingencies(clearTurnRule: true);
         return;
@@ -189,6 +195,9 @@ class _ContingencySettingsSectionState
                       if (read is! NumberValue) return;
                       final parsed = read.value;
                       if (parsed <= 0 || parsed > 1) return;
+                      if (_customPinnedPlanId != state.id) {
+                        setState(() => _customPinnedPlanId = state.id);
+                      }
                       notifier.updateContingencies(turnFraction: parsed);
                     },
                   ),

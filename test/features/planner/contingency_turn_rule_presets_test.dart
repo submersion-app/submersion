@@ -89,6 +89,28 @@ void main() {
     expect(container.read(divePlanNotifierProvider).turnPressureFraction, 0.25);
   });
 
+  testWidgets('typing a quarter into a stored Custom keeps the field open', (
+    tester,
+  ) async {
+    // A plan that loads with its own custom fraction, Custom never picked in
+    // this session: the field it shows must not vanish mid-entry.
+    final container = await pumpSection(tester);
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .updateContingencies(
+          turnRule: domain.TurnPressureRule.custom,
+          turnFraction: 0.3,
+        );
+    await tester.pumpAndSettle();
+    expect(fractionField(), findsOneWidget);
+
+    await tester.enterText(fractionField(), '0.25');
+    await tester.pumpAndSettle();
+    expect(fractionField(), findsOneWidget);
+    expect(find.text('Custom'), findsOneWidget);
+    expect(container.read(divePlanNotifierProvider).turnPressureFraction, 0.25);
+  });
+
   testWidgets('a stored sixth reads back as Sixths', (tester) async {
     final container = await pumpSection(tester);
     container
