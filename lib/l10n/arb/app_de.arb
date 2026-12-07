@@ -47,7 +47,7 @@
   "equipment_history_unshared": "Nicht mehr geteilt mit {name}",
   "equipment_history_transferred": "Von {from} an {to} übertragen",
   "info_plannerSetup_notes_howToUse": "Im Profil an der passenden Stelle rechtsklicken oder lange drücken, oder hier eine Notiz hinzufügen und Laufzeit und Tiefe setzen. Eine Notiz antippen, um sie zu bearbeiten oder zu löschen.",
-  "info_plannerSetup_notes_summary": "Notizen an Punkten des Profils: wo eine Stage abgelegt wird, eine Abzweigung, wo umgekehrt wird. Sie erscheinen im Chart und auf dem Slate und ändern keine Zahlen des Plans.",
+  "info_plannerSetup_notes_summary": "Notizen an Punkten des Profils: wo eine Stage abgelegt wird, eine Abzweigung, wo umgekehrt wird. Notizen erscheinen im Chart und auf dem Slate und ändern keine Zahlen des Plans.",
   "planAnnotation_action_add": "Notiz hinzufügen",
   "planAnnotation_chart_semantics": "Notiz bei {time}, {depth}: {tag}",
   "planAnnotation_field_depth": "Tiefe",

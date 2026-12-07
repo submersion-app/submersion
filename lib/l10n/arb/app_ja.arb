@@ -248,7 +248,7 @@
   "equipment_history_unshared": "{name}との共有を停止",
   "equipment_history_transferred": "{from}から{to}に譲渡",
   "info_plannerSetup_notes_howToUse": "メモを付けたいプロファイル上の位置を右クリックまたは長押しするか、ここで追加してランタイムと深度を設定します。メモをタップすると編集・削除できます。",
-  "info_plannerSetup_notes_summary": "プロファイル上の地点に付けるメモ。ステージを置く場所、分岐、折り返し地点など。チャートに表示され、スレートに印刷されますが、計画の数値は変わりません。",
+  "info_plannerSetup_notes_summary": "ステージを置く場所、分岐、折り返し地点など、プロファイル上の地点に付けるメモ。チャートに表示され、スレートに印刷されますが、計画の数値は変わりません。",
   "planAnnotation_action_add": "メモを追加",
   "planAnnotation_chart_semantics": "{time}、{depth}のメモ：{tag}",
   "planAnnotation_field_depth": "深度",

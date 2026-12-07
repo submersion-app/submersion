@@ -723,7 +723,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_plannerSetup_notes_summary =>
-      'プロファイル上の地点に付けるメモ。ステージを置く場所、分岐、折り返し地点など。チャートに表示され、スレートに印刷されますが、計画の数値は変わりません。';
+      'ステージを置く場所、分岐、折り返し地点など、プロファイル上の地点に付けるメモ。チャートに表示され、スレートに印刷されますが、計画の数値は変わりません。';
 
   @override
   String get planAnnotation_action_add => 'メモを追加';

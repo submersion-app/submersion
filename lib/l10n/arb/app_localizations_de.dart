@@ -754,7 +754,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_plannerSetup_notes_summary =>
-      'Notizen an Punkten des Profils: wo eine Stage abgelegt wird, eine Abzweigung, wo umgekehrt wird. Sie erscheinen im Chart und auf dem Slate und ändern keine Zahlen des Plans.';
+      'Notizen an Punkten des Profils: wo eine Stage abgelegt wird, eine Abzweigung, wo umgekehrt wird. Notizen erscheinen im Chart und auf dem Slate und ändern keine Zahlen des Plans.';
 
   @override
   String get planAnnotation_action_add => 'Notiz hinzufügen';
