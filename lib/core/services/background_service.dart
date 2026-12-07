@@ -148,11 +148,21 @@ Future<bool> openHeadlessDatabase({LoggerService? log}) async {
 bool backgroundWorkBlockedByDemoMode(DemoPaths paths) =>
     Directory(paths.root).existsSync();
 
+/// The logger for background [task]. The backup task's whole run, from its
+/// start through the demo, database and key checks that can skip it to its
+/// end, is filed under Backup, whose file floor keeps it with debug mode off,
+/// so a diver can see why an automatic backup did or did not run (#5462).
+/// Other tasks stay under App.
+LoggerService backgroundTaskLogger(String task) => LoggerService(
+  'BackgroundService',
+  category: task == kBackupTask ? LogCategory.backup : LogCategory.app,
+);
+
 /// Callback for Workmanager background tasks
 @pragma('vm:entry-point')
 void callbackDispatcher() {
   Future<bool> runTask(String task, Map<String, dynamic>? inputData) async {
-    const log = LoggerService('BackgroundService');
+    final log = backgroundTaskLogger(task);
 
     try {
       final prefs = await SharedPreferences.getInstance();

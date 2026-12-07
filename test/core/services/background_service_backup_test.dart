@@ -194,6 +194,19 @@ void main() {
     instanceFor: (CloudProviderType type) => cloud,
   );
 
+  group('backgroundTaskLogger (#5462)', () {
+    test('files the backup task under Backup', () {
+      expect(backgroundTaskLogger(kBackupTask).category, LogCategory.backup);
+    });
+
+    test('leaves the notification task under App', () {
+      expect(
+        backgroundTaskLogger(kNotificationRefreshTask).category,
+        LogCategory.app,
+      );
+    });
+  });
+
   group('when a backup runs', () {
     test(
       'it uploads to the cloud when the user turned cloud backup on',
