@@ -102,9 +102,14 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   var _run = 0;
   final _log = LoggerService.forClass(SpeciesPackController);
 
-  /// A download or install is under way: the page coming back must not
-  /// replace its state, nor start a second one beside it.
-  bool get _busy => state is PackDownloading || state is PackInstalling;
+  /// A removal is under way. The page still shows the pack, with its
+  /// Update and Remove, so neither may start beside it.
+  var _removing = false;
+
+  /// A download, install or removal is under way: the page coming back
+  /// must not replace its state, nor start another beside it.
+  bool get _busy =>
+      _removing || state is PackDownloading || state is PackInstalling;
 
   @override
   SpeciesPackState build() => const PackChecking();
@@ -363,9 +368,17 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   void cancel() => _cancelled = true;
 
   Future<void> remove() async {
+    if (_busy) return;
     _run++;
+    _removing = true;
     final store = ref.read(speciesPackStoreProvider);
-    await ref.read(mediaIdentificationServiceProvider).changePack(store.remove);
+    try {
+      await ref
+          .read(mediaIdentificationServiceProvider)
+          .changePack(store.remove);
+    } finally {
+      _removing = false;
+    }
     ref.invalidate(installedSpeciesPackProvider);
     await refresh();
   }

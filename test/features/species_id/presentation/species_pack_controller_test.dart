@@ -105,8 +105,12 @@ class _Store extends SpeciesPackStore {
     );
   }
 
+  /// Holds a removal open.
+  Completer<void>? removeGate;
+
   @override
   Future<void> remove() async {
+    await removeGate?.future;
     removals++;
     heldAtRemoval.add(changing());
     current = null;
@@ -552,6 +556,27 @@ void main() {
         expect(state(), isA<PackNotInstalled>());
       },
     );
+
+    test('an update cannot start while a removal runs', () async {
+      client.gate = null;
+      await controller().refresh();
+      await controller().download();
+      client.manifest = _manifest(version: '2026.12.1');
+      await controller().refresh();
+      expect((state() as PackInstalled).updateBytes, isNotNull);
+      final downloads = downloader.calls;
+      final gate = store.removeGate = Completer<void>();
+      final removing = controller().remove();
+      await pumpEventQueue();
+      await controller().download();
+      await controller().remove();
+      expect(downloader.calls, downloads);
+      expect(state(), isNot(isA<PackDownloading>()));
+      gate.complete();
+      await removing;
+      expect(store.removals, 1);
+      expect(state(), isA<PackNotInstalled>());
+    });
 
     test('a removal shows no pack while its own check waits', () async {
       final gate = await installThenHang();
