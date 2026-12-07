@@ -63,6 +63,8 @@ void main() {
       backupHistoryProvider.overrideWith((ref) async => const []),
     ],
     child: const MaterialApp(
+      // English labels are asserted, so the locale is pinned.
+      locale: Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: BackupSettingsPage(),
@@ -84,6 +86,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: showPage

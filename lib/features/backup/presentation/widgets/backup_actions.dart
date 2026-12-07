@@ -47,8 +47,11 @@ class _BackupNowTileState extends ConsumerState<BackupNowTile> {
     // A scheduled backup may have started while the dialog was open; the
     // diver's own backup, with their note, runs once nothing else does,
     // rather than being dropped, even if they leave the page meanwhile.
-    var latest = ref.read(backupOperationProvider);
+    // Subscribed before the first read, so no change can fall between them;
+    // each wait below starts in the same synchronous step as its check.
+    late BackupOperationState latest;
     final watch = notifier.stream.listen((s) => latest = s);
+    latest = ref.read(backupOperationProvider);
     try {
       while (latest.status == BackupOperationStatus.inProgress) {
         await notifier.stream.firstWhere(
