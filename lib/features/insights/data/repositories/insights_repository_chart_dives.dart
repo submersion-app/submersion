@@ -89,43 +89,47 @@ mixin InsightsChartDives {
   /// One `(id, bucket)` row per dive in scope with a visibility recorded, and
   /// the variables it binds, in order.
   ({String sql, List<Object?> params}) _visibilityBucketQuery({
-    required VisibilityScale scale,
+    required VisibilityScales scales,
     String? diverId,
     required DiveFilterState filter,
   }) {
-    final diverFilter = diverId != null ? 'AND diver_id = ?' : '';
+    final diverFilter = diverId != null ? 'AND dives.diver_id = ?' : '';
     final df = _diveFilter(filter, alias: 'dives');
+    // Each dive bins on the scale for its water type, its own or its
+    // site's (issue #5212), so the site is joined; columns are qualified
+    // because dive_sites shares id and diver_id.
     return (
       sql:
           '''
-        SELECT id, CASE
-          ${VisibilityBandSql.whenBranches('')}
-          ELSE 'legacy_' || visibility
+        SELECT dives.id AS id, CASE
+          ${VisibilityBandSql.whenBranches('dives.', waterType: VisibilityBandSql.waterTypeExpr('dives', 'vis_site'))}
+          ELSE 'legacy_' || dives.visibility
         END AS bucket
         FROM dives
+        LEFT JOIN dive_sites vis_site ON vis_site.id = dives.site_id
         WHERE (
-          visibility_meters IS NOT NULL
-          OR visibility_min_meters IS NOT NULL
-          OR visibility_max_meters IS NOT NULL
-          OR (visibility IS NOT NULL AND visibility != '')
+          dives.visibility_meters IS NOT NULL
+          OR dives.visibility_min_meters IS NOT NULL
+          OR dives.visibility_max_meters IS NOT NULL
+          OR (dives.visibility IS NOT NULL AND dives.visibility != '')
         ) $diverFilter ${df.clause}
       ''',
       // Threshold variables come first: they appear before the diver and
       // filter placeholders, and Drift binds positionally.
-      params: [...VisibilityBandSql.params(scale), ?diverId, ...df.params],
+      params: [...VisibilityBandSql.params(scales), ?diverId, ...df.params],
     );
   }
 
   /// The dives counted under [bucket] of the visibility chart: a key
   /// `getVisibilityDistribution` emitted.
   Future<List<String>> getVisibilityDiveIds({
-    required VisibilityScale scale,
+    required VisibilityScales scales,
     required String bucket,
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
   }) {
     final perDive = _visibilityBucketQuery(
-      scale: scale,
+      scales: scales,
       diverId: diverId,
       filter: filter,
     );

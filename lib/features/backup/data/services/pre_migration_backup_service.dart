@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/live_database_copier.dart';
@@ -29,7 +30,10 @@ class PreMigrationBackupService {
   final String? Function()? _databaseKeyHexProvider;
   final DateTime Function() _clock;
   final String Function() _idGenerator;
-  final _log = LoggerService.forClass(PreMigrationBackupService);
+  final _log = LoggerService.forClass(
+    PreMigrationBackupService,
+    category: LogCategory.backup,
+  );
 
   PreMigrationBackupService({
     required AsyncPathResolver livePathProvider,

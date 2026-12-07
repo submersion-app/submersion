@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/backup/data/services/browser_backup_download.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -32,7 +33,10 @@ class BackupDownloadTile extends ConsumerStatefulWidget {
 }
 
 class _BackupDownloadTileState extends ConsumerState<BackupDownloadTile> {
-  static const _log = LoggerService('BackupDownload');
+  static const _log = LoggerService(
+    'BackupDownload',
+    category: LogCategory.backup,
+  );
   bool _busy = false;
 
   Future<void> _download() async {

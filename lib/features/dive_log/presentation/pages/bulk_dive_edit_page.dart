@@ -17,6 +17,8 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_water_types.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
@@ -95,6 +97,7 @@ import 'package:submersion/shared/widgets/forms/form_overline.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/shared/widgets/forms/form_section.dart';
 import 'package:submersion/shared/widgets/forms/responsive_form_columns.dart';
+import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_visibility_scale.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
 import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
 import 'package:submersion/features/dive_log/presentation/providers/bulk_dive_edit_provider.dart';
@@ -213,6 +216,11 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   EntryMethod? _exitMethod;
   WaterType? _waterType;
 
+  /// Each selected dive's own water type and its site's (issue #5212), so
+  /// the Visibility row can tell whether a band reads the same on every
+  /// dive. Null until loaded, which claims no single scale.
+  Map<String, DiveWaterTypes>? _selectionWaterTypes;
+
   final _swellHeightController = TextEditingController();
 
   /// Precise visibility, entered in the diver's depth unit and converted to
@@ -300,6 +308,11 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
     _tanks = [];
     _suppressDirty = false;
     logFailure(_loadBulkMembers(), _BulkDiveEditPageState, 'load bulk members');
+    logFailure(
+      _loadSelectionWaterTypes(),
+      _BulkDiveEditPageState,
+      'load selection water types',
+    );
 
     for (final controller in [
       _notesController,
@@ -318,6 +331,12 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
     ]) {
       controller.addListener(_markDirty);
     }
+  }
+
+  Future<void> _loadSelectionWaterTypes() async {
+    final waterTypes = await readDiveWaterTypesFor(widget.diveIds);
+    if (!mounted) return;
+    _update(() => _selectionWaterTypes = waterTypes);
   }
 
   Future<void> _loadDefaultPreset() async {

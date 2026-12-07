@@ -81,7 +81,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // columns.
     await _assertDiveComputerAutoDownloadDisabledColumn();
 
-    // v424: dive_computers' sidemount stand-in setting (issue #5484), for the
+    // v425: dive_computers' sidemount stand-in setting (issue #5484), for the
     // same reason.
     await _assertDiveComputerStandInColumns();
 

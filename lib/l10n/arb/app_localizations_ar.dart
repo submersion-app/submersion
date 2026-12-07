@@ -16062,6 +16062,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_logCategory_media => 'الوسائط';
 
   @override
+  String get enum_logCategory_backup => 'النسخ الاحتياطي';
+
+  @override
   String get enum_visibility_excellent => 'ممتازة (>30m / >100ft)';
 
   @override
@@ -30582,6 +30585,38 @@ class AppLocalizationsAr extends AppLocalizations {
       'رؤية متوسطة بدءًا من';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'مقياس الرؤية للمياه العذبة';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'مقياس الرؤية للمياه المالحة قليلاً';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'مياه عذبة: رؤية ممتازة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'مياه عذبة: رؤية جيدة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'مياه عذبة: رؤية متوسطة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'مياه مالحة قليلاً: رؤية ممتازة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'مياه مالحة قليلاً: رؤية جيدة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'مياه مالحة قليلاً: رؤية متوسطة بدءًا من';
+
+  @override
   String get settings_conflict_field_volume => 'الحجم';
 
   @override
@@ -32035,6 +32070,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'سيؤدي هذا إلى تنزيل $size والاحتفاظ به على هذا الجهاز. قد يقوم Windows أيضًا بتنزيل محرك لبطاقة الرسومات أو وحدة NPU من Microsoft. يمكنك إزالة النموذج في أي وقت.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'تعذّر الوصول إلى خادم التنزيل. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -49896,6 +49935,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_visibilityScale_customUnset => 'حدّد مسافاتك الخاصة';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'مثل المياه المالحة';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'حسب نوع المياه';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'يستخدم مقياس المياه المالحة';
+
+  @override
+  String get settings_visibilityScales_title => 'مقاييس الرؤية';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'يُصنَّف كل غوص وفق مقياس نوع مياهه. تستخدم الغطسات التي لا نوع مياه لها مقياس المياه المالحة.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'أدخل لكل تصنيف أقصر مسافة لا تزال تُحتسب ضمنه.';
 
@@ -58458,6 +58513,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'لا توجد إدخالات سجل تطابق عوامل التصفية الحالية';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'يتم الاحتفاظ بالتحذيرات والأخطاء ونشاط النسخ الاحتياطي والوسائط فقط. فعّل وضع التصحيح للاحتفاظ بكل شيء من الآن فصاعدًا.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'تفعيل';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -72703,6 +72765,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'أدخل $max غطسة أو أقل';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'الطقس في موقع الغوص الجديد؟';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'تحتوي هذه الغطسة على بيانات طقس بالفعل. هل تريد استبدالها بالطقس في $site؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'الاحتفاظ';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'استبدال';
 
   @override
   String get settings_conflict_field_linked => 'مرتبط';

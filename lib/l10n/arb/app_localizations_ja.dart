@@ -15220,6 +15220,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_logCategory_media => 'メディア';
 
   @override
+  String get enum_logCategory_backup => 'バックアップ';
+
+  @override
   String get enum_visibility_excellent => '非常に良い（>30m / >100ft）';
 
   @override
@@ -28854,6 +28857,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_visibilityScaleModerateM => '透明度「普通」の基準';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset => '淡水の透明度の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      '汽水の透明度の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      '淡水：透明度「非常に良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      '淡水：透明度「良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      '淡水：透明度「普通」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      '汽水：透明度「非常に良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      '汽水：透明度「良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      '汽水：透明度「普通」の基準';
+
+  @override
   String get settings_conflict_field_volume => '容量';
 
   @override
@@ -30251,6 +30285,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return '$sizeをダウンロードしてこのデバイスに保存します。Windowsでは、グラフィックカードまたはNPU用のエンジンがMicrosoftから追加でダウンロードされる場合があります。モデルはいつでも削除できます。';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'ダウンロードサーバーに接続できませんでした。接続を確認してもう一度お試しください。';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -47028,6 +47066,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_visibilityScale_customUnset => '距離を自分で設定';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => '海水と同じ';
+
+  @override
+  String get settings_visibilityScale_perWaterType => '水域別';
+
+  @override
+  String get settings_visibilityScale_usesSalt => '海水の基準を使用';
+
+  @override
+  String get settings_visibilityScales_title => '水域ごとの透明度の基準';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      '各ダイブは水域の種類に応じた基準で評価されます。水域が未設定のダイブは海水の基準を使います。';
+
+  @override
   String get settings_visibilityScale_customHelp => '各ラベルに該当する最短の距離を入力してください。';
 
   @override
@@ -55207,6 +55261,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_debugLog_empty => '現在のフィルターに一致するログはありません';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      '警告、エラー、バックアップとメディアのアクティビティのみが保存されます。デバッグモードをオンにすると、今後はすべて保存されます。';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'オンにする';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -68567,6 +68628,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '$maxダイブ以下で入力してください';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'このダイブにはすでに天気データがあります。$siteの天気に置き換えますか？気温と地表気圧はそのまま残ります。';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => '保持';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => '置き換え';
 
   @override
   String get settings_conflict_field_linked => 'リンク';

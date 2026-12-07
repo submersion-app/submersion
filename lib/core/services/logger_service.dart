@@ -64,9 +64,11 @@ class LoggerService {
   /// Categories whose breadcrumbs are worth having in a user's exported log
   /// even when verbose logging is off. A category floor can only admit more
   /// than the global floor, never less: a support report needs the media
-  /// resolver and transfer worker lines, which are logged at info.
+  /// resolver and transfer worker lines, which are logged at info, and a
+  /// diver checking that a backup ran needs its start and finish (#5462).
   static const Map<LogCategory, LogLevel> _categoryFileFloors = {
     LogCategory.media: LogLevel.info,
+    LogCategory.backup: LogLevel.info,
   };
 
   /// Set or clear the file logging backend.

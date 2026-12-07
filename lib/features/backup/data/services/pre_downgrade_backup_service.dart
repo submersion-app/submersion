@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/live_database_copier.dart';
@@ -45,7 +46,10 @@ class PreDowngradeBackupService {
   /// Reads the size of the copy on disk. Injectable so a test can drive the
   /// stat failure below, which no real filesystem offers on demand.
   final Future<int> Function(String path) _sizeReader;
-  final _log = LoggerService.forClass(PreDowngradeBackupService);
+  final _log = LoggerService.forClass(
+    PreDowngradeBackupService,
+    category: LogCategory.backup,
+  );
 
   PreDowngradeBackupService({
     required AsyncPathResolver livePathProvider,

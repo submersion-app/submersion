@@ -127,7 +127,7 @@ cylinders through the code that reads them today.
 
 Stored on the computer record, so it syncs between devices and belongs to that
 computer for every diver who uses it. Three new columns on `dive_computers`
-(one schema rung, v424 at the time of writing; renumber if main moves):
+(one schema rung, v425 after main took 422 to 424; renumber if main moves):
 
 | Column | Type | Meaning |
 | --- | --- | --- |

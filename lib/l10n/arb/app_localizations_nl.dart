@@ -15700,6 +15700,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_logCategory_media => 'Media';
 
   @override
+  String get enum_logCategory_backup => 'Back-up';
+
+  @override
   String get enum_visibility_excellent => 'Uitstekend (>30m / >100ft)';
 
   @override
@@ -30015,6 +30018,38 @@ class AppLocalizationsNl extends AppLocalizations {
       'Matig zicht vanaf';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Zichtschaal zoet water';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Zichtschaal brak water';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Zoet water: Uitstekend zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Zoet water: Goed zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Zoet water: Matig zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brak water: Uitstekend zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brak water: Goed zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brak water: Matig zicht vanaf';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -31447,6 +31482,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'Hiermee wordt $size gedownload en op dit apparaat bewaard. Windows kan ook een engine voor je videokaart of NPU van Microsoft downloaden. Je kunt het model op elk moment verwijderen.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'De downloadserver is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -48828,6 +48867,23 @@ class AppLocalizationsNl extends AppLocalizations {
       'Stel je eigen afstanden in';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'Zelfde als zout water';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Per watertype';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Gebruikt de schaal voor zout water';
+
+  @override
+  String get settings_visibilityScales_title => 'Zichtschalen';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Elke duik wordt beoordeeld op de schaal van zijn watertype. Duiken zonder watertype gebruiken de schaal voor zout water.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Voer per niveau de kortste afstand in die nog meetelt.';
 
@@ -57209,6 +57265,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Geen logregels komen overeen met de huidige filters';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Alleen waarschuwingen, fouten en back-up- en media-activiteit worden bewaard. Zet de debugmodus aan om vanaf nu alles te bewaren.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Aanzetten';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -71105,6 +71168,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Voer $max duiken of minder in';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Weer voor de nieuwe duikstek?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Deze duik heeft al weergegevens. Vervangen door het weer bij $site? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Behouden';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Vervangen';
 
   @override
   String get settings_conflict_field_linked => 'Gekoppeld';

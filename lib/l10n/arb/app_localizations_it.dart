@@ -15796,6 +15796,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_logCategory_media => 'Media';
 
   @override
+  String get enum_logCategory_backup => 'Backup';
+
+  @override
   String get enum_visibility_excellent => 'Eccellente (>30m / >100ft)';
 
   @override
@@ -30213,6 +30216,38 @@ class AppLocalizationsIt extends AppLocalizations {
       'Visibilità moderata da';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Scala di visibilità in acqua dolce';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Scala di visibilità in acqua salmastra';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Acqua dolce: Visibilità eccellente da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Acqua dolce: Visibilità buona da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Acqua dolce: Visibilità moderata da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Acqua salmastra: Visibilità eccellente da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Acqua salmastra: Visibilità buona da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Acqua salmastra: Visibilità moderata da';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -31654,6 +31689,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'Verranno scaricati $size e conservati su questo dispositivo. Windows potrebbe anche scaricare da Microsoft un motore per la tua scheda grafica o NPU. Puoi rimuovere il modello in qualsiasi momento.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'Impossibile raggiungere il server di download. Controlla la connessione e riprova.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -49144,6 +49183,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_visibilityScale_customUnset => 'Imposta le tue distanze';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'Come l\'acqua salata';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Per tipo di acqua';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Usa la scala dell\'acqua salata';
+
+  @override
+  String get settings_visibilityScales_title => 'Scale di visibilità';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Ogni immersione è valutata sulla scala del suo tipo di acqua. Le immersioni senza tipo di acqua usano la scala dell\'acqua salata.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Inserisci la distanza più breve che conta ancora per ogni livello.';
 
@@ -57566,6 +57622,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Nessuna voce di log corrisponde ai filtri attuali';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Vengono conservati solo avvisi, errori e attività di backup e media. Attiva la modalità debug per conservare tutto da ora in poi.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Attiva';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -71532,6 +71595,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Inserisci al massimo $max immersioni';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Questa immersione ha già dei dati meteo. Sostituirli con il meteo di $site? Temperatura dell\'aria e pressione in superficie vengono mantenute.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Mantieni';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Sostituisci';
 
   @override
   String get settings_conflict_field_linked => 'Collegato';

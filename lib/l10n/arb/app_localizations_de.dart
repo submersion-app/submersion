@@ -15787,6 +15787,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_logCategory_media => 'Medien';
 
   @override
+  String get enum_logCategory_backup => 'Sicherung';
+
+  @override
   String get enum_visibility_excellent => 'Ausgezeichnet (>30m / >100ft)';
 
   @override
@@ -30139,6 +30142,38 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mäßige Sicht ab';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Sichtweiten-Skala Süßwasser';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Sichtweiten-Skala Brackwasser';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Süßwasser: Ausgezeichnete Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Süßwasser: Gute Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Süßwasser: Mäßige Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brackwasser: Ausgezeichnete Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brackwasser: Gute Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brackwasser: Mäßige Sicht ab';
+
+  @override
   String get settings_conflict_field_volume => 'Volumen';
 
   @override
@@ -31575,6 +31610,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'Dabei werden $size heruntergeladen und auf diesem Gerät gespeichert. Windows lädt eventuell zusätzlich eine Engine für deine Grafikkarte oder NPU von Microsoft herunter. Du kannst das Modell jederzeit entfernen.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'Der Download-Server war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -49043,6 +49082,23 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eigene Entfernungen festlegen';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'Wie Salzwasser';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Je nach Gewässertyp';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Verwendet die Salzwasser-Skala';
+
+  @override
+  String get settings_visibilityScales_title => 'Sichtweiten-Skalen';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Jeder Tauchgang wird nach der Skala seines Gewässertyps eingestuft. Tauchgänge ohne Gewässertyp verwenden die Salzwasser-Skala.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Gib für jede Stufe die kürzeste Entfernung ein, die noch dazu zählt.';
 
@@ -57434,6 +57490,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Keine Protokolleinträge entsprechen den aktuellen Filtern';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Nur Warnungen, Fehler sowie Sicherungs- und Medienaktivität werden gespeichert. Aktiviere den Debug-Modus, um ab jetzt alles zu speichern.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Aktivieren';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -71384,6 +71447,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Höchstens $max Tauchgänge eingeben';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Wetter für den neuen Tauchplatz?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Dieser Tauchgang hat bereits Wetterdaten. Durch das Wetter bei $site ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Behalten';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Ersetzen';
 
   @override
   String get settings_conflict_field_linked => 'Verknüpft';

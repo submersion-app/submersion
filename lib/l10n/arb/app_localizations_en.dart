@@ -15566,6 +15566,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_logCategory_media => 'Media';
 
   @override
+  String get enum_logCategory_backup => 'Backup';
+
+  @override
   String get enum_visibility_excellent => 'Excellent (>30m / >100ft)';
 
   @override
@@ -29702,6 +29705,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Moderate visibility from';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Fresh water visibility scale';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Brackish water visibility scale';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Fresh water: Excellent visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Fresh water: Good visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Fresh water: Moderate visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brackish water: Excellent visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brackish water: Good visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brackish water: Moderate visibility from';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -31128,6 +31163,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'This downloads $size and keeps it on this device. Windows may also download an engine for your graphics card or NPU from Microsoft. You can remove the model at any time.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'Could not reach the download server. Check your connection and try again.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -48351,6 +48390,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_visibilityScale_customUnset => 'Set your own distances';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'Same as salt';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Per water type';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'Uses the salt water scale';
+
+  @override
+  String get settings_visibilityScales_title => 'Visibility scales';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Enter the shortest distance that still counts for each label.';
 
@@ -56699,6 +56754,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'No log entries match the current filters';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Turn on';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -70449,6 +70511,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Enter $max dives or fewer';
   }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Weather for the new site?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'This dive already has weather data. Replace it with the weather at $site? Air temperature and surface pressure are kept.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Keep';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Replace';
 
   @override
   String get settings_conflict_field_linked => 'Linked';

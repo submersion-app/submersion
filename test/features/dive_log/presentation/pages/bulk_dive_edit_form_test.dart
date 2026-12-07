@@ -19,6 +19,7 @@ import 'package:submersion/shared/bulk_edit/bulk_membership_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_tank_specs_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_editor.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
@@ -28,6 +29,7 @@ import 'package:submersion/features/tank_presets/presentation/providers/tank_pre
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/role_sheet.dart';
@@ -344,6 +346,77 @@ void main() {
         container.read(visibilityInputModeProvider),
         VisibilityInputMode.range,
       );
+    });
+
+    testWidgets('a band picked across lake and sea dives names only the band '
+        'and saves each its own range (issue #5212)', (tester) async {
+      final lake = await repository.createDive(
+        createTestDiveWithBottomTime().copyWith(
+          id: 'vis-lake',
+          waterType: WaterType.fresh,
+        ),
+      );
+      final sea = await repository.createDive(
+        createTestDiveWithBottomTime().copyWith(
+          id: 'vis-sea',
+          waterType: WaterType.salt,
+        ),
+      );
+      final overrides = await getBaseOverrides(
+        settingsNotifier: MockSettingsNotifier(
+          const AppSettings(
+            visibilityScaleFreshPreset: VisibilityScalePreset.coldWater,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: buildOverrides(overrides).cast(),
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: BulkDiveEditPage(
+                diveIds: [lake.id, sea.id],
+                embedded: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final gate = find.ancestor(
+        of: find.text('Visibility'),
+        matching: find.byType(BulkFieldGate),
+      );
+      await tester.ensureVisible(gate);
+      await tester.tap(
+        find.descendant(of: gate, matching: find.byType(Checkbox)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: gate, matching: find.text('Range')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await tester.pumpAndSettle();
+
+      // No one range fits both dives, so none is shown.
+      expect(find.textContaining('15-30'), findsNothing);
+      expect(find.textContaining('6-12'), findsNothing);
+
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      final lakeAfter = (await repository.getDiveById(lake.id))!;
+      expect(lakeAfter.visibilityMinMeters, 6);
+      expect(lakeAfter.visibilityMaxMeters, 12);
+      final seaAfter = (await repository.getDiveById(sea.id))!;
+      expect(seaAfter.visibilityMinMeters, 15);
+      expect(seaAfter.visibilityMaxMeters, 30);
     });
 
     Future<Course> insertCourse() async {
