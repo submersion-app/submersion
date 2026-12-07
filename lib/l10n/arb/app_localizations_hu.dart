@@ -62022,6 +62022,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Nyomásgörbe áthelyezése';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Oldalpalack-pár létrehozása';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Oldalpalack-pár';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'A valódi gáz ebben van';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Bal palack';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Alkalmaz';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'A mért értékek mentéskor kerülnek át az új palackjaikhoz.';
 

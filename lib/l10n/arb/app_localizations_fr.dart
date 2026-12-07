@@ -62497,6 +62497,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Réattribuer la courbe de pression';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Créer une paire sidemount';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Paire sidemount';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Le vrai gaz est dans';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Bloc gauche';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Appliquer';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'Les relevés passent à leurs nouveaux blocs à l\'enregistrement.';
 

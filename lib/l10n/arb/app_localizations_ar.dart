@@ -63345,6 +63345,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'إعادة تعيين سلسلة الضغط';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'إنشاء زوج حمل جانبي';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'زوج الحمل الجانبي';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'الغاز الحقيقي في';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'الأسطوانة اليسرى';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'تطبيق';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'تنتقل القراءات إلى أسطواناتها الجديدة عند الحفظ.';
 

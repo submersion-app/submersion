@@ -97182,6 +97182,36 @@ abstract class AppLocalizations {
   /// **'Reassign pressure series'**
   String get diveLog_tank_reassignSeries;
 
+  /// No description provided for @diveLog_tank_makeSidemountPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sidemount pair'**
+  String get diveLog_tank_makeSidemountPair;
+
+  /// No description provided for @diveLog_tank_sidemountSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidemount pair'**
+  String get diveLog_tank_sidemountSheetTitle;
+
+  /// No description provided for @diveLog_tank_sidemountRealGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Real gas is in'**
+  String get diveLog_tank_sidemountRealGas;
+
+  /// No description provided for @diveLog_tank_sidemountLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left cylinder'**
+  String get diveLog_tank_sidemountLeft;
+
+  /// No description provided for @diveLog_tank_sidemountApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get diveLog_tank_sidemountApply;
+
   /// Under the Reassign pressure series button on the open Cylinders card, while an exchange of recorded pressure readings is held until the diver saves the editing sitting.
   ///
   /// In en, this message translates to:

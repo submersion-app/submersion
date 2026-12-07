@@ -61991,6 +61991,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Drukreeks opnieuw toewijzen';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Sidemount-paar maken';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Sidemount-paar';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Het echte gas zit in';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Linker fles';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Toepassen';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'De metingen gaan bij het opslaan naar hun nieuwe flessen.';
 

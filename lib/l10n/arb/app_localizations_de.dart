@@ -62245,6 +62245,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Druckverlauf neu zuordnen';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Sidemount-Paar bilden';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Sidemount-Paar';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Echtes Gas ist in';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Linke Flasche';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Übernehmen';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'Die Messwerte wechseln beim Speichern zu ihren neuen Flaschen.';
 

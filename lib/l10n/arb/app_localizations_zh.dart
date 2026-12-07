@@ -58471,6 +58471,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tank_reassignSeries => '重新分配压力曲线';
 
   @override
+  String get diveLog_tank_makeSidemountPair => '设为侧挂气瓶组';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => '侧挂气瓶组';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => '真实气体所在气瓶';
+
+  @override
+  String get diveLog_tank_sidemountLeft => '左侧气瓶';
+
+  @override
+  String get diveLog_tank_sidemountApply => '应用';
+
+  @override
   String get diveLog_tank_reassignPending => '保存时，读数会移到新的气瓶。';
 
   @override

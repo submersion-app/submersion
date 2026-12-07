@@ -62379,6 +62379,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Riassegna serie di pressione';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Crea coppia sidemount';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Coppia sidemount';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Il gas reale è in';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Bombola sinistra';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Applica';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'Le letture passano alle nuove bombole quando salvi.';
 

@@ -61056,6 +61056,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'שיוך מחדש של סדרת הלחץ';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'צור זוג סיידמאונט';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'זוג סיידמאונט';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'הגז האמיתי נמצא ב';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'המכל השמאלי';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'החל';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'הקריאות יעברו לבלונים החדשים שלהן בעת השמירה.';
 

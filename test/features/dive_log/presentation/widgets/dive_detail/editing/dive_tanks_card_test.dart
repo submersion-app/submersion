@@ -665,6 +665,91 @@ void main() {
     });
   });
 
+  // Issue #5484: a computer with no sidemount mode logged the pair as Air
+  // and a stand-in EAN22.
+  group('make sidemount pair', () {
+    const pairKey = ValueKey('make_sidemount_pair');
+    const air = DiveTank(
+      id: 'a',
+      startPressure: 200,
+      endPressure: 95,
+      gasMix: GasMix(o2: 21),
+    );
+    const standIn = DiveTank(
+      id: 'b',
+      startPressure: 200,
+      endPressure: 100,
+      gasMix: GasMix(o2: 22),
+      order: 1,
+    );
+    final hud = oc.copyWith(tanks: const [air, standIn]);
+
+    testWidgets('a close pair offers the action and Apply makes the pair', (
+      tester,
+    ) async {
+      final c = await pumpEditor(tester, hud);
+
+      await tester.ensureVisible(find.byKey(pairKey));
+      await tester.tap(find.byKey(pairKey));
+      await tester.pumpAndSettle();
+      expect(find.text(l.diveLog_tank_sidemountSheetTitle), findsOneWidget);
+      await tester.tap(find.text(l.diveLog_tank_sidemountApply));
+      await tester.pumpAndSettle();
+
+      final tanks = c.session!.valueOf(diveTanksField);
+      expect(tanks.map((t) => (t.gasMix.o2, t.role)), [
+        (21.0, TankRole.sidemountLeft),
+        (21.0, TankRole.sidemountRight),
+      ]);
+      expect(c.session!.changedCardIds, {'tanks'});
+    });
+
+    testWidgets('choosing Cylinder 2 as the real gas copies its mix', (
+      tester,
+    ) async {
+      final c = await pumpEditor(tester, hud);
+
+      await tester.ensureVisible(find.byKey(pairKey));
+      await tester.tap(find.byKey(pairKey));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('sidemount_real_gas')),
+          matching: find.text(l.diveLog_edit_tankCard_title(2)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.diveLog_tank_sidemountApply));
+      await tester.pumpAndSettle();
+
+      final tanks = c.session!.valueOf(diveTanksField);
+      expect(tanks.map((t) => t.gasMix.o2), [22.0, 22.0]);
+    });
+
+    testWidgets('a real deco gas offers no action', (tester) async {
+      await pumpEditor(tester, twoGas);
+
+      expect(find.byKey(pairKey), findsNothing);
+    });
+
+    testWidgets('a pair already made offers no action', (tester) async {
+      await pumpEditor(
+        tester,
+        oc.copyWith(
+          tanks: [
+            air.copyWith(role: TankRole.sidemountLeft),
+            standIn.copyWith(
+              gasMix: const GasMix(o2: 21),
+              role: TankRole.sidemountRight,
+            ),
+          ],
+        ),
+      );
+
+      expect(find.byKey(pairKey), findsNothing);
+    });
+  });
+
   testWidgets('a scan in flight delays Save until it lands', (tester) async {
     final c = await pumpEditor(tester, oc);
     final scan = Completer<void>();

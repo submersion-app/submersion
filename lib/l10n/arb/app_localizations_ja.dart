@@ -59761,6 +59761,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tank_reassignSeries => '圧力データを割り当て直す';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'サイドマウントのペアにする';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'サイドマウントのペア';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => '実際のガスのタンク';
+
+  @override
+  String get diveLog_tank_sidemountLeft => '左のタンク';
+
+  @override
+  String get diveLog_tank_sidemountApply => '適用';
+
+  @override
   String get diveLog_tank_reassignPending => '保存すると、測定値は新しいタンクに移動します。';
 
   @override

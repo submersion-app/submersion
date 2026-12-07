@@ -37227,6 +37227,11 @@
   },
   "diveLog_tank_assignTransmitter": "Assign transmitter",
   "diveLog_tank_reassignSeries": "Reassign pressure series",
+  "diveLog_tank_makeSidemountPair": "Make sidemount pair",
+  "diveLog_tank_sidemountSheetTitle": "Sidemount pair",
+  "diveLog_tank_sidemountRealGas": "Real gas is in",
+  "diveLog_tank_sidemountLeft": "Left cylinder",
+  "diveLog_tank_sidemountApply": "Apply",
   "diveLog_tank_reassignPending": "The readings move to their new cylinders when you save.",
   "@diveLog_tank_reassignPending": {
     "description": "Under the Reassign pressure series button on the open Cylinders card, while an exchange of recorded pressure readings is held until the diver saves the editing sitting."
