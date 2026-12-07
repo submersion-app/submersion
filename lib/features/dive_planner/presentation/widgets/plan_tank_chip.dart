@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/remeasured_on_font_change.dart';
 
 /// One cylinder of a dive plan as a chip: its name, role glyph, gas,
 /// pressure and size, and a MOD set by hand (issue #3567). Tapping it edits
@@ -118,15 +119,19 @@ class PlanTankChip extends StatelessWidget {
       ],
     );
 
+    // Re-measured when a font arrives late, or the label overflows its chip
+    // (issue #5473).
+    final freshLabel = RemeasuredOnFontChange(child: label);
+
     return Semantics(
       label: tankLabel,
       child: onEdit == null
           // Read-only, as on a logged dive: a plain chip, which does not grey
           // itself out as an input chip with nothing to do would.
-          ? Chip(avatar: avatar, label: label)
+          ? Chip(avatar: avatar, label: freshLabel)
           : InputChip(
               avatar: avatar,
-              label: label,
+              label: freshLabel,
               onPressed: onEdit,
               deleteIcon: onDelete != null
                   ? const Icon(Icons.close, size: 18)
