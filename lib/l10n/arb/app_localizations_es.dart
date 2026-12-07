@@ -71979,4 +71979,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'Este transmisor está en botellas de tus configuraciones. Las descargas lo configuran según la configuración que encaja con la inmersión, no según los datos de abajo.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Elige una configuración de botellas';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que sus botellas quedaron como las informó el ordenador de buceo. Abre las botellas de una inmersión y usa Aplicar configuración.';
 }

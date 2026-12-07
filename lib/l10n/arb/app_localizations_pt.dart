@@ -71911,4 +71911,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'Este transmissor está em cilindros das suas configurações. As transferências configuram-no a partir da configuração que corresponde ao mergulho, e não a partir dos dados abaixo.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Escolha uma configuração de cilindros';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso os cilindros ficaram como o computador de mergulho os indicou. Abra os cilindros de um mergulho e use Aplicar configuração.';
 }

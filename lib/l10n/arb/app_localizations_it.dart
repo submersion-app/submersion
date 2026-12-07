@@ -71945,4 +71945,12 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'Questo trasmettitore è su bombole delle tue configurazioni. I download lo impostano dalla configurazione adatta all\'immersione, non dalle impostazioni qui sotto.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Scegli una configurazione delle bombole';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi le loro bombole sono rimaste come le ha riportate il computer subacqueo. Apri le bombole di un\'immersione e usa Applica configurazione.';
 }

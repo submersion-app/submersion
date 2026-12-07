@@ -71514,4 +71514,12 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'Deze zender zit op flessen in je configuraties. Downloads stellen hem in volgens de configuratie die bij de duik past, niet volgens de instellingen hieronder.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Kies een flesconfiguratie';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus hun flessen bleven zoals de duikcomputer ze meldde. Open de flessen van een duik en gebruik Configuratie toepassen.';
 }

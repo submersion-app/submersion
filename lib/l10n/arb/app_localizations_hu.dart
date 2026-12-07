@@ -71500,4 +71500,12 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'Ez a jeladó a konfigurációid palackjain van. A letöltések a merüléshez illő konfiguráció szerint állítják be, nem az alábbi beállítások szerint.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Válassz palackkonfigurációt';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért a palackjaik úgy maradtak, ahogy a búvárkomputer jelentette őket. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
 }

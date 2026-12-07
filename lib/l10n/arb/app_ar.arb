@@ -20672,5 +20672,7 @@
   "cylinderConfigs_transmitterNone": "لا شيء",
   "cylinderConfigs_transmitterHelp": "التنزيلات التي تبلغ عن أجهزة الإرسال الخاصة بهذا الإعداد تمامًا تمنح أسطوانة جهاز الإرسال هذا دورها وتسميتها وحجمها.",
   "transmitters_onConfiguration": "معدّ عبر إعدادات الأسطوانات",
-  "transmitters_field_onConfiguration": "جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه."
+  "transmitters_field_onConfiguration": "جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "اختر إعداد الأسطوانات",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك بقيت أسطواناتها كما أبلغ عنها حاسوب الغوص. افتح أسطوانات الغطسة واستخدم تطبيق إعداد."
 }

@@ -1107,6 +1107,9 @@ class DiveComputerAdapter
     final unmatched = _importService.unmatchedTransmitterSerials;
     final needingSetup = await _registerTransmitters(unmatched, writtenDives);
     final needsSetupDives = _divesCarrying(needingSetup, writtenDives);
+    final noConfigurationDives = _importService.countFittingNoConfiguration(
+      writtenDives,
+    );
     // A fill skips the import service, so its own outcome says whether it
     // kept a role read off a transmitter's name.
     final nameRoleDives =
@@ -1152,6 +1155,11 @@ class DiveComputerAdapter
           ImportNotice(
             kind: ImportNoticeKind.transmitterNameRoles,
             count: nameRoleDives,
+          ),
+        if (noConfigurationDives > 0)
+          ImportNotice(
+            kind: ImportNoticeKind.noConfigurationFits,
+            count: noConfigurationDives,
           ),
         ?numberConflict,
       ],

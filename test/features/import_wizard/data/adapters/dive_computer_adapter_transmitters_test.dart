@@ -156,4 +156,30 @@ void main() {
     );
     expect(registrar.calls.single.$1, ['555']);
   });
+
+  // Issue #5323: nothing is guessed for a dive whose transmitters fit no
+  // cylinder configuration, or several, so the summary asks the diver.
+  test('a dive no configuration fits raises its own notice', () async {
+    final dives = [dive('a', '555', 1), dive('b', '555', 2)];
+    adapter.setDownloadedDives(dives);
+    final bundle = await adapter.buildBundle();
+    when(importService.unmatchedTransmitterSerials).thenReturn(const []);
+    for (final (i, d) in dives.indexed) {
+      when(
+        importService.importSingleDiveAsNew(
+          d,
+          computerId: computer.id,
+          diverId: diverId,
+        ),
+      ).thenAnswer((_) async => 'new-$i');
+    }
+    when(importService.countFittingNoConfiguration(any)).thenReturn(1);
+
+    final result = await adapter.performImport(bundle, {
+      ImportEntityType.dives: {0, 1},
+    }, const {});
+
+    final byKind = {for (final n in result.notices) n.kind: n.count};
+    expect(byKind[ImportNoticeKind.noConfigurationFits], 1);
+  });
 }

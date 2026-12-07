@@ -70854,4 +70854,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Pick a cylinder configuration';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so their cylinders were left as the dive computer reported them. Open a dive\'s cylinders and use Apply configuration.';
 }

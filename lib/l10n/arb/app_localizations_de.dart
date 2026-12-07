@@ -71796,4 +71796,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'Dieser Sender sitzt auf Flaschen in deinen Konfigurationen. Downloads richten ihn nach der Konfiguration ein, zu der der Tauchgang passt, nicht nach den Angaben unten.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Flaschenkonfiguration wählen';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher blieben ihre Flaschen so, wie der Tauchcomputer sie gemeldet hat. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
 }

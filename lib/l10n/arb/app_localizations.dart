@@ -111755,6 +111755,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.'**
   String get transmitters_field_onConfiguration;
+
+  /// Import summary: title of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a cylinder configuration'**
+  String get universalImport_summary_noticeNoConfigurationFitsTitle;
+
+  /// Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name
+  ///
+  /// In en, this message translates to:
+  /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so their cylinders were left as the dive computer reported them. Open a dive\'s cylinders and use Apply configuration.'**
+  String get universalImport_summary_noticeNoConfigurationFitsBody;
 }
 
 class _AppLocalizationsDelegate

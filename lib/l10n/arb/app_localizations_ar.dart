@@ -73115,4 +73115,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'اختر إعداد الأسطوانات';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك بقيت أسطواناتها كما أبلغ عنها حاسوب الغوص. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.';
 }

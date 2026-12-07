@@ -70471,4 +70471,12 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'משדר זה נמצא על בלונים בתצורות שלך. הורדות מגדירות אותו לפי התצורה שמתאימה לצלילה, ולא לפי ההגדרות שלמטה.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'בחר תצורת בלונים';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן הבלונים נשארו כפי שמחשב הצלילה דיווח עליהם. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה.';
 }

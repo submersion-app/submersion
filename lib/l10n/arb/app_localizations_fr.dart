@@ -72079,4 +72079,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       'Cet émetteur est sur des blocs de vos configurations. Les téléchargements le configurent d\'après la configuration qui correspond à la plongée, et non d\'après les réglages ci-dessous.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Choisissez une configuration de blocs';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Leurs blocs sont donc restés tels que l\'ordinateur de plongée les a signalés. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
 }

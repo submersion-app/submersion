@@ -41488,5 +41488,9 @@
   "transmitters_onConfiguration": "Set up by cylinder configurations",
   "@transmitters_onConfiguration": {"description": "Transmitters list and the transmitter section: shown in place of the cylinder setup when a cylinder configuration names this transmitter"},
   "transmitters_field_onConfiguration": "This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.",
-  "@transmitters_field_onConfiguration": {"description": "Transmitter key editor: note above the setup fields when a cylinder configuration names this transmitter"}
+  "@transmitters_field_onConfiguration": {"description": "Transmitter key editor: note above the setup fields when a cylinder configuration names this transmitter"},
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Pick a cylinder configuration",
+  "@universalImport_summary_noticeNoConfigurationFitsTitle": {"description": "Import summary: title of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one"},
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Some dives' transmitters fit no cylinder configuration, or fit more than one, so their cylinders were left as the dive computer reported them. Open a dive's cylinders and use Apply configuration.",
+  "@universalImport_summary_noticeNoConfigurationFitsBody": {"description": "Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name"}
 }

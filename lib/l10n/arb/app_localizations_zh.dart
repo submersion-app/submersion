@@ -67422,4 +67422,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get transmitters_field_onConfiguration =>
       '此发射器位于你的配置中的气瓶上。下载时会按与潜水相符的配置来设置它，而不是按下方的设置。';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      '请选择气瓶配置';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此其气瓶保持潜水电脑记录的样子。打开潜水的气瓶，使用“应用配置”。';
 }

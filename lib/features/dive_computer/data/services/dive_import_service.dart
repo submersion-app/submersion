@@ -309,6 +309,7 @@ class DiveImportService {
   final ImportTripResolver? _tripForImports;
   final StandInStoredFix? _standInStoredFix;
   final Set<String> _unmatchedSerials = {};
+  final Set<DownloadedDive> _noConfigurationFits = Set.identity();
   static final _log = LoggerService.forClass(DiveImportService);
 
   DiveImportService({
@@ -340,8 +341,18 @@ class DiveImportService {
   List<String> get unmatchedTransmitterSerials =>
       _unmatchedSerials.toList()..sort();
 
+  /// How many of [dives], imported through this service since the last
+  /// reset, carry transmitters placed on cylinder configurations none of
+  /// which fits the dive, or more than one (issue #5323): nothing set their
+  /// cylinders up, so the wizard asks the diver to pick one.
+  int countFittingNoConfiguration(Iterable<DownloadedDive> dives) =>
+      dives.where(_noConfigurationFits.contains).length;
+
   /// Start a fresh accumulation for the next import run.
-  void resetUnmatchedTransmitterSerials() => _unmatchedSerials.clear();
+  void resetUnmatchedTransmitterSerials() {
+    _unmatchedSerials.clear();
+    _noConfigurationFits.clear();
+  }
 
   /// The diver's transmitter registry, or an empty matcher when none is
   /// configured or the load fails: a download must never fail because the
@@ -909,6 +920,13 @@ class DiveImportService {
         );
         if (!known) _unmatchedSerials.add(serial);
       }
+      final reach = transmitterRegistryReach(
+        parsedTanks,
+        transmitterMatcher,
+        computerId: computerId,
+        diveMode: dive.diveMode,
+      );
+      if (reach.unfitted.isNotEmpty) _noConfigurationFits.add(dive);
     }
     // A transmitter the registry made the bailout takes the gas list's
     // bailout cylinder, and switches to that cylinder follow it (#3307).
