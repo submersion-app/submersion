@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- No database change; read `{r}.tank_role` raw (no breathing-gas CASE).
+- No database change; no breathing-gas CASE (a suit inflation bottle is findable by role). Changed in review round 1: an empty or unknown role reads as back gas, like `TankRole.fromName`, so the field compiles to `CASE WHEN tank_role IN (<known names>) THEN tank_role ELSE 'backGas' END` with `emptySql: '0'`.
 - Enum values: `TankRole.values` names, in declaration order.
 - Label key `query_tanks_role`; text per locale copied from `diveLog_tank_label_role` (en Role, de Rolle, es Función, fr Rôle, it Ruolo, nl Rol, pt Função, hu Szerep, he תפקיד, ar الدور, ja 役割, zh 角色), with `"@query_tanks_role": {"description": "Field label in the query builder"}` in app_en.arb.
 - Run only the test files this plan touches, by path.
@@ -35,7 +35,7 @@
 - Test: `test/features/dive_log/query/dive_query_tank_role_test.dart` (new; fixture style of `dive_query_suit_inflation_test.dart`)
 
 **Interfaces:**
-- Produces: field `role` on `QuerySubject.tanks`, `labelKey: 'query_tanks_role'`, `type: FieldType.enumName`, `enumValues: [for (final r in TankRole.values) r.name]`, `emptySql: "({r}.tank_role IS NULL OR TRIM({r}.tank_role) = '')"`.
+- Produces: field `role` on `QuerySubject.tanks`, `labelKey: 'query_tanks_role'`, `type: FieldType.enumName`, `enumValues: [for (final r in TankRole.values) r.name]`, `emptySql: "({r}.tank_role IS NULL OR TRIM({r}.tank_role) = '')"` (replaced in review round 1; see Global Constraints).
 
 - [ ] **Step 1: Write the failing test.** Dives: `nx` (backGas 32), `airDeco` (backGas 21, deco 50), `sm` (sidemountLeft 32, sidemountRight 32), `argon` (backGas 21, suitInflation 21). Parse, validate and compile against `QuerySubject.dives` as the existing tests do. Assertions:
   - `tanks[role = backGas and o2 > 21]` gives `{nx}`
