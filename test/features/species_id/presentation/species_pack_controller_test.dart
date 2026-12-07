@@ -322,6 +322,35 @@ void main() {
     },
   );
 
+  test('a local failure while checking is not taken for no connection '
+      '(issue #5477)', () async {
+    store.installedFailure = const FileSystemException('disk');
+    await controller().refresh();
+    expect(
+      state(),
+      isA<PackFailed>()
+          .having((s) => s.bytes, 'bytes', 0)
+          .having(
+            (s) => s.reason,
+            'reason',
+            isNot(PackDownloadFailure.network),
+          ),
+    );
+  });
+
+  test('a manifest request that cannot connect is a network failure', () async {
+    client.failure = const PackDownloadException(PackDownloadFailure.network);
+    await controller().refresh();
+    expect(
+      state(),
+      isA<PackFailed>().having(
+        (s) => s.reason,
+        'reason',
+        PackDownloadFailure.network,
+      ),
+    );
+  });
+
   test('a published pack not yet downloaded quotes its size', () async {
     await controller().refresh();
     final s = state() as PackNotInstalled;

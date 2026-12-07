@@ -156,7 +156,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       await _refresh();
     } on Object catch (e) {
       _log.warning('Could not check the marine life model', error: e);
-      _settle(const PackFailed(reason: PackDownloadFailure.network, bytes: 0));
+      // Not a network failure: one of those is the manifest request's own
+      // PackDownloadException. The page then blames no connection.
+      _settle(
+        const PackFailed(reason: PackDownloadFailure.malformed, bytes: 0),
+      );
     }
     return _fetched;
   }
