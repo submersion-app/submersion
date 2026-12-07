@@ -18377,6 +18377,7 @@
   "enum_weatherSource_manual": "Manual",
   "enum_weatherSource_openMeteo": "Open-Meteo",
   "enum_tankRoleSource_transmitterName": "Transmitter name",
+  "enum_tankRoleSource_sidemountStandIn": "Dive computer's sidemount setting",
   "enum_safetySeverity_caution": "Caution",
   "enum_safetySeverity_info": "Info",
   "enum_safetySeverity_significant": "Significant",

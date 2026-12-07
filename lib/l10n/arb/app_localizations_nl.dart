@@ -30895,6 +30895,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Naam van de zender';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Sidemount-instelling van de duikcomputer';
+
+  @override
   String get enum_safetySeverity_caution => 'Voorzichtig';
 
   @override

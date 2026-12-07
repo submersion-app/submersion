@@ -49014,6 +49014,12 @@ abstract class AppLocalizations {
   /// **'Transmitter name'**
   String get enum_tankRoleSource_transmitterName;
 
+  /// No description provided for @enum_tankRoleSource_sidemountStandIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive computer\'s sidemount setting'**
+  String get enum_tankRoleSource_sidemountStandIn;
+
   /// No description provided for @enum_safetySeverity_caution.
   ///
   /// In en, this message translates to:

@@ -30323,6 +30323,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'שם המשדר';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'הגדרת סיידמאונט של מחשב הצלילה';
+
+  @override
   String get enum_safetySeverity_caution => 'זהירות';
 
   @override

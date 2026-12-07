@@ -31484,6 +31484,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'اسم المرسل';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'إعداد الحمل الجانبي في كمبيوتر الغوص';
+
+  @override
   String get enum_safetySeverity_caution => 'تنبيه';
 
   @override

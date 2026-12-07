@@ -30920,6 +30920,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Jeladó neve';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'A búvárkomputer oldalpalack-beállítása';
+
+  @override
   String get enum_safetySeverity_caution => 'Óvatosság';
 
   @override

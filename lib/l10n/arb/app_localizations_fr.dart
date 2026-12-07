@@ -31147,6 +31147,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Nom de l\'émetteur';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Réglage sidemount de l\'ordinateur de plongée';
+
+  @override
   String get enum_safetySeverity_caution => 'Prudence';
 
   @override

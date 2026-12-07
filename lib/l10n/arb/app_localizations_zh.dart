@@ -29280,6 +29280,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => '发射器名称';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn => '潜水电脑的侧挂设置';
+
+  @override
   String get enum_safetySeverity_caution => '注意';
 
   @override

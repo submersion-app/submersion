@@ -29725,6 +29725,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'トランスミッター名';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn => 'ダイブコンピューターのサイドマウント設定';
+
+  @override
   String get enum_safetySeverity_caution => '注意';
 
   @override

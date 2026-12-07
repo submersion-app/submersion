@@ -31022,6 +31022,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Name des Senders';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Sidemount-Einstellung des Tauchcomputers';
+
+  @override
   String get enum_safetySeverity_caution => 'Vorsicht';
 
   @override

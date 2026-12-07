@@ -9073,6 +9073,7 @@
   "enum_weatherSource_manual": "手動",
   "enum_weatherSource_openMeteo": "Open-Meteo",
   "enum_tankRoleSource_transmitterName": "トランスミッター名",
+  "enum_tankRoleSource_sidemountStandIn": "ダイブコンピューターのサイドマウント設定",
   "enum_safetySeverity_caution": "注意",
   "enum_safetySeverity_info": "情報",
   "enum_safetySeverity_significant": "重要",

@@ -31066,6 +31066,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Nome do transmissor';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Configuração de sidemount do computador de mergulho';
+
+  @override
   String get enum_safetySeverity_caution => 'Cuidado';
 
   @override

@@ -8559,6 +8559,7 @@
   "enum_weatherSource_manual": "Manuel",
   "enum_weatherSource_openMeteo": "Open-Meteo",
   "enum_tankRoleSource_transmitterName": "Nom de l'émetteur",
+  "enum_tankRoleSource_sidemountStandIn": "Réglage sidemount de l'ordinateur de plongée",
   "enum_safetySeverity_caution": "Prudence",
   "enum_safetySeverity_info": "Info",
   "enum_safetySeverity_significant": "Important",

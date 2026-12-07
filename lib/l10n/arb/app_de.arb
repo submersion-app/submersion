@@ -8972,6 +8972,7 @@
   "enum_weatherSource_manual": "Manuell",
   "enum_weatherSource_openMeteo": "Open-Meteo",
   "enum_tankRoleSource_transmitterName": "Name des Senders",
+  "enum_tankRoleSource_sidemountStandIn": "Sidemount-Einstellung des Tauchcomputers",
   "enum_safetySeverity_caution": "Vorsicht",
   "enum_safetySeverity_info": "Info",
   "enum_safetySeverity_significant": "Erheblich",

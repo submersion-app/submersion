@@ -383,7 +383,14 @@ enum TankRoleSource {
   /// name is free text nothing checks, so a bailout named "OC" becomes the
   /// oxygen supply. Unconfirmed until the diver registers the transmitter or
   /// sets the role.
-  transmitterName;
+  transmitterName,
+
+  /// The dive computer's sidemount stand-in setting (issue #5484): the
+  /// computer has no sidemount mode, so the diver logged one gas under a
+  /// stand-in second mix, and the setting made the pair Sidemount Left and
+  /// Right. A re-parse sets it again while the setting is on and takes it
+  /// back when it is off. Not a guess, so never shown as unconfirmed.
+  sidemountStandIn;
 
   /// The source stored as [name], or null for null or an unknown value
   /// (a newer peer's source this build does not know is treated as none).

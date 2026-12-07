@@ -8840,6 +8840,7 @@
   "enum_weatherSource_manual": "Handmatig",
   "enum_weatherSource_openMeteo": "Open-Meteo",
   "enum_tankRoleSource_transmitterName": "Naam van de zender",
+  "enum_tankRoleSource_sidemountStandIn": "Sidemount-instelling van de duikcomputer",
   "enum_safetySeverity_caution": "Voorzichtig",
   "enum_safetySeverity_info": "Info",
   "enum_safetySeverity_significant": "Belangrijk",

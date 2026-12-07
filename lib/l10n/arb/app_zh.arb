@@ -8986,6 +8986,7 @@
   "enum_weatherSource_manual": "手动",
   "enum_weatherSource_openMeteo": "Open-Meteo",
   "enum_tankRoleSource_transmitterName": "发射器名称",
+  "enum_tankRoleSource_sidemountStandIn": "潜水电脑的侧挂设置",
   "enum_safetySeverity_caution": "注意",
   "enum_safetySeverity_info": "信息",
   "enum_safetySeverity_significant": "重要",
