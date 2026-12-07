@@ -1,5 +1,5 @@
 import 'package:submersion/core/constants/enums.dart'
-    show TankMaterial, TankRole;
+    show EquipmentType, TankMaterial, TankRole;
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
@@ -75,6 +75,35 @@ class CylinderConfigWrites extends WritableEntry {
 
   @override
   Set<String> get requiredOnCreate => const {'name'};
+
+  /// A block for cylinders the editor would not save (issue #5323): one
+  /// naming an item that is not a transmitter, or one transmitter named on
+  /// two cylinders, which a download could not tell apart.
+  @override
+  Future<PlanBlock?> refuse(WriteCheck check) async {
+    if (check.kind == ChangeKind.delete) return null;
+    if (!check.values.containsKey('items')) return null;
+    final named = <String>{};
+    for (final item in ObjectListCodec.items(check.values['items'])) {
+      final id = item['transmitter_equipment_id'] as String?;
+      if (id == null) continue;
+      if (!named.add(id)) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'items.transmitter_equipment_id: a transmitter sits on one cylinder '
+          'of a configuration.',
+        );
+      }
+      final gear = await _r.equipment.getEquipmentById(id);
+      if (gear != null && gear.type != EquipmentType.transmitter) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'items.transmitter_equipment_id: names a transmitter item.',
+        );
+      }
+    }
+    return null;
+  }
 
   /// The cylinders a read lists only on request, so a plan compares them.
   @override
