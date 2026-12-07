@@ -94,6 +94,12 @@ String planIssueMessage(
       );
     case PlanIssueType.gasOut:
       return l10n.divePlanner_warning_gasOut;
+    case PlanIssueType.bailoutReserveViolation:
+      return l10n.plannerCanvas_issue_bailoutReserve(
+        units.formatPressure(issue.threshold ?? 0),
+      );
+    case PlanIssueType.bailoutGasOut:
+      return l10n.plannerCanvas_issue_bailoutGasOut;
     case PlanIssueType.ndlExceededNoDecoGas:
       return l10n.plannerCanvas_issue_noDecoGas;
     case PlanIssueType.noBailoutCarried:

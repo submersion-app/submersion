@@ -21,14 +21,17 @@ sealed class MediaAttachTarget extends Equatable {
   const MediaAttachTarget();
 
   /// Whether the session owns every picked file outright, with no dive
-  /// matching: a site or a gear item. Only a dive session matches by date.
+  /// matching: a site, a gear item or a dive center. Only a dive session
+  /// matches by date.
   ///
   /// An exhaustive switch, like every other decision on the target, so a new
   /// target type is a compile error here rather than a silent default.
   bool get ownsEveryFile => switch (this) {
     DiveAttachTarget() => false,
     SiteAttachTarget() ||
+    TripAttachTarget() ||
     EquipmentAttachTarget() ||
+    DiveCenterAttachTarget() ||
     UnplacedAttachTarget() => true,
   };
 
@@ -61,6 +64,18 @@ final class SiteAttachTarget extends MediaAttachTarget {
   List<Object?> get props => [siteId];
 }
 
+/// Media picked in this session belongs to one trip itself, with no dive
+/// (issue #1746): dinner with buddies, the boat ride out. Like a site, a
+/// trip is not matched by date: the diver picked these photos for the trip.
+final class TripAttachTarget extends MediaAttachTarget {
+  const TripAttachTarget(this.tripId);
+
+  final String tripId;
+
+  @override
+  List<Object?> get props => [tripId];
+}
+
 /// Media the diver keeps in the library with no dive, site or gear (issue
 /// #5122): a clip with no logged dive, kept so its species can be
 /// identified. Rows go in with `retain_in_library` set, which keeps them
@@ -84,4 +99,17 @@ final class EquipmentAttachTarget extends MediaAttachTarget {
 
   @override
   List<Object?> get props => [equipmentId, observationId];
+}
+
+/// Media picked in this session are photos of one dive center (issue
+/// #1744): the shop, the boats, the team. Like a gear item, a center has no
+/// time window, so nothing is matched to dives. Every pick is a link to the
+/// original, never a copy.
+final class DiveCenterAttachTarget extends MediaAttachTarget {
+  const DiveCenterAttachTarget(this.diveCenterId);
+
+  final String diveCenterId;
+
+  @override
+  List<Object?> get props => [diveCenterId];
 }

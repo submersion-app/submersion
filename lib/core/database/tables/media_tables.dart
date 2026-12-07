@@ -15,6 +15,7 @@ import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
 import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
+import 'package:submersion/core/database/tables/trip_tables.dart';
 
 /// Photos and media files (also used for signatures)
 class Media extends Table {
@@ -123,12 +124,28 @@ class Media extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
+  // v417: dive center photo (issue #1744). The diver's own pictures of a
+  // center (the shop, the boats, the team), linked like a site attachment.
+  // Same SET NULL semantics as [equipmentId]: the repository's deletion
+  // partition decides whether a leftover row dies or survives.
+  TextColumn get diveCenterId => text().nullable().references(
+    DiveCenters,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// The check-in (equipment_observations.id) this gear photo backs up; null
   /// for an identification photo (v352, issue #3355). No foreign key: sync
   /// applies media before check-ins, and a peer can delete either end, so a
   /// reader treats an id with no check-in as none.
   TextColumn get observationId => text().nullable()();
+
+  /// v421: the trip this photo belongs to when it belongs to no dive
+  /// (issue #1746): dinner with buddies, the boat ride out. A row with a
+  /// trip has no dive. Same SET NULL semantics as [equipmentId]: the trip
+  /// deletion cascade decides whether a leftover row dies or survives.
+  TextColumn get tripId =>
+      text().nullable().references(Trips, #id, onDelete: KeyAction.setNull)();
   // coverage:ignore-end
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();

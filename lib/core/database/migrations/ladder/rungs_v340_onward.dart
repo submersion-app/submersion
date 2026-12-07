@@ -526,5 +526,86 @@ extension RungsFromV340 on AppDatabase {
     // open work (#5326) claims 412.
     if (from < 415) await _assertMapOverlayColumns();
     if (from < 415) await reportProgress();
+
+    // v416 (issue #1713): equipment_service_status.soonest_due_date, the
+    // earliest dated clock the "due within N days" filter reads. A local
+    // cache column, nullable, no backfill: the engine rewrites the cache.
+    // Re-asserted in beforeOpen. The floor does not move.
+    if (from < 416) await _assertServiceStatusSoonestColumn();
+    if (from < 416) await reportProgress();
+
+    // v417: media.dive_center_id, a dive center's own photos (issue #1744).
+    // Nullable column and index, re-asserted in beforeOpen. The floor does
+    // not move; older builds hold center-only rows out of their sweep
+    // through the held-media export (held_media_export.dart). Numbered 417:
+    // main holds 416.
+    if (from < 417) await _assertMediaDiveCenterIdColumn();
+    if (from < 417) await reportProgress();
+
+    // v418: dive_tanks.hand_set_fields (issue #5057), the cylinder values
+    // the diver set by hand, so a re-parse keeps them. Nullable, no
+    // backfill, re-asserted in beforeOpen; the floor does not move.
+    if (from < 418) await _assertTankHandSetFieldsColumn();
+    if (from < 418) await reportProgress();
+
+    // v419 (issue #5325): a source whose duration still holds the bottom
+    // time an importer stored before #2448 gets the runtime its own entry
+    // and exit say it recorded. The lone-download repair runs again after
+    // it, for a dive the short duration made look combined. Data only, so
+    // the floor does not move; the column is left out of
+    // changeLogRewrittenColumns (see repairSourceBottomTimeDurations), and
+    // both repairs run again after each inbound sync apply. Numbered 419:
+    // open work (#5403, #5417) claims 418.
+    if (from < 419) await repairSourceBottomTimeDurations(this);
+    if (from < 419) await repairLoneDownloadSources(this);
+    if (from < 419) await reportProgress();
+
+    // v420 (issue #5418): diver_settings.dive_type_order, each diver's own
+    // order of dive types. Nullable column, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 420) await _assertDiveTypeOrderColumn();
+    if (from < 420) await reportProgress();
+
+    // v421 (issue #1746): media.trip_id, a photo's home on a trip. Nullable,
+    // no backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 421: main holds 418 to 420.
+    if (from < 421) await _assertMediaTripIdColumn();
+    if (from < 421) await reportProgress();
+
+    // v422 (issue #2026): site_type_dive_types, the diver's edits to which
+    // dive types a site type adds, and dive_sites.dive_type_ids, a site's
+    // own list. A new synced table and a nullable column, no backfill, so
+    // the floor does not move. Both re-asserted in beforeOpen. Numbered
+    // 422: main holds 421.
+    if (from < 422) await _assertSiteTypeDiveTypesTable();
+    if (from < 422) await _assertSiteDiveTypeIdsColumn();
+    if (from < 422) await reportProgress();
+
+    // v423 (issue #2023): cover_media_id on dive_sites, dives and trips, the
+    // photo a diver chose to stand for the record. Nullable, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 423: main
+    // holds 422.
+    if (from < 423) await _assertCoverMediaColumns();
+    if (from < 423) await reportProgress();
+
+    // v424 (issue #5212): diver_settings gains a fresh and a brackish
+    // visibility scale. Nullable columns, no backfill (null is "Same as
+    // salt"); re-asserted in beforeOpen. The floor does not move. Numbered
+    // 424: main holds 423.
+    if (from < 424) await _assertVisibilityScaleWaterTypeColumns();
+    if (from < 424) await reportProgress();
+
+    // v425 (issue #5197): dives.swell_min_meters / swell_max_meters, a swell
+    // band picked instead of a height. Nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 425: main holds 424.
+    if (from < 425) await _assertSwellRangeColumns();
+    if (from < 425) await reportProgress();
+
+    // v426 (issue #5484): a dive computer's sidemount stand-in setting, three
+    // dive_computers columns defaulting to off. Additive, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 426: main
+    // holds 422 to 425.
+    if (from < 426) await _assertDiveComputerStandInColumns();
+    if (from < 426) await reportProgress();
   }
 }

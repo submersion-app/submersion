@@ -18,11 +18,16 @@ class GearCatalogueNameRow extends ConsumerWidget {
     required this.type,
     required this.brand,
     required this.model,
+    this.onBrowse,
   });
 
   final EquipmentType type;
   final TextEditingController brand;
   final TextEditingController model;
+
+  /// Opens the catalogue browser to pick the model (issue #5301); null
+  /// leaves the button out.
+  final VoidCallback? onBrowse;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,6 +64,13 @@ class GearCatalogueNameRow extends ConsumerWidget {
                 modelSuggestions(catalogue, type, brand.text, typed),
           ),
         ),
+        if (onBrowse != null && !catalogue.isEmpty)
+          IconButton(
+            key: const ValueKey('gear-catalogue-browse'),
+            icon: const Icon(Icons.menu_book_outlined),
+            tooltip: l10n.equipment_catalogueBrowser_menu,
+            onPressed: onBrowse,
+          ),
       ],
     );
   }

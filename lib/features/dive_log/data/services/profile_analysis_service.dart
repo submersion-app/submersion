@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/ascent_rate_calculator.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
@@ -322,6 +323,26 @@ class ProfileAnalysis {
   List<double> get decoStopCurveWithFallback =>
       decoStopFallback ?? decoStopCurve;
 
+  /// The lines the computer recorded; null when no computer data was looked
+  /// at.
+  final Set<ComputerMetric>? recordedComputerMetrics;
+
+  /// On DC, the computer's NDL, TTS and CNS with their gaps left empty; null
+  /// when calculated. [ndlCurve], [ttsCurve] and [cnsCurve] fill the gaps
+  /// from the calculation for the figures (#5299). A short gap holds the
+  /// reading before it, so a computer that logs every few samples still
+  /// draws one line. When the computer flagged deco but logged no NDL
+  /// numbers, [recordedNdlCurve] is the calculated NDL with those flags, as
+  /// the profile shows it whichever NDL source the diver picked.
+  final List<int?>? recordedNdlCurve;
+  final List<int?>? recordedTtsCurve;
+  final List<double?>? recordedCnsCurve;
+
+  /// The NDL, TTS and CNS lines as the profile draws them.
+  List<int?> get displayNdlCurve => recordedNdlCurve ?? ndlCurve;
+  List<int?>? get displayTtsCurve => recordedTtsCurve ?? ttsCurve;
+  List<double?>? get displayCnsCurve => recordedCnsCurve ?? cnsCurve;
+
   /// SAC rate at each point (bar/min at surface) - null if no pressure data
   final List<double>? sacCurve;
 
@@ -457,6 +478,10 @@ class ProfileAnalysis {
     this.computerStopsWithCalculatedCeiling = false,
     this.hasComputerStopInfo,
     this.decoStopFallback,
+    this.recordedComputerMetrics,
+    this.recordedNdlCurve,
+    this.recordedTtsCurve,
+    this.recordedCnsCurve,
     this.sacCurve,
     this.smoothedSacCurve,
     this.sacSegments,
@@ -569,6 +594,13 @@ class ProfileAnalysis {
     bool? computerStopsWithCalculatedCeiling,
     bool? hasComputerStopInfo,
     List<double>? decoStopFallback,
+    Set<ComputerMetric>? recordedComputerMetrics,
+    List<int?>? recordedNdlCurve,
+    List<int?>? recordedTtsCurve,
+    List<double?>? recordedCnsCurve,
+    // Drops the recorded curves this copy is not given, so re-overlaying an
+    // analysis on Calc does not keep the DC lines of an earlier overlay.
+    bool clearRecordedCurves = false,
     List<double>? sacCurve,
     List<double>? smoothedSacCurve,
     List<SacSegment>? sacSegments,
@@ -620,6 +652,17 @@ class ProfileAnalysis {
           this.computerStopsWithCalculatedCeiling,
       hasComputerStopInfo: hasComputerStopInfo ?? this.hasComputerStopInfo,
       decoStopFallback: decoStopFallback ?? this.decoStopFallback,
+      recordedComputerMetrics:
+          recordedComputerMetrics ?? this.recordedComputerMetrics,
+      recordedNdlCurve:
+          recordedNdlCurve ??
+          (clearRecordedCurves ? null : this.recordedNdlCurve),
+      recordedTtsCurve:
+          recordedTtsCurve ??
+          (clearRecordedCurves ? null : this.recordedTtsCurve),
+      recordedCnsCurve:
+          recordedCnsCurve ??
+          (clearRecordedCurves ? null : this.recordedCnsCurve),
       sacCurve: sacCurve ?? this.sacCurve,
       smoothedSacCurve: smoothedSacCurve ?? this.smoothedSacCurve,
       sacSegments: sacSegments ?? this.sacSegments,

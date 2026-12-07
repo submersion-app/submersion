@@ -127,7 +127,7 @@ HomePanelSpec homePanelSpec(HomePanelType type) => switch (type) {
   ),
   HomePanelType.latestProfile => const HomePanelSpec(
     HomePanelWidth.m,
-    HomePanelHeight.medium,
+    HomePanelHeight.tall,
   ),
   HomePanelType.latestVsAverage => const HomePanelSpec(
     HomePanelWidth.sList,

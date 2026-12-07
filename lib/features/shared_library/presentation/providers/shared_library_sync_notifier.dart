@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
@@ -168,7 +169,10 @@ class SharedLibrarySyncNotifier extends StateNotifier<SharedLibrarySyncState> {
     try {
       await backups.backUpIfDue(libraryId: m.libraryId, diverId: m.diverId);
     } catch (e) {
-      _log.warning('Automatic backup of ${m.libraryId} failed: $e');
+      _log.warning(
+        'Automatic backup of ${m.libraryId} failed: $e',
+        category: LogCategory.backup,
+      );
     }
   }
 

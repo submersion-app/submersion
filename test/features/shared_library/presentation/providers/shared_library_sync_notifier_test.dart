@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_membership_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
@@ -210,68 +212,92 @@ void main() {
     },
   );
 
+  /// Sync one library [owner] or not, with [backups] standing in for the
+  /// daily library backup.
+  Future<void> syncLibrary(
+    _RecordingBackups backups, {
+    required bool owner,
+  }) async {
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    await DiverRepository().createDiver(
+      Diver(
+        id: 'd1',
+        name: 'Ann',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+    );
+    final roles = await signedTestRoles(
+      owners: owner ? {'m'} : {'o'},
+      members: {'m'},
+    );
+    final store = SharedLibraryStore();
+    await store.upsertLibrary(
+      SharedLibrary(
+        id: 'L',
+        name: 'Reef Survey',
+        connectedAccountId: 'acc',
+        prefix: 'site-sync',
+        roles: roles,
+      ),
+    );
+    await store.upsertMembership(
+      SharedLibraryMembership(
+        id: 'ms',
+        diverId: 'd1',
+        libraryId: 'L',
+        memberId: 'm',
+        displayName: 'Ann',
+        libraryName: 'Reef Survey',
+        backendKind: 's3',
+        signingKey: await testMemberKey('m'),
+      ),
+    );
+    final cloud = FakeCloudStorageProvider();
+    final t = SharedLibraryTransport(cloud, prefix: 'site-sync');
+    await t.writeManifest({'id': 'L', 'formatVersion': 2});
+    await t.writeRoles(roles);
+    final container = ProviderContainer(
+      overrides: [
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+        sharedLibraryTransportFactoryProvider.overrideWithValue(
+          (lib) async => SharedLibraryTransport(cloud, prefix: lib.prefix),
+        ),
+        libraryBackupServiceProvider.overrideWithValue(backups),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(sharedLibrarySyncProvider.notifier).syncAll();
+  }
+
   for (final owner in [true, false]) {
     test(
       owner
           ? "an owner's healthy sync makes the daily backup when due"
           : "a reader's sync makes no backup",
       () async {
-        await setUpTestDatabase();
-        addTearDown(tearDownTestDatabase);
-        await DiverRepository().createDiver(
-          Diver(
-            id: 'd1',
-            name: 'Ann',
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-          ),
-        );
-        final roles = await signedTestRoles(
-          owners: owner ? {'m'} : {'o'},
-          members: {'m'},
-        );
-        final store = SharedLibraryStore();
-        await store.upsertLibrary(
-          SharedLibrary(
-            id: 'L',
-            name: 'Reef Survey',
-            connectedAccountId: 'acc',
-            prefix: 'site-sync',
-            roles: roles,
-          ),
-        );
-        await store.upsertMembership(
-          SharedLibraryMembership(
-            id: 'ms',
-            diverId: 'd1',
-            libraryId: 'L',
-            memberId: 'm',
-            displayName: 'Ann',
-            libraryName: 'Reef Survey',
-            backendKind: 's3',
-            signingKey: await testMemberKey('m'),
-          ),
-        );
-        final cloud = FakeCloudStorageProvider();
-        final t = SharedLibraryTransport(cloud, prefix: 'site-sync');
-        await t.writeManifest({'id': 'L', 'formatVersion': 2});
-        await t.writeRoles(roles);
         final backups = _RecordingBackups();
-        final container = ProviderContainer(
-          overrides: [
-            validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
-            sharedLibraryTransportFactoryProvider.overrideWithValue(
-              (lib) async => SharedLibraryTransport(cloud, prefix: lib.prefix),
-            ),
-            libraryBackupServiceProvider.overrideWithValue(backups),
-          ],
-        );
-        addTearDown(container.dispose);
-        await container.read(sharedLibrarySyncProvider.notifier).syncAll();
+        await syncLibrary(backups, owner: owner);
         expect(backups.due, owner ? ['L'] : isEmpty);
       },
     );
   }
+
+  test('a failed automatic backup is logged under Backup (#5462)', () async {
+    final seen = <LogEntry>[];
+    final sub = LoggerService.logStream.listen(seen.add);
+    addTearDown(sub.cancel);
+
+    await syncLibrary(_RecordingBackups(fail: true), owner: true);
+    await Future<void>.delayed(Duration.zero);
+
+    final failure = seen.singleWhere(
+      (e) => e.message.startsWith('Automatic backup of L failed'),
+    );
+    expect(failure.category, LogCategory.backup);
+    expect(failure.level, LogLevel.warning);
+  });
 }
 
 /// Lists one connected library, then fails when the sync reads it.
@@ -321,7 +347,7 @@ class _SlowStore extends SharedLibraryStore {
 
 /// Records when an automatic backup was asked for.
 class _RecordingBackups extends LibraryBackupService {
-  _RecordingBackups()
+  _RecordingBackups({this.fail = false})
     : super(
         store: SharedLibraryStore(),
         memberships: SharedLibraryMembershipService(
@@ -333,6 +359,9 @@ class _RecordingBackups extends LibraryBackupService {
         backupsDirectory: () async => '',
       );
 
+  /// Whether the backup throws, as one whose upload failed does.
+  final bool fail;
+
   final due = <String>[];
 
   @override
@@ -343,6 +372,7 @@ class _RecordingBackups extends LibraryBackupService {
       // A turn of its own, as the real one takes: the sync must have ended
       // its turn by now, or this never runs.
       SyncCoordinator.run(() async {
+        if (fail) throw StateError('upload refused');
         due.add(libraryId);
         return true;
       });

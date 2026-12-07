@@ -14,12 +14,14 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/autocomplete_options_list.dart';
 
 const kRefineBuddyFieldKey = ValueKey('refine-buddy-name');
 const kRefineSpeciesFieldKey = ValueKey('refine-species-search');
 const kRefineNoBuddySwitchKey = ValueKey('refine-no-buddy');
 const kRefineRoleNotSetChipKey = ValueKey('refine-my-role-not-set');
+const kRefineRoleAllChipKey = ValueKey('refine-my-role-all');
 
 /// The My role chip for [roleId] (#4409).
 ValueKey<String> refineRoleChipKey(String roleId) =>
@@ -202,6 +204,14 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
           spacing: 8,
           runSpacing: 4,
           children: [
+            // Not set counts too: All means the row does not filter.
+            AllFilterChip(
+              key: kRefineRoleAllChipKey,
+              selected: d.diverRoleIds.isEmpty && d.noRoleOnly != true,
+              onClear: () => widget.onChanged(
+                d.copyWith(diverRoleIds: const [], clearNoRoleOnly: true),
+              ),
+            ),
             for (final role in roles)
               FilterChip(
                 key: refineRoleChipKey(role.id),

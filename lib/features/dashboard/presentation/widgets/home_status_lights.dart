@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/certifications/presentation/certification_attention_navigation.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
+import 'package:submersion/features/documents/domain/clearance_supersession.dart';
 import 'package:submersion/features/documents/domain/document_expiry.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/document_l10n.dart';
@@ -204,6 +205,14 @@ List<HomeStatusLight> buildHomeStatusLights(
     }
   }
 
+  final medical = _medicalLight(
+    context,
+    g.medicalClearance,
+    shown: shown(HomeChipType.medical),
+    formatDate: units.formatDate,
+  );
+  if (medical != null) lights.add(medical);
+
   final now = DateTime.now().toUtc();
   if (shown(HomeChipType.noFly)) {
     final noFly = g.noFlyStatus;
@@ -311,13 +320,19 @@ List<HomeStatusLight> buildHomeStatusLights(
   }
 
   // Documents (issue #2613). An expired medical clearance is hardened like
-  // insurance; everything else follows the hide.
+  // insurance; everything else follows the hide. The diver's own clearances
+  // speak through the Medical light (issue #4994), so they are left out here
+  // and never warn twice; a buddy's stays. Until the Medical light has its
+  // clearance (loading, or its query failed) they stay here, so a lapse is
+  // never silenced.
+  final medicalSpeaks = g.medicalClearance != null;
   final docsShown = shown(HomeChipType.documents);
   final docs = [
     for (final e in g.attentionDocuments)
-      if (docsShown ||
-          (e.$1.type == DocumentType.medicalClearance &&
-              e.$2.kind == DocumentExpiryKind.expired))
+      if (!(medicalSpeaks && _isOwnClearance(e.$1)) &&
+          (docsShown ||
+              (e.$1.type == DocumentType.medicalClearance &&
+                  e.$2.kind == DocumentExpiryKind.expired)))
         e,
   ];
   if (docs.isNotEmpty) {
@@ -493,4 +508,55 @@ List<HomeStatusLight> buildHomeStatusLights(
   }
 
   return lights;
+}
+
+/// Whether [d] is one of the diver's own medical clearances, which the
+/// Medical light speaks for, rather than one filed under a buddy.
+bool _isOwnClearance(Document d) =>
+    d.type == DocumentType.medicalClearance &&
+    clearanceHolder(d).buddyId == null;
+
+/// The Medical light for the diver's own current clearance (issues #2253,
+/// #4994), opening it so the certificate is one tap away at a dive center.
+/// None without a clearance: many countries never ask for one, so a
+/// standing "no clearance" prompt would be noise. An expired clearance is
+/// a dive-safety fact and renders through the hide; the other states
+/// follow it.
+HomeStatusLight? _medicalLight(
+  BuildContext context,
+  Document? clearance, {
+  required bool shown,
+  required String Function(DateTime? date) formatDate,
+}) {
+  if (clearance == null) return null;
+  final l10n = context.l10n;
+  final status = documentExpiryStatus(clearance, DateTime.now());
+  final expired = status.kind == DocumentExpiryKind.expired;
+  if (!expired && !shown) return null;
+  final (label, tone) = switch (status.kind) {
+    DocumentExpiryKind.expired => (
+      l10n.dashboard_gauges_medicalExpired,
+      HomeLightTone.alert,
+    ),
+    DocumentExpiryKind.dueSoon => (
+      l10n.dashboard_gauges_medicalExpires(formatDate(clearance.expiryDate)),
+      HomeLightTone.warn,
+    ),
+    DocumentExpiryKind.ok => (
+      l10n.dashboard_gauges_medicalOk(formatDate(clearance.expiryDate)),
+      HomeLightTone.ok,
+    ),
+    DocumentExpiryKind.none => (
+      l10n.dashboard_gauges_medicalOnFile,
+      HomeLightTone.ok,
+    ),
+  };
+  return HomeStatusLight(
+    type: HomeChipType.medical,
+    icon: Icons.medical_information_outlined,
+    label: label,
+    tone: tone,
+    safety: expired,
+    onTap: () => context.push('/documents/${clearance.id}'),
+  );
 }

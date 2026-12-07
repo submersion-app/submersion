@@ -593,7 +593,8 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.filter_list));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All'));
+    // The media type's own All, not the Attached to row's All chip.
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();

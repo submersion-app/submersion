@@ -81,6 +81,13 @@ void main() {
     expect(requests.single.diveId, isNull);
   });
 
+  test('requestsForTarget attaches everything to the dive center', () {
+    final requests = requestsForTarget([a], const DiveCenterAttachTarget('c1'));
+    expect(requests.single.diveCenterId, 'c1');
+    expect(requests.single.diveId, isNull);
+    expect(requests.single.withId('x').diveCenterId, 'c1');
+  });
+
   test('requestsForTarget attaches everything to the gear item', () {
     final requests = requestsForTarget([
       a,

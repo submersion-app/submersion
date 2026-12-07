@@ -1,7 +1,10 @@
 {
   "connections_action_centreHere": "Centre here",
   "connections_around_centredOn": "Centred on",
-  "connections_around_hops": "Hops",
+  "connections_around_hops": "Reach",
+  "connections_reach_steps": "{count, plural, =1{{count} step} other{{count} steps}}",
+  "@connections_reach_steps": {"placeholders": {"count": {"type": "int"}}},
+  "connections_reach_direct": "Direct",
   "connections_around_kindChip": "{kind} ({count})",
   "@connections_around_kindChip": {"placeholders": {"kind": {"type": "String"}, "count": {"type": "int"}}},
   "connections_around_noResults": "No matches",
@@ -23,20 +26,26 @@
   "connections_caption_around": "{hops, plural, =1{Everything that shares a dive with this centre.} other{Everything within {hops} steps of this centre, linked by shared dives.}}",
   "@connections_caption_around": {"placeholders": {"hops": {"type": "int"}}},
   "connections_caption_thicker": "Thicker lines mean more dives.",
-  "connections_editor_kinds": "Kinds",
+  "connections_editor_kinds": "Show",
   "connections_editor_link": "{a} with {b}",
   "@connections_editor_link": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
-  "connections_editor_links": "Links",
-  "connections_editor_minShared": "{count, plural, =1{At least 1 shared dive} other{At least {count} shared dives}}",
+  "connections_editor_links": "Connect",
+  "connections_editor_minShared": "{count, plural, =1{Only where they share at least {count} dive} other{Only where they share at least {count} dives}}",
   "@connections_editor_minShared": {"placeholders": {"count": {"type": "int"}}},
   "connections_editor_saveAsMap": "Save as map",
   "connections_editor_title": "Custom map",
+  "connections_editor_buildTitle": "Build your own",
   "connections_filter_allFilters": "All filters",
   "connections_filter_clear": "Clear",
   "connections_filter_none": "No filters are active.",
   "connections_loading": "Loading connections",
-  "connections_mode_around": "Around one entity",
-  "connections_mode_map": "Whole map",
+  "connections_mode_around": "Around one",
+  "connections_mode_map": "Everything",
+  "connections_appearance_subtitle": "Color, layout, labels, lines",
+  "connections_appearance_title": "Appearance",
+  "connections_mode_aroundHint": "Centre the map on one buddy, site, trip or anything else.",
+  "connections_mode_mapHint": "Ready-made maps of how your buddies, sites, trips and gear connect.",
+  "connections_whatToShow_title": "What to show",
   "connections_preset_centers": "Centers and people",
   "connections_preset_circle": "Dive circle",
   "connections_preset_edited": "edited",
@@ -47,7 +56,15 @@
   "connections_preset_travel": "Travel story",
   "connections_preset_trips": "Trips and people",
   "connections_preset_where": "Who dives where",
-  "connections_presets_title": "Presets",
+  "connections_presetInfo_gearRoad": "Gear, the trips it went on and the centers you dived with.",
+  "connections_presetInfo_reef": "Sites, marine life and the kinds of dive you did there.",
+  "connections_presetInfo_travel": "Buddies, trips and sites, all linked.",
+  "connections_presetInfo_centers": "Dive centers and the buddies you dived with there.",
+  "connections_presetInfo_gear": "Gear you used on the same dives.",
+  "connections_presetInfo_life": "Sites and the marine life you saw there.",
+  "connections_presetInfo_trips": "Your buddies and the trips you took together.",
+  "connections_presetInfo_where": "Your buddies and the sites you dived together.",
+  "connections_presetInfo_circle": "Buddies who dived together.",
   "connections_savedMap_badge": "Saved map",
   "connections_savedMap_deleted": "Deleted \"{name}\"",
   "@connections_savedMap_deleted": {"placeholders": {"name": {"type": "String"}}},
@@ -80,7 +97,6 @@
   "connections_highlight_byKind": "Kind",
   "connections_highlight_groups": "Groups",
   "connections_highlight_recency": "Recency",
-  "connections_display_title": "Display",
   "connections_layout_title": "Layout",
   "connections_layout_web": "Web",
   "connections_layout_radial": "Radial",
@@ -850,6 +866,7 @@
   "equipment_geofenceEditor_labelLabel": "Label",
   "equipment_geofenceEditor_noCenter": "Choose a center point",
   "equipment_geofenceEditor_save": "Save geofence",
+  "equipment_geofenceEditor_radiusHandle": "Drag to resize the radius",
   "equipment_sets_defaultBadge": "Default",
   "equipment_setDetail_geofencesTitle": "Geofences",
   "equipment_setDetail_noGeofences": "No geofences",
@@ -1902,6 +1919,8 @@
   "backup_schedule_retention_preMigrationNote": "Backups taken before an app update are not counted; the last {count} are kept.",
   "@backup_schedule_retention_preMigrationNote": {"placeholders": {"count": {"type": "int"}}},
   "backup_section_history": "History",
+  "backup_section_storage": "Storage",
+  "@backup_section_storage": {"description": "Backups page: heading above how many backups to keep, the backup folder and saving a backup file (issue #5412)"},
   "backup_status_lastBackup": "Last backup: {time}",
   "@backup_status_lastBackup": {
     "placeholders": {
@@ -2520,6 +2539,7 @@
   },
   "currencyRule_tdi_refresher_name": "TDI refresher",
   "currencyRule_iart_refresher_name": "IART refresher",
+  "currencyRule_more_agencies_refresher_name": "Refresher (more agencies)",
   "@currencyRule_tdi_refresher_name": {
     "description": "Name of the built-in TDI refresher currency rule"
   },
@@ -2905,6 +2925,82 @@
   "certificationAgencies_addAgency": "Add agency",
   "certificationAgencies_sharedBy": "Shared by {name}",
   "@certificationAgencies_sharedBy": {"placeholders": {"name": {"type": "String"}}},
+  "certificationAgencies_group_all": "All",
+  "certificationAgencies_group_recreational": "Recreational",
+  "certificationAgencies_group_technical": "Technical",
+  "certificationAgencies_group_cmas": "CMAS",
+  "certificationAgencies_group_otherAgencies": "Other agencies",
+  "certificationAgencies_group_legacy": "Legacy",
+  "certificationAgencies_picker_title": "Choose agency",
+  "certificationAgencies_picker_chooseAgencies": "Choose agencies",
+  "certificationAgencies_picker_search": "Search agencies",
+  "certificationAgencies_picker_noMatch": "No agency matches",
+  "certificationAgencies_merge_banner": "{name} is now a built-in agency.",
+  "@certificationAgencies_merge_banner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_action": "Switch to {name}",
+  "@certificationAgencies_merge_action": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_title": "Switch to {name}?",
+  "@certificationAgencies_merge_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_body": "{usage} will move to the built-in {name}, and this custom agency will be removed.",
+  "@certificationAgencies_merge_body": {
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_bodyUnused": "Nothing uses this custom agency. It will be removed, and {name} is offered from now on.",
+  "@certificationAgencies_merge_bodyUnused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_others": "This includes records of {names}.",
+  "@certificationAgencies_merge_others": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "certificationAgencies_merge_levels": "{count, plural, =1{Its 1 custom certification moves to {name}.} other{Its {count} custom certifications move to {name}.}}",
+  "@certificationAgencies_merge_levels": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
+  "certificationAgencies_merge_othersSeparator": ", ",
+  "@certificationAgencies_merge_othersSeparator": {
+    "description": "Between the names of other divers in the merge confirmation."
+  },
+  "certificationAgencies_merge_confirm": "Switch",
+  "certificationAgencies_customLevelLabel": "{name} (custom)",
+  "@certificationAgencies_customLevelLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "certificationAgencies_editor_addCertification": "Add certification",
   "certificationAgencies_editor_builtInHint": "Built-in certifications cannot be changed. You can add your own.",
   "certificationAgencies_delete_confirmTitle": "Delete {name}?",
@@ -2933,7 +3029,6 @@
   "certifications_edit_photo_chooseFromGallery": "Choose from Gallery",
   "certifications_edit_photo_removeTooltip": "Remove {label} photo",
   "certifications_edit_photo_takePhoto": "Take Photo",
-  "certifications_edit_snackBar_errorPhoto": "Error picking photo: {error}",
   "certifications_edit_validation_certificationOrTitleRequired": "Choose a certification or enter a title",
   "certifications_list_button_retry": "Retry",
   "certifications_list_empty_button": "Add Your First Certification",
@@ -3099,13 +3194,6 @@
   "@certifications_edit_photo_removeTooltip": {
     "placeholders": {
       "label": {
-        "type": "Object"
-      }
-    }
-  },
-  "@certifications_edit_snackBar_errorPhoto": {
-    "placeholders": {
-      "error": {
         "type": "Object"
       }
     }
@@ -3602,6 +3690,10 @@
   "common_action_clearRating": "Clear rating",
   "common_action_close": "Close",
   "common_action_copyLink": "Copy link",
+  "common_filter_all": "All",
+  "@common_filter_all": {
+    "description": "Leading chip of a multi-select filter row; ticked when the row filters nothing, and tapping it clears the row"
+  },
   "common_link_couldNotOpen": "Could not open the link",
   "common_action_continue": "Continue",
   "common_action_delete": "Delete",
@@ -3690,7 +3782,6 @@
   },
   "connections_title": "Connections",
   "connections_tooltip_relayout": "Lay out again",
-  "connections_tooltip_showWholeWeb": "Back to the whole map",
   "connections_filterBar_edges": "{count, plural, =1{1 connection} other{{count} connections}}",
   "@connections_filterBar_edges": {"placeholders": {"count": {"type": "int"}}},
   "connections_hiddenNodes": "{count, plural, =1{1 more not shown} other{{count} more not shown}}",
@@ -4074,6 +4165,24 @@
   },
   "dashboard_gauges_insuranceExpired": "Insurance expired",
   "dashboard_gauges_noInsurance": "No insurance on file",
+  "dashboard_gauges_medicalOk": "Medical valid to {date}",
+  "@dashboard_gauges_medicalOk": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboard_gauges_medicalExpires": "Medical expires {date}",
+  "@dashboard_gauges_medicalExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboard_gauges_medicalExpired": "Medical expired",
+  "dashboard_gauges_medicalOnFile": "Medical clearance on file",
   "dashboard_gauges_noFlyClear": "No-fly 0:00",
   "dashboard_gauges_flightWindow": "Dive window {hours}:{minutes}",
   "@dashboard_gauges_flightWindow": {
@@ -4299,7 +4408,12 @@
   "diveCenters_detail_noDivesLogged": "No dives logged yet",
   "diveCenters_dialog_deleteDivesKept": "{count, plural, =1{1 dive will be left without a dive center.} other{{count} dives will be left without a dive center.}}",
   "diveCenters_dialog_deleteMessage": "Are you sure you want to delete \"{name}\"?",
+  "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 photo will be unlinked from it. The original stays where it is.} other{{count} photos will be unlinked from it. The originals stay where they are.}}",
   "diveCenters_dialog_deleteTitle": "Delete Dive Center",
+  "diveCenters_photos_photoLabel": "Dive center photo",
+  "diveCenters_photos_empty": "Add photos of this dive center: the shop, the boats, the team.",
+  "diveCenters_photos_add": "Add photos",
+  "diveCenters_photos_title": "Photos",
   "diveCenters_empty_button": "Add Your First Dive Center",
   "diveCenters_empty_subtitle": "Add your favorite dive shops and operators",
   "diveCenters_empty_title": "No dive centers yet",
@@ -4471,6 +4585,13 @@
     "placeholders": {
       "name": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveCenters_dialog_deletePhotosUnlinked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -4973,10 +5094,6 @@
   "diveLog_detail_stat_maxDepth": "Max Depth",
   "diveLog_detail_stat_runtime": "Runtime",
   "diveLog_detail_stat_minWaterTemp": "Min Water Temp",
-  "diveLog_detail_stat_avgTempValue": "avg {value}",
-  "@diveLog_detail_stat_avgTempValue": {"placeholders": {"value": {"type": "String"}}},
-  "diveLog_detail_stat_maxTempValue": "max {value}",
-  "@diveLog_detail_stat_maxTempValue": {"placeholders": {"value": {"type": "String"}}},
   "diveLog_detail_tagCount": "{count} {count, plural, =1{tag} other{tags}}",
   "diveLog_detail_tideCalculated": "Calculated from tide model",
   "diveLog_detail_tooltip_addToFavorites": "Add to favorites",
@@ -7367,7 +7484,7 @@
     }
   },
   "@diveLog_cylinders_loopUse": {
-    "description": "Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction, e.g. \"Loop use 1.8 L/min\"",
+    "description": "Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction: litres per minute, or the pressure lost per minute when the cylinder's size is unknown, e.g. \"Loop use 1.8 L/min\" or \"Loop use 0.62 bar/min\"",
     "placeholders": {
       "rate": {
         "type": "String"
@@ -8202,6 +8319,28 @@
   "diveSites_list_search_noResults": "No sites found for \"{query}\"",
   "diveSites_list_search_placeholder": "Search sites...",
   "diveSites_list_selection_mergeTooltip": "Merge Selected",
+  "diveSites_list_selection_editTooltip": "Edit",
+  "diveSites_bulkEdit_title": "{count, plural, one{Edit {count} site} other{Edit {count} sites}}",
+  "diveSites_bulkEdit_sectionClassification": "Types and tags",
+  "diveSites_bulkEdit_sectionAccess": "Entry and exit",
+  "diveSites_bulkEdit_none": "None",
+  "diveSites_bulkEdit_skipped": "{count, plural, one{{count} library site you can't edit is skipped} other{{count} library sites you can't edit are skipped}}",
+  "diveSites_bulkEdit_allSkipped": "None of these sites can be edited here: they belong to a shared site library you can only read.",
+  "diveSites_bulkEdit_allGone": "None of the selected sites exist any more.",
+  "@diveSites_bulkEdit_allGone": {"description": "Bulk site edit page body when every selected site was deleted before the page loaded, so there is nothing to edit"},
+  "diveSites_bulkEdit_nothingToSave": "Turn on a field to change it on every site.",
+  "diveSites_bulkEdit_confirmTitle": "Apply changes?",
+  "diveSites_bulkEdit_confirmApply": "Apply",
+  "diveSites_bulkEdit_setField": "Set {field} to {value}",
+  "diveSites_bulkEdit_clearField": "Clear {field}",
+  "diveSites_bulkEdit_methodsAdd": "Add {methods} to {field}",
+  "diveSites_bulkEdit_methodsRemove": "Remove {methods} from {field}",
+  "diveSites_bulkEdit_confirmAdding": "{count, plural, one{Adding to {count} site} other{Adding to all {count} sites}}",
+  "diveSites_bulkEdit_confirmRemoving": "{count, plural, one{Removing from {count} site} other{Removing from all {count} sites}}",
+  "diveSites_bulkEdit_membershipEmpty": "None on the selected sites yet",
+  "diveSites_bulkEdit_done": "{count, plural, one{Updated {count} site} other{Updated {count} sites}}",
+  "diveSites_bulkEdit_failed": "Could not save the changes. Try again.",
+  "diveSites_bulkEdit_loadFailed": "Could not load the selected sites.",
   "diveSites_list_sort_title": "Sort Sites",
   "diveSites_group_noCountry": "No country",
   "diveSites_group_noBodyOfWater": "No body of water",
@@ -8586,6 +8725,90 @@
   "@diveSites_list_selection_mergeTooltip": {
     "description": "Tooltip for the merge button in multi-select mode"
   },
+  "@diveSites_list_selection_editTooltip": {
+    "description": "Selection action that opens bulk edit for the checked sites (issue #1973)"
+  },
+  "@diveSites_bulkEdit_title": {
+    "description": "Title of the site bulk edit page",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_skipped": {
+    "description": "How many selected library sites the profile may not edit and so are left out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_setField": {
+    "description": "Confirmation line for a field set on every site",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_clearField": {
+    "description": "Confirmation line for a field cleared on every site",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_methodsAdd": {
+    "description": "Confirmation line: entry or exit methods added to every site",
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_methodsRemove": {
+    "description": "Confirmation line: entry or exit methods removed from every site",
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_confirmAdding": {
+    "description": "Heading over the tags and types being added",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_confirmRemoving": {
+    "description": "Heading over the tags and types being removed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@diveSites_bulkEdit_done": {
+    "description": "SnackBar after a site bulk edit, with Undo",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@diveSites_edit_merge_confirmBody": {
     "placeholders": {
       "count": {
@@ -8713,9 +8936,7 @@
   "diveTypes_addTooltip": "Add dive type",
   "diveTypes_appBar_title": "Dive Types",
   "diveTypes_builtIn": "Built-in",
-  "diveTypes_builtInHeader": "Built-in Dive Types",
   "diveTypes_custom": "Custom",
-  "diveTypes_customHeader": "Custom Dive Types",
   "diveTypes_deleteDialog_content": "Are you sure you want to delete \"{name}\"?",
   "diveTypes_deleteDialog_title": "Delete Dive Type?",
   "diveTypes_deleteTooltip": "Delete dive type",
@@ -8739,6 +8960,14 @@
   "diveTypes_snackbar_errorDeleting": "Error deleting dive type: {error}",
   "diveTypes_snackbar_errorUpdating": "Error updating dive type: {error}",
   "diveTypes_snackbar_updated": "Updated \"{name}\"",
+  "diveTypes_order_dragHandle": "Reorder {name}",
+  "@diveTypes_order_dragHandle": {"description": "Dive Types page: screen reader label of a row's drag handle", "placeholders": {"name": {"type": "String"}}},
+  "diveTypes_order_reset": "Reset to alphabetical",
+  "@diveTypes_order_reset": {"description": "Dive Types page: app bar button that returns the dive types to alphabetical order"},
+  "diveTypes_order_resetDone": "Dive types sorted alphabetically",
+  "@diveTypes_order_resetDone": {"description": "Dive Types page: snack bar shown after the dive types return to alphabetical order"},
+  "diveTypes_order_undo": "Undo",
+  "@diveTypes_order_undo": {"description": "Dive Types page: snack bar action that restores the order a reset replaced"},
   "@diveTypes_snackbar_errorUpdating": {
     "placeholders": {
       "error": {
@@ -9374,6 +9603,7 @@
   "enum_logCategory_libdc": "libdc",
   "enum_logCategory_database": "Database",
   "enum_logCategory_media": "Media",
+  "enum_logCategory_backup": "Backup",
   "enum_visibility_excellent": "Excellent (>30m / >100ft)",
   "enum_visibility_good": "Good (15-30m / 50-100ft)",
   "enum_visibility_moderate": "Moderate (5-15m / 15-50ft)",
@@ -10765,6 +10995,24 @@
   "@equipment_list_filterCurrent": {"description": "Equipment filter status chip for the diver's default view: the statuses chosen in Settings > Manage > Default equipment view (issue #2628)"},
   "equipment_list_filterServiceDue": "Service Due",
   "equipment_list_filterServiceDueSoon": "Due Soon",
+  "equipment_list_filterServiceDueWithin": "Due Within…",
+  "@equipment_list_filterServiceDueWithin": {"description": "Equipment filter sheet status chip: service due within a number of days the diver picks"},
+  "equipment_list_filterServiceDueWithinDays": "{count, plural, =1{Due within 1 day} other{Due within {count} days}}",
+  "@equipment_list_filterServiceDueWithinDays": {"description": "Active equipment filter chip: overdue gear plus gear due for service within count days", "placeholders": {"count": {"type": "int"}}},
+  "equipment_list_emptyState_filterText_serviceDueWithin": "{count, plural, =1{equipment due for service within 1 day} other{equipment due for service within {count} days}}",
+  "@equipment_list_emptyState_filterText_serviceDueWithin": {"description": "Empty equipment list: what the due-within filter looked for, after 'No'", "placeholders": {"count": {"type": "int"}}},
+  "equipment_list_emptyState_serviceNoneDueWithin": "{count, plural, =1{Nothing is overdue or due in the next day.} other{Nothing is overdue or due in the next {count} days.}}",
+  "@equipment_list_emptyState_serviceNoneDueWithin": {"description": "Empty equipment list subtitle for the due-within filter", "placeholders": {"count": {"type": "int"}}},
+  "equipment_filter_serviceDueWithin_title": "Due within",
+  "@equipment_filter_serviceDueWithin_title": {"description": "Equipment filter sheet: heading over the due-within window presets and field"},
+  "equipment_filter_serviceDueWithin_presetDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@equipment_filter_serviceDueWithin_presetDays": {"description": "Equipment filter sheet: a preset due-within window chip", "placeholders": {"count": {"type": "int"}}},
+  "equipment_filter_serviceDueWithin_fieldLabel": "Days",
+  "@equipment_filter_serviceDueWithin_fieldLabel": {"description": "Equipment filter sheet: label of the number field for the due-within window"},
+  "equipment_filter_serviceDueWithin_hint": "{count, plural, =1{Overdue gear, plus anything with a date due in the next day.} other{Overdue gear, plus anything with a date due in the next {count} days.}}",
+  "@equipment_filter_serviceDueWithin_hint": {"description": "Equipment filter sheet: what the due-within view lists", "placeholders": {"count": {"type": "int"}}},
+  "equipment_filter_serviceDueWithin_error": "Enter a whole number from {min} to {max}",
+  "@equipment_filter_serviceDueWithin_error": {"description": "Equipment filter sheet: error under an invalid due-within window, naming the smallest and largest window in days", "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
   "equipment_list_filterServiceOverdue": "Overdue",
   "equipment_list_typeFilterAll": "All Types",
   "equipment_list_filterTooltip": "Filter equipment",
@@ -11187,6 +11435,10 @@
   "transfer_export_serviceReportTitle": "Service Report",
   "transfer_export_serviceReportSubtitle": "PDF of what is due, with service history",
   "settings_export_progress_inventory": "Building inventory...",
+  "settings_export_progress_inventoryPhotos": "Adding photos ({done} of {total})...",
+  "@settings_export_progress_inventoryPhotos": {
+    "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
+  },
   "settings_export_success_inventory": "Inventory exported",
   "settings_export_saved_inventory": "Inventory saved",
   "settings_export_progress_serviceReport": "Building service report...",
@@ -11200,6 +11452,8 @@
   "equipmentReport_sheet_allLocations": "All locations",
   "equipmentReport_sheet_showPrices": "Show prices",
   "equipmentReport_sheet_showPricesHelp": "Turn off for a customs list",
+  "equipmentReport_sheet_includePhotos": "Include photos",
+  "equipmentReport_sheet_includePhotosHelp": "Covers in the list, then each item's photos",
   "equipmentReport_sheet_gear": "Gear",
   "equipmentReport_sheet_gearAll": "All gear",
   "equipmentReport_sheet_gearTrip": "Packed for a trip",
@@ -11230,6 +11484,16 @@
   "equipmentReport_pdf_pricesNote": "Prices are what was paid, not current value.",
   "equipmentReport_pdf_noPrice": "{count, plural, one{{count} item has no price.} other{{count} items have no price.}}",
   "@equipmentReport_pdf_noPrice": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "equipmentReport_pdf_photosHeading": "Photos",
+  "equipmentReport_pdf_photoUnavailable": "Not on this device",
+  "equipmentReport_pdf_morePhotos": "+{count} more",
+  "@equipmentReport_pdf_morePhotos": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "equipmentReport_pdf_photosUnavailableNote": "{count, plural, one{{count} photo is not on this device and prints as an empty frame.} other{{count} photos are not on this device and print as empty frames.}}",
+  "@equipmentReport_pdf_photosUnavailableNote": {
     "placeholders": {"count": {"type": "int"}}
   },
   "equipmentReport_pdf_overdue": "overdue",
@@ -12360,11 +12624,11 @@
   },
   "marineLife_speciesDetail_suggestForCatalog": "Suggest for the catalog",
   "marineLife_suggest_couldNotOpen": "Could not open the browser",
-  "marineLife_editCard_photos": "Photos",
+  "marineLife_editCard_photos": "Media",
   "@marineLife_editCard_photos": {
     "description": "A card's title on a record page unlocked for editing, and in History's list of the cards an edit changed."
   },
-  "marineLife_speciesPhotos_title": "Photos ({count})",
+  "marineLife_speciesPhotos_title": "Media ({count})",
   "@marineLife_speciesPhotos_title": {
     "placeholders": {
       "count": {
@@ -12372,11 +12636,11 @@
       }
     }
   },
-  "marineLife_speciesPhotos_empty": "Photos tagged with this species appear here.",
+  "marineLife_speciesPhotos_empty": "Photos and videos tagged with this species appear here.",
   "marineLife_speciesPhotos_tagPhotos": "Tag photos",
   "marineLife_speciesPhotos_addPhotos": "Add photos",
-  "marineLife_speciesPhotos_thumbnailLabel": "Species photo",
-  "marineLife_speciesPhotos_moreLabel": "{count, plural, one{{count} more photo} other{{count} more photos}}",
+  "marineLife_speciesPhotos_thumbnailLabel": "Species photo or video",
+  "marineLife_speciesPhotos_moreLabel": "{count, plural, one{{count} more photo or video} other{{count} more photos and videos}}",
   "@marineLife_speciesPhotos_moreLabel": {
     "placeholders": {
       "count": {
@@ -13401,10 +13665,19 @@
   "media_scanResults_foundNewPhotos": "Found {count} new photos",
   "media_scanResults_linkButton": "Link",
   "media_scanResults_linkCountButton": "Link {count} photos",
+  "media_scanResults_offDiveTitle": "Not during a dive",
+  "media_scanResults_offDiveSubtitle": "Kept on the trip itself",
+  "media_scanResults_moveSubtitle": "{count, plural, =1{Move {count} trip photo to this dive} other{Move {count} trip photos to this dive}}",
+  "@media_scanResults_moveSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "media_scanResults_noPhotosFound": "No photos found",
   "media_scanResults_okButton": "OK",
   "media_scanResults_unknownSite": "Unknown site",
-  "media_scanResults_unmatchedWarning": "{count} photos could not be matched to any dive (taken outside dive times)",
   "media_unavailablePlaceholder_fileNotFound": "File not found",
   "media_unavailablePlaceholder_fromOtherDevice": "From another device",
   "media_unavailablePlaceholder_fromOtherDeviceLabel": "From {device}",
@@ -13642,13 +13915,6 @@
     }
   },
   "@media_scanResults_linkCountButton": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "@media_scanResults_unmatchedWarning": {
     "placeholders": {
       "count": {
         "type": "Object"
@@ -14353,8 +14619,10 @@
     "description": "By-dive view header for media attached to no dive"
   },
   "media_library_sectionSitePictures": "Site pictures",
+  "media_library_sectionTripPictures": "Trip pictures",
   "@media_library_sectionSitePictures": {"description": "By-dive view section heading above the groups of media attached to a site but to no dive"},
   "media_library_sectionEquipmentPictures": "Equipment pictures",
+  "media_library_sectionDiveCenterPictures": "Dive center pictures",
   "@media_library_sectionEquipmentPictures": {"description": "By-dive view section heading above the groups of media attached to an equipment item but to no dive or site"},
   "media_library_diveHeaderHint": "Open this dive",
   "@media_library_diveHeaderHint": {
@@ -14375,6 +14643,7 @@
     }
   },
   "media_library_equipmentHeader": "Equipment: {name}",
+  "media_library_diveCenterHeader": "Dive center: {name}",
   "@media_library_equipmentHeader": {
     "description": "By-dive view header for media attached to an equipment item but to no dive or site",
     "placeholders": {
@@ -14384,15 +14653,37 @@
       }
     }
   },
+  "@media_library_diveCenterHeader": {
+    "description": "By-dive view header for media attached to a dive center but to no dive, site or gear",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The dive center's name"
+      }
+    }
+  },
   "media_library_siteHeaderHint": "Open this site",
+  "media_library_tripHeader": "Trip: {name}",
+  "media_library_tripHeaderHint": "Open this trip",
   "@media_library_siteHeaderHint": {
     "description": "Accessibility hint for the by-dive view's site group header, which opens the site"
   },
+  "@media_library_tripHeader": {
+    "description": "By-dive view header for media on a trip itself, with no dive",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The trip name"
+      }
+    }
+  },
   "media_library_equipmentHeaderHint": "Open this equipment",
+  "media_library_diveCenterHeaderHint": "Open this dive center",
   "@media_library_equipmentHeaderHint": {
     "description": "Accessibility hint for the by-dive view's equipment group header, which opens the equipment item"
   },
   "media_library_untitledEquipment": "Untitled equipment",
+  "media_library_untitledDiveCenter": "Untitled dive center",
   "@media_library_untitledEquipment": {
     "description": "Name used in the by-dive view's equipment header when the item has no name"
   },
@@ -14508,6 +14799,10 @@
     "description": "Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save."
   },
   "media_viewer_unlinkFromSite": "Unlink from site",
+  "media_viewer_unlinkFromTrip": "Unlink from trip",
+  "media_viewer_unlinkConfirmDiveCenterBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.",
+  "media_viewer_unlinkHeldDiveCenter": "Will be unlinked from this dive center when you save",
+  "media_viewer_unlinkFromDiveCenter": "Unlink from dive center",
   "@media_viewer_unlinkFromSite": {
     "description": "Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save."
   },
@@ -14524,6 +14819,7 @@
     "description": "Strip over a photo whose unlink from its dive is held until the diver saves."
   },
   "media_viewer_unlinkHeldSite": "Will be unlinked from this site when you save",
+  "media_viewer_unlinkHeldTrip": "Will be unlinked from this trip when you save",
   "@media_viewer_unlinkHeldSite": {
     "description": "Strip over an item whose unlink from its site is held until the diver saves."
   },
@@ -14656,14 +14952,6 @@
   "@nav_trips": {
     "description": "Navigation label for trips section"
   },
-  "plannerCanvas_bailout_available": "Available {liters}",
-  "@plannerCanvas_bailout_available": {
-    "placeholders": {
-      "liters": {
-        "type": "String"
-      }
-    }
-  },
   "plannerCanvas_bailout_insufficient": "Bailout gas insufficient for the worst case",
   "plannerCanvas_bailout_schedule": "Schedule from the worst case",
   "plannerCanvas_bailout_required": "Required {liters}",
@@ -14674,6 +14962,20 @@
       }
     }
   },
+  "plannerCanvas_issue_bailoutReserve": "Bailout cylinder below {threshold} reserve in the worst case",
+  "@plannerCanvas_issue_bailoutReserve": {"placeholders": {"threshold": {"type": "String"}}},
+  "plannerCanvas_issue_bailoutGasOut": "Bailout cylinder runs empty in the worst case",
+  "plannerCanvas_bailout_usableOfTotal": "Usable {usable} (total {total})",
+  "@plannerCanvas_bailout_usableOfTotal": {"placeholders": {"usable": {"type": "String"}, "total": {"type": "String"}}},
+  "plannerCanvas_bailoutInfo_title": "Bailout gas",
+  "plannerCanvas_bailoutInfo_summary": "Whether the bailout gas suffices is checked for each cylinder: even when the sum fits, one cylinder can fall below the reserve. It is then marked red and listed under warnings.",
+  "plannerCanvas_bailoutInfo_requiredTerm": "Required",
+  "plannerCanvas_bailoutInfo_required": "The gas the emergency ascent needs in the worst case: the loop fails at the worst moment, then the hypercapnia phase (if enabled) and the open-circuit ascent at the stressed breathing rate, decompression stops included.",
+  "plannerCanvas_bailoutInfo_usableTerm": "Usable",
+  "plannerCanvas_bailoutInfo_usable": "The content of all bailout cylinders less the {reserve} reserve in each (Setup, Gas, Reserve).",
+  "@plannerCanvas_bailoutInfo_usable": {"placeholders": {"reserve": {"type": "String"}}},
+  "plannerCanvas_bailoutInfo_totalTerm": "Total",
+  "plannerCanvas_bailoutInfo_total": "The full content of all bailout cylinders, down to empty.",
   "plannerCanvas_bailout_title": "Bailout (open circuit)",
   "plannerCanvas_bailout_tts": "Bailout TTS {minutes}′",
   "@plannerCanvas_bailout_tts": {
@@ -17672,6 +17974,14 @@
   "settings_conflict_field_visibilityScaleExcellentM": "Excellent visibility from",
   "settings_conflict_field_visibilityScaleGoodM": "Good visibility from",
   "settings_conflict_field_visibilityScaleModerateM": "Moderate visibility from",
+  "settings_conflict_field_visibilityScaleFreshPreset": "Fresh water visibility scale",
+  "settings_conflict_field_visibilityScaleBrackishPreset": "Brackish water visibility scale",
+  "settings_conflict_field_visibilityScaleFreshExcellentM": "Fresh water: Excellent visibility from",
+  "settings_conflict_field_visibilityScaleFreshGoodM": "Fresh water: Good visibility from",
+  "settings_conflict_field_visibilityScaleFreshModerateM": "Fresh water: Moderate visibility from",
+  "settings_conflict_field_visibilityScaleBrackishExcellentM": "Brackish water: Excellent visibility from",
+  "settings_conflict_field_visibilityScaleBrackishGoodM": "Brackish water: Good visibility from",
+  "settings_conflict_field_visibilityScaleBrackishModerateM": "Brackish water: Moderate visibility from",
   "settings_conflict_field_volume": "Volume",
   "settings_conflict_field_volumeL": "Volume",
   "settings_conflict_field_ratedCapacityCuft": "Rated capacity",
@@ -17754,6 +18064,7 @@
   "documents_field_title": "Title",
   "documents_field_issuer": "Issued by",
   "documents_field_issuerInsurance": "Insurer",
+  "documents_field_issuerMedical": "Doctor",
   "documents_field_referenceNumber": "Number",
   "documents_field_referenceNumberInsurance": "Policy number",
   "documents_field_issueDate": "Issued",
@@ -17941,6 +18252,7 @@
     }
   },
   "settings_homeChips_documents": "Documents",
+  "settings_homeChips_medical": "Medical clearance",
   "notifications_document_expiresSoon_title": "{title} expires soon",
   "@notifications_document_expiresSoon_title": {
     "placeholders": {
@@ -18092,6 +18404,7 @@
   "enum_weatherSource_manual": "Manual",
   "enum_weatherSource_openMeteo": "Open-Meteo",
   "enum_tankRoleSource_transmitterName": "Transmitter name",
+  "enum_tankRoleSource_sidemountStandIn": "Dive computer's sidemount setting",
   "enum_safetySeverity_caution": "Caution",
   "enum_safetySeverity_info": "Info",
   "enum_safetySeverity_significant": "Significant",
@@ -18227,6 +18540,10 @@
   },
   "speciesId_downloadPrompt_subtitle": "Download the species identification model to get suggestions",
   "speciesId_downloadPrompt_dismiss": "Don't show again",
+  "speciesId_downloadPrompt_setUp": "Set up",
+  "@speciesId_downloadPrompt_setUp": {
+    "description": "The button on the species model download prompt that opens Settings > Species identification, where the model is downloaded."
+  },
   "settings_speciesId_intro": "Suggests the species in your photos and videos. Runs on this device. Your photos and videos never leave it.",
   "settings_speciesId_introPhotos": "Suggests the species in your photos. Runs on this device. Your photos never leave it.",
   "@settings_speciesId_introPhotos": {
@@ -18256,6 +18573,7 @@
   "@settings_speciesId_downloadConfirmBody": {"placeholders": {"size": {"type": "String"}}},
   "settings_speciesId_downloadConfirmBodyHardware": "This downloads {size} and keeps it on this device. Windows may also download an engine for your graphics card or NPU from Microsoft. You can remove the model at any time.",
   "@settings_speciesId_downloadConfirmBodyHardware": {"placeholders": {"size": {"type": "String"}}},
+  "settings_speciesId_checkFailed": "Could not reach the download server. Check your connection and try again.",
   "settings_speciesId_downloadFailed": "The download did not finish. Try again to continue where it stopped.",
   "settings_speciesId_downloadNoSpace": "There is not enough free space on this device.",
   "settings_speciesId_needsAppUpdate": "This model needs a newer version of Submersion.",
@@ -18321,6 +18639,8 @@
   "settings_data_sync_status_off": "Only on this device",
   "settings_data_sync_status_synced": "Synced {when}",
   "@settings_data_sync_status_synced": {"placeholders": {"when": {"type": "String"}}},
+  "settings_data_sync_lastSynced": "Last synced {when}",
+  "@settings_data_sync_lastSynced": {"placeholders": {"when": {"type": "String"}}},
   "settings_data_sync_status_folder": "Kept in step by your folder's sync service",
   "settings_data_backups_status_plain": "Backed up {when}",
   "@settings_data_backups_status_plain": {"placeholders": {"when": {"type": "String"}}},
@@ -21895,6 +22215,7 @@
   "trips_detail_dialog_cancel": "Cancel",
   "trips_detail_dialog_deleteConfirm": "Delete",
   "trips_detail_dialog_deleteContent": "Are you sure you want to delete \"{name}\"? This will remove the trip but keep the dives.",
+  "trips_delete_photosNote": "{count, plural, =1{Also removes {count} photo kept on the trip itself. The original file is not touched.} other{Also removes {count} photos kept on the trip itself. The original files are not touched.}}",
   "trips_delete_sideTripsStandalone": "{count, plural, one{Its side trip becomes a trip of its own.} other{Its {count} side trips become trips of their own.}}",
   "@trips_delete_sideTripsStandalone": {"description": "Delete confirmation line for a trip with side trips", "placeholders": {"count": {"type": "int"}}},
   "trips_delete_divesReturnToParent": "Its dives go back to {name}.",
@@ -22055,6 +22376,8 @@
   "trips_photos_moreIndicator_semanticLabel": "{count, plural, =1{1 more photo} other{{count} more photos}}",
   "trips_photos_sectionTitle": "Photos",
   "trips_photos_tooltip_scan": "Scan device gallery",
+  "trips_photos_addPhotos": "Add photos",
+  "trips_photos_dropUnlockHint": "Unlock this trip to add photos.",
   "trips_photos_viewAll": "View All",
   "trips_dateStretch_message": "{trip} now runs {dates}",
   "@trips_dateStretch_message": {
@@ -22753,6 +23076,13 @@
     "placeholders": {
       "name": {
         "type": "Object"
+      }
+    }
+  },
+  "@trips_delete_photosNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -24079,6 +24409,41 @@
   "certifications_certificate_thisCertifies": "This certifies that",
   "diveComputer_autoDownload_disableSubtitle": "Keeps this computer out of the passive auto-connect scan, even while that switch is on.",
   "diveComputer_autoDownload_disableTitle": "Skip auto-connect for this computer",
+  "diveComputer_standIn_title": "Sidemount with a stand-in gas",
+  "diveComputer_standIn_realGas": "Real gas is on",
+  "diveComputer_standIn_transmitter1Side": "Transmitter 1 is",
+  "diveComputer_standIn_subtitle": "For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.",
+  "diveComputer_standIn_transmitter": "Transmitter {number}",
+  "@diveComputer_standIn_transmitter": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_left": "Left",
+  "diveComputer_standIn_right": "Right",
+  "diveComputer_standIn_applyPast": "Apply to past dives",
+  "diveComputer_standIn_offerTitle": "Fix past dives?",
+  "diveComputer_standIn_offerBody": "{count, plural, =1{Fix 1 past dive from this computer?} other{Fix {count} past dives from this computer?}}",
+  "@diveComputer_standIn_offerBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_fix": "Fix",
+  "diveComputer_standIn_notNow": "Not now",
+  "diveComputer_standIn_fixed": "{count, plural, =1{1 dive fixed} other{{count} dives fixed}}",
+  "@diveComputer_standIn_fixed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_noneToFix": "No past dives to fix",
   "diveComputer_clockSync_appSettingOff": "App setting: off",
   "diveComputer_clockSync_appSettingOn": "App setting: on",
   "diveComputer_clockSync_cardTitle": "Clock sync",
@@ -24521,11 +24886,137 @@
     }
   },
   "divePlanner_segmentEditor_duration": "Duration (min)",
-  "divePlanner_segmentEditor_splitAtRate": "Use configured rate",
-  "@divePlanner_segmentEditor_splitAtRate": {
-    "description": "Checkbox in the segment editor: split this leg into travel at the configured descent/ascent rate plus a hold at the target depth for the remainder of the entered duration"
+  "divePlanner_segmentEditor_splitDescendAt": "Descend at {rate}",
+  "@divePlanner_segmentEditor_splitDescendAt": {
+    "description": "Checkbox title in the segment editor for a descending leg: fly the depth change at the plan's descent rate and spend the rest of the duration at the target depth. {rate} is the rate with its unit, e.g. 18m/min.",
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
   },
-  "divePlanner_segmentEditor_splitAtRateHint": "Travel at the configured rate, the rest of the duration as hold time",
+  "divePlanner_segmentEditor_splitAscendAt": "Ascend at {rate}",
+  "@divePlanner_segmentEditor_splitAscendAt": {
+    "description": "Checkbox title in the segment editor for an ascending leg, as splitDescendAt. {rate} is the ascent rate with its unit.",
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_splitRemainder": "Remaining time at {depth}",
+  "@divePlanner_segmentEditor_splitRemainder": {
+    "description": "Subtitle under splitDescendAt/splitAscendAt: the time the travel leaves over is spent at the target depth {depth}.",
+    "placeholders": {
+      "depth": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedDescentSplit": "Descent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}",
+  "@divePlanner_segmentEditor_derivedDescentSplit": {
+    "description": "Summary line of a descending segment flown at the configured rate: {travel} and {hold} are m:ss times.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      },
+      "hold": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedAscentSplit": "Ascent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}",
+  "@divePlanner_segmentEditor_derivedAscentSplit": {
+    "description": "Summary line of an ascending segment flown at the configured rate: {travel} and {hold} are m:ss times.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      },
+      "hold": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedDescentTravelOnly": "Descent {from} → {to} at {rate} takes {travel} min",
+  "@divePlanner_segmentEditor_derivedDescentTravelOnly": {
+    "description": "Summary line of a descending segment whose duration is too short for travel at the configured rate; the leg takes {travel} (m:ss) instead.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedAscentTravelOnly": "Ascent {from} → {to} at {rate} takes {travel} min",
+  "@divePlanner_segmentEditor_derivedAscentTravelOnly": {
+    "description": "As derivedDescentTravelOnly, for an ascent.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_maxDuration_found": "Max. {minutes} min ({limit})",
+  "@divePlanner_maxDuration_found": {"placeholders": {"minutes": {"type": "String"}, "limit": {"type": "String"}}},
+  "divePlanner_maxDuration_tooLong": "Too long: max. {minutes} min ({limit})",
+  "@divePlanner_maxDuration_tooLong": {"placeholders": {"minutes": {"type": "String"}, "limit": {"type": "String"}}},
+  "divePlanner_maxDuration_apply": "Apply",
+  "divePlanner_maxDuration_computing": "Working out the maximum duration…",
+  "divePlanner_maxDuration_exceeded": "Gas limit already exceeded ({limit})",
+  "@divePlanner_maxDuration_exceeded": {"placeholders": {"limit": {"type": "String"}}},
+  "divePlanner_maxDuration_noLimit": "No gas limit within {minutes} min",
+  "@divePlanner_maxDuration_noLimit": {"placeholders": {"minutes": {"type": "String"}}},
+  "divePlanner_maxDuration_unknown": "The maximum duration needs a start pressure and a size on the cylinders",
+  "divePlanner_maxDuration_failed": "The maximum duration could not be worked out",
+  "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
+  "@divePlanner_maxDuration_limitOn": {"placeholders": {"limit": {"type": "String"}, "cylinder": {"type": "String"}}},
+  "divePlanner_maxDuration_limitGasOut": "cylinder empty",
+  "divePlanner_maxDuration_limitMinGas": "minimum gas",
+  "divePlanner_maxDuration_limitTurn": "turn pressure",
+  "divePlanner_maxDuration_limitReserve": "reserve",
+  "divePlanner_maxDuration_limitBailoutReserve": "bailout reserve",
+  "divePlanner_maxDuration_notes": "At this duration: {notes}",
+  "@divePlanner_maxDuration_notes": {"placeholders": {"notes": {"type": "String"}}},
+  "divePlanner_maxDuration_noteCnsCritical": "CNS over 100%",
+  "divePlanner_maxDuration_noteCnsWarning": "CNS high",
+  "divePlanner_maxDuration_noteOtu": "OTU high",
+  "divePlanner_maxDuration_noteEsot": "ESOT high",
+  "divePlanner_maxDuration_noteDeco": "decompression required",
   "divePlanner_segmentEditor_editTitle": "Edit Segment",
   "divePlanner_segmentEditor_tankGas": "Cylinder / Gas",
   "divePlanner_segmentList_addSegment": "Add Segment",
@@ -25294,6 +25785,50 @@
   "settings_appleHealth_autoImport_subtitle": "New dives from your watch appear when you open the app.",
   "settings_appleHealth_metrics_title": "Heart rate, recovery and sleep",
   "settings_appleHealth_metrics_subtitle": "Adds heart rate during and after each dive, overnight HRV and the sleep before it.",
+  "settings_appleHealth_export_title": "Save dives to Apple Health",
+  "settings_appleHealth_export_subtitle": "New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.",
+  "settings_appleHealth_export_since": "Dives from {date}",
+  "@settings_appleHealth_export_since": {
+    "description": "Under the Save dives to Apple Health switch: the first date saved",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_appleHealth_backfill_title": "Also save earlier dives",
+  "settings_appleHealth_backfill_subtitle": "Choose the first date to save dives from",
+  "settings_appleHealth_backfill_progress": "Saving dives to Apple Health: {done} of {total}",
+  "@settings_appleHealth_backfill_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_appleHealth_backfill_done": "Saved: {saved}. Skipped: {skipped}.",
+  "@settings_appleHealth_backfill_done": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_appleHealth_backfill_failed": "Failed: {count}.",
+  "@settings_appleHealth_backfill_failed": {
+    "description": "Added after the saved and skipped counts when saving earlier dives to Apple Health, when Health refused some of them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settings_appleHealth_boundDiver": "For: {name}",
   "@settings_appleHealth_boundDiver": {
     "description": "Under an Apple Health switch: the diver whose dives it writes to",
@@ -25303,7 +25838,7 @@
       }
     }
   },
-  "settings_dataSources_appleHealth_privacy": "Your health data is stored locally on this device and is never shared with third parties. Submersion only reads data from Apple HealthKit and does not write any data back to HealthKit.",
+  "settings_dataSources_appleHealth_privacy": "Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.",
   "settings_dataSources_appleHealth_poweredBy": "Powered by Apple HealthKit",
   "diveLog_edit_label_windSpeed": "Wind Speed",
   "diveLog_edit_label_windDirection": "Wind Direction",
@@ -25740,6 +26275,14 @@
   "@handSetReview_replace": {"description": "Replace the diver's value with the new reading (issue #4909)"},
   "handSetReview_resyncAction": "Resync",
   "@handSetReview_resyncAction": {"description": "Button that runs a resync after the hand-set values dialog (issue #4909)"},
+  "handSetReview_cylinderGasMix": "Cylinder {number}: Gas mix",
+  "@handSetReview_cylinderGasMix": {"description": "A cylinder's gas mix the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderStartPressure": "Cylinder {number}: Start pressure",
+  "@handSetReview_cylinderStartPressure": {"description": "A cylinder's start pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderEndPressure": "Cylinder {number}: End pressure",
+  "@handSetReview_cylinderEndPressure": {"description": "A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderVolume": "Cylinder {number}: Volume",
+  "@handSetReview_cylinderVolume": {"description": "A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
   "diveLog_detail_resyncSuccess": "Dive updated from the original file",
   "@diveLog_detail_resyncSuccess": {
     "description": "Snackbar shown after a successful resync"
@@ -27372,6 +27915,10 @@
   "attrChoice_mount_wrist": "Wrist",
   "attrChoice_mount_console": "Console",
   "attrChoice_mount_hud": "HUD",
+  "attrChoice_mount_naked": "Naked",
+  "@attrChoice_mount_naked": {
+    "description": "Mount choice for a gauge run bare on its high-pressure hose, with no boot or console"
+  },
   "attrChoice_connectivity_ble": "Bluetooth (BLE)",
   "attrChoice_connectivity_usb": "USB",
   "attrChoice_connectivity_infrared": "Infrared",
@@ -28099,6 +28646,8 @@
   "diveLog_detail_loggedWith": "Logged with",
   "diveLog_detail_loggedWithPlanned": "awaiting their dive computer",
   "diveLog_detail_menu_addHeartRate": "Add heart rate from Apple Health",
+  "diveLog_appleHealth_denied": "Allow Submersion to save workouts in Settings > Privacy & Security > Health",
+  "diveLog_appleHealth_unavailable": "Saving dives to Apple Health needs iOS or iPadOS 17 or later",
   "diveLog_detail_linkedIncidents": "{count, plural, =1{1 near-miss linked to this dive} other{{count} near-misses linked to this dive}}",
   "@diveLog_detail_linkedIncidents": {
     "placeholders": {
@@ -29829,6 +30378,22 @@
   "enum_visibilityBand_good": "Good",
   "enum_visibilityBand_moderate": "Moderate",
   "enum_visibilityBand_poor": "Poor",
+  "enum_swellBand_none": "None",
+  "@enum_swellBand_none": {
+    "description": "Swell band: flat calm, under 0.1 m (issue #5197)"
+  },
+  "enum_swellBand_small": "Small",
+  "@enum_swellBand_small": {
+    "description": "Swell band: 0.1 to 0.5 m"
+  },
+  "enum_swellBand_medium": "Medium",
+  "@enum_swellBand_medium": {
+    "description": "Swell band: 0.5 to 1.25 m"
+  },
+  "enum_swellBand_high": "High",
+  "@enum_swellBand_high": {
+    "description": "Swell band: 1.25 m and up"
+  },
   "visibility_range_between": "{min}-{max} {unit}",
   "@visibility_range_between": {
     "placeholders": {
@@ -29935,6 +30500,11 @@
     }
   },
   "settings_visibilityScale_customUnset": "Set your own distances",
+  "settings_visibilityScale_sameAsSalt": "Same as salt",
+  "settings_visibilityScale_perWaterType": "Per water type",
+  "settings_visibilityScale_usesSalt": "Uses the salt water scale",
+  "settings_visibilityScales_title": "Visibility scales",
+  "settings_visibilityScales_intro": "Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.",
   "settings_visibilityScale_customHelp": "Enter the shortest distance that still counts for each label.",
   "insights_conditions_visibility_legacySuffix": "{band} (logged before measurement)",
   "@insights_conditions_visibility_legacySuffix": {
@@ -32734,6 +33304,8 @@
   "enum_profileMetric_otu": "OTU",
   "enum_sortField_bottomTime": "Bottom Time",
   "enum_sortField_serviceDue": "Service Due",
+  "enum_sortField_hoseLength": "Hose Length",
+  "@enum_sortField_hoseLength": {"description": "Equipment page sort option (issue #2149): hoses shortest first by their stored length; gear with no hose length sorts last."},
   "listViewMode_tooltip": "View mode",
   "marineLife_speciesManage_errorLoading": "Error loading species: {error}",
   "settings_appearance_header_cards": "Cards",
@@ -33302,6 +33874,7 @@
   "diveLog_map_title": "Dive Activity",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",
+  "trips_gallery_daySection_subtitle": "Not during a dive ({count} {photoLabel})",
   "trips_gallery_thumbnail_photo": "Photo thumbnail. Tap to view full screen",
   "trips_gallery_thumbnail_video": "Video thumbnail. Tap to view full screen",
   "trips_photos_thumbnail_photo": "Photo thumbnail. Tap to open gallery",
@@ -33327,6 +33900,10 @@
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Download",
   "autoUpdate_banner_install": "Install",
+  "autoUpdate_userCheckHeld": "The update is still downloading. Its window opens when it's ready.",
+  "@autoUpdate_userCheckHeld": {
+    "description": "Snack bar when the user clicks Install or Check for Updates on macOS while Sparkle is still downloading the update in the background. Sparkle shows its window once the download ends."
+  },
   "autoUpdate_banner_packageManagerHint": "Update with: {command}",
   "@autoUpdate_banner_packageManagerHint": {
     "description": "Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.",
@@ -33342,6 +33919,8 @@
   "settings_debugLog_disableDebugMode": "Disable Debug Mode",
   "settings_debugLog_clearLogs": "Clear Logs",
   "settings_debugLog_empty": "No log entries match the current filters",
+  "settings_debugLog_detailOffNotice": "Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.",
+  "settings_debugLog_detailOffAction": "Turn on",
   "settings_debugLog_loadError": "Error loading logs: {error}",
   "settings_debugLog_copiedSnack": "Filtered logs copied to clipboard",
   "settings_debugLog_savedSnack": "Logs saved to {path}",
@@ -33581,6 +34160,16 @@
       }
     }
   },
+  "@trips_gallery_daySection_subtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "photoLabel": {
+        "type": "Object"
+      }
+    }
+  },
   "@trips_picker_suggestedSemantics": {
     "placeholders": {
       "name": {
@@ -33710,6 +34299,15 @@
   },
   "@settings_debugLog_empty": {
     "description": "Shown when every log entry is filtered out."
+  },
+  "@settings_debugLog_detailOffNotice": {
+    "description": "Banner on the debug log viewer while debug mode is off: says which lines the log file keeps, so a diver filtering for info lines knows why none appear."
+  },
+  "@settings_debugLog_detailOffAction": {
+    "description": "Button on the debug log viewer banner that turns on debug mode."
+  },
+  "@enum_logCategory_backup": {
+    "description": "Debug log viewer filter chip for backup and restore activity."
   },
   "@settings_debugLog_loadError": {
     "description": "Shown when the log file cannot be read.",
@@ -35170,11 +35768,15 @@
   "@media_species_nextSighting": {"description": "Button on a video's controls, in the viewer opened from a species on a dive, that jumps to the next time that species was seen in the video (issue #5084)."},
   "media_species_openSpeciesPage": "Species page",
   "@media_species_openSpeciesPage": {"description": "Button on a species' crop sheet that opens the species page (issue #5024)."},
+  "media_species_notThisOne": "Not this one",
+  "@media_species_notThisOne": {"description": "Button on the sheet a tagged animal's label opens on a photo or video: dismisses that one detection, for a box the app drew on the wrong thing or a second box on the same animal, and keeps the species tagged (issue #5165)."},
   "media_species_cropSuggested": "Suggested, not tagged",
   "@media_species_cropSuggested": {"description": "Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it."},
   "media_species_cropThumb": "Image {index} of {count}",
   "@media_species_cropThumb": {"description": "Screen reader label of one thumbnail on a species' crop sheet (issue #5024).", "placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
   "media_species_taggedOnPhoto": "Tagged on this photo",
+  "media_species_taggedOnVideo": "Tagged on this video",
+  "@media_species_taggedOnVideo": {"description": "Under the name on the sheet a tagged animal's label opens on a video: says the diver tagged this species on the video (issue #5165)."},
   "media_species_removeTag": "Remove {name}",
   "@media_species_removeTag": {"placeholders": {"name": {"type": "String"}}},
   "media_species_unconfirmedLabel": "{name}, tagged by the app, not yet confirmed",
@@ -36636,6 +37238,55 @@
   "@backup_history_device_anotherDevice": {
     "description": "Shown on a backup history row made by a device whose name is not known."
   },
+  "backup_calendar_dayHeading": "{date} · {count, plural, =1{1 backup} other{{count} backups}}",
+  "@backup_calendar_dayHeading": {
+    "description": "Heading above the backups of the day selected in the backup calendar: the date, then how many backups it has.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backup_calendar_dayLabel": "{date}, {count, plural, =1{1 backup} other{{count} backups}}",
+  "@backup_calendar_dayLabel": {
+    "description": "Screen reader label of a day in the backup calendar: the date and how many backups were made that day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backup_calendar_nextMonth": "Next month",
+  "@backup_calendar_nextMonth": {
+    "description": "Tooltip of the arrow that shows the next month in the backup calendar."
+  },
+  "backup_calendar_dayLabelPinned": "{label}, pinned",
+  "@backup_calendar_dayLabelPinned": {
+    "description": "Screen reader label of a backup calendar day that holds a pinned backup: the day's label (date and backup count), then that it is pinned.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "backup_calendar_previousMonth": "Previous month",
+  "@backup_calendar_previousMonth": {
+    "description": "Tooltip of the arrow that shows the previous month in the backup calendar."
+  },
+  "backup_history_view_calendar": "Calendar",
+  "@backup_history_view_calendar": {
+    "description": "Segment of the backup history switch that shows the backups on a month calendar."
+  },
+  "backup_history_view_list": "List",
+  "@backup_history_view_list": {
+    "description": "Segment of the backup history switch that shows the backups as a list."
+  },
   "backup_history_device_thisDevice": "This device",
   "@backup_history_device_thisDevice": {
     "description": "Shown on a backup history row made by the device the app is running on."
@@ -36770,6 +37421,11 @@
   },
   "diveLog_tank_assignTransmitter": "Assign transmitter",
   "diveLog_tank_reassignSeries": "Reassign pressure series",
+  "diveLog_tank_makeSidemountPair": "Make sidemount pair",
+  "diveLog_tank_sidemountSheetTitle": "Sidemount pair",
+  "diveLog_tank_sidemountRealGas": "Real gas is in",
+  "diveLog_tank_sidemountLeft": "Left cylinder",
+  "diveLog_tank_sidemountApply": "Apply",
   "diveLog_tank_reassignPending": "The readings move to their new cylinders when you save.",
   "@diveLog_tank_reassignPending": {
     "description": "Under the Reassign pressure series button on the open Cylinders card, while an exchange of recorded pressure readings is held until the diver saves the editing sitting."
@@ -37682,6 +38338,8 @@
   "@query_dives_types": {"description": "Field label in the query builder"},
   "query_dives_visibility": "Visibility",
   "@query_dives_visibility": {"description": "Field label in the query builder"},
+  "query_dives_swell": "Swell height",
+  "@query_dives_swell": {"description": "Field label in the query builder"},
   "query_dives_waterTemp": "Water temperature",
   "@query_dives_waterTemp": {"description": "Field label in the query builder"},
   "query_dives_waterType": "Water type",
@@ -37794,6 +38452,8 @@
   "@query_equipment_serialNumber": {"description": "Field label in the query builder"},
   "query_equipment_serviceDue": "Service due",
   "@query_equipment_serviceDue": {"description": "Field label in the query builder: the item's service verdict"},
+  "query_equipment_serviceDueInDays": "Service due in (days)",
+  "@query_equipment_serviceDueInDays": {"description": "Field label in the query builder: whole days until the item's soonest dated service clock"},
   "query_equipment_serviceDue_dueSoon": "Due soon",
   "@query_equipment_serviceDue_dueSoon": {"description": "Service verdict value in the query builder"},
   "query_equipment_serviceDue_ok": "Up to date",
@@ -38619,6 +39279,8 @@
   "@settings_conflict_field_hiddenBuiltInIds": {"description": "Sync conflict dialog label for the built-in dive types, roles, site types, service types and checklists a diver hid from the pickers"},
   "settings_conflict_field_favouriteDiveTypeIds": "Favorite dive types",
   "@settings_conflict_field_favouriteDiveTypeIds": {"description": "Sync conflict dialog label for the dive types a diver starred to list first in the pickers"},
+  "settings_conflict_field_diveTypeOrder": "Dive type order",
+  "@settings_conflict_field_diveTypeOrder": {"description": "Sync conflict dialog label for the diver's own order of dive types"},
   "backup_restore_copyInOtherAccount": "This backup's only copy is in another account. Choose that account for the backup copy, then try again.",
   "@backup_restore_copyInOtherAccount": {"description": "Restore failed because the backup's only copy is in a cloud account the backup copy no longer goes to"},
   "settings_accounts_usage_backups": "Backup copies",
@@ -38637,6 +39299,12 @@
   "@settings_backups_copyAccountGone": {"description": "Copy to row when the account chosen for the copy no longer exists"},
   "settings_backups_alsoCopyTo": "Also copy to {account}",
   "@settings_backups_alsoCopyTo": {"description": "Backups page: an extra account each backup is also copied to, beside the main copy", "placeholders": {"account": {"type": "String"}}},
+  "settings_backups_copyFolder": "In {folder}",
+  "@settings_backups_copyFolder": {"description": "Backups page: under a copy row, the folder in that account where backup copies are kept (issue #5411)", "placeholders": {"folder": {"type": "String", "example": "Submersion/Submersion Backups"}}},
+  "settings_backups_copyHiddenGoogleDrive": "In Submersion's private app folder, which Google Drive does not list. Restore from History.",
+  "@settings_backups_copyHiddenGoogleDrive": {"description": "Backups page: under a Google Drive copy row, says the copies are in the app's private Drive folder, which Drive never lists, and are restored from the History section (issue #5411)"},
+  "settings_backups_copyHiddenICloud": "In Submersion's private iCloud folder, which iCloud Drive does not list. Restore from History.",
+  "@settings_backups_copyHiddenICloud": {"description": "Backups page: under an iCloud copy row, says the copies are in the app's private iCloud folder, which iCloud Drive never lists, and are restored from the History section (issue #5411)"},
   "settings_backups_addCopyAccount": "Copy to another account too",
   "@settings_backups_addCopyAccount": {"description": "Backups page: adds an extra account each backup is also copied to"},
   "settings_backups_extraCopyMissed": "The last backup did not reach this account",
@@ -38835,8 +39503,10 @@
   "media_library_filter_attachedDive": "Dive",
   "@media_library_filter_attachedDive": {"description": "Attached to filter choice: media attached to a dive"},
   "media_library_filter_attachedSite": "Site",
+  "media_library_filter_attachedTrip": "Trip",
   "@media_library_filter_attachedSite": {"description": "Attached to filter choice: media attached to a dive site and to no dive, such as a site map"},
   "media_library_filter_attachedEquipment": "Equipment",
+  "media_library_filter_attachedDiveCenter": "Dive center",
   "@media_library_filter_attachedEquipment": {"description": "Attached to filter choice: media attached to an equipment item and to no dive or site"},
   "media_library_filter_attachedUnlinked": "Unlinked",
   "@media_library_filter_attachedUnlinked": {"description": "Attached to filter choice: media attached to nothing"},
@@ -39269,6 +39939,7 @@
   "@changeLog_label_removeDuplicateCylinders": {
     "description": "Change log entry title for merging duplicate cylinders on dives."
   },
+  "changeLog_label_sidemountStandIn": "Made sidemount pairs from a stand-in gas",
   "changeLog_label_moveMedia": "Moved to another dive",
   "@changeLog_label_moveMedia": {
     "description": "Change log entry title for the media library's Move to dive, which moves the selected photos and videos onto another dive."
@@ -39501,6 +40172,7 @@
   "settings_conflict_field_twinPassportId": "Twin set partner passport",
   "equipment_photos_deleteCheckInWithPhotos": "Delete this check-in? Its {count, plural, =1{photo} other{{count} photos}} will be removed from Submersion. The files themselves are not touched.",
   "@equipment_photos_deleteCheckInWithPhotos": {"placeholders": {"count": {"type": "int"}}},
+  "media_import_review_linkToDiveCenter": "Link to dive center",
   "media_import_review_linkToGear": "Link to equipment",
   "equipment_photos_title": "Photos",
   "equipment_divePhotos_title": "In dive photos",
@@ -39521,6 +40193,12 @@
   "equipment_photos_empty": "Add photos of this item, its serial number label or markings, for reference.",
   "equipment_photos_setCover": "Use as cover photo",
   "equipment_photos_clearCover": "Remove cover photo",
+  "media_cover_choose": "Choose cover photo",
+  "media_cover_remove": "Remove cover photo",
+  "media_cover_useAsCover": "Use as cover photo",
+  "media_cover_chooserTitle": "Choose a cover photo",
+  "media_cover_chooserEmpty": "Add photos to choose a cover photo",
+  "media_cover_semanticLabel": "Cover photo",
   "equipment_photos_remove": "Remove",
   "equipment_photos_removeConfirmTitle": "Remove {count, plural, =1{{count} photo} other{{count} photos}}?",
   "@equipment_photos_removeConfirmTitle": {"placeholders": {"count": {"type": "int"}}},
@@ -39771,8 +40449,8 @@
   "info_term_colourBy_body": "Kind colors each point by what it is, groups colors the clusters that dive together, and recency fades links that have not been dived lately.",
   "info_term_weightedEdges_label": "Weighted links",
   "info_term_weightedEdges_body": "A thicker line means more dives shared by the two points it joins.",
-  "info_term_hops_label": "Hops",
-  "info_term_hops_body": "How many links away from the chosen point the view reaches. One hop shows its direct connections only.",
+  "info_term_hops_label": "Reach",
+  "info_term_hops_body": "How far the map reaches from its centre. Direct shows what shares a dive with it; 2 steps adds what shares a dive with those.",
   "info_term_lastStop_label": "Last stop",
   "info_term_lastStop_body": "The depth of the shallowest decompression stop. A deeper last stop is easier to hold in swell but takes longer.",
   "info_term_ascentStages_label": "Ascent stages",
@@ -40247,6 +40925,84 @@
   "equipment_catalogue_apply": "{count, plural, =0{Link only} =1{Apply {count}} other{Apply {count}}}",
   "@equipment_catalogue_apply": {"placeholders": {"count": {"type": "int"}}},
   "equipment_catalogue_nothingToFill": "Your values already match this model. Linking it shows the manufacturer's links on the gear page.",
+  "equipment_catalogueBrowser_title": "Equipment catalogue",
+  "equipment_catalogueBrowser_pickTitle": "Choose a model",
+  "equipment_catalogueBrowser_menu": "Browse catalogue",
+  "equipment_catalogueBrowser_typeLabel": "Type",
+  "equipment_catalogueBrowser_typeOption": "{type} ({count})",
+  "@equipment_catalogueBrowser_typeOption": {"placeholders": {"type": {"type": "String"}, "count": {"type": "int"}}},
+  "equipment_catalogueBrowser_makerLabel": "Maker",
+  "equipment_catalogueBrowser_makerAny": "Any maker",
+  "equipment_catalogueBrowser_searchHint": "Search models",
+  "equipment_catalogueBrowser_sort": "Sort",
+  "equipment_catalogueBrowser_sortByName": "Name",
+  "equipment_catalogueBrowser_sortLowToHigh": "Low to high",
+  "equipment_catalogueBrowser_modelCount": "{count, plural, one{{count} model} other{{count} models}}",
+  "@equipment_catalogueBrowser_modelCount": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_catalogueBrowser_header": "{models} · catalogue of {date}",
+  "@equipment_catalogueBrowser_header": {"placeholders": {"models": {"type": "String"}, "date": {"type": "String"}}},
+  "equipment_catalogueBrowser_noMatch": "No models match in {type}.",
+  "@equipment_catalogueBrowser_noMatch": {"placeholders": {"type": {"type": "String"}}},
+  "equipment_catalogueBrowser_suggestModel": "Suggest a model",
+  "equipment_catalogueBrowser_cantFind": "Can't find your model? Suggest it",
+  "equipment_catalogueBrowser_unavailable": "The equipment catalogue isn't available on this device.",
+  "equipment_catalogueBrowser_compare": "Compare ({count})",
+  "@equipment_catalogueBrowser_compare": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_catalogueBrowser_compareLimit": "You can compare up to four models.",
+  "equipment_catalogueBrowser_compareTick": "Compare {name}",
+  "@equipment_catalogueBrowser_compareTick": {"placeholders": {"name": {"type": "String"}}},
+  "equipment_catalogueBrowser_inYourGear": "In your gear",
+  "equipment_catalogueBrowser_choosePrompt": "Choose a model to see its details.",
+  "equipment_catalogueBrowser_specPair": "{label} {value}",
+  "@equipment_catalogueBrowser_specPair": {"placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "equipment_catalogueModel_makerAndType": "{maker} · {type}",
+  "@equipment_catalogueModel_makerAndType": {"placeholders": {"maker": {"type": "String"}, "type": {"type": "String"}}},
+  "equipment_catalogueModel_inYourGearOne": "In your gear: {name}",
+  "@equipment_catalogueModel_inYourGearOne": {"placeholders": {"name": {"type": "String"}}},
+  "equipment_catalogueModel_inYourGearMany": "{count, plural, one{{count} item in your gear} other{{count} items in your gear}}",
+  "@equipment_catalogueModel_inYourGearMany": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_catalogueModel_itemWithStatus": "{name} · {status}",
+  "@equipment_catalogueModel_itemWithStatus": {"placeholders": {"name": {"type": "String"}, "status": {"type": "String"}}},
+  "equipment_catalogueModel_specs": "Specs",
+  "equipment_catalogueModel_noSpecs": "The catalogue has no specs for this model yet.",
+  "equipment_catalogueModel_aliases": "Also known as",
+  "equipment_catalogueModel_links": "Maker's pages",
+  "equipment_catalogueModel_sources": "Sources",
+  "equipment_catalogueModel_sourceUndated": "From {publisher}",
+  "@equipment_catalogueModel_sourceUndated": {"placeholders": {"publisher": {"type": "String"}}},
+  "equipment_catalogueModel_sourceFields": "Gives {fields}",
+  "@equipment_catalogueModel_sourceFields": {"placeholders": {"fields": {"type": "String"}}},
+  "equipment_catalogueModel_sourcePage": "Source page",
+  "equipment_catalogueModel_similar": "Similar models",
+  "equipment_catalogueModel_addToGear": "Add to my gear",
+  "equipment_catalogueModel_addToWanted": "Add to wanted",
+  "equipment_catalogueModel_suggestCorrection": "Suggest a correction",
+  "equipment_catalogueModel_useThisModel": "Use this model",
+  "equipment_catalogueModel_notFound": "This model isn't in the catalogue on this device.",
+  "equipment_catalogueModel_browse": "Browse the catalogue",
+  "equipment_catalogueCompare_title": "Compare models",
+  "equipment_catalogueCompare_notListed": "Not listed",
+  "equipment_catalogueCompare_remove": "Remove {name} from the comparison",
+  "@equipment_catalogueCompare_remove": {"placeholders": {"name": {"type": "String"}}},
+  "equipment_catalogueCompare_notEnough": "Choose at least two models to compare.",
+  "equipment_catalogueSuggest_correctionTitle": "Suggest a correction",
+  "equipment_catalogueSuggest_newModelTitle": "Suggest a model",
+  "equipment_catalogueSuggest_field": "Field",
+  "equipment_catalogueSuggest_somethingElse": "Something else",
+  "equipment_catalogueSuggest_current": "Current value",
+  "equipment_catalogueSuggest_suggested": "Suggested value",
+  "equipment_catalogueSuggest_suggestedHelp": "Include its unit",
+  "equipment_catalogueSuggest_suggestedRequired": "Enter a suggested value",
+  "equipment_catalogueSuggest_makerRequired": "Enter the maker",
+  "equipment_catalogueSuggest_modelRequired": "Enter the model",
+  "equipment_catalogueSuggest_specs": "Specs to include",
+  "equipment_catalogueSuggest_source": "Source link",
+  "equipment_catalogueSuggest_sourceHelp": "Where the maker publishes it. The catalogue takes the maker's own pages and documents, not shops or reviews.",
+  "equipment_catalogueSuggest_note": "Note",
+  "equipment_catalogueSuggest_preview": "This is posted publicly on GitHub, from your own account:",
+  "equipment_catalogueSuggest_open": "Open on GitHub",
+  "equipment_catalogueSuggest_menu": "Suggest for the catalogue",
+  "equipment_catalogueSuggest_viewInCatalogue": "View in catalogue",
   "equipment_manufacturer_title": "From the manufacturer",
   "equipment_manufacturer_product": "Product page",
   "equipment_manufacturer_manual": "Manual",
@@ -40383,7 +41139,9 @@
   "@dashboard_hero_minutesUnderwater": {"placeholders": {"minutes": {"type": "Object"}}},
   "dashboard_semantics_greetingBanner": "Dashboard greeting banner",
   "dashboard_hero_search": "Search dives, sites, buddies, gear",
-  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search field that opens global search; names what it finds, short"},
+  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search button that opens global search; its tooltip and spoken name, naming what it finds, short"},
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
+  "@dashboard_hero_searchWithShortcut": {"description": "Tooltip of the Home banner search button where there is a keyboard: the search label followed by its keyboard shortcut, e.g. Cmd+F", "placeholders": {"label": {"type": "String"}, "shortcut": {"type": "String", "example": "Cmd+F"}}},
   "equipment_typeGroup_lifeSupport": "Life support",
   "@equipment_typeGroup_lifeSupport": {"description": "Heading of a group of equipment types in the equipment type picker"},
   "equipment_typeGroup_buoyancyTrim": "Buoyancy & trim",
@@ -40608,6 +41366,119 @@
   "@diveCenters_prices_diveCountTooMany": {"description": "Dive center price sheet: error when a package's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
   "trips_costs_estimate_divesTooMany": "Enter {max} dives or fewer",
   "@trips_costs_estimate_divesTooMany": {"description": "Trip cost estimate sheet: error when the trip's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
+  "settings_offline_title": "Offline on this device",
+  "@settings_offline_title": {"description": "Photos & videos row and page title: copies of the store's media kept on this device (issue #5443)"},
+  "settings_offline_rowOff": "Off",
+  "@settings_offline_rowOff": {"description": "Offline row subtitle when both switches are off"},
+  "settings_offline_rowVideosAndPhotos": "Videos and photos, {kept} of {total} videos",
+  "@settings_offline_rowVideosAndPhotos": {"description": "Offline row subtitle with both switches on: videos kept of videos wanted", "placeholders": {"kept": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
+  "settings_offline_rowVideos": "Videos, {kept} of {total} kept",
+  "@settings_offline_rowVideos": {"description": "Offline row subtitle with only videos kept", "placeholders": {"kept": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
+  "settings_offline_rowPhotos": "Photos, {kept} of {total} kept",
+  "@settings_offline_rowPhotos": {"description": "Offline row subtitle with only photos kept", "placeholders": {"kept": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}}},
+  "settings_offline_keepVideos": "Keep videos on this device",
+  "@settings_offline_keepVideos": {"description": "Offline page switch: keep every store-backed video on this device"},
+  "settings_offline_keepPhotos": "Keep photos on this device",
+  "@settings_offline_keepPhotos": {"description": "Offline page switch: keep every store-backed photo on this device"},
+  "settings_offline_keptLine": "{kept} of {total} kept, {size}",
+  "@settings_offline_keptLine": {"description": "Offline page switch subtitle: how many are kept and their size", "placeholders": {"kept": {"type": "int", "format": "decimalPattern"}, "total": {"type": "int", "format": "decimalPattern"}, "size": {"type": "String"}}},
+  "settings_offline_allKept": "All {total} kept, {size}",
+  "@settings_offline_allKept": {"description": "Offline page switch subtitle: everything is kept", "placeholders": {"total": {"type": "int", "format": "decimalPattern"}, "size": {"type": "String"}}},
+  "settings_offline_nothingYet": "Nothing to keep yet",
+  "@settings_offline_nothingYet": {"description": "Offline page switch subtitle: no item of this type is in the cloud copy yet"},
+  "settings_offline_useMobileData": "Use cellular data",
+  "@settings_offline_useMobileData": {"description": "Offline page switch: allow downloads over a cellular connection"},
+  "settings_offline_waitsForWifi": "Off: downloads wait for Wi-Fi",
+  "@settings_offline_waitsForWifi": {"description": "Offline page subtitle of the cellular switch while it is off"},
+  "settings_offline_limit": "Storage limit",
+  "@settings_offline_limit": {"description": "Offline page row for the storage limit on kept copies"},
+  "settings_offline_limitNone": "No limit",
+  "@settings_offline_limitNone": {"description": "Storage limit row subtitle, and dialog button, for no limit"},
+  "settings_offline_limitBody": "Keeps the newest photos and videos that fit. Older ones play from {store}.",
+  "@settings_offline_limitBody": {"description": "Storage limit dialog text", "placeholders": {"store": {"type": "String", "example": "Google Drive"}}},
+  "settings_offline_limitField": "Limit in GB",
+  "@settings_offline_limitField": {"description": "Label of the storage limit field, in gigabytes; use the language's own GB symbol"},
+  "settings_offline_limitInvalid": "Enter a whole number from 1 to {max}",
+  "@settings_offline_limitInvalid": {"description": "Error under the storage limit field", "placeholders": {"max": {"type": "int", "format": "decimalPattern"}}},
+  "settings_offline_limitLowerTitle": "Lower the storage limit?",
+  "@settings_offline_limitLowerTitle": {"description": "Confirmation title when a lower storage limit removes kept copies"},
+  "settings_offline_limitReached": "Storage limit reached: copies back to {date}. Older ones play from {store}.",
+  "@settings_offline_limitReached": {"description": "Offline page status when the storage limit stops the newest-first keeping; date is the oldest kept item's date", "placeholders": {"date": {"type": "String", "example": "3 Mar 2024"}, "store": {"type": "String", "example": "Google Drive"}}},
+  "settings_offline_limitTooLarge": "{count, plural, =1{{count} item is larger than the whole limit. It plays from {store}.} other{{count} items are larger than the whole limit. They play from {store}.}}",
+  "@settings_offline_limitTooLarge": {"description": "Offline page status: how many items are larger than the whole storage limit on their own, so are skipped and play from the store", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}, "store": {"type": "String", "example": "Google Drive"}}},
+  "settings_offline_holdWaitingForWifi": "Waiting for Wi-Fi",
+  "@settings_offline_holdWaitingForWifi": {"description": "Offline page status: on cellular data with the cellular switch off"},
+  "settings_offline_holdOffline": "No connection",
+  "@settings_offline_holdOffline": {"description": "Offline page status: no network connection"},
+  "settings_offline_holdLowStorage": "Paused: {free} free on this device",
+  "@settings_offline_holdLowStorage": {"description": "Offline page status: downloads paused to leave room on the device", "placeholders": {"free": {"type": "String"}}},
+  "settings_offline_holdNoStore": "Connect {store} on this device to keep copies",
+  "@settings_offline_holdNoStore": {"description": "Offline page status: the store holding the copies is not connected on this device", "placeholders": {"store": {"type": "String"}}},
+  "settings_offline_holdNoStoreGeneric": "Connect the cloud account on this device to keep copies",
+  "@settings_offline_holdNoStoreGeneric": {"description": "Offline page status: no store is connected on this device and its name is unknown"},
+  "settings_offline_downloading": "Downloading {name}, {done} of {total}",
+  "@settings_offline_downloading": {"description": "Offline page status: the file being downloaded and its progress in bytes", "placeholders": {"name": {"type": "String"}, "done": {"type": "String"}, "total": {"type": "String"}}},
+  "settings_offline_downloadingName": "Downloading {name}",
+  "@settings_offline_downloadingName": {"description": "Offline page status: the file being downloaded, before its size is known", "placeholders": {"name": {"type": "String"}}},
+  "settings_offline_keepOpen": "Downloads run while Submersion is open. For a large first download, keep it open on Wi-Fi.",
+  "@settings_offline_keepOpen": {"description": "Offline page hint while many items remain: downloads only run with the app open"},
+  "settings_offline_failures": "{count, plural, =1{1 couldn't download} other{{count} couldn't download}}",
+  "@settings_offline_failures": {"description": "Offline page row: how many items failed to download", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "settings_offline_failuresTitle": "Couldn't download",
+  "@settings_offline_failuresTitle": {"description": "Title of the sheet listing items that failed to download"},
+  "settings_offline_retry": "Retry",
+  "@settings_offline_retry": {"description": "Button: try one failed download again"},
+  "settings_offline_retryAll": "Retry all",
+  "@settings_offline_retryAll": {"description": "Button: try every failed download again"},
+  "settings_offline_errorNotFound": "Not in the cloud copy",
+  "@settings_offline_errorNotFound": {"description": "Failure reason: the store has no such object"},
+  "settings_offline_errorHash": "The downloaded file didn't match",
+  "@settings_offline_errorHash": {"description": "Failure reason: the downloaded bytes did not match the item's hash"},
+  "settings_offline_errorTransient": "Couldn't connect. Trying again later.",
+  "@settings_offline_errorTransient": {"description": "Failure reason: a network or server error, retried with backoff"},
+  "settings_offline_remove": "Remove offline copies",
+  "@settings_offline_remove": {"description": "Offline page action: remove every kept copy and turn both switches off"},
+  "settings_offline_removeConfirmTitle": "Remove offline copies?",
+  "@settings_offline_removeConfirmTitle": {"description": "Confirmation title for removing every offline copy"},
+  "settings_offline_removeBody": "{count, plural, =1{Removes 1 copy, {size}, from this device. It stays in {store}.} other{Removes {count} copies, {size}, from this device. They stay in {store}.}}",
+  "@settings_offline_removeBody": {"description": "Confirmation body: what removing offline copies frees, and that the cloud copies stay", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}, "size": {"type": "String"}, "store": {"type": "String"}}},
+  "settings_offline_offVideosTitle": "Remove kept videos?",
+  "@settings_offline_offVideosTitle": {"description": "Confirmation title when turning the keep videos switch off"},
+  "settings_offline_offPhotosTitle": "Remove kept photos?",
+  "@settings_offline_offPhotosTitle": {"description": "Confirmation title when turning the keep photos switch off"},
+  "settings_offline_removeAction": "Remove",
+  "@settings_offline_removeAction": {"description": "Confirmation button: remove the copies"},
+  "settings_offline_theCloud": "the cloud",
+  "@settings_offline_theCloud": {"description": "Stand-in for the store's name when it is unknown, as in: They stay in the cloud"},
+  "settings_storageUsage_category_offlineCopies": "Offline copies",
+  "@settings_storageUsage_category_offlineCopies": {"description": "Storage usage category: offline copies of photos and videos"},
+  "diveLog_edit_siteWeatherReplace_title": "Weather for the new site?",
+  "@diveLog_edit_siteWeatherReplace_title": {"description": "Dive editor: title of the question asked on save when a dive with weather data moved to another located site"},
+  "diveLog_edit_siteWeatherReplace_body": "This dive already has weather data. Replace it with the weather at {site}? Air temperature and surface pressure are kept.",
+  "@diveLog_edit_siteWeatherReplace_body": {"description": "Dive editor: body of the site weather question; site is the new dive site's name", "placeholders": {"site": {"type": "String"}}},
+  "diveLog_edit_siteWeatherReplace_keep": "Keep",
+  "@diveLog_edit_siteWeatherReplace_keep": {"description": "Dive editor: site weather question, keep the stored weather"},
+  "diveLog_edit_siteWeatherReplace_replace": "Replace",
+  "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
+  "settings_conflict_field_linked": "Linked",
+  "settings_conflict_field_siteDiveTypeIds": "Dive types here",
+  "siteTypes_addsDiveTypes": "Adds {names}",
+  "@siteTypes_addsDiveTypes": {"description": "Site types page: the dive types a site type adds, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "siteTypes_addsNoDiveTypes": "Adds no dive types",
+  "siteTypes_mappingSheet_title": "Dive types for {name}",
+  "@siteTypes_mappingSheet_title": {"description": "Title of the sheet editing which dive types a site type adds", "placeholders": {"name": {"type": "String"}}},
+  "siteTypes_mappingSheet_hint": "Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.",
+  "siteTypes_mappingSheet_matchesByName": "Matches by name: {names}",
+  "@siteTypes_mappingSheet_matchesByName": {"description": "Mapping sheet: the dive types a site type matches by name, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "siteTypes_mappingSheet_hiddenType": "{name} (hidden)",
+  "@siteTypes_mappingSheet_hiddenType": {"description": "A hidden dive type shown in a picker because it is still selected", "placeholders": {"name": {"type": "String"}}},
+  "diveSites_diveTypesHere": "Dive types here",
+  "diveSites_diveTypesFromSiteTypes": "From site types: {names}",
+  "@diveSites_diveTypesFromSiteTypes": {"description": "Site editor: the dive types the site's types add, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "diveSites_diveTypesNoneFromSiteTypes": "None from site types",
+  "diveSites_diveTypesChooseForSite": "Choose for this site",
+  "diveSites_diveTypesUseDefaults": "Use site type defaults",
+  "diveSites_diveTypesNoneFromSite": "No dive types from this site",
   "cylinderConfigs_transmitter": "Transmitter",
   "@cylinderConfigs_transmitter": {"description": "Cylinder configuration editor: label of the field naming the Transmitter gear item on a saved cylinder"},
   "cylinderConfigs_transmitterNone": "None",

@@ -1,6 +1,7 @@
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/text/blank_text.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_altitude_fields.dart';
 import 'package:submersion/features/weather/domain/entities/weather_data.dart';
@@ -130,13 +131,13 @@ final diveCurrentStrengthField = EditField<Dive, CurrentStrength?>(
   ),
 );
 
-/// Swell height, in metres.
-final diveSwellHeightField = EditField<Dive, double?>(
+/// The dive's swell: a height in metres or a band's range, never both
+/// (issue #5197).
+final diveSwellField = EditField<Dive, StoredSwell>(
   id: 'swellHeight',
   cardId: _card,
-  read: (dive) => dive.swellHeight,
-  write: (dive, value) =>
-      dive.copyWith(swellHeight: value, clearSwellHeight: value == null),
+  read: StoredSwell.of,
+  write: (dive, value) => value.writeTo(dive),
 );
 
 /// Surface conditions, as the diver's own words. Stored trimmed; blank is

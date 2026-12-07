@@ -57,6 +57,17 @@ class EquipmentCatalogue {
 
   List<_Entry> _of(EquipmentType type) => _byType[type] ?? const [];
 
+  /// How many records each type has, for the types that have any.
+  Map<EquipmentType, int> get typeCounts => {
+    for (final type in EquipmentType.values)
+      if (_of(type).isNotEmpty) type: _of(type).length,
+  };
+
+  /// Every record of [type], in catalogue order.
+  List<EquipmentCatalogueRecord> recordsOfType(EquipmentType type) => [
+    for (final entry in _of(type)) entry.record,
+  ];
+
   /// The makers with a record of [type], each once by its own spelling,
   /// sorted.
   List<String> manufacturers(EquipmentType type) =>

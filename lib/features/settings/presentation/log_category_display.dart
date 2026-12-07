@@ -12,5 +12,6 @@ extension LogCategoryDisplay on LogCategory {
     LogCategory.libdc => l10n.enum_logCategory_libdc,
     LogCategory.database => l10n.enum_logCategory_database,
     LogCategory.media => l10n.enum_logCategory_media,
+    LogCategory.backup => l10n.enum_logCategory_backup,
   };
 }

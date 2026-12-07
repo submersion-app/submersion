@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
@@ -15,9 +14,11 @@ import 'package:submersion/features/species_id/domain/services/identification_ru
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
+import 'package:submersion/features/species_id/presentation/widgets/tagged_identification_sheet.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 
 /// What a tap on a label does, where the label cannot take the tap itself
 /// ([IdentificationLabels.tapsByMarker]); [identificationLabelTap] finds
@@ -58,7 +59,8 @@ bool identificationLabelTap(int viewId, Offset globalPosition) {
 ///
 /// A pill or dot takes taps only when [holdIn] is given: the sitting a
 /// name picked on it is held in until Save (issue #4527). A suggestion's
-/// pill opens its crop view, a tagged one its species page, and a dot the
+/// pill opens its crop view, a tagged one its own sheet (its species page,
+/// or dismissing that one animal, issue #5165), and a dot the
 /// species picker, naming that animal. Without it they are see-through to
 /// whatever is under them. No pill reaches below [floor] (issue #4762).
 class IdentificationLabels extends ConsumerWidget {
@@ -157,8 +159,12 @@ class IdentificationLabels extends ConsumerWidget {
     }
 
     final name = label.kind == TrackLabelKind.accepted
-        ? _taggedName(context, label.speciesId, found)
-        : candidateDisplayName(l10n, label.candidate!.candidate);
+        ? _taggedName(context, label.speciesId, found, packNamesNow(ref))
+        : candidateDisplayName(
+            l10n,
+            label.candidate!.candidate,
+            packNamesNow(ref),
+          );
     final pillEdge =
         at.pillCentre.dy +
         (at.pillBelow ? -1 : 1) * TrackLabelGeometry.pillHeight / 2;
@@ -187,7 +193,7 @@ class IdentificationLabels extends ConsumerWidget {
               label: name,
               onTap: session == null
                   ? null
-                  : () => _openPill(context, label, found, session),
+                  : () => _openPill(context, label, found, session, name),
               child: Padding(
                 padding: EdgeInsets.symmetric(
                   vertical:
@@ -253,10 +259,21 @@ class IdentificationLabels extends ConsumerWidget {
     TrackLabel label,
     MediaIdentification found,
     EditSession<PhotoRecord> session,
+    String name,
   ) {
     if (label.kind == TrackLabelKind.accepted) {
-      final id = label.speciesId;
-      if (id != null) context.push('/species/$id');
+      showModalBottomSheet<void>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        builder: (_) => TaggedIdentificationSheet(
+          item: item,
+          found: found,
+          name: name,
+          speciesId: label.speciesId,
+          sitting: session,
+        ),
+      );
       return;
     }
     final top = found.top;
@@ -287,6 +304,7 @@ class IdentificationLabels extends ConsumerWidget {
     BuildContext context,
     String? speciesId,
     MediaIdentification found,
+    PackNames names,
   ) {
     final l10n = context.l10n;
     final tagged = speciesId == null ? null : species[speciesId];
@@ -294,7 +312,7 @@ class IdentificationLabels extends ConsumerWidget {
       return localizedSpeciesName(l10n, tagged.id, tagged.commonName);
     }
     final top = found.top;
-    return top == null ? '' : candidateDisplayName(l10n, top.candidate);
+    return top == null ? '' : candidateDisplayName(l10n, top.candidate, names);
   }
 }
 

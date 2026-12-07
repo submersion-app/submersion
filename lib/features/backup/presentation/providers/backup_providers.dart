@@ -15,6 +15,7 @@ import 'package:submersion/core/services/storage/gc/storage_gc_store.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/restore_source_missing_exception.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
@@ -118,7 +119,10 @@ final backupSettingsProvider =
 /// Notifier managing backup/restore/delete operations with state transitions
 class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
   final Ref _ref;
-  final _log = LoggerService.forClass(BackupOperationNotifier);
+  final _log = LoggerService.forClass(
+    BackupOperationNotifier,
+    category: LogCategory.backup,
+  );
   Timer? _desktopBackupTimer;
   bool _sweepSkipped = false;
 
@@ -461,7 +465,11 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         fileName: fileName,
         sourcePath: temp.path,
       );
-      state = const BackupOperationState(
+      // Not const: the Backups page tells each result once, by identity, so
+      // a second export's result must be a new object, not the canonical
+      // const the first one was (issue #5463).
+      // ignore: prefer_const_constructors
+      state = BackupOperationState(
         status: BackupOperationStatus.success,
         message: 'Backup exported',
       );
@@ -742,7 +750,10 @@ final newestBackupTimeProvider = Provider<DateTime?>((ref) {
   try {
     history = ref.watch(backupPreferencesProvider).getHistory();
   } catch (e, stack) {
-    LoggerService.forClass(BackupOperationNotifier).warning(
+    LoggerService.forClass(
+      BackupOperationNotifier,
+      category: LogCategory.backup,
+    ).warning(
       'Backup history unreadable; the home chip uses the last backup time',
       error: e,
       stackTrace: stack,

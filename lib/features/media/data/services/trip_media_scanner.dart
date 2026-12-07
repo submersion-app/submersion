@@ -29,11 +29,25 @@ class ScanResult {
   /// Count of photos that were already linked and filtered out.
   final int alreadyLinkedCount;
 
+  /// Photos stored on the trip itself (issue #1746) whose capture time now
+  /// falls in a dive's window, keyed by that dive: offered to move there.
+  final Map<Dive, List<MediaItem>> movable;
+
+  /// Whether the trip has dives. With none, every photo found is off the
+  /// dives, and the Scan does not tick them for the diver.
+  final bool tripHasDives;
+
   const ScanResult({
     required this.matchedByDive,
     required this.unmatched,
     required this.alreadyLinkedCount,
+    this.movable = const {},
+    this.tripHasDives = true,
   });
+
+  /// Total count of stored trip photos offered to move to a dive.
+  int get totalMovable =>
+      movable.values.fold(0, (sum, items) => sum + items.length);
 
   /// Total count of photos matched to dives.
   int get totalMatchedPhotos {
@@ -339,7 +353,45 @@ class TripMediaScanner {
       matchedByDive: matchedByDive,
       unmatched: unmatched,
       alreadyLinkedCount: alreadyLinkedCount,
+      movable: _movable(linked, dives, bounds),
+      tripHasDives: dives.isNotEmpty,
     );
+  }
+
+  /// The [linked] rows on the trip itself (no dive) that [DivePhotoMatcher]
+  /// gives to one of [dives]: a dive logged after they were kept on the trip
+  /// (issue #1746).
+  static Map<Dive, List<MediaItem>> _movable(
+    List<MediaItem> linked,
+    List<Dive> dives,
+    List<DiveBounds> bounds,
+  ) {
+    final tripRows = {
+      for (final m in linked)
+        if (m.diveId == null && m.tripId != null) m.id: m,
+    };
+    if (tripRows.isEmpty || dives.isEmpty) return const {};
+    final selection = const DivePhotoMatcher().match(
+      files: [
+        for (final m in tripRows.values)
+          ExtractedFile(
+            sourcePath: m.id,
+            file: File(m.id),
+            metadata: MediaSourceMetadata(
+              takenAt: toWallClockUtc(m.takenAt),
+              mimeType: 'image/jpeg',
+            ),
+          ),
+      ],
+      dives: bounds,
+    );
+    final diveById = {for (final d in dives) d.id: d};
+    return {
+      for (final entry in selection.matched.entries)
+        ?diveById[entry.key]: [
+          for (final file in entry.value) tripRows[file.sourcePath]!,
+        ],
+    };
   }
 
   /// The gallery assets a trip scan matches against: the trip's own range,

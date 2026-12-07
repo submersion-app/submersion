@@ -32,8 +32,10 @@ bool candidateMatches(PackCandidate candidate, TaggedSpecies tagged) {
 /// - Undecided: a tag accepts every identification whose best name is its
 ///   species. A tag that is no identification's best name accepts the one
 ///   identification that ranks it highest (the diver corrected the app's
-///   guess). A neighbouring fish that only lists the species lower down
-///   keeps its own suggestion (decided 2026-11-17, issue #4668).
+///   guess), unless an animal is already accepted as its species or was
+///   dismissed from its pill (issue #5165). A neighbouring fish that only
+///   lists the species lower down keeps its own suggestion (decided
+///   2026-11-17, issue #4668).
 /// - On a video (issue #4675), an animal the diver named from the frame (a
 ///   claim) is decided by its claim alone, and the name rules consider
 ///   only animals the app could suggest: one tag must not label every
@@ -86,6 +88,7 @@ Map<String, TaggedSpecies> _acceptingTags(
   final byId = {for (final t in tagged) t.speciesId: t};
   final accepting = <String, TaggedSpecies>{};
   final undecided = <MediaIdentification>[];
+  final reopened = <MediaIdentification>[];
   for (final i in all) {
     if (i.decision != IdentificationDecision.undecided) continue;
     final claim = i.claimedSpeciesId;
@@ -95,11 +98,29 @@ Map<String, TaggedSpecies> _acceptingTags(
       continue;
     }
     if (i.isTrack && !i.suggestable) continue;
+    // Dismissed, then brought back by a fresh analysis: offered again, but
+    // never accepted by itself, even while its species stays tagged from
+    // the diver's Not this one (issue #5165).
+    if (i.reopened) {
+      reopened.add(i);
+      continue;
+    }
     undecided.add(i);
   }
+  // A tag whose animal is already decided (accepted, or dismissed by the
+  // diver from its pill) is no correction either: without this, a later
+  // reconcile handed it to a neighbour that lists it lower (issue #5165).
+  final decided = {
+    for (final i in all)
+      if (i.decision != IdentificationDecision.undecided) ?i.decidedSpeciesId,
+  };
   final unnamed = <TaggedSpecies>[];
   for (final t in tagged) {
-    var named = false;
+    // A reopened animal the tag names is still that tag's animal, so the
+    // tag is no correction of a neighbour's guess either.
+    var named = reopened.any(
+      (i) => i.top != null && candidateMatches(i.top!.candidate, t),
+    );
     for (final i in undecided) {
       final top = i.top;
       if (top != null && candidateMatches(top.candidate, t)) {
@@ -110,7 +131,7 @@ Map<String, TaggedSpecies> _acceptingTags(
     // A tag the diver gave one animal from the frame is not a correction
     // of some other animal's guess.
     final claimed = accepting.values.any((c) => c.speciesId == t.speciesId);
-    if (!named && !claimed) unnamed.add(t);
+    if (!named && !claimed && !decided.contains(t.speciesId)) unnamed.add(t);
   }
   for (final t in unnamed) {
     MediaIdentification? best;

@@ -239,8 +239,15 @@ void main() {
     testWidgets('as a banner, draws in the banner colours', (tester) async {
       await pumpPrompt(tester, overrides: promptOverrides(), banner: true);
       final scheme = Theme.of(tester.element(prompt)).colorScheme;
+      // A Text with a semantics label wraps its paragraph in Semantics, so
+      // find the RichText below it rather than the Text's own render object.
       Color? textColor(String text) => tester
-          .renderObject<RenderParagraph>(find.text(text))
+          .renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.text(text),
+              matching: find.byType(RichText),
+            ),
+          )
           .text
           .style
           ?.color;
@@ -270,7 +277,83 @@ void main() {
         scheme.onSecondaryContainer,
       );
       expect(glyphColor(Icons.close), scheme.onSecondaryContainer);
+      // The action keeps the theme's action colour, so it stands apart
+      // from the banner's text.
+      expect(textColor('Set up'), scheme.primary);
     });
+
+    // The banner read as text with only a close button on it, so nothing
+    // said it was the way to the download (issue #5393).
+    for (final banner in [true, false]) {
+      testWidgets('shows a Set up button (banner: $banner)', (tester) async {
+        await pumpPrompt(tester, overrides: promptOverrides(), banner: banner);
+        final setUp = find.descendant(
+          of: prompt,
+          matching: find.widgetWithText(TextButton, 'Set up'),
+        );
+        expect(setUp, findsOneWidget);
+        // A screen reader hears what it sets up, not a bare "Set up".
+        expect(
+          find.descendant(
+            of: setUp,
+            matching: find.bySemanticsLabel('Set up Species identification'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(setUp);
+        await tester.pumpAndSettle();
+        expect(find.text('identification'), findsOneWidget);
+      });
+    }
+
+    // Under the text at every width, never in trailing, where a longer
+    // translation would squeeze the title (#2717).
+    final setUpButton = find.byKey(
+      const ValueKey('species_download_prompt_set_up'),
+    );
+    final dismissButton = find.byKey(
+      const ValueKey('species_download_prompt_dismiss'),
+    );
+    final title = find.text('Identify species in your photos and videos');
+
+    for (final banner in [true, false]) {
+      for (final width in [320.0, 390.0, 1200.0]) {
+        testWidgets('at ${width.toInt()} px, sits below the text '
+            '(banner: $banner)', (tester) async {
+          tester.view.physicalSize = Size(width, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await pumpPrompt(
+            tester,
+            overrides: promptOverrides(),
+            banner: banner,
+          );
+          expect(tester.takeException(), isNull);
+          final subtitle = tester.getRect(
+            find.text(
+              'Download the species identification model to get suggestions',
+            ),
+          );
+          expect(
+            tester.getRect(setUpButton).top,
+            greaterThanOrEqualTo(subtitle.bottom),
+          );
+          // The title keeps the width beside the close button alone.
+          expect(
+            tester.getRect(title).width,
+            greaterThan(tester.getRect(prompt).width / 2),
+          );
+          expect(
+            tester.getRect(title).right,
+            lessThanOrEqualTo(tester.getRect(dismissButton).left),
+          );
+
+          await tester.tap(setUpButton);
+          await tester.pumpAndSettle();
+          expect(find.text('identification'), findsOneWidget);
+        });
+      }
+    }
 
     testWidgets('draws nothing where it is not wanted', (tester) async {
       await pumpPrompt(tester, overrides: promptOverrides(installed: pack));

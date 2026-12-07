@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_course_ro
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_details_derived_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_link.dart';
@@ -67,7 +68,8 @@ class DiveDetailsSection extends ConsumerWidget {
                 label: context.l10n.diveLog_detail_label_diveType,
                 value: diveTypeLabels(
                   context.l10n,
-                  dive.diveTypeIds,
+                  // The diver's own order (issue #5418), display only.
+                  watchDiveTypeIdOrder(ref)(dive.diveTypeIds),
                   typesById: {
                     for (final t
                         in ref.watch(diveTypesProvider).value ??
@@ -118,9 +120,11 @@ class DiveDetailsSection extends ConsumerWidget {
                     meters: dive.visibilityMeters,
                     range: dive.visibilityRange,
                     legacy: dive.visibility,
-                    scale: ref.watch(
-                      settingsProvider.select((s) => s.visibilityScale),
-                    ),
+                    scale: ref
+                        .watch(
+                          settingsProvider.select((s) => s.visibilityScales),
+                        )
+                        .forWaterType(dive.effectiveWaterType),
                     l10n: context.l10n,
                     units: units,
                   )

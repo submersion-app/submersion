@@ -130,10 +130,16 @@ Object? _valueOf(EquipmentAttribute attr) =>
 /// #5218): the row carries the old value, and starts ticked when the
 /// diver's value is that old one. Only a catalogue dated [catalogueDate],
 /// no older than the one the diver last saw, offers an update.
+///
+/// With [namesTicked], the diver chose [record] by name (picked in the
+/// catalogue browser, issue #5301): its brand and model rows are offered
+/// even when declined before, and start ticked even over a name the diver
+/// holds, which the review still lets them keep.
 CatalogueOffer offerFor(
   EquipmentItem working,
   EquipmentCatalogueRecord record, {
   DateTime? catalogueDate,
+  bool namesTicked = false,
 }) {
   final declined =
       working.catalogueAnswers.declined[record.id] ?? const <String>{};
@@ -172,8 +178,16 @@ CatalogueOffer offerFor(
         record.model,
       ),
     ])
-      if (mine != theirs && !(mine == null && declined.contains(name)))
-        _row(kind, name, mine, theirs, mine == null, was(name, mine, theirs)),
+      if (mine != theirs &&
+          (namesTicked || !(mine == null && declined.contains(name))))
+        _row(
+          kind,
+          name,
+          mine,
+          theirs,
+          namesTicked || mine == null,
+          namesTicked ? null : was(name, mine, theirs),
+        ),
     for (final key in record.attributes.keys)
       if (record.attributeFor(key) case final attr?)
         if ((_attributeValue(working, key), _valueOf(attr))

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/entities/saved_connection_map.dart';
 import 'package:submersion/features/connections/domain/views/connection_presets.dart';
@@ -9,6 +10,21 @@ import 'package:submersion/features/connections/presentation/providers/connectio
 import 'package:submersion/features/connections/presentation/providers/saved_connection_maps_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// One line saying what a built-in map shows; null for an unknown or null
+/// id (a saved, edited or custom map has none).
+String? presetDescription(AppLocalizations l10n, String? id) => switch (id) {
+  'circle' => l10n.connections_presetInfo_circle,
+  'where' => l10n.connections_presetInfo_where,
+  'trips' => l10n.connections_presetInfo_trips,
+  'life' => l10n.connections_presetInfo_life,
+  'gear' => l10n.connections_presetInfo_gear,
+  'centers' => l10n.connections_presetInfo_centers,
+  'travel' => l10n.connections_presetInfo_travel,
+  'reef' => l10n.connections_presetInfo_reef,
+  'gearRoad' => l10n.connections_presetInfo_gearRoad,
+  _ => null,
+};
 
 String presetLabel(AppLocalizations l10n, String id) => switch (id) {
   'circle' => l10n.connections_preset_circle,
@@ -24,7 +40,12 @@ String presetLabel(AppLocalizations l10n, String id) => switch (id) {
 };
 
 class PresetGrid extends ConsumerWidget {
-  const PresetGrid({super.key});
+  const PresetGrid({super.key, this.firstRowKeys = const []});
+
+  /// Put on the cards of the first row, in order, so the page can measure
+  /// where that row ends (its cards need not be the same height) and open
+  /// the phone sheet far enough to show it.
+  final List<GlobalKey> firstRowKeys;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +53,7 @@ class PresetGrid extends ConsumerWidget {
     final view = ref.watch(connectionsViewProvider);
     final saved = ref.watch(savedConnectionMapsProvider).value ?? const [];
     final notifier = ref.read(connectionsViewProvider.notifier);
-    final cards = <Widget>[
+    final builtIn = <Widget>[
       for (final p in ConnectionPresets.all)
         _MapCard(
           key: ValueKey('preset-${p.id}'),
@@ -42,6 +63,8 @@ class PresetGrid extends ConsumerWidget {
           edited: view.editedFromPresetId == p.id,
           onTap: () => notifier.update((s) => s.applyPreset(p)),
         ),
+    ];
+    final savedCards = <Widget>[
       for (final m in saved)
         _MapCard(
           key: ValueKey('saved-map-${m.id}'),
@@ -54,27 +77,60 @@ class PresetGrid extends ConsumerWidget {
           menu: _SavedMapMenu(map: m),
         ),
     ];
+    final theme = Theme.of(context);
+    final description = presetDescription(l10n, view.presetId);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.connections_presets_title,
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        const SizedBox(height: 6),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = (constraints.maxWidth - 6) / 2;
-            return Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final c in cards) SizedBox(width: width, child: c),
-              ],
-            );
-          },
-        ),
+        _CardGrid(cards: builtIn, keys: firstRowKeys),
+        // Right under the built-in maps it describes, so saved maps never
+        // come between a card and its line.
+        if (description != null) ...[
+          const SizedBox(height: Spacing.s6),
+          Text(
+            description,
+            key: const ValueKey('preset-description'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        if (savedCards.isNotEmpty) ...[
+          const SizedBox(height: Spacing.s6),
+          _CardGrid(cards: savedCards),
+        ],
       ],
+    );
+  }
+}
+
+/// Two cards to a row.
+class _CardGrid extends StatelessWidget {
+  const _CardGrid({required this.cards, this.keys = const []});
+
+  final List<Widget> cards;
+
+  /// Keys for the leading cards, one each.
+  final List<GlobalKey> keys;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = (constraints.maxWidth - Spacing.s6) / 2;
+        return Wrap(
+          spacing: Spacing.s6,
+          runSpacing: Spacing.s6,
+          children: [
+            for (final (i, c) in cards.indexed)
+              SizedBox(
+                key: i < keys.length ? keys[i] : null,
+                width: width,
+                child: c,
+              ),
+          ],
+        );
+      },
     );
   }
 }

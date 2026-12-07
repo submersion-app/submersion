@@ -32,8 +32,8 @@ void main() {
     () async {
       final repo = EquipmentServiceStatusRepository();
       await repo.replaceAll({
-        'a': (severity: 'overdue', dueDate: 1),
-        'b': (severity: 'ok', dueDate: null),
+        'a': (severity: 'overdue', dueDate: 1, soonestDueDate: 1),
+        'b': (severity: 'ok', dueDate: null, soonestDueDate: null),
       }, computedAt: 10);
       expect(await repo.severities(), {'a': 'overdue', 'b': 'ok'});
 
@@ -44,16 +44,16 @@ void main() {
       addTearDown(sub.cancel);
       // Same verdicts, later clock: no write, so no list re-query.
       await repo.replaceAll({
-        'a': (severity: 'overdue', dueDate: 1),
-        'b': (severity: 'ok', dueDate: null),
+        'a': (severity: 'overdue', dueDate: 1, soonestDueDate: 1),
+        'b': (severity: 'ok', dueDate: null, soonestDueDate: null),
       }, computedAt: 20);
       await pumpEventQueue();
       expect(ticks, 0);
 
       // 'b' goes, 'c' arrives, 'a' changes.
       await repo.replaceAll({
-        'a': (severity: 'dueSoon', dueDate: 2),
-        'c': (severity: 'ok', dueDate: null),
+        'a': (severity: 'dueSoon', dueDate: 2, soonestDueDate: 2),
+        'c': (severity: 'ok', dueDate: null, soonestDueDate: null),
       }, computedAt: 30);
       expect(await repo.severities(), {'a': 'dueSoon', 'c': 'ok'});
     },
@@ -65,8 +65,8 @@ void main() {
     // the equipment foreign key.
     final repo = EquipmentServiceStatusRepository();
     await repo.replaceAll({
-      'a': (severity: 'overdue', dueDate: 1),
-      'ghost': (severity: 'dueSoon', dueDate: 2),
+      'a': (severity: 'overdue', dueDate: 1, soonestDueDate: 1),
+      'ghost': (severity: 'dueSoon', dueDate: 2, soonestDueDate: 2),
     }, computedAt: 10);
     expect(await repo.severities(), {'a': 'overdue'});
   });

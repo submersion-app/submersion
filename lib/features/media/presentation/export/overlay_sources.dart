@@ -24,6 +24,7 @@ import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 
 final _log = LoggerService.forClass(OverlaySources);
 
@@ -95,6 +96,7 @@ Future<OverlaySources> readOverlaySources(
   var species = const <MediaIdentification>[];
   var unconfirmed = const <String>{};
   var names = const <String, String>{};
+  var packNames = PackNames.empty;
   int? scannedMs, videoMs;
   var analysed = false;
   if (marineLifeLabelsShown) {
@@ -107,6 +109,8 @@ Future<OverlaySources> readOverlaySources(
           const [];
       final allSpecies =
           await _readOnce(ref, allSpeciesProvider.future) ?? const [];
+      packNames =
+          await _readOnce(ref, packNamesProvider.future) ?? PackNames.empty;
       final byId = {for (final s in allSpecies) s.id: s};
       species = decisionsAsShown(found, [
         for (final chip in chips)
@@ -165,6 +169,7 @@ Future<OverlaySources> readOverlaySources(
     species: species,
     unconfirmedSpeciesIds: unconfirmed,
     speciesNames: names,
+    packNames: packNames,
     diveReason: diveReason,
     speciesReason: marineLifeLabelsShown
         ? speciesLayerReason(

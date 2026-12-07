@@ -67,6 +67,8 @@ import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.d
 import 'package:submersion/shared/widgets/record_list_card.dart';
 import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 
 /// Compute a single map tile URL for the given lat/lng at [zoom], via the
 /// shared slippy-map conversion.
@@ -577,6 +579,11 @@ class DiveListTile extends ConsumerWidget {
   /// (issue #1269 follow-up). When omitted, every type is shown.
   final DiveTypeListVisibilityPredicate? diveTypeListVisibilityPredicate;
 
+  /// Sorts the dive's type ids into the diver's own order of dive types for
+  /// the badge row (issue #5418). When omitted, badges keep the order the
+  /// types were added to the dive.
+  final DiveTypeIdOrder? diveTypeIdOrder;
+
   const DiveListTile({
     super.key,
     required this.diveId,
@@ -611,6 +618,7 @@ class DiveListTile extends ConsumerWidget {
     this.diveTypeLabelResolver,
     this.diveTypeShortLabelResolver,
     this.diveTypeListVisibilityPredicate,
+    this.diveTypeIdOrder,
   });
 
   /// Calculate background color based on the active color attribute
@@ -680,12 +688,21 @@ class DiveListTile extends ConsumerWidget {
     // unchecked row stays plain instead of reading as selected.
     final showsSelectionFill = isChecked || (isHighlighted && !isSelectionMode);
 
-    // A photo of the dive comes first (setting enabled + the dive has one),
-    // then the map (setting enabled + location available). Only watched with
-    // the setting on, so a log that never uses it never reads its photos.
-    final cardPhoto = showPhotoBackground && !showsSelectionFill
-        ? ref.watch(cardPhotoForDiveProvider(diveId))
-        : null;
+    // The cover the diver chose comes first, whatever the photo setting
+    // says (issue #2023); then a photo of the dive (setting enabled + the
+    // dive has one), then the map (setting enabled + location available).
+    // The random photo is only watched with the setting on, so a log that
+    // never uses it never reads its photos.
+    final cover = showsSelectionFill
+        ? null
+        : ref.watch(
+            coverCardPhotoProvider((owner: CoverOwner.dive, ownerId: diveId)),
+          );
+    final cardPhoto =
+        cover ??
+        (showPhotoBackground && !showsSelectionFill
+            ? ref.watch(cardPhotoForDiveProvider(diveId))
+            : null);
     final shouldShowPhoto = cardPhoto != null;
     final shouldShowMap =
         !shouldShowPhoto &&
@@ -741,8 +758,9 @@ class DiveListTile extends ConsumerWidget {
     final titleField = slotField('title', DiveField.siteName);
     final dateField = slotField('date', DiveField.dateTime);
 
+    final storedTypeIds = summary?.diveTypeIds ?? const <String>[];
     final diveTypeLabels = [
-      for (final id in summary?.diveTypeIds ?? const <String>[])
+      for (final id in diveTypeIdOrder?.call(storedTypeIds) ?? storedTypeIds)
         if (diveTypeListVisibilityPredicate?.call(id) ?? true)
           (diveTypeShortLabelResolver ?? Dive.diveTypeDisplayName)(id),
     ];

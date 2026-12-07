@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/widgets/dense_trip_list_tile.dart';
+import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -174,5 +175,59 @@ void main() {
       bounds: tester.getRect(find.byType(DenseTripListTile)),
       padding: kRecordRowDenseHorizontalPadding,
     );
+  });
+
+  // Upcoming trips carry a stripe on the row's leading edge (#5384).
+  group('upcoming stripe', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      bool? isUpcoming,
+      bool isSelected = false,
+    }) => tester.pumpWidget(
+      testApp(
+        overrides: _settingsOverrides(),
+        child: isUpcoming == null
+            ? DenseTripListTile(tripWithStats: _makeTrip(), onTap: () {})
+            : DenseTripListTile(
+                tripWithStats: _makeTrip(),
+                isUpcoming: isUpcoming,
+                isSelected: isSelected,
+                onTap: () {},
+              ),
+      ),
+    );
+
+    testWidgets('an upcoming trip carries the stripe', (tester) async {
+      await pump(tester, isUpcoming: true);
+      expect(find.byKey(upcomingTripStripeKey), findsOneWidget);
+    });
+
+    testWidgets('a tile is not upcoming by default', (tester) async {
+      // Global search reuses this tile and passes no flag.
+      await pump(tester);
+      expect(find.byKey(upcomingTripStripeKey), findsNothing);
+    });
+
+    testWidgets('a selected upcoming trip keeps both fill and stripe', (
+      tester,
+    ) async {
+      await pump(tester, isUpcoming: true, isSelected: true);
+      expect(find.byKey(upcomingTripStripeKey), findsOneWidget);
+      final scheme = Theme.of(
+        tester.element(find.byType(DenseTripListTile)),
+      ).colorScheme;
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(DenseTripListTile),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(
+        (box.decoration as BoxDecoration).color,
+        scheme.primaryContainer.withValues(alpha: 0.5),
+      );
+    });
   });
 }

@@ -310,6 +310,8 @@ const _irrelevantDiveColumns = {
   'current_direction',
   'current_strength',
   'swell_height',
+  'swell_min_meters',
+  'swell_max_meters',
   'entry_method',
   'exit_method',
   'dive_computer_model',

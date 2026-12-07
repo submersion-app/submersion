@@ -12,6 +12,9 @@ import 'package:submersion/features/pop_out/domain/window_focus_arbiter.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_host.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_providers.dart';
 import 'package:submersion/features/data_quality/presentation/providers/launch_gas_mix_repair_provider.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_scheduler.dart';
+import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
+import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
@@ -58,6 +61,7 @@ import 'package:submersion/features/cylinder_passports/presentation/utils/scan_c
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
 import 'package:submersion/features/media/presentation/providers/subscription_polling.dart';
+import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_origin_republish_provider.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_page.dart';
 import 'package:submersion/core/services/suunto_cloud/suunto_json_file_reader.dart';
@@ -84,6 +88,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/window_fullscreen.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
 import 'package:submersion/features/import_wizard/presentation/providers/import_job_provider.dart';
@@ -174,6 +179,14 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   final _staleDrafts = StaleOpenDraftPrompter();
   final _healthImports = HealthAutoImportThrottle();
 
+  /// Saves dives to Apple Health after they change, on launch and on resume
+  /// (issue #2931). Null off iOS.
+  HealthExportScheduler? _healthExports;
+
+  /// Keeps [_healthExports] on the database open now (see
+  /// [followHealthExportChanges]).
+  StreamSubscription<int>? _healthExportDatabase;
+
   /// Find species over many dives, told whatever screen is up (#5127).
   late final _speciesBatchNotices = SpeciesBatchAppNotices(
     ref: ref,
@@ -196,7 +209,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _lifecycleListener = AppLifecycleListener(
       onExitRequested: () => exitGuard.answer(_closeDatabases),
     );
-    registerUpdateMenuChannel(ref);
+    registerUpdateMenuChannel(ref, messenger: _scaffoldMessengerKey);
     registerDisplayZoomMenuChannel(ref);
     // Each share waits until the app can open the page it leads to (see
     // _updateNavigationReady): one that cold-started the app arrives ahead
@@ -241,6 +254,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // through a relation. The keeper runs each cache writer while a filter
     // names its field, and leaves the engines idle otherwise (#2365, #4461).
     ref.listenManual(queryCachesKeeperProvider, (_, _) {});
+    // Offline copies of the diver's photos and videos (issue #5443): the
+    // keeper runs while the app does, and the watch reconciles when the
+    // store becomes available while a switch is on.
+    ref.listenManual(offlineCopiesKeeperProvider, (_, _) {});
+    ref.listenManual(offlineCopiesRuntimeWatchProvider, (_, _) {});
     // A delete that takes a diver's current medical clearance, on any path,
     // hands its reminders back to the one it superseded (#4609).
     ref.listenManual(clearanceDeleteRearmProvider, (_, _) {});
@@ -290,7 +308,19 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       startSubscriptionPolling(ref);
       unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
       unawaited(_runHealthImport());
+      _startHealthExports();
     });
+  }
+
+  void _startHealthExports() {
+    if (ref.read(healthExportSweepProvider) == null) return;
+    final scheduler = ref.read(healthExportSchedulerProvider);
+    _healthExports = scheduler;
+    _healthExportDatabase = followHealthExportChanges(
+      scheduler,
+      DatabaseService.instance,
+    );
+    unawaited(scheduler.poke());
   }
 
   /// Apple Watch dives imported without the wizard (issue #637).
@@ -306,6 +336,8 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _focusArbiter.dispose();
     unawaited(_diveMarks.cancel());
     _firmwareTimer?.cancel();
+    unawaited(_healthExportDatabase?.cancel());
+    _healthExports?.unfollow();
     ChangeLogSettleScheduler.instance.stop();
     _linkRouter.routeInformationProvider.removeListener(_updateNavigationReady);
     _shares.release();
@@ -362,6 +394,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _refreshFirmwareCatalogue();
     unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
     unawaited(_runHealthImport());
+    unawaited(_healthExports?.poke());
     // NFC may have been turned on in the system settings meanwhile, as
     // the passport screens tell the diver to do.
     ref.invalidate(nfcSupportProvider);
@@ -379,6 +412,12 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         _focusArbiter.mainLeft();
       case LifecycleMeaning.resumed:
         _focusArbiter.mainReturned();
+        // Downloads stop while the app is away; carry on from the partial.
+        unawaited(
+          ref
+              .read(offlineCopiesKeeperProvider.future)
+              .then((keeper) => keeper?.reconcile(), onError: (Object _) {}),
+        );
         // Scans carried on in the background stopped there (issue #5334).
         if (marineLifeIdEnabled &&
             ref.exists(mediaIdentificationServiceProvider)) {
@@ -553,6 +592,18 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   Future<void> _maybeSyncOnResume() async {
     final settings = ref.read(syncBehaviorProvider);
     if (!settings.autoSyncEnabled || !settings.syncOnResume) return;
+    // A species run over the logbook holds auto sync (issue #5406): coming
+    // back to the app asks for a sync like a change does, run at the hold's
+    // interval or once it is released. Shared libraries are not written by
+    // that work, so their changes are still pulled now.
+    if (ref.read(autoSyncHoldsProvider).isHeld) {
+      ref.read(syncStateProvider.notifier).requestAutoSync();
+      await ref
+          .read(sharedLibrarySyncProvider.notifier)
+          .syncAll(auto: true)
+          .catchError((Object _) {});
+      return;
+    }
     await _syncAll();
   }
 

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
@@ -18,58 +20,122 @@ import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 /// measured distance, so changing it re-labels a logbook without altering a
 /// single dive.
 
-/// Opens the calibration picker.
+/// [waterType]'s stored preset (issue #5212). Null is "Same as salt", which
+/// the salt scale never is.
+VisibilityScalePreset? visibilityPresetFor(
+  AppSettings settings,
+  WaterType waterType,
+) => switch (waterType) {
+  WaterType.salt => settings.visibilityScalePreset,
+  WaterType.fresh => settings.visibilityScaleFreshPreset,
+  WaterType.brackish => settings.visibilityScaleBrackishPreset,
+};
+
+/// [waterType]'s preset as applied (issue #5212). A custom fresh or brackish
+/// scale whose thresholds are missing or out of order applies the salt
+/// scale, so it reads as Same as salt (null) wherever it is shown: the
+/// Settings row, the Visibility scales page and this picker.
+VisibilityScalePreset? appliedVisibilityPreset(
+  AppSettings settings,
+  WaterType waterType,
+) {
+  final stored = visibilityPresetFor(settings, waterType);
+  final broken =
+      waterType != WaterType.salt &&
+      stored == VisibilityScalePreset.custom &&
+      retainedCustomVisibilityScale(settings, waterType: waterType) == null;
+  return broken ? null : stored;
+}
+
+/// [waterType]'s retained custom thresholds, each null when never set.
+({double? excellentM, double? goodM, double? moderateM}) _retainedThresholds(
+  AppSettings settings,
+  WaterType waterType,
+) => switch (waterType) {
+  WaterType.salt => (
+    excellentM: settings.visibilityScaleExcellentM,
+    goodM: settings.visibilityScaleGoodM,
+    moderateM: settings.visibilityScaleModerateM,
+  ),
+  WaterType.fresh => (
+    excellentM: settings.visibilityScaleFreshExcellentM,
+    goodM: settings.visibilityScaleFreshGoodM,
+    moderateM: settings.visibilityScaleFreshModerateM,
+  ),
+  WaterType.brackish => (
+    excellentM: settings.visibilityScaleBrackishExcellentM,
+    goodM: settings.visibilityScaleBrackishGoodM,
+    moderateM: settings.visibilityScaleBrackishModerateM,
+  ),
+};
+
+/// The picker's title: the water type whose scale it sets (issue #5212),
+/// matching the Visibility scales row that opened it.
+String _pickerTitle(AppLocalizations l10n, WaterType waterType) =>
+    waterType.localizedName(l10n);
+
+/// Opens the calibration picker for [waterType] (issue #5212).
 ///
-/// Choosing a named preset saves immediately; choosing Custom hands off to
+/// Choosing a named preset, or "Same as salt" for fresh and brackish water,
+/// saves immediately; choosing Custom hands off to
 /// [showCustomVisibilityScaleDialog].
 void showVisibilityScalePicker(
   BuildContext context,
   WidgetRef ref,
-  AppSettings settings,
-) {
+  AppSettings settings, {
+  WaterType waterType = WaterType.salt,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final followsSalt = waterType != WaterType.salt;
   showDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       // The explained list is taller than a landscape phone.
       scrollable: true,
-      title: Text(AppLocalizations.of(context).settings_visibilityScale_title),
+      title: Text(_pickerTitle(l10n, waterType)),
       content: VisibilityScalePresetList(
-        selected: settings.visibilityScalePreset,
+        selected: appliedVisibilityPreset(settings, waterType),
         units: UnitFormatter(settings),
-        custom: retainedCustomVisibilityScale(settings),
+        custom: retainedCustomVisibilityScale(settings, waterType: waterType),
+        sameAsSalt: followsSalt ? settings.visibilityScales.salt : null,
         onSelected: (preset) {
           Navigator.of(dialogContext).pop();
           if (preset == VisibilityScalePreset.custom) {
-            showCustomVisibilityScaleDialog(context, ref, settings);
+            showCustomVisibilityScaleDialog(
+              context,
+              ref,
+              settings,
+              waterType: waterType,
+            );
             return;
           }
           ref
               .read(settingsProvider.notifier)
-              .setVisibilityScale(preset: preset);
+              .setVisibilityScale(waterType: waterType, preset: preset);
         },
       ),
     ),
   );
 }
 
-/// Opens the custom-threshold dialog.
+/// Opens the custom-threshold dialog for [waterType].
 ///
-/// Seeds from the diver's retained custom columns rather than
-/// [AppSettings.visibilityScale]: that getter resolves to the *named* preset's
+/// Seeds from that water's retained custom columns rather than
+/// [AppSettings.visibilityScales]: that getter resolves to the *named* preset's
 /// bounds whenever one is active, so reopening Custom after switching away and
 /// back would show the preset's numbers and hide the values the diver entered.
 void showCustomVisibilityScaleDialog(
   BuildContext context,
   WidgetRef ref,
-  AppSettings settings,
-) {
-  final active = settings.visibilityScale;
+  AppSettings settings, {
+  WaterType waterType = WaterType.salt,
+}) {
+  final active = settings.visibilityScales.forWaterType(waterType);
+  final retained = _retainedThresholds(settings, waterType);
   final seed = VisibilityScale(
-    excellentAtOrAboveM:
-        settings.visibilityScaleExcellentM ?? active.excellentAtOrAboveM,
-    goodAtOrAboveM: settings.visibilityScaleGoodM ?? active.goodAtOrAboveM,
-    moderateAtOrAboveM:
-        settings.visibilityScaleModerateM ?? active.moderateAtOrAboveM,
+    excellentAtOrAboveM: retained.excellentM ?? active.excellentAtOrAboveM,
+    goodAtOrAboveM: retained.goodM ?? active.goodAtOrAboveM,
+    moderateAtOrAboveM: retained.moderateM ?? active.moderateAtOrAboveM,
   );
 
   showDialog<void>(
@@ -87,14 +153,15 @@ void showCustomVisibilityScaleDialog(
         // Only a seed made entirely of preset bounds is nominal; any retained
         // value is the diver's own and keeps its decimal.
         wholeUnits:
-            settings.visibilityScaleExcellentM == null &&
-            settings.visibilityScaleGoodM == null &&
-            settings.visibilityScaleModerateM == null,
+            retained.excellentM == null &&
+            retained.goodM == null &&
+            retained.moderateM == null,
         onCancel: () => Navigator.of(dialogContext).pop(),
         onSubmit: (scale) {
           ref
               .read(settingsProvider.notifier)
               .setVisibilityScale(
+                waterType: waterType,
                 preset: VisibilityScalePreset.custom,
                 excellentM: scale.excellentAtOrAboveM,
                 goodM: scale.goodAtOrAboveM,
@@ -205,42 +272,63 @@ String _thresholdText(
   );
 }
 
-/// The diver's saved custom thresholds, or null when none are saved or the
-/// saved set is invalid.
+/// [waterType]'s saved custom thresholds, or null when none are saved or
+/// the saved set is invalid.
 ///
-/// Read from the retained columns rather than [AppSettings.visibilityScale],
+/// Read from the retained columns rather than [AppSettings.visibilityScales],
 /// which resolves to the named preset's bounds whenever one is active.
-VisibilityScale? retainedCustomVisibilityScale(AppSettings settings) {
-  final e = settings.visibilityScaleExcellentM;
-  final g = settings.visibilityScaleGoodM;
-  final m = settings.visibilityScaleModerateM;
-  if (e == null || g == null || m == null) return null;
+VisibilityScale? retainedCustomVisibilityScale(
+  AppSettings settings, {
+  WaterType waterType = WaterType.salt,
+}) {
+  final (:excellentM, :goodM, :moderateM) = _retainedThresholds(
+    settings,
+    waterType,
+  );
+  if (excellentM == null || goodM == null || moderateM == null) return null;
   final scale = VisibilityScale(
-    excellentAtOrAboveM: e,
-    goodAtOrAboveM: g,
-    moderateAtOrAboveM: m,
+    excellentAtOrAboveM: excellentM,
+    goodAtOrAboveM: goodM,
+    moderateAtOrAboveM: moderateM,
   );
   return scale.isValid ? scale : null;
 }
+
+/// Whether [scale] is one of the named presets, whose bounds are round
+/// metric numbers that read best in whole units (see
+/// [visibilityScaleBandLabels]).
+bool isNamedVisibilityScale(VisibilityScale scale) => VisibilityScalePreset
+    .values
+    .where((p) => p != VisibilityScalePreset.custom)
+    .any((p) => VisibilityScale.forPreset(p) == scale);
 
 /// The preset list shown inside the picker dialog.
 ///
 /// Each preset spells out the range every band covers so the diver can see
 /// what they are choosing without opening Custom.
 class VisibilityScalePresetList extends StatelessWidget {
-  final VisibilityScalePreset selected;
+  /// The preset shown ticked; null is "Same as salt".
+  final VisibilityScalePreset? selected;
   final UnitFormatter units;
 
   /// The diver's saved custom thresholds, shown under Custom; null when none
   /// are saved yet.
   final VisibilityScale? custom;
-  final ValueChanged<VisibilityScalePreset> onSelected;
+
+  /// The salt scale, for a fresh or brackish picker (issue #5212): lists a
+  /// "Same as salt" row first, showing these bands. Null for the salt
+  /// picker, which has no such row.
+  final VisibilityScale? sameAsSalt;
+
+  /// Called with the picked preset, or null for "Same as salt".
+  final ValueChanged<VisibilityScalePreset?> onSelected;
 
   const VisibilityScalePresetList({
     super.key,
     required this.selected,
     required this.units,
     this.custom,
+    this.sameAsSalt,
     required this.onSelected,
   });
 
@@ -258,6 +346,26 @@ class VisibilityScalePresetList extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
+        if (sameAsSalt case final salt?)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settings_visibilityScale_sameAsSalt),
+            subtitle: _BandRanges(
+              labels: visibilityScaleBandLabels(
+                salt,
+                l10n,
+                units,
+                wholeUnits: isNamedVisibilityScale(salt),
+              ),
+            ),
+            trailing: selected == null
+                ? Icon(
+                    Icons.check,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
+                : null,
+            onTap: () => onSelected(null),
+          ),
         ...VisibilityScalePreset.values.map((preset) {
           // Custom has no bounds to advertise until the diver saves some.
           final scale = preset == VisibilityScalePreset.custom

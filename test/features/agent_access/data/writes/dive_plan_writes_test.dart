@@ -70,6 +70,15 @@ void main() {
     expect(copied['name'], 'Copy');
     expect(copied['segments'], hasLength(1));
 
+    // Both belong to the diver they were created for (#4074).
+    for (final planId in [id, copy]) {
+      final stored = await (db.select(
+        db.divePlans,
+      )..where((p) => p.id.equals(planId))).getSingle();
+      expect(stored.diverId, kDiverA);
+      expect(await h.one('dive_plans', planId, diverId: kDiverB), isNull);
+    }
+
     await h.run([deleteOp('dive_plans', id)]);
     expect(await h.one('dive_plans', id), isNull);
   });

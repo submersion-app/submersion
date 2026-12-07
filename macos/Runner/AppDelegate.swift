@@ -13,6 +13,7 @@ class AppDelegate: FlutterAppDelegate {
   private var backupBookmarkHandler: BackupBookmarkHandler?
   private var systemProxyHandler: SystemProxyHandler?
   private var multipeerHandler: MultipeerHandler?
+  private var deviceStorageHandler: DeviceStorageHandler?
   private var updateChannel: FlutterMethodChannel?
   private var displayChannel: FlutterMethodChannel?
 
@@ -67,6 +68,7 @@ class AppDelegate: FlutterAppDelegate {
       backupBookmarkHandler = BackupBookmarkHandler(messenger: messenger)
       systemProxyHandler = SystemProxyHandler(messenger: messenger)
       multipeerHandler = MultipeerHandler(messenger: messenger)
+      deviceStorageHandler = DeviceStorageHandler(messenger: messenger)
       updateChannel = FlutterMethodChannel(
         name: "app.submersion/updates",
         binaryMessenger: messenger

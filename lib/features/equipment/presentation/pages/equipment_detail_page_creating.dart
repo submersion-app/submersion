@@ -55,13 +55,40 @@ mixin _EquipmentDetailPageCreating
       newGearItemLaidOutFor(ref.read(settingsProvider).equipmentDetailSections);
 
   @override
-  Future<void> applyNewRecordPrefill(EditSession<EquipmentItem> session) =>
-      applyNewGearItemPrefill(
-        session,
-        request: widget.newItem,
-        clone: _clone,
-        cloneService: ref.read(equipmentCloneServiceProvider),
-      );
+  Future<void> applyNewRecordPrefill(EditSession<EquipmentItem> session) async {
+    // A catalogue model's page started the item (issue #5301).
+    final catalogueId = widget.newItem?.catalogueId;
+    EquipmentCatalogue? catalogue;
+    if (catalogueId != null) {
+      try {
+        catalogue = await ref.read(equipmentCatalogueProvider.future);
+      } catch (_) {
+        // No catalogue: the item starts as any other.
+      }
+    }
+    final record = catalogueId == null ? null : catalogue?.byId(catalogueId);
+    await applyNewGearItemPrefill(
+      session,
+      request: widget.newItem,
+      clone: _clone,
+      record: record,
+      cloneService: ref.read(equipmentCloneServiceProvider),
+    );
+    if (record == null) return;
+    // Its review, once, after the page has drawn; not tracked, so Save
+    // never waits on the diver reading it.
+    unawaited(
+      WidgetsBinding.instance.endOfFrame.then((_) async {
+        if (!mounted) return;
+        await reviewPickedCatalogueRecord(
+          context,
+          session,
+          record,
+          catalogue: catalogue!,
+        );
+      }),
+    );
+  }
 
   /// The item and its held writes, in one transaction, with what the form
   /// decides at Save: the diver active now for a seed made with none, and

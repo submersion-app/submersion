@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
@@ -1189,7 +1190,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             const SizedBox(width: 8),
             if (filter.serviceDue != null)
               _buildActiveFilterChip(
-                filter.serviceDue!.localizedName(context.l10n),
+                filter.serviceDue!.localizedName(
+                  context.l10n,
+                  days: filter.serviceDueWithinDays,
+                ),
                 () => ref.read(equipmentFilterProvider.notifier).state = filter
                     .copyWith(clearStatus: true),
               ),
@@ -1321,6 +1325,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     // Every row keeps the chevron's gutter once anything folds, so cards
     // line up and parts indent from their assembly's card.
     final framed = layout.assemblyIds.isNotEmpty;
+    // Under the hose length sort each hose names its length (issue #2149),
+    // so the order reads without opening every hose.
+    final showHoseLength =
+        ref.watch(equipmentSortProvider).field == EquipmentSortField.hoseLength;
 
     // A folded type group says how much in it needs service. The urgency
     // map evaluates every clock, so it is only watched while one is folded.
@@ -1490,6 +1498,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                 hideParentId: row.parentId,
                 rollupInstalledParts: framed,
                 margin: framed ? kFramedEquipmentTileMargin : null,
+                showHoseLength: showHoseLength,
               ),
               ListViewMode.dense ||
               ListViewMode.table => DenseEquipmentListTile(
@@ -1503,6 +1512,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                     ? null
                     : row.partCount,
                 rollupInstalledParts: framed,
+                showHoseLength: showHoseLength,
               ),
             };
             return KeyboardListItem(
@@ -1582,7 +1592,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         filter.type!.localizedName(context.l10n),
       );
     } else if (filter.serviceDue != null) {
-      filterText = filter.serviceDue!.emptyStateFilterText(context.l10n);
+      filterText = filter.serviceDue!.emptyStateFilterText(
+        context.l10n,
+        days: filter.serviceDueWithinDays,
+      );
     } else if (filter.status == null) {
       filterText = context.l10n.equipment_list_emptyState_filterText_equipment;
     } else {
@@ -1591,59 +1604,70 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
       );
     }
 
+    // Side margins and centred lines: a filter's name can run long ("No
+    // equipment due for service within 14 days", #1713).
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.backpack,
-            size: 80,
-            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            context.l10n.equipment_list_emptyState_noEquipment(filterText),
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            blameTags
-                ? context.l10n.equipment_list_emptyState_noTagMatch
-                : blameQuery
-                ? context.l10n.equipment_list_emptyState_noQueryMatch
-                : blameCategory
-                ? context.l10n.equipment_list_emptyState_noTypeMatch
-                : filter.serviceDue != null
-                ? filter.serviceDue!.emptyStateSubtitle(context.l10n)
-                : filter.status != null
-                ? context.l10n.equipment_list_emptyState_noStatusMatch
-                : context.l10n.equipment_list_emptyState_addPrompt,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.s24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.backpack,
+              size: 80,
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.5),
             ),
-            textAlign: TextAlign.center,
-          ),
-          // Hidden beside an open form: it reads as the form's submit button
-          // but only reopens the create form (issue #3192).
-          if (!filter.hasActiveFilters &&
-              !MasterDetailFormScope.isFormOpenOf(context)) ...[
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () {
-                if (ResponsiveBreakpoints.isMasterDetail(context)) {
-                  final routerState = GoRouterState.of(context);
-                  context.go('${routerState.uri.path}?mode=new');
-                } else {
-                  openNewGearItem(context);
-                }
-              },
-              icon: const Icon(Icons.add),
-              label: Text(
-                context.l10n.equipment_list_emptyState_addFirstButton,
+            const SizedBox(height: Spacing.s16),
+            Text(
+              context.l10n.equipment_list_emptyState_noEquipment(filterText),
+              style: Theme.of(context).textTheme.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: Spacing.s8),
+            Text(
+              blameTags
+                  ? context.l10n.equipment_list_emptyState_noTagMatch
+                  : blameQuery
+                  ? context.l10n.equipment_list_emptyState_noQueryMatch
+                  : blameCategory
+                  ? context.l10n.equipment_list_emptyState_noTypeMatch
+                  : filter.serviceDue != null
+                  ? filter.serviceDue!.emptyStateSubtitle(
+                      context.l10n,
+                      days: filter.serviceDueWithinDays,
+                    )
+                  : filter.status != null
+                  ? context.l10n.equipment_list_emptyState_noStatusMatch
+                  : context.l10n.equipment_list_emptyState_addPrompt,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
+              textAlign: TextAlign.center,
             ),
+            // Hidden beside an open form: it reads as the form's submit button
+            // but only reopens the create form (issue #3192).
+            if (!filter.hasActiveFilters &&
+                !MasterDetailFormScope.isFormOpenOf(context)) ...[
+              const SizedBox(height: Spacing.s24),
+              FilledButton.icon(
+                onPressed: () {
+                  if (ResponsiveBreakpoints.isMasterDetail(context)) {
+                    final routerState = GoRouterState.of(context);
+                    context.go('${routerState.uri.path}?mode=new');
+                  } else {
+                    openNewGearItem(context);
+                  }
+                },
+                icon: const Icon(Icons.add),
+                label: Text(
+                  context.l10n.equipment_list_emptyState_addFirstButton,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

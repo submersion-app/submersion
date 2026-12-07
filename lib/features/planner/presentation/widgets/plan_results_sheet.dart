@@ -22,6 +22,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_backgrou
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/bailout_gas_figures.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_gas_row.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_issue_text.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_result_status.dart';
@@ -403,9 +404,6 @@ class _BailoutSection extends StatelessWidget {
     final worst = outcome.worstCase;
     // The bailout's figures as its runtime table prints them (#5038).
     final minutes = bailoutScheduleMinutes(outcome);
-    final shortfallColor = outcome.sufficient
-        ? theme.colorScheme.onSurface
-        : theme.colorScheme.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -424,26 +422,7 @@ class _BailoutSection extends StatelessWidget {
         const SizedBox(height: 4),
         if (outcome.decoZoneEntryMeters case final depth?)
           _DecoZoneFrom(depthMeters: depth, units: units),
-        Row(
-          children: [
-            Text(
-              context.l10n.plannerCanvas_bailout_required(
-                units.formatVolume(worst.litersRequired),
-              ),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: shortfallColor,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Text(
-              context.l10n.plannerCanvas_bailout_available(
-                units.formatVolume(outcome.availableLiters),
-              ),
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
+        BailoutGasFigures(outcome: outcome, units: units),
         if (!outcome.sufficient)
           PlanWarningRow(
             icon: Icons.error,

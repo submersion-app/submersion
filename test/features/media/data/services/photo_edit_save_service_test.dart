@@ -452,6 +452,41 @@ void main() {
     expect((await stored('g1')).item.colorAdjustment, isNull);
   });
 
+  // A dive center photo's sitting in a viewer whose Unlink unlinks from its
+  // center (issue #1744): one moved to another center before Save is no
+  // longer that center's, so nothing is written to it.
+  test('a center photo moved to another center before Save: gone', () async {
+    for (final id in ['c1', 'c2']) {
+      await db.customStatement(
+        'INSERT INTO dive_centers (id, name, created_at, updated_at) '
+        'VALUES (?, ?, 0, 0)',
+        [id, id],
+      );
+    }
+    await insertTestMedia(id: 'cp1');
+    await db.customStatement(
+      "UPDATE media SET dive_center_id = 'c1' WHERE id = 'cp1'",
+    );
+    final session = await sitting('cp1');
+    session.set(photoColorField, const ColorAdjustment(warmth: 0.3));
+    await db.customStatement(
+      "UPDATE media SET dive_center_id = 'c2' WHERE id = 'cp1'",
+    );
+
+    await expectLater(
+      serviceWith().save(
+        mediaId: 'cp1',
+        diverId: 'me',
+        apply: session.applyTo,
+        changedCardIds: session.changedCardIds,
+        diveCenterAtStart: 'c1',
+      ),
+      throwsA(isA<PhotoGoneError>()),
+    );
+
+    expect((await stored('cp1')).item.colorAdjustment, isNull);
+  });
+
   test('a site attachment still the site\'s saves its details', () async {
     await insertTestMedia(id: 'a1', siteId: 's1', fileType: 'document');
     final session = await sitting('a1');

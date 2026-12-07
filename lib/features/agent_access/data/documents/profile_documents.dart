@@ -95,7 +95,13 @@ const kUnitlessSettings = <String>{
   'planner_sac_stressed_factor',
   'planner_turn_pressure_fraction',
   'pscr_ratio',
+  'visibility_scale_brackish_excellent_m',
+  'visibility_scale_brackish_good_m',
+  'visibility_scale_brackish_moderate_m',
   'visibility_scale_excellent_m',
+  'visibility_scale_fresh_excellent_m',
+  'visibility_scale_fresh_good_m',
+  'visibility_scale_fresh_moderate_m',
   'visibility_scale_good_m',
   'visibility_scale_moderate_m',
 };

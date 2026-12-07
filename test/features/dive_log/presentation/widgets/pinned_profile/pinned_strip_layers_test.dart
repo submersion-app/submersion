@@ -15,6 +15,14 @@ void main() {
       ]);
     });
 
+    test("ndl runs break at a gap in the computer's readings (#5299)", () {
+      final runs = pinnedNdlRuns([600, 300, null, null, 240, 120]);
+      expect(_indices(runs), [
+        [0, 1],
+        [4, 5],
+      ]);
+    });
+
     test('ndl clamps past an hour', () {
       final runs = pinnedNdlRuns([59940, 1800]);
       expect(runs.single.first.value, 3600);

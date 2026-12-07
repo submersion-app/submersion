@@ -16,9 +16,17 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
+import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart_host.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -82,57 +90,99 @@ void main() {
   });
 
   group('latest profile', () {
-    testWidgets('draws the profile and opens the dive', (tester) async {
+    // A dive with a real profile draws the dive page's chart, compact and
+    // read-only (issue #5401).
+    final profiled = _dives.first.copyWith(
+      profile: const [
+        DiveProfilePoint(timestamp: 0, depth: 0),
+        DiveProfilePoint(timestamp: 600, depth: 18.4),
+        DiveProfilePoint(timestamp: 3000, depth: 5),
+        DiveProfilePoint(timestamp: 3120, depth: 0),
+      ],
+    );
+
+    List<Object> chartOverrides(Dive dive) => [
+      homeLatestDiveProvider.overrideWith((ref) async => dive),
+      diveProvider(dive.id).overrideWith((ref) async => dive),
+      diveDataSourcesProvider(
+        dive.id,
+      ).overrideWith((ref) async => <DiveDataSource>[]),
+      sourceProfilesProvider(
+        dive.id,
+      ).overrideWith((ref) async => <String, SourceProfile>{}),
+      gasSwitchesProvider(
+        dive.id,
+      ).overrideWith((ref) async => <GasSwitchWithTank>[]),
+      mediaForDiveProvider(dive.id).overrideWith((ref) async => <MediaItem>[]),
+      sourceProfileAnalysisProvider((
+        diveId: dive.id,
+        sourceId: null,
+      )).overrideWith((ref) async => null),
+    ];
+
+    testWidgets('draws the compact chart under its summary', (tester) async {
+      await pumpPanel(
+        tester,
+        const LatestProfilePanel(),
+        height: 260,
+        overrides: chartOverrides(profiled),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('Salt Pier'), findsOneWidget);
+      final host = tester.widget<DiveProfileChartHost>(
+        find.byType(DiveProfileChartHost),
+      );
+      expect(host.compact, isTrue);
+      expect(
+        find.ancestor(
+          of: find.byType(DiveProfileChartHost),
+          matching: find.byType(IgnorePointer),
+        ),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    // The chart must not swallow the tap: anywhere on it opens the dive.
+    testWidgets('a tap on the chart itself opens the dive', (tester) async {
       final nav = await pumpPanel(
         tester,
         const LatestProfilePanel(),
-        overrides: [
-          homeLatestProfileProvider.overrideWith(
-            (ref) async => (
-              dive: _dives.first,
-              points: [(0.0, 0.0), (600.0, 18.4), (3000.0, 5.0), (3120.0, 0.0)],
-            ),
-          ),
-        ],
+        height: 260,
+        overrides: chartOverrides(profiled),
       );
-      expect(find.textContaining('Salt Pier'), findsOneWidget);
-      await tester.tap(find.byType(LatestProfilePanel));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tapAt(tester.getCenter(find.byType(DiveProfileChartHost)));
       await tester.pumpAndSettle();
       expect(nav.location, '/dives/d3');
     });
 
-    // Plotted against the sample times, so uneven spacing keeps its shape.
-    testWidgets('the profile is drawn against its sample times', (
-      tester,
-    ) async {
+    testWidgets('a dive with one sample says so', (tester) async {
       await pumpPanel(
         tester,
         const LatestProfilePanel(),
-        overrides: [
-          homeLatestProfileProvider.overrideWith(
-            (ref) async => (
-              dive: _dives.first,
-              points: [(0.0, 0.0), (120.0, 18.4), (2400.0, 5.0), (2580.0, 0.0)],
-            ),
+        overrides: chartOverrides(
+          _dives.first.copyWith(
+            profile: const [DiveProfilePoint(timestamp: 0, depth: 3)],
           ),
-        ],
-      );
-      final line = tester.widget<HomeSparkline>(find.byType(HomeSparkline));
-      expect(line.values, [0.0, 18.4, 5.0, 0.0]);
-      expect(line.xs, [0.0, 120.0, 2400.0, 2580.0]);
-    });
-
-    testWidgets('a dive with no samples says so', (tester) async {
-      await pumpPanel(
-        tester,
-        const LatestProfilePanel(),
-        overrides: [
-          homeLatestProfileProvider.overrideWith(
-            (ref) async => (dive: _dives.first, points: <(double, double)>[]),
-          ),
-        ],
+        ),
       );
       expect(find.text('No profile data for this dive'), findsOneWidget);
+      expect(find.byType(DiveProfileChartHost), findsNothing);
+    });
+
+    testWidgets('a phone at large text lays out', (tester) async {
+      await pumpPanel(
+        tester,
+        const LatestProfilePanel(),
+        width: 390,
+        height: 260,
+        textScale: 1.5,
+        overrides: chartOverrides(profiled),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(DiveProfileChartHost), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -537,12 +587,7 @@ void main() {
       tester,
       const LatestProfilePanel(),
       overrides: [
-        homeLatestProfileProvider.overrideWith(
-          (ref) async => (
-            dive: _dives.first,
-            points: [(0.0, 0.0), (600.0, 18.4), (3120.0, 0.0)],
-          ),
-        ),
+        homeLatestDiveProvider.overrideWith((ref) async => _dives.first),
       ],
     );
     expect(find.textContaining(RegExp(r'^18\.4')), findsOneWidget);
@@ -667,15 +712,12 @@ void main() {
       tester,
       const LatestProfilePanel(),
       overrides: [
-        homeLatestProfileProvider.overrideWith(
-          (ref) async => (
-            dive: Dive(
-              id: 'x',
-              dateTime: DateTime.utc(2026, 11, 8, 10),
-              runtime: const Duration(minutes: 41),
-              maxDepth: 18.2,
-            ),
-            points: [(0.0, 0.0), (600.0, 18.2), (2460.0, 0.0)],
+        homeLatestDiveProvider.overrideWith(
+          (ref) async => Dive(
+            id: 'x',
+            dateTime: DateTime.utc(2026, 11, 8, 10),
+            runtime: const Duration(minutes: 41),
+            maxDepth: 18.2,
           ),
         ),
       ],

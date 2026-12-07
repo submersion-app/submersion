@@ -74,18 +74,10 @@ Widget newBuddyPane(
 /// phone, its empty state or Import from contacts: the buddy opens,
 /// locked, once created, as a new site does (plan 11, Question 3).
 Future<void> openNewBuddy(BuildContext context, {NewBuddySeed? seed}) {
-  final extra = seed == null
-      ? null
-      : {
-          'name': seed.name,
-          'email': seed.email,
-          'phone': seed.phone,
-          'photo': seed.photo,
-        };
   return openNewRecord(
     context,
     newLocation: '/buddies/new',
-    extra: extra,
+    extra: seed?.toRouteExtra(),
     recordLocation: (id) => '/buddies/$id',
     idOf: (popped) => popped is Buddy ? popped.id : poppedId(popped),
   );

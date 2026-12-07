@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
@@ -32,6 +33,17 @@ List<CylinderSac> watchCylinderSacs(
             ? null
             : tankPressures,
       );
+}
+
+/// A CCR cylinder's loop use as the Cylinders card shows it: litres per
+/// minute when its size is known, else the pressure it lost per minute
+/// (issue #1908), never both. Null off the loop.
+String? loopUseRate(UnitFormatter units, CylinderSac? cylinder) {
+  if (cylinder?.loopRate case final liters?) return units.formatRmv(liters);
+  if (cylinder?.loopBarRate case final bar?) {
+    return units.formatLoopPressureRate(bar);
+  }
+  return null;
 }
 
 /// The note under a cylinder whose transmitter stopped part way (issue

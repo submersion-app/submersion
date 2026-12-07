@@ -24,6 +24,7 @@ import 'package:submersion/app.dart';
 import 'package:submersion/core/router/app_router.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/storage/gc/storage_gc_coordinator.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/sync_initializer.dart'
     show DeviceIdentityStatus;
@@ -53,6 +54,9 @@ class _DrivableSyncNotifier extends StateNotifier<SyncState>
 
   /// Push a new state, firing listeners exactly as the real notifier would.
   void emit(SyncState next) => state = next;
+
+  @override
+  void requestAutoSync() {}
 
   @override
   Future<void> performSync({bool auto = false}) async {}
@@ -151,6 +155,25 @@ class _IdleLibrarySync extends SharedLibrarySyncNotifier {
 
   @override
   Future<void> syncAll({bool auto = false}) async {}
+}
+
+/// Shared libraries that count the syncs asked of them.
+class _CountingLibrarySync extends SharedLibrarySyncNotifier {
+  _CountingLibrarySync(super.ref);
+
+  var runs = 0;
+
+  @override
+  Future<void> syncAll({bool auto = false}) async => runs++;
+}
+
+/// A [_HeldSyncNotifier] that also counts the auto syncs asked for outside
+/// a change.
+class _RequestCountingSyncNotifier extends _HeldSyncNotifier {
+  var requests = 0;
+
+  @override
+  void requestAutoSync() => requests++;
 }
 
 /// Fixed sync behaviour settings, read once by the app root.
@@ -1049,6 +1072,40 @@ void main() {
       expect(sync.runs, isEmpty);
       expect(cleanup.triggers, [StorageGcTrigger.launch]);
     });
+  });
+
+  testWidgets('coming back while auto sync is held defers the library sync '
+      'and still pulls shared libraries (issue #5406)', (tester) async {
+    final sync = _RequestCountingSyncNotifier();
+    late _CountingLibrarySync library;
+    await pumpApp(
+      tester,
+      sync,
+      extraOverrides: [
+        syncBehaviorProvider.overrideWith(
+          (ref) => _FixedSyncBehavior(auto: true),
+        ),
+        sharedLibrarySyncProvider.overrideWith(
+          (ref) => library = _CountingLibrarySync(ref),
+        ),
+      ],
+    );
+    sync.runs.single.complete();
+    await tester.pump();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SubmersionApp)),
+    );
+    final hold = container.read(autoSyncHoldsProvider).hold();
+    addTearDown(hold.release);
+    final libraryRunsBefore = library.runs;
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(sync.runs, hasLength(1));
+    expect(sync.requests, 1);
+    expect(library.runs, libraryRunsBefore + 1);
   });
 
   testWidgets('the nearby link follows the app into the background and back '

@@ -33,6 +33,7 @@ import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/dive_owner_display.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
@@ -719,9 +720,11 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       if (dive.humidity != null)
         _Field(l10n.pdf_humidity, '${dive.humidity!.toStringAsFixed(0)}%'),
       // Swell is a height in meters, so it follows the depth unit the way the
-      // dive editor renders it.
+      // dive editor renders it; a band pick shows its range (issue #5197).
       if (dive.swellHeight != null)
-        _Field(l10n.pdf_swell, units.formatDepth(dive.swellHeight)),
+        _Field(l10n.pdf_swell, units.formatDepth(dive.swellHeight))
+      else if (dive.swellRange case final range?)
+        _Field(l10n.pdf_swell, formatSwellRange(range, l10n, units)),
     ];
   }
 

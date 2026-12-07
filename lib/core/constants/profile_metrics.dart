@@ -241,6 +241,10 @@ enum MetricDataSource {
       value == 0 ? MetricDataSource.computer : MetricDataSource.calculated;
 }
 
+/// The lines with a DC/Calc switch that a dive computer may have recorded,
+/// besides the deco stops (#5299).
+enum ComputerMetric { ndl, tts, cns, gtr }
+
 ///
 /// When a user prefers `computer` but no computer data exists for that metric,
 /// the actual source falls back to `calculated`. Deco stops do so

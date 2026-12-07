@@ -33,6 +33,12 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../../../helpers/test_database.dart';
 import 'group_test_host.dart';
 
+bool _allSelected(WidgetTester tester, Key key) => tester
+    .widget<FilterChip>(
+      find.descendant(of: find.byKey(key), matching: find.byType(FilterChip)),
+    )
+    .selected;
+
 void main() {
   final now = DateTime(2026, 6, 1);
   Finder fieldShowing(String label) =>
@@ -217,6 +223,36 @@ void main() {
       expect(h.draft.noRoleOnly, isNull);
     });
 
+    testWidgets('the my role All chip is ticked when no role is chosen', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(_allSelected(tester, kRefineRoleAllChipKey), isTrue);
+    });
+
+    testWidgets('Not set alone unticks the my role All chip', (tester) async {
+      await pump(tester, const DiveFilterState(noRoleOnly: true));
+      expect(_allSelected(tester, kRefineRoleAllChipKey), isFalse);
+    });
+
+    testWidgets('the my role All chip clears roles and Not set', (
+      tester,
+    ) async {
+      final h = await pump(
+        tester,
+        const DiveFilterState(
+          diverRoleIds: ['instructor'],
+          noRoleOnly: true,
+          noBuddyOnly: true,
+        ),
+      );
+      await tester.tap(find.byKey(kRefineRoleAllChipKey));
+      await tester.pump();
+      expect(h.draft.diverRoleIds, isEmpty);
+      expect(h.draft.noRoleOnly, isNull);
+      expect(h.draft.noBuddyOnly, isTrue, reason: 'the buddy axis is apart');
+    });
+
     // Issue #5361: Other Diver describes someone else, so it is no choice
     // for the diver's own role unless a filter already picked it.
     testWidgets('my role chips leave out Other Diver', (tester) async {
@@ -374,6 +410,44 @@ void main() {
       await tester.pump();
       expect(h.draft.tagIds, ['t1']);
       await tester.tap(find.widgetWithText(FilterChip, 'Night'));
+      await tester.pump();
+      expect(h.draft.tagIds, isEmpty);
+    });
+
+    testWidgets('the tag All chip clears the chosen tags', (tester) async {
+      final stamp = now.millisecondsSinceEpoch;
+      await db
+          .into(db.tags)
+          .insert(
+            TagsCompanion(
+              id: const Value('t1'),
+              name: const Value('Night'),
+              createdAt: Value(stamp),
+              updatedAt: Value(stamp),
+            ),
+          );
+      final h = await pumpGroup(
+        tester,
+        (d, on) => RefineOrganizationGroup(draft: d, onChanged: on),
+        initial: const DiveFilterState(tagIds: ['t1']),
+      );
+      expect(_allSelected(tester, kRefineTagAllChipKey), isFalse);
+      await tester.tap(find.byKey(kRefineTagAllChipKey));
+      await tester.pump();
+      expect(h.draft.tagIds, isEmpty);
+      expect(_allSelected(tester, kRefineTagAllChipKey), isTrue);
+    });
+
+    testWidgets('a held tag with no dive tags left keeps the All chip', (
+      tester,
+    ) async {
+      final h = await pumpGroup(
+        tester,
+        (d, on) => RefineOrganizationGroup(draft: d, onChanged: on),
+        initial: const DiveFilterState(tagIds: ['gone']),
+      );
+      expect(_allSelected(tester, kRefineTagAllChipKey), isFalse);
+      await tester.tap(find.byKey(kRefineTagAllChipKey));
       await tester.pump();
       expect(h.draft.tagIds, isEmpty);
     });

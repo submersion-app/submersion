@@ -63,6 +63,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.resetDiveDetailSections(),
     n.resetSiteDetailSections(),
     n.resetEquipmentDetailSections(),
+    n.resetDiveTypeOrder(),
     n.setTemperatureUnit(TemperatureUnit.fahrenheit),
     n.setPressureUnit(PressureUnit.psi),
     n.setVolumeUnit(VolumeUnit.cubicFeet),
@@ -98,6 +99,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setTankPresetHidden('al80', true),
     n.setBuiltInHidden(BuiltInCatalog.diveTypes, 'recreational', true),
     n.setDiveTypeFavourite('recreational', true),
+    n.setDiveTypeOrder(const ['wreck', 'boat']),
     n.setApplyDefaultTankToImports(!d.applyDefaultTankToImports),
     n.setGfHigh(80),
     n.setGfLow(40),
@@ -359,9 +361,21 @@ void main() {
         'providers',
         'settings_providers.dart',
       ),
-    ).readAsStringSync();
+    ).readAsStringSync().replaceAll('\r\n', '\n').replaceAll('\r', '\n');
     final start = source.indexOf('class SettingsNotifier ');
+    expect(
+      start,
+      isNonNegative,
+      reason:
+          'Could not find class SettingsNotifier in settings_providers.dart',
+    );
     final end = source.indexOf('\n}\n', start);
+    expect(
+      end,
+      greaterThan(start),
+      reason:
+          'Could not find end of class SettingsNotifier in settings_providers.dart',
+    );
     final setters = RegExp(
       r'^  Future<void> ([a-z]\w*)\(',
       multiLine: true,

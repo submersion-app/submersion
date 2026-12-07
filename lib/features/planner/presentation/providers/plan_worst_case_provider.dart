@@ -18,10 +18,11 @@ class PlanChartWorstCase {
     required this.atMinutes,
     required this.litersRequired,
     required this.availableLiters,
+    double? usableLiters,
     required this.sufficient,
     required this.stale,
     this.onDeviation = false,
-  });
+  }) : usableLiters = usableLiters ?? availableLiters;
 
   final int runtimeSeconds;
   final double depthMeters;
@@ -37,6 +38,9 @@ class PlanChartWorstCase {
   final int atMinutes;
   final double litersRequired;
   final double availableLiters;
+
+  /// [availableLiters] less each bailout cylinder's reserve (#5425).
+  final double usableLiters;
 
   /// Whether the carried bailout gas covers this worst case.
   final bool sufficient;
@@ -57,6 +61,7 @@ class PlanChartWorstCase {
     int? atMinutes,
     double? litersRequired,
     double? availableLiters,
+    double? usableLiters,
     bool? sufficient,
     bool? stale,
     bool? onDeviation,
@@ -68,6 +73,7 @@ class PlanChartWorstCase {
     atMinutes: atMinutes ?? this.atMinutes,
     litersRequired: litersRequired ?? this.litersRequired,
     availableLiters: availableLiters ?? this.availableLiters,
+    usableLiters: usableLiters ?? this.usableLiters,
     sufficient: sufficient ?? this.sufficient,
     stale: stale ?? this.stale,
     onDeviation: onDeviation ?? this.onDeviation,
@@ -83,6 +89,7 @@ class PlanChartWorstCase {
       other.atMinutes == atMinutes &&
       other.litersRequired == litersRequired &&
       other.availableLiters == availableLiters &&
+      other.usableLiters == usableLiters &&
       other.sufficient == sufficient &&
       other.stale == stale &&
       other.onDeviation == onDeviation;
@@ -96,6 +103,7 @@ class PlanChartWorstCase {
     atMinutes,
     litersRequired,
     availableLiters,
+    usableLiters,
     sufficient,
     stale,
     onDeviation,
@@ -120,6 +128,7 @@ PlanChartWorstCase? chartWorstCaseFrom(PlanResultView<BailoutOutcome?> view) {
     atMinutes: minutes.ascentStart,
     litersRequired: worst.litersRequired,
     availableLiters: outcome.availableLiters,
+    usableLiters: outcome.usableLiters,
     sufficient: outcome.sufficient,
     stale: view.isMarked,
   );

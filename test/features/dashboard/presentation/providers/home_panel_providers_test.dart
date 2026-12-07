@@ -182,7 +182,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      expect(await container.read(homeLatestProfileProvider.future), isNull);
+      expect(await container.read(homeLatestDiveProvider.future), isNull);
     },
   );
 

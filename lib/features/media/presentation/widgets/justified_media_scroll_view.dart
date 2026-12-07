@@ -50,6 +50,8 @@ class JustifiedMediaScrollView extends StatefulWidget {
     required this.hasMore,
     required this.onLoadMore,
     this.padding = EdgeInsets.zero,
+    this.controller,
+    this.onTableChanged,
   });
 
   /// The sections to lay out across a pane of the given width. Header
@@ -63,6 +65,15 @@ class JustifiedMediaScrollView extends StatefulWidget {
 
   /// Above and below the gallery only: the sides are part of the layout.
   final EdgeInsets padding;
+
+  /// The view's scroll controller, for a caller that drives the position,
+  /// such as the Library's scrubber (issue #5449). Null keeps the view the
+  /// page's primary scroll view where the platform has one.
+  final ScrollController? controller;
+
+  /// Called with each new layout table, during layout: the receiver keeps
+  /// it and must not rebuild for it.
+  final ValueChanged<JustifiedMediaTable>? onTableChanged;
 
   static const double loadMoreThreshold = 400;
 
@@ -101,6 +112,7 @@ class _JustifiedMediaScrollViewState extends State<JustifiedMediaScrollView> {
     );
     _keepPlace(previous, next);
     _sections = sections;
+    widget.onTableChanged?.call(next);
     return _table = next;
   }
 
@@ -157,6 +169,7 @@ class _JustifiedMediaScrollViewState extends State<JustifiedMediaScrollView> {
         builder: (context, constraints) {
           final table = _tableFor(constraints.maxWidth);
           return GridView.builder(
+            controller: widget.controller,
             // Lets Ctrl + wheel resize instead of scroll (issue #3297).
             physics: const MediaThumbnailWheelZoomPhysics(),
             // Two pane heights beyond the visible area, not the default

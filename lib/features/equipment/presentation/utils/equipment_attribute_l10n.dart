@@ -206,6 +206,7 @@ String attributeChoiceLabel(
   'mount_wrist' => l10n.attrChoice_mount_wrist,
   'mount_console' => l10n.attrChoice_mount_console,
   'mount_hud' => l10n.attrChoice_mount_hud,
+  'mount_naked' => l10n.attrChoice_mount_naked,
   'connectivity_ble' => l10n.attrChoice_connectivity_ble,
   'connectivity_usb' => l10n.attrChoice_connectivity_usb,
   'connectivity_infrared' => l10n.attrChoice_connectivity_infrared,

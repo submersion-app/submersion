@@ -115,11 +115,13 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           attributes.add({'key': key, 'isCustom': false, 'valueNum': kg});
         }
       }
-      // An unprefixed "color" read back as a custom field (not a colour
-      // code, or on a type without a colour) goes after the row's other
-      // attributes: the importer keeps the first custom field of a name, and
-      // the diver's own `custom:color` wins, as it does in the app.
-      final strayColors = <Map<String, dynamic>>[];
+      // An unprefixed curated key read back as a custom field (a "color"
+      // that is not a colour code or sits on a type without a colour, or a
+      // choice the type does not list, issue #1808) goes after the row's
+      // other attributes: the importer keeps the first custom field of a
+      // name, and the diver's own `custom:` field wins, as it does in the
+      // app.
+      final strays = <Map<String, dynamic>>[];
       final pairs = splitAttributePairs(table.text(row, 'Attributes') ?? '');
       // A cylinder's gas capacity reads back at its working pressure, which
       // may come later in the cell (issue #4534).
@@ -155,14 +157,16 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           // A system attribute (a passport id) in an older export is the
           // exported cylinder's identity, not this row's; importing it would
           // give two cylinders one tag.
-          final unprefixedColor =
+          final stray =
               parsed.isCustom &&
-              pair.substring(0, pair.indexOf('=')).trim() ==
-                  EquipmentAttrKeys.color;
-          (unprefixedColor ? strayColors : attributes).add(_attribute(parsed));
+              EquipmentAttributeCatalog.defFor(
+                    pair.substring(0, pair.indexOf('=')).trim(),
+                  ) !=
+                  null;
+          (stray ? strays : attributes).add(_attribute(parsed));
         }
       }
-      attributes.addAll(strayColors);
+      attributes.addAll(strays);
 
       final lastService = table.date(row, 'Last Service');
       final nextDue = table.date(row, 'Next Service Due');

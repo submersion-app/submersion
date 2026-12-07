@@ -134,16 +134,21 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
 
   @override
   Future<void> setVisibilityScale({
-    required VisibilityScalePreset preset,
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
     double? excellentM,
     double? goodM,
     double? moderateM,
-  }) async => state = state.copyWith(
-    visibilityScalePreset: preset,
-    visibilityScaleExcellentM: excellentM,
-    visibilityScaleGoodM: goodM,
-    visibilityScaleModerateM: moderateM,
-  );
+  }) async {
+    state = state.withVisibilityScale(
+      waterType: waterType,
+      preset: preset,
+      excellentM: excellentM,
+      goodM: goodM,
+      moderateM: moderateM,
+    );
+  }
+
   @override
   Future<void> setAltitudeUnit(AltitudeUnit unit) async =>
       state = state.copyWith(altitudeUnit: unit);
@@ -257,6 +262,14 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
       ),
     );
   }
+
+  @override
+  Future<void> setDiveTypeOrder(List<String> ids) async =>
+      state = state.copyWith(diveTypeOrder: List.unmodifiable(ids));
+
+  @override
+  Future<void> resetDiveTypeOrder() async =>
+      state = state.copyWith(clearDiveTypeOrder: true);
 
   @override
   Future<void> setApplyDefaultTankToImports(bool value) async =>

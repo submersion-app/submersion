@@ -126,6 +126,16 @@ void removeHeldClock(EditSession<EquipmentItem> session, String id) {
   ]);
 }
 
+/// Whether a service record may be added to [sitting] now: it is the
+/// unlocked page's sitting, not being saved, and has read the service records
+/// a new one is held among. A closed card offers Add and Log only then
+/// (issue #5381).
+bool canHoldServiceRecord(EditSession<EquipmentItem>? sitting) =>
+    sitting != null &&
+    !sitting.isDisposed &&
+    !sitting.isFrozen &&
+    gearItemServiceRecordsList.current(sitting) != null;
+
 /// Puts [row] into the sitting's service records. Does nothing before they
 /// are read.
 void holdServiceRecord(EditSession<EquipmentItem> session, ServiceRecord row) {

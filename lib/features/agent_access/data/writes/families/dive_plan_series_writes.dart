@@ -530,7 +530,7 @@ class DivePlanSeriesWrites extends WritableEntry {
     }
     final from = values[_copy]! as String;
     final copy =
-        await _r.divePlanSeries.duplicateSeries(from) ??
+        await _r.divePlanSeries.duplicateSeries(from, diverId: diverId) ??
         (throw AgentToolException(
           AgentToolErrorCode.writeRefused,
           'Series $from no longer exists.',

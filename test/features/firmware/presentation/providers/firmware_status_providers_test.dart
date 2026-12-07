@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -199,10 +200,30 @@ void main() {
 }
 
 /// The sample with an older Seal 2 release listed below 2.4.0.
-String _withOlderSealRelease(String json) => json.replaceFirst(
-  '"futureField": "ignored by the app"\n        }',
-  '"futureField": "ignored by the app"\n        },\n        {\n          "version": "2.3.0",\n          "source": "https://example.com/seal-2/firmware"\n        }',
-);
+String _withOlderSealRelease(String json) {
+  final doc = jsonDecode(json) as Map<String, dynamic>;
+  final models = (doc['models'] as List).cast<Map<String, dynamic>>();
+  expect(models.where((m) => m['id'] == 'example-dpv'), hasLength(1));
+  return const JsonEncoder.withIndent('  ').convert({
+    ...doc,
+    'models': [
+      for (final model in models)
+        if (model['id'] == 'example-dpv')
+          {
+            ...model,
+            'releases': [
+              ...(model['releases'] as List),
+              {
+                'version': '2.3.0',
+                'source': 'https://example.com/seal-2/firmware',
+              },
+            ],
+          }
+        else
+          model,
+    ],
+  });
+}
 
 class _FixedCatalogue extends FirmwareCatalogueNotifier {
   _FixedCatalogue(this._catalogue);

@@ -15,6 +15,7 @@ import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
 import 'package:submersion/shared/widgets/shared_items/shared_item_dialogs.dart';
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_classification_sitting.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_dive_types_field.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/edit_sections/site_type_chips.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
@@ -34,6 +35,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_form.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// Whether the sitting's name can be saved: not blank, unless it is the
 /// stored name unchanged, which is not the diver's to fix before saving
@@ -165,6 +168,13 @@ class _SiteHeaderCardEditorState extends ConsumerState<SiteHeaderCardEditor>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The site's cover photo (issue #2023), held until Save.
+          CoverEditor<DiveSite>(
+            session: session,
+            field: siteCoverField,
+            owner: CoverOwner.site,
+            ownerId: session.stored.id,
+          ),
           SuggestionFormRow(
             label: l10n.diveSites_edit_field_siteName_label,
             controller: _name.controller,
@@ -214,6 +224,8 @@ class _SiteHeaderCardEditorState extends ConsumerState<SiteHeaderCardEditor>
                 );
               },
             ),
+          // What the site adds to a dive it is assigned to (issue #2026).
+          SiteDiveTypesField(session: session),
           ListenableBuilder(
             listenable: session,
             builder: (context, _) =>

@@ -32,9 +32,10 @@ class DivePlanSeriesRepository {
   /// plan's row holds is re-minted by [DivePlanRepository.savePlan], with the
   /// links between dives moved to the new id. Callers should adopt the result.
   ///
-  /// The diver is set when the series is first saved and kept from then on:
-  /// saved plans are open to every profile, so a later save by another one
-  /// does not take the series over.
+  /// The diver is set when the series is first saved and kept from then on,
+  /// none included: a series belongs to the diver who first saved it, and
+  /// one saved with none stays shared by every profile, so a later save does
+  /// not take it over (issue #4074).
   ///
   /// Saving never writes a dive's link to the log: each dive keeps the link
   /// its row holds, and a new dive has none. Only the link actions change a
@@ -62,7 +63,13 @@ class DivePlanSeriesRepository {
           _db.divePlanSeries,
         )..where((s) => s.id.equals(series.id))).getSingleOrNull();
         final followed = await _existingDive(series.followedDiveId);
-        final owner = existing?.diverId ?? series.diverId;
+        // The diver who first saved the series keeps it, and one saved with
+        // none stays shared by every profile (issue #4074): only a first save
+        // takes the diver asked for, dropped if that diver is gone, since
+        // `diver_id` references `divers` with no ON DELETE action.
+        final owner = existing != null
+            ? existing.diverId
+            : await _existingDiver(series.diverId);
 
         await _db
             .into(_db.divePlanSeries)
@@ -122,7 +129,9 @@ class DivePlanSeriesRepository {
             db.DivePlansCompanion(
               seriesId: Value(series.id),
               seriesIndex: Value(i),
-              diverId: owner == null ? const Value.absent() : Value(owner),
+              // Every dive shares the series' owner, none included, so the
+              // saved plans list keeps or leaves out a series whole.
+              diverId: Value(owner),
               diveName: Value(dive.name),
               fixedStart: Value(dive.fixedStart),
               settingOverrides: Value(_encodeGroups(dive.settingOverrides)),
@@ -140,7 +149,9 @@ class DivePlanSeriesRepository {
           }
           dives.add(
             dive.copyWith(
-              plan: plan,
+              // Carrying the owner just written, so the series returned is
+              // the series as stored.
+              plan: plan.copyWith(diverId: owner, clearDiverId: owner == null),
               sourceTankIds: sources,
               pinnedTankIds: pinned,
             ),
@@ -248,7 +259,11 @@ class DivePlanSeriesRepository {
   /// One transaction: each dive is copied as a plan before the series row
   /// exists, so a failure part way must not leave those copies behind as
   /// plans of their own.
-  Future<StoredSeries?> duplicateSeries(String id) async {
+  ///
+  /// The copy is a first save, so it belongs to [diverId], the diver making
+  /// it, or to the source's owner when none is named (issue #4074), as
+  /// `DivePlanRepository.duplicatePlan` does for a single plan.
+  Future<StoredSeries?> duplicateSeries(String id, {String? diverId}) async {
     final source = await getSeries(id);
     if (source == null) return null;
     final name = '${source.name} (copy)';
@@ -281,7 +296,7 @@ class DivePlanSeriesRepository {
         StoredSeries(
           id: _uuid.v4(),
           name: name,
-          diverId: source.diverId,
+          diverId: diverId ?? source.diverId,
           followedDiveId: source.followedDiveId,
           dives: dives,
         ),
@@ -425,6 +440,16 @@ class DivePlanSeriesRepository {
       _db.divePlans,
     )..where((p) => p.id.equals(planId))).getSingleOrNull();
     return row?.linkedDiveId;
+  }
+
+  /// [id] when it still names a diver, for the same reason as
+  /// [_existingDive].
+  Future<String?> _existingDiver(String? id) async {
+    if (id == null) return null;
+    final row = await (_db.select(
+      _db.divers,
+    )..where((d) => d.id.equals(id))).getSingleOrNull();
+    return row?.id;
   }
 
   /// [id] when it still names a dive: the column has no ON DELETE action, so

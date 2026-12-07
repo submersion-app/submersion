@@ -23,6 +23,10 @@ class UddfImportResult {
   /// Custom site type definitions (`id`, `name`, `sortOrder`), issue #1765.
   final List<Map<String, dynamic>> customSiteTypes;
 
+  /// The diver's site type to dive type mapping (`siteTypeId`, `diveTypeId`,
+  /// `linked`), issue #2026; ids as the file wrote them.
+  final List<Map<String, dynamic>> siteTypeDiveTypes;
+
   /// The diver's custom service kinds from a full backup (issue #2651):
   /// definitions, matched to the importing library by id then name.
   final List<Map<String, dynamic>> serviceKinds;
@@ -85,6 +89,7 @@ class UddfImportResult {
     this.customDiveTypes = const [],
     this.customDiveRoles = const [],
     this.customSiteTypes = const [],
+    this.siteTypeDiveTypes = const [],
     this.serviceKinds = const [],
     this.diveComputers = const [],
     this.equipmentSets = const [],
@@ -116,6 +121,7 @@ class UddfImportResult {
       customDiveTypes.isEmpty &&
       customDiveRoles.isEmpty &&
       customSiteTypes.isEmpty &&
+      siteTypeDiveTypes.isEmpty &&
       serviceKinds.isEmpty &&
       diveComputers.isEmpty &&
       equipmentSets.isEmpty &&
@@ -224,6 +230,7 @@ class UddfImportResult {
       customDiveTypes: customDiveTypes,
       customDiveRoles: customDiveRoles,
       customSiteTypes: customSiteTypes,
+      siteTypeDiveTypes: siteTypeDiveTypes,
       serviceKinds: serviceKinds,
       diveComputers: diveComputers,
       equipmentSets: equipmentSets,

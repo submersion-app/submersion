@@ -3,11 +3,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/auto_update/data/services/update_service.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/auto_update/presentation/widgets/update_banner.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+/// Sparkle mid-download: it holds a user check until the download ends.
+class _DownloadingUpdater extends UpdateService {
+  int userChecks = 0;
+
+  @override
+  Future<UpdateStatus> checkForUpdate() async => const UpToDate();
+
+  @override
+  Future<UserUpdateCheck> checkForUpdateInteractively() async {
+    userChecks++;
+    return const UserUpdateCheck(UpToDate(), heldForBackgroundSession: true);
+  }
+}
 
 void main() {
   late SharedPreferences prefs;
@@ -19,11 +34,11 @@ void main() {
     prefs = await SharedPreferences.getInstance();
   });
 
-  Widget buildTestWidget(UpdateStatus status) {
+  Widget buildTestWidget(UpdateStatus status, {UpdateService? service}) {
     return ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        updateServiceProvider.overrideWith((ref) async => null),
+        updateServiceProvider.overrideWith((ref) async => service),
         updateStatusProvider.overrideWith(
           (ref) => UpdateStatusNotifier(ref)..state = status,
         ),
@@ -97,6 +112,33 @@ void main() {
 
       expect(find.text('Update available'), findsOneWidget);
       expect(find.text('Install'), findsOneWidget);
+    });
+
+    /// Sparkle shows nothing while it downloads the update silently, so
+    /// Install says so rather than looking ignored (#5472).
+    testWidgets('Install says the update is still downloading when held', (
+      tester,
+    ) async {
+      final updater = _DownloadingUpdater();
+      await tester.pumpWidget(
+        buildTestWidget(
+          const UpdateAvailable(version: '1.8.9'),
+          service: updater,
+        ),
+      );
+      await tester.pump(const Duration(seconds: 6));
+
+      await tester.tap(find.text('Install'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(updater.userChecks, 1);
+      expect(
+        find.text(
+          "The update is still downloading. Its window opens when it's ready.",
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('can be dismissed', (tester) async {

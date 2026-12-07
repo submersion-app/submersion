@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/equipment/domain/entities/condition_trend.dart';
@@ -550,6 +553,7 @@ void main() {
       EquipmentItem equipment, {
       List<ServiceClockStatus>? clocks,
       bool embedded = false,
+      List<Object> extraOverrides = const [],
     }) async {
       tester.view.devicePixelRatio = 1.0;
       tester.view.physicalSize = const Size(600, 1600);
@@ -563,6 +567,7 @@ void main() {
         ProviderScope(
           overrides: [
             ...overrides,
+            ...extraOverrides.cast(),
             // No diver profile: the page treats every item as the viewer's own
             // (issue #2046), and the menu waits for this to resolve.
             validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
@@ -797,6 +802,64 @@ void main() {
     // Retiring and reactivating go through the Edit page's Status field;
     // the overflow menu offers only History, Open in Connections, Clone and Delete,
     // whatever the item's state.
+    // A live link names a record of the bundled catalogue; a dead one names
+    // a record this copy lacks (final review). An unlinked item the
+    // catalogue names already is not missing from it (code review).
+    for (final (link, brand, model, shown) in [
+      (null, 'Kraken Sports', 'Hydra 3000', true),
+      (null, 'Lumo', 'Quad', false),
+      ('lumo-quad', 'Lumo', 'Quad', false),
+      ('gone-record', 'Kraken Sports', 'Hydra 3000', true),
+    ]) {
+      testWidgets(
+        'the menu offers Suggest for the catalogue only for a model the '
+        'catalogue does not name (link: $link, $model, issue #5301)',
+        (tester) async {
+          final equipment = EquipmentItem(
+            id: 'equip-suggest-$link-$model',
+            name: 'Primary light',
+            type: EquipmentType.light,
+            brand: brand,
+            model: model,
+            catalogueId: link,
+          );
+          await pumpWithEquipment(
+            tester,
+            equipment,
+            extraOverrides: [
+              equipmentCatalogueProvider.overrideWith(
+                (ref) async => EquipmentCatalogue(
+                  EquipmentCatalogueFile(
+                    format: 1,
+                    generatedAt: DateTime.utc(2026, 11, 30),
+                    records: const [
+                      EquipmentCatalogueRecord(
+                        id: 'lumo-quad',
+                        manufacturer: 'Lumo',
+                        model: 'Quad',
+                        type: EquipmentType.light,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(PopupMenuButton<String>),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.text('Suggest for the catalogue'),
+            shown ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
     for (final embedded in [false, true]) {
       for (final isActive in [true, false]) {
         final state = isActive ? 'an active' : 'a retired';

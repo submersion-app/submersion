@@ -25,6 +25,7 @@ void main() {
       'waterTemp',
       'airTemp',
       'visibility',
+      'swell',
       'rating',
       'o2',
       'diveNumber',
@@ -72,6 +73,7 @@ void main() {
     () {
       expect(exploreField('depth')!.accepts(401), isFalse);
       expect(exploreField('visibility')!.accepts(201), isFalse);
+      expect(exploreField('swell')!.accepts(31), isFalse);
       expect(exploreField('o2')!.accepts(0.5), isFalse);
       expect(exploreField('bottomTime')!.accepts(1441), isFalse);
       expect(exploreField('diveNumber')!.accepts(-1), isFalse);

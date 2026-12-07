@@ -92,11 +92,7 @@ final equipmentTagsEmptiedProvider = Provider<bool>((ref) {
 final equipmentStatusViewHasItemsProvider = Provider<bool>((ref) {
   final filter = ref.watch(effectiveEquipmentFilterProvider);
   final diverId = ref.watch(validatedCurrentDiverIdProvider).value;
-  final base = EquipmentFilterState(
-    status: filter.status,
-    allStatuses: filter.allStatuses,
-    serviceDue: filter.serviceDue,
-  );
+  final base = filter.statusAxisOnly;
   final items = _narrow(
     ref.watch(allEquipmentProvider),
     ref.watch(

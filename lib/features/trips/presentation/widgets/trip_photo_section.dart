@@ -28,6 +28,9 @@ class TripPhotoSection extends ConsumerWidget {
   final VoidCallback? onScanPressed;
   final VoidCallback? onLightroomScanPressed;
 
+  /// Opens the picker to add photos to the trip itself (issue #1746).
+  final VoidCallback? onAddPressed;
+
   /// Opens the trip's gallery from [context]; null pushes its address, as
   /// always. A trip page that edits in place hands the gallery its sitting
   /// this way (issue #4527).
@@ -38,6 +41,7 @@ class TripPhotoSection extends ConsumerWidget {
     required this.tripId,
     this.onScanPressed,
     this.onLightroomScanPressed,
+    this.onAddPressed,
     this.onOpenGallery,
   });
 
@@ -89,6 +93,16 @@ class TripPhotoSection extends ConsumerWidget {
                   error: (error, stack) => const SizedBox.shrink(),
                 ),
                 const Spacer(),
+                if (onAddPressed != null)
+                  IconButton(
+                    icon: Icon(
+                      Icons.add_photo_alternate_outlined,
+                      color: colorScheme.primary,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    tooltip: context.l10n.trips_photos_addPhotos,
+                    onPressed: onAddPressed,
+                  ),
                 // Scan icon button (always visible)
                 if (onScanPressed != null)
                   IconButton(
@@ -116,7 +130,10 @@ class TripPhotoSection extends ConsumerWidget {
             previewAsync.when(
               data: (preview) {
                 if (preview.mediaCount == 0) {
-                  return _EmptyState(onScanPressed: onScanPressed);
+                  return _EmptyState(
+                    onScanPressed: onScanPressed,
+                    onAddPressed: onAddPressed,
+                  );
                 }
                 return _PhotoRow(
                   preview: preview,
@@ -144,8 +161,9 @@ class TripPhotoSection extends ConsumerWidget {
 /// Empty state shown when no photos exist for the trip.
 class _EmptyState extends StatelessWidget {
   final VoidCallback? onScanPressed;
+  final VoidCallback? onAddPressed;
 
-  const _EmptyState({this.onScanPressed});
+  const _EmptyState({this.onScanPressed, this.onAddPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -174,12 +192,27 @@ class _EmptyState extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          if (onScanPressed != null) ...[
+          if (onScanPressed != null || onAddPressed != null) ...[
             const SizedBox(height: Spacing.s16),
-            OutlinedButton.icon(
-              onPressed: onScanPressed,
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(context.l10n.trips_photos_empty_scanButton),
+            // Wraps to two lines on a phone in a long locale.
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Spacing.s8,
+              runSpacing: Spacing.s8,
+              children: [
+                if (onScanPressed != null)
+                  OutlinedButton.icon(
+                    onPressed: onScanPressed,
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(context.l10n.trips_photos_empty_scanButton),
+                  ),
+                if (onAddPressed != null)
+                  OutlinedButton.icon(
+                    onPressed: onAddPressed,
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    label: Text(context.l10n.trips_photos_addPhotos),
+                  ),
+              ],
             ),
           ],
         ],
