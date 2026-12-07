@@ -583,17 +583,23 @@ class ChangeLogRevertService {
 
   /// A cylinder logged before v428 can carry its transmitter's label as its
   /// name, and `tank_name` is not a rewritten column (issue #5353), so a
-  /// cylinder put back gets the clear the rung gave it.
+  /// cylinder put back from then gets the clear the rung gave it. One logged
+  /// since keeps its name: no build from v428 on files a label.
   Future<void> _repairRestoredTanks(List<ChangeLogRevertItem> applied) async {
-    final diveIds = {
+    final restored = [
       for (final item in applied)
         if (!item.removesRecord &&
             item.event.table == 'dive_tanks' &&
-            item.event.root.table == 'dives')
-          item.event.root.id,
-    };
-    if (diveIds.isEmpty) return;
-    await clearTransmitterLabelTankNames(_db, diveIds: diveIds);
+            item.event.root.table == 'dives' &&
+            item.event.schemaVersion < transmitterLabelClearSchemaVersion)
+          item.event,
+    ];
+    if (restored.isEmpty) return;
+    await clearTransmitterLabelTankNames(
+      _db,
+      diveIds: {for (final event in restored) event.root.id},
+      tankIds: {for (final event in restored) event.recordId},
+    );
   }
 
   /// What the delete queued may already have taken the media's blobs, so

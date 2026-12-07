@@ -74,8 +74,26 @@ void main() {
     await tearDownTestDatabase();
   });
 
-  test('a restored dive\'s cylinder drops its transmitter\'s label and keeps '
-      'the diver\'s own name', () async {
+  test('a dive deleted before v428 comes back with its cylinder\'s '
+      'transmitter label dropped and the diver\'s own name kept', () async {
+    await DiveRepository().deleteDive('dive');
+    final operation = await newestOperation();
+    // What a build below v428 logged.
+    await db.customStatement(
+      'UPDATE change_log_events SET schema_version = 427',
+    );
+
+    final result = await service.execute(
+      await service.planOperation(operation),
+    );
+
+    expect(result.reverted, greaterThan(0));
+    expect((await tank('filed')).tankName, isNull);
+    expect((await tank('mine')).tankName, 'Left');
+  });
+
+  test('a dive deleted since v428 comes back as it was: no build from then '
+      'on files a label, so a name equal to one is the diver\'s', () async {
     await DiveRepository().deleteDive('dive');
 
     final result = await service.execute(
@@ -83,7 +101,6 @@ void main() {
     );
 
     expect(result.reverted, greaterThan(0));
-    expect((await tank('filed')).tankName, isNull);
-    expect((await tank('mine')).tankName, 'Left');
+    expect((await tank('filed')).tankName, 'Swift GPS');
   });
 }

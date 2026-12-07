@@ -1616,7 +1616,8 @@ class SyncService {
   /// touched dives, ahead of the lone-download one, which reads it. One
   /// below v428 files a transmitter's label as the name of the cylinder it
   /// feeds (issue #5353); that clear reads the touched dives and the dives
-  /// of [touchedTankDiveIds], as a cylinder row can arrive alone.
+  /// of [touchedTankDiveIds], as a cylinder row can arrive alone, and keeps
+  /// a cylinder whose clock names this device or a peer past v428.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,
     Iterable<String> touchedTankDiveIds = const [],
@@ -1655,11 +1656,18 @@ class SyncService {
       if (await repairCylinderVolumeCubicFeet(db) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.equipmentAttributes)});
       }
+      // A cylinder last written here, or by a peer past the rung, carries a
+      // name the diver chose, which the clear must keep.
+      final selfNode = SyncClock.instance.current?.nodeId;
       if (await clearTransmitterLabelTankNames(
             db,
             diveIds: touchedDiveIds == null
                 ? null
                 : {...touchedDiveIds, ...touchedTankDiveIds},
+            writerSchemas: {
+              ..._writerSchemas,
+              ?selfNode: AppDatabase.currentSchemaVersion,
+            },
           ) >
           0) {
         db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});

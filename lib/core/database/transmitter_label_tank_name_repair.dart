@@ -1,7 +1,12 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/table_columns.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+
+/// The schema whose rung clears filed labels, and from which no build files
+/// a transmitter's label as a cylinder name.
+const transmitterLabelClearSchemaVersion = 428;
 
 /// Clears every cylinder name that is only the label of the transmitter
 /// feeding that cylinder, and returns how many it cleared (issue #5353).
@@ -13,7 +18,9 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 /// path writes it any more. What they wrote is cleared here: a name equal,
 /// trimmed and ignoring case, to the label of the registry entry an import
 /// would have taken for the cylinder ([_Registry.match], as
-/// `TransmitterMatcher` matches): one of the dive's diver, configured, by
+/// `TransmitterMatcher` matches): one of the dive's diver (any diver's for a
+/// dive with none, as a download with no active diver read them all),
+/// configured, by
 /// the cylinder's normalized serial first and its slot (dive computer and
 /// tank index) only when the serial finds none, the most recently updated
 /// winning where two share a key. A name equal to any other entry's label
@@ -30,10 +37,15 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 ///
 /// Raw SQL, as the other ladder helpers, so it keeps compiling against any
 /// later shape of the generated classes. [diveIds] scopes it to those
-/// dives' cylinders.
+/// dives' cylinders, and [tankIds] to those cylinders. With [writerSchemas] (each device's schema, by id), a
+/// cylinder last written by a build at or past
+/// [transmitterLabelClearSchemaVersion] is kept: that build files no label,
+/// so a name it wrote is one the diver chose, even one equal to the label.
 Future<int> clearTransmitterLabelTankNames(
   DatabaseConnectionUser db, {
   Iterable<String>? diveIds,
+  Iterable<String>? tankIds,
+  Map<String, int>? writerSchemas,
 }) async {
   final tankColumns = await tableColumnNames(db, 'dive_tanks');
   if (!tankColumns.containsAll(const {
@@ -43,29 +55,45 @@ Future<int> clearTransmitterLabelTankNames(
     'transmitter_serial',
     'computer_id',
     'source_tank_index',
+    'hlc',
   })) {
     return 0;
   }
   if (!(await tableColumnNames(db, 'dives')).contains('diver_id')) return 0;
   final registries = await _registries(db);
-  if (registries.isEmpty) return 0;
-  if (diveIds == null) return _clear(db, registries, null);
+  if (registries.all.isEmpty) return 0;
+  final scope = (
+    registries: registries,
+    writerSchemas: writerSchemas,
+    tankIds: tankIds?.toSet(),
+  );
+  if (diveIds == null) return _clear(db, scope, null);
   final ids = diveIds.toSet().toList();
   var cleared = 0;
   // Chunked well below SQLite's bound-variable limit: one payload can carry
   // a whole library.
   for (var i = 0; i < ids.length; i += _idChunk) {
     final end = i + _idChunk < ids.length ? i + _idChunk : ids.length;
-    cleared += await _clear(db, registries, ids.sublist(i, end));
+    cleared += await _clear(db, scope, ids.sublist(i, end));
   }
   return cleared;
 }
 
 const _idChunk = 500;
 
-/// Each diver's configured registry entries, indexed as an import indexes
-/// them; empty when the database holds no registry.
-Future<Map<String?, _Registry>> _registries(DatabaseConnectionUser db) async {
+/// Each diver's configured registry entries, and all of them, indexed as an
+/// import indexes them; empty when the database holds no registry.
+typedef _Registries = ({Map<String?, _Registry> byDiver, _Registry all});
+
+/// What [_clear] matches against, which writers it trusts, and which
+/// cylinders it may clear (all of the dives' when null).
+typedef _Scope = ({
+  _Registries registries,
+  Map<String, int>? writerSchemas,
+  Set<String>? tankIds,
+});
+
+Future<_Registries> _registries(DatabaseConnectionUser db) async {
   final columns = await tableColumnNames(db, 'transmitters');
   if (!columns.containsAll(const {
     'id',
@@ -76,7 +104,7 @@ Future<Map<String?, _Registry>> _registries(DatabaseConnectionUser db) async {
     'label',
     'updated_at',
   })) {
-    return const {};
+    return (byDiver: const <String?, _Registry>{}, all: _Registry());
   }
   // A registry from before v316 holds only configured entries.
   final configured = columns.contains('is_configured')
@@ -91,31 +119,35 @@ Future<Map<String?, _Registry>> _registries(DatabaseConnectionUser db) async {
         'ORDER BY updated_at, id',
       )
       .get();
-  final registries = <String?, _Registry>{};
+  final byDiver = <String?, _Registry>{};
+  final all = _Registry();
   for (final row in rows) {
-    final registry = registries.putIfAbsent(
-      row.read<String?>('diver_id'),
-      _Registry.new,
-    );
     final label = row.read<String>('label');
     final serial = normalizeTransmitterSerial(
       row.read<String?>('transmitter_serial'),
     );
-    if (serial != null) registry.bySerial[serial] = label;
     final computer = row.read<String?>('dive_computer_id');
     final channel = row.read<int?>('channel_index');
-    if (computer != null && channel != null) {
-      registry.byChannel[(computer, channel)] = label;
+    for (final registry in [
+      byDiver.putIfAbsent(row.read<String?>('diver_id'), _Registry.new),
+      all,
+    ]) {
+      if (serial != null) registry.bySerial[serial] = label;
+      if (computer != null && channel != null) {
+        registry.byChannel[(computer, channel)] = label;
+      }
     }
   }
-  return registries;
+  return (byDiver: byDiver, all: all);
 }
 
 Future<int> _clear(
   DatabaseConnectionUser db,
-  Map<String?, _Registry> registries,
+  _Scope scope,
   List<String>? ids,
 ) async {
+  final writerSchemas = scope.writerSchemas;
+  final tankIds = scope.tankIds;
   final scoped = ids == null
       ? ''
       : 'AND tk.dive_id IN (${List.filled(ids.length, '?').join(', ')})';
@@ -123,7 +155,7 @@ Future<int> _clear(
       .customSelect(
         'SELECT tk.id AS id, tk.tank_name AS name, '
         'tk.transmitter_serial AS serial, tk.computer_id AS computer, '
-        'tk.source_tank_index AS slot, d.diver_id AS diver '
+        'tk.source_tank_index AS slot, tk.hlc AS hlc, d.diver_id AS diver '
         'FROM dive_tanks tk JOIN dives d ON d.id = tk.dive_id '
         "WHERE tk.tank_name IS NOT NULL AND TRIM(tk.tank_name) != '' "
         'AND (tk.transmitter_serial IS NOT NULL OR tk.computer_id IS NOT NULL) '
@@ -137,7 +169,18 @@ Future<int> _clear(
 
   var cleared = 0;
   for (final row in rows) {
-    final label = registries[row.read<String?>('diver')]?.match(
+    if (tankIds != null && !tankIds.contains(row.read<String>('id'))) {
+      continue;
+    }
+    if (writerSchemas != null &&
+        _writtenSinceLabelClear(row.read<String?>('hlc'), writerSchemas)) {
+      continue;
+    }
+    final diver = row.read<String?>('diver');
+    final registry = diver == null
+        ? scope.registries.all
+        : scope.registries.byDiver[diver];
+    final label = registry?.match(
       serial: row.read<String?>('serial'),
       computer: row.read<String?>('computer'),
       slot: row.read<int?>('slot'),
@@ -154,11 +197,28 @@ Future<int> _clear(
   return cleared;
 }
 
+/// Whether a row stamped [hlc] was last written by a device that
+/// [writerSchemas] says runs [transmitterLabelClearSchemaVersion] or later.
+/// A row with no clock, or from a device not known, may be an older build's.
+bool _writtenSinceLabelClear(String? hlc, Map<String, int> writerSchemas) {
+  if (hlc == null || hlc.isEmpty) return false;
+  final String deviceId;
+  try {
+    deviceId = Hlc.parse(hlc).nodeId;
+  } on FormatException {
+    return false;
+  }
+  final schema = writerSchemas[deviceId];
+  return schema != null && schema >= transmitterLabelClearSchemaVersion;
+}
+
 /// One diver's configured registry entries' labels, by normalized serial
 /// and by (dive computer, channel index).
 class _Registry {
   final bySerial = <String, String>{};
   final byChannel = <(String, int), String>{};
+
+  bool get isEmpty => bySerial.isEmpty && byChannel.isEmpty;
 
   /// The label of the entry an import takes for a cylinder: by [serial]
   /// first, then by its [computer] and [slot], as `TransmitterMatcher.match`

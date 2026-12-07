@@ -117,6 +117,43 @@ void main() {
     expect(await nameNow(), isNull);
   });
 
+  test('a name a peer past the rung chose is kept, even one equal to the '
+      'label: that build files no label', () async {
+    final payload = await labelledTankPayload();
+
+    await buildService().applyNearbyPayload(
+      payload,
+      lastSync: null,
+      peerDeviceId: 'peer-dev',
+      peerSchemaVersion: AppDatabase.currentSchemaVersion,
+    );
+
+    expect(await nameNow(), 'Swift GPS');
+  });
+
+  test('a name last written on this device is kept when a peer touches '
+      'its dive', () async {
+    SyncClock.instance.configure(nodeId: 'this-dev');
+    await labelledTankPayload();
+    await db.customStatement(
+      "UPDATE dive_tanks SET tank_name = 'Swift GPS', "
+      "hlc = '${const Hlc(1, 0, 'this-dev')}' WHERE id = 'tank'",
+    );
+    final dive = (await serializer.fetchRecord('dives', 'dive'))!;
+
+    await buildService().debugApplyPayload(
+      payloadOf(
+        SyncData(
+          dives: [
+            {...dive, 'updatedAt': peerUpdatedAt(), 'hlc': peerHlc()},
+          ],
+        ),
+      ),
+    );
+
+    expect(await nameNow(), 'Swift GPS');
+  });
+
   test('a label filed as a name in an older base file is cleared', () async {
     final payload = await labelledTankPayload();
     final dir = await Directory.systemTemp.createTemp('legacy_tank_name');

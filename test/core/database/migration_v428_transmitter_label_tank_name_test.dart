@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 
 /// v428, issue #5353: until now a download and "Apply to dives" filed a
 /// registry entry's label as the name of the cylinder it matched, so the
@@ -78,6 +79,7 @@ void main() {
     String? serial,
     String? computerId,
     int? slot,
+    String? hlc,
   }) => db
       .into(db.diveTanks)
       .insert(
@@ -88,6 +90,7 @@ void main() {
           transmitterSerial: Value(serial),
           computerId: Value(computerId),
           sourceTankIndex: Value(slot),
+          hlc: Value(hlc),
         ),
       );
 
@@ -269,6 +272,66 @@ void main() {
       await insertTank(db, 'tank', name: 'Swift GPS', serial: '173691');
 
       expect(await clearTransmitterLabelTankNames(db), 0);
+    });
+
+    test('a dive with no diver is matched against every entry, as a '
+        'download with no active diver matched it', () async {
+      await insertDive(db, 'legacy');
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTank(
+        db,
+        'tank',
+        diveId: 'legacy',
+        name: 'Swift GPS',
+        serial: '173691',
+      );
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'tank'), isNull);
+    });
+
+    test('a cylinder last written by a build past the rung keeps its name; '
+        'one from an older or unknown writer, or with no clock, is '
+        'cleared', () async {
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      for (final (id, hlc) in [
+        ('current', const Hlc(1, 0, 'phone').toString()),
+        ('older', const Hlc(1, 0, 'tablet').toString()),
+        ('unknown', const Hlc(1, 0, 'laptop').toString()),
+        ('unstamped', null),
+      ]) {
+        await insertTank(db, id, name: 'Swift GPS', serial: '173691', hlc: hlc);
+      }
+
+      final cleared = await clearTransmitterLabelTankNames(
+        db,
+        writerSchemas: {
+          'phone': transmitterLabelClearSchemaVersion,
+          'tablet': transmitterLabelClearSchemaVersion - 1,
+        },
+      );
+
+      expect(cleared, 3);
+      expect(await nameOf(db, 'current'), 'Swift GPS');
+      expect(await nameOf(db, 'older'), isNull);
+      expect(await nameOf(db, 'unknown'), isNull);
+      expect(await nameOf(db, 'unstamped'), isNull);
+    });
+
+    test('scoped to the cylinders it is given', () async {
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'restored', name: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'other', name: 'Swift GPS', serial: '173691');
+
+      expect(
+        await clearTransmitterLabelTankNames(
+          db,
+          diveIds: ['dive'],
+          tankIds: ['restored'],
+        ),
+        1,
+      );
+      expect(await nameOf(db, 'other'), 'Swift GPS');
     });
 
     test('scoped to the dives it is given', () async {

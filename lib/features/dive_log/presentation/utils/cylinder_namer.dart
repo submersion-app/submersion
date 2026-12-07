@@ -22,7 +22,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///    by number when that is the same too, "Stage 1" and "Stage 2". A role
 ///    title another cylinder already goes by as its own name takes the gas,
 ///    then the cylinder's number, so no two cylinders read the same;
-/// 3. its size, the preset's name ("AL80") or its volume ("11.1 L");
+/// 3. its size, the preset's name ("AL80") or its volume ("11.1 L"), when
+///    no other cylinder on the dive goes by it: two unnamed AL80s on a
+///    sidemount dive would read the same on every screen;
 /// 4. its number in the dive's cylinder order, "Cylinder 2".
 ///
 /// A role the dive computer guessed from a transmitter's name is not used:
@@ -93,8 +95,35 @@ class CylinderNamer {
   String title(DiveTank tank) =>
       name(tank) ??
       _roleTitles[tank.id]?.title ??
-      size(tank) ??
+      _sizeTitle(tank) ??
       l10n.diveLog_tank_title(_numbers[tank.id] ?? 1);
+
+  /// [size] as [tank]'s title, or null when another cylinder goes by it.
+  String? _sizeTitle(DiveTank tank) {
+    final size = this.size(tank);
+    if (size == null || _sharedSizes.contains(_key(size))) return null;
+    return size;
+  }
+
+  /// The sizes, keyed as [_key], that would title more than one cylinder,
+  /// or that another cylinder goes by as its own name or role title.
+  late final Set<String> _sharedSizes = () {
+    final taken = {
+      for (final tank in _tanks)
+        if (name(tank) case final own?) _key(own),
+      for (final roleTitle in _roleTitles.values) _key(roleTitle.title),
+    };
+    final seen = <String>{};
+    final shared = <String>{};
+    for (final tank in _tanks) {
+      if (name(tank) != null || _roleTitles.containsKey(tank.id)) continue;
+      final size = this.size(tank);
+      if (size == null) continue;
+      final key = _key(size);
+      if (taken.contains(key) || !seen.add(key)) shared.add(key);
+    }
+    return shared;
+  }();
 
   /// Whether [tank] goes by its role, so a label of the role beside the
   /// title would say it twice.
@@ -196,25 +225,36 @@ class CylinderNamer {
       }
     }
     if (names.isEmpty) return titles;
+    // Every title in use, so a replacement below repeats none of them.
+    final taken = {
+      ...names,
+      for (final roleTitle in titles.values) _key(roleTitle.title),
+    };
     return {
       for (final MapEntry(key: id, value: roleTitle) in titles.entries)
-        id: _clearOf(names, roleTitle, _byId[id]!),
+        id: names.contains(_key(roleTitle.title))
+            ? _clearOf(taken, roleTitle, _byId[id]!)
+            : roleTitle,
     };
   }();
 
-  /// [roleTitle] for [tank], or, when another cylinder goes by it as its
-  /// own name, the title with the gas, then with the cylinder's number.
-  _RoleTitle _clearOf(Set<String> names, _RoleTitle roleTitle, DiveTank tank) {
-    if (!names.contains(_key(roleTitle.title))) return roleTitle;
+  /// A title for [tank] in place of [roleTitle], which another cylinder
+  /// goes by as its own name: with the gas, then numbered from the
+  /// cylinder's own number up to one no title in [taken] uses. The title
+  /// chosen joins [taken].
+  _RoleTitle _clearOf(Set<String> taken, _RoleTitle roleTitle, DiveTank tank) {
     final label = tank.role.localizedName(l10n);
-    if (!roleTitle.hasGas) {
+    // An oxygen supply of oxygen names its gas already.
+    if (!roleTitle.hasGas && !_isOxygenSupplyOfOxygen(tank)) {
       final withGas = l10n.diveLog_tank_roleWithGas(tank.gasMix.name, label);
-      if (!names.contains(_key(withGas))) {
-        return _RoleTitle(withGas, hasGas: true);
-      }
+      if (taken.add(_key(withGas))) return _RoleTitle(withGas, hasGas: true);
+    }
+    var number = _numbers[tank.id] ?? 1;
+    while (!taken.add(_key(l10n.diveLog_tank_roleNumbered(label, number)))) {
+      number++;
     }
     return _RoleTitle(
-      l10n.diveLog_tank_roleNumbered(label, _numbers[tank.id] ?? 1),
+      l10n.diveLog_tank_roleNumbered(label, number),
       hasGas: false,
     );
   }
