@@ -125,6 +125,7 @@ domain.DivePlan divePlanFromState(
     o2Narcotic: state.o2Narcotic,
     clearO2Narcotic: state.o2Narcotic == null,
     stopMinimums: state.stopMinimums,
+    annotations: state.annotations,
     surfaceInterval: state.surfaceInterval,
     clearSurfaceInterval: state.surfaceInterval == null,
     startCns: _startCns(state),
@@ -160,13 +161,18 @@ double _startCns(DivePlanState state) {
   return CnsTable.cnsAfterSurfaceInterval(carried, interval.inMinutes);
 }
 
-/// What the engine reads from [state]: the plan without its name, notes and
-/// timestamps, which change on a rename or a save and never change an
-/// outcome. Compare these to tell whether anything computed from the plan is
-/// out of date.
-domain.DivePlan planForEngine(DivePlanState state) => divePlanFromState(
-  state,
-).copyWith(name: '', notes: '', createdAt: _epoch, updatedAt: _epoch);
+/// What the engine reads from [state]: the plan without its name, notes,
+/// profile notes (issue #3533) and timestamps, which change on a rename, an
+/// annotation or a save and never change an outcome. Compare these to tell
+/// whether anything computed from the plan is out of date.
+domain.DivePlan planForEngine(DivePlanState state) =>
+    divePlanFromState(state).copyWith(
+      name: '',
+      notes: '',
+      annotations: const [],
+      createdAt: _epoch,
+      updatedAt: _epoch,
+    );
 
 final _epoch = DateTime.utc(2000);
 
@@ -244,6 +250,7 @@ DivePlanState stateFromDivePlan(domain.DivePlan plan) {
     bestMixEndMeters: plan.bestMixEndMeters,
     o2Narcotic: plan.o2Narcotic,
     stopMinimums: plan.stopMinimums,
+    annotations: plan.annotations,
     surfaceInterval: plan.surfaceInterval,
     segments: gas.segments,
     tanks: gas.tanks,

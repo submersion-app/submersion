@@ -608,5 +608,11 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 427: main holds 426.
     if (from < 427) await _assertDiluentAlsoBailoutColumn();
     if (from < 427) await reportProgress();
+
+    // v428 (issue #3533): dive_plans.annotations_json, notes pinned to points
+    // of a plan's profile. Additive and nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 428: main holds 426.
+    if (from < 428) await _assertPlanAnnotationsColumn();
+    if (from < 428) await reportProgress();
   }
 }

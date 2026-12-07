@@ -748,6 +748,87 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get planAnnotation_action_add => 'Jegyzet hozzáadása';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Jegyzet: $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Mélység';
+
+  @override
+  String get planAnnotation_field_description => 'Leírás (nem kötelező)';
+
+  @override
+  String get planAnnotation_field_icon => 'Ikon';
+
+  @override
+  String get planAnnotation_field_tag => 'Címke';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Röviden, mint a táblán: stage lerakása, első T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Adj meg egy címkét';
+
+  @override
+  String get planAnnotation_field_time => 'Futási idő (perc)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Zászló';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Gázváltás';
+
+  @override
+  String get planAnnotation_icon_junction => 'Elágazás';
+
+  @override
+  String get planAnnotation_icon_none => 'Nincs';
+
+  @override
+  String get planAnnotation_icon_note => 'Jegyzet';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Stage lerakása';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Stage felvétele';
+
+  @override
+  String get planAnnotation_icon_turn => 'Fordulás';
+
+  @override
+  String get planAnnotation_icon_warning => 'Figyelem';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'Még nincs jegyzet. Adj hozzá egyet itt, vagy kattints jobb gombbal, illetve nyomj hosszan a profilra a megfelelő helyen.';
+
+  @override
+  String get planAnnotation_section_title => 'Jegyzetek';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'Új jegyzet';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Jegyzet szerkesztése';
+
+  @override
+  String get planAnnotation_slate_note => 'Jegyzet';
+
+  @override
+  String get planAnnotation_slate_title => 'Jegyzetek';
+
+  @override
   String get plannerMission_buddyPicker_empty => 'Még nincsenek búvártársak';
 
   @override
@@ -1239,6 +1320,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV-csapat';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Profiljegyzetek';
 
   @override
   String get settings_conflict_field_diluentAlsoBailout =>

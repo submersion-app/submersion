@@ -38,6 +38,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.divePlanner_label_airBreaks,
     FieldKind.boolean,
   ),
+  // A plan's profile notes (issue #3533): a JSON list, compared as a whole.
+  'annotationsJson': ConflictField(
+    (l) => l.settings_conflict_field_annotationsJson,
+    FieldKind.opaque,
+  ),
   'allergies': ConflictField(
     (l) => l.settings_conflict_field_allergies,
     FieldKind.longText,

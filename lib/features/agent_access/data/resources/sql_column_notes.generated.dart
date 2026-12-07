@@ -203,6 +203,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   'dive_plans': {
     'air_break_o2_seconds': 'Air-break policy',
     'air_breaks_explicitly_off': 'True = no air breaks for this plan regardless of the diver\'s Settings default',
+    'annotations_json': 'Notes pinned to points of the profile',
     'ascent_rate': 'Null = use the diver\'s Settings default',
     'descent_rate': 'Null = use the diver\'s Settings default',
     'deviation_depth_delta': 'Contingency config (Phase 5 UI)',

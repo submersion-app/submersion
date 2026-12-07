@@ -718,6 +718,86 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get planAnnotation_action_add => 'メモを追加';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return '$time、$depthのメモ：$tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => '深度';
+
+  @override
+  String get planAnnotation_field_description => '説明（任意）';
+
+  @override
+  String get planAnnotation_field_icon => 'アイコン';
+
+  @override
+  String get planAnnotation_field_tag => 'タグ';
+
+  @override
+  String get planAnnotation_field_tagHint => 'スレートのように短く：ステージを置く、最初のT';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'タグを入力してください';
+
+  @override
+  String get planAnnotation_field_time => '経過時間（分）';
+
+  @override
+  String get planAnnotation_icon_flag => 'フラグ';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'ガス切替';
+
+  @override
+  String get planAnnotation_icon_junction => '分岐';
+
+  @override
+  String get planAnnotation_icon_none => 'なし';
+
+  @override
+  String get planAnnotation_icon_note => 'メモ';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'ステージを置く';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'ステージを回収';
+
+  @override
+  String get planAnnotation_icon_turn => '折り返し';
+
+  @override
+  String get planAnnotation_icon_warning => '注意';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'メモはまだありません。ここで追加するか、プロファイル上の該当箇所を右クリックまたは長押ししてください。';
+
+  @override
+  String get planAnnotation_section_title => 'メモ';
+
+  @override
+  String get planAnnotation_sheet_addTitle => '新しいメモ';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'メモを編集';
+
+  @override
+  String get planAnnotation_slate_note => 'メモ';
+
+  @override
+  String get planAnnotation_slate_title => 'メモ';
+
+  @override
   String get plannerMission_buddyPicker_empty => 'バディはまだいません';
 
   @override
@@ -1190,6 +1270,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPVチーム';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'プロファイルのメモ';
 
   @override
   String get settings_conflict_field_diluentAlsoBailout => 'ディリュエント兼ベイルアウト';

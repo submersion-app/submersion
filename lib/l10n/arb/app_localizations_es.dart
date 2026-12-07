@@ -749,6 +749,87 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get planAnnotation_action_add => 'Añadir nota';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Nota a $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Profundidad';
+
+  @override
+  String get planAnnotation_field_description => 'Descripción (opcional)';
+
+  @override
+  String get planAnnotation_field_icon => 'Icono';
+
+  @override
+  String get planAnnotation_field_tag => 'Etiqueta';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Corto, como en una pizarra: dejar stage, primera T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Introduce una etiqueta';
+
+  @override
+  String get planAnnotation_field_time => 'Tiempo de inmersión (min)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Bandera';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Cambio de gas';
+
+  @override
+  String get planAnnotation_icon_junction => 'Cruce';
+
+  @override
+  String get planAnnotation_icon_none => 'Ninguno';
+
+  @override
+  String get planAnnotation_icon_note => 'Nota';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Dejar stage';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Recoger stage';
+
+  @override
+  String get planAnnotation_icon_turn => 'Retorno';
+
+  @override
+  String get planAnnotation_icon_warning => 'Precaución';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'Aún no hay notas. Añade una aquí, o haz clic derecho o una pulsación larga en el perfil donde corresponda.';
+
+  @override
+  String get planAnnotation_section_title => 'Notas';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'Nueva nota';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Editar nota';
+
+  @override
+  String get planAnnotation_slate_note => 'Nota';
+
+  @override
+  String get planAnnotation_slate_title => 'Notas';
+
+  @override
   String get plannerMission_buddyPicker_empty => 'Aún no hay compañeros';
 
   @override
@@ -1238,6 +1319,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'Equipo DPV';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Notas del perfil';
 
   @override
   String get settings_conflict_field_diluentAlsoBailout =>

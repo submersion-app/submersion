@@ -160,6 +160,11 @@ class DivePlans extends Table {
   /// be strings) -> seconds; null = no minimums set.
   TextColumn get stopMinimumsJson => text().nullable()();
 
+  /// Notes pinned to points of the profile (v428, issue #3533). JSON list of
+  /// `{id, t, d, tag, icon?, text?}`: runtime seconds, depth metres, a short
+  /// tag, an icon name and a description; null = none.
+  TextColumn get annotationsJson => text().nullable()();
+
   /// Gas options (Subsurface parity). See [DivePlan.sacFactor] and siblings
   /// for the semantics of each field. Null = use the diver's Settings
   /// default (issue #3552).

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/esot_dose.dart';
@@ -706,6 +707,10 @@ class DivePlanState extends Equatable {
   /// into [segments].
   final Map<int, int> stopMinimums;
 
+  /// Notes pinned to points of the profile (issue #3533), in runtime
+  /// order. Never read by the engine.
+  final List<PlanAnnotation> annotations;
+
   /// Equipment attached to the plan (Gear & Weights, v104).
   final List<String> equipmentIds;
 
@@ -813,6 +818,7 @@ class DivePlanState extends Equatable {
     this.bestMixEndMeters,
     this.o2Narcotic,
     this.stopMinimums = const {},
+    this.annotations = const [],
     this.equipmentIds = const [],
     this.gearProvenance = const [],
     this.plannedWeightKg,
@@ -955,6 +961,7 @@ class DivePlanState extends Equatable {
     bool? o2Narcotic,
     bool clearO2Narcotic = false,
     Map<int, int>? stopMinimums,
+    List<PlanAnnotation>? annotations,
     List<String>? equipmentIds,
     List<GearProvenance>? gearProvenance,
     double? plannedWeightKg,
@@ -1110,6 +1117,7 @@ class DivePlanState extends Equatable {
           : (bestMixEndMeters ?? this.bestMixEndMeters),
       o2Narcotic: clearO2Narcotic ? null : (o2Narcotic ?? this.o2Narcotic),
       stopMinimums: stopMinimums ?? this.stopMinimums,
+      annotations: annotations ?? this.annotations,
       equipmentIds: equipmentIds ?? this.equipmentIds,
       gearProvenance: gearProvenance ?? this.gearProvenance,
       plannedWeightKg: clearPlannedWeight
@@ -1193,6 +1201,7 @@ class DivePlanState extends Equatable {
     bestMixEndMeters,
     o2Narcotic,
     stopMinimums,
+    annotations,
     equipmentIds,
     gearProvenance,
     plannedWeightKg,

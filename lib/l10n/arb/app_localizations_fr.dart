@@ -750,6 +750,87 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get planAnnotation_action_add => 'Ajouter une note';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Note à $time, $depth : $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Profondeur';
+
+  @override
+  String get planAnnotation_field_description => 'Description (facultative)';
+
+  @override
+  String get planAnnotation_field_icon => 'Icône';
+
+  @override
+  String get planAnnotation_field_tag => 'Repère';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Court, comme sur une ardoise : déposer la stage, premier T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Saisissez un repère';
+
+  @override
+  String get planAnnotation_field_time => 'Temps écoulé (min)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Drapeau';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Changement de gaz';
+
+  @override
+  String get planAnnotation_icon_junction => 'Jonction';
+
+  @override
+  String get planAnnotation_icon_none => 'Aucune';
+
+  @override
+  String get planAnnotation_icon_note => 'Note';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Déposer la stage';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Reprendre la stage';
+
+  @override
+  String get planAnnotation_icon_turn => 'Demi-tour';
+
+  @override
+  String get planAnnotation_icon_warning => 'Attention';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'Pas encore de notes. Ajoutez-en une ici, ou faites un clic droit ou un appui long sur le profil à l\'endroit voulu.';
+
+  @override
+  String get planAnnotation_section_title => 'Notes';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'Nouvelle note';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Modifier la note';
+
+  @override
+  String get planAnnotation_slate_note => 'Note';
+
+  @override
+  String get planAnnotation_slate_title => 'Notes';
+
+  @override
   String get plannerMission_buddyPicker_empty => 'Pas encore de binômes';
 
   @override
@@ -1239,6 +1320,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'Équipe DPV';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Notes du profil';
 
   @override
   String get settings_conflict_field_diluentAlsoBailout =>

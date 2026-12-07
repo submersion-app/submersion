@@ -736,6 +736,87 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get planAnnotation_action_add => 'הוסף הערה';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'הערה ב-$time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'עומק';
+
+  @override
+  String get planAnnotation_field_description => 'תיאור (אופציונלי)';
+
+  @override
+  String get planAnnotation_field_icon => 'סמל';
+
+  @override
+  String get planAnnotation_field_tag => 'תגית';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'קצר, כמו על הלוח: הנחת סטייג\', T ראשון';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'הזן תגית';
+
+  @override
+  String get planAnnotation_field_time => 'זמן ריצה (דק\')';
+
+  @override
+  String get planAnnotation_icon_flag => 'דגל';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'החלפת גז';
+
+  @override
+  String get planAnnotation_icon_junction => 'צומת';
+
+  @override
+  String get planAnnotation_icon_none => 'ללא';
+
+  @override
+  String get planAnnotation_icon_note => 'הערה';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'הנחת סטייג\'';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'איסוף סטייג\'';
+
+  @override
+  String get planAnnotation_icon_turn => 'חזרה';
+
+  @override
+  String get planAnnotation_icon_warning => 'זהירות';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'אין עדיין הערות. הוסף כאן, או לחץ לחיצה ימנית או לחיצה ארוכה על הפרופיל במקום המתאים.';
+
+  @override
+  String get planAnnotation_section_title => 'הערות';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'הערה חדשה';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'עריכת הערה';
+
+  @override
+  String get planAnnotation_slate_note => 'הערה';
+
+  @override
+  String get planAnnotation_slate_title => 'הערות';
+
+  @override
   String get plannerMission_buddyPicker_empty => 'עדיין אין בני זוג';
 
   @override
@@ -1217,6 +1298,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'צוות DPV';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'הערות פרופיל';
 
   @override
   String get settings_conflict_field_diluentAlsoBailout =>

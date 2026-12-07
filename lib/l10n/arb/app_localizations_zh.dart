@@ -714,6 +714,85 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get planAnnotation_action_add => '添加备注';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return '$time、$depth处的备注：$tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => '深度';
+
+  @override
+  String get planAnnotation_field_description => '说明（可选）';
+
+  @override
+  String get planAnnotation_field_icon => '图标';
+
+  @override
+  String get planAnnotation_field_tag => '标签';
+
+  @override
+  String get planAnnotation_field_tagHint => '简短，如写字板上：放下备用气瓶、第一个T';
+
+  @override
+  String get planAnnotation_field_tagRequired => '请输入标签';
+
+  @override
+  String get planAnnotation_field_time => '运行时间（分钟）';
+
+  @override
+  String get planAnnotation_icon_flag => '旗标';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => '换气';
+
+  @override
+  String get planAnnotation_icon_junction => '岔口';
+
+  @override
+  String get planAnnotation_icon_none => '无';
+
+  @override
+  String get planAnnotation_icon_note => '备注';
+
+  @override
+  String get planAnnotation_icon_stageDrop => '放下备用气瓶';
+
+  @override
+  String get planAnnotation_icon_stagePickup => '取回备用气瓶';
+
+  @override
+  String get planAnnotation_icon_turn => '折返';
+
+  @override
+  String get planAnnotation_icon_warning => '注意';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty => '还没有备注。在此添加，或在剖面上的相应位置右键单击或长按。';
+
+  @override
+  String get planAnnotation_section_title => '备注';
+
+  @override
+  String get planAnnotation_sheet_addTitle => '新备注';
+
+  @override
+  String get planAnnotation_sheet_editTitle => '编辑备注';
+
+  @override
+  String get planAnnotation_slate_note => '备注';
+
+  @override
+  String get planAnnotation_slate_title => '备注';
+
+  @override
   String get plannerMission_buddyPicker_empty => '暂无潜伴';
 
   @override
@@ -1180,6 +1259,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV 队伍';
+
+  @override
+  String get settings_conflict_field_annotationsJson => '剖面备注';
 
   @override
   String get settings_conflict_field_diluentAlsoBailout => '稀释气兼作应急气源';
