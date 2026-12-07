@@ -55,7 +55,7 @@ void showVisibilityScalePicker(
 /// Opens the custom-threshold dialog.
 ///
 /// Seeds from the diver's retained custom columns rather than
-/// [AppSettings.visibilityScale]: that getter resolves to the *named* preset's
+/// [AppSettings.visibilityScales]: that getter resolves to the *named* preset's
 /// bounds whenever one is active, so reopening Custom after switching away and
 /// back would show the preset's numbers and hide the values the diver entered.
 void showCustomVisibilityScaleDialog(
@@ -63,7 +63,7 @@ void showCustomVisibilityScaleDialog(
   WidgetRef ref,
   AppSettings settings,
 ) {
-  final active = settings.visibilityScale;
+  final active = settings.visibilityScales.salt;
   final seed = VisibilityScale(
     excellentAtOrAboveM:
         settings.visibilityScaleExcellentM ?? active.excellentAtOrAboveM,
@@ -208,7 +208,7 @@ String _thresholdText(
 /// The diver's saved custom thresholds, or null when none are saved or the
 /// saved set is invalid.
 ///
-/// Read from the retained columns rather than [AppSettings.visibilityScale],
+/// Read from the retained columns rather than [AppSettings.visibilityScales],
 /// which resolves to the named preset's bounds whenever one is active.
 VisibilityScale? retainedCustomVisibilityScale(AppSettings settings) {
   final e = settings.visibilityScaleExcellentM;

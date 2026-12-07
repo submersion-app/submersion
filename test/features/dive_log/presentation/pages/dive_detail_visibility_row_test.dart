@@ -88,7 +88,7 @@ void main() {
     final l10n = l10nOf(tester);
     final expected = formatMeasuredVisibility(
       12,
-      settings.visibilityScale,
+      settings.visibilityScales.salt,
       l10n,
       const UnitFormatter(settings),
     );

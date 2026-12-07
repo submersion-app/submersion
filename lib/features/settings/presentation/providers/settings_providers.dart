@@ -355,12 +355,14 @@ class AppSettings implements UnitFormatterSettings {
   @override
   final CoordinateFormat coordinateFormat;
 
-  /// The resolved scale for the current preference.
+  /// The resolved salt scale, which also labels dives of unknown water
+  /// type. Private so every reader goes through [visibilityScales] and says
+  /// which water it means (issue #5212).
   ///
   /// Custom values that are absent or invalid degrade to tropical rather than
   /// producing an unreachable band, so a corrupt preference falls back to the
   /// pre-v144 behaviour instead of rendering nonsense.
-  VisibilityScale get visibilityScale => VisibilityScale.forPreset(
+  VisibilityScale get _saltVisibilityScale => VisibilityScale.forPreset(
     visibilityScalePreset,
     excellentM: visibilityScaleExcellentM,
     goodM: visibilityScaleGoodM,
@@ -404,11 +406,11 @@ class AppSettings implements UnitFormatterSettings {
     };
   }
 
-  /// The scale for each water type (issue #5212). The salt scale is
-  /// [visibilityScale]'s, and also labels dives of unknown water type; fresh
-  /// and brackish follow it until the diver sets their own.
+  /// The scale for each water type (issue #5212). The salt scale also
+  /// labels dives of unknown water type; fresh and brackish follow it until
+  /// the diver sets their own.
   VisibilityScales get visibilityScales {
-    final salt = visibilityScale;
+    final salt = _saltVisibilityScale;
     return VisibilityScales(
       salt: salt,
       fresh: VisibilityScales.resolveOverride(

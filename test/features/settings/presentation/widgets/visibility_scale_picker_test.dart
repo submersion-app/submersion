@@ -1025,7 +1025,10 @@ void main() {
       expect(saved, hasLength(1));
       expect(saved.single.visibilityScalePreset, VisibilityScalePreset.custom);
       expect(saved.single.visibilityScaleExcellentM, 18);
-      expect(saved.single.visibilityScale.bandFor(9), VisibilityBand.good);
+      expect(
+        saved.single.visibilityScales.salt.bandFor(9),
+        VisibilityBand.good,
+      );
       expect(find.byType(TextField), findsNothing);
     });
 
