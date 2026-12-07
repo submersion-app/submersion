@@ -71,6 +71,21 @@ void main() {
     return captured;
   }
 
+  /// Runs a click in fake time, so the notice's clock moves with pump.
+  Future<void> click(
+    WidgetTester tester,
+    WidgetRef ref,
+    ScaffoldMessengerState? Function() messenger,
+  ) async {
+    final done = runUserUpdateCheck(
+      ref.read(updateStatusProvider.notifier),
+      messenger: messenger,
+    );
+    await tester.pump();
+    await done;
+    await tester.pump();
+  }
+
   /// A snack bar's display timer starts only once its entrance animation
   /// ends, so one long pump would leave it on screen.
   Future<void> outlastNotice(WidgetTester tester) async {
@@ -88,33 +103,21 @@ void main() {
     final messenger = GlobalKey<ScaffoldMessengerState>();
     final ref = await pumpApp(tester, updater, messenger);
 
-    await tester.runAsync(
-      () => runUserUpdateCheck(
-        ref.read(updateStatusProvider.notifier),
-        messenger: () => messenger.currentState,
-      ),
-    );
-    await tester.pump();
+    await click(tester, ref, () => messenger.currentState);
 
     expect(updater.userChecks, 1);
     expect(find.text(_notice), findsOneWidget);
-    // Let the notifier's delayed startup check run out.
-    await tester.pump(const Duration(seconds: 6));
+    await outlastNotice(tester);
   });
 
   testWidgets('repeated held clicks show the notice once', (tester) async {
     final updater = _Updater(holds: true);
     final messenger = GlobalKey<ScaffoldMessengerState>();
     final ref = await pumpApp(tester, updater, messenger);
-    Future<void> click() => runUserUpdateCheck(
-      ref.read(updateStatusProvider.notifier),
-      messenger: () => messenger.currentState,
-    );
+    ScaffoldMessengerState? target() => messenger.currentState;
 
-    await tester.runAsync(click);
-    await tester.pump();
-    await tester.runAsync(click);
-    await tester.pump();
+    await click(tester, ref, target);
+    await click(tester, ref, target);
     expect(updater.userChecks, 2);
     expect(find.text(_notice), findsOneWidget);
 
@@ -123,8 +126,31 @@ void main() {
     expect(find.text(_notice), findsNothing);
 
     // Once it has gone, a later held click shows it again.
-    await tester.runAsync(click);
-    await tester.pump();
+    await click(tester, ref, target);
+    expect(find.text(_notice), findsOneWidget);
+    await outlastNotice(tester);
+  });
+
+  /// clearSnackBars drops a queued snack bar without closing it, so the
+  /// notice cannot count as showing for good once queued behind another.
+  testWidgets('a notice dropped from the queue does not block later ones', (
+    tester,
+  ) async {
+    final updater = _Updater(holds: true);
+    final messenger = GlobalKey<ScaffoldMessengerState>();
+    final ref = await pumpApp(tester, updater, messenger);
+    ScaffoldMessengerState? target() => messenger.currentState;
+
+    messenger.currentState!.showSnackBar(
+      const SnackBar(content: Text('Synced')),
+    );
+    await click(tester, ref, target);
+    messenger.currentState!.clearSnackBars();
+    await outlastNotice(tester);
+    expect(find.text(_notice), findsNothing);
+
+    await tester.pump(const Duration(seconds: 30));
+    await click(tester, ref, target);
     expect(find.text(_notice), findsOneWidget);
     await outlastNotice(tester);
   });
@@ -136,13 +162,7 @@ void main() {
     final messenger = GlobalKey<ScaffoldMessengerState>();
     final ref = await pumpApp(tester, updater, messenger);
 
-    await tester.runAsync(
-      () => runUserUpdateCheck(
-        ref.read(updateStatusProvider.notifier),
-        messenger: () => messenger.currentState,
-      ),
-    );
-    await tester.pump();
+    await click(tester, ref, () => messenger.currentState);
 
     expect(updater.userChecks, 1);
     expect(find.text(_notice), findsNothing);
@@ -156,13 +176,7 @@ void main() {
     final messenger = GlobalKey<ScaffoldMessengerState>();
     final ref = await pumpApp(tester, updater, messenger);
 
-    await tester.runAsync(
-      () => runUserUpdateCheck(
-        ref.read(updateStatusProvider.notifier),
-        messenger: () => null,
-      ),
-    );
-    await tester.pump();
+    await click(tester, ref, () => null);
 
     expect(updater.userChecks, 1);
     expect(find.text(_notice), findsNothing);
