@@ -406,6 +406,7 @@ class MediaLibraryNotifier extends StateNotifier<MediaLibraryState> {
       final appended = await _appendAfter(
         cursor,
         limit: missing + MediaLibraryRepository.pageSize,
+        keepLoadingMore: true,
       );
       loaded = appended && mounted && holds();
     });

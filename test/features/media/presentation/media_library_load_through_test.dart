@@ -169,6 +169,35 @@ void main() {
     expect(await through, isTrue);
   });
 
+  test('a loadMore queued behind loadThrough keeps its guard', () async {
+    await start(400);
+    repo
+      ..reads.clear()
+      ..gated = true;
+    final through = notifier.loadThrough('r150', targetIndex: 150);
+    await settle();
+    expect(repo.reads, hasLength(1));
+
+    // The list reaches its loaded end while the scrubber's read runs.
+    unawaited(notifier.loadMore());
+    expect(notifier.state.isLoadingMore, isTrue);
+
+    repo.reads.single.reply.complete();
+    expect(await through, isTrue);
+    // The queued page has not run yet, so its guard still holds and a
+    // second scroll notification queues nothing more.
+    expect(notifier.state.isLoadingMore, isTrue);
+    unawaited(notifier.loadMore());
+    await settle();
+    expect(repo.reads, hasLength(2));
+
+    repo.reads[1].reply.complete();
+    await settle();
+    await settle();
+    expect(notifier.state.isLoadingMore, isFalse);
+    expect(repo.reads, hasLength(2));
+  });
+
   test(
     'the revision changes when a reload changes the rows, and only then',
     () async {
