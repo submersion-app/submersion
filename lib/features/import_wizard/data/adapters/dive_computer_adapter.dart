@@ -1116,11 +1116,13 @@ class DiveComputerAdapter
     // The transmitter setup, once registration is done, fill-only, as on a
     // file import: a fill skipped it, and a serial seen for the first time
     // only now has its key, on the Transmitter item the diver made with
-    // that serial, which may sit on a configuration (issue #5323).
-    await applyTransmitterSetupToDives(
-      importedDiveIds,
-      repository: _transmitters,
-    );
+    // that serial, which may sit on a configuration (issue #5323). The
+    // existing dives this download updated ran their own setup before
+    // registration, so they take it again.
+    await applyTransmitterSetupToDives([
+      ...importedDiveIds,
+      ...updatedExistingDiveIds,
+    ], repository: _transmitters);
     final needsSetupDives = _divesCarrying(needingSetup, writtenDives);
     final noConfigurationDives = _importService.countFittingNoConfiguration(
       writtenDives,

@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_adapter.dart';
+import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
@@ -219,5 +221,47 @@ void main() {
     }, const {});
 
     expect(registry.applied.single, unorderedEquals(['new-0', 'new-1']));
+  });
+
+  // And the existing dives a download updates in place (a source replaced,
+  // a reading consolidated): their setup step ran before registration too.
+  test('an updated existing dive takes the transmitter setup after '
+      'registration', () async {
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    final downloaded = dive('a', '999', 1);
+    adapter.setDownloadedDives([downloaded]);
+    when(importService.unmatchedTransmitterSerials).thenReturn(['999']);
+    const bundle = ImportBundle(
+      source: ImportSourceInfo(
+        type: ImportSourceType.diveComputer,
+        displayName: 'Teric',
+      ),
+      groups: {
+        ImportEntityType.dives: EntityGroup(
+          items: [EntityItem(title: 'Mar 1, 2026', subtitle: '20 m')],
+          duplicateIndices: {0},
+          matchResults: {
+            0: DiveMatchResult(
+              diveId: 'existing-1',
+              score: 0.95,
+              timeDifferenceMs: 0,
+            ),
+          },
+        ),
+      },
+    );
+
+    await adapter.performImport(
+      bundle,
+      {
+        ImportEntityType.dives: {0},
+      },
+      {
+        ImportEntityType.dives: {0: DuplicateAction.replaceSource},
+      },
+    );
+
+    expect(registry.applied.single, contains('existing-1'));
   });
 }
