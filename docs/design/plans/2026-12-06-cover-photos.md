@@ -30,6 +30,10 @@ framework (`EditField`, `EditSession`, `writeRecordSitting`).
   pending, never in `SiteDocument`.
 - Schema rung **421** (418 and 420 are claimed by open PRs, 419 is on main).
   Re-check against open PRs before the first push.
+  As built: main took 420 and 421 before the first push and open work
+  claimed 422, so the rung shipped as **423**, its test as
+  `test/core/database/migration_v423_cover_media_test.dart`. Wherever this
+  plan says 421 for the cover columns, read 423. The ARBs number 12, not 11.
 - No em-dash characters anywhere; UI copy from `l10n` in all 11 ARBs;
   colours, spacing and radii from `docs/developer/ui-conventions.md`.
 - Run only the test files written or changed, by path (never a folder).
