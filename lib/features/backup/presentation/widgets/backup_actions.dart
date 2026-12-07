@@ -18,6 +18,7 @@ import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/exceptions/backup_encrypted_exception.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_note_dialog.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_operation_feedback.dart';
 import 'package:submersion/features/backup/presentation/widgets/export_bottom_sheet.dart';
 import 'package:submersion/features/backup/presentation/widgets/restore_confirmation_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -25,26 +26,42 @@ import 'package:submersion/features/settings/presentation/widgets/encryption_pas
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// "Back up now": asks for an optional note first; cancelling backs nothing
-/// up.
-class BackupNowTile extends ConsumerWidget {
+/// up. The row spins while its backup runs, and the result arrives as a snack
+/// bar (issue #5463).
+class BackupNowTile extends ConsumerStatefulWidget {
   const BackupNowTile({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BackupNowTile> createState() => _BackupNowTileState();
+}
+
+class _BackupNowTileState extends ConsumerState<BackupNowTile> {
+  bool _running = false;
+
+  Future<void> _backUp() async {
+    final result = await BackupNoteDialog.show(context);
+    if (result == null || !mounted) return;
+    setState(() => _running = true);
+    try {
+      await ref
+          .read(backupOperationProvider.notifier)
+          .performBackup(note: result.note, pin: result.pin);
+    } finally {
+      if (mounted) setState(() => _running = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final busy =
         ref.watch(backupOperationProvider).status ==
         BackupOperationStatus.inProgress;
     return ListTile(
       leading: const Icon(Icons.backup),
       title: Text(context.l10n.settings_backups_backUpNow),
+      trailing: BackupRowSpinner(running: _running),
       enabled: !busy,
-      onTap: () async {
-        final result = await BackupNoteDialog.show(context);
-        if (result == null) return;
-        await ref
-            .read(backupOperationProvider.notifier)
-            .performBackup(note: result.note, pin: result.pin);
-      },
+      onTap: _backUp,
     );
   }
 }
@@ -240,8 +257,14 @@ Future<void> pickBackupFolder(BuildContext context, WidgetRef ref) async {
 
 /// "Save a backup file": today's export sheet, with a note, Save to a
 /// folder and Share. [context] is the tile's, so the iPad share popover
-/// anchors to it.
-void saveBackupFile(BuildContext context, WidgetRef ref) {
+/// anchors to it. [onRunning] hears true when the file starts being written
+/// and false once it is done, after any folder pick, so the row can spin
+/// (issue #5463).
+void saveBackupFile(
+  BuildContext context,
+  WidgetRef ref, {
+  ValueChanged<bool>? onRunning,
+}) {
   final encrypted = ref.read(backupSettingsProvider).backupEncryptionEnabled;
   // Captured now: the export sheet is dismissed before onShare runs, so the
   // anchor has to come from the tile that opened it.
@@ -263,10 +286,13 @@ void saveBackupFile(BuildContext context, WidgetRef ref) {
         // coverage:ignore-start
         final folder = await SubmersionSaf.pickFolder();
         if (folder == null) return;
-        await notifier.exportToSafTree(
-          treeUri: folder.uri,
-          fileName: fileName,
-          note: note,
+        await _whileRunning(
+          onRunning,
+          () => notifier.exportToSafTree(
+            treeUri: folder.uri,
+            fileName: fileName,
+            note: note,
+          ),
         );
         return;
         // coverage:ignore-end
@@ -276,12 +302,18 @@ void saveBackupFile(BuildContext context, WidgetRef ref) {
         dialogTitle: context.l10n.settings_backups_saveFile,
       );
       if (dir == null) return;
-      await notifier.exportToPath(p.join(dir, fileName), note: note);
+      await _whileRunning(
+        onRunning,
+        () => notifier.exportToPath(p.join(dir, fileName), note: note),
+      );
     },
     onShare: (note) async {
-      final file = await ref
-          .read(backupOperationProvider.notifier)
-          .exportForSharing(note: note);
+      final file = await _whileRunning(
+        onRunning,
+        () => ref
+            .read(backupOperationProvider.notifier)
+            .exportForSharing(note: note),
+      );
       if (file != null && context.mounted) {
         await SharePlus.instance.share(
           ShareParams(files: [XFile(file.path)], sharePositionOrigin: anchor),
@@ -289,6 +321,20 @@ void saveBackupFile(BuildContext context, WidgetRef ref) {
       }
     },
   );
+}
+
+/// Runs [work], telling [onRunning] when it starts and when it ends, even
+/// when it throws.
+Future<T> _whileRunning<T>(
+  ValueChanged<bool>? onRunning,
+  Future<T> Function() work,
+) async {
+  onRunning?.call(true);
+  try {
+    return await work();
+  } finally {
+    onRunning?.call(false);
+  }
 }
 
 String _defaultFileName(bool encrypted) {

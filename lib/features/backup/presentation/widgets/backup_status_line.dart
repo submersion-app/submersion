@@ -11,46 +11,6 @@ import 'package:submersion/features/settings/presentation/widgets/data_health/da
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
 
-/// The backup or restore running now, or the one that just finished.
-class BackupOperationMessage extends ConsumerWidget {
-  const BackupOperationMessage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(backupOperationProvider);
-    final message = state.message;
-    if (message == null || state.status == BackupOperationStatus.idle) {
-      return const SizedBox.shrink();
-    }
-    final theme = Theme.of(context);
-    final color = switch (state.status) {
-      BackupOperationStatus.error => theme.colorScheme.error,
-      BackupOperationStatus.success ||
-      BackupOperationStatus.restoreComplete => Colors.green,
-      _ => theme.colorScheme.onSurfaceVariant,
-    };
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          if (state.status == BackupOperationStatus.inProgress)
-            const Padding(
-              padding: EdgeInsets.only(right: 8),
-              child: SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          Expanded(
-            child: Text(message, style: TextStyle(color: color)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// What is true of the last backup, in the sentence the Settings > Data row
 /// shows (spec section 8.2): where the last backup went, never where the
 /// current settings would send the next one. Marked when the last backup
