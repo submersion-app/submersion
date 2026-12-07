@@ -673,7 +673,11 @@ final covered = <String, String>{
   '$safety/incident_repository.dart:unlinkFromDeletedEquipment': 'equipment',
   for (final method in const ['createChamber', 'deleteChamber'])
     '$safety/emergency_chamber_repository.dart:$method': 'emergency_chambers',
-  for (final method in const ['setFavoriteComputer', 'setAutoDownloadDisabled'])
+  for (final method in const [
+    'setFavoriteComputer',
+    'setAutoDownloadDisabled',
+    'setSidemountStandIn',
+  ])
     '$diveLog/dive_computer_repository_impl.dart:$method': 'dive_computers',
   // A computer's record is its gear item's: made, renamed and deleted
   // with it.
