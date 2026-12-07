@@ -47986,6 +47986,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_visibilityBand_poor => 'Poor';
 
   @override
+  String get enum_swellBand_none => 'None';
+
+  @override
+  String get enum_swellBand_small => 'Small';
+
+  @override
+  String get enum_swellBand_medium => 'Medium';
+
+  @override
+  String get enum_swellBand_high => 'High';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }

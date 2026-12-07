@@ -45870,6 +45870,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_visibilityBand_poor => '较差';
 
   @override
+  String get enum_swellBand_none => '无';
+
+  @override
+  String get enum_swellBand_small => '小';
+
+  @override
+  String get enum_swellBand_medium => '中';
+
+  @override
+  String get enum_swellBand_high => '大';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }

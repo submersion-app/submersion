@@ -48773,6 +48773,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_visibilityBand_poor => 'Scarsa';
 
   @override
+  String get enum_swellBand_none => 'Nessuna';
+
+  @override
+  String get enum_swellBand_small => 'Piccola';
+
+  @override
+  String get enum_swellBand_medium => 'Media';
+
+  @override
+  String get enum_swellBand_high => 'Alta';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
