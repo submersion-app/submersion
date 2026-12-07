@@ -30678,6 +30678,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Transmitter name';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Dive computer\'s sidemount setting';
+
+  @override
   String get enum_safetySeverity_caution => 'Caution';
 
   @override
@@ -39949,6 +39953,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveComputer_autoDownload_disableTitle =>
       'Skip auto-connect for this computer';
+
+  @override
+  String get diveComputer_standIn_title => 'Sidemount with a stand-in gas';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Real gas is on';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Transmitter 1 is';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Transmitter $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Left';
+
+  @override
+  String get diveComputer_standIn_right => 'Right';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'Apply to past dives';
+
+  @override
+  String get diveComputer_standIn_offerTitle => 'Fix past dives?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fix $count past dives from this computer?',
+      one: 'Fix 1 past dive from this computer?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Fix';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Not now';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives fixed',
+      one: '1 dive fixed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => 'No past dives to fix';
 
   @override
   String get diveComputer_clockSync_appSettingOff => 'App setting: off';
@@ -61622,6 +61687,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Reassign pressure series';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Make sidemount pair';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Sidemount pair';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Real gas is in';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Left cylinder';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Apply';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'The readings move to their new cylinders when you save.';
 
@@ -66405,6 +66485,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'Removed duplicate cylinders';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'Made sidemount pairs from a stand-in gas';
 
   @override
   String get changeLog_label_moveMedia => 'Moved to another dive';

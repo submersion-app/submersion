@@ -30420,6 +30420,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'שם המשדר';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'הגדרת סיידמאונט של מחשב הצלילה';
+
+  @override
   String get enum_safetySeverity_caution => 'זהירות';
 
   @override
@@ -39629,6 +39633,67 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveComputer_autoDownload_disableTitle =>
       'דלג על חיבור אוטומטי למחשב זה';
+
+  @override
+  String get diveComputer_standIn_title => 'סיידמאונט עם גז חלופי';
+
+  @override
+  String get diveComputer_standIn_realGas => 'הגז האמיתי נמצא על';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'משדר 1 נמצא';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'למחשב ללא מצב סיידמאונט. בצלילה עם שתי תערובות קרובות, המכל השני מקבל את הגז האמיתי.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'משדר $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'שמאל';
+
+  @override
+  String get diveComputer_standIn_right => 'ימין';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'החל על צלילות קודמות';
+
+  @override
+  String get diveComputer_standIn_offerTitle => 'לתקן צלילות קודמות?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לתקן $count צלילות קודמות ממחשב זה?',
+      one: 'לתקן צלילה קודמת אחת ממחשב זה?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'תקן';
+
+  @override
+  String get diveComputer_standIn_notNow => 'לא עכשיו';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות תוקנו',
+      one: 'צלילה אחת תוקנה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => 'אין צלילות קודמות לתיקון';
 
   @override
   String get diveComputer_clockSync_appSettingOff => 'הגדרת האפליקציה: כבויה';
@@ -61261,6 +61326,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'שיוך מחדש של סדרת הלחץ';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'צור זוג סיידמאונט';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'זוג סיידמאונט';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'הגז האמיתי נמצא ב';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'המכל השמאלי';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'החל';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'הקריאות יעברו לבלונים החדשים שלהן בעת השמירה.';
 
@@ -66040,6 +66120,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get changeLog_label_removeDuplicateCylinders => 'בלונים כפולים הוסרו';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'נוצרו זוגות סיידמאונט מגז חלופי';
 
   @override
   String get changeLog_label_moveMedia => 'הועבר לצלילה אחרת';

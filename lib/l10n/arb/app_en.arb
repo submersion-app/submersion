@@ -18404,6 +18404,7 @@
   "enum_weatherSource_manual": "Manual",
   "enum_weatherSource_openMeteo": "Open-Meteo",
   "enum_tankRoleSource_transmitterName": "Transmitter name",
+  "enum_tankRoleSource_sidemountStandIn": "Dive computer's sidemount setting",
   "enum_safetySeverity_caution": "Caution",
   "enum_safetySeverity_info": "Info",
   "enum_safetySeverity_significant": "Significant",
@@ -24408,6 +24409,41 @@
   "certifications_certificate_thisCertifies": "This certifies that",
   "diveComputer_autoDownload_disableSubtitle": "Keeps this computer out of the passive auto-connect scan, even while that switch is on.",
   "diveComputer_autoDownload_disableTitle": "Skip auto-connect for this computer",
+  "diveComputer_standIn_title": "Sidemount with a stand-in gas",
+  "diveComputer_standIn_realGas": "Real gas is on",
+  "diveComputer_standIn_transmitter1Side": "Transmitter 1 is",
+  "diveComputer_standIn_subtitle": "For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.",
+  "diveComputer_standIn_transmitter": "Transmitter {number}",
+  "@diveComputer_standIn_transmitter": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_left": "Left",
+  "diveComputer_standIn_right": "Right",
+  "diveComputer_standIn_applyPast": "Apply to past dives",
+  "diveComputer_standIn_offerTitle": "Fix past dives?",
+  "diveComputer_standIn_offerBody": "{count, plural, =1{Fix 1 past dive from this computer?} other{Fix {count} past dives from this computer?}}",
+  "@diveComputer_standIn_offerBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_fix": "Fix",
+  "diveComputer_standIn_notNow": "Not now",
+  "diveComputer_standIn_fixed": "{count, plural, =1{1 dive fixed} other{{count} dives fixed}}",
+  "@diveComputer_standIn_fixed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_noneToFix": "No past dives to fix",
   "diveComputer_clockSync_appSettingOff": "App setting: off",
   "diveComputer_clockSync_appSettingOn": "App setting: on",
   "diveComputer_clockSync_cardTitle": "Clock sync",
@@ -37385,6 +37421,11 @@
   },
   "diveLog_tank_assignTransmitter": "Assign transmitter",
   "diveLog_tank_reassignSeries": "Reassign pressure series",
+  "diveLog_tank_makeSidemountPair": "Make sidemount pair",
+  "diveLog_tank_sidemountSheetTitle": "Sidemount pair",
+  "diveLog_tank_sidemountRealGas": "Real gas is in",
+  "diveLog_tank_sidemountLeft": "Left cylinder",
+  "diveLog_tank_sidemountApply": "Apply",
   "diveLog_tank_reassignPending": "The readings move to their new cylinders when you save.",
   "@diveLog_tank_reassignPending": {
     "description": "Under the Reassign pressure series button on the open Cylinders card, while an exchange of recorded pressure readings is held until the diver saves the editing sitting."
@@ -39898,6 +39939,7 @@
   "@changeLog_label_removeDuplicateCylinders": {
     "description": "Change log entry title for merging duplicate cylinders on dives."
   },
+  "changeLog_label_sidemountStandIn": "Made sidemount pairs from a stand-in gas",
   "changeLog_label_moveMedia": "Moved to another dive",
   "@changeLog_label_moveMedia": {
     "description": "Change log entry title for the media library's Move to dive, which moves the selected photos and videos onto another dive."

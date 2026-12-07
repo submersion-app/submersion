@@ -49158,6 +49158,12 @@ abstract class AppLocalizations {
   /// **'Transmitter name'**
   String get enum_tankRoleSource_transmitterName;
 
+  /// No description provided for @enum_tankRoleSource_sidemountStandIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive computer\'s sidemount setting'**
+  String get enum_tankRoleSource_sidemountStandIn;
+
   /// No description provided for @enum_safetySeverity_caution.
   ///
   /// In en, this message translates to:
@@ -63145,6 +63151,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip auto-connect for this computer'**
   String get diveComputer_autoDownload_disableTitle;
+
+  /// No description provided for @diveComputer_standIn_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidemount with a stand-in gas'**
+  String get diveComputer_standIn_title;
+
+  /// No description provided for @diveComputer_standIn_realGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Real gas is on'**
+  String get diveComputer_standIn_realGas;
+
+  /// No description provided for @diveComputer_standIn_transmitter1Side.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter 1 is'**
+  String get diveComputer_standIn_transmitter1Side;
+
+  /// No description provided for @diveComputer_standIn_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.'**
+  String get diveComputer_standIn_subtitle;
+
+  /// No description provided for @diveComputer_standIn_transmitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter {number}'**
+  String diveComputer_standIn_transmitter(int number);
+
+  /// No description provided for @diveComputer_standIn_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get diveComputer_standIn_left;
+
+  /// No description provided for @diveComputer_standIn_right.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get diveComputer_standIn_right;
+
+  /// No description provided for @diveComputer_standIn_applyPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to past dives'**
+  String get diveComputer_standIn_applyPast;
+
+  /// No description provided for @diveComputer_standIn_offerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix past dives?'**
+  String get diveComputer_standIn_offerTitle;
+
+  /// No description provided for @diveComputer_standIn_offerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Fix 1 past dive from this computer?} other{Fix {count} past dives from this computer?}}'**
+  String diveComputer_standIn_offerBody(int count);
+
+  /// No description provided for @diveComputer_standIn_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get diveComputer_standIn_fix;
+
+  /// No description provided for @diveComputer_standIn_notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get diveComputer_standIn_notNow;
+
+  /// No description provided for @diveComputer_standIn_fixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive fixed} other{{count} dives fixed}}'**
+  String diveComputer_standIn_fixed(int count);
+
+  /// No description provided for @diveComputer_standIn_noneToFix.
+  ///
+  /// In en, this message translates to:
+  /// **'No past dives to fix'**
+  String get diveComputer_standIn_noneToFix;
 
   /// No description provided for @diveComputer_clockSync_appSettingOff.
   ///
@@ -97498,6 +97588,36 @@ abstract class AppLocalizations {
   /// **'Reassign pressure series'**
   String get diveLog_tank_reassignSeries;
 
+  /// No description provided for @diveLog_tank_makeSidemountPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sidemount pair'**
+  String get diveLog_tank_makeSidemountPair;
+
+  /// No description provided for @diveLog_tank_sidemountSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidemount pair'**
+  String get diveLog_tank_sidemountSheetTitle;
+
+  /// No description provided for @diveLog_tank_sidemountRealGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Real gas is in'**
+  String get diveLog_tank_sidemountRealGas;
+
+  /// No description provided for @diveLog_tank_sidemountLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left cylinder'**
+  String get diveLog_tank_sidemountLeft;
+
+  /// No description provided for @diveLog_tank_sidemountApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get diveLog_tank_sidemountApply;
+
   /// Under the Reassign pressure series button on the open Cylinders card, while an exchange of recorded pressure readings is held until the diver saves the editing sitting.
   ///
   /// In en, this message translates to:
@@ -104963,6 +105083,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed duplicate cylinders'**
   String get changeLog_label_removeDuplicateCylinders;
+
+  /// No description provided for @changeLog_label_sidemountStandIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Made sidemount pairs from a stand-in gas'**
+  String get changeLog_label_sidemountStandIn;
 
   /// Change log entry title for the media library's Move to dive, which moves the selected photos and videos onto another dive.
   ///

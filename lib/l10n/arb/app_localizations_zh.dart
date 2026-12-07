@@ -29372,6 +29372,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => '发射器名称';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn => '潜水电脑的侧挂设置';
+
+  @override
   String get enum_safetySeverity_caution => '注意';
 
   @override
@@ -38138,6 +38141,65 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveComputer_autoDownload_disableTitle => '跳过此潜水电脑的自动连接';
+
+  @override
+  String get diveComputer_standIn_title => '使用替代气体的侧挂';
+
+  @override
+  String get diveComputer_standIn_realGas => '真实气体所在';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => '发射器 1 位于';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      '适用于没有侧挂模式的电脑。在使用两种相近混合气的潜水中，另一个气瓶将使用真实气体。';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return '发射器 $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => '左侧';
+
+  @override
+  String get diveComputer_standIn_right => '右侧';
+
+  @override
+  String get diveComputer_standIn_applyPast => '应用到以往潜水';
+
+  @override
+  String get diveComputer_standIn_offerTitle => '修正以往潜水？';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '修正此电脑的 $count 次以往潜水？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => '修正';
+
+  @override
+  String get diveComputer_standIn_notNow => '暂不';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已修正 $count 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => '没有需要修正的以往潜水';
 
   @override
   String get diveComputer_clockSync_appSettingOff => '应用设置：关';
@@ -58671,6 +58733,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tank_reassignSeries => '重新分配压力曲线';
 
   @override
+  String get diveLog_tank_makeSidemountPair => '设为侧挂气瓶组';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => '侧挂气瓶组';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => '真实气体所在气瓶';
+
+  @override
+  String get diveLog_tank_sidemountLeft => '左侧气瓶';
+
+  @override
+  String get diveLog_tank_sidemountApply => '应用';
+
+  @override
   String get diveLog_tank_reassignPending => '保存时，读数会移到新的气瓶。';
 
   @override
@@ -63292,6 +63369,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_removeDuplicateCylinders => '已移除重复气瓶';
+
+  @override
+  String get changeLog_label_sidemountStandIn => '已由替代气体生成侧挂气瓶组';
 
   @override
   String get changeLog_label_moveMedia => '已移至另一次潜水';

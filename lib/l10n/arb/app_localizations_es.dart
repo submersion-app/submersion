@@ -31199,6 +31199,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Nombre del transmisor';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Ajuste de sidemount del ordenador de buceo';
+
+  @override
   String get enum_safetySeverity_caution => 'Precaución';
 
   @override
@@ -40629,6 +40633,70 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveComputer_autoDownload_disableTitle =>
       'Omitir la conexión automática para esta computadora';
+
+  @override
+  String get diveComputer_standIn_title => 'Sidemount con un gas sustituto';
+
+  @override
+  String get diveComputer_standIn_realGas => 'El gas real está en';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'El transmisor 1 está';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'Para un ordenador sin modo sidemount. En una inmersión con dos mezclas cercanas, la otra botella recibe el gas real.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Transmisor $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Izquierda';
+
+  @override
+  String get diveComputer_standIn_right => 'Derecha';
+
+  @override
+  String get diveComputer_standIn_applyPast =>
+      'Aplicar a inmersiones anteriores';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      '¿Corregir inmersiones anteriores?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Corregir $count inmersiones anteriores de este ordenador?',
+      one: '¿Corregir 1 inmersión anterior de este ordenador?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Corregir';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Ahora no';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones corregidas',
+      one: '1 inmersión corregida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'No hay inmersiones anteriores que corregir';
 
   @override
   String get diveComputer_clockSync_appSettingOff =>
@@ -62634,6 +62702,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Reasignar serie de presión';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Crear par sidemount';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Par sidemount';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'El gas real está en';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Botella izquierda';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Aplicar';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'Las lecturas pasan a sus nuevas botellas al guardar.';
 
@@ -67485,6 +67568,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'Botellas duplicadas eliminadas';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'Pares sidemount creados desde un gas sustituto';
 
   @override
   String get changeLog_label_moveMedia => 'Movido a otra inmersión';

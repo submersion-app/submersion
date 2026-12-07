@@ -31584,6 +31584,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'اسم المرسل';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'إعداد الحمل الجانبي في كمبيوتر الغوص';
+
+  @override
   String get enum_safetySeverity_caution => 'تنبيه';
 
   @override
@@ -41240,6 +41244,73 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveComputer_autoDownload_disableTitle =>
       'تخطي الاتصال التلقائي لهذا الكمبيوتر';
+
+  @override
+  String get diveComputer_standIn_title => 'الحمل الجانبي بغاز بديل';
+
+  @override
+  String get diveComputer_standIn_realGas => 'الغاز الحقيقي على';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'المرسل 1 على';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'لكمبيوتر بلا وضع للحمل الجانبي. في غطسة بمزيجين متقاربين، تأخذ الأسطوانة الأخرى الغاز الحقيقي.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'المرسل $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'اليسار';
+
+  @override
+  String get diveComputer_standIn_right => 'اليمين';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'تطبيق على الغطسات السابقة';
+
+  @override
+  String get diveComputer_standIn_offerTitle => 'تصحيح الغطسات السابقة؟';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تصحيح $count غطسة سابقة من هذا الكمبيوتر؟',
+      many: 'تصحيح $count غطسة سابقة من هذا الكمبيوتر؟',
+      few: 'تصحيح $count غطسات سابقة من هذا الكمبيوتر؟',
+      two: 'تصحيح غطستين سابقتين من هذا الكمبيوتر؟',
+      one: 'تصحيح غطسة سابقة واحدة من هذا الكمبيوتر؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'تصحيح';
+
+  @override
+  String get diveComputer_standIn_notNow => 'ليس الآن';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صُححت $count غطسة',
+      many: 'صُححت $count غطسة',
+      few: 'صُححت $count غطسات',
+      two: 'صُححت غطستان',
+      one: 'صُححت غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => 'لا توجد غطسات سابقة لتصحيحها';
 
   @override
   String get diveComputer_clockSync_appSettingOff => 'إعداد التطبيق: معطّل';
@@ -63546,6 +63617,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'إعادة تعيين سلسلة الضغط';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'إنشاء زوج حمل جانبي';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'زوج الحمل الجانبي';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'الغاز الحقيقي في';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'الأسطوانة اليسرى';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'تطبيق';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'تنتقل القراءات إلى أسطواناتها الجديدة عند الحفظ.';
 
@@ -68540,6 +68626,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'إزالة الأسطوانات المكررة';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'أُنشئت أزواج الحمل الجانبي من غاز بديل';
 
   @override
   String get changeLog_label_moveMedia => 'نُقلت إلى غطسة أخرى';

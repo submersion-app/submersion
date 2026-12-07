@@ -403,6 +403,9 @@ class DiveComputerRepository {
                 diveCount: Value(computer.diveCount),
                 isFavorite: Value(computer.isFavorite),
                 autoDownloadDisabled: Value(computer.autoDownloadDisabled),
+                sidemountStandIn: Value(computer.sidemountStandIn),
+                standInRealSlot: Value(computer.standInRealSlot),
+                standInLeftSlot: Value(computer.standInLeftSlot),
                 notes: Value(computer.notes),
                 createdAt: Value(now),
                 updatedAt: Value(now),
@@ -493,6 +496,9 @@ class DiveComputerRepository {
           diveCount: Value(computer.diveCount),
           isFavorite: Value(computer.isFavorite),
           autoDownloadDisabled: Value(computer.autoDownloadDisabled),
+          sidemountStandIn: Value(computer.sidemountStandIn),
+          standInRealSlot: Value(computer.standInRealSlot),
+          standInLeftSlot: Value(computer.standInLeftSlot),
           notes: Value(computer.notes),
           updatedAt: Value(now),
         ),
@@ -801,6 +807,43 @@ class DiveComputerRepository {
     // The relink also puts the computer's item on the dives (issue #4846).
     TableUpdate.onTable(_db.diveEquipment, kind: UpdateKind.update),
   });
+
+  /// Set one computer's sidemount stand-in setting (issue #5484), leaving
+  /// every other column as it is. The picks are written whether it is on or
+  /// off, so turning it on again starts from them.
+  Future<void> setSidemountStandIn(
+    String id, {
+    required bool enabled,
+    required int realSlot,
+    required int leftSlot,
+  }) async {
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await (_db.update(
+        _db.diveComputers,
+      )..where((t) => t.id.equals(id))).write(
+        DiveComputersCompanion(
+          sidemountStandIn: Value(enabled),
+          standInRealSlot: Value(realSlot),
+          standInLeftSlot: Value(leftSlot),
+          updatedAt: Value(now),
+        ),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'diveComputers',
+        recordId: id,
+        localUpdatedAt: now,
+      );
+      SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to set the sidemount stand-in setting of dive computer: $id',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
 
   /// Set or clear one computer's opt-out from auto-download (issue #3361),
   /// leaving every other column as it is.
@@ -2052,6 +2095,13 @@ class DiveComputerRepository {
       // first of them: a switch to that gas is to the primary cylinder, not
       // to whichever of its partners happened to be listed last.
       final tankIdByGas = <(double, double), String>{};
+      // Parsed indices whose cylinder this computer's own reading was
+      // matched to by source index, or that this import inserted: a switch
+      // to one of them goes to that cylinder, whatever its mix, since the
+      // computer named the transmitter. A sidemount pair on one gas, or a
+      // stand-in mix the stored row no longer holds, cannot be told apart
+      // by mix (issue #5484).
+      final slotMatched = <int>{};
       // Parsed indices of the tanks this import inserted, whose start and end
       // pressures may still need deriving from their own series.
       final insertedTankIndices = <int>{};
@@ -2135,6 +2185,7 @@ class DiveComputerRepository {
           final serialNow = DateTime.now().millisecondsSinceEpoch;
           for (final MapEntry(key: index, value: row) in matches.entries) {
             tankIdsByIndex[index] = row.id;
+            slotMatched.add(index);
             // A cylinder a file import left without its transmitter takes
             // this reading's, once the start pressures agree (#4388).
             final reading = tanks.firstWhere((t) => t.index == index);
@@ -2177,6 +2228,7 @@ class DiveComputerRepository {
                 .map((t) => t.tankOrder)
                 .fold(-1, math.max);
             await insertTanks(missing, firstOrder: lastOrder + 1);
+            slotMatched.addAll(missing.map((t) => t.index));
           }
         } else {
           for (final tank in existingTanks) {
@@ -2321,8 +2373,10 @@ class DiveComputerRepository {
       // where several cylinders share the mix (a sidemount pair, #2517). An
       // existing dive's stored tank order can differ from the parsed index
       // (replace-source re-downloads keep pre-existing, possibly user-edited,
-      // tanks), so it matches by gas mix instead. Switches that match no
-      // cylinder are dropped rather than risk a wrong-tank link.
+      // tanks), so it goes by the row this reading was matched to by source
+      // index, and by gas mix only where there is none (issue #5484).
+      // Switches that match no cylinder are dropped rather than risk a
+      // wrong-tank link.
       if (gasSwitches != null && gasSwitches.isNotEmpty) {
         final gasByIndex = {
           if (tanks != null)
@@ -2348,9 +2402,14 @@ class DiveComputerRepository {
         await _db.batch((batch) {
           for (final sw in gasSwitches) {
             final gas = gasByIndex[sw.toTankIndex];
+            // An existing dive links by the slot this reading was matched
+            // to, else by mix.
+            final bySlot = slotMatched.contains(sw.toTankIndex)
+                ? tankIdsByIndex[sw.toTankIndex]
+                : null;
             final tankId = isNewDive
                 ? tankIdsByIndex[sw.toTankIndex]
-                : (gas != null ? tankIdByGas[gas] : null);
+                : bySlot ?? (gas != null ? tankIdByGas[gas] : null);
             if (tankId == null) continue;
             if (heldSwitches.contains((tankId, sw.timestamp))) continue;
             inserted++;
@@ -2929,6 +2988,9 @@ class DiveComputerRepository {
       diveCount: diveCount,
       isFavorite: row.isFavorite,
       autoDownloadDisabled: row.autoDownloadDisabled,
+      sidemountStandIn: row.sidemountStandIn,
+      standInRealSlot: row.standInRealSlot,
+      standInLeftSlot: row.standInLeftSlot,
       notes: row.notes,
       equipmentId: row.equipmentId,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),

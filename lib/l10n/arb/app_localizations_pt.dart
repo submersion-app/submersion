@@ -31166,6 +31166,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Nome do transmissor';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Configuração de sidemount do computador de mergulho';
+
+  @override
   String get enum_safetySeverity_caution => 'Cuidado';
 
   @override
@@ -40584,6 +40588,69 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveComputer_autoDownload_disableTitle =>
       'Pular conexão automática para este computador';
+
+  @override
+  String get diveComputer_standIn_title => 'Sidemount com um gás substituto';
+
+  @override
+  String get diveComputer_standIn_realGas => 'O gás real está no';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'O transmissor 1 está';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'Para um computador sem modo sidemount. Num mergulho com duas misturas próximas, o outro cilindro recebe o gás real.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Transmissor $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Esquerda';
+
+  @override
+  String get diveComputer_standIn_right => 'Direita';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'Aplicar a mergulhos anteriores';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      'Corrigir mergulhos anteriores?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Corrigir $count mergulhos anteriores deste computador?',
+      one: 'Corrigir $count mergulho anterior deste computador?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Corrigir';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Agora não';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos corrigidos',
+      one: '$count mergulho corrigido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Nenhum mergulho anterior para corrigir';
 
   @override
   String get diveComputer_clockSync_appSettingOff =>
@@ -62561,6 +62628,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Reatribuir série de pressão';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Criar par de sidemount';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Par de sidemount';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'O gás real está no';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Cilindro esquerdo';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Aplicar';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'As leituras passam para os novos cilindros quando guardar.';
 
@@ -67411,6 +67493,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'Cilindros duplicados removidos';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'Pares de sidemount criados a partir de um gás substituto';
 
   @override
   String get changeLog_label_moveMedia => 'Movido para outro mergulho';

@@ -171,6 +171,7 @@ final ConflictEnumLabeler tankRoleSourceLabeler = enumLabeler(
   TankRoleSource.values,
   (l, v) => switch (v) {
     TankRoleSource.transmitterName => l.enum_tankRoleSource_transmitterName,
+    TankRoleSource.sidemountStandIn => l.enum_tankRoleSource_sidemountStandIn,
   },
 );
 

@@ -101,6 +101,10 @@ DiveComputer computerForDownload(
     diveCount: computer.diveCount,
     isFavorite: computer.isFavorite,
     autoDownloadDisabled: computer.autoDownloadDisabled,
+    // A download saves this record back: a setting left out is cleared.
+    sidemountStandIn: computer.sidemountStandIn,
+    standInRealSlot: computer.standInRealSlot,
+    standInLeftSlot: computer.standInLeftSlot,
     notes: computer.notes,
     equipmentId: computer.equipmentId,
     createdAt: computer.createdAt,

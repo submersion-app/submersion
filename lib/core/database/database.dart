@@ -365,7 +365,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 425;
+  static const int currentSchemaVersion = 426;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2023,6 +2023,10 @@ class AppDatabase extends _$AppDatabase {
     // instead of a height (issue #5197). Nullable, no backfill; the floor
     // does not move. Numbered 425: main holds 424.
     425,
+    // v426: dive_computers' sidemount stand-in setting (issue #5484).
+    // Additive columns defaulting to off, no backfill; the floor does not
+    // move. Numbered 426: main holds 422 to 425.
+    426,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

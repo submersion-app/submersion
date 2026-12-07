@@ -3,6 +3,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_location
 import 'package:submersion/features/equipment/presentation/utils/equipment_location_display.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Conflict labels and value kinds for equipment, cylinders, dive computers and service records (#694). Generated from a
 /// reviewed column list; the coverage guard in
@@ -258,9 +259,24 @@ final Map<String, ConflictField> equipmentFields = {
     (l) => l.settings_conflict_field_showFigure,
     FieldKind.boolean,
   ),
+  // The slots are 0 for Transmitter 1 and 1 for Transmitter 2 (issue #5484).
+  'sidemountStandIn': ConflictField(
+    (l) => l.diveComputer_standIn_title,
+    FieldKind.boolean,
+  ),
   'signedRecord': ConflictField(
     (l) => l.settings_conflict_field_signedRecord,
     FieldKind.opaque,
+  ),
+  'standInLeftSlot': ConflictField(
+    (l) => l.diveComputer_standIn_transmitter1Side,
+    FieldKind.enumValue,
+    enumLabel: _standInSideLabel,
+  ),
+  'standInRealSlot': ConflictField(
+    (l) => l.diveComputer_standIn_realGas,
+    FieldKind.enumValue,
+    enumLabel: _standInTransmitterLabel,
   ),
   'stationKey': ConflictField(
     (l) => l.settings_conflict_field_stationKey,
@@ -380,3 +396,20 @@ final Map<String, ConflictField> equipmentOverrides = {
     enumLabel: ownershipEventKindLabeler,
   ),
 };
+
+/// A stand-in slot as the computer's card names it: 0 is Transmitter 1, 1 is
+/// Transmitter 2 (issue #5484).
+String? _standInTransmitterLabel(AppLocalizations l, String stored) =>
+    switch (stored) {
+      '0' => l.diveComputer_standIn_transmitter(1),
+      '1' => l.diveComputer_standIn_transmitter(2),
+      _ => null,
+    };
+
+/// The side Transmitter 1's cylinder is on: the left slot 0 is Left.
+String? _standInSideLabel(AppLocalizations l, String stored) =>
+    switch (stored) {
+      '0' => l.diveComputer_standIn_left,
+      '1' => l.diveComputer_standIn_right,
+      _ => null,
+    };

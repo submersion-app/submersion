@@ -31121,6 +31121,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Name des Senders';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Sidemount-Einstellung des Tauchcomputers';
+
+  @override
   String get enum_safetySeverity_caution => 'Vorsicht';
 
   @override
@@ -40523,6 +40527,70 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveComputer_autoDownload_disableTitle =>
       'Auto-Connect für diesen Computer überspringen';
+
+  @override
+  String get diveComputer_standIn_title => 'Sidemount mit einem Platzhaltergas';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Echtes Gas ist auf';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Sender 1 ist';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'Für einen Computer ohne Sidemount-Modus. Bei einem Tauchgang mit zwei ähnlichen Gemischen erhält die andere Flasche das echte Gas.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Sender $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Links';
+
+  @override
+  String get diveComputer_standIn_right => 'Rechts';
+
+  @override
+  String get diveComputer_standIn_applyPast =>
+      'Auf frühere Tauchgänge anwenden';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      'Frühere Tauchgänge korrigieren?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frühere Tauchgänge dieses Computers korrigieren?',
+      one: '1 früheren Tauchgang dieses Computers korrigieren?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Korrigieren';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Nicht jetzt';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge korrigiert',
+      one: '1 Tauchgang korrigiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Keine früheren Tauchgänge zu korrigieren';
 
   @override
   String get diveComputer_clockSync_appSettingOff => 'App-Einstellung: aus';
@@ -62450,6 +62518,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Druckverlauf neu zuordnen';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Sidemount-Paar bilden';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Sidemount-Paar';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Echtes Gas ist in';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Linke Flasche';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Übernehmen';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'Die Messwerte wechseln beim Speichern zu ihren neuen Flaschen.';
 
@@ -67297,6 +67380,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'Doppelte Flaschen entfernt';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'Sidemount-Paare aus einem Platzhaltergas gebildet';
 
   @override
   String get changeLog_label_moveMedia =>

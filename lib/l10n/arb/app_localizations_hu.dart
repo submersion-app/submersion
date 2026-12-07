@@ -31019,6 +31019,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Jeladó neve';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'A búvárkomputer oldalpalack-beállítása';
+
+  @override
   String get enum_safetySeverity_caution => 'Óvatosság';
 
   @override
@@ -40382,6 +40386,70 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveComputer_autoDownload_disableTitle =>
       'Automatikus csatlakozás kihagyása ennél a számítógépnél';
+
+  @override
+  String get diveComputer_standIn_title => 'Oldalpalack helyettesítő gázzal';
+
+  @override
+  String get diveComputer_standIn_realGas => 'A valódi gáz ezen van';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Az 1. jeladó';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'Oldalpalack mód nélküli komputerhez. Két közeli keverékű merülésnél a másik palack a valódi gázt kapja.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return '$number. jeladó';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Bal';
+
+  @override
+  String get diveComputer_standIn_right => 'Jobb';
+
+  @override
+  String get diveComputer_standIn_applyPast =>
+      'Alkalmazás a korábbi merülésekre';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      'Javítod a korábbi merüléseket?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Javítod a komputer $count korábbi merülését?',
+      one: 'Javítod a komputer 1 korábbi merülését?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Javítás';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Most nem';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés javítva',
+      one: '1 merülés javítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Nincs javítandó korábbi merülés';
 
   @override
   String get diveComputer_clockSync_appSettingOff => 'Alkalmazásbeállítás: ki';
@@ -62226,6 +62294,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Nyomásgörbe áthelyezése';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Oldalpalack-pár létrehozása';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Oldalpalack-pár';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'A valódi gáz ebben van';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Bal palack';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Alkalmaz';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'A mért értékek mentéskor kerülnek át az új palackjaikhoz.';
 
@@ -67047,6 +67130,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'Ismétlődő palackok eltávolítva';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'Oldalpalack-párok helyettesítő gázból';
 
   @override
   String get changeLog_label_moveMedia => 'Áthelyezve másik merüléshez';

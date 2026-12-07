@@ -30,12 +30,19 @@ extension _ReparseCylinders on ReparseService {
     );
     if (resolved.isEmpty) return const [];
     final computerId = sourceRow.computerId;
-    final parsedTanks = applyTransmitterRegistry(
-      resolved.map(DiveParser.tankDataFrom).toList(),
-      await _loadMatcher(),
-      computerId: computerId,
-    );
     final sampled = _sampledTankIndices(parsed);
+    // As the re-parse writes it (issue #5484): the stand-in already carries
+    // the real gas, so a hand-set gas is compared with what will be written.
+    final parsedTanks = applySidemountStandIn(
+      applyTransmitterRegistry(
+        resolved.map(DiveParser.tankDataFrom).toList(),
+        await _loadMatcher(),
+        computerId: computerId,
+      ),
+      await _standInSettingOf(computerId),
+      mode: DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode)),
+      sampled: sampled,
+    );
     final matches = pairReparsedTanks(
       stored: stored,
       parsed: [

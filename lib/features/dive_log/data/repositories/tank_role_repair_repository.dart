@@ -44,7 +44,11 @@ class TankRoleRepairRepository {
     required String ocTankId,
   }) async {
     final tank = await _tank(diveId, tankId);
-    if (tank == null || tank.roleSource == null) return null;
+    if (tank == null ||
+        TankRoleSource.fromName(tank.roleSource) !=
+            TankRoleSource.transmitterName) {
+      return null;
+    }
     final oc = await _tank(diveId, ocTankId);
     final now = DateTime.now().millisecondsSinceEpoch;
     final role = openCircuitTargetRole(oc?.tankRole);

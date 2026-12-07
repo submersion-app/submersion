@@ -29818,6 +29818,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'トランスミッター名';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn => 'ダイブコンピューターのサイドマウント設定';
+
+  @override
   String get enum_safetySeverity_caution => '注意';
 
   @override
@@ -38819,6 +38822,65 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveComputer_autoDownload_disableTitle => 'このコンピューターの自動接続をスキップ';
+
+  @override
+  String get diveComputer_standIn_title => '代用ガスによるサイドマウント';
+
+  @override
+  String get diveComputer_standIn_realGas => '実際のガスのトランスミッター';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'トランスミッター1の位置';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'サイドマウントモードのないコンピューター向け。近い2種類のガスのダイビングでは、もう一方のタンクに実際のガスを設定します。';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'トランスミッター$number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => '左';
+
+  @override
+  String get diveComputer_standIn_right => '右';
+
+  @override
+  String get diveComputer_standIn_applyPast => '過去のダイビングに適用';
+
+  @override
+  String get diveComputer_standIn_offerTitle => '過去のダイビングを修正しますか？';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このコンピューターの過去のダイビング$count件を修正しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => '修正';
+
+  @override
+  String get diveComputer_standIn_notNow => '今はしない';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイビングを修正しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => '修正する過去のダイビングはありません';
 
   @override
   String get diveComputer_clockSync_appSettingOff => 'アプリの設定：オフ';
@@ -59963,6 +60025,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tank_reassignSeries => '圧力データを割り当て直す';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'サイドマウントのペアにする';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'サイドマウントのペア';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => '実際のガスのタンク';
+
+  @override
+  String get diveLog_tank_sidemountLeft => '左のタンク';
+
+  @override
+  String get diveLog_tank_sidemountApply => '適用';
+
+  @override
   String get diveLog_tank_reassignPending => '保存すると、測定値は新しいタンクに移動します。';
 
   @override
@@ -64654,6 +64731,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_removeDuplicateCylinders => '重複したタンクを削除';
+
+  @override
+  String get changeLog_label_sidemountStandIn => '代用ガスからサイドマウントのペアを作成';
 
   @override
   String get changeLog_label_moveMedia => '別のダイブに移動';
