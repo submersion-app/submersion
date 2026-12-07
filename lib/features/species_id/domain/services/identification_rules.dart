@@ -88,6 +88,7 @@ Map<String, TaggedSpecies> _acceptingTags(
   final byId = {for (final t in tagged) t.speciesId: t};
   final accepting = <String, TaggedSpecies>{};
   final undecided = <MediaIdentification>[];
+  final reopened = <MediaIdentification>[];
   for (final i in all) {
     if (i.decision != IdentificationDecision.undecided) continue;
     final claim = i.claimedSpeciesId;
@@ -97,6 +98,13 @@ Map<String, TaggedSpecies> _acceptingTags(
       continue;
     }
     if (i.isTrack && !i.suggestable) continue;
+    // Dismissed, then brought back by a fresh analysis: offered again, but
+    // never accepted by itself, even while its species stays tagged from
+    // the diver's Not this one (issue #5165).
+    if (i.reopened) {
+      reopened.add(i);
+      continue;
+    }
     undecided.add(i);
   }
   // A tag whose animal is already decided (accepted, or dismissed by the
@@ -108,7 +116,11 @@ Map<String, TaggedSpecies> _acceptingTags(
   };
   final unnamed = <TaggedSpecies>[];
   for (final t in tagged) {
-    var named = false;
+    // A reopened animal the tag names is still that tag's animal, so the
+    // tag is no correction of a neighbour's guess either.
+    var named = reopened.any(
+      (i) => i.top != null && candidateMatches(i.top!.candidate, t),
+    );
     for (final i in undecided) {
       final top = i.top;
       if (top != null && candidateMatches(top.candidate, t)) {

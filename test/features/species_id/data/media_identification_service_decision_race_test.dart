@@ -57,6 +57,7 @@ void main() {
   late LoadedPack installed;
   Completer<void>? reading;
   Completer<void>? readable;
+  var tagged = const [TaggedSpecies(speciesId: 'sp_x')];
   var ids = 0;
 
   setUp(() async {
@@ -70,6 +71,7 @@ void main() {
     installed = pack();
     reading = null;
     readable = null;
+    tagged = const [TaggedSpecies(speciesId: 'sp_x')];
     service = MediaIdentificationService(
       engine: FakeEngine(),
       loadPack: () async => installed,
@@ -82,7 +84,7 @@ void main() {
         await readable?.future;
         return IdentificationImage.path('/photos/${item.id}.jpeg');
       },
-      taggedSpecies: (_) async => const [TaggedSpecies(speciesId: 'sp_x')],
+      taggedSpecies: (_) async => tagged,
       enabled: () => true,
       runEnabled: () => true,
       databaseGeneration: () => 0,
@@ -158,5 +160,19 @@ void main() {
     final fresh = (await identifications.forMedia('m1')).single;
     expect(fresh.id, isNot(row.id));
     expect(fresh.decision, IdentificationDecision.rejected);
+  });
+
+  test('a fresh analysis brings a dismissed pill back as a suggestion, '
+      'not accepted, while its species stays tagged', () async {
+    // Tagged by name: the app's best guess for the fish matches the tag.
+    tagged = const [TaggedSpecies(speciesId: 'sp_queen_parrotfish')];
+    await service.request(photo('m1'));
+    final row = (await identifications.forMedia('m1')).single;
+    expect(row.decision, IdentificationDecision.accepted);
+    await service.reject('m1', [row.id]);
+
+    await service.request(photo('m1'), fresh: true);
+    final again = (await identifications.forMedia('m1')).single;
+    expect(again.reopened, isTrue);
   });
 }

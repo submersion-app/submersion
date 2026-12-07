@@ -47,4 +47,43 @@ void main() {
     );
     expect(changed, isEmpty);
   });
+
+  group('a dismissal a fresh analysis brought back', () {
+    MediaIdentification reopenedParrot() => ruleId(
+      'a',
+      candidates: [(parrotfish, 0.8)],
+    ).copyWith(decidedAt: ruleNow);
+
+    test('is not accepted by itself while its species stays tagged', () {
+      expect(reopenedParrot().reopened, isTrue);
+      final changed = reconcileDecisions(
+        [reopenedParrot()],
+        [parrotTag],
+        now: ruleNow,
+      );
+      expect(changed, isEmpty);
+    });
+
+    test('keeps its tag from moving to a neighbour that lists it lower', () {
+      final changed = reconcileDecisions(
+        [reopenedParrot(), neighbour],
+        [parrotTag],
+        now: ruleNow,
+      );
+      expect(changed, isEmpty);
+    });
+
+    test('is accepted once the diver names it from the frame', () {
+      final changed = reconcileDecisions(
+        [
+          reopenedParrot().copyWith(
+            claimedSpeciesId: () => 'sp_queen_parrotfish',
+          ),
+        ],
+        [parrotTag],
+        now: ruleNow,
+      );
+      expect(changed.single.decision, IdentificationDecision.accepted);
+    });
+  });
 }
