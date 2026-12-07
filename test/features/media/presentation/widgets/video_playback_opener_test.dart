@@ -493,7 +493,10 @@ void main() {
     });
 
     test('a file that fails to open lets its lease go', () async {
-      platform.failing.add('file:///scoped/clip.mp4');
+      // As video_player names a file: a drive letter on Windows.
+      platform.failing.add(
+        Uri.file(File('/scoped/clip.mp4').absolute.path).toString(),
+      );
       final opener = VideoPlaybackOpener(
         const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
         release: release,

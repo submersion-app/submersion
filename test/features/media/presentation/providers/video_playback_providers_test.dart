@@ -88,8 +88,13 @@ void main() {
 
     /// A lease on [leaseTo] for the row's bookmark, recording its release;
     /// none when [leaseTo] is null (the bookmark did not resolve).
-    ProviderContainer linkedContainer({String? leaseTo, String? found}) {
+    ProviderContainer linkedContainer({
+      String? leaseTo,
+      String? found,
+      List extra = const [],
+    }) {
       return containerWith([
+        ...extra,
         videoBookmarksApplyProvider.overrideWithValue(true),
         videoFileLeaseProvider.overrideWithValue(({
           String? path,
@@ -133,6 +138,40 @@ void main() {
       final plan = await container.read(videoPlaybackProvider(linked).future);
       expect((plan as FilePlayback).path, '/store.mp4');
       expect(released, [gone]);
+    });
+
+    test('a bookmarked file that never answers plays as before', () async {
+      // A share that dropped can leave an open waiting for good.
+      final container = linkedContainer(
+        leaseTo: scoped,
+        found: '/store.mp4',
+        extra: [
+          bookmarkedVideoProbeProvider.overrideWithValue(
+            (_) => Completer<void>().future,
+          ),
+          bookmarkedVideoProbeTimeoutProvider.overrideWithValue(
+            const Duration(milliseconds: 20),
+          ),
+        ],
+      );
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      expect((plan as FilePlayback).path, '/store.mp4');
+      expect(released, [scoped]);
+    });
+
+    test('a probe access that will not release still plays', () async {
+      final container = containerWith([
+        videoBookmarksApplyProvider.overrideWithValue(true),
+        videoFileLeaseProvider.overrideWithValue(
+          ({String? path, String? bookmarkRef}) async => VideoFileLease(
+            scoped,
+            release: () async => throw StateError('no session'),
+          ),
+        ),
+        resolvedFilePathProvider(linked).overrideWith((ref) async => null),
+      ]);
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      expect((plan as FilePlayback).path, scoped);
     });
 
     test('where bookmarks do not apply the path plays as before', () async {

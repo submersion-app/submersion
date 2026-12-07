@@ -88,8 +88,9 @@ class VideoFileLease {
 
 /// Opens a video's file as [VideoFileAccess] does, but holds the access
 /// until the lease is released rather than for one read: a player keeps
-/// reading the file for as long as it plays (issue #5492). Null when the
-/// file cannot be opened.
+/// reading the file for as long as it plays (issue #5492). The file itself
+/// is not opened, so a lease is no proof that it reads. Null only when no
+/// bookmark resolves and there is no [path] to fall back on.
 typedef VideoFileLeaser =
     Future<VideoFileLease?> Function({String? path, String? bookmarkRef});
 

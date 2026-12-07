@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -9,6 +12,8 @@ import 'package:submersion/features/media/presentation/providers/media_stream_pr
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+
+const _log = LoggerService('VideoPlayback', category: LogCategory.media);
 
 /// The copies of each video that [videoPlaybackProvider] holds a playback
 /// for now, by media id (issue #4958).
@@ -43,6 +48,19 @@ class LiveVideoPlaybacks {
   /// recently resolved last.
   List<MediaItem> of(String mediaId) => _live[mediaId] ?? const <MediaItem>[];
 }
+
+/// How long [videoPlaybackProvider] waits for a bookmarked video's first
+/// byte before it plays the row from wherever it did before (issue #5492).
+final bookmarkedVideoProbeTimeoutProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 30),
+);
+
+/// Reads a bookmarked video's first byte, throwing a [FileSystemException]
+/// when the file does not open.
+final bookmarkedVideoProbeProvider = Provider<Future<void> Function(String)>(
+  (ref) =>
+      (path) => File(path).openRead(0, 1).drain<void>(),
+);
 
 final liveVideoPlaybacksProvider = Provider<LiveVideoPlaybacks>(
   (ref) => LiveVideoPlaybacks(),
@@ -96,7 +114,9 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
 /// but not open it, and an iOS row keeps no path at all. The file is opened
 /// here only to prove it reads; the player takes its own access to it for
 /// as long as it plays. Null when there is no bookmark, or its file does
-/// not open, so the row plays from wherever it did before.
+/// not open within [bookmarkedVideoProbeTimeoutProvider]'s time (a share that dropped
+/// can leave an open waiting for good), so the row plays from wherever it
+/// did before.
 Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
   final bookmark = item.bookmarkRef;
   if (bookmark == null ||
@@ -107,11 +127,25 @@ Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
   final lease = await ref.read(videoFileLeaseProvider)(bookmarkRef: bookmark);
   if (lease == null) return null;
   try {
-    await File(lease.path).openRead(0, 1).drain<void>();
+    await ref
+        .read(bookmarkedVideoProbeProvider)(lease.path)
+        .timeout(ref.read(bookmarkedVideoProbeTimeoutProvider));
     return FilePlayback(lease.path, bookmarkRef: bookmark);
   } on FileSystemException {
     return null;
+  } on TimeoutException {
+    _log.warning('A bookmarked video did not open in time: ${item.id}');
+    return null;
   } finally {
-    await lease.release();
+    try {
+      await lease.release();
+    } on Object catch (e, stackTrace) {
+      // The file read: a failed release must not cost the diver the video.
+      _log.warning(
+        'A bookmarked video\'s probe access could not be released',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
   }
 }
