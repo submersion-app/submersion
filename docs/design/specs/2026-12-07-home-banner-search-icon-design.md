@@ -3,9 +3,8 @@
 ## Intent
 
 The Home welcome banner's search pill ("Search dives, sites..." with the
-Cmd/Ctrl+F hint) is more than the banner needs. Search becomes the round
-magnifying-glass button at every size, so the banner reads simpler and
-search sits in the same place on every device.
+Cmd/Ctrl+F hint) is more than the banner needs. On desktop, search becomes the round
+magnifying-glass button at every width, so the banner reads simpler.
 
 ## Today
 
@@ -20,7 +19,12 @@ search sits in the same place on every device.
 - Every desktop width uses today's narrow-desktop row: greeting, stats
   spread in the middle, search icon, logo. The pill, its width switch and
   the greeting's 320 slot go.
-- Phones and tablets get the same icon between the greeting and the logo.
+- Phones and tablets keep today's banner, with no search. Approved first
+  with the icon on phones too, then changed after the screenshots: on a
+  390 to 400 point phone the button left about 150 points for the greeting,
+  so "Good morning, Alex!" wrapped, the stats line was cut and the pinned
+  banner grew a line. The maintainer chose to leave the icon out where
+  there is no room, as today.
 - The icon keeps opening global search with the caret in its field (same as
   the nav entry and Cmd/Ctrl+F). Its tooltip carries the shortcut where
   there is a keyboard: "Search dives, sites... (Cmd+F)" style, using the
@@ -41,5 +45,5 @@ No change to the search page, the nav entry or the shortcut itself.
 
 ## Checks
 
-A 320 phone with a long first name and 15,000 dives, text scale 1.6 at
-phone and desktop widths, light and dark ocean.
+Desktop widths from 800 to 1600, text scale 1.6 at 800 to 1160, a phone
+banner with no search at 400 and 500, light and dark ocean.
