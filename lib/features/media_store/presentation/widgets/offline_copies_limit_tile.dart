@@ -5,6 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/widgets/offline_copies_dialogs.dart';
+import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 const _gib = 1024 * 1024 * 1024;
@@ -104,7 +105,16 @@ class _LimitDialogState extends State<_LimitDialog> {
   }
 
   void _save() {
-    final gb = int.tryParse(_controller.text.trim());
+    // Whole GB only: a fraction, a minus sign or text is refused, not
+    // rounded or dropped.
+    final gb = switch (readNumber(
+      _controller.text,
+      integer: true,
+      allowNegative: false,
+    )) {
+      NumberValue(:final value) => value.toInt(),
+      _ => null,
+    };
     if (gb == null || gb < 1 || gb > maxOfflineLimitGb) {
       setState(() => _invalid = true);
       return;

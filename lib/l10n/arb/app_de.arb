@@ -20626,7 +20626,7 @@
   "settings_offline_limit": "Speicherlimit",
   "settings_offline_limitNone": "Kein Limit",
   "settings_offline_limitBody": "Behält die neuesten Fotos und Videos, die hineinpassen. Ältere werden aus {store} abgespielt.",
-  "settings_offline_limitField": "Limit in GB",
+  "settings_offline_limitField": "Speicherlimit in GB",
   "settings_offline_limitInvalid": "Eine ganze Zahl von 1 bis {max} eingeben",
   "settings_offline_limitLowerTitle": "Speicherlimit senken?",
   "settings_offline_limitReached": "Speicherlimit erreicht: Kopien ab {date}. Ältere werden aus {store} abgespielt.",

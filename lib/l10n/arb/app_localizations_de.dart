@@ -71032,7 +71032,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settings_offline_limitField => 'Limit in GB';
+  String get settings_offline_limitField => 'Speicherlimit in GB';
 
   @override
   String settings_offline_limitInvalid(int max) {
