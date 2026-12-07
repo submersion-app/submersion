@@ -324,6 +324,10 @@ void saveBackupFile(
       );
     },
     onShare: (note) async {
+      // Offered only where there is a share sheet (iOS, macOS, Android), so
+      // a Linux test host never reaches it; excluded from coverage like the
+      // history row's Share.
+      // coverage:ignore-start
       final file = await _whileRunning(
         onRunning,
         () => ref
@@ -335,6 +339,7 @@ void saveBackupFile(
           ShareParams(files: [XFile(file.path)], sharePositionOrigin: anchor),
         );
       }
+      // coverage:ignore-end
     },
   );
 }
