@@ -61144,6 +61144,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_visibility => '透明度';
 
   @override
+  String get query_dives_swell => 'うねりの高さ';
+
+  @override
   String get query_dives_waterTemp => '水温';
 
   @override

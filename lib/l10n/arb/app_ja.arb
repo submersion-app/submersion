@@ -18643,6 +18643,7 @@
   "query_dives_trip": "トリップ",
   "query_dives_types": "ダイブの種類",
   "query_dives_visibility": "透明度",
+  "query_dives_swell": "うねりの高さ",
   "query_dives_waterTemp": "水温",
   "query_dives_waterType": "水の種類",
   "query_dives_weekday": "曜日",

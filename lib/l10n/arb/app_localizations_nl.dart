@@ -63405,6 +63405,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_visibility => 'Zicht';
 
   @override
+  String get query_dives_swell => 'Deiningshoogte';
+
+  @override
   String get query_dives_waterTemp => 'Watertemperatuur';
 
   @override

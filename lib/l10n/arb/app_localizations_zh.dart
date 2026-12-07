@@ -59831,6 +59831,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_visibility => '能见度';
 
   @override
+  String get query_dives_swell => '涌浪高度';
+
+  @override
   String get query_dives_waterTemp => '水温';
 
   @override

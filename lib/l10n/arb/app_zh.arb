@@ -18513,6 +18513,7 @@
   "query_dives_trip": "旅程",
   "query_dives_types": "潜水类型",
   "query_dives_visibility": "能见度",
+  "query_dives_swell": "涌浪高度",
   "query_dives_waterTemp": "水温",
   "query_dives_waterType": "水域类型",
   "query_dives_weekday": "星期",

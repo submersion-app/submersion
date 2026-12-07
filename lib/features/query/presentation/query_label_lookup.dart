@@ -263,6 +263,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_types;
     case 'query_dives_visibility':
       return l10n.query_dives_visibility;
+    case 'query_dives_swell':
+      return l10n.query_dives_swell;
     case 'query_dives_waterTemp':
       return l10n.query_dives_waterTemp;
     case 'query_dives_waterType':

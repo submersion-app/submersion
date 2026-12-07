@@ -64787,6 +64787,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_visibility => 'الرؤية';
 
   @override
+  String get query_dives_swell => 'ارتفاع الموج';
+
+  @override
   String get query_dives_waterTemp => 'درجة حرارة الماء';
 
   @override

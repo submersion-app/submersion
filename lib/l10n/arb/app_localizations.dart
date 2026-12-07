@@ -99516,6 +99516,12 @@ abstract class AppLocalizations {
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
+  /// **'Swell height'**
+  String get query_dives_swell;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
   /// **'Water temperature'**
   String get query_dives_waterTemp;
 

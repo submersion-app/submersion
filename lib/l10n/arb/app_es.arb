@@ -18513,6 +18513,7 @@
   "query_dives_trip": "Viaje",
   "query_dives_types": "Tipos de inmersión",
   "query_dives_visibility": "Visibilidad",
+  "query_dives_swell": "Altura del oleaje",
   "query_dives_waterTemp": "Temperatura del agua",
   "query_dives_waterType": "Tipo de agua",
   "query_dives_weekday": "Día de la semana",

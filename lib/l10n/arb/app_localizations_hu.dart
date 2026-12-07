@@ -63440,6 +63440,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_visibility => 'Látótávolság';
 
   @override
+  String get query_dives_swell => 'Hullámmagasság';
+
+  @override
   String get query_dives_waterTemp => 'Vízhőmérséklet';
 
   @override

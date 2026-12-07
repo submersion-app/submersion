@@ -18652,6 +18652,7 @@
   "query_dives_trip": "Reise",
   "query_dives_types": "Tauchgangsarten",
   "query_dives_visibility": "Sicht",
+  "query_dives_swell": "Wellenhöhe",
   "query_dives_waterTemp": "Wassertemperatur",
   "query_dives_waterType": "Wasserart",
   "query_dives_weekday": "Wochentag",

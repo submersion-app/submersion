@@ -18513,6 +18513,7 @@
   "query_dives_trip": "Reis",
   "query_dives_types": "Duiktypes",
   "query_dives_visibility": "Zicht",
+  "query_dives_swell": "Deiningshoogte",
   "query_dives_waterTemp": "Watertemperatuur",
   "query_dives_waterType": "Watertype",
   "query_dives_weekday": "Weekdag",

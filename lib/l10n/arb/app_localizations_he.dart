@@ -62460,6 +62460,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_visibility => 'ראות';
 
   @override
+  String get query_dives_swell => 'גובה גלים';
+
+  @override
   String get query_dives_waterTemp => 'טמפרטורת המים';
 
   @override

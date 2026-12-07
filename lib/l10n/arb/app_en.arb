@@ -38119,6 +38119,8 @@
   "@query_dives_types": {"description": "Field label in the query builder"},
   "query_dives_visibility": "Visibility",
   "@query_dives_visibility": {"description": "Field label in the query builder"},
+  "query_dives_swell": "Swell height",
+  "@query_dives_swell": {"description": "Field label in the query builder"},
   "query_dives_waterTemp": "Water temperature",
   "@query_dives_waterTemp": {"description": "Field label in the query builder"},
   "query_dives_waterType": "Water type",

@@ -63920,6 +63920,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_visibility => 'Visibilité';
 
   @override
+  String get query_dives_swell => 'Hauteur de houle';
+
+  @override
   String get query_dives_waterTemp => 'Température de l\'eau';
 
   @override

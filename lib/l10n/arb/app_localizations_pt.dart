@@ -63777,6 +63777,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get query_dives_visibility => 'Visibilidade';
 
   @override
+  String get query_dives_swell => 'Altura da Ondulação';
+
+  @override
   String get query_dives_waterTemp => 'Temperatura da água';
 
   @override
