@@ -23,9 +23,12 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_sharing
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/presentation/providers/item_shares_providers.dart';
 import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 
+import '../../../../helpers/mock_providers.dart' show Override;
 import '../../../../helpers/shared_items_fixture.dart';
-
+import '../../../media/presentation/support/media_widget_harness.dart';
 import 'site_editor_harness.dart';
 
 /// Share rows that answer only once [gate] completes, or never with
@@ -278,6 +281,62 @@ void main() {
       );
 
       expect(find.text(l.diveSites_gapNotice_review), findsNothing);
+    });
+  });
+
+  group('cover photo (issue #2023)', () {
+    final covered = site.copyWith(coverMediaId: 'm1');
+    List<Override> covers() => [
+      mediaResolverOverride(),
+      coverMediaProvider.overrideWith(
+        (ref, key) async => key.mediaId == null
+            ? null
+            : testMediaItem(id: key.mediaId!, siteId: 's1'),
+      ),
+      coverCandidatesProvider.overrideWith(
+        (ref, key) async => [
+          testMediaItem(id: 'm1', siteId: 's1'),
+          testMediaItem(id: 'm2', siteId: 's1'),
+        ],
+      ),
+    ];
+
+    testWidgets('the unlocked header offers Choose and holds the pick', (
+      tester,
+    ) async {
+      final h = await pumpSiteEditor(
+        tester,
+        site,
+        (session) => SiteHeaderCardEditor(session: session),
+        overrides: covers(),
+      );
+      expect(find.text(l.media_cover_remove), findsNothing);
+
+      await tester.tap(find.text(l.media_cover_choose));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('cover-choice-m2')));
+      await tester.pumpAndSettle();
+
+      expect(h.session.valueOf(siteCoverField), 'm2');
+      expect(find.byType(CoverBand), findsOneWidget);
+    });
+
+    testWidgets('Remove clears the held cover', (tester) async {
+      final h = await pumpSiteEditor(
+        tester,
+        covered,
+        (session) => SiteHeaderCardEditor(session: session),
+        overrides: covers(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(CoverBand), findsOneWidget);
+
+      await tester.tap(find.text(l.media_cover_remove));
+      await tester.pumpAndSettle();
+
+      expect(h.session.valueOf(siteCoverField), isNull);
+      expect(find.byType(CoverBand), findsNothing);
+      expect(h.session.changedCardIds, {siteHeaderCardId});
     });
   });
 }
