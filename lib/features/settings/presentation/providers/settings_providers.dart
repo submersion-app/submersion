@@ -258,6 +258,21 @@ class SettingsKeys {
 }
 
 /// App settings state
+/// The salt scale is what the others fall back to, so it has no "Same as
+/// salt" (issue #5212).
+void _checkVisibilityScalePreset(
+  WaterType waterType,
+  VisibilityScalePreset? preset,
+) {
+  if (waterType == WaterType.salt && preset == null) {
+    throw ArgumentError.value(
+      preset,
+      'preset',
+      'the salt scale has no "Same as salt"',
+    );
+  }
+}
+
 class AppSettings implements UnitFormatterSettings {
   @override
   final DepthUnit depthUnit;
@@ -351,6 +366,43 @@ class AppSettings implements UnitFormatterSettings {
     goodM: visibilityScaleGoodM,
     moderateM: visibilityScaleModerateM,
   );
+
+  /// These settings with [waterType]'s visibility scale set (issue #5212).
+  ///
+  /// A null [preset] is "Same as salt", which only fresh and brackish water
+  /// have. Thresholds left null keep their stored values, so a custom scale
+  /// survives a trip through a named preset.
+  AppSettings withVisibilityScale({
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
+    double? excellentM,
+    double? goodM,
+    double? moderateM,
+  }) {
+    _checkVisibilityScalePreset(waterType, preset);
+    return switch (waterType) {
+      WaterType.salt => copyWith(
+        visibilityScalePreset: preset,
+        visibilityScaleExcellentM: excellentM,
+        visibilityScaleGoodM: goodM,
+        visibilityScaleModerateM: moderateM,
+      ),
+      WaterType.fresh => copyWith(
+        visibilityScaleFreshPreset: preset,
+        clearVisibilityScaleFreshPreset: preset == null,
+        visibilityScaleFreshExcellentM: excellentM,
+        visibilityScaleFreshGoodM: goodM,
+        visibilityScaleFreshModerateM: moderateM,
+      ),
+      WaterType.brackish => copyWith(
+        visibilityScaleBrackishPreset: preset,
+        clearVisibilityScaleBrackishPreset: preset == null,
+        visibilityScaleBrackishExcellentM: excellentM,
+        visibilityScaleBrackishGoodM: goodM,
+        visibilityScaleBrackishModerateM: moderateM,
+      ),
+    };
+  }
 
   /// The scale for each water type (issue #5212). The salt scale is
   /// [visibilityScale]'s, and also labels dives of unknown water type; fresh
@@ -2740,36 +2792,16 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     double? goodM,
     double? moderateM,
   }) {
-    if (waterType == WaterType.salt && preset == null) {
-      throw ArgumentError.value(
-        preset,
-        'preset',
-        'the salt scale has no "Same as salt"',
-      );
-    }
+    // Checked here, before the save is queued, so a bad call fails at once.
+    _checkVisibilityScalePreset(waterType, preset);
     return _update(
-      (s) => switch (waterType) {
-        WaterType.salt => s.copyWith(
-          visibilityScalePreset: preset,
-          visibilityScaleExcellentM: excellentM,
-          visibilityScaleGoodM: goodM,
-          visibilityScaleModerateM: moderateM,
-        ),
-        WaterType.fresh => s.copyWith(
-          visibilityScaleFreshPreset: preset,
-          clearVisibilityScaleFreshPreset: preset == null,
-          visibilityScaleFreshExcellentM: excellentM,
-          visibilityScaleFreshGoodM: goodM,
-          visibilityScaleFreshModerateM: moderateM,
-        ),
-        WaterType.brackish => s.copyWith(
-          visibilityScaleBrackishPreset: preset,
-          clearVisibilityScaleBrackishPreset: preset == null,
-          visibilityScaleBrackishExcellentM: excellentM,
-          visibilityScaleBrackishGoodM: goodM,
-          visibilityScaleBrackishModerateM: moderateM,
-        ),
-      },
+      (s) => s.withVisibilityScale(
+        waterType: waterType,
+        preset: preset,
+        excellentM: excellentM,
+        goodM: goodM,
+        moderateM: moderateM,
+      ),
     );
   }
 

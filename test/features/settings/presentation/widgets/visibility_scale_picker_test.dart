@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
@@ -20,16 +21,18 @@ class _RecordingSettingsNotifier extends StateNotifier<AppSettings>
 
   @override
   Future<void> setVisibilityScale({
-    required VisibilityScalePreset preset,
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
     double? excellentM,
     double? goodM,
     double? moderateM,
   }) async {
-    state = state.copyWith(
-      visibilityScalePreset: preset,
-      visibilityScaleExcellentM: excellentM,
-      visibilityScaleGoodM: goodM,
-      visibilityScaleModerateM: moderateM,
+    state = state.withVisibilityScale(
+      waterType: waterType,
+      preset: preset,
+      excellentM: excellentM,
+      goodM: goodM,
+      moderateM: moderateM,
     );
     saved.add(state);
   }
