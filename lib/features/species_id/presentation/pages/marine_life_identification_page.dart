@@ -183,6 +183,8 @@ class _MarineLifeIdentificationPageState
           l10n.settings_speciesId_downloadNoSpace,
         PackFailed(reason: PackDownloadFailure.unsupportedFormat) =>
           l10n.settings_speciesId_needsAppUpdate,
+        // The check itself failed: nothing was downloading (issue #5477).
+        PackFailed(bytes: 0) => l10n.settings_speciesId_checkFailed,
         PackFailed() => l10n.settings_speciesId_downloadFailed,
       };
 

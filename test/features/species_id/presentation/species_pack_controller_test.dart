@@ -24,8 +24,12 @@ class _Client extends SpeciesPackManifestClient {
   SpeciesPackManifest? manifest;
   Object? failure;
 
+  /// Holds the answer back, as a connection that hangs does.
+  Completer<void>? gate;
+
   @override
   Future<SpeciesPackManifest?> fetch() async {
+    await gate?.future;
     if (failure != null) throw failure!;
     return manifest;
   }
@@ -462,6 +466,104 @@ void main() {
     client.failure = const PackDownloadException(PackDownloadFailure.network);
     await controller().refresh();
     expect(state(), isA<PackInstalled>());
+  });
+
+  group('an installed pack while the update check waits (issue #5477)', () {
+    /// Installs the published pack, then holds the next check open. The
+    /// controller starts over, as at the next launch of the app.
+    Future<Completer<void>> installThenHang() async {
+      await controller().refresh();
+      await controller().download();
+      container.dispose();
+      container = makeContainer();
+      expect(state(), isA<PackChecking>());
+      return client.gate = Completer<void>();
+    }
+
+    test('shows from the device before the check answers', () async {
+      final gate = await installThenHang();
+      final refreshing = controller().refresh();
+      await pumpEventQueue();
+      expect(
+        state(),
+        isA<PackInstalled>()
+            .having((s) => s.version, 'version', '2026.11.1')
+            .having((s) => s.bytes, 'bytes', 123),
+      );
+      expect(controller().credits, _manifest().credits);
+      client.failure = const PackDownloadException(PackDownloadFailure.network);
+      gate.complete();
+      await refreshing;
+      expect(state(), isA<PackInstalled>());
+    });
+
+    test('a newer pack is offered once the check answers', () async {
+      final gate = await installThenHang();
+      client.manifest = _manifest(version: '2026.12.1');
+      final refreshing = controller().refresh();
+      await pumpEventQueue();
+      expect((state() as PackInstalled).updateBytes, isNull);
+      gate.complete();
+      await refreshing;
+      expect(
+        (state() as PackInstalled).updateBytes,
+        _manifest().downloadBytesFor('coreml'),
+      );
+    });
+
+    test('an unexpected error while checking keeps it shown', () async {
+      final gate = await installThenHang();
+      client.failure = StateError('broken');
+      final refreshing = controller().refresh();
+      gate.complete();
+      await refreshing;
+      expect(state(), isA<PackInstalled>());
+    });
+
+    test(
+      'a removal while the check waits is not undone by its answer',
+      () async {
+        final gate = await installThenHang();
+        final refreshing = controller().refresh();
+        await pumpEventQueue();
+        expect(state(), isA<PackInstalled>());
+        // Remove's own check answers at once.
+        client.gate = null;
+        await controller().remove();
+        expect(state(), isA<PackNotInstalled>());
+        gate.complete();
+        await refreshing;
+        expect(state(), isA<PackNotInstalled>());
+      },
+    );
+
+    test(
+      'a download while the check waits is not replaced by its answer',
+      () async {
+        final gate = await installThenHang();
+        client.manifest = _manifest(version: '2026.12.1');
+        // The check that offers the update answers at once.
+        client.gate = null;
+        await controller().refresh();
+        final hanging = client.gate = Completer<void>();
+        final refreshing = controller().refresh();
+        await pumpEventQueue();
+        downloader.gate = Completer<void>();
+        final downloading = controller().download();
+        await pumpEventQueue();
+        expect(state(), isA<PackDownloading>());
+        hanging.complete();
+        gate.complete();
+        await refreshing;
+        expect(state(), isA<PackDownloading>());
+        downloader.gate!.complete();
+        await downloading;
+        expect(
+          state(),
+          isA<PackInstalled>().having((s) => s.version, 'version', '2026.12.1'),
+        );
+      },
+    );
   });
 
   group('a republished manifest of the installed version (issue #4721)', () {

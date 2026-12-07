@@ -30191,6 +30191,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_checkFailed =>
+      'ダウンロードサーバーに接続できませんでした。接続を確認してもう一度お試しください。';
+
+  @override
   String get settings_speciesId_downloadFailed =>
       'ダウンロードが完了しませんでした。再試行すると中断した箇所から再開します。';
 

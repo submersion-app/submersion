@@ -95,6 +95,11 @@ final speciesPackDownloaderProvider = Provider<SpeciesPackDownloader>(
 class SpeciesPackController extends Notifier<SpeciesPackState> {
   SpeciesPackManifest? _published;
   var _cancelled = false;
+
+  /// Counts checks, downloads and removals. A check whose network answer
+  /// arrives after a newer one of these began drops it: the installed pack
+  /// shows (and can be removed) before the answer comes (issue #5477).
+  var _run = 0;
   final _log = LoggerService.forClass(SpeciesPackController);
 
   /// A download or install is under way: the page coming back must not
@@ -112,19 +117,29 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
 
   /// Where the pack stands now. Never throws: an unexpected error ends
   /// as [PackFailed], so the page always leaves [PackChecking].
+  ///
+  /// An installed pack shows at once, from the device: the network is
+  /// asked only whether a newer one is published, and offline that answer
+  /// can take the whole timeout (issue #5477).
   Future<void> refresh() async {
     if (_busy) return;
+    final run = ++_run;
     try {
-      await _refresh();
+      await _refresh(run);
     } on Object catch (e) {
       _log.warning('Could not check the marine life model', error: e);
+      if (_superseded(run)) return;
       state = const PackFailed(reason: PackDownloadFailure.network, bytes: 0);
     }
   }
 
-  Future<void> _refresh() async {
+  /// A newer check, download or removal began after check [run].
+  bool _superseded(int run) => run != _run || _busy;
+
+  Future<void> _refresh(int run) async {
     final engine = ref.read(visionEngineProvider);
     final availability = await engine.availability();
+    if (_superseded(run)) return;
     if (availability != VisionAvailability.available) {
       state = PackUnsupported(availability);
       return;
@@ -132,17 +147,40 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final engineName = engine.engineName!;
     final store = ref.read(speciesPackStoreProvider);
     var installed = await store.installed();
+    if (installed != null) {
+      final bytes = await store.sizeBytes();
+      if (_superseded(run)) return;
+      state = PackInstalled(
+        version: installed.manifest.packVersion,
+        bytes: bytes,
+        // An update offered by the last check stays until this one answers.
+        updateBytes: switch (state) {
+          PackInstalled(:final version, :final updateBytes)
+              when version == installed.manifest.packVersion =>
+            updateBytes,
+          _ => null,
+        },
+        credits: installed.manifest.credits,
+      );
+    }
     SpeciesPackManifest? published;
     try {
       published = await ref.read(speciesPackManifestClientProvider).fetch();
     } on PackDownloadException catch (e) {
+      if (_superseded(run)) return;
       if (installed == null) {
         state = e.reason == PackDownloadFailure.unsupportedFormat
             ? const PackNeedsAppUpdate()
             : PackFailed(reason: e.reason, bytes: 0);
         return;
       }
+    } on Object catch (e) {
+      // With a pack installed the check only looks for an update: its
+      // failure must not hide the pack.
+      if (installed == null) rethrow;
+      _log.warning('Could not check for a newer marine life model', error: e);
     }
+    if (_superseded(run)) return;
     _published = published;
 
     // A manifest republished for the installed pack, with only its naming
@@ -166,9 +204,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
               published.supportsEngine(engineName)
           ? published.downloadBytesFor(engineName)
           : null;
+      final bytes = await store.sizeBytes();
+      if (_superseded(run)) return;
       state = PackInstalled(
         version: installed.manifest.packVersion,
-        bytes: await store.sizeBytes(),
+        bytes: bytes,
         updateBytes: update,
         credits: installed.manifest.credits,
       );
@@ -179,9 +219,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     } else if (!published.supportsEngine(engineName)) {
       state = const PackNotForThisDevice();
     } else {
+      final resumable = await _hasPartial(published.packVersion);
+      if (_superseded(run)) return;
       state = PackNotInstalled(
         bytes: published.downloadBytesFor(engineName),
-        resumable: await _hasPartial(published.packVersion),
+        resumable: resumable,
       );
     }
   }
@@ -192,6 +234,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final manifest = _published;
     final engineName = ref.read(visionEngineProvider).engineName;
     if (_busy || manifest == null || engineName == null) return;
+    _run++;
     _cancelled = false;
     final files = manifest.filesFor(engineName);
     final total = manifest.downloadBytesFor(engineName);
@@ -311,6 +354,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   void cancel() => _cancelled = true;
 
   Future<void> remove() async {
+    _run++;
     final store = ref.read(speciesPackStoreProvider);
     await ref.read(mediaIdentificationServiceProvider).changePack(store.remove);
     ref.invalidate(installedSpeciesPackProvider);

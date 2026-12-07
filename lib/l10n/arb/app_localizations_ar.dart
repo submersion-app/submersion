@@ -31968,6 +31968,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_checkFailed =>
+      'تعذّر الوصول إلى خادم التنزيل. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
   String get settings_speciesId_downloadFailed =>
       'لم يكتمل التنزيل. حاول مرة أخرى للمتابعة من حيث توقف.';
 

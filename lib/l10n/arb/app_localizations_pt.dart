@@ -31554,6 +31554,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_checkFailed =>
+      'Não foi possível acessar o servidor de download. Verifique sua conexão e tente novamente.';
+
+  @override
   String get settings_speciesId_downloadFailed =>
       'O download não terminou. Tente novamente para continuar de onde parou.';
 
