@@ -36,7 +36,9 @@ class SiteDiveTypesField extends ConsumerWidget {
     final theme = Theme.of(context);
     final loaded = ref.watch(diveTypesProvider).value;
     final diveTypes = loaded ?? const <DiveTypeEntity>[];
-    final links = ref.watch(siteTypeDiveTypeLinksProvider).value ?? const [];
+    // Null while the mapping loads or when it fails: what the site's types
+    // add is unknown then, so nothing is said or offered from it.
+    final links = ref.watch(siteTypeDiveTypeLinksProvider).value;
     final hidden = ref.watch(
       hiddenBuiltInIdsProvider(BuiltInCatalog.diveTypes),
     );
@@ -49,11 +51,12 @@ class SiteDiveTypesField extends ConsumerWidget {
         // Until the site's types are read there is nothing true to say
         // about what they add, nor to start an own list from.
         final siteTypes = siteTypesList.current(session);
+        final known = siteTypes != null && links != null;
         final fromTypes = resolveSiteDiveTypeIds(
           siteDiveTypeIds: null,
           siteTypes: siteTypes ?? const [],
           diveTypes: diveTypes,
-          links: links,
+          links: links ?? const [],
         );
         void setOwn(Iterable<String> ids) {
           final wanted = ids.toSet();
@@ -77,9 +80,10 @@ class SiteDiveTypesField extends ConsumerWidget {
             FormOverline(
               label: l10n.diveSites_diveTypesHere,
               actions: [
-                // Not before the dive types are read: choosing then would
-                // store an empty list.
-                if (!readOnly && loaded != null && siteTypes != null)
+                // Not before the dive types, the site's types and the
+                // mapping are read: choosing then would store a list that
+                // misses what they add.
+                if (!readOnly && loaded != null && known)
                   own == null
                       ? FormOverlineAction(
                           label: l10n.diveSites_diveTypesChooseForSite,
@@ -101,7 +105,7 @@ class SiteDiveTypesField extends ConsumerWidget {
                 FormStyle.rowInset,
                 Spacing.s12,
               ),
-              child: own == null && siteTypes == null
+              child: own == null && !known
                   ? const SizedBox.shrink()
                   : own == null
                   ? Text(

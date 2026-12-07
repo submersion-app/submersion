@@ -14,7 +14,9 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_reader_
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
+import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
@@ -139,6 +141,38 @@ void main() {
       overrides: [diveTypesProvider.overrideWith((ref) => never.future)],
     );
     expect(inField(find.text('Choose for this site')), findsNothing);
+  });
+
+  // Without the mapping, what the site's types add is unknown: a list
+  // chosen then would silently miss a mapped pair such as Quarry adds
+  // Training, and the following line would name too little.
+  testWidgets('no choosing or following line until the mapping has loaded', (
+    tester,
+  ) async {
+    final never = Completer<List<SiteTypeDiveTypeLink>>();
+    await pump(
+      tester,
+      overrides: [
+        siteTypeDiveTypeLinksProvider.overrideWith((ref) => never.future),
+      ],
+    );
+    expect(inField(find.text('Choose for this site')), findsNothing);
+    expect(inField(find.textContaining('site types')), findsNothing);
+  });
+
+  testWidgets('no choosing or following line when the mapping fails to load', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      overrides: [
+        siteTypeDiveTypeLinksProvider.overrideWith(
+          (ref) => Future.error(StateError('unreadable')),
+        ),
+      ],
+    );
+    expect(inField(find.text('Choose for this site')), findsNothing);
+    expect(inField(find.textContaining('site types')), findsNothing);
   });
 
   testWidgets('Use site type defaults goes back to following', (tester) async {
