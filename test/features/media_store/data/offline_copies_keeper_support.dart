@@ -153,6 +153,7 @@ class KeeperFixture {
     KeptCopyStore Function(LocalCacheDatabase db, Directory root)? keptStore,
     Future<KeeperRuntime?> Function()? runtime,
     Duration previewTimeout = const Duration(seconds: 5),
+    int posterAllowance = 3,
   }) async {
     temp = await Directory.systemTemp.createTemp('keeper_fixture');
     db = createTestDatabase();
@@ -191,6 +192,7 @@ class KeeperFixture {
                 )
               : null,
       previewTimeout: previewTimeout,
+      posterAllowance: posterAllowance,
       deviceId: () async => 'me',
       prefs: prefs,
     );

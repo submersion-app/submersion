@@ -55,6 +55,7 @@ class OfflineCopiesKeeper {
     Clock clock = const Clock(),
     Duration runtimeTimeout = const Duration(seconds: 60),
     Duration previewTimeout = const Duration(seconds: 5),
+    int posterAllowance = 1024 * 1024,
   }) : _candidates = candidates,
        _kept = kept,
        _failures = failures,
@@ -66,7 +67,8 @@ class OfflineCopiesKeeper {
        _prefs = prefs,
        _clock = clock,
        _runtimeTimeout = runtimeTimeout,
-       _previewTimeout = previewTimeout;
+       _previewTimeout = previewTimeout,
+       _posterAllowance = posterAllowance;
 
   final OfflineCopyCandidates _candidates;
   final KeptCopyStore _kept;
@@ -88,11 +90,21 @@ class OfflineCopiesKeeper {
   /// it walks the kept copies alone: the diver is waiting on Save.
   final Duration _previewTimeout;
 
+  /// The room the storage limit keeps for a poster still to download beside
+  /// its copy: a poster is a small JPEG, well under this. Counting it before
+  /// the download as after keeps the item at the limit's edge from being
+  /// fetched on one pass and removed on the next.
+  final int _posterAllowance;
+
   /// Thumbnails the store did not have this session, so a missing poster is
   /// asked for once, not on every pass.
   /// Keyed by hash, valued by the store and thumbnail upload the miss was
   /// for: a new upload, or another store, is asked again.
   final _thumbMisses = <String, String>{};
+
+  /// Sizes the store answered this session, by object key and upload: the
+  /// storage limit's walk asks for an unsized item on every pass otherwise.
+  final _storeSizes = <String, int>{};
 
   static const lastSweepKey = 'media_keep_last_sweep';
   static const _progressEvery = Duration(milliseconds: 250);
@@ -305,6 +317,7 @@ class OfflineCopiesKeeper {
       // Past an unknown size nothing is removed: a wrong size must never
       // cost a copy.
       limitKeeps: plan != null && plan.complete ? plan.within : null,
+      keepAsIs: plan?.keepAsIs ?? const {},
     );
     await _scheduleRetry({for (final c in wanted) c.contentHash});
     _emit(
@@ -341,6 +354,7 @@ class OfflineCopiesKeeper {
       keptCopies: versions.keys.toSet(),
       needsFetch: (c) => _needsFetch(c, versions),
       sizeOf: (c) async => mayAsk ? _sizeOf(store, c) : null,
+      posterAllowance: _posterAllowance,
       takesNoRoom: await _failures.waitingForRetry(wanted),
       unknownAsNone: unknownAsNone,
     );
@@ -440,8 +454,13 @@ class OfflineCopiesKeeper {
   /// The object's size, or null when the store cannot say. A failure here
   /// is left for the download to meet and record.
   Future<int?> _sizeOf(MediaObjectStore store, KeepCandidate c) async {
+    final key = '${_objectKey(c)}|${c.stamps}';
+    final known = _storeSizes[key];
+    if (known != null) return known;
     try {
-      return (await store.head(_objectKey(c)))?.sizeBytes;
+      final size = (await store.head(_objectKey(c)))?.sizeBytes;
+      if (size != null) _storeSizes[key] = size;
+      return size;
     } on Object {
       return null;
     }
@@ -654,6 +673,7 @@ class OfflineCopiesKeeper {
     List<KeepCandidate> wanted, {
     required Set<String> keepable,
     Set<String>? limitKeeps,
+    Set<String> keepAsIs = const {},
   }) async {
     bool stays(String hash) =>
         keepable.contains(hash) &&
@@ -666,10 +686,12 @@ class OfflineCopiesKeeper {
     // A partial of an object no longer wanted, or of another variant of a
     // wanted one (a rendition since replaced, or upgraded to the original),
     // can never be resumed. One outside the limit only takes room.
+    // A copy kept as it is will not be upgraded, so the upgrade's partial
+    // only takes room.
     final live = {
       for (final c in wanted)
         if (limitKeeps == null || limitKeeps.contains(c.contentHash)) ...[
-          _partialName(c),
+          if (!keepAsIs.contains(c.contentHash)) _partialName(c),
           '${c.contentHash}$_thumbSuffix',
         ],
     };

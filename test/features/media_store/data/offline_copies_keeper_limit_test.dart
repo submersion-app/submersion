@@ -265,4 +265,53 @@ void main() {
       expect(f.keeper.current.limitReached, isFalse);
     },
   );
+
+  group('review round 3', () {
+    test(
+      'the item at the edge of the limit is not fetched and removed by turns',
+      () async {
+        final older = await f.video(takenAt: 1000, thumb: true);
+        final newer = await f.video(takenAt: 2000, thumb: true);
+        // Room for both copies and one 3-byte poster, not two.
+        f.policies.limit = older.bytes.length + newer.bytes.length + 3;
+
+        await f.keeper.reconcile();
+        await f.keeper.reconcile();
+        await f.keeper.reconcile();
+
+        expect(f.store.downloads, hasLength(1));
+        expect(await f.kept.keptHashes(), {newer.hash});
+      },
+    );
+
+    test('an upgrade kept as it is leaves no partial behind', () async {
+      final item = await f.video(takenAt: 1000, size: 1 << 30);
+      await f.kept.put(
+        item.hash,
+        await f.source([1, 2, 3, 4]),
+        thumb: false,
+        sourceVersion: 500,
+      );
+      final partial = await f.kept.partialFile('${item.hash}.o');
+      await partial.writeAsBytes([5, 6, 7]);
+      f.policies.limit = 1000;
+
+      await f.keeper.reconcile();
+
+      expect(await f.kept.keptHashes(), {item.hash});
+      expect(await f.kept.partialHashes(), isEmpty);
+    });
+
+    test('an unsized item is asked its size once a session', () async {
+      final kept = await f.video(takenAt: 2000);
+      await f.keeper.reconcile();
+      await f.video(takenAt: 1000, sized: false);
+      f.policies.limit = kept.bytes.length;
+
+      await f.keeper.reconcile();
+      await f.keeper.reconcile();
+
+      expect(f.store.heads, 1);
+    });
+  });
 }

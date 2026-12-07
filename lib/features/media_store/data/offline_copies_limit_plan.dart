@@ -47,8 +47,8 @@ class OfflineCopiesLimitPlan {
 ///
 /// An item counts by its kept copy's bytes ([keptSizes]), or, when it will
 /// be downloaded ([needsFetch]), by the size the rows record and else the
-/// store's answer ([sizeOf]), with its kept poster ([keptThumbSizes]) on
-/// top. A kept copy whose newer version does not fit
+/// store's answer ([sizeOf]), with its kept poster ([keptThumbSizes]), or
+/// [posterAllowance] for one still to download, on top. A kept copy whose newer version does not fit
 /// stays as it is. A hash neither kept nor wanted takes no room, and nor
 /// does one in [takesNoRoom] (a download that failed for good) unless it is
 /// kept. With [unknownAsNone] an unknown size counts as nothing and the walk
@@ -61,6 +61,7 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
   required bool Function(KeepCandidate candidate) needsFetch,
   required Future<int?> Function(KeepCandidate candidate) sizeOf,
   Map<String, int> keptThumbSizes = const {},
+  int posterAllowance = 0,
   Set<String>? keptCopies,
   Set<String> takesNoRoom = const {},
   bool unknownAsNone = false,
@@ -88,11 +89,17 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
     } else if (candidate != null && needsFetch(candidate)) {
       var fetch = candidate.sizeBytes ?? await sizeOf(candidate);
       if (fetch == null && unknownAsNone) fetch = 0;
-      // A poster already kept stays beside the copy fetched.
-      if (fetch != null) fetch += keptThumbSizes[item.hash] ?? 0;
-      if (hasCopy &&
-          (fetch == null || total + fetch > limit) &&
-          total + kept <= limit) {
+      if (fetch != null) {
+        // A poster already kept stays beside the copy fetched; one still to
+        // come takes [posterAllowance], so the item counts the same before
+        // its download as after it.
+        final poster = keptThumbSizes[item.hash];
+        fetch += poster ?? (candidate.hasThumb ? posterAllowance : 0);
+      }
+      if (hasCopy && (fetch == null || total + fetch > limit)) {
+        // The copy already kept, which may fit where its newer version
+        // does not: it is the item's size, so one that fits alone stops the
+        // walk here rather than being skipped as too large.
         bytes = kept;
         asIs = true;
       } else {
@@ -106,7 +113,8 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
       break;
     }
     if (bytes > limit) {
-      tooLarge++;
+      // Counted only when the store holds it: the page says it plays there.
+      if (candidate != null) tooLarge++;
       continue;
     }
     if (total + bytes > limit) {
