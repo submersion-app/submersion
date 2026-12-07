@@ -115,4 +115,28 @@ void main() {
       expect(bulkVisibilityScale(scales, const []), VisibilityScale.tropical);
     });
   });
+
+  group('before the selection water types load', () {
+    const scales = VisibilityScales(
+      salt: VisibilityScale.tropical,
+      fresh: VisibilityScale.coldWater,
+      brackish: VisibilityScale.temperate,
+    );
+
+    test('no single scale is claimed', () {
+      expect(bulkVisibilityScale(scales, null), isNull);
+    });
+
+    test('a water type set for every dive still decides it', () {
+      expect(
+        bulkVisibilityScale(
+          scales,
+          null,
+          setsWaterType: true,
+          waterType: WaterType.fresh,
+        ),
+        VisibilityScale.coldWater,
+      );
+    });
+  });
 }

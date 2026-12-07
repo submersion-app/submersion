@@ -29645,7 +29645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_visibilityScaleBrackishPreset =>
-      'Brackish visibility scale';
+      'Brackish water visibility scale';
 
   @override
   String get settings_conflict_field_visibilityScaleFreshExcellentM =>

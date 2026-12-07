@@ -35,14 +35,23 @@ WaterType? waterTypeAfterBulkEdit(
 /// The one scale every dive of [selection] reads on after the edit, or null
 /// when they read on different scales, so a band picked there stands for
 /// different metres on different dives. An empty selection reads on salt.
+///
+/// A null [selection], its water types not read yet (or the read failed),
+/// claims no scale unless the edit sets one water type on every dive: a
+/// range shown before then could differ from the one the save writes.
 VisibilityScale? bulkVisibilityScale(
   VisibilityScales scales,
-  Iterable<DiveWaterTypes> selection, {
+  Iterable<DiveWaterTypes>? selection, {
   bool setsSite = false,
   DiveSite? site,
   bool setsWaterType = false,
   WaterType? waterType,
 }) {
+  if (selection == null) {
+    return setsWaterType && waterType != null
+        ? scales.forWaterType(waterType)
+        : null;
+  }
   final distinct = {
     for (final dive in selection)
       scales.forWaterType(

@@ -218,8 +218,8 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
 
   /// Each selected dive's own water type and its site's (issue #5212), so
   /// the Visibility row can tell whether a band reads the same on every
-  /// dive. Empty until loaded, which reads as one salt scale.
-  Map<String, DiveWaterTypes> _selectionWaterTypes = const {};
+  /// dive. Null until loaded, which claims no single scale.
+  Map<String, DiveWaterTypes>? _selectionWaterTypes;
 
   final _swellHeightController = TextEditingController();
 

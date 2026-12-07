@@ -47391,7 +47391,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_conflict_field_visibilityScaleBrackishPreset.
   ///
   /// In en, this message translates to:
-  /// **'Brackish visibility scale'**
+  /// **'Brackish water visibility scale'**
   String get settings_conflict_field_visibilityScaleBrackishPreset;
 
   /// No description provided for @settings_conflict_field_visibilityScaleFreshExcellentM.

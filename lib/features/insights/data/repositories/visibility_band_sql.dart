@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scales.dart';
@@ -16,10 +17,17 @@ import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 /// so an open end never satisfies a bound on that side.
 abstract final class VisibilityBandSql {
   /// The water type a dive is labelled by (issue #5212): its own, else its
-  /// site's. An empty string is no water type. [dive] and [site] are the
-  /// table aliases of `dives` and a LEFT JOINed `dive_sites`.
+  /// site's. Only a value this build knows counts, so an empty string, or a
+  /// newer peer's water type, falls through to the site as
+  /// `Dive.effectiveWaterType` does. [dive] and [site] are the table aliases
+  /// of `dives` and a LEFT JOINed `dive_sites`.
   static String waterTypeExpr(String dive, String site) =>
-      "COALESCE(NULLIF($dive.water_type, ''), NULLIF($site.water_type, ''))";
+      'COALESCE(${_known('$dive.water_type')}, ${_known('$site.water_type')})';
+
+  static String _known(String column) {
+    final names = WaterType.values.map((w) => "'${w.name}'").join(', ');
+    return 'CASE WHEN $column IN ($names) THEN $column END';
+  }
 
   /// The WHEN branches over columns prefixed by [prefix] (`''` or `'d.'`),
   /// each dive read on the scale for its water type, the SQL expression

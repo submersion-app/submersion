@@ -89,4 +89,17 @@ void main() {
     expect(subtitleOf(tester, 'Salt Water'), contains('ft'));
     expect(subtitleOf(tester, 'Salt Water'), isNot(contains(' m')));
   });
+
+  testWidgets('a custom fresh scale with a missing threshold reads as Same '
+      'as salt, the scale that applies', (tester) async {
+    await pumpPage(
+      tester,
+      const AppSettings(
+        visibilityScaleFreshPreset: VisibilityScalePreset.custom,
+        visibilityScaleFreshExcellentM: 12,
+      ),
+    );
+    expect(find.text('Custom'), findsNothing);
+    expect(subtitleOf(tester, 'Fresh Water'), 'Uses the salt water scale');
+  });
 }

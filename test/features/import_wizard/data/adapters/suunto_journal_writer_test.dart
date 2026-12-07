@@ -169,6 +169,17 @@ void main() {
       expect(row['visibility_max_meters'], good.maxM);
     });
 
+    test('a failed water type read still fills the band, on salt', () async {
+      final failing = SuuntoJournalWriter(
+        readWaterTypes: (_) async => throw StateError('read failed'),
+      );
+      await failing.attach('d1', parsed(), diverId, scales: scales);
+      final good = VisibilityScale.tropical.rangeFor(VisibilityBand.good);
+      final row = await dive();
+      expect(row['visibility_min_meters'], good.minM);
+      expect(row['visibility_max_meters'], good.maxM);
+    });
+
     test('a dive at a fresh water site reads on the fresh scale', () async {
       await db.customStatement(
         "INSERT INTO dive_sites (id, name, water_type, created_at, "

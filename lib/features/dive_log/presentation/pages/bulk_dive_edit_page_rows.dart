@@ -166,9 +166,12 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
   VisibilityScale? _bulkVisibilityScaleOf(VisibilityScales scales) =>
       bulkVisibilityScale(
         scales,
-        widget.diveIds.map(
-          (id) => _selectionWaterTypes[id] ?? (own: null, site: null),
-        ),
+        switch (_selectionWaterTypes) {
+          final loaded? => widget.diveIds.map(
+            (id) => loaded[id] ?? (own: null, site: null),
+          ),
+          null => null,
+        },
         setsSite: _bulkEnabled.contains(BulkField.site),
         site: _selectedSite,
         setsWaterType: _bulkEnabled.contains(BulkField.waterType),

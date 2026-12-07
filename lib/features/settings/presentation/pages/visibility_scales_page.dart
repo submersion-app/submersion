@@ -46,7 +46,20 @@ class VisibilityScalesPage extends ConsumerWidget {
           for (final water in WaterType.values)
             Builder(
               builder: (context) {
-                final preset = visibilityPresetFor(settings, water);
+                // A custom fresh or brackish scale whose thresholds are
+                // missing or out of order applies the salt scale, so it
+                // reads as Same as salt, the scale that applies.
+                final stored = visibilityPresetFor(settings, water);
+                final preset =
+                    water != WaterType.salt &&
+                        stored == VisibilityScalePreset.custom &&
+                        retainedCustomVisibilityScale(
+                              settings,
+                              waterType: water,
+                            ) ==
+                            null
+                    ? null
+                    : stored;
                 final scale = scales.forWaterType(water);
                 return SettingsValueTile(
                   key: ValueKey('visibility_scale_${water.name}'),

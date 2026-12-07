@@ -920,6 +920,7 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_visibilityScaleBrackishPreset,
     FieldKind.enumValue,
     enumLabel: visibilityScalePresetLabeler,
+    nullLabel: (l) => l.settings_visibilityScale_sameAsSalt,
   ),
   'visibilityScaleExcellentM': ConflictField(
     (l) => l.settings_conflict_field_visibilityScaleExcellentM,
@@ -941,6 +942,7 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_visibilityScaleFreshPreset,
     FieldKind.enumValue,
     enumLabel: visibilityScalePresetLabeler,
+    nullLabel: (l) => l.settings_visibilityScale_sameAsSalt,
   ),
   'visibilityScaleGoodM': ConflictField(
     (l) => l.settings_conflict_field_visibilityScaleGoodM,

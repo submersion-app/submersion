@@ -250,4 +250,17 @@ void main() {
       expect(ids, [lakeDive]);
     });
   });
+
+  test('an unrecognised water type falls through to the site, as the dive '
+      'page reads it (issue #5212)', () async {
+    const scales = VisibilityScales(
+      salt: VisibilityScale.tropical,
+      fresh: VisibilityScale.coldWater,
+      brackish: VisibilityScale.temperate,
+    );
+    await seedSite('lake2', 'fresh');
+    await seedDive(meters: 10, waterType: 'kelp', siteId: 'lake2');
+    final segments = await repository.getVisibilityDistribution(scales: scales);
+    expect(countsByLabel(segments), {'good': 1});
+  });
 }

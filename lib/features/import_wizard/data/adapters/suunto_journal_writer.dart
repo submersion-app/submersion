@@ -25,7 +25,10 @@ class SuuntoJournalWriter {
     DiveCenterRepository? centers,
     DiveRepository? dives,
     SpeciesRepository? species,
-  }) : _fill = fill ?? DiveFillIfEmptyRepository(),
+    Future<Map<String, DiveWaterTypes>> Function(List<String> diveIds)?
+    readWaterTypes,
+  }) : _readWaterTypes = readWaterTypes ?? readDiveWaterTypesFor,
+       _fill = fill ?? DiveFillIfEmptyRepository(),
        _centers = centers ?? DiveCenterRepository(),
        _dives = dives ?? DiveRepository(),
        _species = species ?? SpeciesRepository();
@@ -33,9 +36,24 @@ class SuuntoJournalWriter {
   static final _log = LoggerService.forClass(SuuntoJournalWriter);
 
   final DiveFillIfEmptyRepository _fill;
+
+  /// Reads a dive's water type, to pick its visibility scale (issue #5212).
+  final Future<Map<String, DiveWaterTypes>> Function(List<String> diveIds)
+  _readWaterTypes;
   final DiveCenterRepository _centers;
   final DiveRepository _dives;
   final SpeciesRepository _species;
+
+  /// [diveId]'s water type, or null (the salt scale) when it cannot be
+  /// read: the band still lands, as it did before the scale was split.
+  Future<WaterType?> _effectiveWaterType(String diveId) async {
+    try {
+      return (await _readWaterTypes([diveId]))[diveId]?.effective;
+    } catch (e) {
+      _log.warning('Could not read the water type of $diveId: $e');
+      return null;
+    }
+  }
 
   /// Writes [parsed]'s journal onto [diveId] for [diverId]. A visibility
   /// band becomes that band's metres on the diver's scale for the dive's
@@ -71,8 +89,7 @@ class SuuntoJournalWriter {
     };
     if (band != null) {
       await _try('visibility', diveId, () async {
-        final water = await readDiveWaterTypesFor([diveId]);
-        final scale = scales.forWaterType(water[diveId]?.effective);
+        final scale = scales.forWaterType(await _effectiveWaterType(diveId));
         await _fill.fillVisibilityRangeIfEmpty(diveId, scale.rangeFor(band));
       });
     }
