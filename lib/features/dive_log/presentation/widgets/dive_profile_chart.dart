@@ -424,12 +424,20 @@ class DiveProfileChart extends ConsumerStatefulWidget {
   /// Gas switches for coloring profile segments by active gas
   final List<GasSwitchWithTank>? gasSwitches;
 
-  /// Tanks for determining initial gas color (before first switch)
+  /// Tanks for determining initial gas color (before first switch), and the
+  /// cylinder that gets the starting switch marker (see
+  /// [markStartingCylinder]).
   final List<DiveTank>? tanks;
 
   /// Whether the dive is on a rebreather, which starts on its diluent: the
   /// switch marker for the starting cylinder names that cylinder (#5500).
   final bool onLoop;
+
+  /// Whether the cylinder the dive starts on gets a switch marker at the
+  /// first sample when no switch names it (#5500). Off where [gasSwitches]
+  /// is not the dive's whole list, such as the switch time picker, which
+  /// leaves out the row being picked.
+  final bool markStartingCylinder;
 
   /// Per-tank time-series pressure data (keyed by tank ID)
   /// Used for multi-tank pressure visualization
@@ -932,6 +940,7 @@ class DiveProfileChart extends ConsumerStatefulWidget {
     this.gasSwitches,
     this.tanks,
     this.onLoop = false,
+    this.markStartingCylinder = true,
     this.tankPressures,
     this.estimatedTankIds,
     this.tankSourceColors,
@@ -4243,6 +4252,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       identityHashCode(widget.gasSwitches),
       identityHashCode(widget.tanks),
       widget.onLoop,
+      widget.markStartingCylinder,
       identityHashCode(widget.tankPressures),
       identityHashCode(widget.tankSourceColors),
       widget.emphasizedTankId,
@@ -6965,7 +6975,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _showTankPressure,
     _findDepthAtTimestamp,
     ringColor: ringColor,
-    tanks: widget.tanks,
+    tanks: widget.markStartingCylinder ? widget.tanks : null,
     diveStart: widget.profile.firstOrNull?.timestamp ?? 0,
     onLoop: widget.onLoop,
   );

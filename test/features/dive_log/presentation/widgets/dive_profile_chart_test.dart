@@ -22,6 +22,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_l
 import 'package:submersion/features/dive_log/presentation/widgets/o2_cell_readout.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_switch_dot_painter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_timeline_strip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/photo_marker_layout.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/ascent_rate_bar_overlay.dart';
@@ -194,6 +196,8 @@ Widget _buildChart({
   int? playbackTimestamp,
   int? highlightedTimestamp,
   List<PhotoChartMarker>? photoMarkers,
+  bool onLoop = false,
+  bool markStartingCylinder = true,
 }) {
   return ProviderScope(
     overrides: [
@@ -208,6 +212,8 @@ Widget _buildChart({
           height: 300,
           child: DiveProfileChart(
             profile: profile ?? _makeProfile(),
+            onLoop: onLoop,
+            markStartingCylinder: markStartingCylinder,
             overlays: overlays,
             activeComputerId: activeComputerId,
             computerNames: computerNames,
@@ -2358,56 +2364,96 @@ void main() {
       expect(markerCount(), 1);
     });
 
-    testWidgets(
-      'marks the cylinder a sidemount dive starts on at the first sample',
-      (tester) async {
-        // Issue #5500: two Air cylinders, switches only after the start.
-        final profile = makeRichProfile();
-        const right = DiveTank(id: 'right', role: TankRole.sidemountRight);
-        const left = DiveTank(
-          id: 'left',
-          role: TankRole.sidemountLeft,
-          order: 1,
-        );
-        GasSwitchWithTank switchTo(String tankId, int timestamp) =>
-            GasSwitchWithTank(
-              gasSwitch: GasSwitch(
-                id: 'gs-$tankId-$timestamp',
-                diveId: 'dive-1',
-                timestamp: timestamp,
-                tankId: tankId,
-                createdAt: DateTime(2026, 1, 1),
-              ),
-              tankName: tankId,
-              gasMix: 'Air',
-              o2Fraction: 0.21,
-            );
+    group('starting cylinder marker (#5500)', () {
+      const right = DiveTank(id: 'right', role: TankRole.sidemountRight);
+      const left = DiveTank(id: 'left', role: TankRole.sidemountLeft, order: 1);
+      GasSwitchWithTank switchTo(DiveTank tank, int timestamp) =>
+          GasSwitchWithTank(
+            gasSwitch: GasSwitch(
+              id: 'gs-${tank.id}-$timestamp',
+              diveId: 'dive-1',
+              timestamp: timestamp,
+              tankId: tank.id,
+              createdAt: DateTime(2026, 1, 1),
+            ),
+            tankName: tank.id,
+            gasMix: tank.gasMix.name,
+            o2Fraction: tank.gasMix.o2 / 100,
+            heFraction: tank.gasMix.he / 100,
+          );
+      List<LineChartBarData> markerBars(WidgetTester tester) => tester
+          .widget<LineChart>(find.byType(LineChart).first)
+          .data
+          .lineBarsData
+          .where(
+            (b) =>
+                b.color == Colors.transparent &&
+                b.barWidth == 0 &&
+                b.spots.length == 1 &&
+                b.dotData.show,
+          )
+          .toList();
 
+      testWidgets('marks the cylinder a sidemount dive starts on', (
+        tester,
+      ) async {
+        // Two Air cylinders, switches only after the start.
+        final profile = makeRichProfile();
         await tester.pumpWidget(
           _buildChart(
             profile: profile,
             tanks: const [right, left],
-            gasSwitches: [switchTo('left', 120), switchTo('right', 210)],
+            gasSwitches: [switchTo(left, 120), switchTo(right, 210)],
           ),
         );
         await tester.pumpAndSettle();
 
-        final markerTimes = tester
-            .widget<LineChart>(find.byType(LineChart).first)
-            .data
-            .lineBarsData
-            .where(
-              (b) =>
-                  b.color == Colors.transparent &&
-                  b.barWidth == 0 &&
-                  b.spots.length == 1 &&
-                  b.dotData.show,
-            )
-            .map((b) => b.spots.single.x)
-            .toList();
-        expect(markerTimes, [profile.first.timestamp.toDouble(), 120, 210]);
-      },
-    );
+        expect(markerBars(tester).map((b) => b.spots.single.x), [
+          profile.first.timestamp.toDouble(),
+          120,
+          210,
+        ]);
+      });
+
+      testWidgets('leaves the start unmarked when told to', (tester) async {
+        await tester.pumpWidget(
+          _buildChart(
+            profile: makeRichProfile(),
+            tanks: const [right, left],
+            gasSwitches: [switchTo(left, 120), switchTo(right, 210)],
+            markStartingCylinder: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(markerBars(tester).map((b) => b.spots.single.x), [120, 210]);
+      });
+
+      testWidgets('starts a rebreather dive on its diluent', (tester) async {
+        const bailout = DiveTank(id: 'bailout', role: TankRole.bailout);
+        const diluent = DiveTank(
+          id: 'dil',
+          gasMix: GasMix(o2: 18, he: 45),
+          role: TankRole.diluent,
+          order: 1,
+        );
+        await tester.pumpWidget(
+          _buildChart(
+            profile: makeRichProfile(),
+            tanks: const [bailout, diluent],
+            gasSwitches: [switchTo(bailout, 210)],
+            onLoop: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final start = markerBars(tester).first;
+        final painter =
+            start.dotData.getDotPainter(start.spots.single, 0, start, 0)
+                as GasSwitchDotPainter;
+        expect(painter.gasColor, GasColors.trimix);
+      });
+    });
 
     testWidgets('renders with playback timestamp cursor', (tester) async {
       final profile = makeRichProfile();

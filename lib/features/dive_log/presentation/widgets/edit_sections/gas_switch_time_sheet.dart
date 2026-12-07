@@ -115,6 +115,9 @@ class _GasSwitchTimeSheetState extends State<_GasSwitchTimeSheet> {
                 tankPressures: widget.tankPressures,
                 emphasizedTankId: widget.tankId,
                 gasSwitches: widget.gasSwitches,
+                // The other rows only: a start marker worked out from them
+                // could name a cylinder the picked row contradicts.
+                markStartingCylinder: false,
                 highlightedTimestamp: _seconds,
                 onTimeChosen: _setTime,
               ),
