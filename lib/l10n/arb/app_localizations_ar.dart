@@ -65488,6 +65488,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_tanks_o2 => 'الأكسجين';
 
   @override
+  String get query_tanks_role => 'الدور';
+
+  @override
   String get query_tanks_startPressure => 'ضغط البداية';
 
   @override
@@ -73108,4 +73111,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveSites_diveTypesNoneFromSite => 'لا أنواع غوص من هذا الموقع';
+
+  @override
+  String get cylinderConfigs_transmitter => 'جهاز إرسال';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'لا شيء';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'التنزيلات التي تبلغ عن أجهزة الإرسال الخاصة بهذا الإعداد تمامًا تمنح أسطوانة جهاز الإرسال هذا دورها وتسميتها وحجمها.';
+
+  @override
+  String get transmitters_onConfiguration => 'معدّ عبر إعدادات الأسطوانات';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'اختر إعداد الأسطوانات';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.';
 }

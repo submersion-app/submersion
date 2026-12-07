@@ -18849,6 +18849,7 @@
   "query_tanks_he": "Helium",
   "query_tanks_name": "Name",
   "query_tanks_o2": "Sauerstoff",
+  "query_tanks_role": "Rolle",
   "query_tanks_startPressure": "Anfangsdruck",
   "query_tanks_volume": "Volumen",
   "query_trips_diveCount": "Anzahl Tauchgänge",
@@ -20794,5 +20795,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "Keine aus den Tauchplatztypen",
   "diveSites_diveTypesChooseForSite": "Für diesen Tauchplatz wählen",
   "diveSites_diveTypesUseDefaults": "Vorgaben der Tauchplatztypen verwenden",
-  "diveSites_diveTypesNoneFromSite": "Keine Tauchgangsarten von diesem Tauchplatz"
+  "diveSites_diveTypesNoneFromSite": "Keine Tauchgangsarten von diesem Tauchplatz",
+  "cylinderConfigs_transmitter": "Sender",
+  "cylinderConfigs_transmitterNone": "Keiner",
+  "cylinderConfigs_transmitterHelp": "Downloads, die genau die Sender dieser Konfiguration melden, geben der Flasche dieses Senders ihre Rolle, Bezeichnung und Größe.",
+  "transmitters_onConfiguration": "Über Flaschenkonfigurationen eingerichtet",
+  "transmitters_field_onConfiguration": "Dieser Sender sitzt auf Flaschen in deinen Konfigurationen. Downloads richten ihn nach der Konfiguration ein, zu der der Tauchgang passt, nicht nach den Angaben unten.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Flaschenkonfiguration wählen",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden."
 }

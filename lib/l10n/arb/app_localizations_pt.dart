@@ -64478,6 +64478,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get query_tanks_o2 => 'Oxigênio';
 
   @override
+  String get query_tanks_role => 'Função';
+
+  @override
   String get query_tanks_startPressure => 'Pressão inicial';
 
   @override
@@ -71903,4 +71906,30 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Nenhum tipo de mergulho deste local';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmissor';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nenhum';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'As transferências que indicam exatamente os transmissores desta configuração dão ao cilindro deste transmissor a sua função, etiqueta e tamanho.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configurado pelas configurações de cilindros';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Este transmissor está em cilindros das suas configurações. As transferências configuram-no a partir da configuração que corresponde ao mergulho, e não a partir dos dados abaixo.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Escolha uma configuração de cilindros';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração.';
 }

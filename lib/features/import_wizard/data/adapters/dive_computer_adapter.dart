@@ -947,6 +947,7 @@ class DiveComputerAdapter
     final fillOutcomes = <PlannedDiveFillOutcome>[];
     final filledDives = <DownloadedDive>{};
     var filledNameRoleDives = 0;
+    final filledPlannedIds = <String>[];
     final processedDives = <DownloadedDive>[];
     // Dives this run actually wrote (new, consolidated, kept standalone or
     // source-replaced); skipped duplicates never count toward a notice.
@@ -987,6 +988,14 @@ class DiveComputerAdapter
             fillOutcomes.add(outcome);
             filled++;
             filledDives.add(dive);
+            filledPlannedIds.add(plannedId);
+            // A fill skips the import service's registry step (issue
+            // #5323): the dive is checked against the configurations here.
+            await _importService.noteConfigurationFit(
+              dive,
+              computerId: comp.id,
+              diverId: targetDiverId.isEmpty ? null : targetDiverId,
+            );
             if (outcome.nameDerivedRoleTanks > 0) filledNameRoleDives++;
             importedDiveIds.add(plannedId);
             writtenDives.add(dive);
@@ -1106,7 +1115,17 @@ class DiveComputerAdapter
 
     final unmatched = _importService.unmatchedTransmitterSerials;
     final needingSetup = await _registerTransmitters(unmatched, writtenDives);
+    // The transmitter setup a fill skipped: each set-up transmitter, and
+    // each placed one from the configuration its dive fits (issue #5323),
+    // fill-only, as on a file import.
+    await applyTransmitterSetupToDives(
+      filledPlannedIds,
+      repository: _transmitters,
+    );
     final needsSetupDives = _divesCarrying(needingSetup, writtenDives);
+    final noConfigurationDives = _importService.countFittingNoConfiguration(
+      writtenDives,
+    );
     // A fill skips the import service, so its own outcome says whether it
     // kept a role read off a transmitter's name.
     final nameRoleDives =
@@ -1152,6 +1171,11 @@ class DiveComputerAdapter
           ImportNotice(
             kind: ImportNoticeKind.transmitterNameRoles,
             count: nameRoleDives,
+          ),
+        if (noConfigurationDives > 0)
+          ImportNotice(
+            kind: ImportNoticeKind.noConfigurationFits,
+            count: noConfigurationDives,
           ),
         ?numberConflict,
       ],

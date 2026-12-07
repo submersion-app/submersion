@@ -18685,6 +18685,7 @@
   "query_tanks_he": "Elio",
   "query_tanks_name": "Nome",
   "query_tanks_o2": "Ossigeno",
+  "query_tanks_role": "Ruolo",
   "query_tanks_startPressure": "Pressione iniziale",
   "query_tanks_volume": "Volume",
   "query_trips_diveCount": "Numero di immersioni",
@@ -20669,5 +20670,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "Nessuno dai tipi di sito",
   "diveSites_diveTypesChooseForSite": "Scegli per questo sito",
   "diveSites_diveTypesUseDefaults": "Usa i predefiniti dei tipi di sito",
-  "diveSites_diveTypesNoneFromSite": "Nessun tipo di immersione da questo sito"
+  "diveSites_diveTypesNoneFromSite": "Nessun tipo di immersione da questo sito",
+  "cylinderConfigs_transmitter": "Trasmettitore",
+  "cylinderConfigs_transmitterNone": "Nessuno",
+  "cylinderConfigs_transmitterHelp": "I download che riportano esattamente i trasmettitori di questa configurazione danno alla bombola di questo trasmettitore il suo ruolo, l'etichetta e la dimensione.",
+  "transmitters_onConfiguration": "Impostato dalle configurazioni bombole",
+  "transmitters_field_onConfiguration": "Questo trasmettitore è su bombole delle tue configurazioni. I download lo impostano dalla configurazione adatta all'immersione, non dalle impostazioni qui sotto.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Scegli una configurazione delle bombole",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un'immersione e usa Applica configurazione."
 }

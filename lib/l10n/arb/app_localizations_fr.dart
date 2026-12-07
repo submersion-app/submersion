@@ -64621,6 +64621,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_tanks_o2 => 'Oxygène';
 
   @override
+  String get query_tanks_role => 'Rôle';
+
+  @override
   String get query_tanks_startPressure => 'Pression de départ';
 
   @override
@@ -72071,4 +72074,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Aucun type de plongée pour ce site';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Émetteur';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Aucun';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Les téléchargements qui signalent exactement les émetteurs de cette configuration donnent au bloc de cet émetteur son rôle, son libellé et sa taille.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configuré par les configurations de blocs';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Cet émetteur est sur des blocs de vos configurations. Les téléchargements le configurent d\'après la configuration qui correspond à la plongée, et non d\'après les réglages ci-dessous.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Choisissez une configuration de blocs';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
 }

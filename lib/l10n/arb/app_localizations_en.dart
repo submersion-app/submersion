@@ -63515,6 +63515,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_tanks_o2 => 'Oxygen';
 
   @override
+  String get query_tanks_role => 'Role';
+
+  @override
   String get query_tanks_startPressure => 'Start pressure';
 
   @override
@@ -70846,4 +70849,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_diveTypesNoneFromSite => 'No dive types from this site';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmitter';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'None';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'When a download reports exactly this configuration\'s transmitters, the cylinder this transmitter reported takes this one\'s role, label and size.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Set up by cylinder configurations';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Pick a cylinder configuration';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.';
 }

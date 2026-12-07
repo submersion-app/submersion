@@ -63153,6 +63153,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_tanks_o2 => 'חמצן';
 
   @override
+  String get query_tanks_role => 'תפקיד';
+
+  @override
   String get query_tanks_startPressure => 'לחץ התחלתי';
 
   @override
@@ -70464,4 +70467,29 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveSites_diveTypesNoneFromSite => 'אין סוגי צלילה מאתר זה';
+
+  @override
+  String get cylinderConfigs_transmitter => 'משדר';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'ללא';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'הורדות שמדווחות בדיוק על המשדרים של תצורה זו נותנות לבלון של משדר זה את התפקיד, התווית והגודל שלו.';
+
+  @override
+  String get transmitters_onConfiguration => 'מוגדר דרך תצורות בלונים';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'משדר זה נמצא על בלונים בתצורות שלך. הורדות מגדירות אותו לפי התצורה שמתאימה לצלילה, ולא לפי ההגדרות שלמטה.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'בחר תצורת בלונים';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה.';
 }

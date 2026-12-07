@@ -64102,6 +64102,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_tanks_o2 => 'Zuurstof';
 
   @override
+  String get query_tanks_role => 'Rol';
+
+  @override
   String get query_tanks_startPressure => 'Begindruk';
 
   @override
@@ -71507,4 +71510,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveSites_diveTypesNoneFromSite => 'Geen duiktypen van deze stek';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Zender';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Geen';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Downloads die precies de zenders van deze configuratie melden, geven de fles van deze zender zijn rol, label en grootte.';
+
+  @override
+  String get transmitters_onConfiguration => 'Ingesteld via flesconfiguraties';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Deze zender zit op flessen in je configuraties. Downloads stellen hem in volgens de configuratie die bij de duik past, niet volgens de instellingen hieronder.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Kies een flesconfiguratie';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
 }

@@ -31,6 +31,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 import 'package:submersion/features/trips/domain/services/trip_cylinder_tank_link.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -139,6 +141,28 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
     ]);
   }
 
+  /// The canonical serials of each transmitter [config]'s cylinders name,
+  /// or none when they name none or the registry cannot be read.
+  Future<Map<String, Set<String>>> _transmitterSerials(
+    CylinderConfig config,
+  ) async {
+    if (config.items.every((i) => i.transmitterEquipmentId == null)) {
+      return const {};
+    }
+    try {
+      return Transmitter.serialsByItem(
+        await ref.read(transmittersProvider.future),
+      );
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Reading the transmitters failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const {};
+    }
+  }
+
   /// A saved configuration merged into the cylinders, as the form does
   /// (`_applyCylinderConfig`): what it would overwrite is asked first.
   Future<void> _applyConfig(CylinderConfig config) async {
@@ -146,11 +170,16 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
     final l10n = context.l10n;
     final units = ref.read(unitFormatterProvider);
     const adapter = DiveTankConfigAdapter();
+    // Each cylinder that names a transmitter claims the tank it reported
+    // (issue #5323). Awaited: nothing may have loaded the registry yet.
+    final transmitterSerials = await _transmitterSerials(config);
+    if (!mounted || _session.isDisposed || _session.isFrozen) return;
     final tanks = _session.valueOf(diveTanksField);
     var result = adapter.apply(
       tanks: tanks,
       items: config.items,
       newId: (_) => newSittingTankId(),
+      transmitterSerials: transmitterSerials,
     );
     if (result.overwrites.isNotEmpty) {
       final confirmed = await confirmCylinderOverwrites(
@@ -169,6 +198,7 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         items: config.items,
         newId: (_) => newSittingTankId(),
         overwrite: true,
+        transmitterSerials: transmitterSerials,
       );
     }
     if (_session.isDisposed || _session.isFrozen) return;

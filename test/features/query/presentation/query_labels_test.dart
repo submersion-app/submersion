@@ -107,6 +107,29 @@ void main() {
     );
   });
 
+  testWidgets("a cylinder's role labels with its translated name (#5495)", (
+    tester,
+  ) async {
+    late AppQueryLabels labels;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) {
+            labels = AppQueryLabels(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final role = appQueryRegistry.entityFor(QuerySubject.tanks).field('role')!;
+    expect(labels.field(role), 'Role');
+    expect(labels.enumValue(role, 'backGas'), 'Back Gas');
+    expect(labels.enumValue(role, 'sidemountLeft'), 'Sidemount Left');
+    // A newer app's role keeps its stored name, never "Back Gas".
+    expect(labels.enumValue(role, 'futureRole'), 'futureRole');
+  });
+
   testWidgets('a custom agency or level labels with its name (issue #690)', (
     tester,
   ) async {

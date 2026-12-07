@@ -18685,6 +18685,7 @@
   "query_tanks_he": "Helium",
   "query_tanks_name": "Naam",
   "query_tanks_o2": "Zuurstof",
+  "query_tanks_role": "Rol",
   "query_tanks_startPressure": "Begindruk",
   "query_tanks_volume": "Volume",
   "query_trips_diveCount": "Aantal duiken",
@@ -20669,5 +20670,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "Geen uit de stektypen",
   "diveSites_diveTypesChooseForSite": "Kiezen voor deze stek",
   "diveSites_diveTypesUseDefaults": "Standaard van de stektypen gebruiken",
-  "diveSites_diveTypesNoneFromSite": "Geen duiktypen van deze stek"
+  "diveSites_diveTypesNoneFromSite": "Geen duiktypen van deze stek",
+  "cylinderConfigs_transmitter": "Zender",
+  "cylinderConfigs_transmitterNone": "Geen",
+  "cylinderConfigs_transmitterHelp": "Downloads die precies de zenders van deze configuratie melden, geven de fles van deze zender zijn rol, label en grootte.",
+  "transmitters_onConfiguration": "Ingesteld via flesconfiguraties",
+  "transmitters_field_onConfiguration": "Deze zender zit op flessen in je configuraties. Downloads stellen hem in volgens de configuratie die bij de duik past, niet volgens de instellingen hieronder.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Kies een flesconfiguratie",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen."
 }

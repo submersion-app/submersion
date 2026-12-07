@@ -18685,6 +18685,7 @@
   "query_tanks_he": "الهيليوم",
   "query_tanks_name": "الاسم",
   "query_tanks_o2": "الأكسجين",
+  "query_tanks_role": "الدور",
   "query_tanks_startPressure": "ضغط البداية",
   "query_tanks_volume": "الحجم",
   "query_trips_diveCount": "عدد الغطسات",
@@ -20669,5 +20670,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "لا شيء من أنواع الموقع",
   "diveSites_diveTypesChooseForSite": "اختر لهذا الموقع",
   "diveSites_diveTypesUseDefaults": "استخدم إعدادات أنواع الموقع",
-  "diveSites_diveTypesNoneFromSite": "لا أنواع غوص من هذا الموقع"
+  "diveSites_diveTypesNoneFromSite": "لا أنواع غوص من هذا الموقع",
+  "cylinderConfigs_transmitter": "جهاز إرسال",
+  "cylinderConfigs_transmitterNone": "لا شيء",
+  "cylinderConfigs_transmitterHelp": "التنزيلات التي تبلغ عن أجهزة الإرسال الخاصة بهذا الإعداد تمامًا تمنح أسطوانة جهاز الإرسال هذا دورها وتسميتها وحجمها.",
+  "transmitters_onConfiguration": "معدّ عبر إعدادات الأسطوانات",
+  "transmitters_field_onConfiguration": "جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "اختر إعداد الأسطوانات",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد."
 }

@@ -18840,6 +18840,7 @@
   "query_tanks_he": "ヘリウム",
   "query_tanks_name": "名前",
   "query_tanks_o2": "酸素",
+  "query_tanks_role": "役割",
   "query_tanks_startPressure": "開始圧",
   "query_tanks_volume": "容量",
   "query_trips_diveCount": "ダイブ本数",
@@ -20668,5 +20669,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "サイトタイプからはなし",
   "diveSites_diveTypesChooseForSite": "このサイト用に選ぶ",
   "diveSites_diveTypesUseDefaults": "サイトタイプの既定を使う",
-  "diveSites_diveTypesNoneFromSite": "このサイトからはダイビングタイプなし"
+  "diveSites_diveTypesNoneFromSite": "このサイトからはダイビングタイプなし",
+  "cylinderConfigs_transmitter": "トランスミッター",
+  "cylinderConfigs_transmitterNone": "なし",
+  "cylinderConfigs_transmitterHelp": "この構成のトランスミッターとまったく同じものを記録したダウンロードでは、このトランスミッターのタンクにこのタンクの役割、ラベル、サイズが設定されます。",
+  "transmitters_onConfiguration": "タンク構成で設定",
+  "transmitters_field_onConfiguration": "このトランスミッターは構成のタンクに割り当てられています。ダウンロードでは、下の設定ではなく、ダイビングに合う構成から設定されます。",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "タンク構成を選んでください",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。"
 }

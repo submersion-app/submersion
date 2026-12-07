@@ -26,7 +26,8 @@ class _StubPlatform implements LocalMediaPlatform {
   final Uint8List _bytes;
 
   @override
-  Future<Uint8List> readBookmarkBytes(Uint8List bookmarkBlob) async => _bytes;
+  Future<BookmarkedBytes> readBookmarkBytes(Uint8List bookmarkBlob) async =>
+      BookmarkedBytes(_bytes);
 
   @override
   Future<Uint8List> readUriBytes(String uri) async => _bytes;

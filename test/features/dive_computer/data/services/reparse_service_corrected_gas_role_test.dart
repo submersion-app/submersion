@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
-import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/database.dart'
+    hide CylinderConfig, CylinderConfigItem;
+import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config.dart';
+import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
 import 'package:submersion/features/dive_computer/data/services/transmitter_registry_matcher.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
@@ -218,5 +221,51 @@ void main() {
     expect(transmitter.o2Percent, 18.0);
     expect(transmitter.tankRole, 'deco');
     expect((await row('tank-1')).tankRole, 'deco');
+  });
+
+  test('a transmitter on configurations none of which fits the dive follows '
+      'the corrected gas (issue #5323)', () async {
+    // Placed on a single and on doubles alike, the dive ties, so neither
+    // set the stored role up: it is still the importer's O2 guess.
+    await storeOldImport();
+    final t0 = DateTime.utc(2026, 12, 1);
+    CylinderConfig config(String id, TankRole role) => CylinderConfig(
+      id: id,
+      name: id,
+      items: [
+        CylinderConfigItem(
+          id: '$id-1',
+          configId: id,
+          tankRole: role,
+          transmitterEquipmentId: 'gps',
+          createdAt: t0,
+          updatedAt: t0,
+        ),
+      ],
+      createdAt: t0,
+      updatedAt: t0,
+    );
+    final registry = TransmitterMatcher.fromEntries(
+      [
+        Transmitter(
+          id: 'e1',
+          transmitterSerial: '109623',
+          transmitterEquipmentId: 'gps',
+          label: 'GPS',
+          createdAt: t0,
+          updatedAt: t0,
+        ),
+      ],
+      configurations: [
+        config('singles', TankRole.backGas),
+        config('doubles', TankRole.twinSet),
+      ],
+    );
+
+    await reparse(registry: registry);
+
+    final transmitter = await row('tank-0');
+    expect(transmitter.o2Percent, 18.0);
+    expect(transmitter.tankRole, 'backGas');
   });
 }

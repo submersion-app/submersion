@@ -170,7 +170,9 @@ class _SectionCard extends ConsumerWidget {
               if (setup.equipmentId case final cylinderId?)
                 _CylinderRow(cylinderId: cylinderId),
               Text(
-                transmitterSpecLine(l10n, units, setup),
+                setup.onConfiguration
+                    ? l10n.transmitters_onConfiguration
+                    : transmitterSpecLine(l10n, units, setup),
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
@@ -188,8 +190,9 @@ class _SectionCard extends ConsumerWidget {
                     child: Text(l10n.transmitters_section_addKey),
                   ),
                   // On the item's page (issue #4527, phase 3), Apply
-                  // rewrites dives: a whole-record operation.
-                  if (setup.isSetUp)
+                  // rewrites dives: a whole-record operation. A transmitter
+                  // on configurations has no one setup to apply (#5323).
+                  if (setup.isSetUp && !setup.onConfiguration)
                     Builder(
                       builder: (context) {
                         final controller =

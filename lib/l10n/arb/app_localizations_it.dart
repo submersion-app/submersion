@@ -64508,6 +64508,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_tanks_o2 => 'Ossigeno';
 
   @override
+  String get query_tanks_role => 'Ruolo';
+
+  @override
   String get query_tanks_startPressure => 'Pressione iniziale';
 
   @override
@@ -71937,4 +71940,30 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Nessun tipo di immersione da questo sito';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Trasmettitore';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nessuno';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'I download che riportano esattamente i trasmettitori di questa configurazione danno alla bombola di questo trasmettitore il suo ruolo, l\'etichetta e la dimensione.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Impostato dalle configurazioni bombole';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Questo trasmettitore è su bombole delle tue configurazioni. I download lo impostano dalla configurazione adatta all\'immersione, non dalle impostazioni qui sotto.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Scegli una configurazione delle bombole';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un\'immersione e usa Applica configurazione.';
 }

@@ -33,14 +33,18 @@ extension _ReparseCylinders on ReparseService {
     final sampled = _sampledTankIndices(parsed);
     // As the re-parse writes it (issue #5484): the stand-in already carries
     // the real gas, so a hand-set gas is compared with what will be written.
+    final diveMode = DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode));
     final parsedTanks = applySidemountStandIn(
       applyTransmitterRegistry(
         resolved.map(DiveParser.tankDataFrom).toList(),
         await _loadMatcher(),
         computerId: computerId,
+        // A rebreather dive's configuration fits only a rebreather dive
+        // (issue #5323), as the re-parse itself applies it.
+        diveMode: diveMode,
       ),
       await _standInSettingOf(computerId),
-      mode: DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode)),
+      mode: diveMode,
       sampled: sampled,
     );
     final matches = pairReparsedTanks(

@@ -64550,6 +64550,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_tanks_o2 => 'Oxígeno';
 
   @override
+  String get query_tanks_role => 'Función';
+
+  @override
   String get query_tanks_startPressure => 'Presión inicial';
 
   @override
@@ -71971,4 +71974,30 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Ningún tipo de inmersión de este sitio';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmisor';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Ninguno';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Las descargas que informan exactamente de los transmisores de esta configuración dan a la botella de este transmisor su rol, etiqueta y tamaño.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configurado por configuraciones de botellas';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Este transmisor está en botellas de tus configuraciones. Las descargas lo configuran según la configuración que encaja con la inmersión, no según los datos de abajo.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Elige una configuración de botellas';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que ninguna configuración preparó sus botellas. Abre las botellas de una inmersión y usa Aplicar configuración.';
 }

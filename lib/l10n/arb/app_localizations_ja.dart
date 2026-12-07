@@ -61828,6 +61828,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_tanks_o2 => '酸素';
 
   @override
+  String get query_tanks_role => '役割';
+
+  @override
   String get query_tanks_startPressure => '開始圧';
 
   @override
@@ -68957,4 +68960,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_diveTypesNoneFromSite => 'このサイトからはダイビングタイプなし';
+
+  @override
+  String get cylinderConfigs_transmitter => 'トランスミッター';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'なし';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'この構成のトランスミッターとまったく同じものを記録したダウンロードでは、このトランスミッターのタンクにこのタンクの役割、ラベル、サイズが設定されます。';
+
+  @override
+  String get transmitters_onConfiguration => 'タンク構成で設定';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'このトランスミッターは構成のタンクに割り当てられています。ダウンロードでは、下の設定ではなく、ダイビングに合う構成から設定されます。';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'タンク構成を選んでください';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。';
 }
