@@ -4348,6 +4348,7 @@
   "diveSites_bulkEdit_none": "لا شيء",
   "diveSites_bulkEdit_skipped": "{count, plural, zero{لا توجد مواقع مكتبة يتعذر عليك تعديلها} one{سيتم تخطي موقع مكتبة واحد لا يمكنك تعديله} two{سيتم تخطي موقعي مكتبة لا يمكنك تعديلهما} few{سيتم تخطي {count} مواقع مكتبة لا يمكنك تعديلها} many{سيتم تخطي {count} موقعًا من مواقع المكتبة لا يمكنك تعديلها} other{سيتم تخطي {count} موقع مكتبة لا يمكنك تعديلها}}",
   "diveSites_bulkEdit_allSkipped": "لا يمكن تعديل أي من هذه المواقع هنا: فهي تنتمي إلى مكتبة مواقع مشتركة يمكنك قراءتها فقط.",
+  "diveSites_bulkEdit_allGone": "لم تعد أي من المواقع المحددة موجودة.",
   "diveSites_bulkEdit_nothingToSave": "فعّل حقلًا لتغييره في كل المواقع.",
   "diveSites_bulkEdit_confirmTitle": "تطبيق التغييرات؟",
   "diveSites_bulkEdit_confirmApply": "تطبيق",

@@ -8308,6 +8308,8 @@
   "diveSites_bulkEdit_none": "None",
   "diveSites_bulkEdit_skipped": "{count, plural, one{{count} library site you can't edit is skipped} other{{count} library sites you can't edit are skipped}}",
   "diveSites_bulkEdit_allSkipped": "None of these sites can be edited here: they belong to a shared site library you can only read.",
+  "diveSites_bulkEdit_allGone": "None of the selected sites exist any more.",
+  "@diveSites_bulkEdit_allGone": {"description": "Bulk site edit page body when every selected site was deleted before the page loaded, so there is nothing to edit"},
   "diveSites_bulkEdit_nothingToSave": "Turn on a field to change it on every site.",
   "diveSites_bulkEdit_confirmTitle": "Apply changes?",
   "diveSites_bulkEdit_confirmApply": "Apply",

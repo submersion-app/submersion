@@ -13649,6 +13649,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuno di questi siti può essere modificato qui: appartengono a una libreria di siti condivisa che puoi solo leggere.';
 
   @override
+  String get diveSites_bulkEdit_allGone =>
+      'Nessuno dei siti selezionati esiste più.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'Attiva un campo per modificarlo su tutti i siti.';
 

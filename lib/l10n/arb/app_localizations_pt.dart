@@ -13646,6 +13646,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum destes pontos pode ser editado aqui: eles pertencem a uma biblioteca de pontos compartilhada que você só pode ler.';
 
   @override
+  String get diveSites_bulkEdit_allGone =>
+      'Nenhum dos pontos selecionados existe mais.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'Ative um campo para alterá-lo em todos os pontos.';
 

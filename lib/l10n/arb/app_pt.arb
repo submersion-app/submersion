@@ -4348,6 +4348,7 @@
   "diveSites_bulkEdit_none": "Nenhum",
   "diveSites_bulkEdit_skipped": "{count, plural, one{{count} ponto de biblioteca que você não pode editar será ignorado} other{{count} pontos de biblioteca que você não pode editar serão ignorados}}",
   "diveSites_bulkEdit_allSkipped": "Nenhum destes pontos pode ser editado aqui: eles pertencem a uma biblioteca de pontos compartilhada que você só pode ler.",
+  "diveSites_bulkEdit_allGone": "Nenhum dos pontos selecionados existe mais.",
   "diveSites_bulkEdit_nothingToSave": "Ative um campo para alterá-lo em todos os pontos.",
   "diveSites_bulkEdit_confirmTitle": "Aplicar as alterações?",
   "diveSites_bulkEdit_confirmApply": "Aplicar",

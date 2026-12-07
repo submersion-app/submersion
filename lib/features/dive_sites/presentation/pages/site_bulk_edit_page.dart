@@ -227,8 +227,12 @@ class _SiteBulkEditPageState extends ConsumerState<SiteBulkEditPage> {
             body: switch ((loaded, failed)) {
               (false, _) => const Center(child: CircularProgressIndicator()),
               (_, true) => _message(l10n.diveSites_bulkEdit_loadFailed),
+              // Nothing skipped means every selected site was deleted
+              // since it was picked, not that a library holds them.
               _ when _editable.isEmpty => _message(
-                l10n.diveSites_bulkEdit_allSkipped,
+                _skipped == 0
+                    ? l10n.diveSites_bulkEdit_allGone
+                    : l10n.diveSites_bulkEdit_allSkipped,
               ),
               _ => _form(),
             },

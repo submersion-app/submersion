@@ -13902,6 +13902,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن تعديل أي من هذه المواقع هنا: فهي تنتمي إلى مكتبة مواقع مشتركة يمكنك قراءتها فقط.';
 
   @override
+  String get diveSites_bulkEdit_allGone =>
+      'لم تعد أي من المواقع المحددة موجودة.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'فعّل حقلًا لتغييره في كل المواقع.';
 

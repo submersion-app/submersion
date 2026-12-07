@@ -4348,6 +4348,7 @@
   "diveSites_bulkEdit_none": "Geen",
   "diveSites_bulkEdit_skipped": "{count, plural, one{{count} bibliotheekstek die je niet mag bewerken wordt overgeslagen} other{{count} bibliotheekstekken die je niet mag bewerken worden overgeslagen}}",
   "diveSites_bulkEdit_allSkipped": "Geen van deze stekken kan hier worden bewerkt: ze horen bij een gedeelde stekbibliotheek die je alleen mag lezen.",
+  "diveSites_bulkEdit_allGone": "Geen van de geselecteerde stekken bestaat nog.",
   "diveSites_bulkEdit_nothingToSave": "Zet een veld aan om het op elke stek te wijzigen.",
   "diveSites_bulkEdit_confirmTitle": "Wijzigingen toepassen?",
   "diveSites_bulkEdit_confirmApply": "Toepassen",

@@ -13639,6 +13639,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keiner dieser Tauchplätze kann hier bearbeitet werden, denn sie gehören zu einer geteilten Tauchplatzbibliothek, die du nur lesen darfst.';
 
   @override
+  String get diveSites_bulkEdit_allGone =>
+      'Keiner der ausgewählten Tauchplätze existiert noch.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'Aktiviere ein Feld, um es auf allen Tauchplätzen zu ändern.';
 

@@ -13563,6 +13563,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen van deze stekken kan hier worden bewerkt: ze horen bij een gedeelde stekbibliotheek die je alleen mag lezen.';
 
   @override
+  String get diveSites_bulkEdit_allGone =>
+      'Geen van de geselecteerde stekken bestaat nog.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'Zet een veld aan om het op elke stek te wijzigen.';
 

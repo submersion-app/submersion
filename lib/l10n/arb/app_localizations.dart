@@ -21371,6 +21371,12 @@ abstract class AppLocalizations {
   /// **'None of these sites can be edited here: they belong to a shared site library you can only read.'**
   String get diveSites_bulkEdit_allSkipped;
 
+  /// Bulk site edit page body when every selected site was deleted before the page loaded, so there is nothing to edit
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected sites exist any more.'**
+  String get diveSites_bulkEdit_allGone;
+
   /// No description provided for @diveSites_bulkEdit_nothingToSave.
   ///
   /// In en, this message translates to:

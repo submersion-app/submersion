@@ -4382,6 +4382,7 @@
   "diveSites_bulkEdit_none": "Keine",
   "diveSites_bulkEdit_skipped": "{count, plural, one{{count} Bibliotheks-Tauchplatz, den du nicht bearbeiten darfst, wird übersprungen} other{{count} Bibliotheks-Tauchplätze, die du nicht bearbeiten darfst, werden übersprungen}}",
   "diveSites_bulkEdit_allSkipped": "Keiner dieser Tauchplätze kann hier bearbeitet werden, denn sie gehören zu einer geteilten Tauchplatzbibliothek, die du nur lesen darfst.",
+  "diveSites_bulkEdit_allGone": "Keiner der ausgewählten Tauchplätze existiert noch.",
   "diveSites_bulkEdit_nothingToSave": "Aktiviere ein Feld, um es auf allen Tauchplätzen zu ändern.",
   "diveSites_bulkEdit_confirmTitle": "Änderungen übernehmen?",
   "diveSites_bulkEdit_confirmApply": "Übernehmen",

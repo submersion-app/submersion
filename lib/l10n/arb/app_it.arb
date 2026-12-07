@@ -4067,6 +4067,7 @@
   "diveSites_bulkEdit_none": "Nessuno",
   "diveSites_bulkEdit_skipped": "{count, plural, one{{count} sito di libreria che non puoi modificare viene saltato} other{{count} siti di libreria che non puoi modificare vengono saltati}}",
   "diveSites_bulkEdit_allSkipped": "Nessuno di questi siti può essere modificato qui: appartengono a una libreria di siti condivisa che puoi solo leggere.",
+  "diveSites_bulkEdit_allGone": "Nessuno dei siti selezionati esiste più.",
   "diveSites_bulkEdit_nothingToSave": "Attiva un campo per modificarlo su tutti i siti.",
   "diveSites_bulkEdit_confirmTitle": "Applicare le modifiche?",
   "diveSites_bulkEdit_confirmApply": "Applica",

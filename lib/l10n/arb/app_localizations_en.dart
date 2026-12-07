@@ -13441,6 +13441,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'None of these sites can be edited here: they belong to a shared site library you can only read.';
 
   @override
+  String get diveSites_bulkEdit_allGone =>
+      'None of the selected sites exist any more.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'Turn on a field to change it on every site.';
 

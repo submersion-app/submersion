@@ -4067,6 +4067,7 @@
   "diveSites_bulkEdit_none": "Aucun",
   "diveSites_bulkEdit_skipped": "{count, plural, one{{count} site de bibliothèque non modifiable est ignoré} other{{count} sites de bibliothèque non modifiables sont ignorés}}",
   "diveSites_bulkEdit_allSkipped": "Aucun de ces sites ne peut être modifié ici : ils appartiennent à une bibliothèque de sites partagée en lecture seule pour vous.",
+  "diveSites_bulkEdit_allGone": "Aucun des sites sélectionnés n'existe encore.",
   "diveSites_bulkEdit_nothingToSave": "Activez un champ pour le modifier sur tous les sites.",
   "diveSites_bulkEdit_confirmTitle": "Appliquer les modifications ?",
   "diveSites_bulkEdit_confirmApply": "Appliquer",

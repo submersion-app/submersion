@@ -12960,6 +12960,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_bulkEdit_allSkipped => '这些潜水地点都无法在此编辑：它们属于你只能查看的共享地点库。';
 
   @override
+  String get diveSites_bulkEdit_allGone => '所选的潜水地点都已不存在。';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave => '打开某个字段即可在所有潜水地点上更改它。';
 
   @override

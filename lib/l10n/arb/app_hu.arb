@@ -4067,6 +4067,7 @@
   "diveSites_bulkEdit_none": "Nincs",
   "diveSites_bulkEdit_skipped": "{count, plural, one{{count} könyvtári helyszín kimarad, mert nem szerkesztheted} other{{count} könyvtári helyszín kimarad, mert nem szerkesztheted őket}}",
   "diveSites_bulkEdit_allSkipped": "Egyik helyszín sem szerkeszthető itt: egy megosztott helyszínkönyvtárhoz tartoznak, amelyet csak olvashatsz.",
+  "diveSites_bulkEdit_allGone": "A kijelölt helyszínek közül egyik sem létezik már.",
   "diveSites_bulkEdit_nothingToSave": "Kapcsolj be egy mezőt, hogy minden helyszínen módosítsd.",
   "diveSites_bulkEdit_confirmTitle": "Alkalmazod a módosításokat?",
   "diveSites_bulkEdit_confirmApply": "Alkalmazás",

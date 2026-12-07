@@ -4057,6 +4057,7 @@
   "diveSites_bulkEdit_none": "なし",
   "diveSites_bulkEdit_skipped": "{count, plural, other{編集できないライブラリのサイト{count}件はスキップされます}}",
   "diveSites_bulkEdit_allSkipped": "これらのサイトはここでは編集できません。閲覧のみ可能な共有サイトライブラリに属しています。",
+  "diveSites_bulkEdit_allGone": "選択したサイトはどれももう存在しません。",
   "diveSites_bulkEdit_nothingToSave": "項目をオンにすると、すべてのサイトで変更できます。",
   "diveSites_bulkEdit_confirmTitle": "変更を適用しますか？",
   "diveSites_bulkEdit_confirmApply": "適用",

@@ -13683,6 +13683,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun de ces sites ne peut être modifié ici : ils appartiennent à une bibliothèque de sites partagée en lecture seule pour vous.';
 
   @override
+  String get diveSites_bulkEdit_allGone =>
+      'Aucun des sites sélectionnés n\'existe encore.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'Activez un champ pour le modifier sur tous les sites.';
 

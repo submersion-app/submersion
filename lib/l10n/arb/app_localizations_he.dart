@@ -13353,6 +13353,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן לערוך כאן אף אחד מהאתרים האלה: הם שייכים לספריית אתרים משותפת שאפשר רק לקרוא בה.';
 
   @override
+  String get diveSites_bulkEdit_allGone => 'אף אחד מהאתרים שנבחרו כבר לא קיים.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'הפעילו שדה כדי לשנות אותו בכל האתרים.';
 

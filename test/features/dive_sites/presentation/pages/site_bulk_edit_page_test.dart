@@ -418,4 +418,15 @@ void main() {
     expect(tags['a'], hasLength(1));
     expect(tags['b'], tags['a']);
   });
+
+  testWidgets('a selection whose sites were all deleted says so, not that '
+      'they are read-only', (tester) async {
+    await pump(tester, ['gone1', 'gone2']);
+    expect(
+      find.text('None of the selected sites exist any more.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('shared site library'), findsNothing);
+    expect(find.byKey(const ValueKey('siteBulk_save')), findsNothing);
+  });
 }

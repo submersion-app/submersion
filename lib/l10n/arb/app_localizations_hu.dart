@@ -13612,6 +13612,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Egyik helyszín sem szerkeszthető itt: egy megosztott helyszínkönyvtárhoz tartoznak, amelyet csak olvashatsz.';
 
   @override
+  String get diveSites_bulkEdit_allGone =>
+      'A kijelölt helyszínek közül egyik sem létezik már.';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave =>
       'Kapcsolj be egy mezőt, hogy minden helyszínen módosítsd.';
 

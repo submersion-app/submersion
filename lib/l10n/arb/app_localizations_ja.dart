@@ -13132,6 +13132,9 @@ class AppLocalizationsJa extends AppLocalizations {
       'これらのサイトはここでは編集できません。閲覧のみ可能な共有サイトライブラリに属しています。';
 
   @override
+  String get diveSites_bulkEdit_allGone => '選択したサイトはどれももう存在しません。';
+
+  @override
   String get diveSites_bulkEdit_nothingToSave => '項目をオンにすると、すべてのサイトで変更できます。';
 
   @override

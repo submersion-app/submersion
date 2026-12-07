@@ -4067,6 +4067,7 @@
   "diveSites_bulkEdit_none": "ללא",
   "diveSites_bulkEdit_skipped": "{count, plural, one{אתר ספרייה אחד שאין לך הרשאה לערוך ידולג} other{{count} אתרי ספרייה שאין לך הרשאה לערוך ידולגו}}",
   "diveSites_bulkEdit_allSkipped": "לא ניתן לערוך כאן אף אחד מהאתרים האלה: הם שייכים לספריית אתרים משותפת שאפשר רק לקרוא בה.",
+  "diveSites_bulkEdit_allGone": "אף אחד מהאתרים שנבחרו כבר לא קיים.",
   "diveSites_bulkEdit_nothingToSave": "הפעילו שדה כדי לשנות אותו בכל האתרים.",
   "diveSites_bulkEdit_confirmTitle": "להחיל את השינויים?",
   "diveSites_bulkEdit_confirmApply": "החלה",
