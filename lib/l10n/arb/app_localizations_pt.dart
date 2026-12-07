@@ -40495,6 +40495,60 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveComputer_standIn_transmitter1Side => 'O transmissor 1 está';
 
   @override
+  String get diveComputer_standIn_subtitle =>
+      'Para um computador sem modo sidemount. Num mergulho com duas misturas próximas, o outro cilindro recebe o gás real.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Transmissor $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Esquerda';
+
+  @override
+  String get diveComputer_standIn_right => 'Direita';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'Aplicar a mergulhos anteriores';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      'Corrigir mergulhos anteriores?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Corrigir $count mergulhos anteriores deste computador?',
+      one: 'Corrigir $count mergulho anterior deste computador?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Corrigir';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Agora não';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos corrigidos',
+      one: '$count mergulho corrigido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Nenhum mergulho anterior para corrigir';
+
+  @override
   String get diveComputer_clockSync_appSettingOff =>
       'Definição da app: desligada';
 

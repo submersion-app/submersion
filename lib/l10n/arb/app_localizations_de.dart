@@ -40435,6 +40435,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveComputer_standIn_transmitter1Side => 'Sender 1 ist';
 
   @override
+  String get diveComputer_standIn_subtitle =>
+      'Für einen Computer ohne Sidemount-Modus. Bei einem Tauchgang mit zwei ähnlichen Gemischen erhält die andere Flasche das echte Gas.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Sender $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Links';
+
+  @override
+  String get diveComputer_standIn_right => 'Rechts';
+
+  @override
+  String get diveComputer_standIn_applyPast =>
+      'Auf frühere Tauchgänge anwenden';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      'Frühere Tauchgänge korrigieren?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frühere Tauchgänge dieses Computers korrigieren?',
+      one: '1 früheren Tauchgang dieses Computers korrigieren?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Korrigieren';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Nicht jetzt';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge korrigiert',
+      one: '1 Tauchgang korrigiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Keine früheren Tauchgänge zu korrigieren';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'App-Einstellung: aus';
 
   @override

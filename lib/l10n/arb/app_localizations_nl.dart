@@ -40257,6 +40257,59 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveComputer_standIn_transmitter1Side => 'Zender 1 zit';
 
   @override
+  String get diveComputer_standIn_subtitle =>
+      'Voor een computer zonder sidemount-modus. Bij een duik met twee vergelijkbare mengsels krijgt de andere fles het echte gas.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Zender $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Links';
+
+  @override
+  String get diveComputer_standIn_right => 'Rechts';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'Toepassen op eerdere duiken';
+
+  @override
+  String get diveComputer_standIn_offerTitle => 'Eerdere duiken corrigeren?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eerdere duiken van deze computer corrigeren?',
+      one: '1 eerdere duik van deze computer corrigeren?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Corrigeren';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Niet nu';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken gecorrigeerd',
+      one: '1 duik gecorrigeerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Geen eerdere duiken om te corrigeren';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'App-instelling: uit';
 
   @override

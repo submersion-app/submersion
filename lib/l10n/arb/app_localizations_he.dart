@@ -39543,6 +39543,58 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveComputer_standIn_transmitter1Side => 'משדר 1 נמצא';
 
   @override
+  String get diveComputer_standIn_subtitle =>
+      'למחשב ללא מצב סיידמאונט. בצלילה עם שתי תערובות קרובות, המכל השני מקבל את הגז האמיתי.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'משדר $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'שמאל';
+
+  @override
+  String get diveComputer_standIn_right => 'ימין';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'החל על צלילות קודמות';
+
+  @override
+  String get diveComputer_standIn_offerTitle => 'לתקן צלילות קודמות?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לתקן $count צלילות קודמות ממחשב זה?',
+      one: 'לתקן צלילה קודמת אחת ממחשב זה?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'תקן';
+
+  @override
+  String get diveComputer_standIn_notNow => 'לא עכשיו';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות תוקנו',
+      one: 'צלילה אחת תוקנה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => 'אין צלילות קודמות לתיקון';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'הגדרת האפליקציה: כבויה';
 
   @override

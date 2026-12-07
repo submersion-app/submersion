@@ -40294,6 +40294,61 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveComputer_standIn_transmitter1Side => 'Az 1. jeladó';
 
   @override
+  String get diveComputer_standIn_subtitle =>
+      'Oldalpalack mód nélküli komputerhez. Két közeli keverékű merülésnél a másik palack a valódi gázt kapja.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return '$number. jeladó';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Bal';
+
+  @override
+  String get diveComputer_standIn_right => 'Jobb';
+
+  @override
+  String get diveComputer_standIn_applyPast =>
+      'Alkalmazás a korábbi merülésekre';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      'Javítod a korábbi merüléseket?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Javítod a komputer $count korábbi merülését?',
+      one: 'Javítod a komputer 1 korábbi merülését?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Javítás';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Most nem';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés javítva',
+      one: '1 merülés javítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Nincs javítandó korábbi merülés';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'Alkalmazásbeállítás: ki';
 
   @override

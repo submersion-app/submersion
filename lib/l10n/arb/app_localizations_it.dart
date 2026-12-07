@@ -40529,6 +40529,61 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveComputer_standIn_transmitter1Side => 'Il trasmettitore 1 è';
 
   @override
+  String get diveComputer_standIn_subtitle =>
+      'Per un computer senza modalità sidemount. In un\'immersione con due miscele vicine, l\'altra bombola prende il gas reale.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Trasmettitore $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Sinistra';
+
+  @override
+  String get diveComputer_standIn_right => 'Destra';
+
+  @override
+  String get diveComputer_standIn_applyPast =>
+      'Applica alle immersioni passate';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      'Correggere le immersioni passate?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Correggere $count immersioni passate di questo computer?',
+      one: 'Correggere 1 immersione passata di questo computer?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Correggi';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Non ora';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni corrette',
+      one: '1 immersione corretta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Nessuna immersione passata da correggere';
+
+  @override
   String get diveComputer_clockSync_appSettingOff =>
       'Impostazione app: disattivata';
 

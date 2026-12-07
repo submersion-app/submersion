@@ -24384,6 +24384,38 @@
   "diveComputer_standIn_title": "Sidemount with a stand-in gas",
   "diveComputer_standIn_realGas": "Real gas is on",
   "diveComputer_standIn_transmitter1Side": "Transmitter 1 is",
+  "diveComputer_standIn_subtitle": "For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.",
+  "diveComputer_standIn_transmitter": "Transmitter {number}",
+  "@diveComputer_standIn_transmitter": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_left": "Left",
+  "diveComputer_standIn_right": "Right",
+  "diveComputer_standIn_applyPast": "Apply to past dives",
+  "diveComputer_standIn_offerTitle": "Fix past dives?",
+  "diveComputer_standIn_offerBody": "{count, plural, =1{Fix 1 past dive from this computer?} other{Fix {count} past dives from this computer?}}",
+  "@diveComputer_standIn_offerBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_fix": "Fix",
+  "diveComputer_standIn_notNow": "Not now",
+  "diveComputer_standIn_fixed": "{count, plural, =1{1 dive fixed} other{{count} dives fixed}}",
+  "@diveComputer_standIn_fixed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveComputer_standIn_noneToFix": "No past dives to fix",
   "diveComputer_clockSync_appSettingOff": "App setting: off",
   "diveComputer_clockSync_appSettingOn": "App setting: on",
   "diveComputer_clockSync_cardTitle": "Clock sync",

@@ -39863,6 +39863,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveComputer_standIn_transmitter1Side => 'Transmitter 1 is';
 
   @override
+  String get diveComputer_standIn_subtitle =>
+      'For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Transmitter $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Left';
+
+  @override
+  String get diveComputer_standIn_right => 'Right';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'Apply to past dives';
+
+  @override
+  String get diveComputer_standIn_offerTitle => 'Fix past dives?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fix $count past dives from this computer?',
+      one: 'Fix 1 past dive from this computer?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Fix';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Not now';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives fixed',
+      one: '1 dive fixed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => 'No past dives to fix';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'App setting: off';
 
   @override

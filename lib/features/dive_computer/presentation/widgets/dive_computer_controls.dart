@@ -8,6 +8,11 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_settings_sitting.dart';
+import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_stand_in_sitting.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/sidemount_stand_in_providers.dart';
+import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_stand_in_card.dart';
+import 'package:submersion/features/dive_computer/presentation/widgets/stand_in_sweep_offer.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
 import 'package:submersion/features/dive_computer/domain/services/download_connection_selection.dart';
@@ -148,6 +153,19 @@ class _Controls extends ConsumerWidget {
         DiveComputerStatsCard(computer: computer),
         const SizedBox(height: 16),
         DiveComputerClockSyncCard(computer: computer, control: control),
+        const SizedBox(height: Spacing.s16),
+        DiveComputerStandInCard(
+          shown:
+              (session == null ? null : heldStandInChoice(session)) ??
+              storedStandInChoice(computer),
+          storedOn: computer.sidemountStandIn,
+          onChanged: _standInChange(ref, controller),
+          onApplyPast: () => runDiveComputerOperation(
+            operations,
+            () => applyStandInToPastDives(context, ref, computer),
+            'apply the sidemount stand-in setting to past dives',
+          ),
+        ),
         // Only where the passive scan could find it, judged as the download
         // page sees the computer here (its connections name BLE or Classic,
         // which the legacy type does not): on a USB, Classic or
@@ -159,6 +177,47 @@ class _Controls extends ConsumerWidget {
       ],
     );
   }
+}
+
+extension on _Controls {
+  /// How the stand-in card takes a change: held in the gear item's sitting
+  /// while its card is open, nothing while the page is locked, and written
+  /// at once where the page edits nothing in place.
+  ValueChanged<StandInChoice>? _standInChange(
+    WidgetRef ref,
+    RecordEditController<EquipmentItem>? controller,
+  ) {
+    if (controller == null) {
+      return (next) => ref
+          .read(diveComputerNotifierProvider.notifier)
+          .setSidemountStandIn(
+            computer.id,
+            enabled: next.on,
+            realSlot: next.realSlot,
+            leftSlot: next.leftSlot,
+          );
+    }
+    final editing = this.editing;
+    if (editing == null) return null;
+    return (next) => holdStandInChoice(editing, computer: computer, next: next);
+  }
+}
+
+/// Offers to fix [computer]'s past dives with its saved stand-in setting
+/// (issue #5484), answering whether any changed.
+Future<bool> applyStandInToPastDives(
+  BuildContext context,
+  WidgetRef ref,
+  DiveComputer computer,
+) async {
+  final setting = computer.standInSetting;
+  if (setting == null) return false;
+  final sweep = ref.read(sidemountStandInSweepProvider);
+  return offerStandInSweep(
+    context,
+    count: () => sweep.countQualifying(computer.id, setting),
+    apply: () => sweep.apply(computer.id, setting),
+  );
 }
 
 /// The section title, with the favourite star and the merge action that

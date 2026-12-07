@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_computer/data/services/parsed_tank_reso
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/services/sidemount_stand_in.dart';
+import 'package:submersion/features/rules/data/services/rule_applier_support.dart';
 
 /// One stored cylinder's write, as the sweep plans it: its new mix, or
 /// null to keep it, and its new role, or null to keep it.
@@ -28,11 +29,19 @@ typedef _TankWrite = ({
 /// marked as set by hand stays, and so does a role the diver chose: only a
 /// role the setting wrote, or the importer's O2 guess, is replaced.
 class SidemountStandInSweep {
-  SidemountStandInSweep({required this.db})
-    : _sync = SyncRepository(database: db);
+  SidemountStandInSweep({
+    required this.db,
+    void Function(Iterable<String> diveIds) afterDiveWrites =
+        refreshAfterRuleWrites,
+  }) : _sync = SyncRepository(database: db),
+       _afterDiveWrites = afterDiveWrites;
 
   final AppDatabase db;
   final SyncRepository _sync;
+
+  /// Refreshes what is derived from the changed dives (SAC, oxygen exposure,
+  /// quality findings), as a rule's bulk writes do.
+  final void Function(Iterable<String> diveIds) _afterDiveWrites;
 
   /// How many of the computer's dives the sweep would change.
   Future<int> countQualifying(
@@ -43,7 +52,7 @@ class SidemountStandInSweep {
   /// Applies the setting to the computer's dives and returns how many
   /// changed.
   Future<int> apply(String computerId, StandInSetting setting) async {
-    var changed = 0;
+    final changed = <String>[];
     await ChangeLogScope.run(
       db,
       source: ChangeLogSource.manual,
@@ -86,12 +95,15 @@ class SidemountStandInSweep {
             recordId: diveId,
             localUpdatedAt: now,
           );
-          changed++;
+          changed.add(diveId);
         }
       }),
     );
-    if (changed > 0) SyncEventBus.notifyLocalChange();
-    return changed;
+    if (changed.isNotEmpty) {
+      SyncEventBus.notifyLocalChange();
+      _afterDiveWrites(changed);
+    }
+    return changed.length;
   }
 
   /// The writes per dive, for each of the computer's dives with at least

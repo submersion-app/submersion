@@ -63020,6 +63020,72 @@ abstract class AppLocalizations {
   /// **'Transmitter 1 is'**
   String get diveComputer_standIn_transmitter1Side;
 
+  /// No description provided for @diveComputer_standIn_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.'**
+  String get diveComputer_standIn_subtitle;
+
+  /// No description provided for @diveComputer_standIn_transmitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter {number}'**
+  String diveComputer_standIn_transmitter(int number);
+
+  /// No description provided for @diveComputer_standIn_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get diveComputer_standIn_left;
+
+  /// No description provided for @diveComputer_standIn_right.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get diveComputer_standIn_right;
+
+  /// No description provided for @diveComputer_standIn_applyPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to past dives'**
+  String get diveComputer_standIn_applyPast;
+
+  /// No description provided for @diveComputer_standIn_offerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix past dives?'**
+  String get diveComputer_standIn_offerTitle;
+
+  /// No description provided for @diveComputer_standIn_offerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Fix 1 past dive from this computer?} other{Fix {count} past dives from this computer?}}'**
+  String diveComputer_standIn_offerBody(int count);
+
+  /// No description provided for @diveComputer_standIn_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get diveComputer_standIn_fix;
+
+  /// No description provided for @diveComputer_standIn_notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get diveComputer_standIn_notNow;
+
+  /// No description provided for @diveComputer_standIn_fixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive fixed} other{{count} dives fixed}}'**
+  String diveComputer_standIn_fixed(int count);
+
+  /// No description provided for @diveComputer_standIn_noneToFix.
+  ///
+  /// In en, this message translates to:
+  /// **'No past dives to fix'**
+  String get diveComputer_standIn_noneToFix;
+
   /// No description provided for @diveComputer_clockSync_appSettingOff.
   ///
   /// In en, this message translates to:

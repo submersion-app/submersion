@@ -216,6 +216,25 @@ class DiveComputerNotifier
     _ref.invalidate(diveComputerByIdProvider(id));
   }
 
+  /// Sets one computer's sidemount stand-in setting (issue #5484), where
+  /// its page edits nothing in place.
+  Future<void> setSidemountStandIn(
+    String id, {
+    required bool enabled,
+    required int realSlot,
+    required int leftSlot,
+  }) async {
+    await _repository.setSidemountStandIn(
+      id,
+      enabled: enabled,
+      realSlot: realSlot,
+      leftSlot: leftSlot,
+    );
+    await _load();
+    _ref.invalidate(allDiveComputersProvider);
+    _ref.invalidate(diveComputerByIdProvider(id));
+  }
+
   Future<void> setFavorite(String id) async {
     final validatedId = await _ref.read(validatedCurrentDiverIdProvider.future);
     await _repository.setFavoriteComputer(id, diverId: validatedId);
