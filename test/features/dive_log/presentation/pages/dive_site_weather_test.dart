@@ -136,6 +136,22 @@ void main() {
       );
     });
 
+    test('does not ask for a dive whose only weather is a fetch stamp', () {
+      // A fetch stamp with every column empty: a replace would change none
+      // of the columns it sets, so both answers would do the same.
+      final stamped = dive.copyWith(
+        weatherSource: WeatherSource.openMeteo,
+        weatherFetchedAt: DateTime.utc(2024, 6, 15, 12),
+      );
+      expect(
+        shouldAskToReplaceWeather(
+          stored: stamped.copyWith(site: located),
+          working: stamped.copyWith(site: otherLocated),
+        ),
+        isFalse,
+      );
+    });
+
     test('does not ask when the old site had no location', () {
       expect(
         shouldAskToReplaceWeather(

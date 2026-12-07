@@ -72,17 +72,17 @@ bool shouldAskToReplaceWeather({required Dive stored, required Dive working}) {
   return !_weatherEdited(stored, working);
 }
 
-/// Whether [dive] holds weather a replace would overwrite: the fetched
-/// columns. The diver's own description is never replaced, so a dive with
-/// only that has nothing to ask about.
+/// Whether [dive] holds weather a replace would overwrite: the columns
+/// [DiveRepository.replaceDiveConditions] sets. The diver's own description
+/// is never replaced, and a fetch stamp with no values beside it has
+/// nothing to replace, so a dive with only those is not asked about.
 bool hasReplaceableWeather(Dive dive) =>
     dive.windSpeed != null ||
     dive.windDirection != null ||
     dive.cloudCover != null ||
     dive.precipitation != null ||
     dive.humidity != null ||
-    dive.weatherCode != null ||
-    dive.weatherFetchedAt != null;
+    dive.weatherCode != null;
 
 bool _weatherEdited(Dive stored, Dive working) =>
     stored.windSpeed != working.windSpeed ||

@@ -109,8 +109,10 @@ moved the dive to a different site, or gave its site a location:
     fill would put the old site's weather into the new site's empty columns,
     and the new site's own fill would then find no gap.
 14. **Only the fetched columns decide the question.** A dive whose only
-    weather is the diver's description is not asked about: replace never
-    touches the description, so both answers would do the same.
+    weather is the diver's description, or a fetch stamp with no values
+    beside it, is not asked about: replace never touches the description
+    and a bare stamp holds nothing to replace, so both answers would do
+    the same.
 15. **A replace keeps the description but stamps Open-Meteo, as the manual
     fetch does.** The environment card shows a stored description only when
     the source is not Open-Meteo, because older fetches stored generated
