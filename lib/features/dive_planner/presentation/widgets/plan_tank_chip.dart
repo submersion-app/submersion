@@ -118,15 +118,17 @@ class PlanTankChip extends StatelessWidget {
       ],
     );
 
+    final freshLabel = _RemeasuredOnFontChange(child: label);
+
     return Semantics(
       label: tankLabel,
       child: onEdit == null
           // Read-only, as on a logged dive: a plain chip, which does not grey
           // itself out as an input chip with nothing to do would.
-          ? Chip(avatar: avatar, label: label)
+          ? Chip(avatar: avatar, label: freshLabel)
           : InputChip(
               avatar: avatar,
-              label: label,
+              label: freshLabel,
               onPressed: onEdit,
               deleteIcon: onDelete != null
                   ? const Icon(Icons.close, size: 18)
@@ -135,4 +137,46 @@ class PlanTankChip extends StatelessWidget {
             ),
     );
   }
+}
+
+/// Rebuilds [child] from fresh render objects whenever a font finishes
+/// loading (issue #5473).
+///
+/// A chip caps its label at a height it measures with a dry layout, and a
+/// [Text] answers that from a measurement it keeps until its text changes: a
+/// font that arrives later, such as the fallback a web build fetches for the
+/// subscript in "O₂ Supply", re-lays the text out but leaves that
+/// measurement stale. A line that now mixes two fonts is taller than it was,
+/// and the label overflows the old cap. A new key replaces the label's
+/// render objects, so the chip measures the text as it is now drawn.
+class _RemeasuredOnFontChange extends StatefulWidget {
+  final Widget child;
+
+  const _RemeasuredOnFontChange({required this.child});
+
+  @override
+  State<_RemeasuredOnFontChange> createState() =>
+      _RemeasuredOnFontChangeState();
+}
+
+class _RemeasuredOnFontChangeState extends State<_RemeasuredOnFontChange> {
+  int _fontGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  @override
+  void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
+    super.dispose();
+  }
+
+  void _fontsChanged() => setState(() => _fontGeneration++);
+
+  @override
+  Widget build(BuildContext context) =>
+      KeyedSubtree(key: ValueKey(_fontGeneration), child: widget.child);
 }
