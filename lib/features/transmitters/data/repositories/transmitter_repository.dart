@@ -493,12 +493,18 @@ class TransmitterRepository {
       // A transmitter on a configuration's cylinder has no one setup to
       // fill (issue #5323): the configurations come along so its tanks take
       // the one configuration their dive fits instead.
-      final matcher = TransmitterMatcher.fromEntries(
-        await _entriesOfDiver(diverId),
-        configurations: await CylinderConfigRepository().getAllConfigs(
+      // The dive's own diver's configurations, as its keys are: with no
+      // diver, getAllConfigs would read every diver's.
+      final configurations = [
+        for (final config in await CylinderConfigRepository().getAllConfigs(
           diverId: diverId,
           includeItems: true,
-        ),
+        ))
+          if (config.diverId == diverId) config,
+      ];
+      final matcher = TransmitterMatcher.fromEntries(
+        await _entriesOfDiver(diverId),
+        configurations: configurations,
       );
       if (!matcher.isEmpty) matchers[diverId] = matcher;
     }

@@ -187,6 +187,32 @@ void main() {
     expect((await tank1()).tankRole, TankRole.backGas.name);
   });
 
+  test('a dive with no diver keeps its key\'s fixed setup beside a '
+      'diver\'s configuration', () async {
+    final db = DatabaseService.instance.database;
+    await db.customStatement(
+      "UPDATE dives SET diver_id = NULL WHERE id = 'd1'",
+    );
+    await repo.create(
+      Transmitter(
+        id: 'k0',
+        transmitterSerial: '111111',
+        transmitterEquipmentId: 'gps',
+        label: 'Loose',
+        volumeL: 24,
+        createdAt: t0,
+        updatedAt: t0,
+      ),
+    );
+    await placeOnConfiguration(label: 'Doubles', volumeL: 12);
+
+    expect((await repo.applyToDives(['d1'])).tanksUpdated, 1);
+
+    final tank = await tank1();
+    expect(tank.volume, 24);
+    expect(tank.tankName, 'Loose');
+  });
+
   test(
     'another diver\'s configuration does not place this diver\'s key',
     () async {
