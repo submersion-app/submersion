@@ -108,6 +108,37 @@ void main() {
     expect(onDive.map((m) => m.id).toList(), ['m3']);
   });
 
+  test("a private trip's photo stays out of another profile's species "
+      'gallery and covers (issue #1746)', () async {
+    await insertTestDiver('A');
+    await insertTestDiver('B');
+    final db = DatabaseService.instance.database;
+    await db.customStatement(
+      'INSERT INTO trips (id, name, start_date, end_date, diver_id, '
+      "created_at, updated_at) VALUES ('tb', 'Ben trip', 0, 1, 'B', 0, 0)",
+    );
+    await db.customStatement(
+      'INSERT INTO media (id, file_path, file_type, taken_at, created_at, '
+      "updated_at, trip_id) VALUES ('boat', 'x', 'photo', 5, 1, 1, 'tb')",
+    );
+    await repository.addTag(mediaId: 'boat', speciesId: 'c1');
+
+    Future<Set<String>> gallery(String diverId) async => {
+      for (final m in await repository.getMediaForSpecies(
+        'c1',
+        diverId: diverId,
+      ))
+        m.id,
+    };
+    expect(await gallery('B'), {'boat'});
+    expect(await gallery('A'), isEmpty);
+    expect(await repository.getCoverMediaBySpecies(diverId: 'A'), isEmpty);
+    expect(
+      (await repository.getCoverMediaBySpecies(diverId: 'B'))['c1']?.id,
+      'boat',
+    );
+  });
+
   test('getMediaEntriesForSpecies carries the dive date and site', () async {
     await insertTestSite('s1', 'Blue Hole');
     await insertTestDive(

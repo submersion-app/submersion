@@ -457,6 +457,7 @@ class DiverSettingsRepository {
                 favouriteDiveTypeIds: Value(
                   _encodeDisabledRules(s.favouriteDiveTypeIds),
                 ),
+                diveTypeOrder: Value(encodeDiveTypeOrder(s.diveTypeOrder)),
                 defaultShowEstimatedTankPressure: Value(
                   s.defaultShowEstimatedTankPressure,
                 ),
@@ -884,6 +885,7 @@ class DiverSettingsRepository {
       favouriteDiveTypeIds: Value(
         _encodeDisabledRules(settings.favouriteDiveTypeIds),
       ),
+      diveTypeOrder: Value(encodeDiveTypeOrder(settings.diveTypeOrder)),
       defaultShowEstimatedTankPressure: Value(
         settings.defaultShowEstimatedTankPressure,
       ),
@@ -1192,6 +1194,7 @@ class DiverSettingsRepository {
       defaultShowTrim: row.defaultShowTrim,
       defaultShowDecoZone: row.defaultShowDecoZone,
       favouriteDiveTypeIds: _decodeDisabledRules(row.favouriteDiveTypeIds),
+      diveTypeOrder: decodeDiveTypeOrder(row.diveTypeOrder),
       defaultShowEstimatedTankPressure: row.defaultShowEstimatedTankPressure,
       defaultShowAscentRateLine: row.defaultShowAscentRateLine,
       notificationsEnabled: row.notificationsEnabled,
@@ -1479,5 +1482,30 @@ List<String> decodePreferredCurrencyCodes(String? raw) {
     return List.unmodifiable(codes);
   } on FormatException {
     return kDefaultPreferredCurrencyCodes;
+  }
+}
+
+/// JSON-encodes a diver's order of dive types (issue #5418); null when there
+/// is none, so a diver who never reordered keeps the alphabetical default.
+@visibleForTesting
+String? encodeDiveTypeOrder(List<String>? ids) {
+  if (ids == null || ids.isEmpty) return null;
+  return jsonEncode(ids);
+}
+
+/// The order of dive types stored in [raw]: null (alphabetical) for null,
+/// empty, malformed or `[]`, otherwise the string entries in order, each id
+/// at its first position. A bad sync payload falls back to alphabetical
+/// rather than an order nobody chose.
+@visibleForTesting
+List<String>? decodeDiveTypeOrder(String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return null;
+    final ids = <String>{...decoded.whereType<String>()};
+    return ids.isEmpty ? null : List.unmodifiable(ids);
+  } on FormatException {
+    return null;
   }
 }

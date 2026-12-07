@@ -148,6 +148,13 @@ void main() {
       );
     });
 
+    test('the media document carries tripId (issue #1746)', () {
+      expect(
+        mediaDocument(signature().copyWith(tripId: 't1'))['trip_id'],
+        't1',
+      );
+    });
+
     test('media documents never carry imageData', () {
       final m = mediaDocument(signature());
       expect(m.keys, isNot(contains('imageData')));

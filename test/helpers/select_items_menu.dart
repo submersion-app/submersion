@@ -14,3 +14,16 @@ Future<void> enterSelectionViaMenu(WidgetTester tester, {Finder? menu}) async {
   await tester.tap(find.byKey(selectItemsMenuKey));
   await tester.pumpAndSettle();
 }
+
+/// Taps the selection bar's action [id], inline or from the overflow menu,
+/// wherever the bar's width put it.
+Future<void> tapSelectionAction(WidgetTester tester, String id) async {
+  final inline = find.byKey(ValueKey('selection_action_$id'));
+  if (inline.evaluate().isEmpty) {
+    await tester.tap(find.byKey(const ValueKey('selection_overflow')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ValueKey('selection_menu_$id')));
+  } else {
+    await tester.tap(inline);
+  }
+}

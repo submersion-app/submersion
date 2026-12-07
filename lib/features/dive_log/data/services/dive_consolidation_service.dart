@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
@@ -891,6 +893,22 @@ class DiveConsolidationService {
         }
       }
 
+      // A cylinder's hand-set marks follow its values (issue #5057): a
+      // secondary cylinder folded into a target one marks it only where the
+      // two agree, and a copied one keeps what it copied.
+      final cylinderSources = <String, List<DiveTank>>{};
+      for (final row in snapshot.tankRows) {
+        final onTarget = row.diveId == targetDiveId
+            ? row.id
+            : tankIdMap[row.id];
+        if (onTarget != null) (cylinderSources[onTarget] ??= []).add(row);
+      }
+      await carryCylinderHandSetMarks(
+        _db,
+        cylinderSources,
+        issueRowClock: _sync.issueRowClock,
+      );
+
       // Scalar columns on the dives row are not re-parented like the child
       // rows above, so whatever only a secondary recorded is lost when it is
       // tombstoned below. The target adopts each value it lacks; target
@@ -950,6 +968,14 @@ class DiveConsolidationService {
           _db.dives.updatedAt.name: Variable<int>(now),
         }),
       );
+      // The target's hand-set marks follow its values (issue #5057): its
+      // own stay, and a value a secondary's diver set by hand that filled a
+      // gap brings its mark, as a merge carries them (issue #4909).
+      await carryHandSetMarks(_db, targetDiveId, [
+        targetRow,
+        for (final secondary in plan.secondaries)
+          snapshot.diveRows.firstWhere((r) => r.id == secondary.id),
+      ]);
       await _sync.markRecordPending(
         entityType: 'dives',
         recordId: targetDiveId,

@@ -355,6 +355,7 @@ class UddfFullImportService {
     final tags = <Map<String, dynamic>>[];
     final customDiveTypes = <Map<String, dynamic>>[];
     final customSiteTypes = <Map<String, dynamic>>[];
+    final siteTypeDiveTypes = <Map<String, dynamic>>[];
     final customDiveRoles = <Map<String, dynamic>>[];
     final diveComputers = <Map<String, dynamic>>[];
     final equipmentSets = <Map<String, dynamic>>[];
@@ -514,6 +515,22 @@ class UddfFullImportService {
               customSiteTypes.add(typeData);
             }
           }
+        }
+
+        // The site type to dive type mapping (issue #2026).
+        for (final link
+            in submersionElement
+                .findElements('sitetypedivetypes')
+                .expand((section) => section.findElements('link'))) {
+          final siteTypeId = link.getAttribute('sitetype')?.trim();
+          final diveTypeId = link.getAttribute('divetype')?.trim();
+          if (siteTypeId == null || siteTypeId.isEmpty) continue;
+          if (diveTypeId == null || diveTypeId.isEmpty) continue;
+          siteTypeDiveTypes.add({
+            'siteTypeId': siteTypeId,
+            'diveTypeId': diveTypeId,
+            'linked': link.getAttribute('linked') != 'false',
+          });
         }
 
         // Parse custom dive roles (#551)
@@ -767,6 +784,7 @@ class UddfFullImportService {
       tags: tags,
       customDiveTypes: customDiveTypes,
       customSiteTypes: customSiteTypes,
+      siteTypeDiveTypes: siteTypeDiveTypes,
       customDiveRoles: customDiveRoles,
       diveComputers: diveComputers,
       equipmentSets: equipmentSets,
@@ -2449,6 +2467,15 @@ class UddfFullImportService {
       );
       if (transmitterSerial != null) {
         tankInfo['transmitterSerial'] = transmitterSerial;
+      }
+
+      // The values the diver set by hand (app-specific, issue #5057)
+      final handSetFields = UddfImportParsers.getElementText(
+        tankDataElement,
+        'handsetfields',
+      );
+      if (handSetFields != null && handSetFields.isNotEmpty) {
+        tankInfo['handSetFields'] = handSetFields;
       }
 
       // Validate tank data before adding

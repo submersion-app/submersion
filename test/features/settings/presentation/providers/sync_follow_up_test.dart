@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart'
     hide SyncStatus;
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/equipment/data/services/equipment_findings_pass.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
@@ -127,6 +128,30 @@ void main() {
 
     expect(runs, 2);
     expect(container.read(syncStateProvider).pendingChanges, 1);
+  });
+
+  group('an automatic sync while auto sync is held (issue #5406)', () {
+    Future<int> autoRuns({required bool held}) async {
+      var runs = 0;
+      final container = await makeContainer(() async {
+        runs++;
+        if (runs == 1) await stampAfterPublish('photo-1');
+      });
+      if (held) {
+        final hold = container.read(autoSyncHoldsProvider).hold();
+        addTearDown(hold.release);
+      }
+      await container.read(syncStateProvider.notifier).performSync(auto: true);
+      return runs;
+    }
+
+    test('runs its follow-up when nothing holds it', () async {
+      expect(await autoRuns(held: false), 2);
+    });
+
+    test('leaves its follow-up to the hold', () async {
+      expect(await autoRuns(held: true), 1);
+    });
   });
 
   test('no follow-up when the sync left nothing unsynced', () async {

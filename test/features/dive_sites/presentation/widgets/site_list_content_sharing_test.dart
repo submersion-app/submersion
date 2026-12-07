@@ -286,7 +286,7 @@ void main() {
     await seedSite(db, 'z', owner: 'd2', name: 'Charlie');
     final merges = await pump(tester);
     await select(tester, ['Alpha', 'Bravo', 'Charlie']);
-    await tester.tap(find.byIcon(Icons.merge_type));
+    await tapSelectionAction(tester, 'merge');
     await tester.pumpAndSettle();
 
     expect(merges, isEmpty);
@@ -303,7 +303,7 @@ void main() {
     await seedSite(db, 'theirs', owner: 'd1', shared: true, name: 'Bravo');
     final merges = await pump(tester);
     await select(tester, ['Alpha', 'Bravo']);
-    await tester.tap(find.byIcon(Icons.merge_type));
+    await tapSelectionAction(tester, 'merge');
     await tester.pumpAndSettle();
 
     expect(merges.single.first, 'theirs');
@@ -334,7 +334,7 @@ void main() {
     await seedSite(db, 'b', owner: 'd2', name: 'Bravo');
     final merges = await pump(tester, repository: _UnreadableSites());
     await select(tester, ['Alpha', 'Bravo']);
-    await tester.tap(find.byIcon(Icons.merge_type));
+    await tapSelectionAction(tester, 'merge');
     await tester.pumpAndSettle();
 
     expect(merges, isEmpty);
@@ -370,7 +370,7 @@ void main() {
     await seedSite(db, 'b', owner: 'd1', shared: true, name: 'Bravo');
     final merges = await pump(tester, profilesUncountable: true);
     await select(tester, ['Alpha', 'Bravo']);
-    await tester.tap(find.byIcon(Icons.merge_type));
+    await tapSelectionAction(tester, 'merge');
     await tester.pumpAndSettle();
 
     expect(merges, isEmpty);

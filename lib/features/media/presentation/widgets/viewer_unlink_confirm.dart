@@ -31,6 +31,10 @@ Future<bool> confirmViewerUnlink(
     atRisk = await switch (scope) {
       ViewerUnlinkScope.dive =>
         ref.read(mediaUnlinkServiceProvider).idsWithUserMetadataAtRisk(ids),
+      ViewerUnlinkScope.trip =>
+        ref
+            .read(mediaUnlinkServiceProvider)
+            .idsWithUserMetadataAtRiskForTripPhotos(ids),
       ViewerUnlinkScope.site =>
         ref
             .read(mediaUnlinkServiceProvider)

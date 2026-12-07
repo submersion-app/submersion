@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart' show StateController;
 import 'package:submersion/features/buddies/data/services/buddy_edit_save_service.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_pick_sheet.dart';
@@ -135,6 +136,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(picked, added);
+  });
+
+  // Issue #1987: the search starts the new buddy's name.
+  testWidgets('adding from a search starts the new buddy with that name', (
+    tester,
+  ) async {
+    Object? extra;
+    await pump(
+      tester,
+      [anna],
+      (_) {},
+      newBuddy: (state) {
+        extra = state.extra;
+        return const Scaffold(body: Text('new buddy page'));
+      },
+    );
+
+    await tester.enterText(find.byType(TextField), ' Kai ');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('buddy_pick_add')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('new buddy page'), findsOneWidget);
+    expect(NewBuddySeed.fromRouteExtra(extra)?.name, 'Kai');
+  });
+
+  testWidgets('adding with no search opens a blank new buddy', (tester) async {
+    Object? extra = 'unset';
+    await pump(
+      tester,
+      [anna],
+      (_) {},
+      newBuddy: (state) {
+        extra = state.extra;
+        return const Scaffold(body: Text('new buddy page'));
+      },
+    );
+
+    await tester.tap(find.byKey(const ValueKey('buddy_pick_add')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('new buddy page'), findsOneWidget);
+    expect(extra, isNull);
   });
 
   testWidgets('cancelling Add New Buddy keeps the sheet open', (tester) async {

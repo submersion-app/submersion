@@ -23,6 +23,10 @@ final exempt = <String, String>{
       'app preferences, not logbook records',
   'lib/features/settings/data/repositories/diver_settings_repository.dart:*':
       'a diver\'s preferences, not logbook records',
+  // Issue #2026: which dive types a site type adds when a site is assigned.
+  'lib/features/site_types/data/repositories/site_type_dive_type_repository.dart:*':
+      'a diver\'s defaults for new dive types, like the dive type default in '
+      'their settings, not logbook records',
   'lib/features/auto_update/data/repositories/update_preferences.dart:*':
       'app preferences',
   'lib/features/backup/data/repositories/backup_preferences.dart:*':
@@ -168,6 +172,9 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_repository.dart:markVerifiedWhileLinkedTo',
     // The move a corrected capture time makes in the background (#5205).
     'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDiveIfStillOn',
+    // Repoints a row whose Android cache copy is gone at the library photo a
+    // search found again, from a tile's read (#5400).
+    'lib/features/media/data/repositories/media_repository.dart:relinkToGalleryAsset',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichment',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichments',
     // A subscribed feed's own columns (issue #5205).
@@ -481,6 +488,10 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_repository.dart:unlinkFromEquipment',
     'lib/features/media/data/repositories/media_repository.dart:unlinkFromSite',
     'lib/features/media/data/repositories/media_repository.dart:updateMedia',
+    // A photo's home on a trip itself (issue #1746): the Scan's move to a
+    // dive and the trip viewer's Unlink.
+    'lib/features/media/data/repositories/media_trip_links.dart:moveTripMediaToDive',
+    'lib/features/media/data/repositories/media_trip_links.dart:unlinkMediaFromTrip',
     // A gear item's cover photo is picked from its photos (issue #3355).
     'lib/features/equipment/data/repositories/gear_photo_repository.dart:clearCoversNaming',
     'lib/features/equipment/data/repositories/gear_photo_repository.dart:setCover',
@@ -493,4 +504,14 @@ final exempt = <String, String>{
   ])
     method:
         'a dive leaves its trip through the dive\'s trip link; this path does not mark the dive for sync',
+  // The photos on a deleted trip itself go with it (issue #1746), as a
+  // step of the trip delete an agent already makes.
+  for (final method in const [
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:applyTripMediaCascade',
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:clearTripMediaLinks',
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:clearDyingTripLinks',
+  ])
+    method:
+        'a deletion cascade step of deleteTrip and the profile delete, '
+        'not a write of its own',
 };

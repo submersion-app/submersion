@@ -34,7 +34,11 @@ class DiveMediaBatchRepository {
                 db.mediaEnrichment.mediaId.equalsExp(db.media.id),
               ),
             ])
-            ..where(db.media.diveId.isIn(chunk))
+            // A missing file is not looked at: when the share listed it
+            // again under a new row, that row is (issue #5404).
+            ..where(
+              db.media.diveId.isIn(chunk) & db.media.isOrphaned.equals(false),
+            )
             ..orderBy([OrderingTerm.asc(db.media.takenAt)]);
       for (final row in await query.get()) {
         final item = mediaItemFromRow(
@@ -67,7 +71,7 @@ class DiveMediaBatchRepository {
         .customSelect(
           'SELECT d.id AS id FROM dives d '
           'WHERE EXISTS (SELECT 1 FROM media m WHERE m.dive_id = d.id '
-          'AND m.file_type NOT IN ($notBrowsed)'
+          'AND m.is_orphaned = 0 AND m.file_type NOT IN ($notBrowsed)'
           '${addedAfter == null ? '' : ' AND m.created_at > ?'}) '
           '${diverId == null ? '' : 'AND d.diver_id = ? '}'
           'ORDER BY d.dive_date_time DESC, d.id',

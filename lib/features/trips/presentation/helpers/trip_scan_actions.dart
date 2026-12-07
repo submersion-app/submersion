@@ -37,13 +37,37 @@ class _LoadingDialog {
   }
 }
 
+/// What the diver chose in a trip Scan: photos for each dive, photos for
+/// the trip itself, and stored trip photos to move to a dive (issue #1746).
+class TripPhotoChoice {
+  const TripPhotoChoice({
+    this.toDives = const {},
+    this.toTrip = const [],
+    this.moves = const {},
+    this.linked = const [],
+  });
+
+  final Map<Dive, List<AssetInfo>> toDives;
+  final List<AssetInfo> toTrip;
+
+  /// The stored trip photos to move, each with its dive.
+  final Map<MediaItem, Dive> moves;
+
+  /// The trip's media as the Scan read it, to deduplicate against.
+  final List<MediaItem> linked;
+
+  bool get isEmpty => toDives.isEmpty && toTrip.isEmpty && moves.isEmpty;
+}
+
 /// The gallery's photos taken during [trip], found for [dives] (read once
 /// the loading dialog shows), less those stored on it or in [alsoLinked]
-/// (a sitting's held photos), and confirmed by the diver dive by dive: the
-/// photos chosen, by dive, or null when there is nothing to take (said
-/// why). The trip page's sitting holds what is chosen (issue #4527,
+/// (a sitting's held photos), and confirmed by the diver: the photos chosen
+/// for each dive and for the trip itself, and the stored trip photos to
+/// move to a dive, or null when there is nothing to take (said why). A trip
+/// with no dives still scans: every photo is off the dives (issue #1746).
+/// The trip page's sitting holds what is chosen (issue #4527,
 /// trip_scan_in_sitting.dart).
-Future<Map<Dive, List<AssetInfo>>?> chooseTripPhotos(
+Future<TripPhotoChoice?> chooseTripPhotos(
   BuildContext context,
   WidgetRef ref, {
   required Trip trip,
@@ -67,13 +91,6 @@ Future<Map<Dive, List<AssetInfo>>?> chooseTripPhotos(
 
   try {
     final found = await dives();
-    if (found.isEmpty) {
-      loading.dismiss();
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.trips_detail_scan_addDivesFirst)),
-      );
-      return null;
-    }
 
     // From the repository, not mediaForTripProvider: nothing on the trip page
     // watches that provider, so it could dispose mid-read.
@@ -103,14 +120,33 @@ Future<Map<Dive, List<AssetInfo>>?> chooseTripPhotos(
       return null;
     }
 
+    // A photo the sitting holds has no stored row to move, and one stored
+    // with no capture time has only its import time to place it by.
+    final undated = await ref.read(tripMediaRepositoryProvider).undatedMediaIds(
+      [
+        for (final m in linked)
+          if (m.diveId == null && m.tripId != null) m.id,
+      ],
+    );
     if (!context.mounted) return null;
     final dialogResult = await showScanResultsDialog(
       context: context,
-      scanResult: result,
+      scanResult: withStoredMovesOnly(
+        result,
+        storedMovableIds(stored: linked, held: alsoLinked, undated: undated),
+      ),
     );
 
     if (dialogResult.confirmed != true) return null;
-    return dialogResult.selectedPhotos;
+    final byId = {for (final m in linked) m.id: m};
+    return TripPhotoChoice(
+      toDives: dialogResult.selectedPhotos,
+      toTrip: dialogResult.tripPhotos,
+      moves: {
+        for (final e in dialogResult.moves.entries) ?byId[e.key]: e.value,
+      },
+      linked: linked,
+    );
   } catch (e, stackTrace) {
     _log.error(
       'Failed to scan for trip photos',
@@ -124,6 +160,39 @@ Future<Map<Dive, List<AssetInfo>>?> chooseTripPhotos(
     return null;
   }
 }
+
+/// The ids of the [stored] trip photos the Scan may offer to move: not
+/// those [undated] (no capture time), and not those [held] already holds,
+/// whose move an earlier Scan in the sitting took (issue #1746).
+Set<String> storedMovableIds({
+  required List<MediaItem> stored,
+  required List<MediaItem> held,
+  required Set<String> undated,
+}) {
+  final heldIds = {for (final m in held) m.id};
+  return {
+    for (final m in stored)
+      if (!undated.contains(m.id) && !heldIds.contains(m.id)) m.id,
+  };
+}
+
+/// [result] with only the moves of [storedIds]: stored trip photos with a
+/// capture time. A photo a sitting holds from an earlier Scan has no stored
+/// row to move, and one stored with no capture time has only its import
+/// time to match a dive by (issue #1746). A dive left with none is dropped.
+ScanResult withStoredMovesOnly(ScanResult result, Set<String> storedIds) =>
+    ScanResult(
+      matchedByDive: result.matchedByDive,
+      unmatched: result.unmatched,
+      alreadyLinkedCount: result.alreadyLinkedCount,
+      tripHasDives: result.tripHasDives,
+      movable: {
+        for (final MapEntry(key: dive, value: items) in result.movable.entries)
+          if (items.where((m) => storedIds.contains(m.id)).toList()
+              case final stored when stored.isNotEmpty)
+            dive: stored,
+      },
+    );
 
 /// The dives of the active diver in [startDate] to [endDate] that are not
 /// on trip [tripId] (nor in [exclude]), offered for the diver to choose:

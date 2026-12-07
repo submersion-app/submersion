@@ -92,12 +92,12 @@ List<RecordEntry> logbookEntries(RecordRepositories r) => [
     document: savedQueryDocument,
     summaryKeys: const ['subject', 'name'],
   ),
-  // The planner lists every plan for every profile, whatever its diver_id.
-  // Each with where its dive stands in the log (issue #4203).
+  // The planner lists the diver's own plans and the ones no profile owns
+  // (issue #4074). Each with where its dive stands in the log (issue #4203).
   RecordEntity<LoggedPlan>(
     name: 'dive_plans',
     table: 'dive_plans',
-    scope: everyone(),
+    scope: ownedOrNull(),
     orderBy: 'r0.updated_at DESC',
     load: (ids, _) => loadLoggedPlans(r, ids),
     document: (p) => divePlanDocument(p.plan, logged: p.logged),
@@ -109,11 +109,12 @@ List<RecordEntry> logbookEntries(RecordRepositories r) => [
       'log_state',
     ],
   ),
-  // A saved repetitive series, listed for every profile as its plans are.
+  // A saved repetitive series, listed as its plans are: its plans carry its
+  // diver.
   RecordEntity<LoggedSeries>(
     name: 'dive_plan_series',
     table: 'dive_plan_series',
-    scope: everyone(),
+    scope: ownedOrNull(),
     orderBy: 'r0.updated_at DESC',
     load: (ids, _) => loadLoggedSeries(r, ids),
     document: (s) => divePlanSeriesDocument(s.series, logged: s.logged),

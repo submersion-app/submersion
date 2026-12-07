@@ -232,8 +232,14 @@ class _IdentifyCameraPageState extends ConsumerState<IdentifyCameraPage> {
   }
 
   Future<void> _pickFiles() async {
-    final items = await pickIdentifyItems(ref);
-    if (mounted) await openIdentifyViewer(context, items);
+    final picks = await pickIdentifyItems(ref);
+    if (mounted) {
+      await openIdentifyViewer(
+        context,
+        picks.items,
+        galleryLinks: picks.galleryLinks,
+      );
+    }
   }
 
   @override

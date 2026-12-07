@@ -442,7 +442,10 @@ CI bundle, or through `flutter test` locally.
   the code meets on a device without a network, or a given response such as
   `FakeResponse.json({...})`. `fakeHostRequests` lists what was asked. The
   answer arrives inside a widget test's fake clock, and declarations last one
-  test. Where the code takes a client, injecting one (`MockClient` from
+  test. `FakeResponse.redirect(location)` answers with a redirect: the
+  harness's client follows redirects itself, as dart:io would, between fake
+  hosts and loopback servers in either direction, and refuses a hop to any
+  other host. Where the code takes a client, injecting one (`MockClient` from
   `package:http/testing.dart`) works too; `loadPdfRoboto()` loads real fonts
   for a PDF test that needs them.
 - **A time limit per test.** A test fails after `testTimeLimit`

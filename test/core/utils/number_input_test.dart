@@ -456,4 +456,34 @@ void main() {
       expect(smartParseUserInt('abc'), isNull);
     });
   });
+
+  group('typedDecimalSeparator', () {
+    test('finds the dot and the comma under any locale', () {
+      Intl.defaultLocale = 'en_US';
+      expect(typedDecimalSeparator('23.0'), isTrue);
+      expect(typedDecimalSeparator('23,0'), isTrue);
+      Intl.defaultLocale = 'de';
+      expect(typedDecimalSeparator('23,0'), isTrue);
+      expect(typedDecimalSeparator('23.0'), isTrue);
+    });
+
+    test("finds the locale's own separator (#5430 review)", () {
+      Intl.defaultLocale = 'ar_EG';
+      expect(typedDecimalSeparator('\u0662\u0663\u066b\u0660'), isTrue);
+    });
+
+    test('finds full-width separators', () {
+      Intl.defaultLocale = 'ja';
+      expect(typedDecimalSeparator('\uff12\uff13\uff0e\uff10'), isTrue);
+      expect(typedDecimalSeparator('\uff12\uff13\uff0c\uff10'), isTrue);
+    });
+
+    test('a whole number has none', () {
+      Intl.defaultLocale = 'ar_EG';
+      expect(typedDecimalSeparator('\u0662\u0663'), isFalse);
+      Intl.defaultLocale = 'en_US';
+      expect(typedDecimalSeparator('23'), isFalse);
+      expect(typedDecimalSeparator(''), isFalse);
+    });
+  });
 }

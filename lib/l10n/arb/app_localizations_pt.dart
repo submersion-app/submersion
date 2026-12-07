@@ -3178,6 +3178,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get backup_section_history => 'Histórico';
 
   @override
+  String get backup_section_storage => 'Armazenamento';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'Último backup: $time';
   }
@@ -4990,11 +4993,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'Tirar Foto';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Erro ao selecionar foto: $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'Escolha uma certificação ou insira um título';
 
@@ -5962,6 +5960,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_action_copyLink => 'Copiar ligação';
 
   @override
+  String get common_filter_all => 'Todos';
+
+  @override
   String get common_link_couldNotOpen => 'Não foi possível abrir a ligação';
 
   @override
@@ -6652,6 +6653,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => 'Sem seguro registado';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Atestado médico válido até $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Atestado médico expira em $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Atestado médico expirado';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Atestado médico guardado';
 
   @override
   String get dashboard_gauges_noFlyClear => 'Não voar 0:00';
@@ -8398,16 +8415,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => 'Temp. Mín. da Água';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'méd. $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'máx. $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -13609,6 +13616,124 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => 'Mesclar selecionados';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'Editar';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Editar $count pontos',
+      one: 'Editar $count ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Tipos e tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Entrada e saída';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Nenhum';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count pontos de biblioteca que você não pode editar serão ignorados',
+      one: '$count ponto de biblioteca que você não pode editar será ignorado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Nenhum destes pontos pode ser editado aqui: eles pertencem a uma biblioteca de pontos compartilhada que você só pode ler.';
+
+  @override
+  String get diveSites_bulkEdit_allGone =>
+      'Nenhum dos pontos selecionados existe mais.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Ative um campo para alterá-lo em todos os pontos.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Aplicar as alterações?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Aplicar';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return 'Definir $field como $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'Limpar $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return 'Adicionar $methods a $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return 'Remover $methods de $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionando a todos os $count pontos',
+      one: 'Adicionando a $count ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removendo de todos os $count pontos',
+      one: 'Removendo de $count ponto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Nenhum nos pontos selecionados ainda';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pontos atualizados',
+      one: '$count ponto atualizado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Não foi possível salvar as alterações. Tente novamente.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Não foi possível carregar os pontos selecionados.';
+
+  @override
   String get diveSites_list_sort_title => 'Ordenar Pontos';
 
   @override
@@ -14281,13 +14406,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveTypes_builtIn => 'Integrado';
 
   @override
-  String get diveTypes_builtInHeader => 'Tipos de Mergulho Integrados';
-
-  @override
   String get diveTypes_custom => 'Personalizado';
-
-  @override
-  String get diveTypes_customHeader => 'Tipos de Mergulho Personalizados';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14371,6 +14490,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" atualizado';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'Reordenar $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Repor ordem alfabética';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Tipos de mergulho ordenados alfabeticamente';
+
+  @override
+  String get diveTypes_order_undo => 'Desfazer';
 
   @override
   String get divelogsImport_fetch_button => 'Obter diário';
@@ -22419,6 +22553,23 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'Fora dos mergulhos';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'Ficam na própria viagem';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mover $count fotos da viagem para este mergulho',
+      one: 'Mover $count foto da viagem para este mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'Nenhuma foto encontrada';
 
   @override
@@ -22426,11 +22577,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Ponto desconhecido';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count fotos não puderam ser associadas a nenhum mergulho (tiradas fora dos horários de mergulho)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound =>
@@ -23017,6 +23163,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Imagens do ponto';
 
   @override
+  String get media_library_sectionTripPictures => 'Imagens da viagem';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Imagens do equipamento';
 
   @override
@@ -23046,6 +23195,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Abrir este ponto';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Viagem: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Abrir esta viagem';
 
   @override
   String get media_library_equipmentHeaderHint => 'Abrir este equipamento';
@@ -23161,6 +23318,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Desvincular do local';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Desvincular da viagem';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'Remove este item da sua biblioteca, com as cópias na nuvem e as miniaturas, a menos que um mergulho, um ponto de mergulho ou um equipamento ainda o use. O arquivo original não é afetado.';
 
@@ -23185,6 +23345,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Será desvinculado deste local ao guardar';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Será desvinculado desta viagem ao guardar';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -30214,6 +30378,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Seguradora';
 
   @override
+  String get documents_field_issuerMedical => 'Médico';
+
+  @override
   String get documents_field_referenceNumber => 'Número';
 
   @override
@@ -30509,6 +30676,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Documentos';
+
+  @override
+  String get settings_homeChips_medical => 'Atestado médico';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -31580,6 +31750,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String settings_data_sync_status_synced(String when) {
     return 'Sincronizado $when';
+  }
+
+  @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Última sincronização: $when';
   }
 
   @override
@@ -37854,6 +38029,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Também remove $count fotos guardadas na própria viagem. Os ficheiros originais não são alterados.',
+      one:
+          'Também remove $count foto guardada na própria viagem. O ficheiro original não é alterado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -38279,6 +38467,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'Escanear galeria do dispositivo';
+
+  @override
+  String get trips_photos_addPhotos => 'Adicionar fotos';
+
+  @override
+  String get trips_photos_dropUnlockHint =>
+      'Desbloqueie esta viagem para adicionar fotos.';
 
   @override
   String get trips_photos_viewAll => 'Ver Todas';
@@ -40990,11 +41185,61 @@ class AppLocalizationsPt extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Duração (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => 'Usar a taxa configurada';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Descer a $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Viaja à taxa configurada, o resto da duração como tempo de permanência';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Subir a $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Tempo restante a $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Descida $from -> $to a $rate ($travel min), depois $hold min a $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Subida $from -> $to a $rate ($travel min), depois $hold min a $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Descida $from -> $to a $rate leva $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Subida $from -> $to a $rate leva $travel min';
+  }
 
   @override
   String divePlanner_maxDuration_found(String minutes, String limit) {
@@ -43004,6 +43249,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get handSetReview_resyncAction => 'Ressincronizar';
+
+  @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Cilindro $number: mistura de gás';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Cilindro $number: pressão inicial';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Cilindro $number: pressão final';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Cilindro $number: volume';
+  }
 
   @override
   String get diveLog_detail_resyncSuccess =>
@@ -45359,6 +45624,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'Sem capa';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
@@ -55983,6 +56251,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Manutenção Pendente';
 
   @override
+  String get enum_sortField_hoseLength => 'Comprimento da mangueira';
+
+  @override
   String get listViewMode_tooltip => 'Modo de visualização';
 
   @override
@@ -57013,6 +57284,11 @@ class AppLocalizationsPt extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date ($count $photoLabel)';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Fora dos mergulhos ($count $photoLabel)';
   }
 
   @override
@@ -65366,6 +65642,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Tipos de mergulho favoritos';
 
   @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Ordem dos tipos de mergulho';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'A única cópia deste backup está em outra conta. Escolha essa conta para a cópia do backup e tente novamente.';
 
@@ -65969,6 +66249,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Ponto';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Viagem';
 
   @override
   String get media_library_filter_attachedEquipment => 'Equipamento';
@@ -71063,4 +71346,61 @@ class AppLocalizationsPt extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Insira $max mergulhos ou menos';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Vinculado';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds =>
+      'Tipos de mergulho aqui';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Adiciona $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Não adiciona tipos de mergulho';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tipos de mergulho para $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Atribuir um local deste tipo a um mergulho adiciona os tipos de mergulho marcados aqui. Um local com os seus próprios tipos de mergulho usa esses em vez disso.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Mesmo nome: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (oculto)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tipos de mergulho aqui';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Dos tipos de local: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes =>
+      'Nenhum dos tipos de local';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Escolher para este local';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Usar os padrões dos tipos de local';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Nenhum tipo de mergulho deste local';
 }

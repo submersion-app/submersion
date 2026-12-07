@@ -211,6 +211,7 @@ Dive site location.
 | `email` | String? | Email address |
 | `website` | String? | Website, as typed |
 | `openingHours` | OpeningHours? | Schedules, seasons, 24/7 flag and note |
+| `diveTypeIds` | List<String>? | Dive types the site adds to a dive; null follows its types |
 
 ---
 

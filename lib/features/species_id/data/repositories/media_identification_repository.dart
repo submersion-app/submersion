@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
@@ -585,7 +586,11 @@ class MediaIdentificationRepository {
     if (!anyUndecided) where.add('i.suggestable = 1');
     if (diverId != null) {
       where.add('(m.dive_id IS NULL OR d.diver_id = ?)');
-      variables.add(Variable.withString(diverId));
+      // A photo on a trip itself shows where its trip does (issue #1746).
+      where.add(VisibilityFilter.tripMediaVisibleSql('m', '?'));
+      variables
+        ..add(Variable.withString(diverId))
+        ..add(Variable.withString(diverId));
     }
     final found = <String>{};
     Future<void> read(List<String>? chunk) async {

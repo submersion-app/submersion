@@ -14,6 +14,8 @@ import 'package:submersion/features/media/presentation/helpers/media_drop_destin
 import 'package:submersion/features/media/presentation/helpers/photo_import_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/site_media_import_helper.dart';
 import 'package:submersion/features/media/presentation/pages/media_import_view.dart';
+import 'package:submersion/features/trips/presentation/helpers/trip_media_import_helper.dart';
+import 'package:submersion/features/trips/presentation/providers/open_trip_sitting_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -89,6 +91,30 @@ Future<void> importDroppedMedia(
         );
       // coverage:ignore-end
     }
+    return;
+  }
+  if (target is TripAttachTarget) {
+    final open = openTripSittingFor(
+      ref.read(openTripSittingsProvider),
+      target.tripId,
+    );
+    final session = tripDropSitting(open: open, tripId: target.tripId);
+    if (session == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.trips_photos_dropUnlockHint)),
+      );
+      return;
+    }
+    open!.showPhotos();
+    // coverage:ignore-start
+    // Ends in showPhotoPicker, like _holdDropped below.
+    await TripMediaImportHelper.addPhotosInSitting(
+      context,
+      ref,
+      session,
+      initialFilePaths: paths,
+    );
+    // coverage:ignore-end
     return;
   }
   if (target is! DiveAttachTarget) {

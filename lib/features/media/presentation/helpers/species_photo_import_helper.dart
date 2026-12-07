@@ -82,7 +82,8 @@ class SpeciesPhotoImportHelper {
           bySite.putIfAbsent(siteId, () => []).add(asset);
         case EquipmentAttachTarget() ||
             DiveCenterAttachTarget() ||
-            UnplacedAttachTarget():
+            UnplacedAttachTarget() ||
+            TripAttachTarget():
           // A species' photos go to a dive or a site, never to gear or to
           // a center or no place: the species page offers only those two.
           failures[key] = 'not a dive or a site';

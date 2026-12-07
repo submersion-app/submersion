@@ -3174,6 +3174,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backup_section_history => 'Verlauf';
 
   @override
+  String get backup_section_storage => 'Speicher';
+
+  @override
   String backup_status_lastBackup(String time) {
     return 'Letzte Sicherung: $time';
   }
@@ -4987,11 +4990,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get certifications_edit_photo_takePhoto => 'Foto aufnehmen';
 
   @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Fehler beim Auswählen des Fotos: $error';
-  }
-
-  @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
       'Wähle eine Zertifizierung oder gib einen Titel ein';
 
@@ -5956,6 +5954,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get common_action_copyLink => 'Link kopieren';
 
   @override
+  String get common_filter_all => 'Alle';
+
+  @override
   String get common_link_couldNotOpen => 'Link konnte nicht geöffnet werden';
 
   @override
@@ -6650,6 +6651,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dashboard_gauges_noInsurance => 'Keine Versicherung hinterlegt';
+
+  @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Tauchtauglichkeit gültig bis $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Tauchtauglichkeit läuft am $date ab';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Tauchtauglichkeit abgelaufen';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Tauchtauglichkeit hinterlegt';
 
   @override
   String get dashboard_gauges_noFlyClear => 'Flugverbot 0:00';
@@ -8395,16 +8412,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_detail_stat_minWaterTemp => 'Min. Wassertemp.';
-
-  @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'Ø $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'max. $value';
-  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -13601,6 +13608,125 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausgewählte zusammenführen';
 
   @override
+  String get diveSites_list_selection_editTooltip => 'Bearbeiten';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchplätze bearbeiten',
+      one: '$count Tauchplatz bearbeiten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Typen und Tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Einstieg und Ausstieg';
+
+  @override
+  String get diveSites_bulkEdit_none => 'Keine';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Bibliotheks-Tauchplätze, die du nicht bearbeiten darfst, werden übersprungen',
+      one:
+          '$count Bibliotheks-Tauchplatz, den du nicht bearbeiten darfst, wird übersprungen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'Keiner dieser Tauchplätze kann hier bearbeitet werden, denn sie gehören zu einer geteilten Tauchplatzbibliothek, die du nur lesen darfst.';
+
+  @override
+  String get diveSites_bulkEdit_allGone =>
+      'Keiner der ausgewählten Tauchplätze existiert noch.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Aktiviere ein Feld, um es auf allen Tauchplätzen zu ändern.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Änderungen übernehmen?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Übernehmen';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$field auf $value setzen';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$field leeren';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '$methods zu $field hinzufügen';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '$methods aus $field entfernen';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hinzufügen zu allen $count Tauchplätzen',
+      one: 'Hinzufügen zu $count Tauchplatz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Entfernen von allen $count Tauchplätzen',
+      one: 'Entfernen von $count Tauchplatz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'Noch keine auf den ausgewählten Tauchplätzen';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchplätze aktualisiert',
+      one: '$count Tauchplatz aktualisiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Die Änderungen konnten nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Die ausgewählten Tauchplätze konnten nicht geladen werden.';
+
+  @override
   String get diveSites_list_sort_title => 'Tauchplätze sortieren';
 
   @override
@@ -14276,13 +14402,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveTypes_builtIn => 'Integriert';
 
   @override
-  String get diveTypes_builtInHeader => 'Integrierte Tauchgangstypen';
-
-  @override
   String get diveTypes_custom => 'Benutzerdefiniert';
-
-  @override
-  String get diveTypes_customHeader => 'Benutzerdefinierte Tauchgangstypen';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -14366,6 +14486,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '\"$name\" aktualisiert';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$name verschieben';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Alphabetisch zurücksetzen';
+
+  @override
+  String get diveTypes_order_resetDone =>
+      'Tauchgangstypen alphabetisch sortiert';
+
+  @override
+  String get diveTypes_order_undo => 'Rückgängig';
 
   @override
   String get divelogsImport_fetch_button => 'Logbuch abrufen';
@@ -22398,6 +22533,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'Nicht während eines Tauchgangs';
+
+  @override
+  String get media_scanResults_offDiveSubtitle =>
+      'Bleiben bei der Reise selbst';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reisefotos zu diesem Tauchgang verschieben',
+      one: '$count Reisefoto zu diesem Tauchgang verschieben',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'Keine Fotos gefunden';
 
   @override
@@ -22405,11 +22558,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Unbekannter Tauchplatz';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count Fotos konnten keinem Tauchgang zugeordnet werden (außerhalb der Tauchzeiten aufgenommen)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound =>
@@ -22996,6 +23144,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Tauchplatz-Bilder';
 
   @override
+  String get media_library_sectionTripPictures => 'Reise-Bilder';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Ausrüstungsbilder';
 
   @override
@@ -23024,6 +23175,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_library_siteHeaderHint => 'Diesen Tauchplatz öffnen';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Reise: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Diese Reise öffnen';
 
   @override
   String get media_library_equipmentHeaderHint => 'Diese Ausrüstung öffnen';
@@ -23138,6 +23297,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Vom Tauchplatz trennen';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Von der Reise trennen';
+
+  @override
   String get media_viewer_unlinkConfirmDiveCenterBody =>
       'Entfernt dieses Element aus deiner Bibliothek, samt Cloud-Kopien und Vorschaubildern, sofern es kein Tauchgang, Tauchplatz oder Ausrüstungsteil noch verwendet. Deine Originaldatei bleibt unberührt.';
 
@@ -23161,6 +23323,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Wird beim Speichern vom Tauchplatz getrennt';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Wird beim Speichern von dieser Reise getrennt';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -30168,6 +30334,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Versicherer';
 
   @override
+  String get documents_field_issuerMedical => 'Arzt';
+
+  @override
   String get documents_field_referenceNumber => 'Nummer';
 
   @override
@@ -30465,6 +30634,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Dokumente';
+
+  @override
+  String get settings_homeChips_medical => 'Tauchtauglichkeit';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -31534,6 +31706,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String settings_data_sync_status_synced(String when) {
     return 'Synchronisiert $when';
+  }
+
+  @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Zuletzt synchronisiert $when';
   }
 
   @override
@@ -37789,6 +37966,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Entfernt auch $count Fotos, die bei der Reise selbst liegen. Die Originaldateien bleiben unberührt.',
+      one:
+          'Entfernt auch $count Foto, das bei der Reise selbst liegt. Die Originaldatei bleibt unberührt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -38212,6 +38402,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => 'Gerätegalerie durchsuchen';
+
+  @override
+  String get trips_photos_addPhotos => 'Fotos hinzufügen';
+
+  @override
+  String get trips_photos_dropUnlockHint =>
+      'Entsperre diese Reise, um Fotos hinzuzufügen.';
 
   @override
   String get trips_photos_viewAll => 'Alle anzeigen';
@@ -40932,12 +41129,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Dauer (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate =>
-      'Konfigurierte Rate verwenden';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Abstieg mit $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Reise mit der konfigurierten Rate, der Rest der Dauer als Haltezeit';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Aufstieg mit $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Restliche Zeit auf $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Abstieg $from -> $to mit $rate ($travel min), danach $hold min auf $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Aufstieg $from -> $to mit $rate ($travel min), danach $hold min auf $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Abstieg $from -> $to mit $rate dauert $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Aufstieg $from -> $to mit $rate dauert $travel min';
+  }
 
   @override
   String divePlanner_maxDuration_found(String minutes, String limit) {
@@ -42938,6 +43184,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get handSetReview_resyncAction => 'Synchronisieren';
+
+  @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Flasche $number: Gasgemisch';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Flasche $number: Anfangsdruck';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Flasche $number: Enddruck';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Flasche $number: Volumen';
+  }
 
   @override
   String get diveLog_detail_resyncSuccess =>
@@ -45292,6 +45558,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attrChoice_mount_hud => 'HUD';
+
+  @override
+  String get attrChoice_mount_naked => 'Nackt';
 
   @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
@@ -55886,6 +56155,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_sortField_serviceDue => 'Wartung fällig';
 
   @override
+  String get enum_sortField_hoseLength => 'Schlauchlänge';
+
+  @override
   String get listViewMode_tooltip => 'Ansichtsmodus';
 
   @override
@@ -56902,6 +57174,11 @@ class AppLocalizationsDe extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date ($count $photoLabel)';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Nicht während eines Tauchgangs ($count $photoLabel)';
   }
 
   @override
@@ -65250,6 +65527,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Favorisierte Tauchgangstypen';
 
   @override
+  String get settings_conflict_field_diveTypeOrder =>
+      'Reihenfolge der Tauchgangstypen';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'Die einzige Kopie dieser Sicherung liegt in einem anderen Konto. Wähle dieses Konto für die Sicherungskopie und versuche es erneut.';
 
@@ -65860,6 +66141,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_library_filter_attachedSite => 'Tauchplatz';
+
+  @override
+  String get media_library_filter_attachedTrip => 'Reise';
 
   @override
   String get media_library_filter_attachedEquipment => 'Ausrüstung';
@@ -70949,4 +71233,60 @@ class AppLocalizationsDe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Höchstens $max Tauchgänge eingeben';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Verknüpft';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Tauchgangsarten hier';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Fügt $names hinzu';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Fügt keine Tauchgangsarten hinzu';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tauchgangsarten für $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Wird einem Tauchgang ein Tauchplatz dieses Typs zugewiesen, werden die hier markierten Tauchgangsarten hinzugefügt. Ein Tauchplatz mit eigenen Tauchgangsarten verwendet stattdessen diese.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Namensgleich: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (ausgeblendet)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tauchgangsarten hier';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Aus den Tauchplatztypen: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes =>
+      'Keine aus den Tauchplatztypen';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Für diesen Tauchplatz wählen';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Vorgaben der Tauchplatztypen verwenden';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Keine Tauchgangsarten von diesem Tauchplatz';
 }

@@ -9,6 +9,7 @@ import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart'
     as domain;
 
@@ -325,8 +326,15 @@ class DiveTypeRepository {
       }
 
       _log.info('Deleting dive type: $id');
-      await (_db.delete(_db.diveTypes)..where((t) => t.id.equals(id))).go();
-      await _syncRepository.logDeletion(entityType: 'diveTypes', recordId: id);
+      await _db.transaction(() async {
+        // Its mapping rows have no foreign key to cascade through.
+        await deleteMappingRowsFor(_db, _syncRepository, diveTypeIds: [id]);
+        await (_db.delete(_db.diveTypes)..where((t) => t.id.equals(id))).go();
+        await _syncRepository.logDeletion(
+          entityType: 'diveTypes',
+          recordId: id,
+        );
+      });
       SyncEventBus.notifyLocalChange();
       _log.info('Deleted dive type: $id');
     } catch (e, stackTrace) {

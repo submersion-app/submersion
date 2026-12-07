@@ -267,6 +267,31 @@ void main() {
     expect(merged.openingHours, hours);
   });
 
+  // A site's own dive types (issue #2026): the survivor's list wins, and a
+  // survivor without one takes the other site's.
+  testWidgets('a merge keeps the survivor dive types, else the other site', (
+    tester,
+  ) async {
+    final sites = SiteRepository();
+    await sites.createSite(
+      const DiveSite(id: 'a', name: 'Dos Ojos', diverId: 'd2'),
+    );
+    await sites.createSite(
+      const DiveSite(
+        id: 'b',
+        name: 'Dos Ojos II',
+        diverId: 'd2',
+        diveTypeIds: ['cave'],
+      ),
+    );
+    final result = await pump(tester, const ['a', 'b'], active: 'd2');
+
+    await saveAndMerge(tester);
+
+    expect(await result, isA<SiteMergeResult>());
+    expect((await sites.getSiteById('a'))!.diveTypeIds, ['cave']);
+  });
+
   testWidgets('a merge refuses a website that will not open', (tester) async {
     await seedSite(db, 'a', owner: 'd2', name: 'Stoney Cove');
     await seedSite(db, 'b', owner: 'd2', name: 'Stoney Cove North');

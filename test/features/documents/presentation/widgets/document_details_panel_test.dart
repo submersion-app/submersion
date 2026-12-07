@@ -107,6 +107,25 @@ void main() {
     expect(find.text('Insurer'), findsNothing);
   });
 
+  testWidgets('a medical clearance names its issuer the doctor (#2253)', (
+    t,
+  ) async {
+    await pump(
+      t,
+      DocumentDetailsCard(
+        document: insurance().copyWith(
+          type: DocumentType.medicalClearance,
+          issuer: 'Dr Martin',
+        ),
+        ownerLabel: null,
+      ),
+    );
+    expect(find.text('Doctor'), findsOneWidget);
+    expect(find.text('Dr Martin'), findsOneWidget);
+    expect(find.text('Issued by'), findsNothing);
+    expect(find.text('Insurer'), findsNothing);
+  });
+
   testWidgets('the folded panel flags a document that needs attention', (
     t,
   ) async {

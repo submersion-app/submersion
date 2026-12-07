@@ -60,11 +60,15 @@ List<ItineraryDay> tripStoryItinerary(
 
 /// Compose the full trip story from already-loaded sources. Pure: no I/O,
 /// no clock access ([today] is injected).
+///
+/// [tripMediaByDay] holds the photos on the trip itself (issue #1746), keyed
+/// as [TripMediaPreview.byDay]; each day's card adds them to its dives'.
 TripStory buildTripStory({
   required Trip trip,
   required List<Dive> dives,
   required List<ItineraryDay> itineraryDays,
   required Map<String, DiveMediaPreview> mediaByDiveId,
+  Map<DateTime, DiveMediaPreview> tripMediaByDay = const {},
   required Map<String, List<Sighting>> sightingsByDiveId,
   required List<TripChecklistItem> checklistItems,
   required DateTime today,
@@ -142,6 +146,13 @@ TripStory buildTripStory({
         photoCount += preview.photoCount;
       }
       sightings.addAll(sightingsByDiveId[dive.id] ?? const []);
+    }
+    final tripDay =
+        tripMediaByDay[DateTime.utc(date.year, date.month, date.day)];
+    if (tripDay != null) {
+      media.addAll(tripDay.items);
+      mediaCount += tripDay.mediaCount;
+      photoCount += tripDay.photoCount;
     }
     media.sort(compareMediaChronologically);
 

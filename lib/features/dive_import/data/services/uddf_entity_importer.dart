@@ -74,6 +74,8 @@ import 'package:submersion/features/dive_types/data/repositories/dive_type_repos
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_feature_repository.dart';
 import 'package:submersion/features/site_types/data/repositories/site_type_repository.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
+import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_repository.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
@@ -172,6 +174,10 @@ class ImportRepositories {
   /// types in the source are not restored (issue #1765).
   final SiteTypeRepository? siteTypeRepository;
 
+  /// Optional for the same reason; when null, the site type to dive type
+  /// mapping in the source is not restored (issue #2026).
+  final SiteTypeDiveTypeRepository? siteTypeDiveTypeRepository;
+
   /// Optional for the same reason; when null, imported sites are not linked
   /// to their types and tags (issue #1765).
   final SiteClassificationRepository? siteClassificationRepository;
@@ -226,6 +232,7 @@ class ImportRepositories {
     this.diveComputerConnectionRepository,
     this.equipmentComponentRepository,
     this.siteTypeRepository,
+    this.siteTypeDiveTypeRepository,
     this.siteClassificationRepository,
     this.equipmentTagRepository,
     this.equipmentLocationRepository,
@@ -851,6 +858,24 @@ class UddfEntityImporter {
             diverId,
           );
 
+    // The diver's site type to dive type mapping (issue #2026), once both
+    // vocabularies are in, so the file's custom ids can be mapped.
+    if (!stopped()) {
+      await repositories.siteTypeDiveTypeRepository?.importLinks(diverId, [
+        for (final link in data.siteTypeDiveTypes)
+          if (link['siteTypeId'] is String && link['diveTypeId'] is String)
+            (
+              siteTypeId:
+                  siteTypeIdMapping[link['siteTypeId']] ??
+                  link['siteTypeId'] as String,
+              diveTypeId:
+                  diveTypeIdMapping[link['diveTypeId']] ??
+                  link['diveTypeId'] as String,
+              linked: link['linked'] != false,
+            ),
+      ]);
+    }
+
     final createdSiteIds = <String>[];
     final sitesCount = stopped()
         ? 0
@@ -886,6 +911,29 @@ class UddfEntityImporter {
                 repositories,
                 diverId,
               );
+              // The site's own dive types (issue #2026), with the file's
+              // custom dive type ids mapped; an absent key keeps the site's.
+              // An id that maps to nothing here (a custom type the import
+              // left out) is dropped: it could never apply.
+              final ownDiveTypes = siteData['diveTypeIds'];
+              if (ownDiveTypes is List) {
+                final ids = <String>[];
+                for (final id in ownDiveTypes.whereType<String>()) {
+                  final local = diveTypeIdMapping[id] ?? id;
+                  if (await repositories.diveTypeRepository.getDiveTypeById(
+                        local,
+                      ) !=
+                      null) {
+                    ids.add(local);
+                  }
+                }
+                await repositories.siteRepository.applyImportedMetadata(
+                  siteId,
+                  DiveSitesCompanion(
+                    diveTypeIds: Value(encodeSiteDiveTypeIds(ids)),
+                  ),
+                );
+              }
             },
             cancelToken: cancelToken,
           );
@@ -1628,7 +1676,9 @@ class UddfEntityImporter {
       siteData['tagRefs'] is List ||
       siteData['siteTypeNames'] is List ||
       siteData['siteTagNames'] is List ||
-      siteData['siteFeatures'] is List;
+      siteData['siteFeatures'] is List ||
+      // A site's own dive types (issue #2026).
+      siteData['diveTypeIds'] is List;
 
   /// Resolves the file's custom site types to local ids: an existing custom
   /// type of the same name is reused, otherwise one is created. Returns file
@@ -3895,6 +3945,11 @@ class UddfEntityImporter {
           // How long the source log says the tank was breathed (MacDive,
           // issue #1496).
           usageDuration: t['usageDuration'] as Duration?,
+          // Read and written again, so damaged text marks nothing (issue
+          // #5057).
+          handSetFields: HandSetMarks.encode(
+            HandSetMarks.decode(t['handSetFields'] as String?),
+          ),
         );
       }).toList();
     }
