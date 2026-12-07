@@ -7,9 +7,20 @@ import 'package:submersion/features/species_id/domain/entities/pack_candidate.da
 /// catalogue species; else one already in the catalogue with the same
 /// scientific name; else a new species of the diver's own.
 class SuggestionAcceptor {
-  SuggestionAcceptor({required SpeciesRepository species}) : _species = species;
+  SuggestionAcceptor({
+    required SpeciesRepository species,
+    Future<String> Function(PackCandidate candidate)? nameFor,
+  }) : _species = species,
+       _nameFor = nameFor ?? _englishName;
 
   final SpeciesRepository _species;
+
+  /// The name a species created for a candidate gets: the app's language's
+  /// when the pack has one (issue #5448), else the English name.
+  final Future<String> Function(PackCandidate candidate) _nameFor;
+
+  static Future<String> _englishName(PackCandidate candidate) async =>
+      candidate.commonName;
 
   Future<Species> resolve(PackCandidate candidate) async =>
       (await resolveWithOrigin(candidate)).species;
@@ -25,13 +36,18 @@ class SuggestionAcceptor {
     PackCandidate candidate, {
     bool Function()? mayCreate,
   }) async {
+    // Named first: nothing may be awaited between looking for the species
+    // and creating it, or a species another accept made meanwhile would be
+    // made twice; nor between the guard and the create, or a logbook opened
+    // meanwhile would receive the species.
+    final name = await _nameFor(candidate);
     final found = await existing(candidate);
     if (found != null) return (species: found, created: false);
     if (mayCreate != null && !mayCreate()) {
       throw StateError('Not creating ${candidate.scientificName} now');
     }
     final created = await _species.createSpecies(
-      commonName: candidate.commonName,
+      commonName: name,
       scientificName: candidate.scientificName,
       category: candidate.category,
     );

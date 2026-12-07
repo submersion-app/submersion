@@ -15,6 +15,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_crop_sheet.dart';
 
@@ -91,6 +92,8 @@ void main() {
     bool scoped = false,
     MediaType type = MediaType.photo,
     ValueChanged<Duration>? onMoment,
+    Locale locale = const Locale('en'),
+    PackNames names = PackNames.empty,
   }) async {
     final overrides = await getBaseOverrides();
     final item = testMediaItem(id: 'p1', diveId: 'd1', mediaType: type);
@@ -114,8 +117,10 @@ void main() {
       presentCropIdsProvider.overrideWith((ref, _) async => const {}),
       speciesRepositoryProvider.overrideWithValue(_Species(const [])),
     ];
+    // As the suggestion's chip does, the opener shows the names.
     final opener = Consumer(
       builder: (context, ref, _) => TextButton(
+        key: ValueKey(packNamesNow(ref)),
         onPressed: () => openSuggestionCrops(
           context,
           ref,
@@ -147,8 +152,12 @@ void main() {
     await tester.pumpWidget(
       testAppRouter(
         router: router,
-        locale: const Locale('en'),
-        overrides: [...overrides, ...(scoped ? logbooks : viewers)],
+        locale: locale,
+        overrides: [
+          ...overrides,
+          ...(scoped ? logbooks : viewers),
+          packNamesProvider.overrideWith((ref) async => names),
+        ],
       ),
     );
     await tester.pumpAndSettle();
@@ -168,6 +177,21 @@ void main() {
     expect(find.text('Chromis multilineata'), findsOneWidget);
     expect(find.text('Suggested, not tagged'), findsOneWidget);
     expect(find.text('2 in this photo'), findsOneWidget);
+  });
+
+  // Issue #5448: a species outside the catalogue in the app's language.
+  testWidgets('shows the pack\'s name for the app\'s language', (tester) async {
+    await pumpOpener(
+      tester,
+      shown: suggestion(chromis, cropId: 'a'),
+      rows: [ruleId('a')],
+      locale: const Locale('de'),
+      names: const PackNames({
+        2: {'de': 'Brauner Chromis'},
+      }),
+    );
+    expect(find.text('Brauner Chromis'), findsOneWidget);
+    expect(find.text('Brown Chromis'), findsNothing);
   });
 
   testWidgets('in a viewer with its own scope, the crops are read there '

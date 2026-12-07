@@ -71,6 +71,9 @@ final exempt = <String, String>{
   'lib/features/marine_life/data/repositories/species_repository.dart:resetBuiltInSpecies':
       'restores the bundled catalogue; the edits it undoes are species '
       'updates',
+  'lib/features/marine_life/data/repositories/species_repository.dart:renameIfStill':
+      'the app naming its own pack species in the diver\'s language (issue '
+      '#5448); a diver\'s rename is a species update',
   'lib/features/weight_presets/data/repositories/weight_preset_repository.dart:createFromWeights':
       'a shortcut for a create with entries, which weight_presets covers',
   for (final method in const ['retireEquipment', 'setStatusForMany'])

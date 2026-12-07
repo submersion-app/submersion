@@ -16,6 +16,7 @@ import 'package:submersion/features/species_id/presentation/widgets/species_revi
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// The largest a desktop preview dialog grows; a smaller window clamps it.
 const Size kReviewPreviewDialogSize = Size(960, 720);
@@ -191,7 +192,7 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
     final pages = _pages!;
     final l10n = context.l10n;
     final item = items[index];
-    final name = reviewRowName(l10n, row);
+    final name = reviewRowName(l10n, row, packNamesNow(ref));
     final source = item.isTagged
         ? l10n.speciesReview_previewTagged
         : l10n.speciesReview_previewSuggested;
@@ -349,7 +350,9 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
         const SizedBox(width: Spacing.s8),
         Expanded(
           child: Tooltip(
-            message: l10n.speciesReview_notSpecies(reviewRowName(l10n, row)),
+            message: l10n.speciesReview_notSpecies(
+              reviewRowName(l10n, row, packNamesNow(ref)),
+            ),
             child: OutlinedButton(
               key: const ValueKey('species_review_preview_no'),
               onPressed: () =>
