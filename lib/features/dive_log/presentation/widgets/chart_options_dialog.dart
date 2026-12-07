@@ -377,7 +377,11 @@ class ChartOptionsDialog extends StatelessWidget {
       for (var i = 0; i < sortedTanks.length; i++) {
         final tank = sortedTanks[i];
         final color = GasColors.forGasMix(tank.gasMix);
-        final label = tankLegendLabel(context, tank, fallbackIndex: i + 1);
+        final label = tankLegendLabel(
+          context,
+          tank,
+          fallbackIndex: tankListIndex(config.tanks, tank.id, orElse: i) + 1,
+        );
 
         tankItems.add(
           buildToggleItem(
@@ -421,7 +425,12 @@ class ChartOptionsDialog extends StatelessWidget {
                 ? GasColors.forGasMix(tank.gasMix)
                 : tankFallbackColor(i));
         final baseLabel = tank != null
-            ? tankLegendLabel(context, tank, fallbackIndex: i + 1)
+            ? tankLegendLabel(
+                context,
+                tank,
+                fallbackIndex:
+                    tankListIndex(config.tanks, tankId, orElse: i) + 1,
+              )
             : context.l10n.diveLog_tank_title(i + 1);
         final label = config.estimatedTankIds.contains(tankId)
             ? '$baseLabel ${context.l10n.diveLog_pressure_estimatedSuffix}'

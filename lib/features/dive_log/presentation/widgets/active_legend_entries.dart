@@ -262,7 +262,11 @@ List<ActiveLegendEntry> activeLegendEntries(
       final tankId = sortedTankIds[i];
       final tank = _tankById(config.tanks, tankId);
       final baseLabel = tank != null
-          ? tankLegendLabel(context, tank, fallbackIndex: i + 1)
+          ? tankLegendLabel(
+              context,
+              tank,
+              fallbackIndex: tankListIndex(config.tanks, tankId, orElse: i) + 1,
+            )
           : l10n.diveLog_tank_title(i + 1);
       add(
         true,

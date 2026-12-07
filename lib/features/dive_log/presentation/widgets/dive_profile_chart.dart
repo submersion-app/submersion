@@ -1125,15 +1125,8 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   }
 
   /// Sort tank IDs by tank order
-  List<String> _sortedTankIds(Iterable<String> tankIds) {
-    final ids = tankIds.toList();
-    ids.sort((a, b) {
-      final orderA = _getTankById(a)?.order ?? 999;
-      final orderB = _getTankById(b)?.order ?? 999;
-      return orderA.compareTo(orderB);
-    });
-    return ids;
-  }
+  List<String> _sortedTankIds(Iterable<String> tankIds) =>
+      sortTankIdsByOrder(tankIds, widget.tanks);
 
   /// Whether per-computer data attributed to [computerId] should be drawn.
   ///
@@ -2943,7 +2936,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         final tankLabel =
             DiveProfileChart.tankTooltipLabel(
               tank,
-              DiveProfileChart.tankDefaultLabel(l10n, tank, i),
+              // Numbered as the cylinder card numbers it (#5500).
+              DiveProfileChart.tankDefaultLabel(
+                l10n,
+                tank,
+                tankListIndex(widget.tanks, tankId, orElse: i),
+              ),
             ) +
             _tankSourceSuffix(
               tankId,

@@ -26,6 +26,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_metric
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/sac_segment_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_highlight.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/legend_candidates.dart';
 
 /// How strongly a phase band tints the strip.
 const double kStripPhaseAlpha = 0.18;
@@ -373,7 +374,11 @@ List<StripLine> _tankLines(
         min: min,
         max: max,
         estimated: series.estimatedTankIds.contains(id),
-        label: style.tankLabel(_tank(inputs.diveTanks, id), i),
+        // Numbered as the cylinder card numbers it (#5500).
+        label: style.tankLabel(
+          _tank(inputs.diveTanks, id),
+          tankListIndex(inputs.diveTanks, id, orElse: i),
+        ),
         // Read whole, as the Cylinders card reads it at the cursor.
         pressures: series.pressures[id],
       ),
