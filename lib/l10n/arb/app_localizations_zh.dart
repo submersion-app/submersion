@@ -63712,6 +63712,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_photos_clearCover => '移除封面照片';
 
   @override
+  String get media_cover_choose => '选择封面照片';
+
+  @override
+  String get media_cover_remove => '移除封面照片';
+
+  @override
+  String get media_cover_useAsCover => '设为封面照片';
+
+  @override
+  String get media_cover_chooserTitle => '选择一张封面照片';
+
+  @override
+  String get media_cover_chooserEmpty => '添加照片后即可选择封面照片';
+
+  @override
+  String get media_cover_semanticLabel => '封面照片';
+
+  @override
   String get equipment_photos_remove => '移除';
 
   @override

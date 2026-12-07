@@ -21,6 +21,10 @@ import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/site_attribution_line.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// The site's name and what classifies it, directly under the map card at
 /// the top of Site Details.
@@ -73,12 +77,26 @@ class SiteDetailHeader extends ConsumerWidget {
 
     final rating = site.rating;
     final location = site.locationString;
+    // The photo the diver chose to stand for the site (issue #2023): the
+    // band takes the name, so the name row does not repeat it.
+    final cover = watchShownCover<DiveSite>(
+      ref,
+      context,
+      owner: CoverOwner.site,
+      ownerId: site.id,
+      storedId: site.coverMediaId,
+      field: siteCoverField,
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (cover != null) ...[
+            HeaderCoverBand(item: cover, title: site.name),
+            const SizedBox(height: Spacing.s16),
+          ],
           Row(
             children: [
               Container(
@@ -102,10 +120,12 @@ class SiteDetailHeader extends ConsumerWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            site.name,
-                            style: theme.textTheme.headlineSmall,
-                          ),
+                          child: cover != null
+                              ? const SizedBox.shrink()
+                              : Text(
+                                  site.name,
+                                  style: theme.textTheme.headlineSmall,
+                                ),
                         ),
                         // The header block's pencil while the page is
                         // unlocked; nothing while locked (issue #4527).

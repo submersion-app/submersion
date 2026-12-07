@@ -16,7 +16,13 @@ import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart' show Override;
+import '../../../media/presentation/support/media_widget_harness.dart';
 
 void main() {
   SiteTypeEntity builtIn(String id) => SiteTypeEntity(
@@ -40,6 +46,7 @@ void main() {
     Future<CatalogueSite?>? catalogueSiteFuture,
     List<String>? withdrawalsAsked,
     List<Uri>? opened,
+    List<Override> extra = const [],
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -60,6 +67,8 @@ void main() {
             withdrawalsAsked?.add(id);
             return withdrawalFuture ?? Future.value(withdrawal);
           }),
+          mediaResolverOverride(),
+          ...extra,
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -508,6 +517,47 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('built-in site catalogue'), findsNothing);
+    });
+  });
+
+  group('cover photo (issue #2023)', () {
+    const site = DiveSite(id: 's1', name: 'Salt Pier', coverMediaId: 'm1');
+
+    Override cover(String? resolvesTo) =>
+        coverMediaProvider((
+          owner: CoverOwner.site,
+          ownerId: 's1',
+          mediaId: 'm1',
+        )).overrideWith(
+          (ref) async => resolvesTo == null
+              ? null
+              : testMediaItem(id: resolvesTo, siteId: 's1'),
+        );
+
+    testWidgets('no cover renders the header as before', (tester) async {
+      await pumpHeader(tester, const DiveSite(id: 's1', name: 'Salt Pier'));
+      expect(find.byType(CoverBand), findsNothing);
+      expect(find.text('Salt Pier'), findsOneWidget);
+    });
+
+    testWidgets('a cover shows the band with the name, once', (tester) async {
+      await pumpHeader(tester, site, extra: [cover('m1')]);
+      expect(find.byType(CoverBand), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CoverBand),
+          matching: find.text('Salt Pier'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Salt Pier'), findsOneWidget);
+    });
+
+    testWidgets('a cover that no longer qualifies shows the header as '
+        'before', (tester) async {
+      await pumpHeader(tester, site, extra: [cover(null)]);
+      expect(find.byType(CoverBand), findsNothing);
+      expect(find.text('Salt Pier'), findsOneWidget);
     });
   });
 }

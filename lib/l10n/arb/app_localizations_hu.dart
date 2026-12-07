@@ -67476,6 +67476,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_photos_clearCover => 'Borítófotó eltávolítása';
 
   @override
+  String get media_cover_choose => 'Borítófotó kiválasztása';
+
+  @override
+  String get media_cover_remove => 'Borítófotó eltávolítása';
+
+  @override
+  String get media_cover_useAsCover => 'Használat borítófotóként';
+
+  @override
+  String get media_cover_chooserTitle => 'Válassz borítófotót';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Adj hozzá fotókat a borítófotó kiválasztásához';
+
+  @override
+  String get media_cover_semanticLabel => 'Borítófotó';
+
+  @override
   String get equipment_photos_remove => 'Eltávolítás';
 
   @override

@@ -66473,6 +66473,24 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_photos_clearCover => 'הסרת תמונת השער';
 
   @override
+  String get media_cover_choose => 'בחירת תמונת שער';
+
+  @override
+  String get media_cover_remove => 'הסרת תמונת השער';
+
+  @override
+  String get media_cover_useAsCover => 'שימוש כתמונת שער';
+
+  @override
+  String get media_cover_chooserTitle => 'בחרו תמונת שער';
+
+  @override
+  String get media_cover_chooserEmpty => 'הוסיפו תמונות כדי לבחור תמונת שער';
+
+  @override
+  String get media_cover_semanticLabel => 'תמונת שער';
+
+  @override
   String get equipment_photos_remove => 'הסרה';
 
   @override

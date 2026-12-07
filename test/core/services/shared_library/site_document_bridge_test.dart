@@ -281,6 +281,31 @@ void main() {
     expect(site.rating, 4);
   });
 
+  test('a library site keeps its cover on this device (issue #2023)', () async {
+    await SiteRepository().createSite(
+      const DiveSite(id: 'c1', name: 'A', sharedLibraryId: 'L'),
+    );
+    await DatabaseService.instance.database.customUpdate(
+      "UPDATE dive_sites SET cover_media_id = 'photo-1' WHERE id = 'c1'",
+    );
+    final doc = await bridge.build(
+      'c1',
+      const SharedSiteState(siteId: 'c1', libraryId: 'L'),
+    );
+    expect(doc.fields.containsKey('coverMediaId'), isFalse);
+    expect(doc.fields.values, isNot(contains('photo-1')));
+
+    // A whole inbound document, every field, leaves the cover alone.
+    await bridge.apply(
+      doc.copyWith(fields: {...doc.fields, 'name': 'B'}),
+      libraryId: 'L',
+      vocabularyDiverId: 'd1',
+    );
+    final site = (await SiteRepository().getSiteById('c1'))!;
+    expect(site.name, 'B');
+    expect(site.coverMediaId, 'photo-1');
+  });
+
   group('country code (issue #4426)', () {
     Future<String?> applyAndRead(Map<String, Object?> fields) async {
       await bridge.apply(

@@ -67744,6 +67744,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_photos_clearCover => 'Titelfoto entfernen';
 
   @override
+  String get media_cover_choose => 'Titelfoto wählen';
+
+  @override
+  String get media_cover_remove => 'Titelfoto entfernen';
+
+  @override
+  String get media_cover_useAsCover => 'Als Titelfoto verwenden';
+
+  @override
+  String get media_cover_chooserTitle => 'Ein Titelfoto wählen';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Füge Fotos hinzu, um ein Titelfoto zu wählen';
+
+  @override
+  String get media_cover_semanticLabel => 'Titelfoto';
+
+  @override
   String get equipment_photos_remove => 'Entfernen';
 
   @override

@@ -35,6 +35,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_form.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// Whether the sitting's name can be saved: not blank, unless it is the
 /// stored name unchanged, which is not the diver's to fix before saving
@@ -166,6 +168,13 @@ class _SiteHeaderCardEditorState extends ConsumerState<SiteHeaderCardEditor>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The site's cover photo (issue #2023), held until Save.
+          CoverEditor<DiveSite>(
+            session: session,
+            field: siteCoverField,
+            owner: CoverOwner.site,
+            ownerId: session.stored.id,
+          ),
           SuggestionFormRow(
             label: l10n.diveSites_edit_field_siteName_label,
             controller: _name.controller,

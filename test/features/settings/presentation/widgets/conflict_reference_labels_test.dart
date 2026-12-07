@@ -122,6 +122,18 @@ void main() {
       }
     });
 
+    // A record's cover is one photo standing for it, not its photos (issues
+    // #2023 and #3355).
+    test('names a cover as the cover photo, not as media', () {
+      expect(
+        conflictReferenceLabel(
+          l10n,
+          ref(field: 'coverMediaId', targetType: 'media'),
+        ),
+        'Cover photo',
+      );
+    });
+
     test('lets a column name override its target type', () {
       // These columns all point at an entity that already has a label, but
       // mean something more specific than "another one of those".

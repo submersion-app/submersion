@@ -53,6 +53,7 @@ domain.DiveSite mapDiveSiteRow(DiveSite row) {
     exitMethods: decodeEntryMethods(row.exitMethod),
     isShared: row.isShared,
     sharedLibraryId: row.sharedLibraryId,
+    coverMediaId: row.coverMediaId,
     catalogueId: row.catalogueId,
     catalogueAnswers: SiteCatalogueAnswers.decode(row.catalogueAnswers),
   );

@@ -66840,6 +66840,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_photos_clearCover => 'Remove cover photo';
 
   @override
+  String get media_cover_choose => 'Choose cover photo';
+
+  @override
+  String get media_cover_remove => 'Remove cover photo';
+
+  @override
+  String get media_cover_useAsCover => 'Use as cover photo';
+
+  @override
+  String get media_cover_chooserTitle => 'Choose a cover photo';
+
+  @override
+  String get media_cover_chooserEmpty => 'Add photos to choose a cover photo';
+
+  @override
+  String get media_cover_semanticLabel => 'Cover photo';
+
+  @override
   String get equipment_photos_remove => 'Remove';
 
   @override
