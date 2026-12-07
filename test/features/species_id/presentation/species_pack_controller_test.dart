@@ -28,6 +28,8 @@ class _Client extends SpeciesPackManifestClient {
   SpeciesPackManifest? manifest;
   Object? failure;
   void Function()? onFetch;
+
+  /// Holds the answer back, as a connection that hangs does.
   Completer<void>? gate;
 
   @override
@@ -147,11 +149,16 @@ class _Store extends SpeciesPackStore {
     current = null;
   }
 
-  /// Holds a check after its fetch, until completed.
+  /// Each read is a walk over the whole pack on a device.
+  var sizeReads = 0;
+
+  /// Holds a check where it measures an installed pack, before its fetch,
+  /// until completed.
   Completer<void>? sizeGate;
 
   @override
   Future<int> sizeBytes() async {
+    sizeReads++;
     await sizeGate?.future;
     return current == null ? 0 : 123;
   }
@@ -314,6 +321,35 @@ void main() {
       expect(state(), isA<PackFailed>());
     },
   );
+
+  test('a local failure while checking is not taken for no connection '
+      '(issue #5477)', () async {
+    store.installedFailure = const FileSystemException('disk');
+    await controller().refresh();
+    expect(
+      state(),
+      isA<PackFailed>()
+          .having((s) => s.bytes, 'bytes', 0)
+          .having(
+            (s) => s.reason,
+            'reason',
+            isNot(PackDownloadFailure.network),
+          ),
+    );
+  });
+
+  test('a manifest request that cannot connect is a network failure', () async {
+    client.failure = const PackDownloadException(PackDownloadFailure.network);
+    await controller().refresh();
+    expect(
+      state(),
+      isA<PackFailed>().having(
+        (s) => s.reason,
+        'reason',
+        PackDownloadFailure.network,
+      ),
+    );
+  });
 
   test('a published pack not yet downloaded quotes its size', () async {
     await controller().refresh();
@@ -542,6 +578,130 @@ void main() {
     expect(state(), isA<PackInstalled>());
   });
 
+  group('an installed pack while the update check waits (issue #5477)', () {
+    /// Installs the published pack, then holds the next check open. The
+    /// controller starts over, as at the next launch of the app.
+    Future<Completer<void>> installThenHang() async {
+      await controller().refresh();
+      await controller().download();
+      container.dispose();
+      container = makeContainer();
+      expect(state(), isA<PackChecking>());
+      return client.gate = Completer<void>();
+    }
+
+    test('shows from the device before the check answers', () async {
+      final gate = await installThenHang();
+      final refreshing = controller().refresh();
+      await pumpEventQueue();
+      expect(
+        state(),
+        isA<PackInstalled>()
+            .having((s) => s.version, 'version', '2026.11.1')
+            .having((s) => s.bytes, 'bytes', 123),
+      );
+      expect(controller().credits, _manifest().credits);
+      client.failure = const PackDownloadException(PackDownloadFailure.network);
+      gate.complete();
+      await refreshing;
+      expect(state(), isA<PackInstalled>());
+    });
+
+    test('a newer pack is offered once the check answers', () async {
+      final gate = await installThenHang();
+      client.manifest = _manifest(version: '2026.12.1');
+      final refreshing = controller().refresh();
+      await pumpEventQueue();
+      expect((state() as PackInstalled).updateBytes, isNull);
+      gate.complete();
+      await refreshing;
+      expect(
+        (state() as PackInstalled).updateBytes,
+        _manifest().downloadBytesFor('coreml'),
+      );
+    });
+
+    test('the pack is measured once per check', () async {
+      final gate = await installThenHang();
+      store.sizeReads = 0;
+      final refreshing = controller().refresh();
+      gate.complete();
+      await refreshing;
+      expect(state(), isA<PackInstalled>());
+      expect(store.sizeReads, 1);
+    });
+
+    test('an unexpected error while checking keeps it shown', () async {
+      final gate = await installThenHang();
+      client.failure = StateError('broken');
+      final refreshing = controller().refresh();
+      gate.complete();
+      await refreshing;
+      expect(state(), isA<PackInstalled>());
+    });
+
+    test(
+      'a removal asked for while the check waits ends with no pack',
+      () async {
+        final gate = await installThenHang();
+        final refreshing = controller().refresh();
+        await pumpEventQueue();
+        expect(state(), isA<PackInstalled>());
+        // The removal waits out the check, whose answer comes first.
+        final removing = controller().remove();
+        await pumpEventQueue();
+        client.gate = null;
+        gate.complete();
+        await Future.wait([refreshing, removing]);
+        expect(store.removals, 1);
+        expect(state(), isA<PackNotInstalled>());
+      },
+    );
+
+    test('a removal shows no pack while its own check waits', () async {
+      final gate = await installThenHang();
+      client.gate = null;
+      await controller().refresh();
+      expect(state(), isA<PackInstalled>());
+      client.gate = gate;
+      final removing = controller().remove();
+      await pumpEventQueue();
+      expect(store.current, isNull);
+      expect(state(), isNot(isA<PackInstalled>()));
+      gate.complete();
+      await removing;
+      expect(state(), isA<PackNotInstalled>());
+    });
+
+    test(
+      'a download while the check waits is not replaced by its answer',
+      () async {
+        final gate = await installThenHang();
+        client.manifest = _manifest(version: '2026.12.1');
+        // The check that offers the update answers at once.
+        client.gate = null;
+        await controller().refresh();
+        final hanging = client.gate = Completer<void>();
+        final refreshing = controller().refresh();
+        await pumpEventQueue();
+        downloader.gate = Completer<void>();
+        final downloading = controller().download();
+        await pumpEventQueue();
+        expect(state(), isA<PackDownloading>());
+        hanging.complete();
+        gate.complete();
+        await refreshing;
+        expect(state(), isA<PackDownloading>());
+        downloader.gate!.complete();
+        await downloading;
+        expect(
+          state(),
+          isA<PackInstalled>().having((s) => s.version, 'version', '2026.12.1'),
+        );
+      },
+    );
+  });
+
   group('a republished manifest of the installed version (issue #4721)', () {
     // Levels are read only from measured bars.
     SpeciesPackManifest measured() => SpeciesPackManifest.parse(
@@ -577,10 +737,13 @@ void main() {
       await container.read(installedSpeciesPackProvider.future);
       final downloads = downloader.calls;
       client.manifest = withLevels();
+      store.sizeReads = 0;
 
       await controller().refresh();
 
       expect(store.adopted, 1);
+      // Once to show the pack, once more after its manifest was rewritten.
+      expect(store.sizeReads, 2);
       expect(downloader.calls, downloads);
       final installed = state() as PackInstalled;
       expect(installed.updateBytes, isNull);
@@ -1016,7 +1179,7 @@ void main() {
       () async {
         await installPack();
         store.sizeGate = Completer<void>();
-        final page = controller().refresh(); // fetches, then waits
+        final page = controller().refresh(); // waits, then fetches
         await pumpEventQueue();
 
         final background = controller().checkInBackground(now: () => morning);

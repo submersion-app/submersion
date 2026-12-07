@@ -30866,6 +30866,10 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_checkFailed =>
+      'לא ניתן להתחבר לשרת ההורדות. בדקו את החיבור ונסו שוב.';
+
+  @override
   String get settings_speciesId_downloadFailed =>
       'ההורדה לא הסתיימה. נסו שוב כדי להמשיך מהמקום שבו נעצרה.';
 

@@ -49896,6 +49896,12 @@ abstract class AppLocalizations {
   /// **'This downloads {size} and keeps it on this device. Windows may also download an engine for your graphics card or NPU from Microsoft. You can remove the model at any time.'**
   String settings_speciesId_downloadConfirmBodyHardware(String size);
 
+  /// No description provided for @settings_speciesId_checkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the download server. Check your connection and try again.'**
+  String get settings_speciesId_checkFailed;
+
   /// No description provided for @settings_speciesId_downloadFailed.
   ///
   /// In en, this message translates to:

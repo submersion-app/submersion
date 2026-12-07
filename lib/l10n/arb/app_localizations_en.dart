@@ -31129,6 +31129,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_checkFailed =>
+      'Could not reach the download server. Check your connection and try again.';
+
+  @override
   String get settings_speciesId_downloadFailed =>
       'The download did not finish. Try again to continue where it stopped.';
 

@@ -123,6 +123,10 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   /// A call while a check is under way waits for that one rather than
   /// starting another (the page opened during the background check), so
   /// two checks never download the names file at once.
+  ///
+  /// An installed pack shows at once, from the device: the network is
+  /// asked only whether a newer one is published, and offline that answer
+  /// can take the whole timeout (issue #5477).
   Future<void> refresh() => _check();
 
   /// [refresh], completing with whether that check read the published
@@ -152,7 +156,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       await _refresh();
     } on Object catch (e) {
       _log.warning('Could not check the marine life model', error: e);
-      _settle(const PackFailed(reason: PackDownloadFailure.network, bytes: 0));
+      // Not a network failure: one of those is the manifest request's own
+      // PackDownloadException. The page then blames no connection.
+      _settle(
+        const PackFailed(reason: PackDownloadFailure.malformed, bytes: 0),
+      );
     }
     return _fetched;
   }
@@ -174,6 +182,31 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final engineName = engine.engineName!;
     final store = ref.read(speciesPackStoreProvider);
     var installed = await store.installed();
+    // The pack's size on disk: a walk over every file, so taken once
+    // unless a republished manifest is adopted below.
+    var bytes = 0;
+    if (installed != null) {
+      bytes = await store.sizeBytes();
+      _settle(
+        PackInstalled(
+          version: installed.manifest.packVersion,
+          bytes: bytes,
+          // An update offered by the last check stays until this one
+          // answers.
+          updateBytes: switch (state) {
+            PackInstalled(:final version, :final updateBytes)
+                when version == installed.manifest.packVersion =>
+              updateBytes,
+            _ => null,
+          },
+          credits: installed.manifest.credits,
+        ),
+      );
+    } else if (state is PackInstalled) {
+      // Gone from the device (just removed): never shown as installed
+      // while the network is asked what can be downloaded.
+      _settle(const PackChecking());
+    }
     SpeciesPackManifest? published;
     try {
       published = await ref.read(speciesPackManifestClientProvider).fetch();
@@ -187,6 +220,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         );
         return;
       }
+    } on Object catch (e) {
+      // With a pack installed the check only looks for an update: its
+      // failure must not hide the pack.
+      if (installed == null) rethrow;
+      _log.warning('Could not check for a newer marine life model', error: e);
     }
     _published = published;
 
@@ -194,6 +232,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     // levels, their precision, its credits or its names changed, is taken
     // in place: at most the names file is downloaded (issues #4721, #5448).
     // Not while a download or install runs: it is replacing this pack.
+    var adopted = false;
     if (!_busy &&
         installed != null &&
         published != null &&
@@ -207,6 +246,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
           names: names,
         );
         ref.invalidate(installedSpeciesPackProvider);
+        adopted = true;
         // New names: the species still named in English take them now.
         if (names != null) unawaited(ref.read(packSpeciesRenameProvider)());
       } on PackDownloadException catch (e) {
@@ -220,6 +260,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         _log.warning('Could not take the republished model manifest', error: e);
       }
     }
+    if (adopted) bytes = await store.sizeBytes();
 
     if (installed != null) {
       final update =
@@ -231,7 +272,7 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       _settle(
         PackInstalled(
           version: installed.manifest.packVersion,
-          bytes: await store.sizeBytes(),
+          bytes: bytes,
           updateBytes: update,
           credits: installed.manifest.credits,
         ),

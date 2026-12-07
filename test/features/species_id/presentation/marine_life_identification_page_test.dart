@@ -386,6 +386,58 @@ void main() {
     expect(controller.downloads, 0);
   });
 
+  testWidgets('a check that could not reach the server says so (issue '
+      '#5477)', (tester) async {
+    await pump(
+      tester,
+      const PackFailed(reason: PackDownloadFailure.network, bytes: 0),
+    );
+    expect(
+      find.text(
+        'Could not reach the download server. Check your connection and try '
+        'again.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'The download did not finish. Try again to continue where it stopped.',
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a check the server answered with an error does not blame the '
+      'connection', (tester) async {
+    await pump(
+      tester,
+      const PackFailed(reason: PackDownloadFailure.httpStatus, bytes: 0),
+    );
+    expect(
+      find.text(
+        'Could not reach the download server. Check your connection and try '
+        'again.',
+      ),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('species_id_retry')), findsOneWidget);
+  });
+
+  testWidgets('a download that stopped part way says it did not finish', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const PackFailed(reason: PackDownloadFailure.network, bytes: 660),
+    );
+    expect(
+      find.text(
+        'The download did not finish. Try again to continue where it stopped.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a full disk says so', (tester) async {
     await pump(
       tester,

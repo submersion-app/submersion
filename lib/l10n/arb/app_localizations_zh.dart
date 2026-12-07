@@ -29801,6 +29801,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_checkFailed => '无法连接到下载服务器。请检查网络连接后重试。';
+
+  @override
   String get settings_speciesId_downloadFailed => '下载未完成。重试即可从中断处继续。';
 
   @override

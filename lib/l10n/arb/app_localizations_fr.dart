@@ -31705,6 +31705,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_checkFailed =>
+      'Impossible de joindre le serveur de téléchargement. Vérifiez votre connexion et réessayez.';
+
+  @override
   String get settings_speciesId_downloadFailed =>
       'Le téléchargement n\'a pas abouti. Réessayez pour reprendre là où il s\'est arrêté.';
 

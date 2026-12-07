@@ -31476,6 +31476,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_checkFailed =>
+      'A letöltési kiszolgáló nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.';
+
+  @override
   String get settings_speciesId_downloadFailed =>
       'A letöltés nem fejeződött be. Próbáld újra, hogy ott folytasd, ahol abbamaradt.';
 
