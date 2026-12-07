@@ -55,7 +55,8 @@ class HeroHeader extends ConsumerWidget {
               // Collapses only when there is no diver to show; brings its own
               // gap otherwise.
               const HeroDiverAvatar(),
-              Expanded(
+              _greetingSlot(
+                isDesktop: isDesktop,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -183,6 +184,22 @@ class HeroHeader extends ConsumerWidget {
   /// so every point here comes out of their room; kept just clear of the
   /// logo and the text (issue #5243).
   static const double _verticalInset = 10;
+
+  /// The greeting's place in the row. On desktop it takes its own width, up
+  /// to 320 points, and the stats beside it scale down to what is left, so
+  /// a name wraps no sooner than it did beside the search pill (issue
+  /// #5475). A phone gives it all the room beside the logo.
+  static const double _greetingMaxWidth = 320;
+
+  static Widget _greetingSlot({
+    required bool isDesktop,
+    required Widget child,
+  }) => isDesktop
+      ? ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _greetingMaxWidth),
+          child: child,
+        )
+      : Expanded(child: child);
 
   String _getGreeting(BuildContext context) {
     final hour = clock.now().hour;

@@ -20505,6 +20505,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} Minuten unter Wasser",
   "dashboard_semantics_greetingBanner": "Dashboard-Begrüßung",
   "dashboard_hero_search": "Tauchgänge, Tauchplätze, Tauchpartner, Ausrüstung suchen",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "Atemversorgung",
   "equipment_typeGroup_buoyancyTrim": "Tarierung & Trimm",
   "equipment_typeGroup_exposureProtection": "Anzüge & Kälteschutz",

@@ -20379,6 +20379,7 @@
   "dashboard_hero_minutesUnderwater": "水中で{minutes}分",
   "dashboard_semantics_greetingBanner": "ダッシュボードのあいさつバナー",
   "dashboard_hero_search": "ダイブ、サイト、バディ、器材を検索",
+  "dashboard_hero_searchWithShortcut": "{label}（{shortcut}）",
   "equipment_typeGroup_lifeSupport": "生命維持",
   "equipment_typeGroup_buoyancyTrim": "浮力・トリム",
   "equipment_typeGroup_exposureProtection": "保温・保護",

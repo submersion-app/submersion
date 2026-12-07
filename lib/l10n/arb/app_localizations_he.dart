@@ -69211,6 +69211,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_hero_search => 'חיפוש צלילות, אתרים, שותפים, ציוד';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'תמיכת חיים';
 
   @override

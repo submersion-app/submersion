@@ -49,7 +49,9 @@ class HeroSearchButton extends ConsumerWidget {
     final label = context.l10n.dashboard_hero_search;
     final shortcut = shortcutLabel(defaultTargetPlatform);
     return IconButton(
-      tooltip: shortcut == null ? label : '$label ($shortcut)',
+      tooltip: shortcut == null
+          ? label
+          : context.l10n.dashboard_hero_searchWithShortcut(label, shortcut),
       onPressed: () {
         ref.read(globalSearchFocusPendingProvider.notifier).state = true;
         context.pushOrReturnTo(kGlobalSearchLocation);

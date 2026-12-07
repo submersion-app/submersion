@@ -70513,6 +70513,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tauchgänge, Tauchplätze, Tauchpartner, Ausrüstung suchen';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Atemversorgung';
 
   @override

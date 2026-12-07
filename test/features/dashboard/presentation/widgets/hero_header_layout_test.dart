@@ -92,6 +92,25 @@ void main() {
       });
     }
 
+    // Issue #5475: with the pill gone the greeting keeps its own 320 point
+    // slot at the desktop startup width (the test font draws every glyph a
+    // full em wide, so any greeting fills it).
+    for (final width in [900.0, 1089.0]) {
+      testWidgets('a $width desktop greeting keeps its 320 point slot', (
+        tester,
+      ) async {
+        await pumpBanner(tester, width: width, dives: 412);
+        final greeting = find
+            .ancestor(
+              of: find.textContaining('Alex!'),
+              matching: find.byType(Column),
+            )
+            .first;
+        expect(tester.getSize(greeting).width, 320);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     // Issue #5243: the pinned banner trimmed to a 56 point logo and 10 points
     // of padding above and below.
     testWidgets('a desktop banner is 76 tall, set by its 56 point logo', (

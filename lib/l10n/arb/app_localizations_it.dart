@@ -70663,6 +70663,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cerca immersioni, siti, compagni, attrezzatura';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Respirazione';
 
   @override

@@ -20380,6 +20380,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} perc víz alatt",
   "dashboard_semantics_greetingBanner": "Irányítópult üdvözlő banner",
   "dashboard_hero_search": "Merülések, merülőhelyek, búvártársak, felszerelés keresése",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "Légzés",
   "equipment_typeGroup_buoyancyTrim": "Felhajtóerő és trimm",
   "equipment_typeGroup_exposureProtection": "Hővédelem",

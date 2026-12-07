@@ -16,9 +16,10 @@ magnifying-glass button at every width, so the banner reads simpler.
 
 ## Design (approved in chat)
 
-- Every desktop width uses today's narrow-desktop row: greeting, stats
-  spread in the middle, search icon, logo. The pill, its width switch and
-  the greeting's 320 slot go.
+- Every desktop width shows greeting, stats spread in the middle, search
+  icon, logo. The pill and its width switch go. The greeting keeps its own
+  width up to 320 points and the stats scale down beside it, so a name
+  wraps no sooner than it did beside the pill (code review round 1).
 - Phones and tablets keep today's banner, with no search. Approved first
   with the icon on phones too, then changed after the screenshots: on a
   390 to 400 point phone the button left about 150 points for the greeting,
@@ -27,8 +28,9 @@ magnifying-glass button at every width, so the banner reads simpler.
   there is no room, as today.
 - The icon keeps opening global search with the caret in its field (same as
   the nav entry and Cmd/Ctrl+F). Its tooltip carries the shortcut where
-  there is a keyboard: "Search dives, sites... (Cmd+F)" style, using the
-  existing `shortcutLabel`.
+  there is a keyboard: "Search dives, sites... (Cmd+F)" style, from the
+  localized `dashboard_hero_searchWithShortcut` and the existing
+  `shortcutLabel`.
 - `HeroSearchButton` keeps only the icon form; the pill code, its sizing
   constants and their tests are removed.
 

@@ -20380,6 +20380,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} minuten onder water",
   "dashboard_semantics_greetingBanner": "Dashboard begroetingsbanner",
   "dashboard_hero_search": "Zoek duiken, duikstekken, buddy's, uitrusting",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "Ademhaling",
   "equipment_typeGroup_buoyancyTrim": "Trim en drijfvermogen",
   "equipment_typeGroup_exposureProtection": "Thermische bescherming",

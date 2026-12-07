@@ -20380,6 +20380,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} minuti sott'acqua",
   "dashboard_semantics_greetingBanner": "Banner di benvenuto della dashboard",
   "dashboard_hero_search": "Cerca immersioni, siti, compagni, attrezzatura",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "Respirazione",
   "equipment_typeGroup_buoyancyTrim": "Assetto e trim",
   "equipment_typeGroup_exposureProtection": "Protezione termica",

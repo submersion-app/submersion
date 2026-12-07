@@ -70694,6 +70694,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Buscar inmersiones, puntos de buceo, compañeros, equipo';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Soporte vital';
 
   @override

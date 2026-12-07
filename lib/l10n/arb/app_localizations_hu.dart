@@ -70244,6 +70244,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Merülések, merülőhelyek, búvártársak, felszerelés keresése';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Légzés';
 
   @override
