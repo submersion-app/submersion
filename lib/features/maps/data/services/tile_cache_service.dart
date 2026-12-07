@@ -11,10 +11,10 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:submersion/core/network/platform_http_client.dart';
 import 'package:submersion/core/platform/host_platform.dart';
-import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/maps/data/services/region_download_layer.dart';
 import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
+import 'package:submersion/features/maps/data/services/tile_deadline_client.dart';
 
 /// Statistics about the tile cache.
 class CacheStats {
@@ -422,11 +422,13 @@ class TileCacheService {
   /// Each request has deadlines (issue #5442): without them a request on a
   /// socket that went quiet, as when a phone moves between networks, never
   /// completes, and its tile stays blank on a map that does not move. A
-  /// deadline turns it into a failure, which the map then loads again.
+  /// deadline turns it into a failure, which the map then loads again, and
+  /// aborts the request so a stalled socket does not stay open beside the
+  /// retry.
   static http.Client _httpClientFor(String urlTemplate) =>
       _httpClients.putIfAbsent(
         urlTemplate,
-        () => TimeoutHttpClient(
+        () => TileDeadlineClient(
           createPlatformHttpClient(
             connectionTimeout: tileConnectTimeout,
             omitDefaultUserAgent: true,

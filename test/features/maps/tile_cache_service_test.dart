@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/models/log_entry.dart';
-import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
+import 'package:submersion/features/maps/data/services/tile_deadline_client.dart';
 
 // FMTCBrowsingError's constructor is annotated @internal for the FMTC package;
 // it is constructed directly here only to drive the error handler in isolation.
@@ -142,8 +142,8 @@ void main() {
         urlTemplate: osm,
       ).httpClient;
 
-      expect(client, isA<TimeoutHttpClient>());
-      final timeouts = client as TimeoutHttpClient;
+      expect(client, isA<TileDeadlineClient>());
+      final timeouts = client as TileDeadlineClient;
       expect(timeouts.connectTimeout, TileCacheService.tileConnectTimeout);
       expect(timeouts.responseTimeout, TileCacheService.tileResponseTimeout);
       expect(timeouts.idleTimeout, TileCacheService.tileIdleTimeout);

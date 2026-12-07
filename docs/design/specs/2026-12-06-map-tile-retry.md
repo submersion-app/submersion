@@ -34,7 +34,7 @@ two things together left a hole there permanently:
 ## Change
 
 - **Deadlines** (`tile_cache_service.dart`): each per-template client is a
-  `TimeoutHttpClient` over a platform client with a bounded connect. Connect
+  `TileDeadlineClient` over a platform client with a bounded connect. Connect
   15 s, response headers 20 s, body idle gap 15 s. A tile is tens of
   kilobytes, so these are generous for a slow link and still end a wedged
   one. The client stays one per template, so provider equality (and with it
@@ -61,11 +61,11 @@ two things together left a hole there permanently:
 | Evict before reload | Yes | Plain `load()` | The ImageCache keeps the failed completer under the tile's key and would replay the error to the new listener. |
 | Retry cap | 3 tries, 2/6/15 s | Unbounded with backoff | Offline, or a tile the server lacks, would otherwise poll forever; a later pan still retries on moving maps. |
 | Attempt bookkeeping | `Expando` keyed by `TileImage` | Map keyed by coordinates | Goes with the tile when the layer drops it, no cleanup or leak; a tile recreated later starts fresh, which is right. |
-| Tile deadlines | Dedicated 15/20/15 s constants | `TimeoutHttpClient` defaults (30 s) | Tiles are small and a user is looking at the hole; a shorter deadline gets the retry going sooner. |
+| Tile deadlines | Dedicated 15/20/15 s constants | The cloud client's `TimeoutHttpClient` defaults (30 s) | Tiles are small and a user is looking at the hole; a shorter deadline gets the retry going sooner. |
 | Background colour of the postcard map | Unchanged | Neutral colour, skyline fallback | With the cause fixed the hole should not persist; changing the look is a separate design question. |
 | Which errors to retry | All but a 4xx refusal (408 excepted) | Every error alike | A 404/403 answers the same again, and a 429 means the server limits the client: three more requests per tile would press it harder. |
 | A map style switch | The attempt count belongs to the tile's image provider; a pending retry for the old provider is dropped | Count per tile only | flutter_map reloads the same `TileImage` through a new provider; a tile that used its retries offline would otherwise get none under the new style, and an old timer would reload a tile that already loaded. |
-| Abort a timed-out request | Not in this change | Abort through `cancelLoading` or an abortable request | `TimeoutHttpClient` abandons rather than aborts, as it does for every caller; the OS ends the socket. Worth its own change to `TimeoutHttpClient` if it shows up. |
+| Abort a timed-out request | Yes: `TileDeadlineClient` sends each request as an `AbortableRequest` and fires its trigger when a deadline passes | Abandon it, as `TimeoutHttpClient` does | Only stopping the wait leaves the socket open while the retrier starts another request, so a stalled connection would pile up requests. The tile client is its own class because `TimeoutHttpClient` also carries streamed cloud uploads. A deadline is reported as a `TimeoutException`, so `RetryClient` still retries it; a caller's own abort stays a `RequestAbortedException`. |
 | Aborted shared loads | Never abort (`abortObsoleteRequests: false`) | Give each map its own provider key; patch flutter_map | The abort is what poisons a shared load. A request for a tile already off screen finishes and fills the cache, which the FMTC provider on native platforms has always done anyway (it does not support cancelling). |
 | Chart overlays (NOAA, seamarks) | Same retrier and evicting strategy | Basemap only | The tile deadline now applies to them too, and a slow NOAA export that misses it would otherwise stay missing on a still map. |
 | 5xx without the cache | `RetryClient` over the deadline client | Bare deadline client | flutter_map's default provider retried transient 5xx through `RetryClient`; layers without the retrier (the geofence map) keep that. |
@@ -84,8 +84,9 @@ two things together left a hole there permanently:
   calm.
 - *Retry succeeds on a fade-in map*: `TileImage` fades the tile in with
   `reloadStartOpacity`, like any reload; other tiles are not touched.
-- *Web*: `TimeoutHttpClient` wraps the browser client too; the connect
-  timeout is ignored there, the response and idle deadlines still apply.
+- *Web*: `TileDeadlineClient` wraps the browser client too, which honours
+  the abort trigger; the connect timeout is ignored there, the response and
+  idle deadlines still apply.
 - *Root cause not proven from the field*: the screenshots do not say which
   error the tiles hit. Both fixes are needed whichever it was: a hang needs
   the deadline to become an error, and an error needs the retry.
