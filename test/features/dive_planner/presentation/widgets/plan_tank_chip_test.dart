@@ -1,9 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -14,20 +11,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The SDK's bundled Roboto fonts: under FLUTTER_ROOT when it is set,
-/// otherwise found by walking up from the test binary to the SDK root.
-String _materialFontsDir() {
-  String fontsUnder(String root) =>
-      p.join(root, 'bin', 'cache', 'artifacts', 'material_fonts');
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) return fontsUnder(root);
-  var dir = p.dirname(Platform.resolvedExecutable);
-  while (p.dirname(dir) != dir) {
-    if (Directory(fontsUnder(dir)).existsSync()) return fontsUnder(dir);
-    dir = p.dirname(dir);
-  }
-  throw StateError('No Flutter SDK above ${Platform.resolvedExecutable}');
-}
+import '../../../../helpers/material_fonts.dart';
 
 const _oxygen = DiveTank(
   id: 'o2',
@@ -105,16 +89,11 @@ void main() {
   // A real font, registered mid-test to stand in for a font that arrives
   // after the first frame, such as the fallback a web build fetches for the
   // subscript in "O₂ Supply".
-  // Read here: file reads in a testWidgets body deadlock under its fake
-  // clock. The engine cannot unload a font, so the family is named for this
+  // The engine cannot unload a font, so the family is named for this
   // file alone and no other test can render with it.
   late ByteData lateFont;
   setUpAll(() async {
-    lateFont = ByteData.sublistView(
-      await File(
-        p.join(_materialFontsDir(), 'Roboto-Regular.ttf'),
-      ).readAsBytes(),
-    );
+    lateFont = await materialFont('Roboto-Regular');
   });
 
   testWidgets('the loop chips fit a 320 px pane', (tester) async {

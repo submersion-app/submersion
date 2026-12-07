@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/remeasured_on_font_change.dart';
 
 /// One cylinder of a dive plan as a chip: its name, role glyph, gas,
 /// pressure and size, and a MOD set by hand (issue #3567). Tapping it edits
@@ -118,7 +119,9 @@ class PlanTankChip extends StatelessWidget {
       ],
     );
 
-    final freshLabel = _RemeasuredOnFontChange(child: label);
+    // Re-measured when a font arrives late, or the label overflows its chip
+    // (issue #5473).
+    final freshLabel = RemeasuredOnFontChange(child: label);
 
     return Semantics(
       label: tankLabel,
@@ -137,46 +140,4 @@ class PlanTankChip extends StatelessWidget {
             ),
     );
   }
-}
-
-/// Rebuilds [child] from fresh render objects whenever a font finishes
-/// loading (issue #5473).
-///
-/// A chip caps its label at a height it measures with a dry layout, and a
-/// [Text] answers that from a measurement it keeps until its text changes: a
-/// font that arrives later, such as the fallback a web build fetches for the
-/// subscript in "O₂ Supply", re-lays the text out but leaves that
-/// measurement stale. A line that now mixes two fonts is taller than it was,
-/// and the label overflows the old cap. A new key replaces the label's
-/// render objects, so the chip measures the text as it is now drawn.
-class _RemeasuredOnFontChange extends StatefulWidget {
-  final Widget child;
-
-  const _RemeasuredOnFontChange({required this.child});
-
-  @override
-  State<_RemeasuredOnFontChange> createState() =>
-      _RemeasuredOnFontChangeState();
-}
-
-class _RemeasuredOnFontChangeState extends State<_RemeasuredOnFontChange> {
-  int _fontGeneration = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
-  }
-
-  @override
-  void dispose() {
-    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
-    super.dispose();
-  }
-
-  void _fontsChanged() => setState(() => _fontGeneration++);
-
-  @override
-  Widget build(BuildContext context) =>
-      KeyedSubtree(key: ValueKey(_fontGeneration), child: widget.child);
 }
