@@ -690,6 +690,30 @@ void main() {
         expect(store.current!.manifest.naming.suggestScore, 0.50);
       });
 
+      // Review of #5448: a download waits for a check still writing the
+      // installed pack's names, so the two never touch the pack at once.
+      test('a download waits for a check taking names', () async {
+        client.manifest = _measured();
+        await controller().refresh();
+        await controller().download();
+        client.manifest = _withNames();
+        downloader.calls = 0;
+        downloader.gate = Completer<void>();
+        final check = controller().refresh(); // held in the names download
+        await pumpEventQueue();
+
+        final download = controller().download();
+        await pumpEventQueue();
+        expect(state(), isA<PackDownloading>());
+        expect(downloader.calls, 1);
+
+        downloader.gate!.complete();
+        downloader.gate = null;
+        await Future.wait([check, download]);
+        expect(store.adopted, 1);
+        expect(state(), isA<PackInstalled>());
+      });
+
       test('names already installed are not downloaded again', () async {
         client.manifest = _withNames();
         await controller().refresh();

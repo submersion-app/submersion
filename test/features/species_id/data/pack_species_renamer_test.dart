@@ -24,16 +24,19 @@ class _Species extends SpeciesRepository {
   Future<List<Species>> getAllSpecies({List<String>? ids}) async => [...rows];
 
   /// As the repository's conditional rename: only while the row as it is
-  /// now still holds [from], and only its name.
+  /// now still holds [from] and [scientificName], and only its name.
   @override
   Future<bool> renameIfStill(
     String id, {
     required String from,
+    required String scientificName,
     required String to,
   }) async {
     final index = rows.indexWhere((s) => s.id == id);
     final now = current[id] ?? rows[index];
-    if (now.commonName != from) return false;
+    if (now.commonName != from || now.scientificName != scientificName) {
+      return false;
+    }
     final renamed = now.copyWith(commonName: to);
     updated.add(renamed);
     rows[index] = renamed;
@@ -144,6 +147,15 @@ void main() {
       'a',
       'Synced name',
     ).copyWith(description: 'from another device');
+    expect(await rename(repo), 0);
+    expect(repo.updated, isEmpty);
+  });
+
+  // Review of #5448: a row given another scientific name meanwhile is no
+  // longer the candidate's species.
+  test('a scientific name changed after the list was read is kept', () async {
+    final repo = _Species([_own('a', 'Brown Chromis')]);
+    repo.current['a'] = _own('a', 'Brown Chromis', sci: 'Chromis cyanea');
     expect(await rename(repo), 0);
     expect(repo.updated, isEmpty);
   });

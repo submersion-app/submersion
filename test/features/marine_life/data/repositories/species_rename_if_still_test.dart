@@ -33,6 +33,7 @@ void main() {
     final renamed = await repo.renameIfStill(
       id,
       from: 'Brown Chromis',
+      scientificName: 'Chromis multilineata',
       to: 'Brauner Chromis',
     );
 
@@ -53,6 +54,7 @@ void main() {
     final renamed = await repo.renameIfStill(
       id,
       from: 'Brown Chromis',
+      scientificName: 'Chromis multilineata',
       to: 'Brauner Chromis',
     );
 
@@ -60,6 +62,27 @@ void main() {
     final species = await repo.getSpeciesById(id);
     expect(species!.commonName, 'My chromis');
     expect(species.description, 'Edited on another device');
+  });
+
+  // Review of #5448: a species whose scientific name changed meanwhile is
+  // no longer the candidate's, whatever its common name.
+  test('leaves a species whose scientific name changed meanwhile', () async {
+    final id = await chromis();
+    await repo.updateSpecies(
+      (await repo.getSpeciesById(
+        id,
+      ))!.copyWith(scientificName: 'Chromis cyanea'),
+    );
+
+    final renamed = await repo.renameIfStill(
+      id,
+      from: 'Brown Chromis',
+      scientificName: 'Chromis multilineata',
+      to: 'Brauner Chromis',
+    );
+
+    expect(renamed, isFalse);
+    expect((await repo.getSpeciesById(id))!.commonName, 'Brown Chromis');
   });
 
   test(
@@ -73,6 +96,7 @@ void main() {
       await repo.renameIfStill(
         id,
         from: 'Brown Chromis',
+        scientificName: 'Chromis multilineata',
         to: 'Brauner Chromis',
       );
 

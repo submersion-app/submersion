@@ -339,6 +339,10 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final files = manifest.filesFor(engineName);
     final total = manifest.downloadBytesFor(engineName);
     state = PackDownloading(received: 0, total: total);
+    // A check under way may still be writing the installed pack's names
+    // and manifest: it is waited out before anything here touches the pack,
+    // and with this download showing it leaves the state alone.
+    await _refreshing;
     final store = ref.read(speciesPackStoreProvider);
     final client = ref.read(speciesPackManifestClientProvider);
     final downloader = ref.read(speciesPackDownloaderProvider);

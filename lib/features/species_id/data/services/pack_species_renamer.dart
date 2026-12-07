@@ -55,12 +55,14 @@ class PackSpeciesRenamer {
       if (candidate == null || species.commonName != candidate.commonName) {
         continue;
       }
-      // One conditional write of the name alone: a species renamed since
-      // the list was read is left, and no other field it holds is touched.
+      // One conditional write of the name alone: a species renamed, or
+      // given another scientific name, since the list was read is left,
+      // and no other field it holds is touched.
       final name = names.nameFor(candidate.gbifKey, languageCode)!;
       if (await _species.renameIfStill(
         species.id,
         from: candidate.commonName,
+        scientificName: scientificName,
         to: name,
       )) {
         renamed++;

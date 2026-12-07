@@ -78,6 +78,7 @@ class _Species extends SpeciesRepository {
   Future<bool> renameIfStill(
     String id, {
     required String from,
+    required String scientificName,
     required String to,
   }) async {
     final row = _rows.firstWhere((s) => s.id == id);
