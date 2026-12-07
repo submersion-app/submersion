@@ -494,7 +494,8 @@ const double sameAnimalContainment = 0.8;
 ///
 /// Two detections of one animal (a decided row a rescan could not carry,
 /// or the tracker splitting a fish) draw one label: the diver's tag first,
-/// then the app's surest name, a dot last; of two of a kind, the larger.
+/// then the app's surest name, a dot last; of two of a kind, the first
+/// stored, but the whole animal over a part of it.
 /// They are one animal when they overlap by [sameAnimalOverlap], or when
 /// one lies mostly inside the other ([sameAnimalContainment]) and both
 /// carry the same name (issue #5165). A different name inside is another
@@ -514,26 +515,38 @@ List<TrackLabel> _oneEach(
       final byKind = _precedence(
         labels[a].kind,
       ).compareTo(_precedence(labels[b].kind));
-      if (byKind != 0) return byKind;
-      // The whole animal before a part of it.
-      final byArea = labels[b].box.area.compareTo(labels[a].box.area);
-      return byArea != 0 ? byArea : a.compareTo(b);
+      return byKind != 0 ? byKind : a.compareTo(b);
     });
   final kept = <int>[];
   // The animal's time in view, by kept label: the earliest start and the
   // latest end of the stretches of the labels it stands for.
   final span = <int, ({int from, int to})>{};
+  void widen(int owner, ({int from, int to}) by) {
+    final was = span[owner];
+    span[owner] = was == null
+        ? by
+        : (from: math.min(was.from, by.from), to: math.max(was.to, by.to));
+  }
+
   for (final k in rank) {
-    final j = kept.firstWhereOrNull((j) => _sameAnimal(labels[j], labels[k]));
-    if (j == null) kept.add(k);
+    var j = kept.firstWhereOrNull((j) => _sameAnimal(labels[j], labels[k]));
+    if (j == null) {
+      kept.add(k);
+    } else if (_partOf(labels[j], labels[k])) {
+      // A part of the animal was kept first: the whole one takes its place
+      // (issue #5165). Only by containment, where the outer box is always
+      // the larger: two boxes of one animal that merely overlap keep the
+      // stored order, so a label never hops between them as they change
+      // size from frame to frame.
+      kept[kept.indexOf(j)] = k;
+      final had = span.remove(j);
+      if (had != null) widen(k, had);
+      j = null;
+    }
     final from = labels[k].fadeFromMs;
     final to = labels[k].fadeToMs;
     if (from == null || to == null || pausedOnly.contains(k)) continue;
-    final owner = j ?? k;
-    final was = span[owner];
-    span[owner] = was == null
-        ? (from: from, to: to)
-        : (from: math.min(was.from, from), to: math.max(was.to, to));
+    widen(j ?? k, (from: from, to: to));
   }
   // Largest first; ties keep their stored order (List.sort is not stable).
   kept.sort((a, b) {
@@ -545,6 +558,14 @@ List<TrackLabel> _oneEach(
       _fadedOver(labels[k], ms, pausedOnly.contains(k) ? null : span[k]),
   ];
 }
+
+/// Whether [part], a label kept for an animal, is a part of [whole], a
+/// label of the same kind found to be the same animal: inside it, by
+/// containment rather than overlap, and smaller.
+bool _partOf(TrackLabel part, TrackLabel whole) =>
+    part.kind == whole.kind &&
+    part.box.iou(whole.box) < sameAnimalOverlap &&
+    whole.box.area > part.box.area;
 
 /// Whether [a] and [b] are labels of one animal (see [_oneEach]).
 bool _sameAnimal(TrackLabel a, TrackLabel b) {

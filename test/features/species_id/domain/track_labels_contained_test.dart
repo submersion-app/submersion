@@ -53,6 +53,20 @@ void main() {
       expect(labels, hasLength(2));
     });
 
+    test('of two boxes that overlap by sameAnimalOverlap, the first stored '
+        'keeps the label even when the other is larger, so a video label '
+        'never hops between them as their sizes change', () {
+      const bigger = IdentificationBox(
+        x: 0.2,
+        y: 0.3,
+        width: 0.55,
+        height: 0.3,
+      );
+      expect(whole.iou(bigger), greaterThanOrEqualTo(0.5));
+      final labels = photoLabels([tagged('first', whole), tagged('b', bigger)]);
+      expect(labels.map((l) => l.identificationId), ['first']);
+    });
+
     test('a box that only partly overlaps keeps its own label', () {
       const beside = IdentificationBox(
         x: 0.55,
