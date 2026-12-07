@@ -243,4 +243,42 @@ void main() {
 
     expect(await row('n1'), (21.0, 'sidemountLeft', 'sidemountStandIn'));
   });
+
+  // Copilot review: a pressure series another computer wrote is not this
+  // computer's reading.
+  test('another computer\'s pressure series is not a reading', () async {
+    await dive('cons');
+    await tank('c1', 'cons', 0, 21, computerId: 'g2hud');
+    await tank('c2', 'cons', 1, 22, computerId: 'g2hud', start: null);
+    Future<void> series(String id, String computerId) => db.customStatement(
+      'INSERT INTO tank_pressure_series (id, dive_id, tank_id, computer_id, '
+      'sample_count, start_timestamp, end_timestamp, codec_version, samples, '
+      'created_at, updated_at) VALUES (?, ?, ?, ?, 1, 0, 60, 1, X\'00\', 1, 1)',
+      [id, 'cons', 'c2', computerId],
+    );
+    await series('s-other', 'other');
+
+    expect(await SidemountStandInSweep(db: db).apply('g2hud', setting), 0);
+
+    await series('s-own', 'g2hud');
+    expect(await SidemountStandInSweep(db: db).apply('g2hud', setting), 1);
+  });
+
+  // Copilot review: pressures the diver typed for a transmitter that never
+  // read are not the computer's readings.
+  test('hand-entered pressures are not a reading', () async {
+    await dive('typed');
+    await tank('y1', 'typed', 0, 21, computerId: 'g2hud');
+    await tank(
+      'y2',
+      'typed',
+      1,
+      22,
+      computerId: 'g2hud',
+      handSet: '["startPressure","endPressure"]',
+    );
+
+    expect(await SidemountStandInSweep(db: db).apply('g2hud', setting), 0);
+    expect(await row('y2'), (22.0, 'backGas', null));
+  });
 }

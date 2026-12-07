@@ -131,6 +131,26 @@ class SidemountStandInSweep {
     return changed;
   }
 
+  /// [row] as the rule sees it. A start or end pressure the diver typed
+  /// (marked as set by hand) is not a reading the computer reported.
+  static StandInCylinder _cylinderOf(QueryRow row) {
+    final marks = HandSetMarks.decode(row.read<String?>('hand_set_fields'));
+    bool reported(String column, CylinderHandSetField field) =>
+        row.read<double?>(column) != null && !marks.contains(field.name);
+    return (
+      slot: row.read<int>('slot'),
+      o2: row.read<double>('o2_percent'),
+      he: row.read<double>('he_percent'),
+      breathing: TankRole.fromName(
+        row.read<String>('tank_role'),
+      ).isBreathingGas,
+      hasReadings:
+          reported('start_pressure', CylinderHandSetField.startPressure) ||
+          reported('end_pressure', CylinderHandSetField.endPressure) ||
+          row.read<bool>('has_series'),
+    );
+  }
+
   /// The writes per dive, for each of the computer's dives with at least
   /// one.
   Future<Map<String, List<_TankWrite>>> _plan(
@@ -143,8 +163,12 @@ class SidemountStandInSweep {
           'SELECT t.id, t.dive_id, t.o2_percent, t.he_percent, t.tank_role, '
           't.role_source, t.hand_set_fields, t.start_pressure, '
           't.end_pressure, COALESCE(t.source_tank_index, t.tank_order) '
-          'AS slot, d.dive_mode, EXISTS (SELECT 1 FROM tank_pressure_series s '
-          'WHERE s.tank_id = t.id) AS has_series '
+          'AS slot, d.dive_mode, '
+          // A series this computer wrote, or one from before series named
+          // their computer; another computer's is not this one's reading.
+          'EXISTS (SELECT 1 FROM tank_pressure_series s WHERE s.tank_id = '
+          't.id AND (s.computer_id = ?1 OR s.computer_id IS NULL)) '
+          'AS has_series '
           'FROM dive_tanks t JOIN dives d ON d.id = t.dive_id '
           'WHERE (t.computer_id = ?1 OR (t.computer_id IS NULL AND '
           'd.computer_id = ?1)) AND d.is_planned = 0 '
@@ -172,21 +196,7 @@ class SidemountStandInSweep {
     final plan = <String, List<_TankWrite>>{};
     for (final MapEntry(key: diveId, value: tanks) in byDive.entries) {
       final changes = sidemountStandInChanges(
-        [
-          for (final t in tanks)
-            (
-              slot: t.read<int>('slot'),
-              o2: t.read<double>('o2_percent'),
-              he: t.read<double>('he_percent'),
-              breathing: TankRole.fromName(
-                t.read<String>('tank_role'),
-              ).isBreathingGas,
-              hasReadings:
-                  t.read<double?>('start_pressure') != null ||
-                  t.read<double?>('end_pressure') != null ||
-                  t.read<bool>('has_series'),
-            ),
-        ],
+        [for (final t in tanks) _cylinderOf(t)],
         setting,
         mode: DiveMode.fromCode(tanks.first.read<String>('dive_mode')),
       );
