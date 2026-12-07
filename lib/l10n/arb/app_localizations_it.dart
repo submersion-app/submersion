@@ -23489,11 +23489,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get nav_search => 'Cerca';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'Disponibile $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'Gas di bailout insufficiente per il caso peggiore';
 
@@ -23504,6 +23499,49 @@ class AppLocalizationsIt extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return 'Necessario $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'Bombola di bailout sotto la riserva di $threshold nel caso peggiore';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'La bombola di bailout si svuota nel caso peggiore';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'Utilizzabile $usable (totale $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Gas di bailout';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'La sufficienza del gas di bailout viene verificata bombola per bombola: anche se la somma basta, una bombola può scendere sotto la riserva. Viene allora evidenziata in rosso ed elencata negli avvisi.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Necessario';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'Il gas necessario alla risalita d\'emergenza nel caso peggiore: il circuito si guasta nel momento peggiore, poi la fase di ipercapnia (se attiva) e la risalita a circuito aperto con il consumo sotto stress, soste deco incluse.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Utilizzabile';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'Il contenuto di tutte le bombole di bailout meno la riserva di $reserve di ciascuna (Impostazione, Gas, Riserva).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Totale';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'Il contenuto completo di tutte le bombole di bailout, fino a vuote.';
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (circuito aperto)';
@@ -41274,6 +41312,82 @@ class AppLocalizationsIt extends AppLocalizations {
   ) {
     return 'Risalita $from → $to a $rate: $travel min';
   }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Max. $minutes min ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'Troppo lungo: max. $minutes min ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Applica';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'Calcolo della durata massima…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'Limite del gas già superato ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'Nessun limite del gas entro $minutes min';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'La durata massima richiede pressione iniziale e volume sulle bombole';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'Impossibile calcolare la durata massima';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'bombola vuota';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'gas minimo';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'pressione di inversione';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'riserva';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve =>
+      'riserva di bailout';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'A questa durata: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS oltre il 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS alto';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU alto';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT alto';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'decompressione obbligatoria';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Modifica segmento';

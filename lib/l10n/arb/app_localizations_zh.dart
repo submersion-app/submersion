@@ -22283,11 +22283,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_search => '搜索';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return '可用 $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient => '逃生气体不足以应对最坏情况';
 
   @override
@@ -22297,6 +22292,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return '需要 $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return '最坏情况下应急气瓶低于 $threshold 储备';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut => '最坏情况下应急气瓶将用尽';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return '可用 $usable(总计 $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => '应急气体';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      '应急气体是否足够按每个气瓶单独检查:即使总量足够,单个气瓶也可能低于储备。此时它会标为红色并列在警告中。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => '所需';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      '最坏情况下紧急上升所需的气体:回路在最不利的时刻失效,随后是高碳酸血症阶段(如已启用)以及以应激呼吸量进行的开路上升,包括减压停留。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => '可用';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return '所有应急气瓶的内容减去每个气瓶 $reserve 的储备(设置、气体、储备)。';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => '总计';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total => '所有应急气瓶直至用尽的全部内容。';
 
   @override
   String get plannerCanvas_bailout_title => '逃生（开式呼吸）';
@@ -38766,6 +38802,78 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '上升 $from → $to，$rate，需 $travel 分钟';
   }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return '最长 $minutes 分钟($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return '过长:最长 $minutes 分钟($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => '应用';
+
+  @override
+  String get divePlanner_maxDuration_computing => '正在计算最长时间…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return '已超出气体限制($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return '$minutes 分钟内没有气体限制';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown => '计算最长时间需要气瓶的起始压力和容积';
+
+  @override
+  String get divePlanner_maxDuration_failed => '无法计算最长时间';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit,$cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => '气瓶用尽';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => '最低气量';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => '折返压力';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => '储备';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => '应急储备';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return '在此时长下:$notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS 超过 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS 偏高';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU 偏高';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT 偏高';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => '需要减压';
 
   @override
   String get divePlanner_segmentEditor_editTitle => '编辑段落';

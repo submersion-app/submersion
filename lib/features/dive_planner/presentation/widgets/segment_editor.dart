@@ -8,6 +8,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/presentation/providers/max_segment_duration_provider.dart';
+import 'package:submersion/features/planner/presentation/widgets/max_duration_hint.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
@@ -94,11 +96,11 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     // Every seed goes through formatDecimalForInput so the diver's locale
     // decides the separator and the parse half can read it back (#1091).
     // A new segment seeds at the depth it starts from, which makes it a level
-    // leg until the diver changes it.
+    // leg until the diver changes it. Unrounded here: the first build rounds
+    // it in the diver's unit, and rounding in metres first would land a feet
+    // start depth on a different whole foot (_targetMeters).
     _depthController = TextEditingController(
-      text: formatDecimalForInput(
-        (segment?.targetDepth ?? widget.startDepth).roundToDouble(),
-      ),
+      text: formatDecimalForInput(segment?.targetDepth ?? widget.startDepth),
     );
     _durationController = TextEditingController(
       text: formatDecimalForInput(
@@ -191,6 +193,20 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
                     labelText: context.l10n.divePlanner_segmentEditor_duration,
                   ),
                   onChanged: (_) => setState(() => _durationEdited = true),
+                ),
+                // The longest duration within every gas limit (#5426).
+                MaxDurationHint(
+                  request: _maxDurationRequest(units),
+                  currentMinutes: _summaryValue(
+                    _durationController,
+                    integer: true,
+                  ).toInt(),
+                  // Marked as edited, so the save takes the applied minutes
+                  // rather than the segment's own duration (#5431).
+                  onApply: (minutes) => setState(() {
+                    _durationController.text = '$minutes';
+                    _durationEdited = true;
+                  }),
                 ),
 
                 // Only meaningful when this segment actually changes depth --
@@ -452,21 +468,45 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
     );
   }
 
+  /// The id a new segment is saved under, fixed for the dialog's life so the
+  /// max-duration hint and the save name the same segment.
+  late final String _newId = _uuid.v4();
+
+  /// What the max-duration hint works out for: the segment as the fields
+  /// stand, while they can be read and it holds time at its depth (a level
+  /// leg, or one split into travel and a hold). Null otherwise.
+  MaxDurationRequest? _maxDurationRequest(UnitFormatter units) {
+    final depth = readNumber(_depthController.text);
+    final duration = readNumber(_durationController.text, integer: true);
+    if (depth is! NumberValue || duration is! NumberValue) return null;
+    // A hold at the surface is no part of the dive's gas.
+    final targetMeters = _targetMeters(units);
+    if (targetMeters <= 0) return null;
+    final level = targetMeters == widget.startDepth;
+    if (!level && !_splitAtConfiguredRate) return null;
+    return (segment: _segmentFrom(units), isNew: widget.segment == null);
+  }
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final settings = ref.read(settingsProvider);
     final units = UnitFormatter(settings);
 
+    widget.onSave(_segmentFrom(units));
+    Navigator.pop(context);
+  }
+
+  /// The segment the fields describe. validate() has passed when this saves,
+  /// so a field reads as its number or, blank, as 0 (a surface target, or an
+  /// instantaneous leg). An untouched field keeps the segment's exact value
+  /// rather than the rounded one it shows (#5431).
+  PlanSegment _segmentFrom(UnitFormatter units) {
     final selectedTank = widget.availableTanks.firstWhere(
       (t) => t.id == _selectedTankId,
     );
-
-    // validate() has passed, so a field reads as its number or, blank, as 0
-    // (a surface target, or an instantaneous leg). An untouched field keeps
-    // the segment's exact value rather than the rounded one it shows (#5431).
     final existing = widget.segment;
-    final segment = PlanSegment(
-      id: existing?.id ?? _uuid.v4(),
+    return PlanSegment(
+      id: existing?.id ?? _newId,
       targetDepth: _targetMeters(units),
       durationSeconds: _durationSeconds(),
       tankId: _selectedTankId,
@@ -479,9 +519,6 @@ class _SegmentEditorState extends ConsumerState<SegmentEditor> {
       splitAtConfiguredRate: _splitAtConfiguredRate,
       order: existing?.order ?? 0,
     );
-
-    widget.onSave(segment);
-    Navigator.pop(context);
   }
 }
 

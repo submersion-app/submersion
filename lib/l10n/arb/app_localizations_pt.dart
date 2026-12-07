@@ -23484,11 +23484,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nav_search => 'Pesquisar';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'Disponível $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'Gás de bailout insuficiente para o pior caso';
 
@@ -23499,6 +23494,49 @@ class AppLocalizationsPt extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return 'Necessário $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'Cilindro de bailout abaixo da reserva de $threshold no pior caso';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'O cilindro de bailout esvazia no pior caso';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'Utilizável $usable (total $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Gás de bailout';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'Se o gás de bailout é suficiente é verificado cilindro a cilindro: mesmo que a soma chegue, um cilindro pode ficar abaixo da reserva. Fica então marcado a vermelho e listado nos avisos.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Necessário';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'O gás de que a subida de emergência precisa no pior caso: o circuito falha no pior momento, depois a fase de hipercapnia (se ativa) e a subida em circuito aberto com o consumo sob stress, incluindo as paragens de descompressão.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Utilizável';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'O conteúdo de todos os cilindros de bailout menos a reserva de $reserve de cada um (Configuração, Gás, Reserva).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Total';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'O conteúdo completo de todos os cilindros de bailout, até ficarem vazios.';
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (circuito aberto)';
@@ -41239,6 +41277,82 @@ class AppLocalizationsPt extends AppLocalizations {
   ) {
     return 'Subida $from -> $to a $rate leva $travel min';
   }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Máx. $minutes min ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'Longo demais: máx. $minutes min ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Aplicar';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'A calcular a duração máxima…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'Limite de gás já ultrapassado ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'Nenhum limite de gás em $minutes min';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'A duração máxima precisa de pressão inicial e volume nos cilindros';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'Não foi possível calcular a duração máxima';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'cilindro vazio';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'gás mínimo';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'pressão de retorno';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'reserva';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve =>
+      'reserva de bailout';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'Com esta duração: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS acima de 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS alto';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU alto';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT alto';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'descompressão obrigatória';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Editar Segmento';

@@ -17,6 +17,7 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/bailout_cns.dart';
+import 'package:submersion/features/planner/domain/services/bailout_reserve.dart';
 import 'package:submersion/features/planner/domain/services/bailout_chart_support.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
@@ -77,6 +78,19 @@ class BailoutOutcome {
   /// off-loop segment, with any problem-solving time the plan charges it, had
   /// already breathed from them by then (#3898).
   final double availableLiters;
+
+  /// [availableLiters] less the gas the plan's reserve holds in each bailout
+  /// cylinder (#5425): what the diver may breathe before touching it.
+  /// Defaults to [availableLiters] where no reserve was applied.
+  final double? _usableLiters;
+  double get usableLiters => _usableLiters ?? availableLiters;
+
+  /// One issue per bailout cylinder the worst case leaves below the reserve
+  /// or breathes dry (#5425); the warnings list shows them beside the plan's.
+  final List<PlanIssue> issues;
+
+  /// The reserve, in bar, [usableLiters] and [issues] were worked out with.
+  final double reservePressure;
 
   /// The worst-case point's OC schedule, as printable table lines: every
   /// stop on whichever bailout gas is eligible there, the travel leg to the
@@ -155,6 +169,9 @@ class BailoutOutcome {
     required this.points,
     required this.worstCase,
     required this.availableLiters,
+    double? usableLiters,
+    this.issues = const [],
+    this.reservePressure = 0,
     required this.worstCaseRows,
     required this.ccrRows,
     required this.bailoutTanks,
@@ -166,7 +183,7 @@ class BailoutOutcome {
     this.ocTravel = const [],
     this.gasGap,
     required this.worstCaseCnsEnd,
-  });
+  }) : _usableLiters = usableLiters;
 
   /// Where the bailout ascent enters the deco zone, or null without deco.
   DecoZoneEntry? get decoZoneEntry =>
@@ -175,9 +192,12 @@ class BailoutOutcome {
   double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
   /// Whether the carried bailout gas gets the diver out: every failure depth
-  /// has an eligible gas, and there is enough of it.
+  /// has an eligible gas, there is enough of it, and every cylinder breathed
+  /// keeps the plan's reserve (#5425).
   bool get sufficient =>
-      gasGap == null && worstCase.litersRequired <= availableLiters;
+      gasGap == null &&
+      worstCase.litersRequired <= availableLiters &&
+      !bailoutTankUsages.any((usage) => usage.reserveViolation);
 
   /// The sampled point closest in runtime to [runtimeSeconds].
   BailoutPoint nearest(double runtimeSeconds) {
@@ -507,6 +527,16 @@ class BailoutSolver {
       bailoutPlan: bailoutPlan,
       policy: policy,
     );
+    final availableLiters = math.max(
+      0.0,
+      carriedLiters - totalSpentAt(worstIndex),
+    );
+    final usages = _bailoutTankUsages(
+      bailoutTanks: bailoutTanks,
+      ocLitersByTank: ocLitersByTank,
+      spentAtWorst: spentAtWorst,
+      scheduleRows: ocSchedule.rows,
+    );
     return BailoutOutcome(
       gasGap: bailoutPlan.coversDepth(deepestPoint)
           ? null
@@ -516,7 +546,19 @@ class BailoutSolver {
             ),
       points: points,
       worstCase: worst,
-      availableLiters: math.max(0.0, carriedLiters - totalSpentAt(worstIndex)),
+      availableLiters: availableLiters,
+      usableLiters: bailoutUsableLiters(
+        tanks: bailoutTanks,
+        spentByTank: spentAtWorst,
+        reservePressure: config.reservePressure,
+        model: config.gasModel,
+      ),
+      reservePressure: config.reservePressure,
+      issues: bailoutGasIssues(
+        usages: usages,
+        reservePressure: config.reservePressure,
+        worstCaseRuntimeSeconds: worst.runtimeSeconds,
+      ),
       ccrRows: ccrRows,
       worstCaseRows: [...ccrRows, ...ocSchedule.rows],
       ocStops: unfoldedOcStops(
@@ -547,62 +589,74 @@ class BailoutSolver {
             o2: o2,
           ),
       bailoutTanks: bailoutTanks,
-      // Listed in the order the worst-case table breathes them, not the
-      // order the diver happened to add the cylinders.
-      bailoutTankUsages: orderUsagesByFirstUse([
-        for (final tank in bailoutTanks)
-          () {
-            final used =
-                (ocLitersByTank[tank.id] ?? 0.0) +
-                (spentAtWorst[tank.id] ?? 0.0);
-            final start = tank.startPressure;
-            final total = start != null
-                ? gasVolume(
-                    tankSizeLiters: tank.volume ?? 11.0,
-                    pressureBar: start,
-                    o2Percent: tank.gasMix.o2,
-                    hePercent: tank.gasMix.he,
-                    model: config.gasModel,
-                  )
-                : null;
-            // Negative once used exceeds total: the shortfall, priced as a
-            // pressure the same way the surplus on an ordinary line is, not
-            // floored to 0 as if the cylinder had exactly covered it (#3190).
-            final remaining = start == null
-                ? null
-                : (total != null && used > total)
-                ? -pressureHoldingVolume(
-                    tankSizeLiters: tank.volume ?? 11.0,
-                    litersRequired: used - total,
-                    o2Percent: tank.gasMix.o2,
-                    hePercent: tank.gasMix.he,
-                    model: config.gasModel,
-                  )
-                : pressureAfterConsuming(
-                    tankSizeLiters: tank.volume ?? 11.0,
-                    startPressureBar: start,
-                    litersConsumed: used,
-                    o2Percent: tank.gasMix.o2,
-                    hePercent: tank.gasMix.he,
-                    model: config.gasModel,
-                  );
-            return PlanTankUsage(
-              tankId: tank.id,
+      bailoutTankUsages: usages,
+    );
+  }
+
+  /// Per-cylinder use of the worst-case bailout, listed in the order the
+  /// worst-case table breathes them, not the order the diver added them.
+  List<PlanTankUsage> _bailoutTankUsages({
+    required List<DiveTank> bailoutTanks,
+    required Map<String, double> ocLitersByTank,
+    required Map<String, double> spentAtWorst,
+    required List<PlanScheduleRow> scheduleRows,
+  }) {
+    return orderUsagesByFirstUse([
+      for (final tank in bailoutTanks)
+        () {
+          final used =
+              (ocLitersByTank[tank.id] ?? 0.0) + (spentAtWorst[tank.id] ?? 0.0);
+          final start = tank.startPressure;
+          final total = start != null
+              ? gasVolume(
+                  tankSizeLiters: tank.volume ?? 11.0,
+                  pressureBar: start,
+                  o2Percent: tank.gasMix.o2,
+                  hePercent: tank.gasMix.he,
+                  model: config.gasModel,
+                )
+              : null;
+          // Negative once used exceeds total: the shortfall, priced as a
+          // pressure the same way the surplus on an ordinary line is, not
+          // floored to 0 as if the cylinder had exactly covered it (#3190).
+          final remaining = start == null
+              ? null
+              : (total != null && used > total)
+              ? -pressureHoldingVolume(
+                  tankSizeLiters: tank.volume ?? 11.0,
+                  litersRequired: used - total,
+                  o2Percent: tank.gasMix.o2,
+                  hePercent: tank.gasMix.he,
+                  model: config.gasModel,
+                )
+              : pressureAfterConsuming(
+                  tankSizeLiters: tank.volume ?? 11.0,
+                  startPressureBar: start,
+                  litersConsumed: used,
+                  o2Percent: tank.gasMix.o2,
+                  hePercent: tank.gasMix.he,
+                  model: config.gasModel,
+                );
+          return PlanTankUsage(
+            tankId: tank.id,
+            litersUsed: used,
+            totalLiters: total,
+            remainingPressure: remaining,
+            startPressure: start,
+            percentUsed: start != null && start > 0
+                ? (start - (remaining ?? 0)) / start * 100.0
+                : 0.0,
+            // Over its own capacity (#3190) or below the plan's reserve
+            // (#5425): both take the red-highlight treatment.
+            reserveViolation: bailoutBreaksReserve(
               litersUsed: used,
               totalLiters: total,
               remainingPressure: remaining,
-              startPressure: start,
-              percentUsed: start != null && start > 0
-                  ? (start - (remaining ?? 0)) / start * 100.0
-                  : 0.0,
-              // Reuses reserveViolation's existing red-highlight treatment
-              // to flag that this cylinder's own usage exceeds its own
-              // capacity (#3190).
-              reserveViolation: total != null && used > total,
-            );
-          }(),
-      ], ocSchedule.rows),
-    );
+              reservePressure: config.reservePressure,
+            ),
+          );
+        }(),
+    ], scheduleRows);
   }
 
   /// The authored descent/bottom-phase lines up to (and including, cut off

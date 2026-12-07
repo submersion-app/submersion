@@ -23938,11 +23938,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_search => 'بحث';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'المتاح $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'غاز الإنقاذ غير كافٍ لأسوأ حالة';
 
@@ -23953,6 +23948,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return 'المطلوب $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'أسطوانة الإنقاذ أقل من احتياطي $threshold في أسوأ الحالات';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'تفرغ أسطوانة الإنقاذ في أسوأ الحالات';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'القابل للاستخدام $usable (الإجمالي $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'غاز الإنقاذ';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'يُفحص كفاية غاز الإنقاذ لكل أسطوانة على حدة: حتى لو كفى المجموع، قد تنخفض أسطوانة واحدة تحت الاحتياطي. تُعلَّم عندئذ باللون الأحمر وتظهر في التحذيرات.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'المطلوب';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'الغاز الذي يحتاجه الصعود الطارئ في أسوأ الحالات: يتعطل النظام المغلق في أسوأ لحظة، ثم مرحلة فرط ثاني أكسيد الكربون (إن كانت مفعّلة) والصعود بالدائرة المفتوحة بمعدل التنفس تحت الضغط، بما في ذلك توقفات تخفيف الضغط.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'القابل للاستخدام';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'محتوى جميع أسطوانات الإنقاذ مطروحًا منه احتياطي $reserve في كل منها (الإعداد، الغاز، الاحتياطي).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'الإجمالي';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'المحتوى الكامل لجميع أسطوانات الإنقاذ حتى تفرغ.';
 
   @override
   String get plannerCanvas_bailout_title => 'إنقاذ (دائرة مفتوحة)';
@@ -41890,6 +41928,79 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return 'صعود $from ← $to بمعدل $rate يستغرق $travel د';
   }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'الحد الأقصى $minutes د ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'طويل جدًا: الحد الأقصى $minutes د ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'تطبيق';
+
+  @override
+  String get divePlanner_maxDuration_computing => 'جارٍ حساب المدة القصوى…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'تم تجاوز حد الغاز بالفعل ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'لا يوجد حد للغاز خلال $minutes د';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'تحتاج المدة القصوى إلى ضغط بداية وحجم للأسطوانات';
+
+  @override
+  String get divePlanner_maxDuration_failed => 'تعذّر حساب المدة القصوى';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit، $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'الأسطوانة فارغة';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'الحد الأدنى للغاز';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'ضغط العودة';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'الاحتياطي';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'احتياطي الإنقاذ';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'عند هذه المدة: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS فوق 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS مرتفع';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU مرتفع';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT مرتفع';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'تخفيف الضغط مطلوب';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'تعديل المقطع';

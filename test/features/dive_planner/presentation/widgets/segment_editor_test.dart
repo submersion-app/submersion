@@ -8,6 +8,8 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_editor.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
+import 'package:submersion/features/planner/domain/services/max_segment_duration.dart';
+import 'package:submersion/features/planner/presentation/providers/max_segment_duration_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -35,6 +37,7 @@ void main() {
     AppSettings settings = const AppSettings(),
     ValueChanged<PlanSegment>? onSave,
   }) => testApp(
+    locale: const Locale('en'),
     overrides: [
       settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
     ],
@@ -55,6 +58,7 @@ void main() {
     AppSettings settings = const AppSettings(),
     required ValueChanged<PlanSegment> onSave,
   }) => testApp(
+    locale: const Locale('en'),
     overrides: [
       settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
     ],
@@ -96,6 +100,7 @@ void main() {
       PlanSegment? segment,
       ValueChanged<PlanSegment>? onSave,
     }) => testApp(
+      locale: const Locale('en'),
       overrides: [
         settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
       ],
@@ -129,6 +134,7 @@ void main() {
       PlanSegment? saved;
       await tester.pumpWidget(
         testApp(
+          locale: const Locale('en'),
           overrides: [
             settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
           ],
@@ -309,6 +315,34 @@ void main() {
     expect(saved!.targetDepth, 0);
   });
 
+  // The depth field shows the start depth rounded to the diver's unit; left
+  // as seeded, the new segment holds that depth exactly rather than drifting
+  // by the rounding into a slow ascent or descent.
+  for (final (label, startDepth, settings) in [
+    ('in feet', 30.48, const AppSettings(depthUnit: DepthUnit.feet)),
+    ('at a fractional metre', 21.5, const AppSettings()),
+  ]) {
+    testWidgets('a new segment seeded $label stays level', (tester) async {
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        dialogHarness(
+          startDepth: startDepth,
+          settings: settings,
+          onSave: (s) => saved = s,
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      // Level: no travel to split.
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(saved!.targetDepth, startDepth);
+    });
+  }
+
   testWidgets('editing preserves the setpoint and dive-mode override', (
     tester,
   ) async {
@@ -342,6 +376,98 @@ void main() {
     expect(saved!.diveModeOverride, PlanMode.oc);
     expect(saved!.id, 's1');
     expect(saved!.order, 3);
+  });
+
+  group('max duration hint (#5426)', () {
+    Widget hintHarness({
+      required PlanSegment? segment,
+      double startDepth = 0,
+      void Function(MaxDurationRequest)? onRequest,
+      ValueChanged<PlanSegment>? onSave,
+    }) => testApp(
+      locale: const Locale('en'),
+      overrides: [
+        settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        maxSegmentDurationProvider.overrideWith((ref, request) async {
+          onRequest?.call(request);
+          return const MaxSegmentDuration(
+            status: MaxSegmentDurationStatus.found,
+            maxMinutes: 42,
+            limit: SegmentGasBreach(SegmentGasLimit.reserve, 't1'),
+          );
+        }),
+      ],
+      child: SegmentEditor(
+        segment: segment,
+        startDepth: startDepth,
+        descentRate: 18,
+        ascentRate: 9,
+        availableTanks: const [tank],
+        onSave: onSave ?? (_) {},
+      ),
+    );
+
+    const level = PlanSegment(
+      id: 's1',
+      targetDepth: 20,
+      durationSeconds: 600,
+      tankId: 't1',
+      gasMix: GasMix(),
+    );
+
+    testWidgets('a level segment shows the maximum and Apply fills it in', (
+      tester,
+    ) async {
+      MaxDurationRequest? asked;
+      await tester.pumpWidget(
+        hintHarness(
+          segment: level,
+          startDepth: 20,
+          onRequest: (r) => asked = r,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(asked!.segment.id, 's1');
+      expect(asked!.isNew, isFalse);
+      expect(find.textContaining('Max. 42 min'), findsOneWidget);
+
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(controllerAt(tester, 1).text, '42');
+    });
+
+    testWidgets('an applied maximum is what the segment saves with', (
+      tester,
+    ) async {
+      // Apply writes the field without typing in it; the save must still
+      // take the applied minutes, not the segment's own duration (#5431).
+      PlanSegment? saved;
+      await tester.pumpWidget(
+        hintHarness(segment: level, startDepth: 20, onSave: (s) => saved = s),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(saved!.durationSeconds, 42 * 60);
+    });
+
+    testWidgets('a leg stretched across a depth change shows none', (
+      tester,
+    ) async {
+      await tester.pumpWidget(hintHarness(segment: level));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Max.'), findsNothing);
+    });
+
+    testWidgets('a new segment at the surface shows none', (tester) async {
+      await tester.pumpWidget(hintHarness(segment: null));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Max.'), findsNothing);
+    });
   });
 
   group('rate split (#5424)', () {
