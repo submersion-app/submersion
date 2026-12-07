@@ -2,8 +2,10 @@ import 'package:flutter/services.dart';
 
 import 'package:auto_updater/auto_updater.dart';
 
-/// The auto_updater plugin calls SparkleUpdateService makes: the plugin in the
-/// app, a fake in tests, which cannot reach the plugin's channels.
+/// The calls SparkleUpdateService makes to the auto_updater plugin.
+///
+/// The app uses the plugin itself; tests use a fake, since they cannot reach
+/// the plugin's channels.
 abstract interface class SparkleUpdaterControls {
   /// Points the updater at [feedUrl] and sets its schedule.
   Future<void> configure(String feedUrl);
