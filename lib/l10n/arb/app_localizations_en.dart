@@ -39854,6 +39854,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Skip auto-connect for this computer';
 
   @override
+  String get diveComputer_standIn_title => 'Sidemount with a stand-in gas';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Real gas is on';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Transmitter 1 is';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'App setting: off';
 
   @override

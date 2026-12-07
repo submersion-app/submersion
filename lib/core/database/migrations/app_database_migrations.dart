@@ -86,6 +86,7 @@ part 'helpers/map_overlay_migrations.dart';
 part 'helpers/derived_metrics_migrations.dart';
 part 'helpers/dive_computer_auto_download_migrations.dart';
 part 'helpers/dive_computer_connection_migrations.dart';
+part 'helpers/dive_computer_stand_in_migrations.dart';
 part 'helpers/dive_hand_set_fields_migrations.dart';
 part 'helpers/dive_type_order_migrations.dart';
 part 'helpers/dive_weight_side_migrations.dart';

@@ -76,6 +76,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // columns.
     await _assertDiveComputerAutoDownloadDisabledColumn();
 
+    // v422: dive_computers' sidemount stand-in setting (issue #5484), for the
+    // same reason.
+    await _assertDiveComputerStandInColumns();
+
     // v354: dives.is_draft (issue #637). Every dive read selects the whole
     // row, for the same reason as the tank columns.
     await _assertDiveIsDraftColumn();

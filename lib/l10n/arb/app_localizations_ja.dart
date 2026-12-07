@@ -38727,6 +38727,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveComputer_autoDownload_disableTitle => 'このコンピューターの自動接続をスキップ';
 
   @override
+  String get diveComputer_standIn_title => '代用ガスによるサイドマウント';
+
+  @override
+  String get diveComputer_standIn_realGas => '実際のガスのトランスミッター';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'トランスミッター1の位置';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'アプリの設定：オフ';
 
   @override

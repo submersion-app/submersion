@@ -40248,6 +40248,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Automatisch verbinden overslaan voor deze computer';
 
   @override
+  String get diveComputer_standIn_title => 'Sidemount met een vervangend gas';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Het echte gas zit op';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Zender 1 zit';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'App-instelling: uit';
 
   @override

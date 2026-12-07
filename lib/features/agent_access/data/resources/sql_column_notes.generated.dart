@@ -125,6 +125,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'manufacturer': 'e.g., "Shearwater"',
     'model': 'e.g., "Perdix AI"',
     'name': 'User-friendly name e.g., "My Perdix"',
+    'sidemount_stand_in': 'This computer has no sidemount mode, so its diver logs a sidemount pair as two gases, the second a stand-in mix',
+    'stand_in_left_slot': 'Which transmitter\'s cylinder is on the diver\'s left while sidemount_stand_in is on: 0 for Transmitter 1, 1 for Transmitter 2',
+    'stand_in_real_slot': 'Which transmitter carries the real gas while sidemount_stand_in is on: 0 for Transmitter 1, 1 for Transmitter 2',
   },
   'dive_data_sources': {
     'imported_file_id': 'The ImportedFiles row holding the original logbook file this source was parsed out of, so a later parser fix can be replayed onto the dive',

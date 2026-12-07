@@ -40486,6 +40486,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pular conexão automática para este computador';
 
   @override
+  String get diveComputer_standIn_title => 'Sidemount com um gás substituto';
+
+  @override
+  String get diveComputer_standIn_realGas => 'O gás real está no';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'O transmissor 1 está';
+
+  @override
   String get diveComputer_clockSync_appSettingOff =>
       'Definição da app: desligada';
 

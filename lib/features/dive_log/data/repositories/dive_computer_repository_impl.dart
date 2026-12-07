@@ -403,6 +403,9 @@ class DiveComputerRepository {
                 diveCount: Value(computer.diveCount),
                 isFavorite: Value(computer.isFavorite),
                 autoDownloadDisabled: Value(computer.autoDownloadDisabled),
+                sidemountStandIn: Value(computer.sidemountStandIn),
+                standInRealSlot: Value(computer.standInRealSlot),
+                standInLeftSlot: Value(computer.standInLeftSlot),
                 notes: Value(computer.notes),
                 createdAt: Value(now),
                 updatedAt: Value(now),
@@ -493,6 +496,9 @@ class DiveComputerRepository {
           diveCount: Value(computer.diveCount),
           isFavorite: Value(computer.isFavorite),
           autoDownloadDisabled: Value(computer.autoDownloadDisabled),
+          sidemountStandIn: Value(computer.sidemountStandIn),
+          standInRealSlot: Value(computer.standInRealSlot),
+          standInLeftSlot: Value(computer.standInLeftSlot),
           notes: Value(computer.notes),
           updatedAt: Value(now),
         ),
@@ -801,6 +807,43 @@ class DiveComputerRepository {
     // The relink also puts the computer's item on the dives (issue #4846).
     TableUpdate.onTable(_db.diveEquipment, kind: UpdateKind.update),
   });
+
+  /// Set one computer's sidemount stand-in setting (issue #5484), leaving
+  /// every other column as it is. The picks are written whether it is on or
+  /// off, so turning it on again starts from them.
+  Future<void> setSidemountStandIn(
+    String id, {
+    required bool enabled,
+    required int realSlot,
+    required int leftSlot,
+  }) async {
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await (_db.update(
+        _db.diveComputers,
+      )..where((t) => t.id.equals(id))).write(
+        DiveComputersCompanion(
+          sidemountStandIn: Value(enabled),
+          standInRealSlot: Value(realSlot),
+          standInLeftSlot: Value(leftSlot),
+          updatedAt: Value(now),
+        ),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'diveComputers',
+        recordId: id,
+        localUpdatedAt: now,
+      );
+      SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to set the sidemount stand-in setting of dive computer: $id',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
 
   /// Set or clear one computer's opt-out from auto-download (issue #3361),
   /// leaving every other column as it is.
@@ -2929,6 +2972,9 @@ class DiveComputerRepository {
       diveCount: diveCount,
       isFavorite: row.isFavorite,
       autoDownloadDisabled: row.autoDownloadDisabled,
+      sidemountStandIn: row.sidemountStandIn,
+      standInRealSlot: row.standInRealSlot,
+      standInLeftSlot: row.standInLeftSlot,
       notes: row.notes,
       equipmentId: row.equipmentId,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),

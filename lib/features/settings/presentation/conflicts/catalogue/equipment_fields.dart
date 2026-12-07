@@ -258,9 +258,22 @@ final Map<String, ConflictField> equipmentFields = {
     (l) => l.settings_conflict_field_showFigure,
     FieldKind.boolean,
   ),
+  // The slots are 0 for Transmitter 1 and 1 for Transmitter 2 (issue #5484).
+  'sidemountStandIn': ConflictField(
+    (l) => l.diveComputer_standIn_title,
+    FieldKind.boolean,
+  ),
   'signedRecord': ConflictField(
     (l) => l.settings_conflict_field_signedRecord,
     FieldKind.opaque,
+  ),
+  'standInLeftSlot': ConflictField(
+    (l) => l.diveComputer_standIn_transmitter1Side,
+    FieldKind.number,
+  ),
+  'standInRealSlot': ConflictField(
+    (l) => l.diveComputer_standIn_realGas,
+    FieldKind.number,
   ),
   'stationKey': ConflictField(
     (l) => l.settings_conflict_field_stationKey,

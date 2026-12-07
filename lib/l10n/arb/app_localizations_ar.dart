@@ -41142,6 +41142,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'تخطي الاتصال التلقائي لهذا الكمبيوتر';
 
   @override
+  String get diveComputer_standIn_title => 'الحمل الجانبي بغاز بديل';
+
+  @override
+  String get diveComputer_standIn_realGas => 'الغاز الحقيقي على';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'المرسل 1 على';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'إعداد التطبيق: معطّل';
 
   @override

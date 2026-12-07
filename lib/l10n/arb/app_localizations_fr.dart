@@ -40605,6 +40605,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ignorer la connexion automatique pour cet ordinateur';
 
   @override
+  String get diveComputer_standIn_title =>
+      'Sidemount avec un gaz de substitution';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Le vrai gaz est sur';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'L\'émetteur 1 est';
+
+  @override
   String get diveComputer_clockSync_appSettingOff =>
       'Réglage de l\'app : désactivé';
 

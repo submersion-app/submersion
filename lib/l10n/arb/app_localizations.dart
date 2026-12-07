@@ -63002,6 +63002,24 @@ abstract class AppLocalizations {
   /// **'Skip auto-connect for this computer'**
   String get diveComputer_autoDownload_disableTitle;
 
+  /// No description provided for @diveComputer_standIn_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidemount with a stand-in gas'**
+  String get diveComputer_standIn_title;
+
+  /// No description provided for @diveComputer_standIn_realGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Real gas is on'**
+  String get diveComputer_standIn_realGas;
+
+  /// No description provided for @diveComputer_standIn_transmitter1Side.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter 1 is'**
+  String get diveComputer_standIn_transmitter1Side;
+
   /// No description provided for @diveComputer_clockSync_appSettingOff.
   ///
   /// In en, this message translates to:

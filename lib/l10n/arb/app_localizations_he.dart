@@ -39534,6 +39534,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'דלג על חיבור אוטומטי למחשב זה';
 
   @override
+  String get diveComputer_standIn_title => 'סיידמאונט עם גז חלופי';
+
+  @override
+  String get diveComputer_standIn_realGas => 'הגז האמיתי נמצא על';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'משדר 1 נמצא';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'הגדרת האפליקציה: כבויה';
 
   @override

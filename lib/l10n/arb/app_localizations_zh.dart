@@ -38048,6 +38048,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_autoDownload_disableTitle => '跳过此潜水电脑的自动连接';
 
   @override
+  String get diveComputer_standIn_title => '使用替代气体的侧挂';
+
+  @override
+  String get diveComputer_standIn_realGas => '真实气体所在';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => '发射器 1 位于';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => '应用设置：关';
 
   @override

@@ -565,5 +565,11 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 421: main holds 418 to 420.
     if (from < 421) await _assertMediaTripIdColumn();
     if (from < 421) await reportProgress();
+
+    // v422 (issue #5484): a dive computer's sidemount stand-in setting, three
+    // dive_computers columns defaulting to off. Additive, no backfill;
+    // re-asserted in beforeOpen. The floor does not move.
+    if (from < 422) await _assertDiveComputerStandInColumns();
+    if (from < 422) await reportProgress();
   }
 }

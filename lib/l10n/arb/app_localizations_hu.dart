@@ -40285,6 +40285,15 @@ class AppLocalizationsHu extends AppLocalizations {
       'Automatikus csatlakozás kihagyása ennél a számítógépnél';
 
   @override
+  String get diveComputer_standIn_title => 'Oldalpalack helyettesítő gázzal';
+
+  @override
+  String get diveComputer_standIn_realGas => 'A valódi gáz ezen van';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Az 1. jeladó';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'Alkalmazásbeállítás: ki';
 
   @override

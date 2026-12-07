@@ -40520,6 +40520,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Salta la connessione automatica per questo computer';
 
   @override
+  String get diveComputer_standIn_title => 'Sidemount con un gas sostitutivo';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Il gas reale è su';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Il trasmettitore 1 è';
+
+  @override
   String get diveComputer_clockSync_appSettingOff =>
       'Impostazione app: disattivata';
 
