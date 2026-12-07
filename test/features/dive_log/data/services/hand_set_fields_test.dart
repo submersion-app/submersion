@@ -204,6 +204,33 @@ void main() {
       expect(guarded.companion.exitTime.present, isFalse);
     });
 
+    test('a replaced exit is written as shown beside a kept start', () async {
+      // The review showed the parse's exit, and the diver chose it while
+      // keeping their own start: the exit is theirs as shown, not moved to
+      // follow the kept start.
+      final stored = await insertDive(
+        handSetFields: '["entryTime","exitTime"]',
+      );
+      final guarded = keepHandSetFields(
+        const DivesCompanion(
+          entryTime: Value(500),
+          runtime: Value(3000),
+          exitTime: Value(500 + 3000 * 1000),
+        ),
+        stored,
+        replace: const [
+          HandSetChange(
+            field: HandSetField.exitTime,
+            storedValue: 3001000,
+            parsedValue: 500 + 3000 * 1000,
+          ),
+        ],
+      );
+      expect(guarded.companion.entryTime.present, isFalse);
+      expect(guarded.companion.exitTime, const Value(500 + 3000 * 1000));
+      expect(guarded.companion.handSetFields, const Value('["entryTime"]'));
+    });
+
     test(
       'a replacement whose value changed since the preview is kept',
       () async {
@@ -229,6 +256,26 @@ void main() {
         );
       },
     );
+
+    test('a replacement the parse no longer reads as shown is kept', () async {
+      // The diver chose the parse's 20 degrees; this parse reads 22, which
+      // they never saw.
+      final stored = await insertDive(handSetFields: '["waterTemp"]');
+      final guarded = keepHandSetFields(
+        parse,
+        stored,
+        replace: const [
+          HandSetChange(
+            field: HandSetField.waterTemp,
+            storedValue: 24.0,
+            parsedValue: 20.0,
+          ),
+        ],
+      );
+      expect(guarded.companion.waterTemp.present, isFalse);
+      expect(guarded.companion.handSetFields.present, isFalse);
+      expect([for (final c in guarded.kept) c.field], [HandSetField.waterTemp]);
+    });
 
     test('every marked field keeps all of its columns', () async {
       final stored = await insertDive(
