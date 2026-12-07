@@ -156,8 +156,8 @@ void main() {
       );
       final plan = await container.read(videoPlaybackProvider(linked).future);
       expect((plan as FilePlayback).path, '/store.mp4');
-      // Held by the read that has not answered, and let go once it does.
-      expect(released, isEmpty);
+      // Let go at the timeout, not left to a read that may never answer.
+      expect(released, [scoped]);
     });
 
     test('a bookmark that never resolves plays as before', () async {

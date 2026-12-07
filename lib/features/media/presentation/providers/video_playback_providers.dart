@@ -117,8 +117,8 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
 ///
 /// Null when there is no bookmark, or its file does not open, so the row
 /// plays from wherever it did before. Resolving the bookmark and reading its
-/// first byte share one time limit: either can wait on a share that dropped.
-/// Access taken for a probe that ran out of time is let go once it answers.
+/// first byte share one time limit, since either can wait on a share that
+/// dropped; the probe's access is let go when it ends, a timeout included.
 Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
   final bookmark = item.bookmarkRef;
   if (bookmark == null ||
@@ -126,37 +126,39 @@ Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
       !ref.watch(videoBookmarksApplyProvider)) {
     return null;
   }
-  final leaser = ref.read(videoFileLeaseProvider);
+  final timeout = ref.read(bookmarkedVideoProbeTimeoutProvider);
   final probe = ref.read(bookmarkedVideoProbeProvider);
-  Future<String?> openedPath() async {
-    final lease = await leaser(bookmarkRef: bookmark);
-    if (lease == null) return null;
-    try {
-      await probe(lease.path);
-      return lease.path;
-    } on FileSystemException {
-      return null;
-    } finally {
-      try {
-        await lease.release();
-      } on Object catch (e, stackTrace) {
-        // The file read: a failed release must not cost the diver the video.
-        _log.warning(
-          'A bookmarked video\'s probe access could not be released',
-          error: e,
-          stackTrace: stackTrace,
-        );
-      }
-    }
-  }
-
+  final elapsed = Stopwatch()..start();
+  final VideoFileLease? lease;
   try {
-    final path = await openedPath().timeout(
-      ref.read(bookmarkedVideoProbeTimeoutProvider),
+    lease = await leaseWithin(
+      ref.read(videoFileLeaseProvider)(bookmarkRef: bookmark),
+      timeout,
     );
-    return path == null ? null : FilePlayback(path, bookmarkRef: bookmark);
+  } on TimeoutException {
+    _log.warning('A bookmarked video did not resolve in time: ${item.id}');
+    return null;
+  }
+  if (lease == null) return null;
+  try {
+    final left = timeout - elapsed.elapsed;
+    await probe(lease.path).timeout(left.isNegative ? Duration.zero : left);
+    return FilePlayback(lease.path, bookmarkRef: bookmark);
+  } on FileSystemException {
+    return null;
   } on TimeoutException {
     _log.warning('A bookmarked video did not open in time: ${item.id}');
     return null;
+  } finally {
+    try {
+      await lease.release();
+    } on Object catch (e, stackTrace) {
+      // A failed release must not cost the diver the video.
+      _log.warning(
+        'A bookmarked video\'s probe access could not be released',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
   }
 }

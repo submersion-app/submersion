@@ -108,9 +108,15 @@ class VideoPlaybackOpener {
   Future<VideoPlayerController> open() async {
     switch (playback) {
       case FilePlayback(:final path, :final bookmarkRef):
-        final lease = bookmarkRef == null
+        final leaser = _lease;
+        // Within the same limit as the open: resolving the bookmark touches
+        // the volume, which a share that dropped can leave waiting.
+        final lease = bookmarkRef == null || leaser == null
             ? null
-            : await _lease?.call(path: path, bookmarkRef: bookmarkRef);
+            : await leaseWithin(
+                leaser(path: path, bookmarkRef: bookmarkRef),
+                fileOpenTimeout,
+              );
         final controller = _file(lease?.path ?? path);
         try {
           await _initialize(controller, timeout: fileOpenTimeout);

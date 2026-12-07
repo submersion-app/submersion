@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -172,6 +173,33 @@ void main() {
     test('an unreadable bookmark with no path is no lease', () async {
       final platform = _Platform(fails: true);
       expect(await leaser(platform)(bookmarkRef: 'bm-1'), isNull);
+    });
+  });
+
+  group('leaseWithin (issue #5492)', () {
+    test('a lease in time is handed over', () async {
+      final lease = await leaseWithin(
+        Future.value(const VideoFileLease('/scoped/dive.mp4')),
+        const Duration(seconds: 1),
+      );
+      expect(lease!.path, '/scoped/dive.mp4');
+    });
+
+    test('a lease that arrives late is let go at once', () async {
+      final arriving = Completer<VideoFileLease?>();
+      final released = <String>[];
+      await expectLater(
+        leaseWithin(arriving.future, const Duration(milliseconds: 10)),
+        throwsA(isA<TimeoutException>()),
+      );
+      arriving.complete(
+        VideoFileLease(
+          '/scoped/dive.mp4',
+          release: () async => released.add('/scoped/dive.mp4'),
+        ),
+      );
+      await pumpEventQueue();
+      expect(released, ['/scoped/dive.mp4']);
     });
   });
 }

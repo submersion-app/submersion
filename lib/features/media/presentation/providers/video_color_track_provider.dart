@@ -122,6 +122,31 @@ final videoFileLeaseProvider = Provider<VideoFileLeaser>((ref) {
   };
 });
 
+/// [leasing] if it answers within [timeout], else a [TimeoutException]:
+/// resolving a bookmark touches the volume it points at, and a share that
+/// dropped can leave it waiting for good (issue #5492). A lease that
+/// arrives after the timeout is let go at once, so no access is left held.
+Future<VideoFileLease?> leaseWithin(
+  Future<VideoFileLease?> leasing,
+  Duration timeout,
+) => leasing.timeout(
+  timeout,
+  onTimeout: () {
+    unawaited(
+      leasing
+          .then((late) => late?.release())
+          .catchError(
+            (Object e, StackTrace stackTrace) => _log.warning(
+              'A late video file lease could not be released',
+              error: e,
+              stackTrace: stackTrace,
+            ),
+          ),
+    );
+    throw TimeoutException('The video file did not open in time', timeout);
+  },
+);
+
 final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
   final lease = ref.watch(videoFileLeaseProvider);
   return <T>({path, bookmarkRef, required read}) async {

@@ -519,6 +519,19 @@ void main() {
       expect(leased, isEmpty);
     });
 
+    test('a bookmark that never resolves fails rather than waits', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) =>
+            Completer<VideoFileLease?>().future,
+        fileOpenTimeout: const Duration(milliseconds: 20),
+      );
+      await expectLater(opener.open(), throwsA(isA<TimeoutException>()));
+      expect(created, isEmpty);
+    });
+
     test('no lease to be had plays the plain path', () async {
       final opener = VideoPlaybackOpener(
         const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
