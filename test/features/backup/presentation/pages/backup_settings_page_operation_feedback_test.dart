@@ -419,6 +419,25 @@ void main() {
     await disposeContainer(tester, container);
   });
 
+  test("a second row's action leaves the running row's mark alone", () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final busy = container.read(backupRecordInProgressProvider.notifier);
+    final gate = Completer<void>();
+    final first = runForBackupRecord(busy, 'row-a', () => gate.future);
+    expect(busy.state, 'row-a');
+
+    // Row B's action, turned away at once because row A's still runs.
+    await runForBackupRecord(busy, 'row-b', () async {
+      expect(busy.state, 'row-a');
+    });
+    expect(busy.state, 'row-a');
+
+    gate.complete();
+    await first;
+    expect(busy.state, isNull);
+  });
+
   group('snackBarFor', () {
     const done = BackupOperationState(
       status: BackupOperationStatus.success,

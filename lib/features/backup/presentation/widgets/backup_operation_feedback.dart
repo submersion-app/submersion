@@ -17,18 +17,23 @@ final backupRecordInProgressProvider = StateProvider<String?>((ref) => null);
 
 /// Runs [work] for the history backup [recordId], marking its row busy in
 /// [busy] (`backupRecordInProgressProvider.notifier`) for as long as it runs,
-/// even when it throws. Callers read [busy] before any await, since the
+/// even when it throws. While another row holds the mark it is left alone.
+/// Callers read [busy] before any await, since the
 /// widget whose ref it came from may be gone by the time [work] starts.
 Future<T> runForBackupRecord<T>(
   StateController<String?> busy,
   String recordId,
   Future<T> Function() work,
 ) async {
-  busy.state = recordId;
+  // Only one operation runs at a time, so a second row's action while
+  // another row's runs is turned away by the notifier; it must not take the
+  // mark from the row still working, nor clear it when it returns.
+  final claimed = busy.state == null;
+  if (claimed) busy.state = recordId;
   try {
     return await work();
   } finally {
-    if (busy.mounted && busy.state == recordId) busy.state = null;
+    if (claimed && busy.mounted && busy.state == recordId) busy.state = null;
   }
 }
 
