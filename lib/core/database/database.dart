@@ -365,7 +365,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 427;
+  static const int currentSchemaVersion = 428;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2027,10 +2027,11 @@ class AppDatabase extends _$AppDatabase {
     // Additive columns defaulting to off, no backfill; the floor does not
     // move. Numbered 426: main holds 422 to 425.
     426,
-    // v427: a cylinder name that is only its transmitter's label is cleared
+    // v428: a cylinder name that is only its transmitter's label is cleared
     // (issue #5353). Data only, repeated after each inbound sync apply; the
-    // floor does not move. Numbered 427: main holds 426.
-    427,
+    // floor does not move. Numbered 428: main holds 426, and open work
+    // (#5419) claims 427.
+    428,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

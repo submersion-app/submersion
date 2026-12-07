@@ -27,7 +27,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///
 /// A role the dive computer guessed from a transmitter's name is not used:
 /// it is a guess, where the diver's own role is configuration. A cylinder
-/// name a download copied from a transmitter's label was cleared at v427
+/// name a download copied from a transmitter's label was cleared at v428
 /// (`clearTransmitterLabelTankNames`), so a stored name is the diver's own.
 class CylinderNamer {
   CylinderNamer({

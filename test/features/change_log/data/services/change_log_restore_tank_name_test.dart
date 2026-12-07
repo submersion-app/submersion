@@ -10,7 +10,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import '../../../../core/database/change_log/change_log_support.dart';
 import '../../../../helpers/test_database.dart';
 
-/// Issue #5353. A cylinder logged before v427 can carry its transmitter's
+/// Issue #5353. A cylinder logged before v428 can carry its transmitter's
 /// label as its name, and `tank_name` is not a rewritten column, so a
 /// revert that puts the cylinder back has to clear it as the rung did.
 void main() {
@@ -58,7 +58,7 @@ void main() {
             DiveTanksCompanion.insert(
               id: id,
               diveId: 'dive',
-              // Filed by a download before v427, or chosen by the diver.
+              // Filed by a download before v428, or chosen by the diver.
               tankName: Value(name),
               transmitterSerial: const Value('173691'),
             ),

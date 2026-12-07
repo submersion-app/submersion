@@ -581,7 +581,7 @@ class ChangeLogRevertService {
     await repairLoneDownloadSources(_db, diveIds: diveIds);
   }
 
-  /// A cylinder logged before v427 can carry its transmitter's label as its
+  /// A cylinder logged before v428 can carry its transmitter's label as its
   /// name, and `tank_name` is not a rewritten column (issue #5353), so a
   /// cylinder put back gets the clear the rung gave it.
   Future<void> _repairRestoredTanks(List<ChangeLogRevertItem> applied) async {

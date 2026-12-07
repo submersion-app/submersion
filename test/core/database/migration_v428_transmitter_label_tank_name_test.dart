@@ -9,7 +9,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 
-/// v427, issue #5353: until now a download and "Apply to dives" filed a
+/// v428, issue #5353: until now a download and "Apply to dives" filed a
 /// registry entry's label as the name of the cylinder it matched, so the
 /// Cylinders card called a cylinder by its transmitter. A label names the
 /// transmitter; what was filed is cleared.
@@ -51,6 +51,8 @@ void main() {
     String? serial,
     String? computerId,
     int? channel,
+    bool isConfigured = true,
+    int updatedAt = 0,
   }) => db
       .into(db.transmitters)
       .insert(
@@ -62,8 +64,9 @@ void main() {
           channelIndex: Value(channel),
           label: label,
           tankRole: 'backGas',
+          isConfigured: Value(isConfigured),
           createdAt: 0,
-          updatedAt: 0,
+          updatedAt: updatedAt,
         ),
       );
 
@@ -175,6 +178,78 @@ void main() {
       },
     );
 
+    test('an entry the app made from a download, not yet configured, never '
+        'named a cylinder, so a name equal to its label is kept', () async {
+      await insertTransmitter(
+        db,
+        'e1',
+        label: 'Left',
+        serial: '173691',
+        isConfigured: false,
+      );
+      await insertTank(db, 'tank', name: 'Left', serial: '173691');
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+      expect(await nameOf(db, 'tank'), 'Left');
+    });
+
+    test('the slot is read only when the serial matches no entry, as an '
+        'import reads it', () async {
+      await insertTransmitter(db, 'bySerial', label: 'Swift', serial: '111');
+      await insertTransmitter(
+        db,
+        'bySlot',
+        label: 'Left',
+        computerId: 'perdix',
+        channel: 0,
+      );
+      // The serial's entry named this cylinder; the slot's never did.
+      await insertTank(
+        db,
+        'mine',
+        name: 'Left',
+        serial: '111',
+        computerId: 'perdix',
+        slot: 0,
+      );
+      await insertTank(
+        db,
+        'filed',
+        name: 'Swift',
+        serial: '111',
+        computerId: 'perdix',
+        slot: 0,
+      );
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'mine'), 'Left');
+      expect(await nameOf(db, 'filed'), isNull);
+    });
+
+    test('of two entries on one serial, the newer is the one an import '
+        'takes', () async {
+      await insertTransmitter(
+        db,
+        'old',
+        label: 'Left',
+        serial: '111',
+        updatedAt: 1,
+      );
+      await insertTransmitter(
+        db,
+        'new',
+        label: 'Swift',
+        serial: '111',
+        updatedAt: 2,
+      );
+      await insertTank(db, 'mine', name: 'Left', serial: '111');
+      await insertTank(db, 'filed', name: 'Swift', serial: '111');
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'mine'), 'Left');
+      expect(await nameOf(db, 'filed'), isNull);
+    });
+
     test('a serial of zeros is no transmitter', () async {
       await insertTransmitter(db, 'e1', label: 'T1', serial: '000');
       await insertTank(db, 'tank', name: 'T1', serial: '0');
@@ -228,7 +303,7 @@ void main() {
     });
   });
 
-  group('the v427 rung', () {
+  group('the v428 rung', () {
     Future<int> changeLogEvents(AppDatabase db) async =>
         (await db
                 .customSelect('SELECT COUNT(*) AS n FROM change_log_events')
@@ -240,7 +315,7 @@ void main() {
     /// A database file at [userVersion], closed and ready to reopen, holding
     /// a cylinder named after the transmitter that fed it.
     Future<File> databaseAt(int userVersion) async {
-      final dir = Directory.systemTemp.createTempSync('v427_tank_name');
+      final dir = Directory.systemTemp.createTempSync('v428_tank_name');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File(p.join(dir.path, 'submersion.db'));
 
@@ -268,10 +343,10 @@ void main() {
       return db;
     }
 
-    test('v427 is in the ladder and keeps the floor', () {
-      expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(427));
-      expect(AppDatabase.migrationVersions, contains(427));
-      expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(427));
+    test('v428 is in the ladder and keeps the floor', () {
+      expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(428));
+      expect(AppDatabase.migrationVersions, contains(428));
+      expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(428));
     });
 
     test('an upgrade clears the transmitter\'s label and keeps the diver\'s '

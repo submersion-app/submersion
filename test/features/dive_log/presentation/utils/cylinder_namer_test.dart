@@ -52,7 +52,7 @@ void main() {
   });
 
   test('a stored name is the diver\'s own, whatever else carries it', () {
-    // v427 cleared the names a download copied from a transmitter's label,
+    // v428 cleared the names a download copied from a transmitter's label,
     // so a name left is one the diver chose, even one a transmitter shares.
     const tank = DiveTank(id: 'a', name: 'Swift GPS', presetName: 'al80');
     expect(namer([tank]).title(tank), 'Swift GPS');

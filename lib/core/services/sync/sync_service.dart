@@ -1614,7 +1614,7 @@ class SyncService {
   /// One below v419 publishes a source whose duration holds the bottom time
   /// an importer stored before #2448 (issue #5325); that repair reads the
   /// touched dives, ahead of the lone-download one, which reads it. One
-  /// below v427 files a transmitter's label as the name of the cylinder it
+  /// below v428 files a transmitter's label as the name of the cylinder it
   /// feeds (issue #5353); that clear reads the touched dives and the dives
   /// of [touchedTankDiveIds], as a cylinder row can arrive alone.
   Future<void> _repairLegacyPeerRows({
