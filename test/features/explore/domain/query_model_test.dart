@@ -244,8 +244,8 @@ void main() {
       'clauses': const [],
     });
     expect(q.subject, ParsedSubject.dives);
-    // 6 since #4409 added the myRole field.
-    expect(kQuerySchemaVersion, 6);
+    // 7 since #5197 added the swell field.
+    expect(kQuerySchemaVersion, 7);
   });
 
   group('time (#2838)', () {

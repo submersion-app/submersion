@@ -42,7 +42,12 @@ int _tenthsShown(double meters, DepthUnit unit) =>
 /// and each edge are rounded to the precision swell is shown at, in [unit].
 /// So the word always agrees with the chip captions: 4.1 ft is High because
 /// High reads "4.1 ft+", although 4.1 ft is a hair under 1.25 m.
+///
+/// A value that is not a finite number (only a hand-edited import can carry
+/// one) is banded without rounding, which would throw on it.
 SwellBand swellBandForShown(double meters, DepthUnit unit) {
+  if (meters.isNaN) return SwellBand.none;
+  if (meters.isInfinite) return meters > 0 ? SwellBand.high : SwellBand.none;
   final shown = _tenthsShown(meters, unit);
   for (final band in SwellBand.values.reversed) {
     final low = band._minM;
@@ -50,6 +55,12 @@ SwellBand swellBandForShown(double meters, DepthUnit unit) {
   }
   return SwellBand.none;
 }
+
+/// [meters] when an import may store it as a swell height: finite and not
+/// negative. Anything else is unreadable and imports as no height, as an
+/// unreadable range imports as no range ([MetreRange.tryParse]).
+double? readableSwellHeight(double? meters) =>
+    meters != null && meters.isFinite && meters >= 0 ? meters : null;
 
 /// The band that wholly contains [range], or null when it crosses a band
 /// edge. A chip always saves a band's exact range, so null means an imported

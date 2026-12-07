@@ -42,6 +42,28 @@ void main() {
     );
   });
 
+  test('a height that is not a finite number never throws', () {
+    // An imported "Infinity" must not take the dive page down.
+    expect(
+      swellBandForShown(double.infinity, DepthUnit.meters),
+      SwellBand.high,
+    );
+    expect(swellBandForShown(double.nan, DepthUnit.feet), SwellBand.none);
+  });
+
+  group('readableSwellHeight', () {
+    test('keeps a finite height of zero or more', () {
+      expect(readableSwellHeight(0), 0);
+      expect(readableSwellHeight(0.8), 0.8);
+      expect(readableSwellHeight(null), isNull);
+    });
+    test('drops a negative or non-finite one', () {
+      expect(readableSwellHeight(-0.5), isNull);
+      expect(readableSwellHeight(double.infinity), isNull);
+      expect(readableSwellHeight(double.nan), isNull);
+    });
+  });
+
   group('swellBandForShown in feet', () {
     const ft = DepthUnit.feet;
     test('4.1 ft is High, as the High chip reads "4.1 ft+"', () {

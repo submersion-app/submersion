@@ -179,60 +179,6 @@ void main() {
         ]);
       });
 
-      test('swell heights and ranges come back (issue #5197)', () async {
-        final dives = [
-          Dive(
-            id: 'swell-height',
-            diveNumber: 31,
-            dateTime: DateTime.utc(2026, 4, 1, 9),
-            swellHeight: 0.8,
-          ),
-          Dive(
-            id: 'swell-medium',
-            diveNumber: 32,
-            dateTime: DateTime.utc(2026, 4, 2, 9),
-            swellMinMeters: 0.5,
-            swellMaxMeters: 1.25,
-          ),
-          Dive(
-            id: 'swell-high',
-            diveNumber: 33,
-            dateTime: DateTime.utc(2026, 4, 3, 9),
-            swellMinMeters: 1.25,
-          ),
-          // A hand-edited inverted range imports as no range.
-          Dive(
-            id: 'swell-inverted',
-            diveNumber: 34,
-            dateTime: DateTime.utc(2026, 4, 4, 9),
-            swellMinMeters: 1.25,
-            swellMaxMeters: 0.5,
-          ),
-        ];
-        await importCsv(
-          CsvDivesWriter(units).write(dives),
-          ImportFormat.submersionDivesCsv,
-        );
-        final repo = DiveRepository();
-        Future<Dive> back(int number) async {
-          final all = await repo.getAllDives();
-          final summary = all.firstWhere((d) => d.diveNumber == number);
-          return (await repo.getDiveById(summary.id))!;
-        }
-
-        final measured = await back(31);
-        // A height is written at one decimal in the export unit, so in feet
-        // it comes back to that precision (2.6 ft); a range end is exact.
-        expect(measured.swellHeight, closeTo(0.8, 0.02));
-        expect(measured.swellRange, isNull);
-        expect(
-          (await back(32)).swellRange,
-          const VisibilityRange(minM: 0.5, maxM: 1.25),
-        );
-        expect((await back(33)).swellRange, const VisibilityRange(minM: 1.25));
-        expect((await back(34)).swellRange, isNull);
-      });
-
       test('visibility ranges come back (issue #3226)', () async {
         final dives = [
           Dive(

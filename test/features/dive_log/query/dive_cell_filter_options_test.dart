@@ -127,6 +127,23 @@ void main() {
     expect(hi, closeTo(12.5, 1e-9));
   });
 
+  // Issue #5197: the swell column is filterable, so its cell offers the
+  // tenth it shows; a band pick, like a visibility range, offers nothing.
+  test('a swell height filters on the tenth its cell shows', () {
+    final o = options(DiveField.swellHeight, base.copyWith(swellHeight: 0.8));
+    expect(o.map((x) => x.kind), [
+      CellFilterKind.only,
+      CellFilterKind.atLeast,
+      CellFilterKind.atMost,
+    ]);
+    expect(o.first.valueLabel, '0.8m');
+    final (lo, hi) = betweenOf(o.first.rule);
+    expect(lo, closeTo(0.75, 1e-9));
+    expect(hi, closeTo(0.85, 1e-9));
+    final band = base.copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25);
+    expect(options(DiveField.swellHeight, band), isEmpty);
+  });
+
   test('imperial depth rounds in feet and still holds the clicked dive', () {
     final o = options(
       DiveField.maxDepth,
