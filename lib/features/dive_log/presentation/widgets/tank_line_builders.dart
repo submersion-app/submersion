@@ -6,6 +6,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
+import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_position.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -87,6 +89,11 @@ List<LineChartBarData> buildGasSwitchMarkers(
 /// The marker for the cylinder the dive starts on, or null when a switch
 /// within [startingSwitchGraceSeconds] of [diveStart] names the starting gas
 /// already, or no switch names a cylinder of [tanks].
+///
+/// The switches are read as breathing gas calculations read them, as
+/// [startingTankOf] does: a switch to a suit inflation bottle counts against
+/// the breathing cylinder on its mix, and one on a mix no breathing cylinder
+/// carries (argon) names no starting gas.
 ({int t, String tankId, Color color, double? depth})? _startingMarker(
   List<GasSwitchWithTank> gasSwitches,
   List<DiveTank>? tanks,
@@ -94,7 +101,10 @@ List<LineChartBarData> buildGasSwitchMarkers(
   required bool onLoop,
 }) {
   if (tanks == null) return null;
-  final known = knownGasSwitches(tanks, gasSwitches);
+  final known = knownGasSwitches(
+    breathingTanks(tanks),
+    breathingGasSwitches(gasSwitches, tanks),
+  );
   if (known.isEmpty) return null;
   if (known.any(
     (s) => s.gasSwitch.timestamp <= diveStart + startingSwitchGraceSeconds,

@@ -141,6 +141,40 @@ void main() {
       expect(bars.map((b) => b.spots.single.x), [-27, 756]);
     });
 
+    test('an argon suit inflation row does not name the starting gas', () {
+      // No breathing cylinder carries argon, so the dive still starts on
+      // the back gas and that start gets its marker (Copilot on #5505).
+      const back = DiveTank(id: 'back');
+      const argon = DiveTank(
+        id: 'argon',
+        gasMix: GasMix(o2: 0),
+        role: TankRole.suitInflation,
+        order: 1,
+      );
+      final bars = _markers(
+        [_switchTo(argon, 20), _switchTo(_ean50, 2400)],
+        tanks: const [back, argon, _ean50],
+      );
+
+      expect(bars.map((b) => b.spots.single.x), [0, 20, 2400]);
+      expect(_painter(bars.first).gasColor, GasColors.air);
+    });
+
+    test('an air suit inflation row counts as the back gas start', () {
+      const back = DiveTank(id: 'back');
+      const suitAir = DiveTank(
+        id: 'suit',
+        role: TankRole.suitInflation,
+        order: 1,
+      );
+      final bars = _markers(
+        [_switchTo(suitAir, 20), _switchTo(_ean50, 2400)],
+        tanks: const [back, suitAir, _ean50],
+      );
+
+      expect(bars.map((b) => b.spots.single.x), [20, 2400]);
+    });
+
     test('adds nothing when a row sits within the starting grace', () {
       final bars = _markers(
         [_switchTo(_left, 30), _switchTo(_right, 710)],
