@@ -267,25 +267,27 @@ void main() {
       expect(doc['linked_dive_id'], isNull);
     });
 
-    test(
-      'a plan another profile owns reads, as the planner lists it',
-      () async {
-        await db
-            .into(db.divePlans)
-            .insert(
-              DivePlansCompanion.insert(
-                id: 'b-plan',
-                name: 'B plan',
-                createdAt: t,
-                updatedAt: t,
-                diverId: const Value(kDiverB),
-              ),
-            );
-        final planner = await DivePlanRepository().getAllPlanSummaries();
-        expect(await listed('dive_plans'), {for (final x in planner) x.id});
-        expect(await h.one('dive_plans', 'b-plan'), isNotNull);
-      },
-    );
+    test('a plan another profile owns stays with it, as the planner lists it '
+        '(#4074)', () async {
+      await db
+          .into(db.divePlans)
+          .insert(
+            DivePlansCompanion.insert(
+              id: 'b-plan',
+              name: 'B plan',
+              createdAt: t,
+              updatedAt: t,
+              diverId: const Value(kDiverB),
+            ),
+          );
+      final planner = await DivePlanRepository().getAllPlanSummaries(
+        diverId: kDiverA,
+      );
+      expect(await listed('dive_plans'), {for (final x in planner) x.id});
+      expect(await listed('dive_plans'), {'plan'});
+      expect(await h.one('dive_plans', 'b-plan'), isNull);
+      expect(await h.one('dive_plans', 'b-plan', diverId: kDiverB), isNotNull);
+    });
 
     test('a saved series lists its dives in order', () async {
       await DivePlanSeriesRepository().saveSeries(
@@ -316,8 +318,13 @@ void main() {
         ),
       );
 
-      // Read by another profile, as the planner lists it.
-      final doc = (await h.one('dive_plan_series', 'series'))!;
+      // Read by its owner alone, as the planner lists it (#4074).
+      expect(await h.one('dive_plan_series', 'series'), isNull);
+      final doc = (await h.one(
+        'dive_plan_series',
+        'series',
+        diverId: kDiverB,
+      ))!;
       expect(doc['name'], 'Reef day');
       final dives = (doc['dives']! as List).cast<Map<String, Object?>>();
       expect(dives.map((d) => d['plan_id']), ['dive-a', 'dive-b']);

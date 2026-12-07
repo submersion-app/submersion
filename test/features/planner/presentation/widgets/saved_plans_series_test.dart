@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/database/database.dart' as db;
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -65,6 +68,9 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: [
+          currentDiverIdProvider.overrideWith(
+            (ref) => MockCurrentDiverIdNotifier(),
+          ),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           divePlanSummariesProvider.overrideWith((ref) async => plans),
           divesProvider.overrideWith((ref) async => <Dive>[]),
@@ -193,10 +199,16 @@ void main() {
       ),
     );
 
-    Future<void> pumpLive(WidgetTester tester) async {
+    Future<void> pumpLive(
+      WidgetTester tester, {
+      MockCurrentDiverIdNotifier? diver,
+    }) async {
       await tester.pumpWidget(
         testApp(
           overrides: [
+            currentDiverIdProvider.overrideWith(
+              (ref) => diver ?? MockCurrentDiverIdNotifier(),
+            ),
             settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
             divesProvider.overrideWith((ref) async => <Dive>[]),
           ],
@@ -224,6 +236,42 @@ void main() {
         await tester.runAsync(() => seriesRepository.getSeries('s1')),
         isNull,
       );
+    });
+
+    testWidgets('Duplicate copies the series for the active diver '
+        '(issue #4074)', (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await tester.runAsync(
+        () => DatabaseService.instance.database
+            .into(DatabaseService.instance.database.divers)
+            .insert(
+              db.DiversCompanion.insert(
+                id: 'diver-a',
+                name: 'A',
+                createdAt: now,
+                updatedAt: now,
+              ),
+            ),
+      );
+      final diver = MockCurrentDiverIdNotifier();
+      await diver.setCurrentDiver('diver-a');
+      await saveSeries(tester);
+      await pumpLive(tester, diver: diver);
+
+      await tester.tap(find.byType(PopupMenuButton<String>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Duplicate').last);
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+
+      final copies = await tester.runAsync(() async {
+        final database = DatabaseService.instance.database;
+        return (database.select(
+          database.divePlans,
+        )..where((t) => t.seriesId.isNotValue('s1'))).get();
+      });
+      expect(copies, hasLength(2));
+      expect(copies!.map((r) => r.diverId), everyElement('diver-a'));
     });
 
     testWidgets('Rename names the series and every dive', (tester) async {
@@ -275,6 +323,9 @@ void main() {
     await tester.pumpWidget(
       testApp(
         overrides: [
+          currentDiverIdProvider.overrideWith(
+            (ref) => MockCurrentDiverIdNotifier(),
+          ),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           divePlanSummariesProvider.overrideWith((ref) async => series),
         ],
