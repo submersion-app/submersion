@@ -46,6 +46,8 @@
   "equipment_history_shared": "تمت المشاركة مع {name}",
   "equipment_history_unshared": "توقفت المشاركة مع {name}",
   "equipment_history_transferred": "نُقل من {from} إلى {to}",
+  "info_plannerSetup_notes_howToUse": "انقر بزر الفأرة الأيمن أو اضغط مطولاً على المقطع حيث تنتمي الملاحظة، أو أضفها هنا وحدد وقتها وعمقها. اضغط على ملاحظة لتعديلها أو حذفها.",
+  "info_plannerSetup_notes_summary": "ملاحظات مثبتة على نقاط من المقطع: أين تُترك أسطوانة المرحلة، تفرّع، أين تعود. تظهر على المخطط وتُطبع على اللوح، ولا تغيّر أرقام الخطة أبداً.",
   "planAnnotation_action_add": "إضافة ملاحظة",
   "planAnnotation_chart_semantics": "ملاحظة عند {time}، {depth}: {tag}",
   "planAnnotation_field_depth": "العمق",

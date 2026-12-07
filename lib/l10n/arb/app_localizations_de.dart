@@ -749,6 +749,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Im Profil an der passenden Stelle rechtsklicken oder lange drücken, oder hier eine Notiz hinzufügen und Laufzeit und Tiefe setzen. Eine Notiz antippen, um sie zu bearbeiten oder zu löschen.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notizen an Punkten des Profils: wo eine Stage abgelegt wird, eine Abzweigung, wo umgekehrt wird. Sie erscheinen im Chart und auf dem Slate und ändern keine Zahlen des Plans.';
+
+  @override
   String get planAnnotation_action_add => 'Notiz hinzufügen';
 
   @override

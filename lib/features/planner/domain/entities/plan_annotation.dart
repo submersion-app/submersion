@@ -140,3 +140,12 @@ List<PlanAnnotation> decodePlanAnnotations(String? json) {
     for (final entry in decoded) ?PlanAnnotation.tryFromJson(entry),
   ]);
 }
+
+/// A note's runtime as minutes and seconds, `12:05`; hours roll into the
+/// minutes (`95:00`), as on a runtime slate.
+String formatPlanRuntime(int seconds) {
+  final safe = seconds < 0 ? 0 : seconds;
+  final minutes = safe ~/ 60;
+  final rest = (safe % 60).toString().padLeft(2, '0');
+  return '$minutes:$rest';
+}

@@ -785,6 +785,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'انقر بزر الفأرة الأيمن أو اضغط مطولاً على المقطع حيث تنتمي الملاحظة، أو أضفها هنا وحدد وقتها وعمقها. اضغط على ملاحظة لتعديلها أو حذفها.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'ملاحظات مثبتة على نقاط من المقطع: أين تُترك أسطوانة المرحلة، تفرّع، أين تعود. تظهر على المخطط وتُطبع على اللوح، ولا تغيّر أرقام الخطة أبداً.';
+
+  @override
   String get planAnnotation_action_add => 'إضافة ملاحظة';
 
   @override

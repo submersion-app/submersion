@@ -46,6 +46,8 @@
   "equipment_history_shared": "שותף עם {name}",
   "equipment_history_unshared": "השיתוף עם {name} הופסק",
   "equipment_history_transferred": "הועבר מ{from} אל {to}",
+  "info_plannerSetup_notes_howToUse": "לחצו לחיצה ימנית או לחיצה ארוכה על הפרופיל במקום שבו ההערה שייכת, או הוסיפו אותה כאן וקבעו זמן ועומק. הקישו על הערה כדי לערוך או למחוק אותה.",
+  "info_plannerSetup_notes_summary": "הערות המוצמדות לנקודות בפרופיל: היכן להשאיר בלון סטייג', צומת, היכן להסתובב. הן מוצגות בתרשים ומודפסות על הלוח, ולעולם אינן משנות את מספרי התוכנית.",
   "planAnnotation_action_add": "הוסף הערה",
   "planAnnotation_chart_semantics": "הערה ב-{time}, {depth}: {tag}",
   "planAnnotation_field_depth": "עומק",

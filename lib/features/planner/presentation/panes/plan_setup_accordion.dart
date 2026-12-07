@@ -16,6 +16,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_series_p
 import 'package:submersion/features/planner/presentation/providers/planner_layout_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/ccr_settings_section.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_settings_section.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_annotations_section.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_setting_scope.dart';
 import 'package:submersion/features/planner/presentation/widgets/pscr_settings_section.dart';
 import 'package:submersion/features/planner/presentation/widgets/scr_settings_section.dart';
@@ -119,6 +120,11 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
         'gear',
         context.l10n.planner_gearWeights_title,
         const PlanGearWeightsSection(),
+      ),
+      (
+        'notes',
+        context.l10n.planAnnotation_section_title,
+        const PlanAnnotationsSection(),
       ),
     ];
 

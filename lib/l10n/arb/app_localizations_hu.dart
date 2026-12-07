@@ -748,6 +748,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Kattints jobb gombbal vagy nyomd hosszan a profilt ott, ahová a jegyzet tartozik, vagy adj hozzá egyet itt, és állítsd be az időt és a mélységet. Koppints egy jegyzetre a szerkesztéshez vagy törléshez.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'A profil pontjaihoz rögzített jegyzetek: hol marad a stage, egy elágazás, hol kell visszafordulni. A diagramon látszanak és a táblára nyomtatódnak, a terv számait sosem változtatják meg.';
+
+  @override
   String get planAnnotation_action_add => 'Jegyzet hozzáadása';
 
   @override

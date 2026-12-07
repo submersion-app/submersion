@@ -46,6 +46,8 @@
   "equipment_history_shared": "Compartido con {name}",
   "equipment_history_unshared": "Se dejó de compartir con {name}",
   "equipment_history_transferred": "Transferido de {from} a {to}",
+  "info_plannerSetup_notes_howToUse": "Haz clic derecho o una pulsación larga en el perfil donde corresponda la nota, o añádela aquí y fija su tiempo y profundidad. Toca una nota para editarla o eliminarla.",
+  "info_plannerSetup_notes_summary": "Notas fijadas a puntos del perfil: dónde dejar una stage, un cruce, dónde dar la vuelta. Se muestran en el gráfico y se imprimen en la pizarra, y nunca cambian las cifras del plan.",
   "planAnnotation_action_add": "Añadir nota",
   "planAnnotation_chart_semantics": "Nota a {time}, {depth}: {tag}",
   "planAnnotation_field_depth": "Profundidad",

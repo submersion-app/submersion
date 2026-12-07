@@ -749,6 +749,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Haz clic derecho o una pulsación larga en el perfil donde corresponda la nota, o añádela aquí y fija su tiempo y profundidad. Toca una nota para editarla o eliminarla.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notas fijadas a puntos del perfil: dónde dejar una stage, un cruce, dónde dar la vuelta. Se muestran en el gráfico y se imprimen en la pizarra, y nunca cambian las cifras del plan.';
+
+  @override
   String get planAnnotation_action_add => 'Añadir nota';
 
   @override

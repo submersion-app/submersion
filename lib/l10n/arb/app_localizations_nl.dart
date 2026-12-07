@@ -748,6 +748,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Klik met rechts of druk lang op het profiel waar een notitie hoort, of voeg er hier een toe en stel looptijd en diepte in. Tik op een notitie om haar te bewerken of te verwijderen.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notities bij punten van het profiel: waar een stage blijft, een splitsing, waar je omkeert. Ze staan in de grafiek en op de slate, en veranderen nooit de getallen van het plan.';
+
+  @override
   String get planAnnotation_action_add => 'Notitie toevoegen';
 
   @override

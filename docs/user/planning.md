@@ -110,6 +110,16 @@ and right-click (or long press) for a gas menu. With a point selected, the arrow
 keys change its depth (up and down) or its time by a minute (left and right),
 and Delete removes it.
 
+To pin a note to the profile, such as where to drop a stage, a junction or
+where to turn, right-click (or long press) the chart away from a point. The
+note takes a short **Tag** (up to 24 characters, shown on the chart), an
+optional icon and **Description**, and its **Runtime (min)** and **Depth**,
+which start where you clicked. Tap a note to edit or delete it. A note stays
+at its time and depth when you change the plan, never changes the plan's
+numbers, and is saved and exported with the plan. The **Notes** group of the
+plan settings lists them all and adds one at the end of the profile. A
+locked plan shows its notes but does not edit them.
+
 When you edit a segment that holds time at its depth (a level stretch, or a
 descent or ascent with **Use configured rate**), the editor shows the longest
 duration it can take before a gas limit is reached, for example *Max. 37 min
@@ -150,6 +160,7 @@ dive:
 | **pSCR** | The pSCR ratio and **VO₂** (0.72 L/min from your settings), with the loop's ppO₂ drop at the plan's bottom RMV |
 | **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds, quarters, sixths or custom (quarters and sixths turn after a quarter or a sixth of the usable gas, for overhead dives planned more conservatively than thirds) |
 | **Gear & Weights** | The gear for the dive and a predicted lead weight; see [Weight Planner](weight-planner.md) |
+| **Notes** | The notes pinned to the profile, in runtime order; tap one to edit it, or **Add note** |
 
 > [!NOTE]
 > A lower gradient factor is more conservative. See the [Glossary](glossary.md)
@@ -248,8 +259,8 @@ each.
 
 From the menu you can also:
 
-- **Export slate (PDF):** a printable slate with the runtime table, gas plan,
-  contingencies, range table and bailout. It is available once the plan has
+- **Export slate (PDF):** a printable slate with the runtime table, the plan's
+  notes, gas plan, contingencies, range table and bailout. It is available once the plan has
   at least one segment, since an empty plan has no schedule to print.
 - **Export plan file:** a `.subplan` file another Submersion user can import.
   A series goes in one file, without the logged dive it follows, which is in

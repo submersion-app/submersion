@@ -267,6 +267,8 @@
   "@equipment_history_unshared": {"placeholders": {"name": {"type": "String"}}},
   "equipment_history_transferred": "Transferred from {from} to {to}",
   "@equipment_history_transferred": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "info_plannerSetup_notes_howToUse": "Right-click or long-press the profile where a note belongs, or add one here and set its runtime and depth. Tap a note to edit or delete it.",
+  "info_plannerSetup_notes_summary": "Notes pinned to points of the profile: where to drop a stage, a junction, where to turn. They show on the chart and print on the slate, and never change the plan's numbers.",
   "planAnnotation_action_add": "Add note",
   "planAnnotation_chart_semantics": "Note at {time}, {depth}: {tag}",
   "planAnnotation_field_depth": "Depth",

@@ -46,6 +46,8 @@
   "equipment_history_shared": "Partagé avec {name}",
   "equipment_history_unshared": "Plus partagé avec {name}",
   "equipment_history_transferred": "Transféré de {from} à {to}",
+  "info_plannerSetup_notes_howToUse": "Faites un clic droit ou un appui long sur le profil à l'endroit voulu, ou ajoutez une note ici et indiquez son temps et sa profondeur. Touchez une note pour la modifier ou la supprimer.",
+  "info_plannerSetup_notes_summary": "Des notes épinglées à des points du profil : où déposer un relais, un embranchement, où faire demi-tour. Elles s'affichent sur le graphique et s'impriment sur l'ardoise, sans jamais modifier les chiffres du plan.",
   "planAnnotation_action_add": "Ajouter une note",
   "planAnnotation_chart_semantics": "Note à {time}, {depth} : {tag}",
   "planAnnotation_field_depth": "Profondeur",

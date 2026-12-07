@@ -751,6 +751,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Fai clic destro o una pressione prolungata sul profilo nel punto della nota, oppure aggiungila qui e imposta tempo e profondità. Tocca una nota per modificarla o eliminarla.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Note fissate a punti del profilo: dove lasciare una stage, un bivio, dove girarsi. Compaiono nel grafico e vengono stampate sulla lavagnetta, senza mai cambiare i numeri del piano.';
+
+  @override
   String get planAnnotation_action_add => 'Aggiungi nota';
 
   @override

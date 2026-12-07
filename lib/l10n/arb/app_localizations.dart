@@ -1240,6 +1240,18 @@ abstract class AppLocalizations {
   /// **'Transferred from {from} to {to}'**
   String equipment_history_transferred(String from, String to);
 
+  /// No description provided for @info_plannerSetup_notes_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click or long-press the profile where a note belongs, or add one here and set its runtime and depth. Tap a note to edit or delete it.'**
+  String get info_plannerSetup_notes_howToUse;
+
+  /// No description provided for @info_plannerSetup_notes_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes pinned to points of the profile: where to drop a stage, a junction, where to turn. They show on the chart and print on the slate, and never change the plan\'s numbers.'**
+  String get info_plannerSetup_notes_summary;
+
   /// No description provided for @planAnnotation_action_add.
   ///
   /// In en, this message translates to:

@@ -46,6 +46,8 @@
   "equipment_history_shared": "Gedeeld met {name}",
   "equipment_history_unshared": "Niet meer gedeeld met {name}",
   "equipment_history_transferred": "Overgedragen van {from} aan {to}",
+  "info_plannerSetup_notes_howToUse": "Klik met rechts of druk lang op het profiel waar een notitie hoort, of voeg er hier een toe en stel looptijd en diepte in. Tik op een notitie om haar te bewerken of te verwijderen.",
+  "info_plannerSetup_notes_summary": "Notities bij punten van het profiel: waar een stage blijft, een splitsing, waar je omkeert. Ze staan in de grafiek en op de slate, en veranderen nooit de getallen van het plan.",
   "planAnnotation_action_add": "Notitie toevoegen",
   "planAnnotation_chart_semantics": "Notitie op {time}, {depth}: {tag}",
   "planAnnotation_field_depth": "Diepte",

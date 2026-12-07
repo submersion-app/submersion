@@ -736,6 +736,14 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'לחצו לחיצה ימנית או לחיצה ארוכה על הפרופיל במקום שבו ההערה שייכת, או הוסיפו אותה כאן וקבעו זמן ועומק. הקישו על הערה כדי לערוך או למחוק אותה.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'הערות המוצמדות לנקודות בפרופיל: היכן להשאיר בלון סטייג\', צומת, היכן להסתובב. הן מוצגות בתרשים ומודפסות על הלוח, ולעולם אינן משנות את מספרי התוכנית.';
+
+  @override
   String get planAnnotation_action_add => 'הוסף הערה';
 
   @override

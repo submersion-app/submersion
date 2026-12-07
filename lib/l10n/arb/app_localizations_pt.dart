@@ -748,6 +748,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Clique com o botão direito ou mantenha pressionado o perfil onde a nota pertence, ou adicione-a aqui e defina o tempo e a profundidade. Toque numa nota para a editar ou apagar.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notas fixadas em pontos do perfil: onde deixar uma stage, uma junção, onde retornar. Aparecem no gráfico e são impressas na prancheta, sem nunca alterar os números do plano.';
+
+  @override
   String get planAnnotation_action_add => 'Adicionar nota';
 
   @override

@@ -46,6 +46,8 @@
   "equipment_history_shared": "Megosztva vele: {name}",
   "equipment_history_unshared": "Megosztás megszüntetve vele: {name}",
   "equipment_history_transferred": "Átadva {from} részéről {to} részére",
+  "info_plannerSetup_notes_howToUse": "Kattints jobb gombbal vagy nyomd hosszan a profilt ott, ahová a jegyzet tartozik, vagy adj hozzá egyet itt, és állítsd be az időt és a mélységet. Koppints egy jegyzetre a szerkesztéshez vagy törléshez.",
+  "info_plannerSetup_notes_summary": "A profil pontjaihoz rögzített jegyzetek: hol marad a stage, egy elágazás, hol kell visszafordulni. A diagramon látszanak és a táblára nyomtatódnak, a terv számait sosem változtatják meg.",
   "planAnnotation_action_add": "Jegyzet hozzáadása",
   "planAnnotation_chart_semantics": "Jegyzet: {time}, {depth}: {tag}",
   "planAnnotation_field_depth": "Mélység",

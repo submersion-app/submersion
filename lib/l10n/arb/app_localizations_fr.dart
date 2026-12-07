@@ -750,6 +750,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Faites un clic droit ou un appui long sur le profil à l\'endroit voulu, ou ajoutez une note ici et indiquez son temps et sa profondeur. Touchez une note pour la modifier ou la supprimer.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Des notes épinglées à des points du profil : où déposer un relais, un embranchement, où faire demi-tour. Elles s\'affichent sur le graphique et s\'impriment sur l\'ardoise, sans jamais modifier les chiffres du plan.';
+
+  @override
   String get planAnnotation_action_add => 'Ajouter une note';
 
   @override

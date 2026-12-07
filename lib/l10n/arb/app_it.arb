@@ -46,6 +46,8 @@
   "equipment_history_shared": "Condiviso con {name}",
   "equipment_history_unshared": "Non più condiviso con {name}",
   "equipment_history_transferred": "Trasferito da {from} a {to}",
+  "info_plannerSetup_notes_howToUse": "Fai clic destro o una pressione prolungata sul profilo nel punto della nota, oppure aggiungila qui e imposta tempo e profondità. Tocca una nota per modificarla o eliminarla.",
+  "info_plannerSetup_notes_summary": "Note fissate a punti del profilo: dove lasciare una stage, un bivio, dove girarsi. Compaiono nel grafico e vengono stampate sulla lavagnetta, senza mai cambiare i numeri del piano.",
   "planAnnotation_action_add": "Aggiungi nota",
   "planAnnotation_chart_semantics": "Nota a {time}, {depth}: {tag}",
   "planAnnotation_field_depth": "Profondità",

@@ -714,6 +714,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      '在剖面上相应位置右键单击或长按，或在此添加备注并设置时间和深度。点按备注即可编辑或删除。';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      '固定在剖面某一点上的备注：在哪里放下 stage 气瓶、岔路口、在哪里折返。它们显示在图表上并打印在潜水板上，从不改变计划的数值。';
+
+  @override
   String get planAnnotation_action_add => '添加备注';
 
   @override

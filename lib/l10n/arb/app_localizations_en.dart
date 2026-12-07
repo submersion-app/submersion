@@ -742,6 +742,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Right-click or long-press the profile where a note belongs, or add one here and set its runtime and depth. Tap a note to edit or delete it.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notes pinned to points of the profile: where to drop a stage, a junction, where to turn. They show on the chart and print on the slate, and never change the plan\'s numbers.';
+
+  @override
   String get planAnnotation_action_add => 'Add note';
 
   @override
