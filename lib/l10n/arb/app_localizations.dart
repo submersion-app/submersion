@@ -75202,6 +75202,12 @@ abstract class AppLocalizations {
   /// **'The pressure series mixes the readings of two sources'**
   String get dataQuality_msg_pressureMixed;
 
+  /// No description provided for @dataQuality_msg_pressureCrossed.
+  ///
+  /// In en, this message translates to:
+  /// **'The pressure series of cylinders {first} and {second} are on each other\'s cylinder: each matches the other cylinder\'s start and end pressure'**
+  String dataQuality_msg_pressureCrossed(int first, int second);
+
   /// No description provided for @dataQuality_msg_sac.
   ///
   /// In en, this message translates to:
@@ -75592,6 +75598,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swap cylinder series'**
   String get dataQuality_repairLabel_swapSeries;
+
+  /// No description provided for @dataQuality_repairLabel_uncrossSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Move each series to its cylinder'**
+  String get dataQuality_repairLabel_uncrossSeries;
 
   /// No description provided for @dataQuality_repairLabel_reassignSeries.
   ///

@@ -67,6 +67,11 @@ abstract final class QualityThresholds {
   // (Shearwater logs 2 psi units), so the two can differ by a fraction of a
   // bar.
   static const double pressureGlitchMatchBar = 0.5;
+  // How close a series' first reading must sit to another cylinder's
+  // recorded start to count as that cylinder's series (#5500). A begin
+  // pressure copied from the series matches to a fraction of a bar, and a
+  // pair of series is rarely within a bar of each other's starts by chance.
+  static const double pressureCrossedMatchBar = 1.0;
   static const double sacSurfaceLpmMax = 100.0;
   static const int sacMinSeriesSeconds = 300;
   static const int switchProximitySeconds = 60;

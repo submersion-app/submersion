@@ -47543,6 +47543,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The pressure series mixes the readings of two sources';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'The pressure series of cylinders $first and $second are on each other\'s cylinder: each matches the other cylinder\'s start and end pressure';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'Implied surface consumption of $sac is implausible';
   }
@@ -47877,6 +47882,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'Swap cylinder series';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Move each series to its cylinder';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>

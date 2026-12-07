@@ -47169,6 +47169,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'סדרת הלחץ מערבבת קריאות משני מקורות';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'סדרות הלחץ של בלון $first ובלון $second נמצאות כל אחת על הבלון השני: כל סדרה תואמת את לחץ ההתחלה והסיום של הבלון השני';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'צריכת פני השטח המשתמעת של $sac אינה סבירה';
   }
@@ -47501,6 +47506,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'החלפת סדרות הבלונים';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries => 'העברת כל סדרה לבלון שלה';
 
   @override
   String get dataQuality_repairLabel_reassignSeries => 'העברת הסדרה לבלון אחר';
