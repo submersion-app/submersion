@@ -8242,16 +8242,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'ממוצע $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'מרבית $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -3017,8 +3017,6 @@
   "diveLog_detail_stat_maxDepth": "Prof. Máxima",
   "diveLog_detail_stat_runtime": "Tempo Total",
   "diveLog_detail_stat_minWaterTemp": "Temp. Mín. da Água",
-  "diveLog_detail_stat_avgTempValue": "méd. {value}",
-  "diveLog_detail_stat_maxTempValue": "máx. {value}",
   "diveLog_detail_tagCount": "{count} {count, plural, =1{tag} other{tags}}",
   "diveLog_detail_tideCalculated": "Calculado a partir do modelo de mares",
   "diveLog_detail_tooltip_addToFavorites": "Adicionar aos favoritos",

@@ -8414,16 +8414,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => 'Min. Wassertemp.';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'Ø $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'max. $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -32,6 +32,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
+    Dive? shown,
     SourceProfile? activeSource,
     List<DiveDataSource> sources = const [],
     String? viewedSourceId,
@@ -63,7 +64,7 @@ void main() {
         child: localizedMaterialApp(
           locale: const Locale('en'),
           home: Scaffold(
-            body: DiveDetailHeroSection(dive: dive, embedded: false),
+            body: DiveDetailHeroSection(dive: shown ?? dive, embedded: false),
           ),
         ),
       ),
@@ -72,7 +73,7 @@ void main() {
   }
 
   group('hero water temperature (issue #5273)', () {
-    testWidgets('averages the viewed source\'s samples, not the union', (
+    testWidgets('shows no profile average or maximum (issue #5480)', (
       tester,
     ) async {
       await pump(
@@ -86,8 +87,26 @@ void main() {
       );
 
       expect(find.text('Min Water Temp'), findsOneWidget);
-      expect(find.text('avg 16°C'), findsOneWidget);
-      expect(find.text('max 20°C'), findsOneWidget);
+      expect(find.text('10°C'), findsOneWidget);
+      expect(find.textContaining('avg '), findsNothing);
+      expect(find.textContaining('max '), findsNothing);
+    });
+
+    testWidgets('a dive with no minimum takes the viewed series\' coldest, '
+        'not the union\'s', (tester) async {
+      await pump(
+        tester,
+        shown: dive.copyWith(clearWaterTemp: true),
+        activeSource: SourceProfile(
+          sourceId: 's1',
+          computerId: 'c1',
+          isEdited: false,
+          points: [_p(0, 12), _p(60, 16), _p(120, 20)],
+        ),
+      );
+
+      expect(find.text('12°C'), findsOneWidget);
+      expect(find.text('28°C'), findsNothing);
     });
 
     testWidgets('a viewed source with no minimum takes its own profile\'s '
@@ -117,23 +136,20 @@ void main() {
       // The dive's own 10 C belongs to the other computer.
       expect(find.text('12°C'), findsOneWidget);
       expect(find.text('10°C'), findsNothing);
-      expect(find.text('avg 16°C'), findsOneWidget);
     });
 
     testWidgets('reads the dive\'s own profile on a single-source dive', (
       tester,
     ) async {
-      await pump(tester);
+      await pump(tester, shown: dive.copyWith(clearWaterTemp: true));
 
-      expect(find.text('avg 28°C'), findsOneWidget);
-      expect(find.text('max 28°C'), findsOneWidget);
+      expect(find.text('28°C'), findsOneWidget);
     });
 
-    testWidgets('shows the minimum alone without profile temperatures', (
-      tester,
-    ) async {
+    testWidgets('shows -- without a stored or profile minimum', (tester) async {
       await pump(
         tester,
+        shown: dive.copyWith(clearWaterTemp: true),
         activeSource: const SourceProfile(
           sourceId: 's1',
           computerId: 'c1',
@@ -142,8 +158,7 @@ void main() {
         ),
       );
 
-      expect(find.text('10°C'), findsOneWidget);
-      expect(find.textContaining('avg '), findsNothing);
+      expect(find.textContaining('°C'), findsNothing);
     });
   });
 }

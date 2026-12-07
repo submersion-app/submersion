@@ -13036,18 +13036,6 @@ abstract class AppLocalizations {
   /// **'Min Water Temp'**
   String get diveLog_detail_stat_minWaterTemp;
 
-  /// No description provided for @diveLog_detail_stat_avgTempValue.
-  ///
-  /// In en, this message translates to:
-  /// **'avg {value}'**
-  String diveLog_detail_stat_avgTempValue(String value);
-
-  /// No description provided for @diveLog_detail_stat_maxTempValue.
-  ///
-  /// In en, this message translates to:
-  /// **'max {value}'**
-  String diveLog_detail_stat_maxTempValue(String value);
-
   /// No description provided for @diveLog_detail_tagCount.
   ///
   /// In en, this message translates to:

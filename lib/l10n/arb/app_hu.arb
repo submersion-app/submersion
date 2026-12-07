@@ -2736,8 +2736,6 @@
   "diveLog_detail_stat_maxDepth": "Max mélység",
   "diveLog_detail_stat_runtime": "Futásidő",
   "diveLog_detail_stat_minWaterTemp": "Min víz hőm.",
-  "diveLog_detail_stat_avgTempValue": "átl. {value}",
-  "diveLog_detail_stat_maxTempValue": "max {value}",
   "diveLog_detail_tagCount": "{count} {count, plural, =1{címke} other{címke}}",
   "diveLog_detail_tideCalculated": "Árapály modellből számítva",
   "diveLog_detail_tooltip_addToFavorites": "Hozzáadás a kedvencekhez",
