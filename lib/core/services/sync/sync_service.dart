@@ -12,6 +12,7 @@ import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
+import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/last_service_date_repair.dart';
 import 'package:submersion/core/database/weather_fetched_at_repair.dart';
@@ -1560,6 +1561,10 @@ class SyncService {
               for (final series in remotePayload.data.diveProfileSeries)
                 ?series['diveId'] as String?,
             },
+            touchedTankDiveIds: {
+              for (final tank in remotePayload.data.diveTanks)
+                ?tank['diveId'] as String?,
+            },
           );
           return result;
         }),
@@ -1608,8 +1613,14 @@ class SyncService {
   /// into a built-in row, and sightings of it (issue #5274); those fold too.
   /// One below v419 publishes a source whose duration holds the bottom time
   /// an importer stored before #2448 (issue #5325); that repair reads the
-  /// touched dives, ahead of the lone-download one, which reads it.
-  Future<void> _repairLegacyPeerRows({Iterable<String>? touchedDiveIds}) async {
+  /// touched dives, ahead of the lone-download one, which reads it. One
+  /// below v427 files a transmitter's label as the name of the cylinder it
+  /// feeds (issue #5353); that clear reads the touched dives and the dives
+  /// of [touchedTankDiveIds], as a cylinder row can arrive alone.
+  Future<void> _repairLegacyPeerRows({
+    Iterable<String>? touchedDiveIds,
+    Iterable<String> touchedTankDiveIds = const [],
+  }) async {
     try {
       final db = DatabaseService.instance.database;
       await repairWeatherFetchedAtSeconds(db);
@@ -1643,6 +1654,15 @@ class SyncService {
       }
       if (await repairCylinderVolumeCubicFeet(db) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.equipmentAttributes)});
+      }
+      if (await clearTransmitterLabelTankNames(
+            db,
+            diveIds: touchedDiveIds == null
+                ? null
+                : {...touchedDiveIds, ...touchedTankDiveIds},
+          ) >
+          0) {
+        db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
       }
       if (await foldCustomSpeciesTwins(db, _syncRepository)) {
         db.notifyUpdates({

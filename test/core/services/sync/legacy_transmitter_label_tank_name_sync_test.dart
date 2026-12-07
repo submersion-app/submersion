@@ -1,0 +1,131 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
+import 'package:submersion/core/services/sync/sync_clock.dart';
+import 'package:submersion/core/services/sync/sync_data_serializer.dart';
+import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+
+import '../../../helpers/mock_providers.dart';
+import '../../../helpers/test_database.dart';
+
+/// Issue #5353. The v427 clear moves no sync clock, so a sync store keeps a
+/// cylinder named after its transmitter's label, and a peer below v427 goes
+/// on filing labels as names. A device past the rung never runs it again,
+/// so applying such a row has to clear it, even when the cylinder arrives
+/// without its dive.
+void main() {
+  late AppDatabase db;
+  late SyncDataSerializer serializer;
+
+  setUp(() async {
+    SyncClock.instance.reset();
+    db = await setUpTestDatabase();
+    serializer = SyncDataSerializer();
+  });
+
+  tearDown(() async {
+    SyncClock.instance.reset();
+    await tearDownTestDatabase();
+  });
+
+  SyncService buildService() =>
+      SyncService(syncRepository: SyncRepository(), serializer: serializer);
+
+  SyncPayload payloadOf(SyncData data) => SyncPayload(
+    version: syncFormatVersion,
+    exportedAt: 9000,
+    deviceId: 'peer-dev',
+    checksum: sha256.convert(utf8.encode(jsonEncode(data.toJson()))).toString(),
+    data: data,
+    deletions: const {},
+  );
+
+  /// Later than anything the test has written locally, so the peer's row
+  /// wins. Read when a payload is built: CI runs many files in one isolate.
+  int peerUpdatedAt() => DateTime.now().millisecondsSinceEpoch + 60000;
+
+  String peerHlc() => Hlc(
+    DateTime.now().millisecondsSinceEpoch + 60000,
+    0,
+    'peer-dev',
+  ).toString();
+
+  /// An unnamed cylinder fed by the diver's Swift GPS, and the same row as a
+  /// peer below v427 publishes it: named after the transmitter.
+  Future<SyncPayload> labelledTankPayload() async {
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'dive', diveNumber: 1),
+    );
+    final diverId = (await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals('dive'))).getSingle()).diverId;
+    await db
+        .into(db.transmitters)
+        .insert(
+          TransmittersCompanion.insert(
+            id: 'swift',
+            diverId: Value(diverId),
+            transmitterSerial: const Value('173691'),
+            label: 'Swift GPS',
+            tankRole: 'backGas',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion.insert(
+            id: 'tank',
+            diveId: 'dive',
+            transmitterSerial: const Value('173691'),
+          ),
+        );
+    final local = (await serializer.fetchRecord('diveTanks', 'tank'))!;
+    return payloadOf(
+      SyncData(
+        diveTanks: [
+          {
+            ...local,
+            'tankName': 'Swift GPS',
+            'updatedAt': peerUpdatedAt(),
+            'hlc': peerHlc(),
+          },
+        ],
+      ),
+    );
+  }
+
+  Future<String?> nameNow() async => (await (db.select(
+    db.diveTanks,
+  )..where((t) => t.id.equals('tank'))).getSingle()).tankName;
+
+  test('a label filed as a name by an older peer is cleared', () async {
+    final result = await buildService().debugApplyPayload(
+      await labelledTankPayload(),
+    );
+
+    expect(result.recordsApplied, greaterThan(0));
+    expect(await nameNow(), isNull);
+  });
+
+  test('a label filed as a name in an older base file is cleared', () async {
+    final payload = await labelledTankPayload();
+    final dir = await Directory.systemTemp.createTemp('legacy_tank_name');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File(p.join(dir.path, 'base.json'));
+    await file.writeAsBytes(utf8.encode(jsonEncode(payload.toJson())));
+
+    await buildService().debugApplyBaseFile(file.path);
+
+    expect(await nameNow(), isNull);
+  });
+}

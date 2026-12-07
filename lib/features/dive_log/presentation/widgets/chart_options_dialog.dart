@@ -417,6 +417,7 @@ class ChartOptionsDialog extends StatelessWidget {
         config.tanks,
       );
       final tankItems = <Widget>[];
+      final titles = cylinderNamer.seriesTitles(sortedTankIds);
       for (var i = 0; i < sortedTankIds.length; i++) {
         final tankId = sortedTankIds[i];
         final tank = _getTankById(tankId);
@@ -425,9 +426,7 @@ class ChartOptionsDialog extends StatelessWidget {
             (tank != null
                 ? GasColors.forGasMix(tank.gasMix)
                 : tankFallbackColor(i));
-        final baseLabel = tank != null
-            ? cylinderNamer.titleWithGas(tank)
-            : context.l10n.diveLog_tank_title(i + 1);
+        final baseLabel = titles[i];
         final label = config.estimatedTankIds.contains(tankId)
             ? '$baseLabel ${context.l10n.diveLog_pressure_estimatedSuffix}'
             : baseLabel;

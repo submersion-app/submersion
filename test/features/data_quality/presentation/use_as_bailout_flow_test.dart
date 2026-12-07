@@ -167,7 +167,9 @@ void main() {
       'findingId': 'f1',
       'register': true,
       'serial': '180777',
-      'label': 'OC',
+      // Named for the transmitter, not after the cylinder: a label names
+      // the transmitter (issue #5353).
+      'label': l10n.transmitters_serial('180777'),
       'diverId': 'diver-1',
     });
     expect(ran, isTrue);

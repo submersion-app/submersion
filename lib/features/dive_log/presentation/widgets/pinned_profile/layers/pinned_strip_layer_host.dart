@@ -135,7 +135,6 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
         previous.colorScheme == theme.colorScheme) {
       return previous;
     }
-    final l10n = context.l10n;
     _styleLocale = locale;
     _tankTitles = tankTitles;
     return StripLayerStyle(
@@ -146,7 +145,7 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
       brightness: theme.brightness,
       colorScheme: theme.colorScheme,
       tankLabel: (tank, index) =>
-          tankTitles[tank?.id] ?? l10n.diveLog_tank_title(index + 1),
+          tankTitles[tank?.id] ?? namer.orphanTitle(index),
     );
   }
 

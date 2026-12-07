@@ -2895,6 +2895,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         sortedTankIds,
         tankComputerIds,
       );
+      // Named as every other screen of the dive names them, numbered by the
+      // cylinder's own place rather than its place among the pressure lines.
+      final titles = _cylinderNamer.seriesTitles(sortedTankIds);
       for (var i = 0; i < sortedTankIds.length; i++) {
         final tankId = sortedTankIds[i];
         if (!(_showTankPressure[tankId] ?? _showPressure)) continue;
@@ -2909,13 +2912,8 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
             (tank != null
                 ? GasColors.forGasMix(tank.gasMix)
                 : _getTankColor(i));
-        // Named as every other screen of the dive names it, numbered by the
-        // cylinder's own place rather than its place among the pressure
-        // lines.
         final tankLabel =
-            (tank != null
-                ? _cylinderNamer.titleWithGas(tank)
-                : l10n.diveLog_tank_title(i + 1)) +
+            titles[i] +
             _tankSourceSuffix(
               tankId,
               tankComputerIds,

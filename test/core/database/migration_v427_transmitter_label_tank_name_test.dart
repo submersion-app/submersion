@@ -1,0 +1,296 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
+
+/// v427, issue #5353: until now a download and "Apply to dives" filed a
+/// registry entry's label as the name of the cylinder it matched, so the
+/// Cylinders card called a cylinder by its transmitter. A label names the
+/// transmitter; what was filed is cleared.
+void main() {
+  Future<void> seedDiver(AppDatabase db, String id) => db
+      .into(db.divers)
+      .insert(
+        DiversCompanion.insert(id: id, name: id, createdAt: 0, updatedAt: 0),
+      );
+
+  Future<void> seedComputer(AppDatabase db, String id) => db
+      .into(db.diveComputers)
+      .insert(
+        DiveComputersCompanion.insert(
+          id: id,
+          name: id,
+          createdAt: 0,
+          updatedAt: 0,
+        ),
+      );
+
+  Future<void> insertDive(AppDatabase db, String id, {String? diverId}) => db
+      .into(db.dives)
+      .insert(
+        DivesCompanion.insert(
+          id: id,
+          diveDateTime: 0,
+          diverId: Value(diverId),
+          createdAt: 0,
+          updatedAt: 0,
+        ),
+      );
+
+  Future<void> insertTransmitter(
+    AppDatabase db,
+    String id, {
+    required String label,
+    String? diverId = 'me',
+    String? serial,
+    String? computerId,
+    int? channel,
+  }) => db
+      .into(db.transmitters)
+      .insert(
+        TransmittersCompanion.insert(
+          id: id,
+          diverId: Value(diverId),
+          transmitterSerial: Value(serial),
+          diveComputerId: Value(computerId),
+          channelIndex: Value(channel),
+          label: label,
+          tankRole: 'backGas',
+          createdAt: 0,
+          updatedAt: 0,
+        ),
+      );
+
+  Future<void> insertTank(
+    AppDatabase db,
+    String id, {
+    String diveId = 'dive',
+    String? name,
+    String? serial,
+    String? computerId,
+    int? slot,
+  }) => db
+      .into(db.diveTanks)
+      .insert(
+        DiveTanksCompanion.insert(
+          id: id,
+          diveId: diveId,
+          tankName: Value(name),
+          transmitterSerial: Value(serial),
+          computerId: Value(computerId),
+          sourceTankIndex: Value(slot),
+        ),
+      );
+
+  Future<String?> nameOf(AppDatabase db, String id) async => (await (db.select(
+    db.diveTanks,
+  )..where((t) => t.id.equals(id))).getSingle()).tankName;
+
+  group('clearTransmitterLabelTankNames', () {
+    late AppDatabase db;
+
+    setUp(() async {
+      db = AppDatabase(NativeDatabase.memory(setup: registerAppSqlFunctions));
+      addTearDown(db.close);
+      await seedDiver(db, 'me');
+      await seedDiver(db, 'buddy');
+      await seedComputer(db, 'perdix');
+      await insertDive(db, 'dive', diverId: 'me');
+    });
+
+    test('a name that is its transmitter\'s label, matched by serial, is '
+        'cleared', () async {
+      // Dive #182 of #5353: the cylinder titled after its Swift GPS.
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'tank', name: 'Swift GPS', serial: ' 173691 ');
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'tank'), isNull);
+    });
+
+    test('matched by slot when the cylinder carries no serial', () async {
+      await insertTransmitter(
+        db,
+        'e1',
+        label: 'O2',
+        computerId: 'perdix',
+        channel: 1,
+      );
+      await insertTank(db, 'tank', name: 'O2', computerId: 'perdix', slot: 1);
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'tank'), isNull);
+    });
+
+    test('ignoring case and the spaces around it', () async {
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'tank', name: ' swift gps ', serial: '173691');
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+    });
+
+    test('a name the diver chose is kept', () async {
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'tank', name: 'Left', serial: '173691');
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+      expect(await nameOf(db, 'tank'), 'Left');
+    });
+
+    test('another transmitter\'s label is not this cylinder\'s', () async {
+      await insertTransmitter(db, 'e1', label: 'Left', serial: '111');
+      await insertTank(db, 'tank', name: 'Left', serial: '222');
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+      expect(await nameOf(db, 'tank'), 'Left');
+    });
+
+    test(
+      'a slot on another computer or channel is not the cylinder\'s',
+      () async {
+        await seedComputer(db, 'teric');
+        await insertTransmitter(
+          db,
+          'e1',
+          label: 'O2',
+          computerId: 'perdix',
+          channel: 1,
+        );
+        await insertTank(db, 'other', name: 'O2', computerId: 'teric', slot: 1);
+        await insertTank(
+          db,
+          'channel',
+          name: 'O2',
+          computerId: 'perdix',
+          slot: 2,
+        );
+
+        expect(await clearTransmitterLabelTankNames(db), 0);
+      },
+    );
+
+    test('a serial of zeros is no transmitter', () async {
+      await insertTransmitter(db, 'e1', label: 'T1', serial: '000');
+      await insertTank(db, 'tank', name: 'T1', serial: '0');
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+      expect(await nameOf(db, 'tank'), 'T1');
+    });
+
+    test('another diver\'s transmitter is not the cylinder\'s', () async {
+      await insertTransmitter(
+        db,
+        'e1',
+        label: 'Swift GPS',
+        serial: '173691',
+        diverId: 'buddy',
+      );
+      await insertTank(db, 'tank', name: 'Swift GPS', serial: '173691');
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+    });
+
+    test('scoped to the dives it is given', () async {
+      await insertDive(db, 'other', diverId: 'me');
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'here', name: 'Swift GPS', serial: '173691');
+      await insertTank(
+        db,
+        'there',
+        diveId: 'other',
+        name: 'Swift GPS',
+        serial: '173691',
+      );
+
+      expect(await clearTransmitterLabelTankNames(db, diveIds: ['dive']), 1);
+      expect(await nameOf(db, 'here'), isNull);
+      expect(await nameOf(db, 'there'), 'Swift GPS');
+    });
+
+    test('a second run finds nothing to do', () async {
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'tank', name: 'Swift GPS', serial: '173691');
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await clearTransmitterLabelTankNames(db), 0);
+    });
+
+    test('a database without the registry is left alone', () async {
+      await db.customStatement('DROP TABLE transmitters');
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+    });
+  });
+
+  group('the v427 rung', () {
+    Future<int> changeLogEvents(AppDatabase db) async =>
+        (await db
+                .customSelect('SELECT COUNT(*) AS n FROM change_log_events')
+                .getSingle())
+            .read<int>('n');
+
+    late int seededEvents;
+
+    /// A database file at [userVersion], closed and ready to reopen, holding
+    /// a cylinder named after the transmitter that fed it.
+    Future<File> databaseAt(int userVersion) async {
+      final dir = Directory.systemTemp.createTempSync('v427_tank_name');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File(p.join(dir.path, 'submersion.db'));
+
+      final db = AppDatabase(
+        NativeDatabase(file, setup: registerAppSqlFunctions),
+      );
+      addTearDown(db.close);
+      await seedDiver(db, 'me');
+      await insertDive(db, 'dive', diverId: 'me');
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'tank', name: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'mine', name: 'Left', serial: '173691');
+      await db.customStatement("UPDATE dive_tanks SET hlc = 'hlc-old'");
+      seededEvents = await changeLogEvents(db);
+      await db.customStatement('PRAGMA user_version = $userVersion');
+      await db.close();
+      return file;
+    }
+
+    AppDatabase reopen(File file) {
+      final db = AppDatabase(
+        NativeDatabase(file, setup: registerAppSqlFunctions),
+      );
+      addTearDown(db.close);
+      return db;
+    }
+
+    test('v427 is in the ladder and keeps the floor', () {
+      expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(427));
+      expect(AppDatabase.migrationVersions, contains(427));
+      expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(427));
+    });
+
+    test('an upgrade clears the transmitter\'s label and keeps the diver\'s '
+        'own name', () async {
+      final db = reopen(await databaseAt(426));
+
+      expect(await nameOf(db, 'tank'), isNull);
+      expect(await nameOf(db, 'mine'), 'Left');
+    });
+
+    test('the rung leaves the sync stamp and the change log alone', () async {
+      final db = reopen(await databaseAt(426));
+
+      final row = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.id.equals('tank'))).getSingle();
+      expect(row.hlc, 'hlc-old');
+      expect(seededEvents, greaterThan(0), reason: 'the triggers must be live');
+      expect(await changeLogEvents(db), seededEvents);
+    });
+  });
+}

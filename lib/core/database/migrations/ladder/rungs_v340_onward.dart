@@ -601,5 +601,15 @@ extension RungsFromV340 on AppDatabase {
     // holds 422 to 425.
     if (from < 426) await _assertDiveComputerStandInColumns();
     if (from < 426) await reportProgress();
+
+    // v427 (issue #5353): a cylinder name that is only the label of the
+    // transmitter feeding it, which a download or "Apply to dives" filed
+    // there until now, is cleared: a label names the transmitter, not the
+    // cylinder. Data only, so the floor does not move; the column is left
+    // out of changeLogRewrittenColumns (see clearTransmitterLabelTankNames),
+    // and the clear runs again after each inbound sync apply and on a
+    // reverted cylinder. Numbered 427: main holds 426.
+    if (from < 427) await clearTransmitterLabelTankNames(this);
+    if (from < 427) await reportProgress();
   }
 }

@@ -21,6 +21,7 @@ import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
+import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/database/dive_rating_repair.dart';
 import 'package:submersion/core/geography/country_code.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';

@@ -5,14 +5,13 @@ import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
-import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
-import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// What a dive's cylinders are called, the same on every screen: the
-/// Cylinders card, the profile's legend, tooltip and pinned strip, and the
-/// gas consumption by segment card.
+/// Cylinders card, the profile's legend, tooltip and pinned strip, the gas
+/// consumption by segment card, the gas switch editor and the tank reassign
+/// sheet and picker.
 ///
 /// A cylinder goes by, in order:
 ///
@@ -20,33 +19,26 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// 2. its role, "Sidemount Left", "Deco" or "Hydrotank", except back gas,
 ///    which most dives breathe and so tells nothing apart. Two cylinders in
 ///    one role are told apart by their gas, "EAN50 Deco" and "O2 Deco", and
-///    by number when that is the same too, "Stage 1" and "Stage 2";
+///    by number when that is the same too, "Stage 1" and "Stage 2". A role
+///    title another cylinder already goes by as its own name takes the gas,
+///    then the cylinder's number, so no two cylinders read the same;
 /// 3. its size, the preset's name ("AL80") or its volume ("11.1 L");
 /// 4. its number in the dive's cylinder order, "Cylinder 2".
 ///
-/// A name that is only the label of a registered transmitter is not the
-/// cylinder's name: a download filed the transmitter's name on the cylinder
-/// it fed, so a dive could call one cylinder "Swift GPS" on the Cylinders
-/// card and something else elsewhere. For the same reason a role the dive
-/// computer guessed from a transmitter's name is not used either.
+/// A role the dive computer guessed from a transmitter's name is not used:
+/// it is a guess, where the diver's own role is configuration. A cylinder
+/// name a download copied from a transmitter's label was cleared at v427
+/// (`clearTransmitterLabelTankNames`), so a stored name is the diver's own.
 class CylinderNamer {
   CylinderNamer({
     required this.l10n,
     required this.units,
     required List<DiveTank> tanks,
-    Iterable<String> transmitterLabels = const [],
   }) : _tanks = tanks,
        _numbers = _numbersOf(tanks),
-       _byId = {for (final tank in tanks) tank.id: tank},
-       _transmitterLabels = {
-         for (final label in transmitterLabels)
-           if (label.trim().isNotEmpty) _key(label),
-       };
+       _byId = {for (final tank in tanks) tank.id: tank};
 
-  /// The namer for [tanks] in a widget, which reads the diver's units and,
-  /// when a cylinder has a name to check, the transmitter registry. Read
-  /// through `.value`, so a reload keeps the previous registry rather than
-  /// flashing transmitter names.
+  /// The namer for [tanks] in a widget, in the diver's units.
   factory CylinderNamer.watch(
     BuildContext context,
     WidgetRef ref,
@@ -55,9 +47,6 @@ class CylinderNamer {
     l10n: context.l10n,
     units: ref.watch(unitFormatterProvider),
     tanks: tanks,
-    transmitterLabels: _anyNamed(tanks)
-        ? _labels(ref.watch(transmittersProvider).value)
-        : const [],
   );
 
   /// [CylinderNamer.watch] outside a build, such as in a dialog opened from
@@ -70,30 +59,18 @@ class CylinderNamer {
     l10n: context.l10n,
     units: ref.read(unitFormatterProvider),
     tanks: tanks,
-    transmitterLabels: _anyNamed(tanks)
-        ? _labels(ref.read(transmittersProvider).value)
-        : const [],
   );
-
-  static bool _anyNamed(List<DiveTank> tanks) =>
-      tanks.any((t) => t.name?.trim().isNotEmpty ?? false);
-
-  static List<String> _labels(List<Transmitter>? transmitters) => [
-    for (final t in transmitters ?? const <Transmitter>[]) t.label,
-  ];
 
   final AppLocalizations l10n;
   final UnitFormatter units;
   final List<DiveTank> _tanks;
   final Map<String, int> _numbers;
   final Map<String, DiveTank> _byId;
-  final Set<String> _transmitterLabels;
 
   /// The diver's own name for [tank], or null when it has none.
   String? name(DiveTank tank) {
     final name = tank.name?.trim();
     if (name == null || name.isEmpty) return null;
-    if (_transmitterLabels.contains(_key(name))) return null;
     return name;
   }
 
@@ -130,9 +107,7 @@ class CylinderNamer {
     final gas = tank.gasMix.name;
     final byRole = _roleTitles[tank.id];
     if (byRole == null) return '${title(tank)} ($gas)';
-    final saysGas =
-        byRole.hasGas ||
-        (tank.role == TankRole.oxygenSupply && tank.gasMix.isOxygen);
+    final saysGas = byRole.hasGas || _isOxygenSupplyOfOxygen(tank);
     return saysGas
         ? byRole.title
         : l10n.diveLog_tank_roleWithGas(gas, byRole.title);
@@ -145,18 +120,47 @@ class CylinderNamer {
     return tank == null ? null : title(tank);
   }
 
-  static String _key(String label) => label.trim().toLowerCase();
+  /// What a pressure series names when the dive holds no cylinder of its
+  /// id, the [ordinal]th such series (from 0): numbered on from the dive's
+  /// own cylinders, so it never reads as one of them.
+  String orphanTitle(int ordinal) =>
+      l10n.diveLog_tank_title(_tanks.length + ordinal + 1);
+
+  /// The title of each of [seriesIds] (a pressure series per cylinder id,
+  /// in the order they are shown), with the gas: [titleWithGas] for a
+  /// cylinder the dive holds, [orphanTitle] for one it does not.
+  List<String> seriesTitles(List<String> seriesIds) {
+    var orphans = 0;
+    return [
+      for (final id in seriesIds)
+        switch (_byId[id]) {
+          final tank? => titleWithGas(tank),
+          null => orphanTitle(orphans++),
+        },
+    ];
+  }
+
+  /// An oxygen supply holding oxygen, whose role names the gas already.
+  static bool _isOxygenSupplyOfOxygen(DiveTank tank) =>
+      tank.role == TankRole.oxygenSupply && tank.gasMix.isOxygen;
+
+  static String _key(String title) => title.trim().toLowerCase();
 
   /// The title of each cylinder that goes by its role: one with no name of
   /// its own and a role that tells it apart. See the class comment.
   late final Map<String, _RoleTitle> _roleTitles = () {
     final byRole = <TankRole, List<DiveTank>>{};
+    final names = <String>{};
     for (final tank in [
       ..._tanks,
     ]..sort((a, b) => a.order.compareTo(b.order))) {
+      final own = name(tank);
+      if (own != null) {
+        names.add(_key(own));
+        continue;
+      }
       if (tank.role == TankRole.backGas ||
-          tank.roleSource == TankRoleSource.transmitterName ||
-          name(tank) != null) {
+          tank.roleSource == TankRoleSource.transmitterName) {
         continue;
       }
       byRole.putIfAbsent(tank.role, () => []).add(tank);
@@ -174,10 +178,13 @@ class CylinderNamer {
       }
       for (final MapEntry(key: gas, value: same) in byGas.entries) {
         if (same.length == 1) {
-          titles[same.single.id] = _RoleTitle(
-            l10n.diveLog_tank_roleWithGas(gas, label),
-            hasGas: true,
-          );
+          final tank = same.single;
+          titles[tank.id] = _isOxygenSupplyOfOxygen(tank)
+              ? _RoleTitle(label, hasGas: true)
+              : _RoleTitle(
+                  l10n.diveLog_tank_roleWithGas(gas, label),
+                  hasGas: true,
+                );
           continue;
         }
         for (final (index, tank) in same.indexed) {
@@ -188,8 +195,29 @@ class CylinderNamer {
         }
       }
     }
-    return titles;
+    if (names.isEmpty) return titles;
+    return {
+      for (final MapEntry(key: id, value: roleTitle) in titles.entries)
+        id: _clearOf(names, roleTitle, _byId[id]!),
+    };
   }();
+
+  /// [roleTitle] for [tank], or, when another cylinder goes by it as its
+  /// own name, the title with the gas, then with the cylinder's number.
+  _RoleTitle _clearOf(Set<String> names, _RoleTitle roleTitle, DiveTank tank) {
+    if (!names.contains(_key(roleTitle.title))) return roleTitle;
+    final label = tank.role.localizedName(l10n);
+    if (!roleTitle.hasGas) {
+      final withGas = l10n.diveLog_tank_roleWithGas(tank.gasMix.name, label);
+      if (!names.contains(_key(withGas))) {
+        return _RoleTitle(withGas, hasGas: true);
+      }
+    }
+    return _RoleTitle(
+      l10n.diveLog_tank_roleNumbered(label, _numbers[tank.id] ?? 1),
+      hasGas: false,
+    );
+  }
 
   /// Each cylinder's number, from 1, in the order the Cylinders card lists
   /// them.

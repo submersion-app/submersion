@@ -90,8 +90,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pressure series'), findsOneWidget);
-    expect(find.text('O2'), findsOneWidget);
-    expect(find.text('Dil'), findsOneWidget);
+    // No gas chip on the sheet, so each title carries its gas.
+    expect(find.text('O2 (O2)'), findsOneWidget);
+    expect(find.text('Dil (Air)'), findsOneWidget);
     expect(find.textContaining('200 bar'), findsOneWidget);
     expect(find.textContaining('2 readings'), findsOneWidget);
     expect(find.textContaining('Transmitter 111'), findsOneWidget);
@@ -178,7 +179,9 @@ void main() {
 
       await tester.tap(moveTo);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(SimpleDialogOption, 'Stage'));
+      await tester.tap(
+        find.widgetWithText(SimpleDialogOption, 'Stage (EAN32)'),
+      );
       await tester.pumpAndSettle();
 
       expect(asked, [('t3A', 't3C')]);
@@ -224,8 +227,11 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Move to'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(SimpleDialogOption, 'Stage'), findsNothing);
-    await tester.tap(find.widgetWithText(SimpleDialogOption, 'Deco'));
+    expect(
+      find.widgetWithText(SimpleDialogOption, 'Stage (Air)'),
+      findsNothing,
+    );
+    await tester.tap(find.widgetWithText(SimpleDialogOption, 'Deco (Air)'));
     await tester.pumpAndSettle();
     expect(asked, [('t4A', 't4B')]);
   });

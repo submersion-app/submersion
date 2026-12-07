@@ -260,12 +260,11 @@ List<ActiveLegendEntry> activeLegendEntries(
       config.tankPressures!.keys,
       config.tanks,
     );
+    final titles = cylinderNamer.seriesTitles(sortedTankIds);
     for (var i = 0; i < sortedTankIds.length; i++) {
       final tankId = sortedTankIds[i];
       final tank = _tankById(config.tanks, tankId);
-      final baseLabel = tank != null
-          ? cylinderNamer.titleWithGas(tank)
-          : l10n.diveLog_tank_title(i + 1);
+      final baseLabel = titles[i];
       add(
         true,
         state.isTankPressureVisible(tankId),
