@@ -18,6 +18,7 @@ const Set<String> kMirroredDiveFields = {
   'waterTemp', 'airTemp', 'visibility', 'visibilityMeters',
   'visibilityMinMeters', 'visibilityMaxMeters',
   'currentDirection', 'currentStrength', 'swellHeight',
+  'swellMinMeters', 'swellMaxMeters',
   'entryMethod', 'exitMethod',
   // the boat and the sea it left on (#3229)
   'diveOperator', 'boatName', 'boatCaptain', 'surfaceConditions',
@@ -141,6 +142,8 @@ Dive mirroredDiveFrom(
     currentDirection: source.currentDirection,
     currentStrength: source.currentStrength,
     swellHeight: source.swellHeight,
+    swellMinMeters: source.swellMinMeters,
+    swellMaxMeters: source.swellMaxMeters,
     surfaceConditions: source.surfaceConditions,
     diveOperator: source.diveOperator,
     boatName: source.boatName,

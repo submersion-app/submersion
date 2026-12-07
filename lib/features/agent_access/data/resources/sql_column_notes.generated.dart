@@ -516,6 +516,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'surface_interval_seconds': 'Surface interval before this dive as the computer or diver gave it, NULL when neither did: the app then shows the gap from the previous dive\'s exit',
     'surface_pressure': 'Surface pressure for altitude/weather corrections',
     'swell_height': 'meters',
+    'swell_max_meters': 'high end of a swell range in meters, exclusive',
+    'swell_min_meters': 'low end of a swell range in meters, inclusive',
     'trip_id': 'Trip reference',
     'visibility': 'Legacy visibility bucket (pre-v144)',
     'visibility_max_meters': 'high end of a visibility range in meters, exclusive',
