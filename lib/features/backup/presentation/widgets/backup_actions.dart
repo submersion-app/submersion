@@ -43,9 +43,18 @@ class _BackupNowTileState extends ConsumerState<BackupNowTile> {
     if (result == null || !mounted) return;
     setState(() => _running = true);
     try {
-      await ref
-          .read(backupOperationProvider.notifier)
-          .performBackup(note: result.note, pin: result.pin);
+      final notifier = ref.read(backupOperationProvider.notifier);
+      // A scheduled backup may have started while the dialog was open; the
+      // diver's own backup, with their note, runs once it ends rather than
+      // being dropped.
+      if (ref.read(backupOperationProvider).status ==
+          BackupOperationStatus.inProgress) {
+        await notifier.stream.firstWhere(
+          (s) => s.status != BackupOperationStatus.inProgress,
+        );
+      }
+      if (!mounted) return;
+      await notifier.performBackup(note: result.note, pin: result.pin);
     } finally {
       if (mounted) setState(() => _running = false);
     }

@@ -12,6 +12,7 @@ import 'package:submersion/features/backup/presentation/providers/backup_provide
 import 'package:submersion/features/backup/presentation/widgets/backup_calendar_view.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_copy_actions.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_history_tile.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_operation_feedback.dart';
 import 'package:submersion/features/backup/presentation/widgets/restore_confirmation_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/encryption_passphrase_dialog.dart';
@@ -228,7 +229,11 @@ class BackupHistorySection extends ConsumerWidget {
       ),
     );
     if (confirmed ?? false) {
-      ref.read(backupOperationProvider.notifier).deleteBackup(record);
+      await runForBackupRecord(
+        ref,
+        record.id,
+        () => ref.read(backupOperationProvider.notifier).deleteBackup(record),
+      );
     }
   }
 }

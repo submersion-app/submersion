@@ -9,6 +9,7 @@ import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_copy_sheet.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_operation_feedback.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Save to a folder or Share for a backup from the history (issue #3650).
@@ -49,12 +50,20 @@ Future<void> showBackupCopySheet(
           // tree and stream into it, as saveBackupFile does.
           final folder = await SubmersionSaf.pickFolder();
           if (folder == null) return;
-          await notifier.saveBackupCopyToSafTree(record, folder.uri);
+          await runForBackupRecord(
+            ref,
+            record.id,
+            () => notifier.saveBackupCopyToSafTree(record, folder.uri),
+          );
           return;
         }
         final dir = await FilePicker.getDirectoryPath(dialogTitle: dialogTitle);
         if (dir == null) return;
-        await notifier.saveBackupCopyToDirectory(record, dir);
+        await runForBackupRecord(
+          ref,
+          record.id,
+          () => notifier.saveBackupCopyToDirectory(record, dir),
+        );
       } on Exception catch (e) {
         // The folder picker itself failed; the save reports its own errors.
         messenger?.showSnackBar(
@@ -66,7 +75,11 @@ Future<void> showBackupCopySheet(
     onShare: platformHasShareSheet
         ? () async {
             // coverage:ignore-start
-            final file = await notifier.prepareBackupForSharing(record);
+            final file = await runForBackupRecord(
+              ref,
+              record.id,
+              () => notifier.prepareBackupForSharing(record),
+            );
             if (file == null) return;
             try {
               await SharePlus.instance.share(

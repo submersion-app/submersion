@@ -2,30 +2,76 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Reports how each backup operation ended (backed up, saved, shared,
-/// deleted, failed) in a snack bar, over the page rather than in it.
+/// The finished operation the Backups page last reported, so a result is
+/// told once: not again when the desktop schedule's backup puts that same
+/// state back after its run, and not again each time the page opens.
+final backupOperationReportedProvider = StateProvider<BackupOperationState?>(
+  (ref) => null,
+);
+
+/// The history backup whose own operation (share, save a copy, delete) is
+/// running, by record id, so only its row spins. Null when none is.
+final backupRecordInProgressProvider = StateProvider<String?>((ref) => null);
+
+/// Runs [work] for the history backup [recordId], marking its row busy for
+/// as long as it runs, even when it throws.
+Future<T> runForBackupRecord<T>(
+  WidgetRef ref,
+  String recordId,
+  Future<T> Function() work,
+) async {
+  final busy = ref.read(backupRecordInProgressProvider.notifier);
+  busy.state = recordId;
+  try {
+    return await work();
+  } finally {
+    if (busy.mounted && busy.state == recordId) busy.state = null;
+  }
+}
+
+/// Reports how each backup operation ended (backed up, saved, deleted,
+/// failed) in a snack bar, over the page rather than in it.
 ///
 /// The Backups page used to show the running operation and its result as a
 /// line at the top of its list, which appeared in one frame and pushed every
 /// row down just as the diver tapped one (issue #5463). The row that started
 /// the work shows a [BackupRowSpinner] instead, and nothing on the page moves.
-/// A finished restore is not reported here: the whole app answers it.
-class BackupOperationSnackBars extends ConsumerWidget {
+/// A finished restore is not reported here: the whole app answers it. A
+/// result that ended while the page was closed is reported when it opens.
+class BackupOperationSnackBars extends ConsumerStatefulWidget {
   const BackupOperationSnackBars({super.key, required this.child});
 
   final Widget child;
 
+  /// A result longer than this many characters gets a close button and
+  /// longer on screen: the locally-kept backup's explanation runs to a
+  /// couple of sentences.
+  static const _longMessageLength = 80;
+
+  static const _longMessageDuration = Duration(seconds: 10);
+
+  /// The snack bar for [state], or null when it is no result to tell: still
+  /// running, idle, a finished restore, the one [reported] already, or one
+  /// of [quietMessages], whose own screen is the answer (a share sheet).
   /// A failure stays until the diver closes it, since its reason can be
-  /// long; a success goes on its own after the theme's usual time.
+  /// long.
   static SnackBar? snackBarFor(
-    BackupOperationState? previous,
-    BackupOperationState next,
-  ) {
-    if (previous?.status != BackupOperationStatus.inProgress) return null;
-    final message = next.message;
-    if (message == null) return null;
-    return switch (next.status) {
+    BackupOperationState state, {
+    BackupOperationState? reported,
+    Set<String> quietMessages = const {},
+  }) {
+    if (identical(state, reported)) return null;
+    final message = state.message;
+    if (message == null || quietMessages.contains(message)) return null;
+    final long = message.length > _longMessageLength;
+    return switch (state.status) {
+      BackupOperationStatus.success when long => SnackBar(
+        content: Text(message),
+        showCloseIcon: true,
+        duration: _longMessageDuration,
+      ),
       BackupOperationStatus.success => SnackBar(content: Text(message)),
       BackupOperationStatus.error => SnackBar(
         content: Text(message),
@@ -37,13 +83,40 @@ class BackupOperationSnackBars extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen<BackupOperationState>(backupOperationProvider, (previous, next) {
-      final snackBar = snackBarFor(previous, next);
-      if (snackBar == null) return;
-      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  ConsumerState<BackupOperationSnackBars> createState() =>
+      _BackupOperationSnackBarsState();
+}
+
+class _BackupOperationSnackBarsState
+    extends ConsumerState<BackupOperationSnackBars> {
+  @override
+  void initState() {
+    super.initState();
+    // A result that ended while the page was closed: tell it now.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _report(ref.read(backupOperationProvider));
     });
-    return child;
+  }
+
+  void _report(BackupOperationState state) {
+    final reported = ref.read(backupOperationReportedProvider.notifier);
+    final snackBar = BackupOperationSnackBars.snackBarFor(
+      state,
+      reported: reported.state,
+      quietMessages: {context.l10n.backup_operation_shareReady},
+    );
+    if (snackBar == null) return;
+    reported.state = state;
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<BackupOperationState>(backupOperationProvider, (previous, next) {
+      if (previous?.status != BackupOperationStatus.inProgress) return;
+      _report(next);
+    });
+    return widget.child;
   }
 }
 
