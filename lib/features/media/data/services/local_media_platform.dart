@@ -34,6 +34,19 @@ class BookmarkedBytes {
   final Uint8List? refreshedBookmark;
 }
 
+/// A bookmarked file that resolved but did not read, carrying the fresh
+/// bookmark the native side minted for it when the stored one was stale, so
+/// a failed read still repairs the link (issue #5502).
+class BookmarkReadFailure implements Exception {
+  const BookmarkReadFailure(this.cause, {this.refreshedBookmark});
+
+  final Object cause;
+  final Uint8List? refreshedBookmark;
+
+  @override
+  String toString() => 'BookmarkReadFailure: $cause';
+}
+
 /// Dart wrapper around the platform-channel for security-scoped bookmarks
 /// (iOS / macOS) and persistable URI permissions (Android).
 ///
@@ -178,10 +191,22 @@ class LocalMediaPlatform {
       // coverage:ignore-end
     }
     // coverage:ignore-start
-    final result = await _channel.invokeMapMethod<String, dynamic>(
-      'readBookmarkBytes',
-      {'bookmarkBlob': bookmarkBlob},
-    );
+    final Map<String, dynamic>? result;
+    try {
+      result = await _channel.invokeMapMethod<String, dynamic>(
+        'readBookmarkBytes',
+        {'bookmarkBlob': bookmarkBlob},
+      );
+    } on PlatformException catch (e) {
+      // A stale bookmark that resolved but did not read still comes back
+      // with its fresh replacement, in the error's details.
+      final details = e.details;
+      final refreshed = details is Map ? details['refreshedBookmark'] : null;
+      if (refreshed is Uint8List) {
+        throw BookmarkReadFailure(e, refreshedBookmark: refreshed);
+      }
+      rethrow;
+    }
     final bytes = result?['bytes'] as Uint8List?;
     if (bytes == null) throw StateError('readBookmarkBytes returned no bytes');
     return BookmarkedBytes(

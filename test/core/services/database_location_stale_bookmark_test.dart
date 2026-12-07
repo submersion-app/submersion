@@ -19,10 +19,12 @@ void main() {
   /// Calls the service sent down the channel, as `method:path`.
   late List<String> calls;
 
-  /// Answers a resolve as [stale], and a create with [fresh] (null: fails).
+  /// Answers a resolve as [stale], and a create with [fresh] (null: fails),
+  /// or with something that is not a bookmark at all when [createGarbled].
   Future<DatabaseLocationService> serviceWith({
     required bool stale,
     Uint8List? fresh,
+    bool createGarbled = false,
   }) async {
     SecurityScopedBookmarkService.debugSupportedOverride = true;
     addTearDown(
@@ -41,6 +43,7 @@ void main() {
                 'isStale': stale,
               };
             case 'createBookmark':
+              if (createGarbled) return 'not a bookmark';
               if (fresh == null) {
                 throw PlatformException(code: 'BOOKMARK_FAILED');
               }
@@ -76,6 +79,17 @@ void main() {
     final service = await serviceWith(stale: false);
     await service.resolveStoredBookmark();
     expect(calls.where((c) => c.startsWith('createBookmark')), isEmpty);
+    expect(await stored(), oldBookmark);
+  });
+
+  test('a refresh that throws keeps the working bookmark and folder', () async {
+    // An answer that is not a bookmark fails the cast, which is no
+    // PlatformException, so it reaches the caller as a throw.
+    final service = await serviceWith(stale: true, createGarbled: true);
+    expect(
+      await service.resolveStoredBookmark(),
+      '/Users/diver/Moved/Submersion',
+    );
     expect(await stored(), oldBookmark);
   });
 

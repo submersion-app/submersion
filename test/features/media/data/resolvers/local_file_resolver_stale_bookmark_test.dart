@@ -29,16 +29,27 @@ class _RecordingStorage extends LocalBookmarkStorage {
 /// Reads [bytes] through a bookmark, handing back [refreshed] as the native
 /// side does when the stored bookmark resolved stale.
 class _Platform implements LocalMediaPlatform {
-  _Platform({this.refreshed});
+  _Platform({this.refreshed, this.readFails = false});
 
   final Uint8List? refreshed;
 
+  /// The bookmark resolves but the file does not read: the native side
+  /// still hands back the fresh bookmark, with the failure.
+  final bool readFails;
+
   @override
-  Future<BookmarkedBytes> readBookmarkBytes(Uint8List bookmarkBlob) async =>
-      BookmarkedBytes(
-        Uint8List.fromList([10, 20, 30]),
+  Future<BookmarkedBytes> readBookmarkBytes(Uint8List bookmarkBlob) async {
+    if (readFails) {
+      throw BookmarkReadFailure(
+        StateError('read failed'),
         refreshedBookmark: refreshed,
       );
+    }
+    return BookmarkedBytes(
+      Uint8List.fromList([10, 20, 30]),
+      refreshedBookmark: refreshed,
+    );
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -81,6 +92,17 @@ void main() {
     final data = await _resolver(storage, _Platform()).resolve(_linked());
     expect(data, isA<BytesData>());
     expect(storage.written, isEmpty);
+  });
+
+  test('a stale bookmark whose file fails to read is still replaced', () async {
+    final storage = _RecordingStorage();
+    final fresh = Uint8List.fromList([7, 7, 7]);
+    final data = await _resolver(
+      storage,
+      _Platform(refreshed: fresh, readFails: true),
+    ).resolve(_linked());
+    expect(data, isA<UnavailableData>());
+    expect(storage.written, {'ref-1': fresh});
   });
 
   test('a refresh that cannot be stored still serves the photo', () async {

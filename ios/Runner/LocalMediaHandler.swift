@@ -304,9 +304,26 @@ class LocalMediaHandler: NSObject {
                     return
                 }
                 defer { url.stopAccessingSecurityScopedResource() }
-                let data = try Data(contentsOf: url)
+                // Minted before the read, so a read that fails still hands
+                // the fresh bookmark back (in the error's details).
+                let fresh = Self.refreshed(url, stale: stale)
+                let data: Data
+                do {
+                    data = try Data(contentsOf: url)
+                } catch {
+                    DispatchQueue.main.async {
+                        result(
+                            FlutterError(
+                                code: "READ_FAILED",
+                                message:
+                                    "Could not read bookmark bytes: \(error.localizedDescription)",
+                                details: fresh.map { ["refreshedBookmark": $0] }
+                            ))
+                    }
+                    return
+                }
                 var reply: [String: Any] = ["bytes": FlutterStandardTypedData(bytes: data)]
-                if let fresh = Self.refreshed(url, stale: stale) {
+                if let fresh {
                     reply["refreshedBookmark"] = fresh
                 }
                 let answer = reply

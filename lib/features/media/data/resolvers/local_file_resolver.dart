@@ -424,6 +424,15 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
           error: e,
           stackTrace: st,
         );
+        // The file did not read, but a stale bookmark that resolved was
+        // still re-minted: keep it, so the link outlives a later move.
+        if (e is BookmarkReadFailure) {
+          await storeRefreshedBookmark(
+            _bookmarkStorage,
+            ref,
+            e.refreshedBookmark,
+          );
+        }
         return const UnavailableData(kind: UnavailableKind.notFound);
       }
     }
