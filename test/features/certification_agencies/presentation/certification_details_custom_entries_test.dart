@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart' show AppDatabase;
 
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -17,9 +18,10 @@ import '../../../helpers/test_database.dart';
 /// never resets a stored id it cannot name.
 void main() {
   late CustomCertificationRepository customRepo;
+  late AppDatabase db;
 
   setUp(() async {
-    final db = await setUpTestDatabase();
+    db = await setUpTestDatabase();
     await db.customStatement(
       "INSERT INTO divers (id, name, created_at, updated_at) "
       "VALUES ('a', 'A', 0, 0)",
@@ -75,7 +77,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('custom agencies appear before Other, with an add action', (
+  /// Opens the agency picker (issue #1648), searches for [name], which no
+  /// agency matches, and takes the add action the empty result offers.
+  Future<void> addAgencyFromPicker(WidgetTester tester, String name) async {
+    await tester.ensureVisible(agencyField());
+    await tester.pumpAndSettle();
+    await tester.tap(agencyField());
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('agency-picker-search')),
+      name,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('agency-picker-add')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('custom agencies come before the built-ins, with an add action', (
     tester,
   ) async {
     await customRepo.createAgency(
@@ -87,17 +105,24 @@ void main() {
     await tester.tap(agencyField());
     await tester.pumpAndSettle();
     expect(find.text('Club X'), findsWidgets);
+    final clubX = tester.getTopLeft(find.text('Club X').last).dy;
+    final firstBuiltIn = tester
+        .getTopLeft(find.byKey(const ValueKey('agency-picker-row-acdci')))
+        .dy;
+    expect(clubX, lessThan(firstBuiltIn));
+    await tester.enterText(
+      find.byKey(const ValueKey('agency-picker-search')),
+      'zzzz',
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Add custom agency...'), findsOneWidget);
-    final clubY = tester.getTopLeft(find.text('Club X').last).dy;
-    final other = tester.getTopLeft(find.text('Other').last).dy;
-    expect(clubY, lessThan(other));
   });
 
   testWidgets('Add custom agency creates and selects the new agency', (
     tester,
   ) async {
     final session = await pumpEditor(tester);
-    await openAndTap(tester, agencyField(), 'Add custom agency...');
+    await addAgencyFromPicker(tester, 'Club Y');
     await tester.enterText(find.byType(TextField).last, 'Club Y');
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
@@ -119,7 +144,7 @@ void main() {
       find.descendant(of: levelField(), matching: find.text('Open Water')),
       findsOneWidget,
     );
-    await openAndTap(tester, agencyField(), 'Add custom agency...');
+    await addAgencyFromPicker(tester, 'Club Z');
     await tester.enterText(find.byType(TextField).last, 'Club Z');
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
@@ -154,12 +179,29 @@ void main() {
     tester,
   ) async {
     await pumpEditor(tester);
-    await openAndTap(tester, agencyField(), 'Add custom agency...');
+    await addAgencyFromPicker(tester, 'zzzz');
     await tester.enterText(find.byType(TextField).last, 'PADI');
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
     expect(find.text('That name is already in use'), findsOneWidget);
     expect(await customRepo.getAllAgencies(), isEmpty);
+  });
+
+  testWidgets('a custom level named like a built-in one is marked custom '
+      '(issue #1648)', (tester) async {
+    // A merge can bring a custom 'Open Water' under a built-in agency.
+    await db.customStatement(
+      'INSERT INTO custom_certification_levels (id, diver_id, agency_id, '
+      'name, is_progression, sort_order, is_shared, created_at, updated_at) '
+      "VALUES ('l1', 'a', 'padi', 'Open Water', 1, 0, 0, 0, 0)",
+    );
+    await pumpEditor(tester);
+    await tester.ensureVisible(levelField());
+    await tester.pumpAndSettle();
+    await tester.tap(levelField());
+    await tester.pumpAndSettle();
+    expect(find.text('Open Water (custom)'), findsWidgets);
+    expect(find.text('Open Water'), findsWidgets);
   });
 
   testWidgets('an unknown stored agency renders and is left as it is', (

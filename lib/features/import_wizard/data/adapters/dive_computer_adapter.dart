@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/computer_serial_identity.dart';
 import 'package:submersion/features/dive_computer/data/repositories/dive_computer_connection_repository.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
@@ -1205,7 +1206,8 @@ class DiveComputerAdapter
         .where(
           (dive) => dive.tanks.any(
             (t) =>
-                (!nameDerivedRolesOnly || t.roleSource != null) &&
+                (!nameDerivedRolesOnly ||
+                    t.roleSource == TankRoleSource.transmitterName) &&
                 set.contains(normalizeTransmitterSerial(t.transmitterSerial)),
           ),
         )

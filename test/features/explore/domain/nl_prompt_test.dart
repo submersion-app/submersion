@@ -18,6 +18,7 @@ void main() {
     // instructions plus schema, so the text itself stays under 7,000 chars.
     expect(text.length, lessThan(7000));
     expect(text, isNot(contains(String.fromCharCode(0x2014))));
+    expect(text, contains('swell: wave height at the surface.'));
   });
 
   test('the vocabulary mirrors the Dart enums', () {

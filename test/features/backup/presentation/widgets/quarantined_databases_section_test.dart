@@ -55,6 +55,26 @@ class _RecordingBackupService extends BackupService {
   }
 }
 
+/// Records what the section hands the notifier, without running a restore.
+class _RecordingBackupOp extends StateNotifier<BackupOperationState>
+    implements BackupOperationNotifier {
+  _RecordingBackupOp() : super(const BackupOperationState());
+
+  final names = <RestoredBackup?>[];
+
+  @override
+  Future<void> restoreFromDatabaseCopy(
+    String path, {
+    RestoreMode mode = RestoreMode.merge,
+    RestoredBackup? restoredFrom,
+  }) async {
+    names.add(restoredFrom);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeQuarantineService extends QuarantinedDatabaseService {
   _FakeQuarantineService(this.copies)
     : super(databasePath: () async => '/db/submersion.db', keyHex: () => null);
@@ -109,6 +129,7 @@ void main() {
     WidgetTester tester,
     QuarantinedDatabaseService service, {
     Future<List<QuarantinedDatabase>> Function()? load,
+    BackupOperationNotifier? backupOp,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -120,6 +141,8 @@ void main() {
           quarantinedDatabaseServiceProvider.overrideWithValue(service),
           if (load != null)
             quarantinedDatabasesProvider.overrideWith((ref) => load()),
+          if (backupOp != null)
+            backupOperationProvider.overrideWith((ref) => backupOp),
         ],
         child: const MaterialApp(
           locale: Locale('en'),
@@ -221,6 +244,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(backupService.restored, [(copy.path, RestoreMode.merge)]);
+  });
+
+  testWidgets('names the copy and the time the dialog showed (#5347)', (
+    tester,
+  ) async {
+    final copy = _copy();
+    final op = _RecordingBackupOp();
+    await pump(tester, _FakeQuarantineService([copy]), backupOp: op);
+
+    await openMenu(tester);
+    await tester.tap(find.text('Restore'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restore').last);
+    await tester.pumpAndSettle();
+
+    expect(op.names.single?.fileName, copy.filename);
+    expect(op.names.single?.madeAt, copy.quarantinedAt.toLocal());
   });
 
   testWidgets('re-reads the list after a restore attempt', (tester) async {

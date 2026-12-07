@@ -284,6 +284,28 @@ class DiverSettingsRepository {
                 visibilityScaleExcellentM: Value(s.visibilityScaleExcellentM),
                 visibilityScaleGoodM: Value(s.visibilityScaleGoodM),
                 visibilityScaleModerateM: Value(s.visibilityScaleModerateM),
+                visibilityScaleFreshPreset: Value(
+                  s.visibilityScaleFreshPreset?.name,
+                ),
+                visibilityScaleFreshExcellentM: Value(
+                  s.visibilityScaleFreshExcellentM,
+                ),
+                visibilityScaleFreshGoodM: Value(s.visibilityScaleFreshGoodM),
+                visibilityScaleFreshModerateM: Value(
+                  s.visibilityScaleFreshModerateM,
+                ),
+                visibilityScaleBrackishPreset: Value(
+                  s.visibilityScaleBrackishPreset?.name,
+                ),
+                visibilityScaleBrackishExcellentM: Value(
+                  s.visibilityScaleBrackishExcellentM,
+                ),
+                visibilityScaleBrackishGoodM: Value(
+                  s.visibilityScaleBrackishGoodM,
+                ),
+                visibilityScaleBrackishModerateM: Value(
+                  s.visibilityScaleBrackishModerateM,
+                ),
                 coordinateFormat: Value(s.coordinateFormat.name),
                 seascapeAppearance: Value(s.seascapeAppearance.encode()),
                 seascapeVerticalExaggerationOverrides: Value(
@@ -387,6 +409,8 @@ class DiverSettingsRepository {
                 ),
                 courseListViewMode: Value(s.courseListViewMode.name),
                 mapStyle: Value(s.mapStyle.name),
+                mapSeamarks: Value(s.mapSeamarks),
+                mapNoaaCharts: Value(s.mapNoaaCharts),
                 siteMatchSensitivity: Value(s.siteMatchSensitivity.name),
                 trimTankPressureAtSurfacing: Value(
                   s.trimTankPressureAtSurfacing,
@@ -411,6 +435,7 @@ class DiverSettingsRepository {
                 showDiveCountryFlags: Value(s.showDiveCountryFlags),
                 showBuddyCountryFlags: Value(s.showBuddyCountryFlags),
                 showTripCountryFlags: Value(s.showTripCountryFlags),
+                showDiveCenterCountryFlags: Value(s.showDiveCenterCountryFlags),
                 showMaxDepthMarker: Value(s.showMaxDepthMarker),
                 pinProfileOnScroll: Value(s.pinProfileOnScroll),
                 showPressureThresholdMarkers: Value(
@@ -454,6 +479,7 @@ class DiverSettingsRepository {
                 favouriteDiveTypeIds: Value(
                   _encodeDisabledRules(s.favouriteDiveTypeIds),
                 ),
+                diveTypeOrder: Value(encodeDiveTypeOrder(s.diveTypeOrder)),
                 defaultShowEstimatedTankPressure: Value(
                   s.defaultShowEstimatedTankPressure,
                 ),
@@ -715,6 +741,28 @@ class DiverSettingsRepository {
       visibilityScaleExcellentM: Value(settings.visibilityScaleExcellentM),
       visibilityScaleGoodM: Value(settings.visibilityScaleGoodM),
       visibilityScaleModerateM: Value(settings.visibilityScaleModerateM),
+      visibilityScaleFreshPreset: Value(
+        settings.visibilityScaleFreshPreset?.name,
+      ),
+      visibilityScaleFreshExcellentM: Value(
+        settings.visibilityScaleFreshExcellentM,
+      ),
+      visibilityScaleFreshGoodM: Value(settings.visibilityScaleFreshGoodM),
+      visibilityScaleFreshModerateM: Value(
+        settings.visibilityScaleFreshModerateM,
+      ),
+      visibilityScaleBrackishPreset: Value(
+        settings.visibilityScaleBrackishPreset?.name,
+      ),
+      visibilityScaleBrackishExcellentM: Value(
+        settings.visibilityScaleBrackishExcellentM,
+      ),
+      visibilityScaleBrackishGoodM: Value(
+        settings.visibilityScaleBrackishGoodM,
+      ),
+      visibilityScaleBrackishModerateM: Value(
+        settings.visibilityScaleBrackishModerateM,
+      ),
       coordinateFormat: Value(settings.coordinateFormat.name),
       seascapeAppearance: Value(settings.seascapeAppearance.encode()),
       seascapeVerticalExaggerationOverrides: Value(
@@ -817,6 +865,8 @@ class DiverSettingsRepository {
       ),
       profileZoomTimeOnly: Value(settings.profileZoomTimeOnly),
       mapStyle: Value(settings.mapStyle.name),
+      mapSeamarks: Value(settings.mapSeamarks),
+      mapNoaaCharts: Value(settings.mapNoaaCharts),
       siteMatchSensitivity: Value(settings.siteMatchSensitivity.name),
       trimTankPressureAtSurfacing: Value(settings.trimTankPressureAtSurfacing),
       cardColorGradientPreset: Value(settings.cardColorGradientPreset),
@@ -839,6 +889,7 @@ class DiverSettingsRepository {
       showDiveCountryFlags: Value(settings.showDiveCountryFlags),
       showBuddyCountryFlags: Value(settings.showBuddyCountryFlags),
       showTripCountryFlags: Value(settings.showTripCountryFlags),
+      showDiveCenterCountryFlags: Value(settings.showDiveCenterCountryFlags),
       showMaxDepthMarker: Value(settings.showMaxDepthMarker),
       pinProfileOnScroll: Value(settings.pinProfileOnScroll),
       showPressureThresholdMarkers: Value(
@@ -878,6 +929,7 @@ class DiverSettingsRepository {
       favouriteDiveTypeIds: Value(
         _encodeDisabledRules(settings.favouriteDiveTypeIds),
       ),
+      diveTypeOrder: Value(encodeDiveTypeOrder(settings.diveTypeOrder)),
       defaultShowEstimatedTankPressure: Value(
         settings.defaultShowEstimatedTankPressure,
       ),
@@ -1028,6 +1080,18 @@ class DiverSettingsRepository {
       visibilityScaleExcellentM: row.visibilityScaleExcellentM,
       visibilityScaleGoodM: row.visibilityScaleGoodM,
       visibilityScaleModerateM: row.visibilityScaleModerateM,
+      visibilityScaleFreshPreset: _parseVisibilityScaleOverride(
+        row.visibilityScaleFreshPreset,
+      ),
+      visibilityScaleFreshExcellentM: row.visibilityScaleFreshExcellentM,
+      visibilityScaleFreshGoodM: row.visibilityScaleFreshGoodM,
+      visibilityScaleFreshModerateM: row.visibilityScaleFreshModerateM,
+      visibilityScaleBrackishPreset: _parseVisibilityScaleOverride(
+        row.visibilityScaleBrackishPreset,
+      ),
+      visibilityScaleBrackishExcellentM: row.visibilityScaleBrackishExcellentM,
+      visibilityScaleBrackishGoodM: row.visibilityScaleBrackishGoodM,
+      visibilityScaleBrackishModerateM: row.visibilityScaleBrackishModerateM,
       coordinateFormat: _parseCoordinateFormat(row.coordinateFormat),
       seascapeAppearance: SeascapeAppearance.decode(row.seascapeAppearance),
       seascapeVerticalExaggerationOverrides: _decodeExaggerationOverrides(
@@ -1132,6 +1196,8 @@ class DiverSettingsRepository {
       profileZoomTimeOnly:
           row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
       mapStyle: MapStyle.fromName(row.mapStyle),
+      mapSeamarks: row.mapSeamarks,
+      mapNoaaCharts: row.mapNoaaCharts,
       siteMatchSensitivity: SiteMatchSensitivity.fromName(
         row.siteMatchSensitivity,
       ),
@@ -1150,6 +1216,7 @@ class DiverSettingsRepository {
       showDiveCountryFlags: row.showDiveCountryFlags,
       showBuddyCountryFlags: row.showBuddyCountryFlags,
       showTripCountryFlags: row.showTripCountryFlags,
+      showDiveCenterCountryFlags: row.showDiveCenterCountryFlags,
       showMaxDepthMarker: row.showMaxDepthMarker,
       pinProfileOnScroll: row.pinProfileOnScroll,
       showPressureThresholdMarkers: row.showPressureThresholdMarkers,
@@ -1183,6 +1250,7 @@ class DiverSettingsRepository {
       defaultShowTrim: row.defaultShowTrim,
       defaultShowDecoZone: row.defaultShowDecoZone,
       favouriteDiveTypeIds: _decodeDisabledRules(row.favouriteDiveTypeIds),
+      diveTypeOrder: decodeDiveTypeOrder(row.diveTypeOrder),
       defaultShowEstimatedTankPressure: row.defaultShowEstimatedTankPressure,
       defaultShowAscentRateLine: row.defaultShowAscentRateLine,
       notificationsEnabled: row.notificationsEnabled,
@@ -1314,6 +1382,12 @@ class DiverSettingsRepository {
       orElse: () => VisibilityScalePreset.tropical,
     );
   }
+
+  /// A fresh or brackish preset (issue #5212). Null, and a value this build
+  /// does not know, read as "Same as salt", so a corrupt or newer value
+  /// degrades to the salt scale rather than throwing.
+  VisibilityScalePreset? _parseVisibilityScaleOverride(String? value) =>
+      value == null ? null : VisibilityScalePreset.values.asNameMap()[value];
 
   /// Falls back to decimal degrees, which is what the app rendered before
   /// v150, so an unrecognized stored value degrades to the previous
@@ -1470,5 +1544,30 @@ List<String> decodePreferredCurrencyCodes(String? raw) {
     return List.unmodifiable(codes);
   } on FormatException {
     return kDefaultPreferredCurrencyCodes;
+  }
+}
+
+/// JSON-encodes a diver's order of dive types (issue #5418); null when there
+/// is none, so a diver who never reordered keeps the alphabetical default.
+@visibleForTesting
+String? encodeDiveTypeOrder(List<String>? ids) {
+  if (ids == null || ids.isEmpty) return null;
+  return jsonEncode(ids);
+}
+
+/// The order of dive types stored in [raw]: null (alphabetical) for null,
+/// empty, malformed or `[]`, otherwise the string entries in order, each id
+/// at its first position. A bad sync payload falls back to alphabetical
+/// rather than an order nobody chose.
+@visibleForTesting
+List<String>? decodeDiveTypeOrder(String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return null;
+    final ids = <String>{...decoded.whereType<String>()};
+    return ids.isEmpty ? null : List.unmodifiable(ids);
+  } on FormatException {
+    return null;
   }
 }

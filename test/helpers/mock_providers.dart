@@ -134,16 +134,21 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
 
   @override
   Future<void> setVisibilityScale({
-    required VisibilityScalePreset preset,
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
     double? excellentM,
     double? goodM,
     double? moderateM,
-  }) async => state = state.copyWith(
-    visibilityScalePreset: preset,
-    visibilityScaleExcellentM: excellentM,
-    visibilityScaleGoodM: goodM,
-    visibilityScaleModerateM: moderateM,
-  );
+  }) async {
+    state = state.withVisibilityScale(
+      waterType: waterType,
+      preset: preset,
+      excellentM: excellentM,
+      goodM: goodM,
+      moderateM: moderateM,
+    );
+  }
+
   @override
   Future<void> setAltitudeUnit(AltitudeUnit unit) async =>
       state = state.copyWith(altitudeUnit: unit);
@@ -257,6 +262,14 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
       ),
     );
   }
+
+  @override
+  Future<void> setDiveTypeOrder(List<String> ids) async =>
+      state = state.copyWith(diveTypeOrder: List.unmodifiable(ids));
+
+  @override
+  Future<void> resetDiveTypeOrder() async =>
+      state = state.copyWith(clearDiveTypeOrder: true);
 
   @override
   Future<void> setApplyDefaultTankToImports(bool value) async =>
@@ -633,6 +646,12 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setMapStyle(MapStyle style) async =>
       state = state.copyWith(mapStyle: style);
   @override
+  Future<void> setMapSeamarks(bool value) async =>
+      state = state.copyWith(mapSeamarks: value);
+  @override
+  Future<void> setMapNoaaCharts(bool value) async =>
+      state = state.copyWith(mapNoaaCharts: value);
+  @override
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) async =>
       state = state.copyWith(siteMatchSensitivity: value);
   @override
@@ -696,6 +715,10 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowTripCountryFlags(bool value) async =>
       state = state.copyWith(showTripCountryFlags: value);
+
+  @override
+  Future<void> setShowDiveCenterCountryFlags(bool value) async =>
+      state = state.copyWith(showDiveCenterCountryFlags: value);
   @override
   Future<void> setTissueColorScheme(TissueColorScheme scheme) async =>
       state = state.copyWith(tissueColorScheme: scheme);

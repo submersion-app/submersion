@@ -5,7 +5,7 @@ import 'package:submersion/features/media/data/repositories/site_dive_media_repo
 import '../../../../helpers/drift_statement_log.dart';
 import '../../../../helpers/test_database.dart';
 
-/// The site's "Photos from dives" group reads its count and its media
+/// The site's "Media from dives" group reads its count and its media
 /// straight from the media table, without hydrating the site's dives or
 /// querying once per dive (issue #4252).
 void main() {

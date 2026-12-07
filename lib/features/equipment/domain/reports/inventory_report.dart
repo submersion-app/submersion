@@ -5,6 +5,7 @@ import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
+import 'package:submersion/features/equipment/domain/reports/inventory_photos.dart';
 import 'package:submersion/features/equipment/domain/reports/report_gear_sets.dart';
 
 enum InventoryGrouping { type, location }
@@ -19,14 +20,19 @@ class InventoryReportOptions extends Equatable {
   /// Off for a customs list that does not show what was paid.
   final bool showPrices;
 
+  /// Each item's cover in its row and its photos after the tables, for an
+  /// insurer (issues #2024, #2148).
+  final bool includePhotos;
+
   const InventoryReportOptions({
     this.grouping = InventoryGrouping.type,
     this.locationId,
     this.showPrices = true,
+    this.includePhotos = true,
   });
 
   @override
-  List<Object?> get props => [grouping, locationId, showPrices];
+  List<Object?> get props => [grouping, locationId, showPrices, includePhotos];
 }
 
 /// One heading of the inventory. [type] is set when grouped by gear type and
@@ -64,6 +70,10 @@ class InventoryReport {
   /// What a legacy row with a blank currency prints in.
   final String fallbackCurrency;
 
+  /// The photos each item prints, by item id. Empty until the export loads
+  /// them ([withPhotos]); an item with no photos has no entry.
+  final Map<String, InventoryItemPhotos> photos;
+
   const InventoryReport({
     this.scopeLabel,
     required this.itemCount,
@@ -71,9 +81,22 @@ class InventoryReport {
     required this.totals,
     required this.groups,
     required this.fallbackCurrency,
+    this.photos = const {},
   });
 
   bool get isEmpty => groups.isEmpty;
+
+  /// This report with [photos] to print.
+  InventoryReport withPhotos(Map<String, InventoryItemPhotos> photos) =>
+      InventoryReport(
+        scopeLabel: scopeLabel,
+        itemCount: itemCount,
+        unpricedCount: unpricedCount,
+        totals: totals,
+        groups: groups,
+        fallbackCurrency: fallbackCurrency,
+        photos: photos,
+      );
 }
 
 /// Builds the inventory from [items], of which only gear owned now counts.

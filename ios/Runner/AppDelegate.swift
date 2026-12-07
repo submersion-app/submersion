@@ -13,6 +13,8 @@ import workmanager_apple
   private var deviceNameHandler: DeviceNameHandler?
   private var systemProxyHandler: SystemProxyHandler?
   private var multipeerHandler: MultipeerHandler?
+  private var healthExportHandler: HealthExportHandler?
+  private var deviceStorageHandler: DeviceStorageHandler?
 
   // The app uses the UIScene lifecycle (UIApplicationSceneManifest in
   // Info.plist): iOS 27 refuses to launch an app built with its SDK that does
@@ -71,6 +73,12 @@ import workmanager_apple
     }
     if let multipeerRegistrar = registry.registrar(forPlugin: "MultipeerHandler") {
       multipeerHandler = MultipeerHandler(messenger: multipeerRegistrar.messenger())
+    }
+    if let healthExportRegistrar = registry.registrar(forPlugin: "HealthExportHandler") {
+      healthExportHandler = HealthExportHandler(messenger: healthExportRegistrar.messenger())
+    }
+    if let deviceStorageRegistrar = registry.registrar(forPlugin: "DeviceStorageHandler") {
+      deviceStorageHandler = DeviceStorageHandler(messenger: deviceStorageRegistrar.messenger())
     }
   }
 

@@ -10,6 +10,7 @@ import 'package:submersion/features/equipment/data/repositories/equipment_reposi
 import 'package:submersion/features/equipment/data/services/equipment_clone_service.dart';
 import 'package:submersion/features/equipment/data/services/equipment_move_flow.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_clone_seed.dart';
@@ -45,10 +46,13 @@ class NewGearItemRequest {
     this.serial,
     this.parentId,
     this.cloneFromId,
+    this.catalogueId,
+    this.status,
   });
 
   /// The request in `/equipment/new`'s address, as the route reads it:
-  /// `type`, `serial`, `parent` and `cloneFrom`.
+  /// `type`, `serial`, `parent`, `cloneFrom`, and from a catalogue model's
+  /// page `catalogue` and `status` (issue #5301).
   factory NewGearItemRequest.fromQuery(Map<String, String> query) {
     String? text(String key) {
       final value = query[key]?.trim();
@@ -60,6 +64,8 @@ class NewGearItemRequest {
       serial: text('serial'),
       parentId: text('parent'),
       cloneFromId: text('cloneFrom'),
+      catalogueId: text('catalogue'),
+      status: EquipmentStatus.values.asNameMap()[query['status']?.trim()],
     );
   }
 
@@ -67,6 +73,13 @@ class NewGearItemRequest {
   final String? serial;
   final String? parentId;
   final String? cloneFromId;
+
+  /// The catalogue record the item is started from: its type is set, and
+  /// its review opens on the page.
+  final String? catalogueId;
+
+  /// The status the item starts with, such as wanted; the seed's otherwise.
+  final EquipmentStatus? status;
 
   bool get isClone => cloneFromId != null;
 }
@@ -194,6 +207,7 @@ Future<void> applyNewGearItemPrefill(
   EditSession<EquipmentItem> session, {
   NewGearItemRequest? request,
   GearCloneSource? clone,
+  EquipmentCatalogueRecord? record,
   required EquipmentCloneService cloneService,
 }) async {
   bool gone() => session.isDisposed || session.isFrozen;
@@ -281,6 +295,9 @@ Future<void> applyNewGearItemPrefill(
   }
   if (request == null) return;
   if (request.type case final type?) session.set(gearTypeField, type);
+  // A catalogue model's type; its names wait for the diver's review.
+  if (record != null) session.set(gearTypeField, record.type);
+  if (request.status case final status?) session.set(gearStatusField, status);
   if (request.serial case final serial?) session.set(gearSerialField, serial);
   if (request.parentId case final parent?) {
     session.set(gearParentField, parent);

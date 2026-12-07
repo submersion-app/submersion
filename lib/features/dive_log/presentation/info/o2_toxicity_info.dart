@@ -5,12 +5,14 @@ import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 
 /// The Oxygen Toxicity panel and card. Both show the day's OTU and the run of
 /// diving days; [showsDetails] is whether the max ppO2 readouts and, with
-/// [showsTimeAbove], the time above the limits are on screen.
+/// [showsTimeAbove], the time above the limits are on screen, and
+/// [showsEsot] whether the ESOT (DMAC 35) rows are (#5254).
 InfoContent o2ToxicityInfo(
   AppLocalizations l10n,
   UnitFormatter units, {
   required bool showsDetails,
   required bool showsTimeAbove,
+  bool showsEsot = false,
 }) {
   return InfoContent(
     title: l10n.diveLog_detail_section_oxygenToxicity,
@@ -20,6 +22,7 @@ InfoContent o2ToxicityInfo(
       DiveTerm.cnsStartAdded,
       DiveTerm.otu,
       DiveTerm.otuWindows,
+      if (showsEsot) DiveTerm.esot,
       if (showsDetails) ...[DiveTerm.ppO2, DiveTerm.maxPpO2],
       if (showsDetails && showsTimeAbove) DiveTerm.timeAboveLimit,
     ]),

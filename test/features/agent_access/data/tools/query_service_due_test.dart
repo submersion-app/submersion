@@ -147,6 +147,17 @@ void main() {
     expect(out['ids'], ['theirs']);
   });
 
+  test('serviceDueInDays reads the named diver\'s soonest date', () async {
+    await overdueItem('theirs', kDiverB);
+    Future<Object?> ids(String query) async => (await tool().call({
+      'root': 'equipment',
+      'query': query,
+      'diver_id': kDiverB,
+    }, ctx()))['ids'];
+    expect(await ids('serviceDueInDays <= 0'), ['theirs']);
+    expect(await ids('serviceDueInDays > 0'), isEmpty);
+  });
+
   test('the named diver\'s reminder window decides dueSoon', () async {
     // Due in about 45 days: inside a 60 day window, outside the default 30.
     final now = DateTime.now();

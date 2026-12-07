@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -44,8 +45,9 @@ void main() {
       'getYearStats': (r) => r.getYearStats(2026),
       'getDivesBySuitType': (r) => r.getDivesBySuitType(),
       'getCumulativeDiveCount': (r) => r.getCumulativeDiveCount(),
-      'getVisibilityDistribution': (r) =>
-          r.getVisibilityDistribution(scale: VisibilityScale.tropical),
+      'getVisibilityDistribution': (r) => r.getVisibilityDistribution(
+        scales: const VisibilityScales.uniform(VisibilityScale.tropical),
+      ),
       'getWaterTypeDistribution': (r) => r.getWaterTypeDistribution(),
       'getSiteTypeDistribution': (r) => r.getSiteTypeDistribution(),
       'getEntryMethodDistribution': (r) => r.getEntryMethodDistribution(),

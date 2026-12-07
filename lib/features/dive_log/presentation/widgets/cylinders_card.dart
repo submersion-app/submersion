@@ -593,10 +593,10 @@ class CylindersCard extends ConsumerWidget {
                 ),
               ),
             if (breathing && !waterDriven)
-              if (cylinderSac?.loopRate case final loopRate?)
+              if (loopUseRate(units, cylinderSac) case final loopUse?)
                 Text(
                   key: Key('tank-loop-use-${tank.id}'),
-                  l10n.diveLog_cylinders_loopUse(units.formatRmv(loopRate)),
+                  l10n.diveLog_cylinders_loopUse(loopUse),
                 ),
             if (breathing &&
                 !waterDriven &&

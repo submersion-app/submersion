@@ -321,6 +321,12 @@ final covered = <String, String>{
       'center_gear_notes',
   'lib/features/dive_centers/data/repositories/dive_center_gear_note_repository.dart:delete':
       'center_gear_notes',
+  'lib/features/dive_centers/data/repositories/dive_center_price_repository.dart:create':
+      'center_prices',
+  'lib/features/dive_centers/data/repositories/dive_center_price_repository.dart:update':
+      'center_prices',
+  'lib/features/dive_centers/data/repositories/dive_center_price_repository.dart:delete':
+      'center_prices',
   'lib/features/certification_agencies/data/repositories/custom_certification_repository.dart:createAgency':
       'custom_agencies',
   'lib/features/certification_agencies/data/repositories/custom_certification_repository.dart:updateAgency':
@@ -444,6 +450,11 @@ final covered = <String, String>{
   for (final method in const ['saveAll', 'updateDay', 'setPlannedDives'])
     '$trips/itinerary_day_repository.dart:$method': 'itinerary_days',
   '$trips/trip_site_wish_repository.dart:applyChanges': 'trip_site_wishes',
+  '$trips/trip_cost_repository.dart:create': 'trip_costs',
+  '$trips/trip_cost_repository.dart:update': 'trip_costs',
+  '$trips/trip_cost_repository.dart:delete': 'trip_costs',
+  // A trip's delete takes its cost lines (issue #5286).
+  '$trips/trip_cost_repository.dart:deleteByTripId': 'trips',
   for (final method in const [
     'createCylinder',
     'createCylinders',
@@ -662,7 +673,11 @@ final covered = <String, String>{
   '$safety/incident_repository.dart:unlinkFromDeletedEquipment': 'equipment',
   for (final method in const ['createChamber', 'deleteChamber'])
     '$safety/emergency_chamber_repository.dart:$method': 'emergency_chambers',
-  for (final method in const ['setFavoriteComputer', 'setAutoDownloadDisabled'])
+  for (final method in const [
+    'setFavoriteComputer',
+    'setAutoDownloadDisabled',
+    'setSidemountStandIn',
+  ])
     '$diveLog/dive_computer_repository_impl.dart:$method': 'dive_computers',
   // A computer's record is its gear item's: made, renamed and deleted
   // with it.

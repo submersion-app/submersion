@@ -5,6 +5,8 @@ import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
@@ -33,7 +35,7 @@ class _WriteFault extends ReparseService {
   final String failingSource;
 
   @override
-  Future<({bool profilePreserved, List<HandSetChange> handSetKept})>
+  Future<({bool profilePreserved, List<HandSetReviewChange> handSetKept})>
   applyParsedUpdate({
     required String diveId,
     required String sourceRowId,
@@ -44,7 +46,8 @@ class _WriteFault extends ReparseService {
     required String? libdivecomputerVersion,
     Uint8List? rawData,
     Uint8List? rawFingerprint,
-    Iterable<HandSetChange> replaceHandSet = const [],
+    bool registerTransmitters = true,
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) {
     if (sourceRowId == failingSource) throw StateError('disk full');
     return super.applyParsedUpdate(
@@ -57,6 +60,7 @@ class _WriteFault extends ReparseService {
       libdivecomputerVersion: libdivecomputerVersion,
       rawData: rawData,
       rawFingerprint: rawFingerprint,
+      registerTransmitters: registerTransmitters,
       replaceHandSet: replaceHandSet,
     );
   }
@@ -67,7 +71,7 @@ class _CombinedDives extends ReparseService {
   _CombinedDives({required super.db});
 
   @override
-  Future<({bool profilePreserved, List<HandSetChange> handSetKept})>
+  Future<({bool profilePreserved, List<HandSetReviewChange> handSetKept})>
   applyParsedUpdate({
     required String diveId,
     required String sourceRowId,
@@ -78,7 +82,8 @@ class _CombinedDives extends ReparseService {
     required String? libdivecomputerVersion,
     Uint8List? rawData,
     Uint8List? rawFingerprint,
-    Iterable<HandSetChange> replaceHandSet = const [],
+    bool registerTransmitters = true,
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) async => (profilePreserved: true, handSetKept: const <HandSetChange>[]);
 }
 
@@ -144,7 +149,10 @@ void main() {
     return row.lastParsedAt;
   }
 
-  pigeon.ParsedDive parsedDive() => pigeon.ParsedDive(
+  pigeon.ParsedDive parsedDive({
+    List<pigeon.TankInfo> tanks = const [],
+    List<pigeon.GasMix> gasMixes = const [],
+  }) => pigeon.ParsedDive(
     fingerprint: 'fp',
     dateTimeYear: 2026,
     dateTimeMonth: 1,
@@ -162,8 +170,8 @@ void main() {
       pigeon.ProfileSample(timeSeconds: 120, depthMeters: 25),
       pigeon.ProfileSample(timeSeconds: 180, depthMeters: 5),
     ],
-    tanks: [],
-    gasMixes: [],
+    tanks: tanks,
+    gasMixes: gasMixes,
     events: [],
   );
 
@@ -260,34 +268,42 @@ void main() {
       expect(await lastParsedAt('s2'), isNotNull);
     });
 
-    test('refreshes succeeded dives and dives a write fault left partly '
-        'rewritten', () async {
-      final refreshed = <String>[];
-      batch = ReparseBatchService(
-        _WriteFault(db: db, failingSource: 's-b2'),
-        scheduleRefresh: refreshed.addAll,
-      );
-      await addDive('ok');
-      await addSource(id: 's-ok', diveId: 'ok');
-      // Source a1 is written before b2's write fails.
-      await addDive('partial');
-      await addSource(id: 's-a1', diveId: 'partial');
-      await addSource(id: 's-b2', diveId: 'partial');
-      // Fails to parse, so nothing of it is written.
-      await addDive('untouched');
-      await addSource(id: 's-x', diveId: 'untouched', vendor: null);
+    test(
+      'rolls a failed dive back and refreshes only committed dives',
+      () async {
+        final refreshed = <String>[];
+        batch = ReparseBatchService(
+          _WriteFault(db: db, failingSource: 's-b2'),
+          scheduleRefresh: refreshed.addAll,
+        );
+        await addDive('ok');
+        await addSource(id: 's-ok', diveId: 'ok');
+        // Source a1 is written before b2's write fails.
+        await addDive('partial');
+        await addSource(id: 's-a1', diveId: 'partial');
+        await addSource(id: 's-b2', diveId: 'partial');
+        // Fails to parse, so nothing of it is written.
+        await addDive('untouched');
+        await addSource(id: 's-x', diveId: 'untouched', vendor: null);
 
-      final result = await batch.run([
-        'ok',
-        'partial',
-        'untouched',
-      ], parseFn: okParse);
+        var syncNotices = 0;
+        final subscription = SyncEventBus.changes.listen((_) => syncNotices++);
+        addTearDown(subscription.cancel);
+        final result = await batch.run([
+          'ok',
+          'partial',
+          'untouched',
+        ], parseFn: okParse);
 
-      expect(result.succeeded, 1);
-      expect(result.failed, 2);
-      expect(await lastParsedAt('s-a1'), isNotNull);
-      expect(refreshed, ['ok', 'partial']);
-    });
+        expect(result.succeeded, 1);
+        expect(result.failed, 2);
+        expect(await lastParsedAt('s-a1'), isNull);
+        expect(await lastParsedAt('s-b2'), isNull);
+        expect(refreshed, ['ok']);
+        await Future<void>.delayed(Duration.zero);
+        expect(syncNotices, 1);
+      },
+    );
 
     test('counts a combined dive that kept its profile as succeeded', () async {
       batch = ReparseBatchService(_CombinedDives(db: db));
@@ -415,6 +431,68 @@ void main() {
       expect(operations, hasLength(1));
       expect(operations.single.label, ChangeLogLabels.reparse);
     });
+
+    test('a transmitter registration that throws fails no dive and stops '
+        'no run', () async {
+      await addDive('d1');
+      await addDive('d2');
+      await addSource(id: 's1', diveId: 'd1');
+      await addSource(id: 's2', diveId: 'd2');
+      final registered = <String>[];
+
+      final result = await ReparseBatchService(
+        ReparseService(db: db),
+        scheduleRefresh: (_) {},
+        registerTransmitters: (diveIds) async {
+          registered.addAll(diveIds);
+          throw StateError('database is locked');
+        },
+      ).run(['d1', 'd2'], parseFn: okParse);
+
+      expect(registered, ['d1', 'd2']);
+      expect(result.failures, isEmpty);
+      expect(result.succeeded, 2);
+      expect(await lastParsedAt('s2'), isNotNull);
+    });
+
+    test('files the transmitter a re-parse registers under its operation, '
+        'so Undo takes it back too', () async {
+      // The registrar works on the app database (#3676); the batch's is this
+      // file's, so register it for the test and put the singleton back after.
+      DatabaseService.instance.setTestDatabase(db);
+      addTearDown(DatabaseService.instance.resetForTesting);
+      await addDive('d1');
+      await addSource(id: 's1', diveId: 'd1');
+      await db.delete(db.changeLogOperations).go();
+
+      await batch.run(
+        ['d1'],
+        parseFn: (vendor, product, model, rawData) async => parsedDive(
+          tanks: [
+            pigeon.TankInfo(
+              index: 0,
+              gasMixIndex: 0,
+              startPressureBar: 200,
+              endPressureBar: 100,
+              transmitterSerial: 333333,
+            ),
+          ],
+          gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21, hePercent: 0)],
+        ),
+      );
+
+      expect(await db.select(db.transmitters).get(), hasLength(1));
+      final operations = await db.select(db.changeLogOperations).get();
+      expect(operations, hasLength(1));
+      final registered = [
+        for (final e in await logEvents(db))
+          if (e['table_name'] == 'transmitters' ||
+              e['table_name'] == 'equipment')
+            e['operation_id'],
+      ];
+      expect(registered, isNotEmpty);
+      expect(registered, everyElement(operations.single.id));
+    });
   });
 
   // Values the diver set by hand (issue #4909): the parse gives 18 degrees.
@@ -455,7 +533,10 @@ void main() {
       final changes = await batch.previewSingleDive('d1', parseFn: okParse);
 
       expect(
-        [for (final c in changes) (c.field, c.storedValue, c.parsedValue)],
+        [
+          for (final c in changes.cast<HandSetChange>())
+            (c.field, c.storedValue, c.parsedValue),
+        ],
         [(HandSetField.waterTemp, 24.0, 18.0)],
       );
       expect(await lastParsedAt('s1'), isNull);

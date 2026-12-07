@@ -21,6 +21,7 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_field.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_type_order.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
@@ -66,6 +67,7 @@ import '../../../../helpers/selection_contract.dart';
 
 part 'equipment_list_content_assembly.dart';
 part 'equipment_list_content_folds.dart';
+part 'equipment_list_content_hose_length.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -2685,6 +2687,7 @@ void main() {
 
   _foldableGroupTests();
   _assemblyViewTests();
+  _hoseLengthSortTests();
 
   group('filter panel (#1274, PR #1435 review)', () {
     final items = [

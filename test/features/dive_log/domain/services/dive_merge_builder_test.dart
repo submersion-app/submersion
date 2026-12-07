@@ -858,4 +858,24 @@ void main() {
       expect(merged.visibilityRange, const VisibilityRange(maxM: 2));
     });
   });
+
+  group('build - swell (issue #5197)', () {
+    Dive at(String id, int hour) =>
+        dive(id, entry: DateTime.utc(2026, 7, 1, hour), runtimeMin: 20);
+
+    test('a height from any source wins over an earlier range', () {
+      final a = at('a', 9).copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25);
+      final b = at('b', 10).copyWith(swellHeight: 0.8);
+      final merged = builder.build([a, b]).mergedDive;
+      expect(merged.swellHeight, 0.8);
+      expect(merged.swellRange, isNull);
+    });
+
+    test('the range comes whole from one source', () {
+      final a = at('a', 9).copyWith(swellMaxMeters: 0.1);
+      final b = at('b', 10).copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25);
+      final merged = builder.build([a, b]).mergedDive;
+      expect(merged.swellRange, const VisibilityRange(maxM: 0.1));
+    });
+  });
 }

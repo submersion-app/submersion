@@ -4,16 +4,19 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_group_tile.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
 const kRefineNoEntryMethodSwitchKey = ValueKey('refine-no-entry-method');
+const kRefineWaterTypeAllChipKey = ValueKey('refine-water-type-all');
 
 /// The Refine panel's Conditions group (#2773): depth, bottom time, deco,
 /// water temperature, visibility, water type and the dives with no entry
@@ -91,8 +94,11 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
     _maxDepth.text = shown(d.maxDepth, units.convertDepth);
     _minTemp.text = shown(d.minWaterTemp, units.convertTemperature);
     _maxTemp.text = shown(d.maxWaterTemp, units.convertTemperature);
-    _minVis.text = shown(d.minVisibility, units.convertDepth);
-    _maxVis.text = shown(d.maxVisibility, units.convertDepth);
+    // Visibility keeps a decimal below 2, so a 0.5 m bound reopens as 0.5
+    // (issue #5214).
+    String vis(double? v) => v == null ? '' : units.visibilityInputText(v);
+    _minVis.text = vis(d.minVisibility);
+    _maxVis.text = vis(d.maxVisibility);
     _minDuration.text = d.minBottomTimeMinutes?.toString() ?? '';
     _maxDuration.text = d.maxBottomTimeMinutes?.toString() ?? '';
   }
@@ -299,6 +305,14 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
         Wrap(
           spacing: 8,
           children: [
+            // Not recorded counts too: All means the row does not filter.
+            AllFilterChip(
+              key: kRefineWaterTypeAllChipKey,
+              selected: d.waterTypes.isEmpty && d.noWaterType != true,
+              onClear: () => write(
+                d.copyWith(waterTypes: const [], clearNoWaterType: true),
+              ),
+            ),
             for (final type in WaterType.values)
               FilterChip(
                 label: Text(type.localizedName(l10n)),

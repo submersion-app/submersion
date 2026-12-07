@@ -73,6 +73,7 @@ import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout
 import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
+import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -108,7 +109,8 @@ import '../../../helpers/test_database.dart';
 /// The dives-table JSON keys a schema-137 (v1.7.2) build does not know.
 /// From the migration ladder: v144 added dives.visibility_meters; no other
 /// dives column landed between 138 and 153. v278 added
-/// dives.visibility_min_meters and visibility_max_meters (issue #3226).
+/// dives.visibility_min_meters and visibility_max_meters (issue #3226), and
+/// v425 dives.swell_min_meters and swell_max_meters (issue #5197).
 /// Extend this list when a later migration adds a dives column, so the
 /// projection stays a faithful model of what the oldest supported reader
 /// republishes.
@@ -116,6 +118,8 @@ const postV137DiveKeys = [
   'visibilityMeters',
   'visibilityMinMeters',
   'visibilityMaxMeters',
+  'swellMinMeters',
+  'swellMaxMeters',
 ];
 
 void main() {
@@ -127,7 +131,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     SyncService buildService() => SyncService(
       syncRepository: SyncRepository(),
@@ -285,7 +295,13 @@ void main() {
       );
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     SyncService buildService() => SyncService(
       syncRepository: SyncRepository(),
@@ -350,7 +366,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     SyncService buildService() => SyncService(
       syncRepository: SyncRepository(),
@@ -543,7 +565,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     /// A regulator whose service clock carries a stamped baseline, returned
     /// as the full exported schedule row.
@@ -661,7 +689,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     test('the floor holds readers that cannot apply a scope', () {
       expect(
@@ -750,7 +784,13 @@ void main() {
       cloud = FakeCloudStorageProvider();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     test('the floor is at least 336', () {
       // v336 raised it again for issue #3356 (trip_id -> checklist_id on
@@ -864,7 +904,13 @@ void main() {
       await SyncRepository().resetSyncState();
     });
 
-    tearDown(() => DatabaseService.instance.resetForTesting());
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      // The pulls advance the process-wide clock past a peer's, a minute
+      // ahead; left there, a later file's writes stamp clocks later than its
+      // own deletes (issue #2500).
+      SyncClock.instance.reset();
+    });
 
     SyncService buildService() => SyncService(
       syncRepository: SyncRepository(),
@@ -1023,7 +1069,13 @@ void main() {
         cloud = FakeCloudStorageProvider();
       });
 
-      tearDown(() => DatabaseService.instance.resetForTesting());
+      tearDown(() {
+        DatabaseService.instance.resetForTesting();
+        // The pulls advance the process-wide clock past a peer's, a minute
+        // ahead; left there, a later file's writes stamp clocks later than its
+        // own deletes (issue #2500).
+        SyncClock.instance.reset();
+      });
 
       SyncService buildService() => SyncService(
         syncRepository: SyncRepository(),
@@ -1110,7 +1162,13 @@ void main() {
         cloud = FakeCloudStorageProvider();
       });
 
-      tearDown(() => DatabaseService.instance.resetForTesting());
+      tearDown(() {
+        DatabaseService.instance.resetForTesting();
+        // The pulls advance the process-wide clock past a peer's, a minute
+        // ahead; left there, a later file's writes stamp clocks later than its
+        // own deletes (issue #2500).
+        SyncClock.instance.reset();
+      });
 
       SyncService buildService() => SyncService(
         syncRepository: SyncRepository(),
@@ -1197,7 +1255,13 @@ void main() {
         cloud = FakeCloudStorageProvider();
       });
 
-      tearDown(() => DatabaseService.instance.resetForTesting());
+      tearDown(() {
+        DatabaseService.instance.resetForTesting();
+        // The pulls advance the process-wide clock past a peer's, a minute
+        // ahead; left there, a later file's writes stamp clocks later than its
+        // own deletes (issue #2500).
+        SyncClock.instance.reset();
+      });
 
       SyncService buildService() => SyncService(
         syncRepository: SyncRepository(),

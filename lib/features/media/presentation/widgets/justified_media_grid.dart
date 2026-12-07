@@ -223,6 +223,17 @@ class JustifiedMediaTable {
   /// The header's index in its group, or -1 for a thumbnail.
   int headerIndexOf(int cell) => _slots[cell] < 0 ? -1 - _slots[cell] : -1;
 
+  /// How many groups the table lays out.
+  int get sectionCount => _sections.length;
+
+  /// How many thumbnails group [section] holds in this table.
+  int tileCountOf(int section) => _sections[section].ratios.length;
+
+  /// The first cell of group [section]: its first header, or its first
+  /// thumbnail when it has no header.
+  int firstCellOf(int section) =>
+      _sectionFirstTile[section] - _sections[section].headerExtents.length;
+
   /// The cell of thumbnail [tileIndex] in group [section].
   int cellOf(int section, int tileIndex) =>
       _sectionFirstTile[section] + tileIndex;

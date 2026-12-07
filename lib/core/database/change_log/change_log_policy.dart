@@ -47,6 +47,8 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'dive_buddies': ChangeLogClass.tracked,
   'dive_buddy_roles': ChangeLogClass.tracked,
   'dive_center_gear_notes': ChangeLogClass.tracked,
+  'dive_center_prices': ChangeLogClass.tracked,
+  'dive_center_tags': ChangeLogClass.tracked,
   'dive_centers': ChangeLogClass.tracked,
   'dive_computer_connections': ChangeLogClass.tracked,
   'dive_computers': ChangeLogClass.tracked,
@@ -134,6 +136,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'site_species': ChangeLogClass.tracked,
   'site_tags': ChangeLogClass.tracked,
   'site_types': ChangeLogClass.tracked,
+  'site_type_dive_types': ChangeLogClass.tracked,
   'species': ChangeLogClass.tracked,
   'tags': ChangeLogClass.tracked,
   'tank_presets': ChangeLogClass.tracked,
@@ -148,6 +151,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'trip_itinerary_days': ChangeLogClass.tracked,
   'trip_shares': ChangeLogClass.tracked,
   'trip_site_wishes': ChangeLogClass.tracked,
+  'trip_costs': ChangeLogClass.tracked,
   'trips': ChangeLogClass.tracked,
   'weight_preset_entries': ChangeLogClass.tracked,
   'weight_presets': ChangeLogClass.tracked,
@@ -260,6 +264,14 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'dive_buddies': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_buddy_roles': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_center_gear_notes': ChangeLogParent(
+    rootTable: 'dive_centers',
+    column: 'dive_center_id',
+  ),
+  'dive_center_prices': ChangeLogParent(
+    rootTable: 'dive_centers',
+    column: 'dive_center_id',
+  ),
+  'dive_center_tags': ChangeLogParent(
     rootTable: 'dive_centers',
     column: 'dive_center_id',
   ),
@@ -446,6 +458,7 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'trip_itinerary_days': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_shares': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_site_wishes': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
+  'trip_costs': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'weight_preset_entries': ChangeLogParent(
     rootTable: 'weight_presets',
     column: 'preset_id',

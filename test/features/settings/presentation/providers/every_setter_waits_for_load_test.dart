@@ -63,6 +63,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.resetDiveDetailSections(),
     n.resetSiteDetailSections(),
     n.resetEquipmentDetailSections(),
+    n.resetDiveTypeOrder(),
     n.setTemperatureUnit(TemperatureUnit.fahrenheit),
     n.setPressureUnit(PressureUnit.psi),
     n.setVolumeUnit(VolumeUnit.cubicFeet),
@@ -98,6 +99,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setTankPresetHidden('al80', true),
     n.setBuiltInHidden(BuiltInCatalog.diveTypes, 'recreational', true),
     n.setDiveTypeFavourite('recreational', true),
+    n.setDiveTypeOrder(const ['wreck', 'boat']),
     n.setApplyDefaultTankToImports(!d.applyDefaultTankToImports),
     n.setGfHigh(80),
     n.setGfLow(40),
@@ -198,6 +200,8 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setCertificationListViewMode(ListViewMode.values.last),
     n.setCourseListViewMode(ListViewMode.values.last),
     n.setMapStyle(MapStyle.values.last),
+    n.setMapSeamarks(!d.mapSeamarks),
+    n.setMapNoaaCharts(!d.mapNoaaCharts),
     n.setSiteMatchSensitivity(SiteMatchSensitivity.values.last),
     n.setDownloadsFollowComputerOwner(!d.downloadsFollowComputerOwner),
     n.setOmitUnusedOcGases(!d.omitUnusedOcGases),
@@ -222,6 +226,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setShowDiveCountryFlags(!d.showDiveCountryFlags),
     n.setShowBuddyCountryFlags(!d.showBuddyCountryFlags),
     n.setShowTripCountryFlags(!d.showTripCountryFlags),
+    n.setShowDiveCenterCountryFlags(!d.showDiveCenterCountryFlags),
     n.setShowMaxDepthMarker(!d.showMaxDepthMarker),
     n.setPinProfileOnScroll(!d.pinProfileOnScroll),
     n.setShowPressureThresholdMarkers(!d.showPressureThresholdMarkers),
@@ -356,9 +361,21 @@ void main() {
         'providers',
         'settings_providers.dart',
       ),
-    ).readAsStringSync();
+    ).readAsStringSync().replaceAll('\r\n', '\n').replaceAll('\r', '\n');
     final start = source.indexOf('class SettingsNotifier ');
+    expect(
+      start,
+      isNonNegative,
+      reason:
+          'Could not find class SettingsNotifier in settings_providers.dart',
+    );
     final end = source.indexOf('\n}\n', start);
+    expect(
+      end,
+      greaterThan(start),
+      reason:
+          'Could not find end of class SettingsNotifier in settings_providers.dart',
+    );
     final setters = RegExp(
       r'^  Future<void> ([a-z]\w*)\(',
       multiLine: true,

@@ -376,6 +376,7 @@ class _TripStoryDayPageState extends ConsumerState<TripStoryDayPage> {
     );
     final diveTypeListVisibilityPredicate =
         watchDiveTypeListVisibilityPredicate(ref);
+    final diveTypeIdOrder = watchDiveTypeIdOrder(ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -388,6 +389,7 @@ class _TripStoryDayPageState extends ConsumerState<TripStoryDayPage> {
               diveTypeLabelResolver: diveTypeLabelResolver,
               diveTypeShortLabelResolver: diveTypeShortLabelResolver,
               diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
+              diveTypeIdOrder: diveTypeIdOrder,
               // Pass the story's Dive so the configurable card can resolve
               // fields absent from the summary (tanks, SAC, buddies,
               // weights). Its profile is empty unless the dive's row needed

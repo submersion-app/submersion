@@ -135,8 +135,13 @@ class PopOutClient extends Notifier<PopOutClientState> {
       case ShowDiveMessage(:final diveId):
         state = state.copyWith(follow: state.follow.followed(diveId));
       case CursorMessage(:final diveId, :final seconds):
-        if (diveId != state.follow.shownDiveId) return;
-        _gate.noteReceived(diveId, seconds);
+        // Kept for a dive not shown too (#5339): unpinning, or following
+        // the main window back to it, then shows it where the main window
+        // left it, and a clear for it is not lost. Only the shown dive's
+        // page lands a position, so only its landing is an echo.
+        if (diveId == state.follow.shownDiveId) {
+          _gate.noteReceived(diveId, seconds);
+        }
         ref.read(profileReviewProvider(diveId).notifier).state = seconds;
       case PrefsMessage(:final values):
         _queuePrefs(values);

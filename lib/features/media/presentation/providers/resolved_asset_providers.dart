@@ -11,6 +11,7 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/presentation/providers/media_byte_retention.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// Provider for the local asset resolution cache (singleton).
@@ -175,6 +176,12 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
       if (path != null) return path;
     }
   }
+
+  // This device's offline copy (issue #5443), which needs no store.
+  final kept = await ref
+      .read(keptCopiesLookupProvider)
+      .find(item, thumbnail: false);
+  if (kept is FileData) return kept.file.path;
 
   // Media store fallback: play from the cached (or freshly downloaded)
   // original. The viewer's loading state covers the download.

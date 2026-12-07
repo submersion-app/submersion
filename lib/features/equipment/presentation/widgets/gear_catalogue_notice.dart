@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
 import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -12,10 +13,15 @@ const String kGearCatalogueReviewRoute = '/equipment/catalogue-review';
 /// The value of the gear overflow menu's entry for that check.
 const String kGearCatalogueReviewMenuValue = 'gear_catalogue_review';
 
+/// The value of the gear overflow menu's entry for the catalogue browser
+/// (issue #5301).
+const String kCatalogueBrowserMenuValue = 'gear_catalogue_browse';
+
 const double _iconSize = 20;
 
-/// The gear overflow menu's entry that opens the check, the same in each
-/// of the places that menu is built.
+/// The gear overflow menu's catalogue entries, the same in each of the
+/// places that menu is built: the check of the diver's gear, and the
+/// catalogue browser (issue #5301).
 List<PopupMenuEntry<String>> gearCatalogueReviewMenuEntries(
   BuildContext context,
 ) => [
@@ -27,12 +33,27 @@ List<PopupMenuEntry<String>> gearCatalogueReviewMenuEntries(
       contentPadding: EdgeInsets.zero,
     ),
   ),
+  PopupMenuItem(
+    value: kCatalogueBrowserMenuValue,
+    child: ListTile(
+      leading: const Icon(Icons.menu_book_outlined),
+      title: Text(context.l10n.equipment_catalogueBrowser_menu),
+      contentPadding: EdgeInsets.zero,
+    ),
+  ),
 ];
 
-/// Opens the check when [value] is the menu entry's; whether it was.
+/// Opens the check, or the catalogue browser, when [value] is one of the
+/// menu's catalogue entries; whether it was.
 bool handleGearCatalogueReviewMenu(BuildContext context, String value) {
-  if (value != kGearCatalogueReviewMenuValue) return false;
-  context.push(kGearCatalogueReviewRoute);
+  switch (value) {
+    case kGearCatalogueReviewMenuValue:
+      context.push(kGearCatalogueReviewRoute);
+    case kCatalogueBrowserMenuValue:
+      context.push(kCatalogueBrowserPath);
+    default:
+      return false;
+  }
   return true;
 }
 

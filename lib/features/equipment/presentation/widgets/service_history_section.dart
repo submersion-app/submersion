@@ -31,10 +31,11 @@ part 'service_history_filter_dropdown.dart';
 
 /// Service History Section Widget
 ///
-/// It offers nothing outside the open Service history card (issue #4527,
-/// phase 3); in the page's sitting ([editing]) records added, edited and
-/// deleted are held until Save, a delete asking nothing, and a closed card
-/// shows what a sitting holds ([shown]).
+/// In the page's sitting ([editing]) records added, edited and deleted are
+/// held until Save, a delete asking nothing (issue #4527, phase 3). A closed
+/// card shows what a sitting holds ([shown]) and, while the page is unlocked,
+/// offers Add too, so logging a service needs no card opened (issue #5381);
+/// editing and deleting stay in the open card.
 class ServiceHistorySection extends ConsumerStatefulWidget {
   final String equipmentId;
 
@@ -69,13 +70,17 @@ class _ServiceHistorySectionState extends ConsumerState<ServiceHistorySection> {
 
   String get equipmentId => widget.equipmentId;
 
-  /// Whether a tap may act: only in the open card, and only once the
-  /// sitting has read its records: an action before then would have no
-  /// list to go into.
+  /// Whether a row may be edited or deleted: only in the open card, and only
+  /// once the sitting has read its records: an action before then would have
+  /// no list to go into.
   bool get _canAct => switch (widget.editing) {
     final editing? => gearItemServiceRecordsList.current(editing) != null,
     null => false,
   };
+
+  /// The sitting Add holds a new record in: the open card's, or the unlocked
+  /// page's while the card is closed.
+  EditSession<EquipmentItem>? get _addTo => widget.editing ?? widget.shown;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +151,7 @@ class _ServiceHistorySectionState extends ConsumerState<ServiceHistorySection> {
                 RecordCardPencil(
                   cardTitle: context.l10n.equipment_service_historyTitle,
                 ),
-                if (_canAct)
+                if (canHoldServiceRecord(_addTo))
                   FilledButton.tonalIcon(
                     onPressed: () => _showAddServiceDialog(context),
                     icon: const Icon(Icons.add, size: 18),
@@ -525,13 +530,13 @@ class _ServiceHistorySectionState extends ConsumerState<ServiceHistorySection> {
   }
 
   void _showAddServiceDialog(BuildContext context) {
-    final editing = widget.editing;
-    if (editing == null) return;
+    final sitting = _addTo;
+    if (sitting == null) return;
     showDialog(
       context: context,
       builder: (context) => ServiceRecordDialog(
         equipmentId: equipmentId,
-        onSave: (record) async => holdServiceRecord(editing, record),
+        onSave: (record) async => holdServiceRecord(sitting, record),
       ),
     );
   }

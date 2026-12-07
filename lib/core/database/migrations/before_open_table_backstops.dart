@@ -44,6 +44,8 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v242 backstop: the equipment service cache (local, idempotent).
     await _assertEquipmentServiceStatusTable();
+    // v416 backstop: its soonest-due-date column (issue #1713).
+    await _assertServiceStatusSoonestColumn();
 
     // v245 backstop: the certifications buddy index (idempotent).
     await _assertCertificationsBuddyIndex();
@@ -198,5 +200,14 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v409 backstop: a trip's site wish list (synced, idempotent).
     await _assertTripSiteWishesTable();
+
+    // v422 backstop: the site type to dive type mapping (synced,
+    // idempotent, issue #2026).
+    await _assertSiteTypeDiveTypesTable();
+
+    // v414 backstop: dive centre prices, trip cost lines, the dive cost and
+    // prices-as-of columns, and the centre tag junction (synced,
+    // idempotent). _beforeOpen asserts the tag scope columns earlier.
+    await _assertDiveCenterPricesSchema();
   }
 }

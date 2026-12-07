@@ -16,6 +16,7 @@ import 'package:submersion/features/planner/domain/services/dive_plan_state_mapp
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_name_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/remeasured_on_font_change.dart';
 
 const _uuid = Uuid();
 
@@ -304,13 +305,17 @@ class _SavedTankChip extends StatelessWidget {
     final size = units.formatTankVolume(item.volumeL, item.workingPressureBar);
     return ActionChip(
       avatar: const Icon(Icons.add, size: 16),
-      label: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(item.label ?? gas.name),
-          Text('${gas.name} • $size', style: theme.textTheme.bodySmall),
-        ],
+      // Re-measured when a font arrives late, such as a web fallback for a
+      // saved label's glyph, or the label overflows its chip (issue #5473).
+      label: RemeasuredOnFontChange(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(item.label ?? gas.name),
+            Text('${gas.name} • $size', style: theme.textTheme.bodySmall),
+          ],
+        ),
       ),
       onPressed: () => onPick(item),
     );

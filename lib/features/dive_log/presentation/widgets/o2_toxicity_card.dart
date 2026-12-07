@@ -7,7 +7,10 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_card_title.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/esot_section.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/o2_stacked_limit_bar.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/otu_limit_progress_row.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -65,6 +68,9 @@ class O2ToxicityCard extends StatelessWidget {
   /// window, however long its OTU keeps the card on screen.
   final bool showCnsMinimumNote;
 
+  /// ESOT (DMAC 35) with its chain and run, null until loaded (#5254).
+  final EsotStatus? esotStatus;
+
   /// Unit preferences, so the max-ppO2 depth renders in m or ft.
   ///
   /// Passed rather than read from a provider: this widget is a plain
@@ -82,6 +88,7 @@ class O2ToxicityCard extends StatelessWidget {
     this.otuRun,
     this.liveCns,
     this.showCnsMinimumNote = true,
+    this.esotStatus,
   });
 
   bool get _isLive => liveCns != null;
@@ -162,6 +169,7 @@ class O2ToxicityCard extends StatelessWidget {
                   showsTimeAbove:
                       exposure.timeAboveWarning > 0 ||
                       exposure.timeAboveCritical > 0,
+                  showsEsot: esotStatus != null,
                 ),
               ),
             ],
@@ -175,6 +183,11 @@ class O2ToxicityCard extends StatelessWidget {
 
         // OTU Display
         _buildOtuDisplay(context),
+
+        if (esotStatus case final esot?) ...[
+          const SizedBox(height: 16),
+          EsotSection(status: esot, showThisDive: !_isLive),
+        ],
 
         // Detailed breakdown
         if (showDetails) ...[
@@ -514,6 +527,16 @@ class CompactO2ToxicityPanel extends StatelessWidget {
   /// OTU over the run of consecutive diving days, null until loaded.
   final OtuRun? otuRun;
 
+  /// ESOT (DMAC 35) with its chain and run, null until loaded (#5254).
+  final EsotStatus? esotStatus;
+
+  /// The dive's own ESOT at the profile cursor.
+  final double? selectedEsot;
+
+  /// How far through the dive the profile cursor is, from 0 at entry to 1
+  /// at exit: the diving days the dive is on fill by it.
+  final double? selectedProgress;
+
   /// Whether to wrap content in a Card
   final bool useCard;
 
@@ -525,6 +548,9 @@ class CompactO2ToxicityPanel extends StatelessWidget {
     this.selectedOtu,
     this.subtitle,
     this.otuRun,
+    this.esotStatus,
+    this.selectedEsot,
+    this.selectedProgress,
     this.useCard = true,
   });
 
@@ -547,6 +573,18 @@ class CompactO2ToxicityPanel extends StatelessWidget {
         // OTU progress bars (Daily + days in a row)
         _buildOtuProgress(context, colorScheme, textTheme),
         const SizedBox(height: 4),
+
+        if (esotStatus case final esot?) ...[
+          const SizedBox(height: 4),
+          EsotSection(
+            status: esot,
+            selectedEsot: selectedEsot,
+            selectedProgress: selectedProgress,
+            ownEsot: exposure.esot,
+            stacked: true,
+          ),
+          const SizedBox(height: 8),
+        ],
 
         // ppO2 metrics row
         _buildPpO2Row(context, colorScheme, textTheme),
@@ -630,6 +668,7 @@ class CompactO2ToxicityPanel extends StatelessWidget {
             showsDetails: true,
             showsTimeAbove:
                 exposure.timeAboveWarning > 0 || exposure.timeAboveCritical > 0,
+            showsEsot: esotStatus != null,
           ),
         ),
       ],
@@ -831,8 +870,6 @@ class CompactO2ToxicityPanel extends StatelessWidget {
         // Daily OTU bar
         _buildOtuBarSection(
           l10n: context.l10n,
-          colorScheme: colorScheme,
-          textTheme: textTheme,
           label: context.l10n.o2Toxicity_daily,
           total: dailyTotal,
           limit: run.dayLimit,
@@ -849,8 +886,6 @@ class CompactO2ToxicityPanel extends StatelessWidget {
         // Consecutive diving days bar
         _buildOtuBarSection(
           l10n: context.l10n,
-          colorScheme: colorScheme,
-          textTheme: textTheme,
           label: otuRunLabel(context.l10n, run),
           total: weeklyTotal,
           limit: run.runLimit,
@@ -868,8 +903,6 @@ class CompactO2ToxicityPanel extends StatelessWidget {
 
   Widget _buildOtuBarSection({
     required AppLocalizations l10n,
-    required ColorScheme colorScheme,
-    required TextTheme textTheme,
     required String label,
     required double total,
     required double limit,
@@ -880,145 +913,27 @@ class CompactO2ToxicityPanel extends StatelessWidget {
     required String priorLabel,
   }) {
     // Header value: "cursor / total / limit" or "total / limit"
-    final String headerValue;
-    if (selectedOtu != null) {
-      headerValue =
-          '${selectedOtu!.toStringAsFixed(0)} / '
-          '${total.toStringAsFixed(0)} / '
-          '${limit.toStringAsFixed(0)} OTU';
-    } else {
-      headerValue =
-          '${total.toStringAsFixed(0)} / ${limit.toStringAsFixed(0)} OTU';
-    }
-
-    return Semantics(
-      label: l10n.o2Toxicity_otuSemantics(
+    final cursor = selectedOtu;
+    final totalAndLimit =
+        '${total.toStringAsFixed(0)} / ${limit.toStringAsFixed(0)} OTU';
+    return O2StackedLimitSection(
+      label: label,
+      headerValue: cursor != null
+          ? '${cursor.toStringAsFixed(0)} / $totalAndLimit'
+          : totalAndLimit,
+      color: color,
+      semanticsLabel: l10n.o2Toxicity_otuSemantics(
         label,
         total.toStringAsFixed(0),
         limit.toStringAsFixed(0),
         percent.toStringAsFixed(0),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(label, style: textTheme.bodySmall),
-              Text(
-                headerValue,
-                style: textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-
-          // Stacked bar
-          _buildStackedOtuBar(
-            colorScheme: colorScheme,
-            endColor: color,
-            // Nothing left for the day (a 0 limit) reads as full.
-            totalFraction: limit > 0 ? (total / limit).clamp(0.0, 1.0) : 1.0,
-            priorFraction: limit > 0 ? (prior / limit).clamp(0.0, 1.0) : 1.0,
-            selectedDelta: selectedOtu,
-            limit: limit,
-          ),
-          const SizedBox(height: 2),
-
-          // Footer row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                priorLabel,
-                style: textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              Text(
-                l10n.o2Toxicity_addedThisDive(thisDive.toStringAsFixed(0)),
-                style: textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Builds the stacked OTU bar with up to four layers:
-  ///   1. Background track (full width = limit)
-  ///   2. Colored bar: total OTU as fraction of limit
-  ///   3. Primary overlay: OTU at cursor point during this dive
-  ///   4. Prior segment: OTU from prior dives (always visible)
-  Widget _buildStackedOtuBar({
-    required ColorScheme colorScheme,
-    required Color endColor,
-    required double totalFraction,
-    required double priorFraction,
-    required double? selectedDelta,
-    required double limit,
-  }) {
-    const barHeight = 16.0;
-    const barRadius = BorderRadius.all(Radius.circular(5));
-
-    return ClipRRect(
-      borderRadius: barRadius,
-      child: SizedBox(
-        height: barHeight,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final totalWidth = constraints.maxWidth;
-
-            return Stack(
-              children: [
-                // Background track
-                Container(
-                  width: totalWidth,
-                  height: barHeight,
-                  color: colorScheme.surfaceContainerHighest,
-                ),
-                // Colored bar: total OTU as fraction of limit
-                Container(
-                  width: totalWidth * totalFraction,
-                  height: barHeight,
-                  color: endColor,
-                ),
-                // Primary overlay: OTU at cursor point
-                if (selectedDelta != null && selectedDelta > 0)
-                  Positioned(
-                    left: totalWidth * priorFraction,
-                    child: Container(
-                      width:
-                          totalWidth *
-                          (selectedDelta / limit).clamp(
-                            0.0,
-                            1.0 - priorFraction,
-                          ),
-                      height: barHeight,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                // Prior segment: OTU from prior dives (always on top)
-                if (priorFraction > 0)
-                  Container(
-                    width: totalWidth * priorFraction,
-                    height: barHeight,
-                    color: Colors.blueGrey,
-                  ),
-              ],
-            );
-          },
-        ),
-      ),
+      // Nothing left for the day (a 0 limit) reads as full.
+      totalFraction: limit > 0 ? total / limit : 1.0,
+      priorFraction: limit > 0 ? prior / limit : 1.0,
+      cursorFraction: cursor != null && limit > 0 ? cursor / limit : null,
+      priorLabel: priorLabel,
+      addedLabel: l10n.o2Toxicity_addedThisDive(thisDive.toStringAsFixed(0)),
     );
   }
 

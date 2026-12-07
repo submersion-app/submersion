@@ -343,6 +343,31 @@ Record surface weather, either by hand or automatically:
 > plus an internet connection. If weather is already filled in, Submersion asks
 > before replacing it with the fetched values.
 
+#### Weather when you assign a site later
+
+Dives downloaded from a dive computer usually arrive without a site. When you
+later give such a dive a site with coordinates and save it, Submersion fetches
+the weather for that place and time in the background and fills the weather
+fields that are still empty. Values you entered yourself are never overwritten.
+The same happens when you move a dive from a site without coordinates to one
+with coordinates.
+
+When you move a dive that already has weather from one site with coordinates to
+another, saving first asks **Weather for the new site?**:
+
+- **Replace** fetches the weather at the new site and writes it over the stored
+  wind, cloud cover, precipitation, humidity and weather code; a value the
+  archive has none for is cleared rather than left from the old site. **Air
+  Temp** and **Surface Pressure** are kept, as they often come from your dive
+  computer. If the archive has no weather for that hour yet, nothing changes
+  and you are told so.
+- **Keep** leaves the weather as it is and only fills fields that are empty.
+
+If you changed weather fields in the same edit, Submersion does not ask and only
+fills the empty fields. Planned dives are never fetched for. To fill the weather
+of many dives at once, use **Fetch Conditions for All Dives** in the dive list
+menu.
+
 ### Dive conditions
 
 | Field | Options |
@@ -453,7 +478,9 @@ dive mode on the **Cylinders** card reveals a settings panel.
 On a CCR dive the **Cylinders** card shows **Loop use** for gas that left a
 cylinder while you were on the loop: plain litres per minute of loop time, with
 no depth correction, since oxygen and diluent use do not scale with depth the
-way open-circuit breathing does. Gas used after a recorded bailout shows as
+way open-circuit breathing does. A cylinder logged without a size shows the
+pressure it lost per minute of loop time (bar/min or psi/min) in place of
+litres per minute, since litres need the size. Gas used after a recorded bailout shows as
 SAC and RMV over the bailout instead, and a transmitter lets one cylinder show
 both. A cylinder not marked **Diluent** or **O₂ Supply** needs to lose more than
 20 bar on the loop to count, because an untouched bailout can lose nearly that

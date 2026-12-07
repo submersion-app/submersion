@@ -71,12 +71,14 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_list_page
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_edit_routes.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_merge_page.dart';
+import 'package:submersion/features/dive_sites/presentation/pages/site_bulk_edit_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_gap_review_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_import_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_match_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_list_page.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
 import 'package:submersion/features/equipment/presentation/pages/gear_catalogue_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_detail_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
@@ -123,6 +125,7 @@ import 'package:submersion/features/shared_library/presentation/pages/shared_lib
 import 'package:submersion/features/shared_library/presentation/pages/shared_library_page.dart';
 import 'package:submersion/features/shared_library/presentation/pages/suggestion_inbox_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
+import 'package:submersion/features/media_store/presentation/pages/offline_copies_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/transfers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
 import 'package:submersion/features/settings/presentation/pages/account_detail_page.dart';
@@ -145,6 +148,7 @@ import 'package:submersion/features/settings/presentation/pages/default_visible_
 import 'package:submersion/features/settings/presentation/pages/equipment_default_view_page.dart';
 import 'package:submersion/features/settings/presentation/pages/profile_metric_colors_page.dart';
 import 'package:submersion/features/settings/presentation/pages/currencies_page.dart';
+import 'package:submersion/features/settings/presentation/pages/visibility_scales_page.dart';
 import 'package:submersion/features/settings/presentation/pages/dive_detail_sections_page.dart';
 import 'package:submersion/features/settings/presentation/pages/site_detail_sections_page.dart';
 import 'package:submersion/features/settings/presentation/pages/equipment_detail_sections_page.dart';
@@ -728,6 +732,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'siteCatalogueReview',
                 builder: (context, state) => const CatalogueGapReviewPage(),
               ),
+              // Edit the checked sites together (issue #1973). A reload or a
+              // bookmark hands it no sites: the list.
+              GoRoute(
+                path: 'bulk-edit',
+                name: 'bulkEditSites',
+                redirect: (context, state) {
+                  final ids = (state.extra as List<dynamic>?)?.cast<String>();
+                  return (ids == null || ids.isEmpty) ? '/sites' : null;
+                },
+                builder: (context, state) => SiteBulkEditPage(
+                  siteIds:
+                      (state.extra as List<dynamic>?)?.cast<String>() ??
+                      const <String>[],
+                ),
+              ),
               GoRoute(
                 path: 'merge',
                 name: 'mergeSite',
@@ -880,6 +899,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
+              // The equipment catalogue browser, a model's page and Compare
+              // (issue #5301). Before ':equipmentId' so 'catalogue' is never
+              // read as an id.
+              ...catalogueBrowserRoutes(),
               // Existing gear checked against the equipment catalogue (issue
               // #5196). Before ':equipmentId' so it is never read as an id.
               GoRoute(
@@ -1771,6 +1794,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ],
               ),
               GoRoute(
+                path: 'visibility-scales',
+                name: 'visibilityScales',
+                builder: (context, state) => const VisibilityScalesPage(),
+              ),
+              GoRoute(
                 path: 'equipment-default-view',
                 name: 'equipmentDefaultView',
                 builder: (context, state) => const EquipmentDefaultViewPage(),
@@ -1947,6 +1975,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'uploads',
                     name: 'photosUploads',
                     builder: (context, state) => const TransfersPage(),
+                  ),
+                  GoRoute(
+                    path: 'offline',
+                    name: 'photosOffline',
+                    builder: (context, state) => const OfflineCopiesPage(),
                   ),
                 ],
               ),

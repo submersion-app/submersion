@@ -68,9 +68,12 @@ class CursorCoalescer {
     if (pending != null) _send(pending.diveId, pending.seconds);
   }
 
-  void dispose() {
+  /// Drops the position waiting to go, if any. Later pushes send as usual.
+  void discard() {
     _timer?.cancel();
     _timer = null;
     _pending = null;
   }
+
+  void dispose() => discard();
 }

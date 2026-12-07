@@ -54,6 +54,7 @@ RuleValueKind diveFieldKind(BulkField field) => switch (field) {
   BulkField.diveMode ||
   BulkField.decoAlgorithm => RuleValueKind.enumName,
   BulkField.visibility ||
+  BulkField.cost ||
   BulkField.swellHeight ||
   BulkField.altitude ||
   BulkField.surfacePressure ||
@@ -125,6 +126,8 @@ BulkScalarInputs bulkInputsFor(BulkField field, Map<String, Object?> values) {
     diveOperator: _s(v('diveOperator')),
     boatName: _s(v('boatName')),
     boatCaptain: _s(v('boatCaptain')),
+    cost: _d(v('cost')),
+    costCurrency: _s(v('costCurrency')),
     tripId: _s(v('tripId')),
     rating: _i(v('rating')),
     isFavorite: _b(v('isFavorite')),
@@ -182,6 +185,8 @@ String? diveFieldColumn(BulkField field) {
     return null;
   }
   final probe = switch (kind) {
+    // A cost currency is written only as a three-letter code (#5286).
+    RuleValueKind.text when field == BulkField.costCurrency => 'EUR',
     RuleValueKind.text || RuleValueKind.entityRef => 'x',
     RuleValueKind.enumName => enumValues.first,
     RuleValueKind.boolean => true,

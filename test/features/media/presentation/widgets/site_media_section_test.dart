@@ -30,8 +30,10 @@ import '../support/media_widget_harness.dart';
 /// from here instead of throwing on every construction.
 class _StubMediaRepository extends MediaRepository {
   @override
-  Future<List<MediaItem>> getMediaForSite(String siteId) async =>
-      const <MediaItem>[];
+  Future<List<MediaItem>> getMediaForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async => const <MediaItem>[];
 }
 
 /// Records the ids the section asks to unlink, and can fail on demand.
@@ -196,7 +198,7 @@ void main() {
 
   // Issue #4502: photos from the site's dives moved to their own Site
   // Details card, so this section shows only what is attached to the site.
-  testWidgets('does not show photos from dives', (tester) async {
+  testWidgets('does not show media from dives', (tester) async {
     final reads = <String>[];
     await tester.pumpWidget(
       await host(
@@ -208,7 +210,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(ExpansionTile), findsNothing);
-    expect(find.textContaining('Photos from dives'), findsNothing);
+    expect(find.textContaining('Media from dives'), findsNothing);
     expect(reads, isEmpty);
   });
 

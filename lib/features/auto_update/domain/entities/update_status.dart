@@ -21,17 +21,17 @@ class Checking extends UpdateStatus {
   List<Object?> get props => [];
 }
 
-/// A newer version is available for download.
+/// A newer version is available.
 class UpdateAvailable extends UpdateStatus {
-  final String version;
+  /// Null when the updater does not say which version (WinSparkle).
+  final String? version;
   final String? releaseNotes;
-  final String downloadUrl;
 
-  const UpdateAvailable({
-    required this.version,
-    this.releaseNotes,
-    required this.downloadUrl,
-  });
+  /// Where to fetch the update by hand. Null when the platform updater
+  /// (Sparkle, WinSparkle) downloads and installs it itself.
+  final String? downloadUrl;
+
+  const UpdateAvailable({this.version, this.releaseNotes, this.downloadUrl});
 
   UpdateAvailable copyWith({
     String? version,
@@ -70,10 +70,14 @@ class Downloading extends UpdateStatus {
 
 /// An update has been downloaded and is ready to install.
 class ReadyToInstall extends UpdateStatus {
-  final String version;
-  final String localPath;
+  /// Null when the updater does not say which version (WinSparkle).
+  final String? version;
 
-  const ReadyToInstall({required this.version, required this.localPath});
+  /// The downloaded file. Null when the platform updater (Sparkle,
+  /// WinSparkle) keeps it and installs it itself.
+  final String? localPath;
+
+  const ReadyToInstall({this.version, this.localPath});
 
   ReadyToInstall copyWith({String? version, String? localPath}) {
     return ReadyToInstall(

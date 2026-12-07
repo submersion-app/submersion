@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -13,9 +15,7 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
@@ -31,6 +31,10 @@ import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_site_badge.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/shared/widgets/record_list_card.dart';
 
 /// Detailed list card for one dive site.
 ///
@@ -84,18 +88,36 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
 
     final showMapBackground = ref.watch(showMapBackgroundOnSiteCardsProvider);
     final location = site.location;
+    final highlighted = widget.isSelected || widget.isChecked;
+    // The cover the diver chose, behind the card whatever the map setting
+    // says (issue #2023); the map otherwise, as before.
+    final cover = highlighted
+        ? null
+        : ref.watch(
+            coverCardPhotoProvider((owner: CoverOwner.site, ownerId: site.id)),
+          );
     final shouldShowMap =
-        showMapBackground &&
-        location != null &&
-        !widget.isSelected &&
-        !widget.isChecked;
-    final primaryTextColor = shouldShowMap ? Colors.white : null;
-    final secondaryTextColor = shouldShowMap
-        ? Colors.white70
-        : colorScheme.onSurfaceVariant;
-    final statColor = shouldShowMap
-        ? Colors.white
-        : (accent ?? colorScheme.primary);
+        cover == null && showMapBackground && location != null && !highlighted;
+    // Over a cover, the colours the dive card uses over its photo.
+    final photoColors = cover == null
+        ? null
+        : RecordCardColors.forFill(
+            colorScheme,
+            DiveCardPhotoScrim.textBase(Theme.of(context).brightness),
+          );
+    final primaryTextColor =
+        photoColors?.primaryText ?? (shouldShowMap ? Colors.white : null);
+    // Over a photo on the light theme the faded secondary colour washes into
+    // the picture, so the details take the title's colour there, as on the
+    // dive card.
+    final secondaryTextColor = photoColors == null
+        ? (shouldShowMap ? Colors.white70 : colorScheme.onSurfaceVariant)
+        : Theme.of(context).brightness == Brightness.light
+        ? photoColors.primaryText
+        : photoColors.secondaryText;
+    final statColor =
+        photoColors?.accent ??
+        (shouldShowMap ? Colors.white : (accent ?? colorScheme.primary));
 
     final adapter = SiteFieldAdapter.instance;
     final slots = config.slots;
@@ -342,6 +364,25 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
         l10n.diveSites_list_tile_diveCount(entry.diveCount),
     ].join(', ');
 
+    if (cover != null) {
+      return Card(
+        margin: const EdgeInsets.symmetric(
+          horizontal: Spacing.s16,
+          vertical: Spacing.s4,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Semantics(
+          button: true,
+          selected: widget.isSelected,
+          label: semanticsLabel,
+          child: InkWell(
+            onTap: widget.onTap,
+            child: DiveCardPhotoBackground(photo: cover, child: buildContent()),
+          ),
+        ),
+      );
+    }
+
     if (shouldShowMap) {
       final siteLocation = LatLng(location.latitude, location.longitude);
       return Card(
@@ -366,16 +407,10 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
                         ),
                       ),
                       children: [
-                        TileLayer(
-                          urlTemplate: ref.watch(mapTileUrlProvider),
-                          userAgentPackageName: 'app.submersion',
-                          maxZoom: ref.watch(mapTileMaxZoomProvider),
-                          tileProvider: TileCacheService.instance
-                              .tileProviderFor(
-                                urlTemplate: ref.watch(mapTileUrlProvider),
-                              ),
+                        const SubmersionMapLayers(
+                          overlays: MapOverlayScope.none,
                         ),
-                        const MapAttribution(),
+                        const MapAttribution(overlays: MapOverlayScope.none),
                       ],
                     ),
                   ),

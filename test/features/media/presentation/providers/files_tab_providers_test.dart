@@ -769,6 +769,78 @@ void main() {
       },
     );
 
+    test('a file linked for a dive center target is a link', () async {
+      // A dive center's own photo (issue #1744): owned outright, and a link
+      // to the picked file, never a copy in the app's storage.
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      final a = _ef('/a.jpg');
+      notifier.setFiles([
+        a,
+      ], match: MatchedSelection(matched: const {}, unmatched: [a]));
+      final captured = <MediaItem>[];
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        return _saved('saved-1');
+      });
+
+      await notifier.commit(target: const DiveCenterAttachTarget('c1'));
+
+      final row = captured.single;
+      expect(row.diveCenterId, 'c1');
+      expect(row.diveId, isNull);
+      expect(row.siteId, isNull);
+      expect(row.equipmentId, isNull);
+      expect(row.sourceType, MediaSourceType.localFile);
+      expect(row.localPath, '/a.jpg');
+    });
+
+    test('a pick from the photo library is linked there (#5400)', () async {
+      // On Android the picked path is file_picker's cache copy, which the OS
+      // may clear: a pick the library holds is linked to its asset, the way
+      // the Gallery tab links it, so it is still there the next day.
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      const cachePath =
+          '/data/user/0/app.submersion/cache/file_picker/1733/VID_1.mp4';
+      final a = ExtractedFile(
+        sourcePath: cachePath,
+        file: File(cachePath),
+        metadata: MediaSourceMetadata(
+          mimeType: 'video/mp4',
+          takenAt: DateTime.utc(2024, 1, 1, 10),
+          durationSeconds: 106,
+        ),
+        galleryAssetId: '42',
+      );
+      notifier.setFiles(
+        [a],
+        match: MatchedSelection(
+          matched: {
+            'dive-1': [a],
+          },
+          unmatched: const [],
+        ),
+      );
+      final captured = <MediaItem>[];
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        return _saved('saved-1');
+      });
+
+      await notifier.commit(target: const DiveAttachTarget('dive-1'));
+
+      final row = captured.single;
+      expect(row.diveId, 'dive-1');
+      expect(row.sourceType, MediaSourceType.platformGallery);
+      expect(row.platformAssetId, '42');
+      expect(row.localPath, isNull);
+      expect(row.bookmarkRef, isNull);
+      expect(row.originalFilename, 'VID_1.mp4');
+      expect(row.mediaType, MediaType.video);
+      expect(row.durationSeconds, 106);
+      // No bookmark is minted for a file the row no longer points at.
+      verifyNever(mockPlatform.createBookmark(any));
+    });
+
     test('persists files the dive matcher rejected', () async {
       // The exact state from the issue: auto-match ran, matched no dive, and
       // parked everything in `unmatched`. Under the dive-keyed commit this

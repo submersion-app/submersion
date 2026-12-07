@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
@@ -25,10 +26,16 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_centers/presentation/widgets/gear_here_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_bought_from_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/prices_section.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_prices_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_tags_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
+import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_delete_usage.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -40,6 +47,15 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_cards.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_rental_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_photos_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_photos_section.dart';
+import 'package:submersion/features/media/domain/value_objects/dive_media_scope.dart';
+import 'package:submersion/features/media/presentation/providers/dive_center_media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/dive_scoped_media_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/dive_photos_card.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_header_location.dart';
 import 'package:submersion/features/documents/presentation/editing/record_document_links_sitting.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
@@ -267,23 +283,7 @@ class _HeaderSection extends StatelessWidget {
           ),
           if (center.displayLocation != null) ...[
             const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.outline,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    center.displayLocation!,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-              ],
-            ),
+            DiveCenterHeaderLocation(center: center),
           ],
           if (center.hasStreetAddress) ...[
             const SizedBox(height: 8),
@@ -591,7 +591,7 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                   ),
                 ),
                 children: [
-                  submersionTileLayer(ref),
+                  const SubmersionMapLayers(overlays: MapOverlayScope.none),
                   MarkerLayer(
                     markers: [
                       Marker(
@@ -626,7 +626,7 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                       ),
                     ],
                   ),
-                  const MapAttribution(),
+                  const MapAttribution(overlays: MapOverlayScope.none),
                 ],
               ),
             ),
@@ -690,7 +690,8 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                 // page's ref, which would not rebuild the pushed route when
                 // the style switcher below changes the map style.
                 Consumer(
-                  builder: (context, ref, _) => submersionTileLayer(ref),
+                  builder: (context, ref, _) =>
+                      const SubmersionMapLayers(overlays: MapOverlayScope.all),
                 ),
                 MarkerLayer(
                   markers: [

@@ -6,9 +6,10 @@ import 'package:submersion/features/media/presentation/providers/species_media_p
 import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
 
 /// Species-scoped wrapper around [MediaViewerPage]: resolves every photo
-/// tagged with the species reactively, then hands off. The viewer internals
-/// (zoom, video, overlays, share, dive context) live in MediaViewerPage;
-/// this only loads the list, like the trip and dive wrappers.
+/// and video tagged with the species reactively, then hands off. The
+/// viewer internals (zoom, video, overlays, share, dive context) live in
+/// MediaViewerPage; this only loads the list, like the trip and dive
+/// wrappers.
 class SpeciesPhotoViewerPage extends ConsumerWidget {
   const SpeciesPhotoViewerPage({
     super.key,
@@ -34,6 +35,9 @@ class SpeciesPhotoViewerPage extends ConsumerWidget {
         // The gallery spans dives, so the viewer offers the jump to each.
         showGoToDive: true,
         unlinkScope: ViewerUnlinkScope.dive,
+        // A video opens at the species' first sighting in it, and its bar
+        // marks them all (issue #5382), as from a dive's species row.
+        focusSpeciesId: speciesId,
       ),
       loading: () => const Scaffold(
         backgroundColor: Colors.black,

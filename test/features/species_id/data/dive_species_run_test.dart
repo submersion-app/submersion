@@ -175,7 +175,23 @@ void main() {
     outcomes['p2'] = [RunItemOutcome.unreadable];
     await run.start('d1');
     expect(state('d1').summary.unreadable, 1);
+    expect(state('d1').summary.videosUnreadable, 0);
     expect(applied.single, ['p1', 'v1']);
+  });
+
+  test('a video that cannot be reached is counted among the videos too '
+      '(issue #5406)', () async {
+    outcomes['v1'] = [RunItemOutcome.unreadable];
+    await run.start('d1');
+    expect(state('d1').summary.unreadable, 1);
+    expect(state('d1').summary.videosUnreadable, 1);
+  });
+
+  test('a run keeps whether it checks again (issue #5406)', () async {
+    await run.start('d1', fresh: true);
+    expect(state('d1').fresh, isTrue);
+    await run.start('d2');
+    expect(state('d2').fresh, isFalse);
   });
 
   test('too warm pauses on that item, and resume carries on', () async {

@@ -3,9 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_map_pins.dart';
@@ -118,7 +117,6 @@ class _MiniMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final points = [for (final p in pins) LatLng(p.latitude, p.longitude)];
-    final urlTemplate = ref.watch(mapTileUrlProvider);
     return FlutterMap(
       // The camera frames the pins once, at creation, and the diver cannot
       // pan this map; a new set of sites is a new map, framed afresh.
@@ -137,14 +135,7 @@ class _MiniMap extends ConsumerWidget {
         ),
       ),
       children: [
-        TileLayer(
-          urlTemplate: urlTemplate,
-          userAgentPackageName: 'app.submersion',
-          maxZoom: ref.watch(mapTileMaxZoomProvider),
-          tileProvider: TileCacheService.instance.tileProviderFor(
-            urlTemplate: urlTemplate,
-          ),
-        ),
+        const SubmersionMapLayers(overlays: MapOverlayScope.none),
         MarkerLayer(
           markers: [
             for (final pin in pins)
@@ -161,7 +152,7 @@ class _MiniMap extends ConsumerWidget {
               ),
           ],
         ),
-        const MapAttribution(),
+        const MapAttribution(overlays: MapOverlayScope.none),
       ],
     );
   }

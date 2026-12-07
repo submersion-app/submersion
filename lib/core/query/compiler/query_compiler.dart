@@ -396,9 +396,25 @@ class _Ctx {
             'AND ${_shownCmp(f, col, '<=', items[1])})';
         final range = f.rangeSql;
         if (range == null) return exact;
-        return '($exact OR (${col()} IS NULL '
-            'AND ${_cmp(f, () => _field(range.low, alias), '>=', items[0])} '
-            'AND ${_cmp(f, () => _field(range.high, alias), '<=', items[1])}))';
+        // The range's ends are compared as shown, as a single bound
+        // compares them below: a swell band shown "1.6-4.1 ft" is between
+        // 1.6 and 4.1 ft though 1.25 m is 4.101 ft (issue #5197). Each
+        // part binds its parameters in the order the SQL reads them, so the
+        // column is read first.
+        final unset = '${col()} IS NULL';
+        final low = _shownCmp(
+          f,
+          () => _field(range.low, alias),
+          '>=',
+          items[0],
+        );
+        final high = _shownCmp(
+          f,
+          () => _field(range.high, alias),
+          '<=',
+          items[1],
+        );
+        return '($exact OR ($unset AND $low AND $high))';
       case QueryOp.inList:
         if (value is DateRangeValue) return _dateRange(col, value, f);
         final items = (value as ListValue).items;
@@ -453,12 +469,15 @@ class _Ctx {
         // bound, its exclusive high end for an upper one (every value below
         // a high end of X is below X, so `< X` needs high <= X). Only a row
         // with no value is read as a range, as every other reader does.
+        // The end is compared as shown, like a single value: a swell band
+        // shown "0.3-1.6 ft" is under 1.6 ft though 0.5 m is 1.64 ft
+        // (issue #5197).
         final (end, endSym) = switch (sym) {
           '>' || '>=' => (range.low, sym),
           _ => (range.high, '<='),
         };
         return '($exact OR (${col()} IS NULL '
-            'AND ${_cmp(f, () => _field(end, alias), endSym, value)}))';
+            'AND ${_shownCmp(f, () => _field(end, alias), endSym, value)}))';
     }
   }
 
@@ -534,14 +553,20 @@ class _Ctx {
   /// The stored values the app shows as [v] (issue #4398): half a grain
   /// either side, its edges open or closed as the display rounds a tie.
   String _shownBand(String Function() read, NumberValue v) {
-    final half = v.grain! / 2;
+    final (below, above) = _halves(v);
     final (loIn, hiIn) = _tiesIn(v);
     final lo = read();
-    params.add(v.value - half);
+    params.add(v.value - below);
     final hi = read();
-    params.add(v.value + half);
+    params.add(v.value + above);
     return '($lo ${loIn ? '>=' : '>'} ? AND $hi ${hiIn ? '<=' : '<'} ?)';
   }
+
+  /// How far [v]'s band reaches below and above it: half a grain each way,
+  /// or half its [NumberValue.belowGrain] below where the display is finer
+  /// there (issue #5214).
+  static (double, double) _halves(NumberValue v) =>
+      ((v.belowGrain ?? v.grain!) / 2, v.grain! / 2);
 
   /// Whether each edge of [v]'s band is shown as [v]. The display rounds a
   /// tie away from zero (toStringAsFixed), so a positive value keeps its
@@ -564,15 +589,15 @@ class _Ctx {
     QueryValue v,
   ) {
     if (!_hasGrain(v)) return _cmp(f, read, sym, v);
-    final half = (v as NumberValue).grain! / 2;
+    final (below, above) = _halves(v as NumberValue);
     final (loIn, hiIn) = _tiesIn(v);
     // Above the band starts past its upper edge, or at it when that tie is
     // not shown as v; the other three bounds mirror that.
     final (edge, bound) = switch (sym) {
-      '>' => (hiIn ? '>' : '>=', v.value + half),
-      '>=' => (loIn ? '>=' : '>', v.value - half),
-      '<' => (loIn ? '<' : '<=', v.value - half),
-      _ => (hiIn ? '<=' : '<', v.value + half),
+      '>' => (hiIn ? '>' : '>=', v.value + above),
+      '>=' => (loIn ? '>=' : '>', v.value - below),
+      '<' => (loIn ? '<' : '<=', v.value - below),
+      _ => (hiIn ? '<=' : '<', v.value + above),
     };
     final c = read();
     params.add(bound);

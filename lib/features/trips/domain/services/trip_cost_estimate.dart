@@ -1,0 +1,41 @@
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/domain/services/dive_package_optimizer.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+
+/// The planned lines an estimate adds to a trip (issue #5286): one per
+/// price in the dive [mix], then one per extra price with its quantity.
+/// Each line copies its price's amount and currency and names the price it
+/// came from, so a later change to the price list leaves it as it was.
+/// [nameOf] gives a line its description, [newId] its id.
+List<TripCost> plannedLinesFor({
+  required String tripId,
+  required String diverId,
+  required String centerId,
+  required DiveMix? mix,
+  required Map<DiveCenterPrice, double> extras,
+  required String Function(DiveCenterPrice price) nameOf,
+  required DateTime now,
+  required String Function(DiveCenterPrice price) newId,
+}) {
+  TripCost line(DiveCenterPrice price, double quantity) => TripCost(
+    id: newId(price),
+    tripId: tripId,
+    diverId: diverId,
+    diveCenterId: centerId,
+    sourcePriceId: price.id,
+    kind: price.kind,
+    description: nameOf(price),
+    quantity: quantity,
+    unitAmount: price.amount,
+    currency: price.currency,
+    status: TripCostStatus.planned,
+    createdAt: now,
+    updatedAt: now,
+  );
+  return [
+    for (final item in mix?.items ?? const <DiveMixItem>[])
+      line(item.price, item.count.toDouble()),
+    for (final MapEntry(key: price, value: quantity) in extras.entries)
+      if (quantity > 0) line(price, quantity),
+  ];
+}

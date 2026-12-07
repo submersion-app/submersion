@@ -77,6 +77,7 @@ Future<void> _pump(
         diveTypeLabelResolver: (id) => id,
         diveTypeShortLabelResolver: (id) => id,
         diveTypeListVisibilityPredicate: (_) => false,
+        diveTypeIdOrder: (ids) => ids.toList(),
         onTap: () {},
       ),
     ),

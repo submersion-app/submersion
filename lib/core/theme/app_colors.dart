@@ -18,6 +18,11 @@ class AppColors {
   static const Color error = Color(0xFFEF4444);
   static const Color info = Color(0xFF3B82F6);
 
+  /// The plate a certification agency logo sits on (issue #5349). White in
+  /// every theme on purpose: the bundled logos are full-colour marks made
+  /// for white, so a theme surface or the agency gradient would hide them.
+  static const Color logoPlate = Color(0xFFFFFFFF);
+
   // Dive-specific colors
   static const Color depthBlue = Color(0xFF0077B6);
   static const Color temperatureCold = Color(0xFF60A5FA);
@@ -35,6 +40,15 @@ class AppColors {
   static const Color chartTemperature = Color(0xFFF59E0B);
   static const Color chartPressure = Color(0xFF22C55E);
   static const Color chartHeartRate = Color(0xFFEF4444);
+
+  // Debug log viewer category tags
+  static const Color logCategoryApp = Color(0xFF607D8B);
+  static const Color logCategoryBluetooth = Color(0xFF3F51B5);
+  static const Color logCategorySerial = Color(0xFF009688);
+  static const Color logCategoryLibdc = Color(0xFF673AB7);
+  static const Color logCategoryDatabase = Color(0xFF4CAF50);
+  static const Color logCategoryMedia = Color(0xFF00BCD4);
+  static const Color logCategoryBackup = Color(0xFF795548);
 
   // Surface/background
   static const Color surfaceLight = Color(0xFFF8FAFC);

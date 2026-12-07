@@ -459,7 +459,8 @@
       "choices": [
         "wrist",
         "console",
-        "hud"
+        "hud",
+        "naked"
       ]
     },
     "buoyancy_kg": {

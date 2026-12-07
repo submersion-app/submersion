@@ -361,10 +361,7 @@ extension _CourseDetailSections on _CourseDetailContent {
       // photo keeps its last frame while new bytes decode.
       key: ValueKey(cert.id),
       contentPadding: EdgeInsets.zero,
-      leading: CourseCertificationThumbnail(
-        certification: cert,
-        agencyName: agency,
-      ),
+      leading: CourseCertificationThumbnail(certification: cert),
       // Not cert.name: a certification with no custom title stores an empty
       // name and is titled by its level (#3436).
       title: Text(

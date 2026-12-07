@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -34,6 +36,12 @@ class DivePlan extends Equatable {
   final String name;
   final String notes;
   final String? siteId;
+
+  /// The diver who first saved the plan, or null for one saved before plans
+  /// had an owner (issue #4074). The saved plans list shows a diver their
+  /// own plans and the unowned ones. A later save keeps the stored owner,
+  /// whatever this holds; see `DivePlanRepository.savePlan`.
+  final String? diverId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -224,6 +232,14 @@ class DivePlan extends Equatable {
   /// not its day's. An engine input only.
   final double startOtuEarlierDays;
 
+  /// ESOT (DMAC 35) this dive starts with: the chain's dose, already
+  /// recovered over the surface interval (#5254). An engine input only.
+  final EsotDose startEsot;
+
+  /// The run of diving days this dive joins, read for its day; null for a
+  /// dive with no history, which is day one of a run. An engine input only.
+  final EsotRun? startEsotRun;
+
   // CCR config (Phase 4 UI; persisted now)
   final double? setpointLow;
   final double? setpointHigh;
@@ -283,6 +299,7 @@ class DivePlan extends Equatable {
     required this.name,
     this.notes = '',
     this.siteId,
+    this.diverId,
     required this.createdAt,
     required this.updatedAt,
     this.mode = PlanMode.oc,
@@ -329,6 +346,8 @@ class DivePlan extends Equatable {
     this.startOtuRunDays = 1,
     this.startOtuRunPrior = 0,
     this.startOtuEarlierDays = 0,
+    this.startEsot = EsotDose.zero,
+    this.startEsotRun,
     this.setpointLow,
     this.setpointHigh,
     this.setpointSwitchDepth,
@@ -403,6 +422,8 @@ class DivePlan extends Equatable {
     String? notes,
     String? siteId,
     bool clearSiteId = false,
+    String? diverId,
+    bool clearDiverId = false,
     DateTime? createdAt,
     DateTime? updatedAt,
     PlanMode? mode,
@@ -482,6 +503,9 @@ class DivePlan extends Equatable {
     int? startOtuRunDays,
     double? startOtuRunPrior,
     double? startOtuEarlierDays,
+    EsotDose? startEsot,
+    EsotRun? startEsotRun,
+    bool clearStartEsotRun = false,
     double? setpointLow,
     bool clearSetpointLow = false,
     double? setpointHigh,
@@ -518,6 +542,7 @@ class DivePlan extends Equatable {
       name: name ?? this.name,
       notes: notes ?? this.notes,
       siteId: clearSiteId ? null : (siteId ?? this.siteId),
+      diverId: clearDiverId ? null : (diverId ?? this.diverId),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       mode: mode ?? this.mode,
@@ -604,6 +629,10 @@ class DivePlan extends Equatable {
       startOtuRunDays: startOtuRunDays ?? this.startOtuRunDays,
       startOtuRunPrior: startOtuRunPrior ?? this.startOtuRunPrior,
       startOtuEarlierDays: startOtuEarlierDays ?? this.startOtuEarlierDays,
+      startEsot: startEsot ?? this.startEsot,
+      startEsotRun: clearStartEsotRun
+          ? null
+          : (startEsotRun ?? this.startEsotRun),
       setpointLow: clearSetpointLow ? null : (setpointLow ?? this.setpointLow),
       setpointHigh: clearSetpointHigh
           ? null
@@ -649,6 +678,7 @@ class DivePlan extends Equatable {
     name,
     notes,
     siteId,
+    diverId,
     createdAt,
     updatedAt,
     mode,
@@ -696,6 +726,8 @@ class DivePlan extends Equatable {
     startOtuRunDays,
     startOtuRunPrior,
     startOtuEarlierDays,
+    startEsot,
+    startEsotRun,
     setpointLow,
     setpointHigh,
     setpointSwitchDepth,

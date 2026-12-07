@@ -67,6 +67,27 @@ void main() {
       scalar: uuidA,
       junction: [uuidA, uuidB, 'buddy'],
     ),
+    // Issue #5361: Other Diver ranks first and drops Buddy beside it.
+    (
+      name: 'other diver primary beside instructor',
+      scalar: 'otherDiver',
+      junction: ['otherDiver', 'instructor'],
+    ),
+    (
+      name: 'stale junction: other diver outranks instructor',
+      scalar: 'instructor',
+      junction: ['instructor', 'otherDiver'],
+    ),
+    (
+      name: 'buddy dropped beside other diver',
+      scalar: 'otherDiver',
+      junction: ['otherDiver', 'buddy'],
+    ),
+    (
+      name: 'stale junction: buddy scalar beside other diver',
+      scalar: 'buddy',
+      junction: ['buddy', 'otherDiver'],
+    ),
     // Duplicate rows cannot exist: idx_dive_diver_roles_dive_role_unique.
     (
       name: 'blank junction row ignored',

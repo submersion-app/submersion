@@ -5,11 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/media_location.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
@@ -130,6 +133,11 @@ final clearLeftoverSpeciesDownloadProvider = Provider<Future<void> Function()>(
 /// reading uses ([readsStoreRendition]), or a network video played before.
 final mediaCachedHereProvider = Provider<Future<bool> Function(MediaItem)>(
   (ref) => (item) async {
+    // An offline copy kept here (issue #5443) reads without a download.
+    if (await ref.read(keptCopiesLookupProvider).find(item, thumbnail: false)
+        is FileData) {
+      return true;
+    }
     final hash = item.contentHash;
     if (hash != null && hash.isNotEmpty) {
       final cache = (await ref.read(mediaStoreRuntimeProvider.future))?.cache;
@@ -161,8 +169,15 @@ final diveSpeciesRunProvider =
     ) {
       final service = ref.watch(mediaIdentificationServiceProvider);
       final run = DiveSpeciesRun(
-        mediaForDive: (diveId) =>
-            ref.read(mediaRepositoryProvider).getMediaForDive(diveId),
+        // A missing file is not looked at: its photo, listed again under a
+        // new row, is (issue #5404). The dive page still shows it.
+        mediaForDive: (diveId) async => [
+          for (final m
+              in await ref
+                  .read(mediaRepositoryProvider)
+                  .getMediaForDive(diveId))
+            if (!m.isOrphaned) m,
+        ],
         // Asked after every item: read lean, not the whole dive.
         diveLocation: ref.read(divePlaceRepositoryProvider).placeOf,
         request: (item, location) => service.requestFromRun(
@@ -216,7 +231,16 @@ final diveSpeciesRunProvider =
       );
       final lifecycle = RunLifecycle(run);
       WidgetsBinding.instance.addObserver(lifecycle);
-      ref.onDispose(() => WidgetsBinding.instance.removeObserver(lifecycle));
+      // Auto sync waits while any dive's run is going (issue #5406).
+      final hold = AutoSyncHoldSwitch(ref.read(autoSyncHoldsProvider));
+      final removeListener = run.addListener(
+        (runs) => hold.set(runs.values.any((r) => r.holdsAutoSync)),
+      );
+      ref.onDispose(() {
+        WidgetsBinding.instance.removeObserver(lifecycle);
+        removeListener();
+        hold.dispose();
+      });
       return run;
     });
 

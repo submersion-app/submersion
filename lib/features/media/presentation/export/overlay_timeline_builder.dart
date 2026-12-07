@@ -13,6 +13,7 @@ import 'package:submersion/features/media/domain/overlay_export/layer_availabili
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
 import 'package:submersion/features/media/presentation/export/overlay_sprite_renderer.dart';
+import 'package:submersion/features/media/presentation/export/label_fade_slices.dart';
 import 'package:submersion/features/media/presentation/export/species_label_runs.dart';
 import 'package:submersion/features/media/presentation/widgets/mini_dive_profile_overlay.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/species_id/domain/services/track_labels.dart
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 
 /// What one item's export can draw (issue #5143), gathered from its dive
 /// and its identifications. A layer with nothing behind it is null or
@@ -34,6 +36,7 @@ class OverlaySources {
     this.species = const [],
     this.unconfirmedSpeciesIds = const {},
     this.speciesNames = const {},
+    this.packNames = PackNames.empty,
     required this.units,
     this.diveReason,
     this.speciesReason,
@@ -57,6 +60,9 @@ class OverlaySources {
 
   /// The diver's tagged species' names, by id, as the viewer shows them.
   final Map<String, String> speciesNames;
+
+  /// The pack's names for suggestions, in the app's language (issue #5448).
+  final PackNames packNames;
 
   final UnitFormatterSettings units;
 
@@ -193,29 +199,49 @@ Future<OverlayBuild> buildOverlayTimeline(
 
   // Species: a line, a dot and a pill for each named animal.
   if (labelRuns.isNotEmpty) {
+    // Each picture is drawn once a strength it is shown at: in full, and
+    // at each step a name fades through (issue #5375).
+    final drawn = <String, (OverlaySprite, Size)>{};
+    Future<(OverlaySprite, Size)> drawAt(
+      String key,
+      int level,
+      Widget widget,
+      Size room,
+    ) async => drawn['$key@$level'] ??= await draw(
+      level >= exportFadeLevels
+          ? widget
+          : Opacity(opacity: level / exportFadeLevels, child: widget),
+      room,
+    );
     // Drawn with room for the shadows the viewer draws under them, which
     // would otherwise be cut off at the widget's edge.
-    final line = await draw(
+    Future<(OverlaySprite, Size)> line(int level) => drawAt(
+      'line',
+      level,
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: shadowRoom),
         child: TrackLine(),
       ),
       const Size(1.5 + 2 * shadowRoom, 40),
     );
-    final dot = await draw(
+    Future<(OverlaySprite, Size)> dot(int level) => drawAt(
+      'dot',
+      level,
       const Padding(padding: EdgeInsets.all(shadowRoom), child: TrackDot()),
       room,
     );
-    final pills = <String, (OverlaySprite, Size)>{};
     for (final run in labelRuns) {
       final label = run.label;
-      final name = exportPillName(l10n, label, sources.speciesNames);
-      final key = '${label.kind.name}:$name';
-      final pill = pills[key] ??= await draw(
-        TrackPill(name: name, kind: label.kind),
-        room,
+      final name = exportPillName(
+        l10n,
+        label,
+        sources.speciesNames,
+        sources.packNames,
       );
-      final pillSize = pill.$2 * scale;
+      final key = 'pill:${label.kind.name}:$name';
+      Future<(OverlaySprite, Size)> pill(int level) =>
+          drawAt(key, level, TrackPill(name: name, kind: label.kind), room);
+      final pillSize = (await pill(exportFadeLevels)).$2 * scale;
       final dotSize = (TrackDot.size + 2 * shadowRoom) * scale;
       final lineKeys = <OverlayKeyframe>[];
       final dotKeys = <OverlayKeyframe>[];
@@ -252,19 +278,28 @@ Future<OverlayBuild> buildOverlayTimeline(
         );
         pillKeys.add(OverlayKeyframe(k.ms, rectOf(pillRect)));
       }
-      for (final (sprite, keys) in [
-        (line.$1, lineKeys),
-        (dot.$1, dotKeys),
-        (pill.$1, pillKeys),
-      ]) {
-        placements.add(
-          OverlayPlacement(
-            spriteId: sprite.id,
-            startMs: run.startMs,
-            endMs: run.endMs,
-            keys: keys,
-          ),
-        );
+      // In full through the run, and a step at a time where it fades in
+      // or out at its stretch's ends.
+      for (final slice in labelFadeSlices(
+        startMs: run.startMs,
+        endMs: run.endMs,
+        stretchStartMs: run.stretchStartMs,
+        stretchEndMs: run.stretchEndMs,
+      )) {
+        for (final (sprite, keys) in [
+          ((await line(slice.level)).$1, lineKeys),
+          ((await dot(slice.level)).$1, dotKeys),
+          ((await pill(slice.level)).$1, pillKeys),
+        ]) {
+          placements.add(
+            OverlayPlacement(
+              spriteId: sprite.id,
+              startMs: slice.startMs,
+              endMs: slice.endMs,
+              keys: keys,
+            ),
+          );
+        }
       }
       step();
     }
@@ -354,6 +389,7 @@ String exportPillName(
   AppLocalizations l10n,
   TrackLabel label,
   Map<String, String> speciesNames,
+  PackNames packNames,
 ) {
   final tagged = label.kind == TrackLabelKind.accepted
       ? speciesNames[label.speciesId]
@@ -362,7 +398,7 @@ String exportPillName(
   final candidate = label.candidate;
   return candidate == null
       ? ''
-      : candidateDisplayName(l10n, candidate.candidate);
+      : candidateDisplayName(l10n, candidate.candidate, packNames);
 }
 
 /// [r] moved in, as the viewer's pill layout does, to stay inside [frame].

@@ -142,6 +142,23 @@ One computer can reach Submersion in several ways: over Bluetooth or USB, from a
 
 Shearwater serial numbers show in the 8-character form the computer itself shows (for example `A1B2C3D4`). A download used to store them as a long decimal number, which is why a Shearwater Cloud import and a Bluetooth download could create two entries for one Perdix. Existing entries are converted when you open this version.
 
+### Sidemount on a computer without a sidemount mode
+
+Some air-integrated computers, such as the Scubapro Galileo G2 HUD, have no sidemount mode. Sidemount divers using one often give the two transmitters two different gases, for example Air on transmitter 1 and EAN22 on transmitter 2, and switch gas on the computer each time they change cylinders. The computer then follows the cylinder they are breathing from, but the dive arrives in Submersion as two back-gas cylinders, the second one on a gas that was never in it.
+
+Turn on **Sidemount with a stand-in gas** on the computer's page to fix this:
+
+- **Real gas is on** says which transmitter's gas is the one you breathed: **Transmitter 1** (the default) or **Transmitter 2**.
+- **Transmitter 1 is** says which side that cylinder was on: **Left** (the default) or **Right**.
+
+From then on, every download and re-parse from that computer fixes a dive that has exactly two open-circuit cylinders with transmitter readings from it, whose mixes are within 3 percentage points of each other in oxygen and in helium. A gas set up on the computer but never read by a transmitter does not count. The stand-in cylinder takes the real gas, and the two become **Sidemount Left** and **Sidemount Right**. Pressures and the gas switches you made on the computer stay as they were, and now read as cylinder changes on one gas, so decompression, oxygen exposure, SAC per cylinder and statistics all use the gas you breathed. A dive with a real deco gas (Air and EAN50, say) or only one cylinder is left as the computer logged it, and so is any gas or role you set by hand. A download that fills in a planned dive also keeps the computer's gases; re-parse that dive, or use **Make sidemount pair**.
+
+When you save the setting, Submersion offers to fix the dives already downloaded from that computer, and **Apply to past dives** under the setting offers it again later. The fix is one entry in the [change log](change-log.md), so you can undo it there.
+
+For a single dive from anywhere, such as a file import, open the dive's **Cylinders** card and tap **Make sidemount pair**. It appears when two of the dive's cylinders have close mixes, and asks which one holds the real gas and which is on the left.
+
+Turning the setting off changes nothing at once: new downloads keep the computer's gases again, and a dive the setting fixed goes back to the computer's version the next time you re-parse it. A dive you fixed with **Make sidemount pair** keeps your change.
+
 ## Using more than one computer
 
 Many divers wear two computers for redundancy, or switch between a primary and a backup. Submersion handles this in two ways.

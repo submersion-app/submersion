@@ -82,6 +82,16 @@ class Dives extends Table {
   TextColumn get currentDirection => text().nullable()();
   TextColumn get currentStrength => text().nullable()();
   RealColumn get swellHeight => real().nullable()(); // meters
+
+  /// v425: low end of a swell range in meters, inclusive (issue #5197).
+  /// Written when the diver picks a band instead of a height; null with
+  /// [swellMaxMeters] set means "under that". Never set together with
+  /// [swellHeight]: the repository writes one shape or the other.
+  RealColumn get swellMinMeters => real().nullable()();
+
+  /// v425: high end of a swell range in meters, exclusive. Null with
+  /// [swellMinMeters] set means "that or more".
+  RealColumn get swellMaxMeters => real().nullable()();
   TextColumn get entryMethod => text().nullable()();
   TextColumn get exitMethod => text().nullable()();
   // The dive's own water type; null reads dive_sites.water_type
@@ -143,6 +153,12 @@ class Dives extends Table {
   // computer, positive for one behind; 0 places media unshifted.
   IntColumn get mediaTimeOffsetSeconds =>
       integer().withDefault(const Constant(0))();
+  // v414: what the diver paid for this dive on its own (issue #5286), in
+  // costCurrency; null when not recorded. A trip's packages and fills are
+  // trip_costs and trip_cylinder_events, not this.
+  RealColumn get cost => real().nullable()();
+  // v414: ISO 4217 code of cost; null means the diver's default currency.
+  TextColumn get costCurrency => text().nullable()();
   // Dive mode for CCR/SCR (v1.5)
   TextColumn get diveMode =>
       text().withDefault(const Constant('oc'))(); // oc, ccr, scr
@@ -252,6 +268,11 @@ class Dives extends Table {
   /// dive-computer GPS). Null = never dismissed. Synced with the row.
   IntColumn get siteSuggestionDismissedAt => integer().nullable()();
 
+  /// The photo the diver chose to stand for this dive (issue #2023):
+  /// a soft reference to a media row, no foreign key. A reader treats an id
+  /// that no longer names a qualifying photo as no cover.
+  TextColumn get coverMediaId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -300,6 +321,12 @@ class DiveTanks extends Table {
   /// tank_pressure_series row, whose end was read off the gauge. Null when
   /// none was entered.
   IntColumn get surfaceBreathingDuration => integer().nullable()();
+
+  /// v418: the cylinder values the diver set by hand, kept on re-parse
+  /// (issue #5057, the dive-level marks of v382 for cylinders). A JSON list
+  /// of CylinderHandSetField keys, written by the dive page's Save; null
+  /// when none is marked.
+  TextColumn get handSetFields => text().nullable()();
   TextColumn get tankMaterial =>
       text().nullable()(); // aluminum, steel, carbonFiber
   TextColumn get tankName =>

@@ -161,8 +161,27 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
   double? _visibilityMetersInput(UnitFormatter units) =>
       parseVisibilityInput(_visibilityController.text, units);
 
-  VisibilityScale get _visibilityScale =>
-      ref.read(settingsProvider).visibilityScale;
+  /// The one scale every selected dive reads on once this edit is written,
+  /// or null when they read on different ones (issue #5212).
+  VisibilityScale? _bulkVisibilityScaleOf(VisibilityScales scales) =>
+      bulkVisibilityScale(
+        scales,
+        switch (_selectionWaterTypes) {
+          final loaded? => widget.diveIds.map(
+            (id) => loaded[id] ?? (own: null, site: null),
+          ),
+          null => null,
+        },
+        setsSite: _bulkEnabled.contains(BulkField.site),
+        site: _selectedSite,
+        setsWaterType: _bulkEnabled.contains(BulkField.waterType),
+        waterType: _waterType,
+      );
+
+  /// A band picked in Range, which the save resolves on each dive's own
+  /// scale rather than writing one range to every dive (issue #5212).
+  VisibilityBand? get _pickedVisibilityBand =>
+      _visibilityMode == VisibilityInputMode.range ? _visibilityBand : null;
 
   /// Remembers the mode [saved] was entered in for the next new dive. A
   /// convenience after a save that already succeeded, so a failure is
@@ -188,7 +207,13 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
     UnitFormatter units, {
     String? Function(String?)? validator,
   }) {
-    final scale = ref.watch(settingsProvider.select((s) => s.visibilityScale));
+    final scales = ref.watch(
+      settingsProvider.select((s) => s.visibilityScales),
+    );
+    final shared = _bulkVisibilityScaleOf(scales);
+    // Mixed scales: the band still means the same thing on every dive,
+    // only its metres differ, so the chip stays picked.
+    final scale = shared ?? scales.salt;
     final band = effectiveVisibilityBand(
       band: _visibilityBand,
       rangeTouched: _rangeTouched,
@@ -213,17 +238,85 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
         });
         _markDirty();
       },
-      caption: visibilityEntryCaption(
-        mode: _visibilityMode,
-        preciseMeters: _visibilityMetersInput(units),
-        band: band,
-        preciseTouched: _preciseTouched,
-        rangeTouched: _rangeTouched,
-        original: StoredVisibility.none,
-        scale: scale,
-        l10n: context.l10n,
-        units: units,
-      ),
+      caption: shared == null
+          // Different scales: a band has no one range to show, and a typed
+          // distance no one band, so only a picked band is named.
+          ? (_visibilityMode == VisibilityInputMode.range && band != null
+                ? visibilityBandName(band, context.l10n)
+                : null)
+          : visibilityEntryCaption(
+              mode: _visibilityMode,
+              preciseMeters: _visibilityMetersInput(units),
+              band: band,
+              preciseTouched: _preciseTouched,
+              rangeTouched: _rangeTouched,
+              original: StoredVisibility.none,
+              scale: shared,
+              l10n: context.l10n,
+              units: units,
+            ),
+    );
+  }
+
+  /// The bulk swell (issue #5197): the active mode's value, a typed height
+  /// or a picked band's range.
+  StoredSwell _bulkSwell(UnitFormatter units) => switch (_swellMode) {
+    SwellInputMode.precise => StoredSwell(
+      meters: _savedNumber(_swellHeightController).map(units.depthToMeters),
+    ),
+    SwellInputMode.range => StoredSwell(range: _swellBand?.range),
+  };
+
+  /// As [_rememberVisibilityMode], for swell.
+  void _rememberSwellMode(StoredSwell saved) {
+    final mode = saved.modeToRemember;
+    if (mode == null) return;
+    unawaited(
+      ref
+          .read(swellInputModeProvider.notifier)
+          .remember(mode)
+          .catchError(
+            (Object e) => _BulkDiveEditPageState._log.warning(
+              'Could not remember the swell mode: $e',
+            ),
+          ),
+    );
+  }
+
+  /// The Range | Precise swell input (issue #5197).
+  Widget _swellInput(
+    UnitFormatter units, {
+    String? Function(String?)? validator,
+  }) {
+    final bulk = _bulkSwell(units);
+    return SwellInput(
+      mode: _swellMode,
+      onModeChanged: (m) {
+        _update(() => _swellMode = m);
+        _markDirty();
+      },
+      controller: _swellHeightController,
+      depthSymbol: units.depthSymbol,
+      inputValidator: validator ?? numberValidator(context),
+      onPreciseChanged: (_) => _update(() {}),
+      band: _swellBand,
+      onBandChanged: (b) {
+        _update(() => _swellBand = b);
+        _markDirty();
+      },
+      caption: switch (bulk) {
+        StoredSwell(:final meters?) => swellBandName(
+          swellBandForShown(meters, units.settings.depthUnit),
+          context.l10n,
+        ),
+        StoredSwell(:final range?) => formatSwellRange(
+          range,
+          context.l10n,
+          units,
+        ),
+        _ => null,
+      },
+      alwaysEditing: true,
     );
   }
 

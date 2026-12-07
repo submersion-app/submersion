@@ -56,6 +56,7 @@ class LogFilterState {
       LogCategory.libdc,
       LogCategory.database,
       LogCategory.media,
+      LogCategory.backup,
     },
     this.minimumSeverity = LogLevel.debug,
     this.searchQuery = '',

@@ -116,6 +116,32 @@ void main() {
     expect(result.runId, isNotNull);
   });
 
+  test(
+    'a swell condition matches a band pick by its whole range (#5197)',
+    () async {
+      await db.customStatement(
+        "UPDATE dives SET swell_min_meters = 0.5, swell_max_meters = 1.25 "
+        "WHERE id = 'd35'",
+      );
+      await db.customStatement(
+        "UPDATE dives SET swell_min_meters = 0.1, swell_max_meters = 0.5 "
+        "WHERE id = 'd20'",
+      );
+      await rule(
+        'Cold when the sea is up',
+        ConditionNode(
+          FieldPath(['swell']),
+          QueryOp.gte,
+          const NumberValue(0.5, null),
+        ),
+        tagCold,
+      );
+      await engine.run(request());
+      expect(await tagsOf('d35'), ['cold']);
+      expect(await tagsOf('d20'), isEmpty);
+    },
+  );
+
   test('swapping the order leaves the tag off', () async {
     final first = await rule('Cold when drysuit', gearDrysuit, tagCold);
     final second = await rule('Drysuit when deep', depthOver(30), addDrysuit);

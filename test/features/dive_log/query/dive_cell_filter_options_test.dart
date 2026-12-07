@@ -92,6 +92,58 @@ void main() {
     expect(o.first.valueLabel, metric.formatDepth(23.4167));
   });
 
+  // Issue #5214: a cell shown as 0.5m filtered on 0.5 to 1.5 m, taking in
+  // dives shown as 1.4m.
+  test('a visibility under 2 filters on the tenth its cell shows', () {
+    final o = options(
+      DiveField.visibility,
+      base.copyWith(visibilityMeters: 0.5),
+    );
+    expect(o.first.valueLabel, '0.5m');
+    final (lo, hi) = betweenOf(o.first.rule);
+    expect(lo, closeTo(0.45, 1e-9));
+    expect(hi, closeTo(0.55, 1e-9));
+  });
+
+  test('a visibility shown as 2 reaches down only to 1.95', () {
+    // 1.97 m is shown as 2m; 1.9 m as 1.9m, which the rule must leave out.
+    final o = options(
+      DiveField.visibility,
+      base.copyWith(visibilityMeters: 1.97),
+    );
+    expect(o.first.valueLabel, '2m');
+    final (lo, hi) = betweenOf(o.first.rule);
+    expect(lo, closeTo(1.95, 1e-9));
+    expect(hi, closeTo(2.5, 1e-9));
+  });
+
+  test('a visibility from 2 up keeps the whole step', () {
+    final o = options(
+      DiveField.visibility,
+      base.copyWith(visibilityMeters: 12.4),
+    );
+    final (lo, hi) = betweenOf(o.first.rule);
+    expect(lo, closeTo(11.5, 1e-9));
+    expect(hi, closeTo(12.5, 1e-9));
+  });
+
+  // Issue #5197: the swell column is filterable, so its cell offers the
+  // tenth it shows; a band pick, like a visibility range, offers nothing.
+  test('a swell height filters on the tenth its cell shows', () {
+    final o = options(DiveField.swellHeight, base.copyWith(swellHeight: 0.8));
+    expect(o.map((x) => x.kind), [
+      CellFilterKind.only,
+      CellFilterKind.atLeast,
+      CellFilterKind.atMost,
+    ]);
+    expect(o.first.valueLabel, '0.8m');
+    final (lo, hi) = betweenOf(o.first.rule);
+    expect(lo, closeTo(0.75, 1e-9));
+    expect(hi, closeTo(0.85, 1e-9));
+    final band = base.copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25);
+    expect(options(DiveField.swellHeight, band), isEmpty);
+  });
+
   test('imperial depth rounds in feet and still holds the clicked dive', () {
     final o = options(
       DiveField.maxDepth,

@@ -1,4 +1,5 @@
 import 'package:submersion/features/universal_import/data/services/divemate_values.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_cylinder_systems.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 
@@ -87,11 +88,6 @@ abstract final class DivingLogDiveFields {
       }
     }
 
-    final supply = int.tryParse(raw.supplyType ?? '');
-    // Dive Log also exports an unset supply type as code 5.
-    if (supply != null && supply != 0 && supply != 5) {
-      notes.add('Supply type (Dive Log): $supply');
-    }
     final gas = raw.gasDescription?.trim();
     if (gas != null && gas.isNotEmpty) {
       // A computer that names only Buhlmann (a Halcyon Symbios writes
@@ -122,6 +118,8 @@ abstract final class DivingLogDiveFields {
         notes.add('Gas / computer settings: $gas');
       }
     }
+    // After the computer settings, so a gauge-mode dive stays gauge.
+    notes.addAll(DivingLogCylinderSystems.apply(dive, raw));
     if (notes.isNotEmpty) {
       dive['notes'] = [
         if (dive['notes'] case final String previous when previous.isNotEmpty)

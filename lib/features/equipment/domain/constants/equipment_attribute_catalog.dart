@@ -120,6 +120,10 @@ abstract final class EquipmentAttrKeys {
   // Hose kind (issue #1805): LP regulator, HP gauge/transmitter, LPI inflator.
   static const hoseType = 'hose_type';
 
+  // Hose length in metres (issue #1804); the Equipment page sorts by it
+  // (issue #2149).
+  static const hoseLength = 'hose_length_m';
+
   // Cylinder specs (issue #1365): read by the transmitter registry editor.
   static const volumeL = 'volume_l';
   static const workingPressureBar = 'working_pressure_bar';
@@ -343,13 +347,25 @@ abstract final class EquipmentAttributeCatalog {
     dimension: AttributeDimension.thicknessMm,
   );
 
-  /// How a wrist-or-console device is carried. Shared by the dive computer,
-  /// the instrument family and the compass: one key, one set of translations,
-  /// no chance of the three drifting apart per locale.
+  /// How a wrist-or-console device is carried. Shared by the dive computer
+  /// and the compass; the instrument family uses [_instrumentMount], the same
+  /// key with `naked` added. One key, one set of translations, no chance of
+  /// the three drifting apart per locale.
   static const _mount = EquipmentAttributeDef(
     key: 'mount',
     kind: AttributeKind.choice,
     choiceKeys: ['wrist', 'console', 'hud'],
+  );
+
+  /// The instrument family's Mount: the shared choices plus `naked`, a gauge
+  /// run bare on its high-pressure hose with no boot or console (issue
+  /// #1808). A computer or a compass cannot be carried that way, so only
+  /// instruments offer it. Kept an in-order superset of [_mount], because a
+  /// lookup by key alone ([defFor]) resolves to this list.
+  static const _instrumentMount = EquipmentAttributeDef(
+    key: 'mount',
+    kind: AttributeKind.choice,
+    choiceKeys: ['wrist', 'console', 'hud', 'naked'],
   );
 
   /// How warm the garment is, in the four steps drysuit makers actually
@@ -620,7 +636,7 @@ abstract final class EquipmentAttributeCatalog {
       // Stored in metres, shown in cm or inches: hoses are sold as 22" or
       // 56 cm, never as 1.8 ft or 0.56 m (issue #1804).
       EquipmentAttributeDef(
-        key: 'hose_length_m',
+        key: EquipmentAttrKeys.hoseLength,
         kind: AttributeKind.number,
         dimension: AttributeDimension.shortLengthM,
       ),
@@ -756,7 +772,7 @@ abstract final class EquipmentAttributeCatalog {
         kind: AttributeKind.number,
         dimension: AttributeDimension.depthM,
       ),
-      _mount,
+      _instrumentMount,
     ],
     EquipmentType.compass: [
       EquipmentAttributeDef(
@@ -1076,6 +1092,10 @@ abstract final class EquipmentAttributeCatalog {
     for (final def in purchase) def.key: def,
     for (final def in appearance) def.key: def,
     for (final def in firmware) def.key: def,
+    // Three types offer Mount through two definitions; the key-only lookup
+    // must see every choice any type offers, not whichever type the loop
+    // met last.
+    _instrumentMount.key: _instrumentMount,
   };
 
   /// Definition for a curated key, or null for unknown/custom keys.

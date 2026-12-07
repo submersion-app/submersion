@@ -158,4 +158,20 @@ void main() {
   test('empty id list is a no-op', () async {
     await repo.reassignMediaToDive(const [], 'd2');
   });
+
+  test('a photo on a trip moved to a dive leaves the trip (#1746)', () async {
+    await insertDive('d1');
+    await db.customStatement(
+      'INSERT INTO trips (id, name, start_date, end_date, created_at, '
+      "updated_at) VALUES ('t1', 'Bonaire', 0, 1, 0, 0)",
+    );
+    final m = await repo.createMedia(item('m1').copyWith(tripId: 't1'));
+
+    await repo.reassignMediaToDive([m.id], 'd1');
+
+    final moved = await repo.getMediaById(m.id);
+    expect(moved!.diveId, 'd1');
+    // A photo is on a dive or on a trip itself, never both.
+    expect(moved.tripId, isNull);
+  });
 }

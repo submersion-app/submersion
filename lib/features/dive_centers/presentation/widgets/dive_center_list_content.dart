@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
@@ -13,7 +12,6 @@ import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/selection/selectable_list_scope.dart';
-import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/selection/selection_app_bar.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/selection/selection_state.dart';
@@ -30,6 +28,8 @@ import 'package:submersion/shared/widgets/master_detail/remembered_selection.dar
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/sort_bottom_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/domain/constants/dive_center_field.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
@@ -48,8 +48,9 @@ import 'package:submersion/features/query/presentation/widgets/query_filter_shee
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_list_count_provider.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
-import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
-import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_tile.dart';
+
+export 'package:submersion/features/dive_centers/presentation/widgets/dive_center_list_tile.dart';
 
 /// Content widget for the dive center list, used in master-detail layout.
 class DiveCenterListContent extends ConsumerStatefulWidget {
@@ -757,6 +758,10 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
               ListViewMode.compact => CompactDiveCenterListTile(
                 center: center,
                 diveCount: diveCount,
+                singleDivePrice: singleDivePriceLabel(
+                  ref.watch(singleDivePricesProvider).value?[center.id],
+                  ref.watch(defaultCurrencyProvider),
+                ),
                 isSelected: isSelected,
                 onTap: () => _handleRowTap(center),
                 isSelectionMode: _isSelectionMode,
@@ -862,148 +867,5 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
         ],
       ),
     );
-  }
-}
-
-/// List tile widget for a dive center
-class DiveCenterListTile extends ConsumerWidget {
-  final DiveCenter center;
-  final bool isSelected;
-  final VoidCallback? onTap;
-  final bool isSelectionMode;
-  final bool isChecked;
-  final ValueChanged<bool>? onCheckChanged;
-
-  const DiveCenterListTile({
-    super.key,
-    required this.center,
-    this.isSelected = false,
-    this.onTap,
-    this.isSelectionMode = false,
-    this.isChecked = false,
-    this.onCheckChanged,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final diveCountAsync = ref.watch(diveCenterDiveCountProvider(center.id));
-
-    final card = Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      color: isSelected
-          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
-          : null,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(kRecordCardDetailedPadding),
-          child: Row(
-            children: [
-              // Logo or store icon, which becomes the checkbox in selection
-              // mode.
-              SelectionLeading(
-                isSelectionMode: isSelectionMode,
-                isChecked: isChecked,
-                onChanged: onCheckChanged,
-                child: DiveCenterAvatar(
-                  logo: center.logo,
-                  radius: 24,
-                  shape: DiveCenterAvatarShape.roundedSquare,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DiveCenterNameWithTag(
-                      closed: center.isPermanentlyClosed,
-                      name: Text(
-                        center.name,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    if (center.fullLocationString != null) ...[
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            size: 16,
-                            color: theme.colorScheme.outline,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              center.fullLocationString!,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.outline,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    if (center.affiliations.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        center.affiliationsDisplay,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (center.rating != null)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.star,
-                          size: 16,
-                          color: Colors.amber.shade700,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          formatRatingForDisplay(center.rating!),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 4),
-                  diveCountAsync.when(
-                    data: (count) => Text(
-                      context.l10n.diveCenters_label_diveCount(count),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.outline,
-                      ),
-                    ),
-                    loading: () => const SizedBox(
-                      width: 12,
-                      height: 12,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    error: (e, s) => const SizedBox(),
-                  ),
-                ],
-              ),
-              RecordListChevron(color: theme.colorScheme.outline),
-            ],
-          ),
-        ),
-      ),
-    );
-    // A permanently closed center stays listed, greyed (#3379).
-    return greyIfClosed(closed: center.isPermanentlyClosed, child: card);
   }
 }

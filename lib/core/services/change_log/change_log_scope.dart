@@ -64,6 +64,10 @@ abstract final class ChangeLogLabels {
   static const removeDuplicateCylinders = 'remove_duplicate_cylinders';
   static const updatePlannedDives = 'update_planned_dives';
 
+  /// A computer's dives made sidemount pairs by its stand-in setting (issue
+  /// #5484).
+  static const sidemountStandIn = 'sidemount_stand_in';
+
   /// The media library's bulk actions (issue #4527).
   static const moveMedia = 'move_media';
   static const unlinkMedia = 'unlink_media';
@@ -167,14 +171,22 @@ abstract final class ChangeLogScope {
 
   /// A diver's bulk action: one operation of its own, or part of the scope
   /// already running, so that undoing an import through `bulkDeleteDives`
-  /// files under the undo.
+  /// files under the undo. A batch can pass [reopenId] to group several
+  /// short write transactions under one operation.
   static Future<T> bulk<T>(
     AppDatabase? db, {
     required String label,
+    String? reopenId,
     required Future<T> Function() body,
   }) {
     if (Zone.current[_scopeKey] != null) return body();
-    return run(db, source: ChangeLogSource.manual, label: label, body: body);
+    return run(
+      db,
+      source: ChangeLogSource.manual,
+      label: label,
+      reopenId: reopenId,
+      body: body,
+    );
   }
 
   /// A background job: one [ChangeLogSource.automatic] operation, or part of

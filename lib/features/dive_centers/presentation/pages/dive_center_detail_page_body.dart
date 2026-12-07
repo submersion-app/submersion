@@ -39,6 +39,28 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
               pencil: _pencil(DiveCenterCardId.header),
             ),
           ),
+          // Tags (issue #5286): left out while there are none and the page
+          // is locked.
+          if (isSittingOpen ||
+              (ref
+                          .watch(
+                            tagsForItemProvider((
+                              scope: TagScope.centers,
+                              itemId: stored.id,
+                            )),
+                          )
+                          .value ??
+                      const [])
+                  .isNotEmpty) ...[
+            const Divider(height: 32),
+            _framed(
+              DiveCenterCardId.tags,
+              DiveCenterTagsSection(
+                centerId: stored.id,
+                shown: maybeEditController?.session,
+              ),
+            ),
+          ],
           const Divider(height: 32),
           _framed(
             DiveCenterCardId.contact,
@@ -68,6 +90,23 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
               ),
             ),
           ],
+          // The center's own photos (issue #1744): left out while there are
+          // none and the page is locked; unlocked, the card is there to add
+          // them. A center not yet created has none to link.
+          if (!isCreating &&
+              (isSittingOpen ||
+                  (ref.watch(mediaForDiveCenterProvider(stored.id)).value ??
+                          const [])
+                      .isNotEmpty)) ...[
+            const Divider(height: Spacing.s32),
+            _framed(
+              DiveCenterCardId.photos,
+              DiveCenterPhotosSection(
+                center: center,
+                shown: maybeEditController?.session,
+              ),
+            ),
+          ],
           const Divider(height: 32),
           _framed(
             DiveCenterCardId.documents,
@@ -94,7 +133,24 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
               shown: maybeEditController?.session,
             ),
           ),
+          // Prices (issue #5286): left out while there are none and the
+          // page is locked; unlocked, the card is there to add them.
+          if (isSittingOpen ||
+              (ref.watch(diveCenterPricesProvider(stored.id)).value ?? const [])
+                  .isNotEmpty) ...[
+            const Divider(height: 32),
+            _framed(
+              DiveCenterCardId.prices,
+              PricesSection(
+                center: center,
+                shown: maybeEditController?.session,
+              ),
+            ),
+          ],
           const Divider(height: 32),
+          // Media from the dives logged with the center (issue #1744),
+          // decided from a count, so a center without any leaves no gap.
+          if (!isCreating) ..._mediaFromDives(stored.id),
           if (!isCreating) _calculated(_DivesSection(centerId: stored.id)),
           const SizedBox(height: 32),
         ],
@@ -117,5 +173,32 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
       unlockedActions: [_buildMoreMenu(context, center)],
       content: body,
     );
+  }
+
+  /// The Media from dives card (issue #1744) and the gap under it, or
+  /// nothing while the center's dives hold no media. Selected down to the
+  /// number, so a media write that reloads the count without changing it
+  /// does not rebuild the page.
+  List<Widget> _mediaFromDives(String centerId) {
+    final scope = DiveMediaScope.diveCenter(centerId);
+    final count = ref.watch(
+      mediaCountFromDivesProvider(scope).select((count) => count.value ?? 0),
+    );
+    if (count == 0) return const [];
+    return [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+        child: _calculated(
+          // Keyed by center: another center picked in the master list would
+          // otherwise inherit the card's Show all state.
+          DivePhotosCard(
+            key: ValueKey('divePhotos-$centerId'),
+            scope: scope,
+            count: count,
+          ),
+        ),
+      ),
+      const SizedBox(height: Spacing.s8),
+    ];
   }
 }

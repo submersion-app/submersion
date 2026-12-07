@@ -30,6 +30,7 @@ import 'package:submersion/features/trips/presentation/providers/trip_providers.
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_recorder_provider.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/sidemount_stand_in_providers.dart';
 
 /// Provider for the dive computer repository.
 final diveComputerRepositoryProvider = Provider<DiveComputerRepository>((ref) {
@@ -54,6 +55,9 @@ final diveImportServiceProvider = Provider<DiveImportService>((ref) {
     trimTankPressureAtSurfacingForImports: (diverId) =>
         loadTrimTankPressureAtSurfacingForDownloads(ref, diverId: diverId),
     tripForImports: ref.watch(importTripResolverProvider),
+    standInStoredFix: (computerId, diveId, setting) => ref
+        .read(sidemountStandInSweepProvider)
+        .applyToDive(computerId, diveId, setting),
   );
 });
 

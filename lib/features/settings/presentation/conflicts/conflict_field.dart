@@ -7,8 +7,16 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 enum FieldKind {
   depth,
 
-  /// Short horizontal metres in the depth unit (visibility, surface drift).
+  /// Short horizontal metres in the depth unit (surface drift).
   distance,
+
+  /// A dive's visibility in metres, in the depth unit with a decimal below 2
+  /// (issue #5214), so 0.5 m and 1 m never read alike.
+  visibility,
+
+  /// One end of a swell band pick in metres, in the depth unit as the chips
+  /// show it (issue #5197): 1.25 m stays 1.25 m rather than 1.3 m.
+  swellEdge,
 
   /// Metres that may run to kilometres (track totals), auto-scaled.
   geoDistance,
@@ -92,11 +100,16 @@ typedef ConflictEnumLabeler =
 /// What the conflict dialog knows about one column.
 @immutable
 class ConflictField {
-  const ConflictField(this.label, this.kind, {this.enumLabel});
+  const ConflictField(this.label, this.kind, {this.enumLabel, this.nullLabel});
 
   final String Function(AppLocalizations l10n) label;
   final FieldKind kind;
 
   /// Required for [FieldKind.enumValue], ignored otherwise.
   final ConflictEnumLabeler? enumLabel;
+
+  /// What a null value means, for a column whose null is a choice rather
+  /// than nothing set, such as a fresh water visibility scale that follows
+  /// the salt one (issue #5212). Null shows "Not set".
+  final String Function(AppLocalizations l10n)? nullLabel;
 }

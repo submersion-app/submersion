@@ -156,6 +156,7 @@ DiveComputer mergedDiveComputer(
         _isLater(candidate.lastDownload, best.lastDownload) ? candidate : best,
   );
   final fingerprint = _newestFingerprint(records);
+  final standIn = records.where((r) => r.sidemountStandIn).firstOrNull;
 
   return survivor.copyWith(
     manufacturer: _firstNonBlank([
@@ -193,6 +194,11 @@ DiveComputer mergedDiveComputer(
     autoDownloadDisabled:
         survivor.autoDownloadDisabled ||
         duplicates.any((d) => d.autoDownloadDisabled),
+    // The sidemount stand-in setting (issue #5484): on when any record has
+    // it, with the picks of the first record that has it on, survivor first.
+    sidemountStandIn: standIn != null,
+    standInRealSlot: standIn?.standInRealSlot ?? survivor.standInRealSlot,
+    standInLeftSlot: standIn?.standInLeftSlot ?? survivor.standInLeftSlot,
     notes: _mergedNotes(survivor.notes, duplicates.map((d) => d.notes)),
   );
 }

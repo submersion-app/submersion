@@ -670,10 +670,15 @@ void main() {
   });
 
   group('documents chip (issue #2613)', () {
-    Document doc(String id, DocumentType type, String title) => Document(
+    Document doc(
+      String id,
+      DocumentType type,
+      String title, {
+      DocumentOwner owner = const DocumentOwner.personal(),
+    }) => Document(
       id: id,
       diverId: 'd1',
-      owner: const DocumentOwner.personal(),
+      owner: owner,
       type: type,
       title: title,
       expiryDate: DateTime(2030),
@@ -689,6 +694,16 @@ void main() {
           daysSinceLastDive: null,
           attentionDocuments: docs,
         );
+
+    // A clearance filed under a buddy (an instructor's student): the
+    // diver's own clearances speak through the Medical light (#4994), so
+    // only someone else's reaches the documents chip.
+    Document buddyClearance() => doc(
+      'm1',
+      DocumentType.medicalClearance,
+      'Clearance',
+      owner: const DocumentOwner(DocumentOwnerKind.buddy, 'b1'),
+    );
 
     const due12 = DocumentExpiryStatus(DocumentExpiryKind.dueSoon, 12);
     const expired = DocumentExpiryStatus(DocumentExpiryKind.expired, -2);
@@ -717,7 +732,7 @@ void main() {
       final spy = await pumpStrip(
         tester,
         withDocs([
-          (doc('m1', DocumentType.medicalClearance, 'Clearance'), expired),
+          (buddyClearance(), expired),
           (doc('p1', DocumentType.permit, 'Marine park'), due12),
         ]),
       );
@@ -740,7 +755,7 @@ void main() {
       await pumpStrip(
         tester,
         withDocs([
-          (doc('m1', DocumentType.medicalClearance, 'Clearance'), expired),
+          (buddyClearance(), expired),
           (doc('p1', DocumentType.permit, 'Marine park'), due12),
         ]),
         settingsNotifier: await documentsHidden(),

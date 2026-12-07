@@ -219,4 +219,35 @@ void main() {
     expect(item.mediaType, MediaType.photo);
     expect(item.originalFilename, 'GX010246.JPG');
   });
+
+  group('keptPickAsGalleryRow (#5400)', () {
+    final pick = MediaItem(
+      id: ScratchSession.newId(),
+      mediaType: MediaType.video,
+      sourceType: MediaSourceType.localFile,
+      // file_picker's Android cache copy, which the OS may clear.
+      localPath: '/data/user/0/app.submersion/cache/file_picker/1733/VID_1.mp4',
+      filePath: '/data/user/0/app.submersion/cache/file_picker/1733/VID_1.mp4',
+      originalFilename: 'VID_1.mp4',
+      takenAt: DateTime.utc(2026, 12, 3),
+      createdAt: DateTime.utc(2026, 12, 3),
+      updatedAt: DateTime.utc(2026, 12, 3),
+    );
+
+    test('a pick from the photo library is kept as a gallery row', () {
+      final row = keptPickAsGalleryRow(pick, {pick.id: '42'});
+
+      expect(row, isNotNull);
+      expect(row!.sourceType, MediaSourceType.platformGallery);
+      expect(row.platformAssetId, '42');
+      expect(row.localPath, isNull);
+      expect(row.filePath, isEmpty);
+      expect(row.originalFilename, 'VID_1.mp4');
+    });
+
+    test('any other pick is linked by its file', () {
+      expect(keptPickAsGalleryRow(pick, const {}), isNull);
+      expect(keptPickAsGalleryRow(pick, {'other': '42'}), isNull);
+    });
+  });
 }

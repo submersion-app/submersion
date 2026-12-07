@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
-import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 
 /// Summary widget shown when no certification is selected.
 class CertificationSummaryWidget extends ConsumerWidget {
@@ -211,27 +212,12 @@ class CertificationSummaryWidget extends ConsumerWidget {
           child: Column(
             children: previewCerts.map((cert) {
               return ListTile(
-                leading: Container(
+                leading: AgencyLogoTile(
+                  agency: context.certificationCatalog.agency(cert.agency),
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Center(
-                    child: Text(
-                      _abbreviateAgency(
-                        context.certificationCatalog
-                            .agency(cert.agency)
-                            .localizedName(context.l10n),
-                      ),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
+                  radius: Radii.r8,
+                  badgeFontSize: 10,
                 ),
                 title: Text(
                   certificationTitleL10n(
@@ -289,13 +275,5 @@ class CertificationSummaryWidget extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  /// Safely abbreviate agency name to at most 4 characters
-  String _abbreviateAgency(String displayName) {
-    if (displayName.length <= 4) {
-      return displayName;
-    }
-    return displayName.substring(0, 4);
   }
 }

@@ -17,6 +17,7 @@ import 'package:submersion/features/species_id/data/engines/onnx/frame_reader.da
 import 'package:submersion/features/species_id/data/engines/onnx/hardware_engines.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_worker.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/pixels.dart';
+import 'package:submersion/features/species_id/data/services/species_item_timing.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
@@ -211,9 +212,17 @@ class OnnxVisionEngine
       if (_loaded == null) {
         throw const VisionEngineException(VisionEngineException.notLoaded);
       }
+      SpeciesItemTiming.current?.step('queueEngine');
       final encoded = bytes ?? await _readPhoto(path!);
+      SpeciesItemTiming.current?.step('read');
       final image = await _decode(encoded);
+      SpeciesItemTiming.current?.step('decode(${image.width}x${image.height})');
       final result = await _ran((await _workerHandle()).analyze(image));
+      final embedTotal = result.embedMs.fold<double>(0, (a, b) => a + b);
+      SpeciesItemTiming.current?.step(
+        'worker[detect=${result.detectMs.round()} '
+        'embed=${embedTotal.round()}x${result.embedMs.length}]',
+      );
       return result.analysis;
     });
   }

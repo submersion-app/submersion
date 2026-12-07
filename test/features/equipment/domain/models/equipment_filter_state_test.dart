@@ -3,6 +3,13 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
 
+/// A state with [severity] chosen, and the window the withinDays choice
+/// carries.
+EquipmentFilterState _due(ServiceDueFilter severity) => EquipmentFilterState(
+  serviceDue: severity,
+  serviceDueWithinDays: severity == ServiceDueFilter.withinDays ? 14 : null,
+);
+
 void main() {
   group('EquipmentFilterState', () {
     test('the default state narrows nothing', () {
@@ -20,11 +27,7 @@ void main() {
         isTrue,
       );
       for (final severity in ServiceDueFilter.values) {
-        expect(
-          EquipmentFilterState(serviceDue: severity).hasActiveFilters,
-          isTrue,
-          reason: severity.name,
-        );
+        expect(_due(severity).hasActiveFilters, isTrue, reason: severity.name);
       }
       expect(
         const EquipmentFilterState(type: EquipmentType.bcd).hasActiveFilters,
@@ -44,6 +47,9 @@ void main() {
           () => EquipmentFilterState(
             status: EquipmentStatus.retired,
             serviceDue: severity,
+            serviceDueWithinDays: severity == ServiceDueFilter.withinDays
+                ? 14
+                : null,
           ),
           throwsA(isA<AssertionError>()),
           reason: severity.name,
@@ -56,11 +62,7 @@ void main() {
       // severity has to be recognised as one -- otherwise the list would
       // read the default view while the filter chip claimed otherwise.
       for (final severity in ServiceDueFilter.values) {
-        expect(
-          EquipmentFilterState(serviceDue: severity).hasStatusFilter,
-          isTrue,
-          reason: severity.name,
-        );
+        expect(_due(severity).hasStatusFilter, isTrue, reason: severity.name);
       }
     });
 
@@ -92,6 +94,82 @@ void main() {
         const EquipmentFilterState(serviceDue: ServiceDueFilter.overdue),
         isNot(const EquipmentFilterState(serviceDue: ServiceDueFilter.dueSoon)),
       );
+    });
+
+    group('service due within N days (#1713)', () {
+      const within = EquipmentFilterState(
+        serviceDue: ServiceDueFilter.withinDays,
+        serviceDueWithinDays: 14,
+      );
+
+      test('withinDays keeps its window through copyWith of another axis', () {
+        final next = within.copyWith(
+          type: EquipmentType.bcd,
+          tagIds: {'t1'},
+          owner: EquipmentOwnerFilter.mine,
+        );
+        expect(next.serviceDue, ServiceDueFilter.withinDays);
+        expect(next.serviceDueWithinDays, 14);
+        expect(
+          within.copyWith(serviceDueWithinDays: 45).serviceDueWithinDays,
+          45,
+        );
+      });
+
+      test(
+        'choosing all statuses, another severity or clearing drops the window',
+        () {
+          for (final next in [
+            within.copyWith(allStatuses: true),
+            within.copyWith(serviceDue: ServiceDueFilter.overdue),
+            within.copyWith(clearStatus: true),
+          ]) {
+            expect(next.serviceDueWithinDays, isNull, reason: '$next');
+            expect(next.serviceDue, isNot(ServiceDueFilter.withinDays));
+          }
+        },
+      );
+
+      test('equality and hash include the window', () {
+        const other = EquipmentFilterState(
+          serviceDue: ServiceDueFilter.withinDays,
+          serviceDueWithinDays: 30,
+        );
+        expect(within, isNot(other));
+        expect(
+          within,
+          const EquipmentFilterState(
+            serviceDue: ServiceDueFilter.withinDays,
+            serviceDueWithinDays: 14,
+          ),
+        );
+        expect(
+          within.hashCode,
+          const EquipmentFilterState(
+            serviceDue: ServiceDueFilter.withinDays,
+            serviceDueWithinDays: 14,
+          ).hashCode,
+        );
+        expect(within.toString(), contains('serviceDueWithinDays: 14'));
+        expect(within.hasStatusFilter, isTrue);
+      });
+
+      test('statusAxisOnly keeps the window and drops the other axes', () {
+        final full = within.copyWith(
+          type: EquipmentType.bcd,
+          tagIds: {'t1'},
+          owner: EquipmentOwnerFilter.mine,
+        );
+        expect(full.statusAxisOnly, within);
+        const retired = EquipmentFilterState(
+          status: EquipmentStatus.retired,
+          type: EquipmentType.bcd,
+        );
+        expect(
+          retired.statusAxisOnly,
+          const EquipmentFilterState(status: EquipmentStatus.retired),
+        );
+      });
     });
 
     test('clearStatus resets both halves of the status axis', () {

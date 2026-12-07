@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart' show AppDatabase;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_library_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_info_tags_section.dart';
@@ -32,8 +34,10 @@ void main() {
     updatedAt: DateTime(2026, 3, 12),
   );
 
+  late AppDatabase db;
+
   setUp(() async {
-    final db = await setUpTestDatabase();
+    db = await setUpTestDatabase();
     await db.customStatement(
       'INSERT INTO divers (id, name, is_default, created_at, updated_at) '
       "VALUES ('diver-1', 'Ana', 1, 0, 0)",
@@ -133,6 +137,11 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    // Drag the sheet open first, as a diver would: at its opening height the
+    // tag section can lie past what the sheet has built, and ensureVisible
+    // can leave the chip under the pinned Apply bar.
+    await tester.drag(find.text('Attached to'), const Offset(0, -600));
+    await tester.pumpAndSettle();
 
     final wreck = find.byKey(const ValueKey('media_filter_tag_wreck'));
     expect(wreck, findsOneWidget);
@@ -141,10 +150,6 @@ void main() {
       findsNothing,
       reason: 'a dive-only tag',
     );
-    // Drag the sheet open first, as a diver would: at its opening height
-    // ensureVisible can leave the chip under the pinned Apply bar.
-    await tester.drag(find.text('Attached to'), const Offset(0, -600));
-    await tester.pumpAndSettle();
     await tester.ensureVisible(wreck);
     await tester.pumpAndSettle();
     await tester.tap(wreck);
@@ -153,6 +158,81 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(mediaLibraryFilterProvider).tagIds, {'wreck'});
+  });
+
+  testWidgets('the filter sheet\'s tag All chip clears the held tags', (
+    tester,
+  ) async {
+    final container = await pump(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showMediaLibraryFilterSheet(context),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    container.read(mediaLibraryFilterProvider.notifier).state =
+        const MediaLibraryFilter(tagIds: {'wreck'});
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Attached to'), const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    const allKey = ValueKey('media_filter_tag_all');
+    bool allSelected() => tester
+        .widget<FilterChip>(
+          find.descendant(
+            of: find.byKey(allKey),
+            matching: find.byType(FilterChip),
+          ),
+        )
+        .selected;
+    await tester.ensureVisible(find.byKey(allKey));
+    await tester.pumpAndSettle();
+    expect(allSelected(), isFalse);
+    await tester.tap(find.byKey(allKey));
+    await tester.pumpAndSettle();
+    expect(allSelected(), isTrue);
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(mediaLibraryFilterProvider).tagIds, isEmpty);
+  });
+
+  testWidgets('a held tag with no tags left keeps the tag All chip', (
+    tester,
+  ) async {
+    await db.customStatement('DELETE FROM tags');
+    final container = await pump(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showMediaLibraryFilterSheet(context),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    container.read(mediaLibraryFilterProvider.notifier).state =
+        const MediaLibraryFilter(tagIds: {'wreck'});
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Attached to'), const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    const allKey = ValueKey('media_filter_tag_all');
+    await tester.ensureVisible(find.byKey(allKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(allKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(mediaLibraryFilterProvider).tagIds, isEmpty);
   });
 
   group('the photo\'s lock (issue #4527)', () {

@@ -15,6 +15,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/backup_bookmark_service.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/security/database_security_sidecar.dart'
     show isEncryptedDatabaseFile;
@@ -199,11 +200,14 @@ class BackupService {
   /// still running.
   static final _pruneTails = Expando<Future<void>>('backup prune');
 
-  final _log = LoggerService.forClass(BackupService);
+  final _log = LoggerService.forClass(
+    BackupService,
+    category: LogCategory.backup,
+  );
   final _uuid = const Uuid();
 
   static const List<String> _localBackupFolder = ['Submersion', 'Backups'];
-  static const String _cloudBackupFolder = 'Submersion Backups';
+  static const String cloudBackupFolderName = 'Submersion Backups';
 
   BackupService({
     required BackupDatabaseAdapter dbAdapter,
@@ -2136,7 +2140,7 @@ class BackupService {
     if (provider == null) return null;
 
     try {
-      return await provider.createFolder(_cloudBackupFolder);
+      return await provider.createFolder(cloudBackupFolderName);
     } catch (e, stack) {
       if (rethrowRefused && isAccessRefused(e)) rethrow;
       _log.error(

@@ -893,6 +893,56 @@ void main() {
         );
       });
 
+      // Issue #5448: the names file is downloaded alone, as it changes.
+      group('when only its names file changes', () {
+        Map<String, Object?> names(String digest) => {
+          'name': SpeciesPackManifest.namesFile,
+          'engine': SpeciesPackManifest.sharedEngine,
+          'size': 9,
+          'sha256': digest * 64,
+        };
+        void addNames(Map<String, Object?> m, [String digest = 'd']) =>
+            (m['files']! as List).add(names(digest));
+
+        test('added', () {
+          final withNames = published(addNames);
+          expect(installed.adoptableFrom(withNames, engine: 'coreml'), isTrue);
+          expect(withNames.namesEntry?.sha256, 'd' * 64);
+          expect(installed.namesEntry, isNull);
+        });
+
+        test('changed', () {
+          final withNames = published(addNames);
+          expect(
+            withNames.adoptableFrom(
+              published((m) => addNames(m, 'e')),
+              engine: 'coreml',
+            ),
+            isTrue,
+          );
+        });
+
+        test('dropped', () {
+          expect(
+            published(addNames).adoptableFrom(installed, engine: 'coreml'),
+            isTrue,
+          );
+        });
+
+        test('not with a naming file changed beside it', () {
+          expect(
+            installed.adoptableFrom(
+              published((m) {
+                addNames(m);
+                ((m['files']! as List)[2] as Map)['sha256'] = 'b' * 64;
+              }),
+              engine: 'coreml',
+            ),
+            isFalse,
+          );
+        });
+      });
+
       test('not when it changes a file of this engine', () {
         expect(
           installed.adoptableFrom(

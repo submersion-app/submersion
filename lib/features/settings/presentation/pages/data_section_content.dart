@@ -120,6 +120,8 @@ class _DataSectionContentState extends ConsumerState<DataSectionContent> {
         subtitle: warns
             ? healthReasonText(l10n, h!, now)
             : dataRowStatusText(l10n, status, now),
+        // A problem Sync row keeps when it last synced (#2064).
+        detail: dataRowDetailText(l10n, status, now),
         route: route,
         enabled: !demoActive,
         healthLevel: level,

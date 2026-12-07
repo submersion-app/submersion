@@ -53,11 +53,14 @@ class MediaLibraryRows {
       _db.media.fileType.isNotIn(nonGalleryFileTypes);
 
   /// A gear photo (issue #3355): a row linked to a piece of gear and to no
-  /// dive or site. It lives in the Equipment gallery and stays out of the
-  /// ordinary library views. A row a dive or site also holds is that dive's
-  /// or site's photo as well, so it is not one.
+  /// dive, site or trip. It lives in the Equipment gallery and stays out of
+  /// the ordinary library views. A row a dive, site or trip (issue #1746)
+  /// also holds is that one's photo as well, so it is not one.
   Expression<bool> get _gearOnly {
     final m = _db.media;
-    return m.equipmentId.isNotNull() & m.diveId.isNull() & m.siteId.isNull();
+    return m.equipmentId.isNotNull() &
+        m.diveId.isNull() &
+        m.siteId.isNull() &
+        m.tripId.isNull();
   }
 }

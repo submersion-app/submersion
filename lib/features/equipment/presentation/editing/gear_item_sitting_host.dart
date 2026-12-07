@@ -6,6 +6,9 @@ import 'package:submersion/features/cylinder_passports/presentation/utils/write_
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_settings_sitting.dart';
+import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_stand_in_sitting.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/sidemount_stand_in_providers.dart';
+import 'package:submersion/features/dive_computer/presentation/widgets/stand_in_sweep_offer.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -81,6 +84,7 @@ mixin GearItemSittingHost<W extends ConsumerStatefulWidget>
     final container = ProviderScope.containerOf(context, listen: false);
     // Read now: the sitting ends with the Save.
     final clockSync = heldClockSync(session);
+    final standInOffer = standInSweepOffer(session);
     final changedCards = session.changedCardIds;
     final loggedFills = newFillsOf(session);
     // A failed write takes back what the media write did outside the
@@ -117,6 +121,24 @@ mixin GearItemSittingHost<W extends ConsumerStatefulWidget>
         ),
         GearItemSittingHost,
         'offer the logged fill for its tag',
+      );
+    }
+    // A computer's sidemount stand-in setting just turned on offers to fix
+    // the dives already downloaded from it (issue #5484), once it is saved.
+    if (standInOffer != null && mounted) {
+      final sweep = ref.read(sidemountStandInSweepProvider);
+      logFailure(
+        offerStandInSweep(
+          context,
+          count: () => sweep.countQualifying(
+            standInOffer.computerId,
+            standInOffer.setting,
+          ),
+          apply: () =>
+              sweep.apply(standInOffer.computerId, standInOffer.setting),
+        ),
+        GearItemSittingHost,
+        'offer the sidemount stand-in sweep',
       );
     }
     afterGearItemSave(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/settings/presentation/providers/serial_prefe
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/engines/platform_vision_engine.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_crop_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
@@ -33,6 +35,7 @@ import 'package:submersion/features/species_id/data/services/identification_clea
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
+import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
 import 'package:submersion/features/species_id/data/services/named_crop_backfill.dart';
 import 'package:submersion/features/species_id/data/services/network_identification_image.dart';
 import 'package:submersion/features/species_id/data/services/naming_bars_fill.dart';
@@ -47,6 +50,9 @@ import 'package:submersion/features/species_id/domain/entities/vision_analysis.d
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
+import 'package:submersion/features/marine_life/presentation/species_display.dart';
 
 /// Marine life identification (issue #4668).
 
@@ -72,6 +78,18 @@ final speciesPackStoreProvider = Provider<SpeciesPackStore>((ref) {
 final installedSpeciesPackProvider = FutureProvider<InstalledPack?>(
   (ref) => ref.watch(speciesPackStoreProvider).installed(),
 );
+
+/// The installed pack's names in the app's other languages (issue #5448),
+/// none without a pack or without a names file.
+final packNamesProvider = FutureProvider<PackNames>((ref) async {
+  final pack = await ref.watch(installedSpeciesPackProvider.future);
+  if (pack == null) return PackNames.empty;
+  return ref.watch(speciesPackStoreProvider).readNames(pack);
+});
+
+/// [packNamesProvider] for a widget: none until they are read.
+PackNames packNamesNow(WidgetRef ref) =>
+    ref.watch(packNamesProvider).value ?? PackNames.empty;
 
 /// Whether a photo is analysed when it is opened in the viewer. Per device,
 /// on by default.
@@ -301,14 +319,22 @@ Future<void> sweepIdentificationOrphansAtLaunch(
 /// The marine life steps at app start, one after another (issue #4876):
 /// the orphan sweep first, so the crop backfill never moves a crop of
 /// media the sweep is purging into the logbook and publishes it again;
-/// then the naming bars, then the backfill. Never throws.
+/// then the naming bars, then the backfill, and last the pack species'
+/// names. Never throws.
 Future<void> runIdentificationLaunchSteps(ProviderContainer container) async {
+  // Fixed before anything can start a scan (issue #5334): a scan begun
+  // from here on is one this version carries on.
+  await initCarryOnCutoffAtLaunch(container);
   await sweepIdentificationOrphansAtLaunch(
     container.read(identificationCleanupProvider),
   );
   await fillIdentificationNamingBarsAtLaunch(container);
   await backfillNamedCropsAtLaunch(container);
   await trimVideoCropsAtLaunch(container);
+  await resumeUnfinishedScansAtLaunch(container);
+  // Names republished for the installed pack, then species still named in
+  // a pack candidate's English name take the app's language's (#5448).
+  await namePackSpeciesAtLaunch(container);
 }
 
 /// Trims every video this device analysed down to the crops it keeps
@@ -376,6 +402,10 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         crops: ref.watch(identificationCropStoreProvider),
         resolveImage: (item) => identificationImageOf(ref, item),
         resolveVideo: (item) => ref.read(videoFileReaderProvider(item).future),
+        // A scan the diver left carries on from a copy here (issue #5334).
+        resolveStoredVideo: (item) => storedVideoFileOf(ref, item),
+        holds: ref.watch(backgroundHoldsProvider),
+        isForeground: appInForeground,
         taggedSpecies: identifications.taggedSpecies,
         videoRuns: () => visionVideoRuns(defaultTargetPlatform),
         enabled: () =>
@@ -582,8 +612,34 @@ final Provider<AutoApplier> autoApplierProvider = Provider<AutoApplier>(
 );
 
 final suggestionAcceptorProvider = Provider<SuggestionAcceptor>(
-  (ref) => SuggestionAcceptor(species: ref.watch(speciesRepositoryProvider)),
+  (ref) => SuggestionAcceptor(
+    species: ref.watch(speciesRepositoryProvider),
+    nameFor: (candidate) => packCandidateNameNow(ref, candidate),
+  ),
 );
+
+/// [candidate]'s name in the app's language as it is now (issue #5448):
+/// the installed pack's, else the English name. Read when called, once the
+/// diver's settings have loaded, so it follows the language and the pack,
+/// and never throws.
+Future<String> packCandidateNameNow(Ref ref, PackCandidate candidate) async {
+  // The diver's language, not the placeholder's before their settings
+  // load; English when they cannot be read.
+  if (!await awaitCurrentDiverSettings(ref)) return candidate.commonName;
+  final names = await ref
+      .read(packNamesProvider.future)
+      .catchError((Object _) => PackNames.empty);
+  // As the screens resolve it, so the name is the one the diver was shown.
+  final l10n = l10nAsShown(ref.read(localeProvider));
+  // A catalogue candidate is named as its suggestion shows it: the app's
+  // own translation (its catalogue row may be gone, so one of the diver's
+  // own is made in its place).
+  final catalogId = candidate.catalogId;
+  if (catalogId != null) {
+    return localizedSpeciesName(l10n, catalogId, candidate.commonName);
+  }
+  return localizedCandidateName(candidate, names, l10n.localeName);
+}
 
 /// The crop of an identification: a file analysed here, or a named one's
 /// from the logbook, whichever device analysed it (issue #4876); null when

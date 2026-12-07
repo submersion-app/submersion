@@ -78,6 +78,17 @@ void main() {
       expect(record!.timestamp, modified);
     });
 
+    // Dropbox, Google Drive and S3 report modified times in UTC; the time
+    // every screen formats must be local, like the name-derived one.
+    test('a UTC modified time becomes the same instant in local time', () {
+      final modified = DateTime.utc(2026, 12, 3, 22);
+      final record = backupRecordFromCloudFile(
+        _file('submersion_backup_renamed.db', modified: modified),
+      );
+      expect(record!.timestamp.isUtc, isFalse);
+      expect(record.timestamp.isAtSameMomentAs(modified), isTrue);
+    });
+
     test('an unknown size is reported as zero', () {
       final record = backupRecordFromCloudFile(
         _file('submersion_backup_2026-03-14_093015.db', sizeBytes: null),

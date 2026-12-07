@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 
 /// One dive of a run over many (issue #5127): its photos and videos, and
@@ -9,25 +10,84 @@ class PlannedDive extends Equatable {
     required this.diveId,
     required this.items,
     required this.toLookAt,
+    this.videos = 0,
+    this.only,
   });
 
   final String diveId;
 
-  /// Photos and videos of the dive, what its progress counts through.
+  /// Photos and videos of the dive, what its progress counts through; of
+  /// a step ([only] set), those of its kind.
   final int items;
 
   /// Those not looked at with the installed model yet.
   final int toLookAt;
 
-  PlannedDive copyWith({String? diveId, int? items, int? toLookAt}) =>
-      PlannedDive(
-        diveId: diveId ?? this.diveId,
-        items: items ?? this.items,
-        toLookAt: toLookAt ?? this.toLookAt,
-      );
+  /// Videos among [items], which a run over many dives looks at only once
+  /// the photos of every dive are done (issue #5406).
+  final int videos;
+
+  /// The one kind a step of a run over many dives looks at, or null for
+  /// both: a dive as planned, or one without videos.
+  final MediaType? only;
+
+  PlannedDive copyWith({
+    String? diveId,
+    int? items,
+    int? toLookAt,
+    int? videos,
+    MediaType? Function()? only,
+  }) => PlannedDive(
+    diveId: diveId ?? this.diveId,
+    items: items ?? this.items,
+    toLookAt: toLookAt ?? this.toLookAt,
+    videos: videos ?? this.videos,
+    only: only == null ? this.only : only(),
+  );
 
   @override
-  List<Object?> get props => [diveId, items, toLookAt];
+  List<Object?> get props => [diveId, items, toLookAt, videos, only];
+}
+
+/// The steps a run over many dives takes through [dives] (issue #5406): the
+/// photos of every dive first, then the videos of those with any. A video
+/// is scanned at roughly real time, so a dive with a few minutes of video
+/// would otherwise hold back the photos of every dive after it.
+///
+/// A dive without videos stays as it is, and a step already split (a batch
+/// carried on after a restart) is left alone.
+List<PlannedDive> speciesBatchSteps(List<PlannedDive> dives) {
+  if (!dives.any((d) => d.only == null && d.videos > 0)) return dives;
+  final photos = <PlannedDive>[];
+  final videos = <PlannedDive>[];
+  for (final d in dives) {
+    if (d.only == MediaType.video) {
+      videos.add(d);
+    } else if (d.only != null || d.videos == 0) {
+      photos.add(d);
+    } else {
+      final photoCount = d.items - d.videos;
+      // A dive with only videos takes part in the second pass alone.
+      if (photoCount > 0) {
+        photos.add(
+          d.copyWith(
+            items: photoCount,
+            toLookAt: d.toLookAt < photoCount ? d.toLookAt : photoCount,
+            videos: 0,
+            only: () => MediaType.photo,
+          ),
+        );
+      }
+      videos.add(
+        d.copyWith(
+          items: d.videos,
+          toLookAt: d.toLookAt < d.videos ? d.toLookAt : d.videos,
+          only: () => MediaType.video,
+        ),
+      );
+    }
+  }
+  return [...photos, ...videos];
 }
 
 /// What a run over many dives will do, counted before it starts.
@@ -275,6 +335,8 @@ DiveRunSummary addSummaries(DiveRunSummary a, DiveRunSummary b) {
     unreadable: a.unreadable + b.unreadable,
     notOnDevice: a.notOnDevice + b.notOnDevice,
     taggedSpeciesIds: ids,
+    videosUnreadable: a.videosUnreadable + b.videosUnreadable,
+    videosNotOnDevice: a.videosNotOnDevice + b.videosNotOnDevice,
   );
 }
 

@@ -16,6 +16,10 @@ class FakeS3Server {
 
   final List<http.Request> captured = [];
 
+  /// Answers a ranged GET with the whole object (200), as a server or proxy
+  /// that ignores `Range` does.
+  bool ignoresRange = false;
+
   final Map<String, _MultipartSession> _sessions = {};
   int _uploadCounter = 0;
 
@@ -169,7 +173,7 @@ class FakeS3Server {
         final body = objects[key];
         if (body == null) return http.Response('', 404);
         final range = request.headers['range'];
-        if (range != null) {
+        if (range != null && !ignoresRange) {
           final match = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(range)!;
           final start = int.parse(match.group(1)!);
           final end = int.parse(match.group(2)!).clamp(0, body.length - 1);

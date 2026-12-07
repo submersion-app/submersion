@@ -28,6 +28,11 @@ abstract class GalleryAssetReader {
   Future<Uint8List?> thumbnailBytes(String assetId, int width, int height);
   Future<bool> exists(String assetId);
 
+  /// When the library last changed [assetId], such as an edit made in the
+  /// Photos app, or null when the asset is not found. A thumbnail copied
+  /// before then shows the photo as it was (issue #5332).
+  Future<DateTime?> modifiedAt(String assetId);
+
   /// Whether the library holds [assetId]'s original on this device, rather
   /// than only in iCloud, where reading it means a download (issue #4727).
   /// False for an asset not found.
@@ -107,6 +112,10 @@ class PhotoManagerAssetReader implements GalleryAssetReader {
   @override
   Future<bool> exists(String assetId) async =>
       await AssetEntity.fromId(assetId) != null;
+
+  @override
+  Future<DateTime?> modifiedAt(String assetId) async =>
+      (await AssetEntity.fromId(assetId))?.modifiedDateTime;
 
   @override
   Future<bool> originIsLocal(String assetId) async {

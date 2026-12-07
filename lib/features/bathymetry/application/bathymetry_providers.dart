@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
+import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
@@ -152,6 +154,24 @@ final swissBathyManualRefreshProvider =
       };
     });
 
+/// Saves and releases downloaded map regions' depth (issue #5356), or null
+/// until the local cache and the repository are ready: a region download
+/// then saves its tiles alone.
+final regionDepthStoreProvider = Provider<RegionDepthStore?>((ref) {
+  try {
+    final repository = ref.watch(bathymetryRepositoryProvider);
+    if (repository == null) return null;
+    return RegionDepthStore(
+      repository: repository,
+      pins: BathymetryRegionPinStore(
+        LocalCacheDatabaseService.instance.database,
+      ),
+    );
+  } catch (_) {
+    return null;
+  }
+});
+
 /// The cached/fetched grid for a QUANTIZED coordinate cell. Callers must
 /// key the family with [BathymetryRepository.quantize] so every coordinate
 /// in a cell shares one entry. Never errors: null means no real terrain —
@@ -166,30 +186,42 @@ final swissBathyManualRefreshProvider =
 // key rather than rewriting it -- and the transient-failure case already
 // self-invalidates on a backoff timer.
 final bathymetryGridProvider =
-    FutureProvider.family<BathymetryGrid?, ({double lat, double lon})>((
-      ref,
-      cell,
-    ) async {
-      void retryLater() {
-        final timer = Timer(
-          bathymetryTransientRetryBackoff,
-          ref.invalidateSelf,
-        );
-        ref.onDispose(timer.cancel);
-      }
+    FutureProvider.family<BathymetryGrid?, ({double lat, double lon})>(
+      _loadGrid,
+    );
 
-      final repo = ref.watch(bathymetryRepositoryProvider);
-      if (repo == null) {
-        retryLater(); // cache DB may simply not be ready yet
-        return null;
-      }
-      final center = GeoPoint(cell.lat, cell.lon);
-      final grid = await repo.getGrid(center);
-      if (grid == null && !await repo.hasCachedAnswer(center)) {
-        retryLater(); // transient failure, not a real "no water here"
-      }
-      return grid;
-    });
+/// The same grid as [bathymetryGridProvider] for the map's view-following
+/// depth layer (issue #5356), disposed once no square on screen reads it.
+///
+/// That layer reads every cell the diver pans over, not only selected
+/// sites, so keeping each grid resident for the session would grow memory
+/// with the distance browsed. Panning back reads the local cache instead.
+final mapBathymetryGridProvider = FutureProvider.autoDispose
+    .family<BathymetryGrid?, ({double lat, double lon})>(_loadGrid);
+
+/// Loads [cell]'s grid, never erroring, and retries later after a transient
+/// failure.
+Future<BathymetryGrid?> _loadGrid(
+  Ref ref,
+  ({double lat, double lon}) cell,
+) async {
+  void retryLater() {
+    final timer = Timer(bathymetryTransientRetryBackoff, ref.invalidateSelf);
+    ref.onDispose(timer.cancel);
+  }
+
+  final repo = ref.watch(bathymetryRepositoryProvider);
+  if (repo == null) {
+    retryLater(); // cache DB may simply not be ready yet
+    return null;
+  }
+  final center = BathymetryRepository.cellPoint(cell);
+  final grid = await repo.getGrid(center);
+  if (grid == null && !await repo.hasCachedAnswer(center)) {
+    retryLater(); // transient failure, not a real "no water here"
+  }
+  return grid;
+}
 
 /// A smaller, additional LOD patch grid for one site -- the `medium`/`fine`
 /// stages in `bathymetry_lod.dart`. Unlike [bathymetryGridProvider], the

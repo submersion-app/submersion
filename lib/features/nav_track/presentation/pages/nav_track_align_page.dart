@@ -6,11 +6,10 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
-import 'package:submersion/features/bathymetry/presentation/depth_overlay_toggle_button.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
@@ -18,7 +17,6 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_camera.da
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
@@ -456,9 +454,9 @@ class _AlignPageBody extends ConsumerWidget {
         ? LatLng(anchor.latitude, anchor.longitude)
         : const LatLng(0, 0);
     final l10n = context.l10n;
-    // Out here, not in the LayoutBuilder below: it watches providers, and a
-    // layout-time builder runs after this element has finished building.
-    final tileLayer = submersionTileLayer(ref);
+    // The shared basemap and chart overlays; a widget, so it watches its own
+    // providers wherever the LayoutBuilder below places it.
+    const tileLayer = SubmersionMapLayers(overlays: MapOverlayScope.all);
 
     return Scaffold(
       appBar: AppBar(
@@ -512,8 +510,6 @@ class _AlignPageBody extends ConsumerWidget {
                       ),
                       children: [
                         tileLayer,
-                        if (anchor != null)
-                          BathymetryDepthOverlayLayer(location: anchor),
                         NavTrackPolylineLayer(route: transientRoute),
                         NavTrackMarkerLayer(route: transientRoute),
                         if (anchor != null && hasFix)
@@ -590,16 +586,7 @@ class _AlignPageBody extends ConsumerWidget {
                   Positioned(
                     top: 8,
                     right: 8,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        MapCornerControls(controller: state._mapController),
-                        if (anchor != null) ...[
-                          const SizedBox(height: 8),
-                          DepthOverlayToggleButton(siteLocation: anchor),
-                        ],
-                      ],
-                    ),
+                    child: MapCornerControls(controller: state._mapController),
                   ),
                   if (state._placing != _Placing.none)
                     Positioned(

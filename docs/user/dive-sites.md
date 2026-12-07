@@ -82,8 +82,10 @@ Open the site and tap the lock (in the top bar on a phone, in the pane's header 
 
 Besides everything you entered, the site's detail page shows:
 
-- **Dive Statistics** for the site, from the dives you logged there.
-- **Dives at this Site**, each opening its dive.
+- **Dives at this Site**: how many dives your logbook holds there, statistics from the dives that count toward them, and the dives themselves:
+  - **A profile chart** draws every dive's depth over time as a faint line, so the lines build into a band that shows your usual dive at the site, and unusual dives stand apart. One dive is highlighted over the band: the newest when the page opens, or one you tap (on desktop, hovering its row in the list also highlights it). Its button under the chart opens it. The chart leaves out dives excluded from statistics, planned dives, drafts and dives with no recorded samples, and draws at most the newest 200 ("Newest 200 of 412" says how many there are).
+  - **The dives**, newest first, as the Dives list's cards with their mini profiles. **Show all** lists 50 at a time, **Show more** adds 50, **Show less** goes back to five, and **Open in Dives** opens the Dives tab filtered to the site, for sorting and bulk changes.
+- **Media from dives**: the photos and videos from the dives logged at the site, with **Show all** for the rest.
 - **Tides**, with no API key needed: from the nearest NOAA tide station when one is close, otherwise an ocean-model estimate (shown with its grid resolution and a caveat for complex coastlines). Times are in the site's local time.
 - **Attachments**: photos, site maps, PDFs and other files for the site. Give each one a category (**Access and entry**, **Anchorage and mooring**, **Parking**, **Site map**, **Underwater**, or **General**) and they are grouped under those headings. An attachment shown Large (by default, everything but Underwater and uncategorized attachments) takes two rows' height at the start of its group, with the other attachments beside it; on a narrow screen where nothing fits beside it, it fills the width. An attachment's details change its category and display size; its file name stays as it is, because that is how your other devices find the file.
 
@@ -131,7 +133,7 @@ Tap a pin for a card about the site. **Add to my sites** keeps it, and **Details
 
 Every site in the built-in catalogue has a page you can read without adding the site. Open it with **Details** on a pin's card, or by tapping a result on the Import page. It shows:
 
-- A map of the position, with the depth overlay. The button in its corner opens a map you can move and zoom.
+- A map of the position, with depth contours when that switch is on. The button in its corner opens a map you can move and zoom.
 - The site's name, where it is, and whether it is a **Built-in dive site**, a **Charted wreck** or a **Charted reef**. **Not in your sites** says the page is the catalogue's and not one of yours.
 - **About**: site types, entry, depth and description, when the catalogue has them. Many dive sites in the catalogue are no more than a name and a position, and the page then leaves this out.
 - **Hazards**, including any restriction or protection a wreck register notes.
@@ -152,9 +154,33 @@ On a window at least 1100 px wide the Sites screen uses a split-pane layout: the
 
 The crosshairs icon in the map toolbar zooms and pans so that all your sites with valid coordinates are visible at once.
 
+### Map layers and charts
+
+The layers button in the corner of every map you can move opens one menu for the basemap and the chart overlays. Your choices are saved for your diver profile, sync to your other devices, and match the switches in **Settings > Appearance**.
+
+**Basemap**: one of **Street Map**, **Topographic**, **Satellite** or **Nautical**. Nautical is Esri's ocean basemap: water shaded by depth, with place and feature names. Its detail ends at zoom 13; zoomed in further, the map enlarges that level.
+
+**Chart overlays**, any combination:
+
+| Overlay | What it shows | Where |
+|---------|---------------|-------|
+| **Seamarks** | Buoys, lights, wrecks, moorings and restricted areas from OpenSeaMap | Worldwide, from zoom 9 |
+| **NOAA charts** | Official US nautical charts with soundings, in your depth unit | US waters only; elsewhere it draws nothing |
+| **Depth contours** | Depth shading and contour lines from the app's bathymetry, with the depth written along each line | Anywhere data exists, from zoom 12 |
+
+Depth contours use one colour scale on every map: 0 to 60 m (200 ft), or the ramp range you set for the 3D seascape. Deeper water takes the darkest colour, and contour lines continue below the end of the scale; deeper than five times the scale (300 m by default) only every 25th line is drawn, so a deep wall stays readable. Contour levels follow the 3D seascape's setting (Auto or your own list). Each view loads up to 16 squares of depth, about 7 km across each, nearest the middle first; on a wide desktop window at zoom 12 the edges may stay blank until you zoom in.
+
+With NOAA charts and depth contours both on, the chart is drawn see-through so the depth shading and contour lines show beneath it; with depth contours off, the chart is solid.
+
+Small maps that do not move, such as list thumbnails, show the basemap only. The map on a site's page shows depth contours when that switch is on.
+
+None of these layers is fit for navigation.
+
 ### Offline tile caching
 
 Map tiles are cached locally after the first load, so the map remains usable in areas with limited connectivity. Cached tiles update automatically when a connection is available.
+
+A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. The depth is saved after the tiles, and the download card shows how many squares are done. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
 
 ## List, table, and filter views
 

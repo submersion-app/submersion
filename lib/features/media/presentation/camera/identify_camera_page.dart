@@ -232,8 +232,14 @@ class _IdentifyCameraPageState extends ConsumerState<IdentifyCameraPage> {
   }
 
   Future<void> _pickFiles() async {
-    final items = await pickIdentifyItems(ref);
-    if (mounted) await openIdentifyViewer(context, items);
+    final picks = await pickIdentifyItems(ref);
+    if (mounted) {
+      await openIdentifyViewer(
+        context,
+        picks.items,
+        galleryLinks: picks.galleryLinks,
+      );
+    }
   }
 
   @override
@@ -291,7 +297,10 @@ class _IdentifyCameraPageState extends ConsumerState<IdentifyCameraPage> {
                       children: [
                         _camera.preview(),
                         if (_namesOn && _labels != null)
-                          LiveLabelOverlay(labels: _labels!),
+                          LiveLabelOverlay(
+                            labels: _labels!,
+                            names: packNamesNow(ref),
+                          ),
                       ],
                     ),
                   ),

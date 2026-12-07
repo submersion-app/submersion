@@ -21,6 +21,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/dive_planner/data/services/plan_calculator_service.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -85,6 +86,9 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   /// the items they were picked from when a plan is opened.
   final Future<List<EquipmentItem>> Function() _loadEquipment;
 
+  /// The active diver, whom a plan's first save belongs to (issue #4074).
+  final Future<String?> Function() _getCurrentDiverId;
+
   static final _log = LoggerService.forClass(DivePlanNotifier);
 
   /// The persisted aggregate this state was loaded from (or last saved as);
@@ -124,6 +128,7 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     PlannerWaterType Function()? getDefaultPlannerWaterType,
     DivePlanRepository? repository,
     Future<List<EquipmentItem>> Function()? loadEquipment,
+    Future<String?> Function()? getCurrentDiverId,
   }) {
     return DivePlanNotifier._(
       getEngineConfig: getEngineConfig ?? (() => const PlanEngineConfig()),
@@ -131,6 +136,7 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
           getDefaultPlannerWaterType ?? (() => PlannerWaterType.salt),
       repository: repository,
       loadEquipment: loadEquipment ?? (() async => const <EquipmentItem>[]),
+      getCurrentDiverId: getCurrentDiverId ?? (() async => null),
     );
   }
 
@@ -139,10 +145,12 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     required PlannerWaterType Function() getDefaultPlannerWaterType,
     DivePlanRepository? repository,
     required Future<List<EquipmentItem>> Function() loadEquipment,
+    required Future<String?> Function() getCurrentDiverId,
   }) : _getEngineConfig = getEngineConfig,
        _getDefaultPlannerWaterType = getDefaultPlannerWaterType,
        _repository = repository,
        _loadEquipment = loadEquipment,
+       _getCurrentDiverId = getCurrentDiverId,
        super(
          _createInitialState(plannerWaterType: getDefaultPlannerWaterType()),
        );
@@ -1213,7 +1221,13 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       return;
     }
     final submitted = state;
-    final plan = divePlanFromState(submitted, existing: _persisted);
+    final persisted = _persisted;
+    var plan = divePlanFromState(submitted, existing: persisted);
+    // A plan not saved yet belongs to the diver saving it; a saved one keeps
+    // its owner, which the repository enforces either way (issue #4074).
+    if (persisted == null && plan.diverId == null) {
+      plan = plan.copyWith(diverId: await _getCurrentDiverId());
+    }
     final stored = await repository.savePlan(plan, summary: summary);
     _loaded = stored;
     if (!mounted) return;
@@ -1285,6 +1299,7 @@ final divePlanNotifierProvider =
             read(settingsProvider).defaultPlannerWaterType,
         repository: read(divePlanRepositoryProvider),
         loadEquipment: () => read(allEquipmentProvider.future),
+        getCurrentDiverId: () async => read(currentDiverIdProvider),
       );
 
       // `listen`, never `watch`: this reacts to settings without rebuilding.

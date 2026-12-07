@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/merge_gap_fill.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
@@ -230,6 +231,12 @@ class DiveUncombineService {
           );
         }
         await _refreshSharedTankPressures(diveId, sharedTankIds, now);
+        // A shared cylinder's refreshed pressures are no longer the ones the
+        // diver set, so those marks go (issue #5057).
+        await carryCylinderHandSetMarks(_db, {
+          for (final tank in allTanks)
+            if (sharedTankIds.contains(tank.id)) tank.id: [tank],
+        }, issueRowClock: _sync.issueRowClock);
 
         // The original dive keeps the first segment. Trim the surface fill the
         // merge synthesized across every gap and drop the markers bracketing
@@ -369,6 +376,8 @@ class DiveUncombineService {
                 weightType: const Value(null),
                 weightingFeedback: const Value(null),
                 weightingFeedbackKg: const Value(null),
+                cost: const Value(null),
+                costCurrency: const Value(null),
                 // A deliberate exclusion is a judgement about the record the
                 // user was looking at, not about halves they had not seen.
                 // Restoring one silently excluded from statistics would hide
@@ -570,6 +579,12 @@ class DiveUncombineService {
         );
       }
     }
+
+    // The copies brought every hand-set mark; only those whose value a
+    // copy kept stay the diver's (issue #5057).
+    await carryCylinderHandSetMarks(_db, {
+      for (final tank in allTanks) ?tankIdMap[tank.id]: [tank],
+    }, issueRowClock: _sync.issueRowClock);
 
     // 5. Profile series, re-based, with the merge's surface fill trimmed out
     // first. isPrimary and computerId are preserved so edited-vs-original

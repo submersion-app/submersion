@@ -83,6 +83,7 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
         l.changeLog_label_removeDuplicateCylinders,
       ChangeLogLabels.updatePlannedDives =>
         l.changeLog_label_updatePlannedDives,
+      ChangeLogLabels.sidemountStandIn => l.changeLog_label_sidemountStandIn,
       ChangeLogLabels.moveMedia => l.changeLog_label_moveMedia,
       ChangeLogLabels.unlinkMedia => l.changeLog_label_unlinkMedia,
       ChangeLogLabels.removeGearPhotos => l.changeLog_label_removeGearPhotos,
@@ -122,6 +123,7 @@ String _recordCardName(
   'dives' => _diveSectionsByName[id]?.localizedDisplayName(l) ?? id,
   // The site page's header block is a card but not a section too.
   'dive_sites' when id == siteHeaderCardId => l.diveSites_detail_section_header,
+  'dive_sites' when id == siteCoverCardId => l.media_cover_semanticLabel,
   'dive_sites' => _siteSectionsByName[id]?.localizedDisplayName(l) ?? id,
   'buddies' => _buddyCardsByName[id]?.localizedDisplayName(l) ?? id,
   'dive_centers' => _diveCenterCardsByName[id]?.localizedDisplayName(l) ?? id,

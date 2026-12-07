@@ -24,6 +24,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_c
     show ChartSourceOverlay;
 import 'package:submersion/features/dive_log/presentation/widgets/photo_marker_layout.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_hidden_metrics.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/pinned_strip_layer_animator.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_input_memo.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_layer_data.dart';
@@ -206,6 +207,7 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
         dive,
         brightness: Theme.of(context).brightness,
       ),
+      hiddenComputerMetrics: watchHiddenComputerMetrics(ref, id, analysis),
     );
   }
 

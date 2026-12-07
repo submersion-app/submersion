@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_new_sitting.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/certifications/presentation/certification_ti
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
@@ -376,27 +378,12 @@ class _CertificationDetailContent extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Container(
+          AgencyLogoTile(
+            agency: context.certificationCatalog.agency(certification.agency),
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
-              color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: Text(
-                _abbreviateAgency(
-                  context.certificationCatalog
-                      .agency(certification.agency)
-                      .localizedName(context.l10n),
-                ),
-                style: TextStyle(
-                  color: colorScheme.onPrimaryContainer,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 10,
-                ),
-              ),
-            ),
+            radius: Radii.r8,
+            badgeFontSize: 10,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -560,27 +547,12 @@ class _CertificationDetailContent extends ConsumerWidget {
     return Center(
       child: Column(
         children: [
-          Container(
+          AgencyLogoTile(
+            agency: context.certificationCatalog.agency(certification.agency),
             width: 80,
             height: 80,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Center(
-              child: Text(
-                _agencyBadge(
-                  context.certificationCatalog
-                      .agency(certification.agency)
-                      .localizedName(context.l10n),
-                ),
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 20,
-                ),
-              ),
-            ),
+            radius: Radii.r16,
+            badgeFontSize: 20,
           ),
           const SizedBox(height: 16),
           Text(
@@ -817,15 +789,4 @@ class _CertificationDetailContent extends ConsumerWidget {
       ),
     );
   }
-
-  String _abbreviateAgency(String displayName) {
-    if (displayName.length <= 4) {
-      return displayName;
-    }
-    return displayName.substring(0, 4);
-  }
-
-  /// The first four characters of an agency name, for the badge.
-  String _agencyBadge(String name) =>
-      name.length > 4 ? name.substring(0, 4) : name;
 }

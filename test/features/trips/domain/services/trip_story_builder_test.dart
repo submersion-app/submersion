@@ -225,20 +225,23 @@ void main() {
             photoCount: count ?? items.length,
           );
 
-      List<TripStoryDay> daysWith(Map<String, DiveMediaPreview> media) =>
-          buildTripStory(
-            trip: _trip(),
-            dives: [
-              _dive('morning', DateTime(2026, 3, 8, 9)),
-              _dive('night', DateTime(2026, 3, 8, 20)),
-              _dive('next-day', DateTime(2026, 3, 9, 9)),
-            ],
-            itineraryDays: [],
-            mediaByDiveId: media,
-            sightingsByDiveId: {},
-            checklistItems: [],
-            today: DateTime(2026, 6, 1),
-          ).days;
+      List<TripStoryDay> daysWith(
+        Map<String, DiveMediaPreview> media, {
+        Map<DateTime, DiveMediaPreview> tripMediaByDay = const {},
+      }) => buildTripStory(
+        trip: _trip(),
+        dives: [
+          _dive('morning', DateTime(2026, 3, 8, 9)),
+          _dive('night', DateTime(2026, 3, 8, 20)),
+          _dive('next-day', DateTime(2026, 3, 9, 9)),
+        ],
+        itineraryDays: [],
+        mediaByDiveId: media,
+        tripMediaByDay: tripMediaByDay,
+        sightingsByDiveId: {},
+        checklistItems: [],
+        today: DateTime(2026, 6, 1),
+      ).days;
 
       test('merges the dives of a day chronologically', () {
         final days = daysWith({
@@ -282,6 +285,43 @@ void main() {
 
         expect(days[1].mediaCount, 35);
         expect(days[1].photoCount, 32);
+      });
+
+      test('a day with only trip photos shows them', () {
+        // 2026-03-10 has no dive; a dinner photo on the trip itself (#1746).
+        final days = daysWith(
+          {},
+          tripMediaByDay: {
+            DateTime.utc(2026, 3, 10): preview([
+              MediaItem(
+                id: 'dinner',
+                mediaType: MediaType.photo,
+                takenAt: DateTime.utc(2026, 3, 10, 19),
+                createdAt: DateTime(2026, 1, 1),
+                updatedAt: DateTime(2026, 1, 1),
+              ),
+            ]),
+          },
+        );
+
+        expect(days[3].media.map((m) => m.id), ['dinner']);
+        expect(days[3].mediaCount, 1);
+      });
+
+      test("a day's trip and dive photos merge in time order and counts "
+          'add', () {
+        final days = daysWith(
+          {
+            'morning': preview([photo('b', 9)]),
+          },
+          tripMediaByDay: {
+            DateTime.utc(2026, 3, 8): preview([photo('a', 7)], count: 4),
+          },
+        );
+
+        expect(days[1].media.map((m) => m.id), ['a', 'b']);
+        expect(days[1].mediaCount, 5);
+        expect(days[1].photoCount, 5);
       });
 
       test('keeps each day to its own dives', () {

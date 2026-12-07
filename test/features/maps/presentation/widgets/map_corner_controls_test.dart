@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_compass_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_style_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -53,7 +53,7 @@ void main() {
   ) async {
     await pumpControls(tester);
 
-    expect(find.byType(MapStyleButton), findsOneWidget);
+    expect(find.byType(MapLayersButton), findsOneWidget);
     expect(find.byType(MapCompassButton), findsNothing);
     expect(find.byType(MyLocationButton), findsNothing);
   });
@@ -63,12 +63,12 @@ void main() {
   ) async {
     await pumpControls(tester, controller: MapController());
 
-    expect(find.byType(MapStyleButton), findsOneWidget);
+    expect(find.byType(MapLayersButton), findsOneWidget);
     expect(find.byType(MapCompassButton), findsOneWidget);
     // The style button is always visible, so it takes the top slot; the
     // compass is hidden while north-up and must not leave a gap above it.
     expect(
-      tester.getTopLeft(find.byType(MapStyleButton)).dy,
+      tester.getTopLeft(find.byType(MapLayersButton)).dy,
       lessThan(tester.getTopLeft(find.byType(MapCompassButton)).dy),
     );
   });
@@ -85,7 +85,7 @@ void main() {
       expect(find.byType(MyLocationButton), findsOneWidget);
       // Always visible, so it sits right under the style button; the compass,
       // hidden while north-up, keeps the bottom slot (#4808).
-      final style = tester.getRect(find.byType(MapStyleButton));
+      final style = tester.getRect(find.byType(MapLayersButton));
       final locate = tester.getRect(find.byType(MyLocationButton));
       final compass = tester.getRect(find.byType(MapCompassButton));
       expect(locate.top, greaterThan(style.bottom));
