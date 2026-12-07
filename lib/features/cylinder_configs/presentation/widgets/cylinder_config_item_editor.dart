@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/gas_templates.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/deco_ppo2_limits.dart';
 import 'package:submersion/core/services/export/csv/codec/tank_capacity.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
@@ -458,7 +459,7 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
                     : item.copyWith(transmitterEquipmentId: id),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
 
             // Gas.
             Text(

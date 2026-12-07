@@ -8,6 +8,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/services/export/csv/codec/tank_capacity.dart';
 import 'package:submersion/core/constants/tank_preset_display.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
@@ -603,7 +604,7 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
                   if (_onConfiguration)
                     TransmitterFieldNote(
                       l10n.transmitters_field_onConfiguration,
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(bottom: Spacing.s12),
                     ),
                   DropdownButtonFormField<TankRole>(
                     key: ValueKey('transmitter_role-$_roleFieldGeneration'),
