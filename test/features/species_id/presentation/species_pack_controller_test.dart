@@ -112,8 +112,14 @@ class _Store extends SpeciesPackStore {
     current = null;
   }
 
+  /// Each read is a walk over the whole pack on a device.
+  var sizeReads = 0;
+
   @override
-  Future<int> sizeBytes() async => current == null ? 0 : 123;
+  Future<int> sizeBytes() async {
+    sizeReads++;
+    return current == null ? 0 : 123;
+  }
 }
 
 class _Service extends RecordingIdentificationService {
@@ -511,6 +517,16 @@ void main() {
       );
     });
 
+    test('the pack is measured once per check', () async {
+      final gate = await installThenHang();
+      store.sizeReads = 0;
+      final refreshing = controller().refresh();
+      gate.complete();
+      await refreshing;
+      expect(state(), isA<PackInstalled>());
+      expect(store.sizeReads, 1);
+    });
+
     test('an unexpected error while checking keeps it shown', () async {
       final gate = await installThenHang();
       client.failure = StateError('broken');
@@ -601,10 +617,13 @@ void main() {
       await container.read(installedSpeciesPackProvider.future);
       final downloads = downloader.calls;
       client.manifest = withLevels();
+      store.sizeReads = 0;
 
       await controller().refresh();
 
       expect(store.adopted, 1);
+      // Once to show the pack, once more after its manifest was rewritten.
+      expect(store.sizeReads, 2);
       expect(downloader.calls, downloads);
       final installed = state() as PackInstalled;
       expect(installed.updateBytes, isNull);

@@ -192,13 +192,15 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     if (installed != null &&
         published != null &&
         installed.manifest.adoptableFrom(published, engine: engineName)) {
+      var adopted = false;
       try {
         installed = await store.adoptManifest(installed, published);
         ref.invalidate(installedSpeciesPackProvider);
-        bytes = await store.sizeBytes();
+        adopted = true;
       } on FileSystemException catch (e) {
         _log.warning('Could not take the republished model manifest', error: e);
       }
+      if (adopted) bytes = await store.sizeBytes();
     }
 
     if (installed != null) {
