@@ -23,14 +23,22 @@ class _Species extends SpeciesRepository {
   @override
   Future<List<Species>> getAllSpecies({List<String>? ids}) async => [...rows];
 
+  /// As the repository's conditional rename: only while the row as it is
+  /// now still holds [from], and only its name.
   @override
-  Future<Species?> getSpeciesById(String id) async =>
-      current[id] ?? rows.where((s) => s.id == id).firstOrNull;
-
-  @override
-  Future<void> updateSpecies(Species species) async {
-    updated.add(species);
-    rows[rows.indexWhere((s) => s.id == species.id)] = species;
+  Future<bool> renameIfStill(
+    String id, {
+    required String from,
+    required String to,
+  }) async {
+    final index = rows.indexWhere((s) => s.id == id);
+    final now = current[id] ?? rows[index];
+    if (now.commonName != from) return false;
+    final renamed = now.copyWith(commonName: to);
+    updated.add(renamed);
+    rows[index] = renamed;
+    current.remove(id);
+    return true;
   }
 }
 
@@ -140,7 +148,7 @@ void main() {
     expect(repo.updated, isEmpty);
   });
 
-  test('the rename writes the row as it is now', () async {
+  test('the rename keeps what the row holds now', () async {
     final repo = _Species([_own('a', 'Brown Chromis')]);
     repo.current['a'] = _own(
       'a',

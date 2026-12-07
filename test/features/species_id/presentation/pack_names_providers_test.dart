@@ -58,11 +58,16 @@ class _Species extends SpeciesRepository {
   Future<List<Species>> getAllSpecies({List<String>? ids}) async => rows;
 
   @override
-  Future<Species?> getSpeciesById(String id) async =>
-      rows.where((s) => s.id == id).firstOrNull;
-
-  @override
-  Future<void> updateSpecies(Species species) async => updated.add(species);
+  Future<bool> renameIfStill(
+    String id, {
+    required String from,
+    required String to,
+  }) async {
+    final row = rows.firstWhere((s) => s.id == id);
+    if (row.commonName != from) return false;
+    updated.add(row.copyWith(commonName: to));
+    return true;
+  }
 }
 
 final _pack = InstalledPack(

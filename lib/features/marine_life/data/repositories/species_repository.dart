@@ -870,6 +870,29 @@ class SpeciesRepository {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Renames species [id] to [to] only while its name is still [from],
+  /// writing the name alone (issue #5448): one conditional write, so an edit
+  /// made or synced since [from] was read is never overwritten. Returns
+  /// whether it renamed.
+  Future<bool> renameIfStill(
+    String id, {
+    required String from,
+    required String to,
+  }) async {
+    final changed =
+        await (_db.update(_db.species)
+              ..where((t) => t.id.equals(id) & t.commonName.equals(from)))
+            .write(SpeciesCompanion(commonName: Value(to)));
+    if (changed == 0) return false;
+    await _syncRepository.markRecordPending(
+      entityType: 'species',
+      recordId: id,
+      localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    SyncEventBus.notifyLocalChange();
+    return true;
+  }
+
   /// Delete a species. Throws if the species is referenced by sightings or
   /// photo tags, so no `media_species` row can exist by the time the row
   /// goes (unlike `site_species`, which is derived and cleared here).

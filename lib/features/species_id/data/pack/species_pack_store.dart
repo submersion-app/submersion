@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
+import 'package:crypto/crypto.dart';
 import 'package:equatable/equatable.dart';
 import 'package:path/path.dart' as p;
 
@@ -207,15 +209,22 @@ class SpeciesPackStore {
   Future<bool> hasNames(InstalledPack pack) => File(_namesPath(pack)).exists();
 
   /// [pack]'s names in the app's other languages (issue #5448). None when
-  /// its manifest lists no names file (one left on disk is not the pack's),
-  /// or the file is missing or broken: names are a nicety, and the pack
-  /// still names crops in English. Never throws.
+  /// its manifest lists no names file, or the file on disk is not the one
+  /// it lists (by size and SHA-256: one left behind, or moved in for a
+  /// manifest whose write then failed), or it is missing or broken: names
+  /// are a nicety, and the pack still names crops in English. Never throws.
   Future<PackNames> readNames(InstalledPack pack) async {
-    if (pack.manifest.namesEntry == null) return PackNames.empty;
+    final entry = pack.manifest.namesEntry;
+    if (entry == null) return PackNames.empty;
     final file = File(_namesPath(pack));
     try {
       if (!await file.exists()) return PackNames.empty;
-      return parsePackNames(await file.readAsString());
+      final bytes = await file.readAsBytes();
+      if (bytes.length != entry.size ||
+          sha256.convert(bytes).toString() != entry.sha256) {
+        return PackNames.empty;
+      }
+      return parsePackNames(utf8.decode(bytes));
     } on Object catch (e) {
       _log.warning('Could not read the pack names', error: e);
       return PackNames.empty;

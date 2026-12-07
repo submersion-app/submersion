@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -22,19 +23,26 @@ SpeciesPackManifest _manifest(String version) => SpeciesPackManifest.parse(
   }),
 );
 
-/// [_manifest] republished with a names file (issue #5448).
-SpeciesPackManifest _withNames(String version) => SpeciesPackManifest.parse(
-  manifestJson((m) {
-    m['packVersion'] = version;
-    (m['classifier']! as Map)['embeddingSize'] = 3;
-    (m['files']! as List).add({
-      'name': SpeciesPackManifest.namesFile,
-      'engine': SpeciesPackManifest.sharedEngine,
-      'size': 9,
-      'sha256': 'd' * 64,
-    });
-  }),
-);
+/// The names file the tests write, as [_withNames] lists it.
+const _names = '{"2": {"de": "Braunes Schwalbenschwanz"}}';
+
+/// [_manifest] republished with a names file (issue #5448) listing
+/// [names] by its real size and digest.
+SpeciesPackManifest _withNames(String version, {String names = _names}) {
+  final bytes = utf8.encode(names);
+  return SpeciesPackManifest.parse(
+    manifestJson((m) {
+      m['packVersion'] = version;
+      (m['classifier']! as Map)['embeddingSize'] = 3;
+      (m['files']! as List).add({
+        'name': SpeciesPackManifest.namesFile,
+        'engine': SpeciesPackManifest.sharedEngine,
+        'size': bytes.length,
+        'sha256': sha256.convert(bytes).toString(),
+      });
+    }),
+  );
+}
 
 /// The same pack carrying both detectors (format 2).
 SpeciesPackManifest _pairManifest(String version) => SpeciesPackManifest.parse(
@@ -264,7 +272,7 @@ void main() {
   );
 
   group('pack names (issue #5448)', () {
-    const names = '{"2": {"de": "Braunes Schwalbenschwanz"}}';
+    const names = _names;
 
     test('are read from the pack', () async {
       final manifest = _withNames('2026.11.1');
@@ -275,6 +283,18 @@ void main() {
       final read = await store.readNames(pack);
 
       expect(read.nameFor(2, 'de'), 'Braunes Schwalbenschwanz');
+    });
+
+    // A names file moved in for a manifest whose write then failed.
+    test('are none when the file is not the one the manifest lists', () async {
+      final manifest = _withNames('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      File(
+        p.join(pack.directory, 'names.json'),
+      ).writeAsStringSync('{"2": {"de": "Anderer Name"}}');
+
+      expect(await store.readNames(pack), PackNames.empty);
     });
 
     test('are none when the manifest lists no names file', () async {
