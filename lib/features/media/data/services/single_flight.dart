@@ -10,24 +10,45 @@ import 'dart:async';
 /// would add another. A call that has answered, or failed, is run afresh by
 /// the next caller.
 ///
-/// With [maxRunning], at most that many calls run at once, whatever their
-/// keys: distinct files on a share that stopped answering would otherwise
-/// each hold a pool thread, and enough of them starve the pool that SQLite
-/// shares (#1182). A call past the cap waits, unstarted, for a running one
-/// to finish; callers bound their own wait with a timeout. Waiting calls are
-/// at most one per key, so the queue never outgrows the files asked for.
+/// With [maxRunning], at most that many calls hold a slot at once, whatever
+/// their keys: distinct files on a share that stopped answering would
+/// otherwise each hold a pool thread, and enough of them starve the pool
+/// that SQLite shares (#1182). A call past the cap waits, unstarted, for a
+/// slot; callers bound their own wait with a timeout. Waiting calls are at
+/// most one per key, so the queue never outgrows the files asked for.
+///
+/// A slot is not held for good, as in `MediaFetchGate`: a call that has held
+/// one for [slotBudget] hands it to the next waiter and keeps running,
+/// detached, so calls that will never answer cannot starve every later one.
+/// At most [maxDetached] run detached; past that a call keeps its slot and
+/// asks again each [slotBudget], so outstanding work is never more than
+/// [maxRunning] + [maxDetached], whatever the share does.
 class SingleFlight<T> {
-  SingleFlight({this.maxRunning})
-    : assert(maxRunning == null || maxRunning > 0);
+  SingleFlight({
+    this.maxRunning,
+    this.slotBudget = const Duration(seconds: 5),
+    int? maxDetached,
+  }) : assert(maxRunning == null || maxRunning > 0),
+       maxDetached = maxDetached ?? (maxRunning ?? 0) * 3;
 
-  /// The most calls running at once; null runs every call at once.
+  /// The most calls holding a slot at once; null runs every call at once.
   final int? maxRunning;
+
+  /// How long a call may hold a slot before it hands it on, as long as
+  /// fewer than [maxDetached] calls run detached.
+  final Duration slotBudget;
+
+  /// The most calls running after handing their slot on.
+  final int maxDetached;
 
   /// Replaced whole on every change, never changed in place.
   var _running = Map<String, Future<T>>.unmodifiable({});
 
-  /// Calls started and not yet finished.
-  var _started = 0;
+  /// Calls holding a slot.
+  var _holding = 0;
+
+  /// Calls still running after handing their slot on.
+  var _detached = 0;
 
   /// Starts for calls past the cap, oldest first. Replaced whole.
   var _waiting = List<void Function()>.unmodifiable(const []);
@@ -37,7 +58,7 @@ class SingleFlight<T> {
     if (running != null) return running;
     final cap = maxRunning;
     final Future<T> shared;
-    if (cap == null || _started < cap) {
+    if (cap == null || _holding < cap) {
       shared = _start(call);
     } else {
       final turn = Completer<T>();
@@ -58,25 +79,48 @@ class SingleFlight<T> {
   }
 
   Future<T> _start(Future<T> Function() call) {
-    _started++;
+    _holding++;
     final Future<T> started;
     try {
       started = call();
     } on Object catch (e, stackTrace) {
-      _finished();
+      _releaseSlot();
       return Future.error(e, stackTrace);
     }
+    var holdsSlot = true;
+    var detached = false;
+    Timer? budget;
+    void handOn() {
+      if (!holdsSlot) return;
+      if (_detached >= maxDetached) {
+        // Detaching now would let work grow without bound: keep the slot
+        // and ask again once another budget has gone by.
+        budget = Timer(slotBudget, handOn);
+        return;
+      }
+      holdsSlot = false;
+      detached = true;
+      _detached++;
+      _releaseSlot();
+    }
+
+    if (maxRunning != null) budget = Timer(slotBudget, handOn);
     unawaited(
-      started
-          .then<void>((_) {}, onError: (Object _) {})
-          .whenComplete(_finished),
+      started.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+        budget?.cancel();
+        if (holdsSlot) {
+          holdsSlot = false;
+          _releaseSlot();
+        }
+        if (detached) _detached--;
+      }),
     );
     return started;
   }
 
-  /// A call finished: its slot goes to the oldest waiting call.
-  void _finished() {
-    _started--;
+  /// A slot came free: it goes to the oldest waiting call.
+  void _releaseSlot() {
+    _holding--;
     if (_waiting.isEmpty) return;
     final next = _waiting.first;
     _waiting = List.unmodifiable(_waiting.skip(1));
