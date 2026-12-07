@@ -215,7 +215,9 @@ void main() {
       speciesPackStoreProvider.overrideWithValue(store),
       mediaIdentificationServiceProvider.overrideWithValue(service),
       sharedPreferencesProvider.overrideWithValue(prefs),
-      packSpeciesRenameProvider.overrideWithValue(() async => renames++),
+      packSpeciesRenameProvider.overrideWithValue(
+        ({bool join = false}) async => renames++,
+      ),
     ],
   );
 

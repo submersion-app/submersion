@@ -231,6 +231,18 @@ void main() {
       expect(repo.updated, hasLength(1));
     });
 
+    // Review of #5448: the launch's own call joins a pass the launch check
+    // started with the names it brought, rather than queuing a second.
+    test('a launch call joins one under way', () async {
+      final store = _Store(pack: _pack);
+      final repo = _Species([_brownChromis]);
+      final rename = containerFor(store, repo).read(packSpeciesRenameProvider);
+
+      await Future.wait([rename(), rename(join: true)]);
+
+      expect(store.installedReads, 1);
+    });
+
     // Review of #5448: names or a pack that arrive while a pass runs are
     // used by the pass after it, not left for the next launch.
     test('use a pack that arrived meanwhile', () async {
@@ -298,7 +310,8 @@ void main() {
             () => _RecordingController(steps),
           ),
           packSpeciesRenameProvider.overrideWithValue(
-            () async => steps.add('rename'),
+            ({bool join = false}) async =>
+                steps.add(join ? 'rename, joining' : 'rename'),
           ),
         ],
       );
@@ -308,7 +321,7 @@ void main() {
     }
 
     test('checks the pack, then renames', () async {
-      expect(await launch(), ['check', 'rename']);
+      expect(await launch(), ['check', 'rename, joining']);
     });
 
     // A soft restart disposes the container while launch steps still run.

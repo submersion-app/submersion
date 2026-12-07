@@ -1,5 +1,6 @@
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
@@ -38,8 +39,20 @@ class PackSpeciesRenamer {
     return ChangeLogScope.automatic(
       DatabaseService.instance.databaseOrNull,
       label: ChangeLogLabels.marineLifeId,
-      body: () => _rename(byScientificName, names, languageCode),
+      body: () =>
+          _oneNotice(() => _rename(byScientificName, names, languageCode)),
     );
+  }
+
+  /// [pass] with one sync notice for all it renames, not one per species;
+  /// sent too when it fails after renaming some, whose rows are written.
+  static Future<int> _oneNotice(Future<int> Function() pass) async {
+    try {
+      return await SyncEventBus.holdNotices(pass);
+    } on Object {
+      SyncEventBus.notifyLocalChange();
+      rethrow;
+    }
   }
 
   Future<int> _rename(

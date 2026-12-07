@@ -1,6 +1,7 @@
-import 'dart:ui' show Locale, PlatformDispatcher;
+import 'dart:ui' show Locale;
 
-import 'package:flutter/widgets.dart' show basicLocaleListResolution;
+import 'package:flutter/widgets.dart'
+    show WidgetsBinding, basicLocaleListResolution;
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -19,12 +20,13 @@ final _log = LoggerService.forClass(PackSpeciesRenamer);
 /// chosen in settings, or on `system` the platform's preferred languages
 /// resolved as MaterialApp resolves them, the whole list rather than the
 /// first alone as [l10nForLocaleTag] reads it. A species is named in the
-/// language its suggestion was shown in. [preferred] stands in for the
-/// platform's list.
+/// language its suggestion was shown in. The list is the binding's, as
+/// MaterialApp reads it; [preferred] stands in for it.
 AppLocalizations l10nAsShown(String localeTag, {List<Locale>? preferred}) {
   if (localeTag != 'system') return l10nForLocaleTag(localeTag);
   final usable = [
-    for (final locale in preferred ?? PlatformDispatcher.instance.locales)
+    for (final locale
+        in preferred ?? WidgetsBinding.instance.platformDispatcher.locales)
       if (!_genericLanguages.contains(locale.languageCode.trim().toLowerCase()))
         locale,
   ];
@@ -51,7 +53,8 @@ Future<void> namePackSpeciesAtLaunch(ProviderContainer container) async {
     await container
         .read(speciesPackControllerProvider.notifier)
         .checkInBackground();
-    await container.read(packSpeciesRenameProvider)();
+    // Joins a pass the check started with the names it brought.
+    await container.read(packSpeciesRenameProvider)(join: true);
   } on Object catch (e) {
     // A soft restart disposes the container while launch steps still run.
     _log.debug('Pack names at launch stopped', error: e);
@@ -63,9 +66,12 @@ Future<void> namePackSpeciesAtLaunch(ProviderContainer container) async {
 /// One pass at a time, so two passes never both read a row in English and
 /// write it twice. A call while one runs waits for it and has one more pass
 /// run after it, however many ask: the running pass may have read the pack
-/// before the names or the pack the call is about arrived. Tests replace
-/// it.
-final packSpeciesRenameProvider = Provider<Future<void> Function()>((ref) {
+/// before the names or the pack the call is about arrived. With [join], a
+/// call that brings nothing new (launch, after its check) only waits.
+/// Tests replace it.
+final packSpeciesRenameProvider = Provider<Future<void> Function({bool join})>((
+  ref,
+) {
   Future<void>? running;
   var again = false;
   Future<void> passes() async {
@@ -81,10 +87,10 @@ final packSpeciesRenameProvider = Provider<Future<void> Function()>((ref) {
     }
   }
 
-  return () {
+  return ({bool join = false}) {
     final run = running;
     if (run == null) return running = passes();
-    again = true;
+    if (!join) again = true;
     return run;
   };
 });

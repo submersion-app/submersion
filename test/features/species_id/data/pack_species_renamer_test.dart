@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/app_enums.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/species_id/data/services/pack_species_renamer.dart';
@@ -15,6 +18,9 @@ class _Species extends SpeciesRepository {
 
   final List<Species> rows;
   final updated = <Species>[];
+
+  /// A species whose rename fails, as a write the disk refuses.
+  String? failOn;
 
   /// What a read by id finds instead of [rows]: an edit that landed
   /// after the list was read.
@@ -32,6 +38,7 @@ class _Species extends SpeciesRepository {
     required String scientificName,
     required String to,
   }) async {
+    if (id == failOn) throw StateError('disk');
     final index = rows.indexWhere((s) => s.id == id);
     final now = current[id] ?? rows[index];
     if (now.commonName != from || now.scientificName != scientificName) {
@@ -41,6 +48,8 @@ class _Species extends SpeciesRepository {
     updated.add(renamed);
     rows[index] = renamed;
     current.remove(id);
+    // As the repository does after each rename.
+    SyncEventBus.notifyLocalChange();
     return true;
   }
 }
@@ -131,6 +140,39 @@ void main() {
     expect(await rename(repo, language: 'fr'), 0);
     expect(await rename(repo, language: 'en'), 0);
     expect(repo.updated, isEmpty);
+  });
+
+  // Review of #5448: one sync notice for the pass, not one per species.
+  group('sync notices', () {
+    late List<void> notices;
+    late StreamSubscription<void> listening;
+
+    setUp(() {
+      notices = [];
+      listening = SyncEventBus.changes.listen(notices.add);
+    });
+    tearDown(() => listening.cancel());
+
+    test('are one for the whole pass', () async {
+      final repo = _Species([
+        _own('a', 'Brown Chromis'),
+        _own('b', 'Brown Chromis'),
+      ]);
+      expect(await rename(repo), 2);
+      await pumpEventQueue();
+      expect(notices, hasLength(1));
+    });
+
+    test('are sent when the pass fails after renaming some', () async {
+      final repo = _Species([
+        _own('a', 'Brown Chromis'),
+        _own('b', 'Brown Chromis'),
+      ])..failOn = 'b';
+      await expectLater(rename(repo), throwsStateError);
+      await pumpEventQueue();
+      expect(repo.updated, hasLength(1));
+      expect(notices, hasLength(1));
+    });
   });
 
   test('a second run renames nothing', () async {

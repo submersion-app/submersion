@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -806,6 +807,17 @@ void main() {
         );
       },
     );
+
+    // Review of #5448: on System, the language the screens resolve from
+    // the platform's whole list, not only its first language.
+    test('on System is the first platform language the app has', () async {
+      final dispatcher =
+          TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher;
+      dispatcher.localesTestValue = const [Locale('ko'), Locale('de')];
+      addTearDown(dispatcher.clearLocalesTestValue);
+
+      expect(await nameIn('system'), 'Brauner Chromis');
+    });
 
     test('is English in English and in a language the app lacks', () async {
       expect(await nameIn('en'), 'Brown Chromis');
