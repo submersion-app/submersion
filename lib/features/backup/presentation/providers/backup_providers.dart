@@ -746,7 +746,10 @@ final newestBackupTimeProvider = Provider<DateTime?>((ref) {
   try {
     history = ref.watch(backupPreferencesProvider).getHistory();
   } catch (e, stack) {
-    LoggerService.forClass(BackupOperationNotifier).warning(
+    LoggerService.forClass(
+      BackupOperationNotifier,
+      category: LogCategory.backup,
+    ).warning(
       'Backup history unreadable; the home chip uses the last backup time',
       error: e,
       stackTrace: stack,

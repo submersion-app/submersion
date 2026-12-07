@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 
 /// A single log entry row in the debug log viewer.
@@ -103,13 +104,13 @@ class LogEntryTile extends ConsumerWidget {
 
   static Color _categoryColor(LogCategory category) {
     return switch (category) {
-      LogCategory.app => Colors.blueGrey,
-      LogCategory.bluetooth => Colors.indigo,
-      LogCategory.serial => Colors.teal,
-      LogCategory.libdc => Colors.deepPurple,
-      LogCategory.database => Colors.green,
-      LogCategory.media => Colors.cyan,
-      LogCategory.backup => Colors.brown,
+      LogCategory.app => AppColors.logCategoryApp,
+      LogCategory.bluetooth => AppColors.logCategoryBluetooth,
+      LogCategory.serial => AppColors.logCategorySerial,
+      LogCategory.libdc => AppColors.logCategoryLibdc,
+      LogCategory.database => AppColors.logCategoryDatabase,
+      LogCategory.media => AppColors.logCategoryMedia,
+      LogCategory.backup => AppColors.logCategoryBackup,
     };
   }
 }

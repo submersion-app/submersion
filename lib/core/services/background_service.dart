@@ -6,6 +6,7 @@ import 'package:workmanager/workmanager.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart'
     show CloudProviderType;
 import 'package:submersion/core/database/database_version_exception.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/headless_cloud_provider.dart';
@@ -326,6 +327,10 @@ typedef BackupNotifier =
   );
 }
 
+/// The scheduled backup's lines are filed under Backup, whose file floor keeps
+/// them with debug mode off, so a diver can see why one ran or not (#5462).
+const _backup = LogCategory.backup;
+
 /// Run the scheduled backup if one is due, then report the outcome.
 ///
 /// [notify] and [instanceFor] are seams for tests; production passes neither.
@@ -336,23 +341,23 @@ Future<void> runScheduledBackup({
   BackupNotifier? notify,
   CloudStorageProvider Function(CloudProviderType type)? instanceFor,
 }) async {
-  log.info('Checking if scheduled backup is due');
+  log.info('Checking if scheduled backup is due', category: _backup);
 
   final notifier =
       notify ?? NotificationService.instance.showBackupNotification;
   final settings = BackupPreferences(prefs).getSettings();
 
   if (!settings.enabled) {
-    log.info('Automatic backups disabled, skipping');
+    log.info('Automatic backups disabled, skipping', category: _backup);
     return;
   }
 
   if (!settings.isBackupDue) {
-    log.info('Backup not yet due, skipping');
+    log.info('Backup not yet due, skipping', category: _backup);
     return;
   }
 
-  log.info('Backup is due, starting automatic backup');
+  log.info('Backup is due, starting automatic backup', category: _backup);
 
   final service = await buildScheduledBackupService(
     prefs: prefs,
@@ -376,6 +381,7 @@ Future<void> runScheduledBackup({
     log.info(
       'Automatic backup completed: ${record.filename} '
       '(location: ${record.location.name})',
+      category: _backup,
     );
     await notifier(
       success: true,
@@ -383,7 +389,12 @@ Future<void> runScheduledBackup({
       extraCopyMissing: extraCopyMissing,
     );
   } catch (e, stack) {
-    log.error('Automatic backup failed', error: e, stackTrace: stack);
+    log.error(
+      'Automatic backup failed',
+      category: _backup,
+      error: e,
+      stackTrace: stack,
+    );
     // Persisted for Settings > Data health, which runs in the foreground
     // isolate long after this one is gone.
     // A failed write here must not cost the diver the notification.
@@ -394,6 +405,7 @@ Future<void> runScheduledBackup({
     } catch (writeError, writeStack) {
       log.error(
         'Could not record the failed backup',
+        category: _backup,
         error: writeError,
         stackTrace: writeStack,
       );
