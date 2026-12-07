@@ -47,4 +47,53 @@ void main() {
     );
     expect(await flight.run('a', () async => 7), 7);
   });
+
+  group('with a cap on calls running', () {
+    // Distinct files on a share that stopped answering each block a pool
+    // thread: past the cap, a call waits for a slot instead of starting.
+    test('a call past the cap waits for one to finish', () async {
+      final flight = SingleFlight<String>(maxRunning: 2);
+      final answers = {
+        for (final k in ['a', 'b', 'c']) k: Completer<String>(),
+      };
+      final started = <String>[];
+      Future<String> call(String key) {
+        started.add(key);
+        return answers[key]!.future;
+      }
+
+      final runs = [
+        for (final k in ['a', 'b', 'c']) flight.run(k, () => call(k)),
+      ];
+      await pumpEventQueue();
+      expect(started, ['a', 'b']);
+      answers['a']!.complete('a');
+      await pumpEventQueue();
+      expect(started, ['a', 'b', 'c']);
+      answers['b']!.complete('b');
+      answers['c']!.complete('c');
+      expect(await Future.wait(runs), ['a', 'b', 'c']);
+    });
+
+    test('a waiting call is shared by its key too', () async {
+      final flight = SingleFlight<int>(maxRunning: 1);
+      final first = Completer<int>();
+      var calls = 0;
+      final a = flight.run('a', () => first.future);
+      final b1 = flight.run('b', () async => ++calls);
+      final b2 = flight.run('b', () async => ++calls);
+      first.complete(0);
+      expect([await a, await b1, await b2], [0, 1, 1]);
+      expect(calls, 1);
+    });
+
+    test('a call that fails frees its slot', () async {
+      final flight = SingleFlight<int>(maxRunning: 1);
+      await expectLater(
+        flight.run('a', () async => throw StateError('stale handle')),
+        throwsStateError,
+      );
+      expect(await flight.run('b', () async => 2), 2);
+    });
+  });
 }

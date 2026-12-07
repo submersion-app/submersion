@@ -6,7 +6,7 @@ import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/resolvers/local_file_resolver.dart'
-    show kVolumeProbeTtl;
+    show kLocalResolveConcurrency, kVolumeProbeTtl;
 import 'package:submersion/features/media/data/repositories/local_asset_cache_repository.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
@@ -39,9 +39,11 @@ final linkedFileStatTimeoutProvider = Provider<Duration>(
 /// One volume probe and stat per linked file at a time: dart:io cannot
 /// cancel a stat blocked on a share, so an open that gave up on one leaves
 /// it running, and the next open of that file waits on it rather than
-/// adding another.
+/// adding another. At most [kLocalResolveConcurrency] run at once, as in
+/// `LocalFileResolver`: distinct files on a share that stopped answering
+/// would otherwise hold a pool thread each.
 final linkedFileStatsProvider = Provider<SingleFlight<bool>>(
-  (ref) => SingleFlight<bool>(),
+  (ref) => SingleFlight<bool>(maxRunning: kLocalResolveConcurrency),
 );
 
 /// Provider for the local asset resolution cache (singleton).

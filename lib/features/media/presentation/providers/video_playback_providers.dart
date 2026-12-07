@@ -8,6 +8,8 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/features/media/data/resolvers/local_file_resolver.dart'
+    show kLocalResolveConcurrency;
 import 'package:submersion/features/media/data/services/single_flight.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -70,9 +72,11 @@ final videoFileProbeProvider = Provider<Future<void> Function(String)>(
 
 /// One probe per video file at a time: dart:io cannot cancel an open
 /// blocked on a share, so a probe that ran out of time keeps running, and
-/// the next open of that file waits on it rather than adding another.
+/// the next open of that file waits on it rather than adding another. At
+/// most [kLocalResolveConcurrency] run at once, whatever the files, as in
+/// `LocalFileResolver`.
 final videoFileProbesProvider = Provider<SingleFlight<void>>(
-  (ref) => SingleFlight<void>(),
+  (ref) => SingleFlight<void>(maxRunning: kLocalResolveConcurrency),
 );
 
 final liveVideoPlaybacksProvider = Provider<LiveVideoPlaybacks>(
