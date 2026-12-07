@@ -42,12 +42,14 @@ const _pinPadding = EdgeInsets.symmetric(
 
 /// Places [annotations] on the plot. Each pin sits above its point, or below
 /// it near the top of the plot, and moves further out while it would cover
-/// a pin already placed, so notes close together stay readable.
+/// a pin already placed or one of the [avoid] boxes (the worst-case pill),
+/// so notes close together stay readable.
 List<PlacedPlanAnnotation> placePlanAnnotations({
   required List<PlanAnnotation> annotations,
   required PlanChartGeometry geometry,
   required TextStyle tagStyle,
   required TextDirection textDirection,
+  List<Rect> avoid = const [],
 }) {
   final plot = geometry.plotRect;
   final placed = <PlacedPlanAnnotation>[];
@@ -70,7 +72,10 @@ List<PlacedPlanAnnotation> placePlanAnnotations({
     if (goesDown) top = anchor.dy + _pinGap;
     var pin = Rect.fromLTWH(left, top, size.width, size.height);
     for (var tries = 0; tries < 6; tries++) {
-      if (!placed.any((p) => p.pin.overlaps(pin))) break;
+      if (!placed.any((p) => p.pin.overlaps(pin)) &&
+          !avoid.any((r) => r.overlaps(pin))) {
+        break;
+      }
       final next = pin.shift(Offset(0, goesDown ? step : -step));
       if (next.top < plot.top || next.bottom > plot.bottom) break;
       pin = next;

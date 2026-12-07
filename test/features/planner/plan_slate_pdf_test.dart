@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/planner/data/services/plan_slate_pdf_service.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
@@ -141,6 +142,26 @@ void main() {
     final bytes = await _build(_plan(mode: domain.PlanMode.ccr));
     expect(bytes, isNotEmpty);
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('a plan with notes prints them on the slate (#3533)', () async {
+    final plain = await _build(_plan());
+    final noted = await _build(
+      _plan().copyWith(
+        annotations: const [
+          PlanAnnotation(
+            id: 'n-1',
+            runtimeSeconds: 600,
+            depthMeters: 45,
+            tag: 'First T',
+            icon: PlanAnnotationIcon.junction,
+            description: 'Jump left, mark the line',
+          ),
+        ],
+      ),
+    );
+    expect(String.fromCharCodes(noted.take(5)), '%PDF-');
+    expect(noted.length, greaterThan(plain.length));
   });
 
   test('a bailout gas gap renders through the slate (#3961)', () async {

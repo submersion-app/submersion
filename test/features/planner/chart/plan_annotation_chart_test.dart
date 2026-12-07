@@ -92,6 +92,19 @@ void main() {
       expect(placed[0].pin.overlaps(placed[1].pin), isFalse);
     });
 
+    test('a pin moves clear of the worst-case pill', () {
+      final alone = place([_note]).single;
+      final moved = placePlanAnnotations(
+        annotations: [_note],
+        geometry: _geometry,
+        tagStyle: _style,
+        textDirection: TextDirection.ltr,
+        avoid: [alone.pin],
+      ).single;
+      expect(moved.pin.overlaps(alone.pin), isFalse);
+      expect(moved.anchor, alone.anchor);
+    });
+
     test('a long tag is cut short on the chart', () {
       final short = planAnnotationPinSize('T', _style, TextDirection.ltr);
       final long = planAnnotationPinSize('x' * 24, _style, TextDirection.ltr);

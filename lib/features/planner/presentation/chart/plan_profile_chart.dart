@@ -261,12 +261,6 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
           depthAt: (ghost ?? series).depthAt,
           highlighted: highlightedIssues,
         );
-        final notes = placePlanAnnotations(
-          annotations: plan.annotations,
-          geometry: geometry,
-          tagStyle: tagStyle,
-          textDirection: direction,
-        );
         final hoverMarker = _hoverMarker;
         // A waypoint being dragged hides the warnings, which describe the
         // plan as it was.
@@ -301,6 +295,13 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                 ),
               );
         // A marker gone takes its card along; one out of frozen axes, not.
+        final notes = placePlanAnnotations(
+          annotations: plan.annotations,
+          geometry: geometry,
+          tagStyle: tagStyle,
+          textDirection: direction,
+          avoid: [?placedWorstCase?.pill],
+        );
         if (placedWorstCase == null && frozen == null) {
           _worstCasePinnedFor = null;
           _hoverWorstCase = false;
