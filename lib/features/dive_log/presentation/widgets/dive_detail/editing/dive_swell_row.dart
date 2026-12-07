@@ -43,8 +43,17 @@ class _DiveSwellRowState extends ConsumerState<DiveSwellRow>
     with RevealAnswering<DiveSwellRow>, RecordFieldMarks<Dive, DiveSwellRow> {
   late UnitFormatter _units = ref.read(unitFormatterProvider);
   late SwellInputMode _mode =
-      widget.session.valueOf(diveSwellField).naturalMode ??
-      ref.read(swellInputModeProvider);
+      widget.session.valueOf(diveSwellField).naturalMode ?? _rememberedMode();
+
+  /// The remembered mode is a convenience: where it cannot be read (no
+  /// preferences on this device), the card still opens, in Range.
+  SwellInputMode _rememberedMode() {
+    try {
+      return ref.read(swellInputModeProvider);
+    } catch (_) {
+      return SwellInputMode.range;
+    }
+  }
 
   /// Made when the row first needs it, never on the way out.
   FieldTextBinding<Dive, StoredSwell>? _bound;
