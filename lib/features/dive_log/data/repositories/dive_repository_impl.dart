@@ -5509,24 +5509,6 @@ class DiveRepository {
     );
   }
 
-  /// Minimum plausible sample temperature across [points], for a dive whose
-  /// `water_temp` column is unset. Plausible as
-  /// [ProfileWaterTemperature.isPlausible] has it: a sentinel such as -128
-  /// would otherwise land on the dive. Some imports populate per-sample
-  /// temperature but miss the dive-level field. Returns null when [points]
-  /// carries no usable temperature.
-  static double? _minProfileTemp(List<domain.DiveProfilePoint> points) {
-    double? min;
-    for (final point in points) {
-      final temp = point.temperature;
-      if (temp == null || !ProfileWaterTemperature.isPlausible(temp)) {
-        continue;
-      }
-      if (min == null || temp < min) min = temp;
-    }
-    return min;
-  }
-
   /// Legacy method that loads all related data for a single dive (used for detail views)
   ///
   /// [offUiIsolate] is for a read of one dive; see [_reduceRows].
@@ -5749,7 +5731,8 @@ class DiveRepository {
 
     // Derive waterTemp from the profile if not set on the dive row. Some
     // imports populate per-sample temperature but miss the dive-level field.
-    final effectiveWaterTemp = row.waterTemp ?? _minProfileTemp(seriesProfile);
+    final effectiveWaterTemp =
+        row.waterTemp ?? ProfileWaterTemperature.minimumOf(seriesProfile);
 
     final dive = domain.Dive(
       id: row.id,
