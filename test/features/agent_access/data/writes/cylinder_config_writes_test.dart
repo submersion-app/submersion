@@ -238,6 +238,24 @@ void main() {
       expect(plan.items.single.block!.reason, BlockReason.invalidValue);
     });
 
+    test('is this profile\'s own, and exists', () async {
+      await equipment('their-tx', kDiverB, type: 'transmitter');
+
+      final plan = await h.preview([
+        createOp('cylinder_configs', {
+          'name': 'Theirs',
+          'items': [on('their-tx')],
+        }),
+        createOp('cylinder_configs', {
+          'name': 'Missing',
+          'items': [on('no-such-tx')],
+        }),
+      ]);
+
+      expect(plan.items[0].block!.reason, BlockReason.otherProfileReference);
+      expect(plan.items[1].block!.reason, BlockReason.unknownReference);
+    });
+
     test('sits on one cylinder of a configuration', () async {
       final plan = await h.preview([
         createOp('cylinder_configs', {

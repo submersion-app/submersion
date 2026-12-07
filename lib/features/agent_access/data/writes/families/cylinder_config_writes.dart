@@ -1,5 +1,7 @@
 import 'package:submersion/core/constants/enums.dart'
     show EquipmentType, TankMaterial, TankRole;
+import 'package:submersion/features/agent_access/data/records/record_catalog.dart';
+import 'package:submersion/features/agent_access/data/records/record_reader.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
@@ -94,11 +96,32 @@ class CylinderConfigWrites extends WritableEntry {
           'of a configuration.',
         );
       }
+      // Nested in the cylinder list, the planner's own reference check does
+      // not reach it, so it is checked here as that check would: an item
+      // that exists, and one this profile can see.
       final gear = await _r.equipment.getEquipmentById(id);
-      if (gear != null && gear.type != EquipmentType.transmitter) {
+      if (gear == null) {
+        return PlanBlock(
+          BlockReason.unknownReference,
+          'items.transmitter_equipment_id: nothing has the id $id.',
+        );
+      }
+      if (gear.type != EquipmentType.transmitter) {
         return const PlanBlock(
           BlockReason.invalidValue,
           'items.transmitter_equipment_id: names a transmitter item.',
+        );
+      }
+      final owner = check.ownerId;
+      if (owner != null &&
+          (await RecordReader(_r.db).visibleIds(
+            RecordCatalog(_r).named('equipment'),
+            [id],
+            owner,
+          )).isEmpty) {
+        return PlanBlock(
+          BlockReason.otherProfileReference,
+          'items.transmitter_equipment_id: $id belongs to another profile.',
         );
       }
     }
