@@ -131,6 +131,40 @@ void main() {
       expect(namer([o2]).titleWithGas(o2), 'O₂ Supply');
     });
 
+    test('nor when two oxygen supplies are told apart by gas', () {
+      const oxygen = DiveTank(
+        id: 'a',
+        role: TankRole.oxygenSupply,
+        gasMix: GasMix(o2: 100),
+      );
+      const ean80 = DiveTank(
+        id: 'b',
+        role: TankRole.oxygenSupply,
+        gasMix: GasMix(o2: 80),
+        order: 1,
+      );
+      final n = namer([oxygen, ean80]);
+      expect(n.title(oxygen), 'O₂ Supply');
+      expect(n.titleWithGas(oxygen), 'O₂ Supply');
+      expect(n.title(ean80), 'EAN80 O₂ Supply');
+    });
+
+    test('nor when two of oxygen are numbered', () {
+      const first = DiveTank(
+        id: 'a',
+        role: TankRole.oxygenSupply,
+        gasMix: GasMix(o2: 100),
+      );
+      const second = DiveTank(
+        id: 'b',
+        role: TankRole.oxygenSupply,
+        gasMix: GasMix(o2: 100),
+        order: 1,
+      );
+      final n = namer([first, second]);
+      expect(n.titleWithGas(second), 'O₂ Supply 2');
+    });
+
     test('two with one role are told apart by their gas', () {
       const ean50 = DiveTank(
         id: 'a',

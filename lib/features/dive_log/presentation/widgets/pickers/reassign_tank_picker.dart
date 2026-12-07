@@ -39,7 +39,8 @@ Future<String?> showReassignTankPicker(
         for (final t in candidates)
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(t.id),
-            child: Text(namer.title(t)),
+            // With the gas, which tells two cylinders of one size apart.
+            child: Text(namer.titleWithGas(t)),
           ),
       ],
     ),

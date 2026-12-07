@@ -42,6 +42,7 @@ Widget _card(
   List<DiveTank> tanks, {
   List<CylinderSac> rows = const <CylinderSac>[],
 }) => testApp(
+  locale: const Locale('en'),
   overrides: [
     cylinderSacProvider.overrideWith((ref, id) async => rows),
     tankPressuresProvider.overrideWith(

@@ -163,7 +163,7 @@ Widget _buildCard({
   );
   return testAppRouter(
     router: router,
-    locale: locale,
+    locale: locale ?? const Locale('en'),
     overrides: [
       cylinderSacProvider.overrideWith((ref, id) async => cylinderSacs),
       tankPressuresProvider.overrideWith((ref, id) async => tankPressures),

@@ -130,10 +130,7 @@ class CylinderNamer {
     final gas = tank.gasMix.name;
     final byRole = _roleTitles[tank.id];
     if (byRole == null) return '${title(tank)} ($gas)';
-    final saysGas =
-        byRole.hasGas ||
-        (tank.role == TankRole.oxygenSupply && tank.gasMix.isOxygen);
-    return saysGas
+    return byRole.hasGas || _roleSaysGas(tank)
         ? byRole.title
         : l10n.diveLog_tank_roleWithGas(gas, byRole.title);
   }
@@ -146,6 +143,11 @@ class CylinderNamer {
   }
 
   static String _key(String label) => label.trim().toLowerCase();
+
+  /// Whether [tank]'s role names its gas already: an oxygen supply of
+  /// oxygen, which "O2 O₂ Supply" would say twice.
+  static bool _roleSaysGas(DiveTank tank) =>
+      tank.role == TankRole.oxygenSupply && tank.gasMix.isOxygen;
 
   /// The title of each cylinder that goes by its role: one with no name of
   /// its own and a role that tells it apart. See the class comment.
@@ -174,8 +176,11 @@ class CylinderNamer {
       }
       for (final MapEntry(key: gas, value: same) in byGas.entries) {
         if (same.length == 1) {
-          titles[same.single.id] = _RoleTitle(
-            l10n.diveLog_tank_roleWithGas(gas, label),
+          final tank = same.single;
+          titles[tank.id] = _RoleTitle(
+            _roleSaysGas(tank)
+                ? label
+                : l10n.diveLog_tank_roleWithGas(gas, label),
             hasGas: true,
           );
           continue;

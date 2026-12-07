@@ -103,7 +103,8 @@ class _ReassignSheet extends ConsumerWidget {
   ) {
     final points = tankPressures[tank.id] ?? const <TankPressurePoint>[];
     final serial = normalizeTransmitterSerial(tank.transmitterSerial);
-    final title = namer.title(tank);
+    // No gas chip here, so the gas tells two cylinders of one size apart.
+    final title = namer.titleWithGas(tank);
     final subtitle = points.isEmpty
         ? l10n.diveLog_reassignSheet_noSeries
         : '${units.formatPressure(points.first.pressure)} → '
