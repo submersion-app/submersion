@@ -30148,6 +30148,38 @@ class AppLocalizationsIt extends AppLocalizations {
       'Visibilità moderata da';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Scala di visibilità in acqua dolce';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Scala di visibilità in acqua salmastra';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Acqua dolce: Visibilità eccellente da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Acqua dolce: Visibilità buona da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Acqua dolce: Visibilità moderata da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Acqua salmastra: Visibilità eccellente da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Acqua salmastra: Visibilità buona da';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Acqua salmastra: Visibilità moderata da';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -48884,6 +48916,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => 'Imposta le tue distanze';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'Come l\'acqua salata';
 
   @override
   String get settings_visibilityScale_customHelp =>

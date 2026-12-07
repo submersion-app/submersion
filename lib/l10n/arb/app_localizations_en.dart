@@ -29640,6 +29640,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Moderate visibility from';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Fresh water visibility scale';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Brackish visibility scale';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Fresh water: Excellent visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Fresh water: Good visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Fresh water: Moderate visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brackish water: Excellent visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brackish water: Good visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brackish water: Moderate visibility from';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -48097,6 +48129,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => 'Set your own distances';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'Same as salt';
 
   @override
   String get settings_visibilityScale_customHelp =>

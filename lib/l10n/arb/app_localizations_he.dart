@@ -29382,6 +29382,38 @@ class AppLocalizationsHe extends AppLocalizations {
       'ראות בינונית החל מ';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'סולם ראות למים מתוקים';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'סולם ראות למי מלוחן';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'מים מתוקים: ראות מצוינת החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'מים מתוקים: ראות טובה החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'מים מתוקים: ראות בינונית החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'מי מלוחן: ראות מצוינת החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'מי מלוחן: ראות טובה החל מ';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'מי מלוחן: ראות בינונית החל מ';
+
+  @override
   String get settings_conflict_field_volume => 'נפח';
 
   @override
@@ -47711,6 +47743,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => 'הגדר מרחקים משלך';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'כמו מי ים';
 
   @override
   String get settings_visibilityScale_customHelp =>

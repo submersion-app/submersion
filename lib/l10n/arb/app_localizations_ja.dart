@@ -28795,6 +28795,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_visibilityScaleModerateM => '透明度「普通」の基準';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset => '淡水の透明度の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      '汽水の透明度の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      '淡水：透明度「非常に良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      '淡水：透明度「良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      '淡水：透明度「普通」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      '汽水：透明度「非常に良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      '汽水：透明度「良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      '汽水：透明度「普通」の基準';
+
+  @override
   String get settings_conflict_field_volume => '容量';
 
   @override
@@ -46783,6 +46814,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => '距離を自分で設定';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => '海水と同じ';
 
   @override
   String get settings_visibilityScale_customHelp => '各ラベルに該当する最短の距離を入力してください。';

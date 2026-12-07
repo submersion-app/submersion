@@ -28356,6 +28356,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_visibilityScaleModerateM => '一般能见度起点';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset => '淡水能见度标准';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      '半咸水能见度标准';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      '淡水：极佳能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM => '淡水：良好能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      '淡水：一般能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      '半咸水：极佳能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      '半咸水：良好能见度起点';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      '半咸水：一般能见度起点';
+
+  @override
   String get settings_conflict_field_volume => '容积';
 
   @override
@@ -45976,6 +46006,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => '设置你自己的距离';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => '与海水相同';
 
   @override
   String get settings_visibilityScale_customHelp => '为每个等级输入仍可计入该等级的最短距离。';

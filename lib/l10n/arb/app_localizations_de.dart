@@ -30075,6 +30075,38 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mäßige Sicht ab';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Sichtweiten-Skala Süßwasser';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Sichtweiten-Skala Brackwasser';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Süßwasser: Ausgezeichnete Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Süßwasser: Gute Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Süßwasser: Mäßige Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brackwasser: Ausgezeichnete Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brackwasser: Gute Sicht ab';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brackwasser: Mäßige Sicht ab';
+
+  @override
   String get settings_conflict_field_volume => 'Volumen';
 
   @override
@@ -48785,6 +48817,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_visibilityScale_customUnset =>
       'Eigene Entfernungen festlegen';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'Wie Salzwasser';
 
   @override
   String get settings_visibilityScale_customHelp =>

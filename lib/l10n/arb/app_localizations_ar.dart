@@ -30517,6 +30517,38 @@ class AppLocalizationsAr extends AppLocalizations {
       'رؤية متوسطة بدءًا من';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'مقياس الرؤية للمياه العذبة';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'مقياس الرؤية للمياه المالحة قليلاً';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'مياه عذبة: رؤية ممتازة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'مياه عذبة: رؤية جيدة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'مياه عذبة: رؤية متوسطة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'مياه مالحة قليلاً: رؤية ممتازة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'مياه مالحة قليلاً: رؤية جيدة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'مياه مالحة قليلاً: رؤية متوسطة بدءًا من';
+
+  @override
   String get settings_conflict_field_volume => 'الحجم';
 
   @override
@@ -49635,6 +49667,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => 'حدّد مسافاتك الخاصة';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'مثل المياه المالحة';
 
   @override
   String get settings_visibilityScale_customHelp =>
