@@ -30266,6 +30266,38 @@ class AppLocalizationsFr extends AppLocalizations {
       'Visibilité moyenne à partir de';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Échelle de visibilité en eau douce';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Échelle de visibilité en eau saumâtre';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Eau douce : Excellente visibilité à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Eau douce : Bonne visibilité à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Eau douce : Visibilité moyenne à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Eau saumâtre : Excellente visibilité à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Eau saumâtre : Bonne visibilité à partir de';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Eau saumâtre : Visibilité moyenne à partir de';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -49191,6 +49223,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_visibilityScale_customUnset =>
       'Définissez vos propres distances';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'Comme l\'eau salée';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Par type d\'eau';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Utilise l\'échelle de l\'eau salée';
+
+  @override
+  String get settings_visibilityScales_title => 'Échelles de visibilité';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Chaque plongée est qualifiée selon l\'échelle de son type d\'eau. Les plongées sans type d\'eau utilisent l\'échelle de l\'eau salée.';
 
   @override
   String get settings_visibilityScale_customHelp =>

@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_input.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -198,11 +199,19 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
       _bound?.resync();
     });
     final units = ref.watch(unitFormatterProvider);
-    final scale = ref.watch(settingsProvider.select((s) => s.visibilityScale));
+    final scales = ref.watch(
+      settingsProvider.select((s) => s.visibilityScales),
+    );
     final session = widget.session;
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
+        // The water type the sitting holds, else its site's (issue #5212):
+        // the chips stand for bands on that water's scale.
+        final scale = scales.forWaterType(
+          session.valueOf(diveWaterTypeField) ??
+              session.valueOf(diveSiteField)?.waterType,
+        );
         final value = session.valueOf(diveVisibilityField);
         final range = value.range;
         // The chip whose range the sitting holds. A range stored under

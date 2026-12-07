@@ -120,9 +120,11 @@ class DiveDetailsSection extends ConsumerWidget {
                     meters: dive.visibilityMeters,
                     range: dive.visibilityRange,
                     legacy: dive.visibility,
-                    scale: ref.watch(
-                      settingsProvider.select((s) => s.visibilityScale),
-                    ),
+                    scale: ref
+                        .watch(
+                          settingsProvider.select((s) => s.visibilityScales),
+                        )
+                        .forWaterType(dive.effectiveWaterType),
                     l10n: context.l10n,
                     units: units,
                   )

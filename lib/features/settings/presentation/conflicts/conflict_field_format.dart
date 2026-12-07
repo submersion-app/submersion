@@ -20,7 +20,9 @@ String formatConflictValue({
   required ConflictField field,
   required Object? value,
 }) {
-  if (value == null) return l10n.settings_conflict_notSet;
+  if (value == null) {
+    return field.nullLabel?.call(l10n) ?? l10n.settings_conflict_notSet;
+  }
   try {
     return _format(l10n, units, field, value);
   } on ArgumentError {

@@ -30218,6 +30218,38 @@ class AppLocalizationsEs extends AppLocalizations {
       'Visibilidad moderada desde';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Escala de visibilidad en agua dulce';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Escala de visibilidad en agua salobre';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Agua dulce: Visibilidad excelente desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Agua dulce: Visibilidad buena desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Agua dulce: Visibilidad moderada desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Agua salobre: Visibilidad excelente desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Agua salobre: Visibilidad buena desde';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Agua salobre: Visibilidad moderada desde';
+
+  @override
   String get settings_conflict_field_volume => 'Volumen';
 
   @override
@@ -49110,6 +49142,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_visibilityScale_customUnset =>
       'Define tus propias distancias';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'Igual que agua salada';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Por tipo de agua';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Usa la escala de agua salada';
+
+  @override
+  String get settings_visibilityScales_title => 'Escalas de visibilidad';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Cada inmersión se califica con la escala de su tipo de agua. Las inmersiones sin tipo de agua usan la escala de agua salada.';
 
   @override
   String get settings_visibilityScale_customHelp =>

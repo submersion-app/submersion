@@ -47478,6 +47478,54 @@ abstract class AppLocalizations {
   /// **'Moderate visibility from'**
   String get settings_conflict_field_visibilityScaleModerateM;
 
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water visibility scale'**
+  String get settings_conflict_field_visibilityScaleFreshPreset;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water visibility scale'**
+  String get settings_conflict_field_visibilityScaleBrackishPreset;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshExcellentM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Excellent visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshExcellentM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshGoodM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Good visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshGoodM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshModerateM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Moderate visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshModerateM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishExcellentM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Excellent visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishGoodM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Good visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishGoodM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishModerateM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Moderate visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishModerateM;
+
   /// No description provided for @settings_conflict_field_volume.
   ///
   /// In en, this message translates to:
@@ -76192,6 +76240,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set your own distances'**
   String get settings_visibilityScale_customUnset;
+
+  /// No description provided for @settings_visibilityScale_sameAsSalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as salt'**
+  String get settings_visibilityScale_sameAsSalt;
+
+  /// No description provided for @settings_visibilityScale_perWaterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Per water type'**
+  String get settings_visibilityScale_perWaterType;
+
+  /// No description provided for @settings_visibilityScale_usesSalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the salt water scale'**
+  String get settings_visibilityScale_usesSalt;
+
+  /// No description provided for @settings_visibilityScales_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility scales'**
+  String get settings_visibilityScales_title;
+
+  /// No description provided for @settings_visibilityScales_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.'**
+  String get settings_visibilityScales_intro;
 
   /// No description provided for @settings_visibilityScale_customHelp.
   ///

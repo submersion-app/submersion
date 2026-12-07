@@ -30018,6 +30018,38 @@ class AppLocalizationsNl extends AppLocalizations {
       'Matig zicht vanaf';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Zichtschaal zoet water';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Zichtschaal brak water';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Zoet water: Uitstekend zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Zoet water: Goed zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Zoet water: Matig zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brak water: Uitstekend zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brak water: Goed zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brak water: Matig zicht vanaf';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -48767,6 +48799,23 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_visibilityScale_customUnset =>
       'Stel je eigen afstanden in';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'Zelfde als zout water';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Per watertype';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Gebruikt de schaal voor zout water';
+
+  @override
+  String get settings_visibilityScales_title => 'Zichtschalen';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Elke duik wordt beoordeeld op de schaal van zijn watertype. Duiken zonder watertype gebruiken de schaal voor zout water.';
 
   @override
   String get settings_visibilityScale_customHelp =>

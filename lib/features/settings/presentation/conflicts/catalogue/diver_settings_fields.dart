@@ -904,9 +904,45 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_useDiveComputerCnsData,
     FieldKind.boolean,
   ),
+  'visibilityScaleBrackishExcellentM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleBrackishExcellentM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleBrackishGoodM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleBrackishGoodM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleBrackishModerateM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleBrackishModerateM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleBrackishPreset': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleBrackishPreset,
+    FieldKind.enumValue,
+    enumLabel: visibilityScalePresetLabeler,
+    nullLabel: (l) => l.settings_visibilityScale_sameAsSalt,
+  ),
   'visibilityScaleExcellentM': ConflictField(
     (l) => l.settings_conflict_field_visibilityScaleExcellentM,
     FieldKind.distance,
+  ),
+  'visibilityScaleFreshExcellentM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleFreshExcellentM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleFreshGoodM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleFreshGoodM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleFreshModerateM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleFreshModerateM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleFreshPreset': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleFreshPreset,
+    FieldKind.enumValue,
+    enumLabel: visibilityScalePresetLabeler,
+    nullLabel: (l) => l.settings_visibilityScale_sameAsSalt,
   ),
   'visibilityScaleGoodM': ConflictField(
     (l) => l.settings_conflict_field_visibilityScaleGoodM,

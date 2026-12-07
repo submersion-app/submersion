@@ -29705,6 +29705,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Moderate visibility from';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Fresh water visibility scale';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Brackish water visibility scale';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Fresh water: Excellent visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Fresh water: Good visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Fresh water: Moderate visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brackish water: Excellent visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brackish water: Good visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brackish water: Moderate visibility from';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -48291,6 +48323,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => 'Set your own distances';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'Same as salt';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Per water type';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'Uses the salt water scale';
+
+  @override
+  String get settings_visibilityScales_title => 'Visibility scales';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.';
 
   @override
   String get settings_visibilityScale_customHelp =>
