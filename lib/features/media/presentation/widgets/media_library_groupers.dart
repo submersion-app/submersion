@@ -100,44 +100,71 @@ List<MediaLibraryGroup> groupByDive(List<MediaLibraryEntry> entries) {
   ];
 }
 
-typedef _GroupKey = ({_GroupKind kind, String id});
+typedef _GroupKey = ({MediaGroupKind kind, String id});
 
-enum _GroupKind { dive, trip, site, equipment, diveCenter }
+/// What a By dive group is of: a row with no dive, trip, site, equipment
+/// item or dive center falls in the Unlinked group instead.
+enum MediaGroupKind { dive, trip, site, equipment, diveCenter }
+
+/// The group a row with these links falls under in the By dive view: its
+/// dive, else its trip (issue #1746), the site it is attached to, its
+/// equipment item, then its dive center; null for Unlinked. The scrubber
+/// groups its index by the same rule (issue #5449).
+MediaGroupKind? mediaGroupKindOf({
+  String? diveId,
+  String? tripId,
+  String? siteId,
+  String? equipmentId,
+  String? diveCenterId,
+}) {
+  if (diveId != null) return MediaGroupKind.dive;
+  if (tripId != null) return MediaGroupKind.trip;
+  if (siteId != null) return MediaGroupKind.site;
+  if (equipmentId != null) return MediaGroupKind.equipment;
+  if (diveCenterId != null) return MediaGroupKind.diveCenter;
+  return null;
+}
 
 _GroupKey? _groupKeyOf(MediaItem item) {
-  if (item.diveId case final id?) return (kind: _GroupKind.dive, id: id);
-  if (item.tripId case final id?) return (kind: _GroupKind.trip, id: id);
-  if (item.siteId case final id?) return (kind: _GroupKind.site, id: id);
-  if (item.equipmentId case final id?) {
-    return (kind: _GroupKind.equipment, id: id);
-  }
-  if (item.diveCenterId case final id?) {
-    return (kind: _GroupKind.diveCenter, id: id);
-  }
-  return null;
+  final kind = mediaGroupKindOf(
+    diveId: item.diveId,
+    tripId: item.tripId,
+    siteId: item.siteId,
+    equipmentId: item.equipmentId,
+    diveCenterId: item.diveCenterId,
+  );
+  if (kind == null) return null;
+  final id = switch (kind) {
+    MediaGroupKind.dive => item.diveId!,
+    MediaGroupKind.trip => item.tripId!,
+    MediaGroupKind.site => item.siteId!,
+    MediaGroupKind.equipment => item.equipmentId!,
+    MediaGroupKind.diveCenter => item.diveCenterId!,
+  };
+  return (kind: kind, id: id);
 }
 
 MediaLibraryGroupHeader _headerFor(_GroupKey key, MediaLibraryEntry first) =>
     switch (key.kind) {
-      _GroupKind.dive => DiveGroupHeader(
+      MediaGroupKind.dive => DiveGroupHeader(
         diveId: key.id,
         diveNumber: first.diveNumber,
         siteName: first.siteName,
         diveDateTime: first.diveDateTime,
       ),
-      _GroupKind.trip => TripGroupHeader(
+      MediaGroupKind.trip => TripGroupHeader(
         tripId: key.id,
         tripName: first.attachedTripName,
       ),
-      _GroupKind.site => SiteGroupHeader(
+      MediaGroupKind.site => SiteGroupHeader(
         siteId: key.id,
         siteName: first.attachedSiteName,
       ),
-      _GroupKind.equipment => EquipmentGroupHeader(
+      MediaGroupKind.equipment => EquipmentGroupHeader(
         equipmentId: key.id,
         name: first.attachedEquipmentName,
       ),
-      _GroupKind.diveCenter => DiveCenterGroupHeader(
+      MediaGroupKind.diveCenter => DiveCenterGroupHeader(
         diveCenterId: key.id,
         name: first.attachedDiveCenterName,
       ),

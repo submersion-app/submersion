@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_launcher.dart';
 import 'package:submersion/features/media/presentation/providers/media_library_providers.dart';
+import 'package:submersion/features/media/presentation/helpers/media_scrubber_labels.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_selection_bar.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_active_filter_chips.dart';
@@ -220,6 +221,7 @@ class _MediaLibraryViewState extends ConsumerState<MediaLibraryView> {
             rowHeight: rowHeight,
             selectedIds: checkedIds,
             isSelectionMode: selection.isActive,
+            scrubber: true,
           ),
           MediaLibraryViewMode.byDive ||
           MediaLibraryViewMode.timeline => MediaLibraryGroupedList(
@@ -230,6 +232,9 @@ class _MediaLibraryViewState extends ConsumerState<MediaLibraryView> {
             rowHeight: rowHeight,
             selectedIds: checkedIds,
             isSelectionMode: selection.isActive,
+            scrubberView: mode == MediaLibraryViewMode.byDive
+                ? MediaScrubberView.byDive
+                : MediaScrubberView.timeline,
           ),
           // Returned above, before the grid's paged-state guards.
           MediaLibraryViewMode.map => const MediaMapContent(),

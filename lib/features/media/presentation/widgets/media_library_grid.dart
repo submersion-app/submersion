@@ -5,10 +5,12 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
 import 'package:submersion/features/media/presentation/helpers/elapsed_time_format.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
+import 'package:submersion/features/media/presentation/helpers/media_scrubber_labels.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_scroll_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_library_scrubber.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_info_sheet.dart';
 import 'package:submersion/features/media/presentation/widgets/media_status_badge.dart';
@@ -215,6 +217,7 @@ class MediaLibraryGrid extends ConsumerWidget {
     required this.rowHeight,
     this.selectedIds = const {},
     this.isSelectionMode = false,
+    this.scrubber = false,
   });
 
   final List<MediaLibraryEntry> entries;
@@ -233,6 +236,11 @@ class MediaLibraryGrid extends ConsumerWidget {
   /// checked.
   final bool isSelectionMode;
 
+  /// Whether the grid gets the Library's scrubber (issue #5449).
+  final bool scrubber;
+
+  static const _padding = EdgeInsets.symmetric(vertical: 4);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The first layout waits for the learned shapes, so a returning diver
@@ -243,12 +251,17 @@ class MediaLibraryGrid extends ConsumerWidget {
       headerExtents: const [],
       ratios: mediaLibraryRatios(entries, learned),
     );
-    return JustifiedMediaScrollView(
+    Widget view(
+      ScrollController? controller,
+      ValueChanged<JustifiedMediaTable>? onTable,
+    ) => JustifiedMediaScrollView(
+      controller: controller,
+      onTableChanged: onTable,
       sectionsFor: (_) => [section],
       rowHeight: rowHeight,
       hasMore: hasMore,
       onLoadMore: onLoadMore,
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: _padding,
       cellBuilder: (context, cell) {
         final entry = entries[cell.tile];
         return MediaLibraryTile(
@@ -262,6 +275,14 @@ class MediaLibraryGrid extends ConsumerWidget {
           onTap: () => onTileTap(entry, cell.tile),
         );
       },
+    );
+    if (!scrubber) return view(null, null);
+    return MediaLibraryScrubber(
+      view: MediaScrubberView.grid,
+      loadedEntries: entries,
+      sectionSizes: [entries.length],
+      topPadding: _padding.top,
+      builder: view,
     );
   }
 }
