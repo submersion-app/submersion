@@ -48812,6 +48812,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_diveField_scrubberDuration_short => 'דקות סקרבר';
 
   @override
+  String get enum_diveField_exposureProtection => 'הגנה תרמית';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'חליפה';
+
+  @override
   String get enum_diveField_weatherDescription_short => 'מזג אוויר';
 
   @override
@@ -62828,6 +62834,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'שיטת יציאה';
+
+  @override
+  String get query_dives_exposureProtection => 'הגנה תרמית';
 
   @override
   String get query_dives_favorite => 'מועדף';

@@ -168,6 +168,8 @@ extension DiveFieldExtractor on DiveField {
         return dive.scrubber?.type;
       case DiveField.scrubberDuration:
         return dive.scrubber?.ratedMinutes;
+      case DiveField.exposureProtection:
+        return dive.exposureProtection?.displayName;
       case DiveField.notes:
         return dive.notes.isNotEmpty ? markdownToPlainText(dive.notes) : null;
       case DiveField.tags:

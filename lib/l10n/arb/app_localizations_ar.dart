@@ -50776,6 +50776,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_diveField_scrubberDuration_short => 'دقائق الممتص';
 
   @override
+  String get enum_diveField_exposureProtection => 'الحماية الحرارية';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'البدلة';
+
+  @override
   String get enum_diveField_weatherDescription_short => 'الطقس';
 
   @override
@@ -65166,6 +65172,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'طريقة الخروج';
+
+  @override
+  String get query_dives_exposureProtection => 'الحماية الحرارية';
 
   @override
   String get query_dives_favorite => 'مفضّل';

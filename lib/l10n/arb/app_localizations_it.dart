@@ -50000,6 +50000,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_diveField_scrubberDuration_short => 'Min scrubber';
 
   @override
+  String get enum_diveField_exposureProtection => 'Protezione termica';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Muta';
+
+  @override
   String get enum_diveField_weatherDescription_short => 'Meteo';
 
   @override
@@ -64184,6 +64190,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'Metodo di uscita';
+
+  @override
+  String get query_dives_exposureProtection => 'Protezione termica';
 
   @override
   String get query_dives_favorite => 'Preferita';

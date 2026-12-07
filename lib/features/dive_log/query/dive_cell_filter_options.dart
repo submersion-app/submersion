@@ -341,6 +341,7 @@ Object? _queriedValue(
   DiveField.exitMethod => dive.exitMethod,
   DiveField.waterType => dive.effectiveWaterType,
   DiveField.diveMode => dive.diveMode,
+  DiveField.exposureProtection => dive.exposureProtection,
   DiveField.isFavorite => dive.isFavorite,
   _ => null,
 };

@@ -49681,6 +49681,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_diveField_scrubberDuration_short => 'Scrubberminuten';
 
   @override
+  String get enum_diveField_exposureProtection => 'Thermische bescherming';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Pak';
+
+  @override
   String get enum_diveField_weatherDescription_short => 'Weer';
 
   @override
@@ -63781,6 +63787,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'Uitstapmethode';
+
+  @override
+  String get query_dives_exposureProtection => 'Thermische bescherming';
 
   @override
   String get query_dives_favorite => 'Favoriet';

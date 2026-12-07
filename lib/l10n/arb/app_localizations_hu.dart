@@ -49711,6 +49711,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_diveField_scrubberDuration_short => 'Scrubber perc';
 
   @override
+  String get enum_diveField_exposureProtection => 'Hővédelem';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Ruha';
+
+  @override
   String get enum_diveField_weatherDescription_short => 'Időjárás';
 
   @override
@@ -63816,6 +63822,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'Kiszállás módja';
+
+  @override
+  String get query_dives_exposureProtection => 'Hővédelem';
 
   @override
   String get query_dives_favorite => 'Kedvenc';

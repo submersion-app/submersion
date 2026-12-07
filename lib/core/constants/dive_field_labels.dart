@@ -67,6 +67,7 @@ extension DiveFieldLabels on DiveField {
     DiveField.windDirection => l10n.enum_diveField_windDirection,
     DiveField.scrubberType => l10n.enum_diveField_scrubberType,
     DiveField.scrubberDuration => l10n.enum_diveField_scrubberDuration,
+    DiveField.exposureProtection => l10n.enum_diveField_exposureProtection,
     DiveField.notes => l10n.enum_diveField_notes,
     DiveField.tags => l10n.enum_diveField_tags,
     DiveField.importSource => l10n.enum_diveField_importSource,
@@ -142,6 +143,8 @@ extension DiveFieldLabels on DiveField {
     DiveField.windDirection => l10n.enum_diveField_windDirection_short,
     DiveField.scrubberType => l10n.enum_diveField_scrubberType_short,
     DiveField.scrubberDuration => l10n.enum_diveField_scrubberDuration_short,
+    DiveField.exposureProtection =>
+      l10n.enum_diveField_exposureProtection_short,
     DiveField.notes => l10n.enum_diveField_notes_short,
     DiveField.tags => l10n.enum_diveField_tags_short,
     DiveField.importSource => l10n.enum_diveField_importSource_short,

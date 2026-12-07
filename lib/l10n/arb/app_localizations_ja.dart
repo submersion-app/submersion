@@ -47861,6 +47861,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_diveField_scrubberDuration_short => 'スクラバー分';
 
   @override
+  String get enum_diveField_exposureProtection => '保温スーツ';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'スーツ';
+
+  @override
   String get enum_diveField_weatherDescription_short => '天気';
 
   @override
@@ -61501,6 +61507,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => 'エキジット方法';
+
+  @override
+  String get query_dives_exposureProtection => '保温スーツ';
 
   @override
   String get query_dives_favorite => 'お気に入り';

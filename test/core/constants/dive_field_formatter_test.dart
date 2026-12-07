@@ -504,6 +504,7 @@ void main() {
         DiveField.windDirection: 'North',
         DiveField.scrubberType: 'ExtendAir',
         DiveField.scrubberDuration: 180,
+        DiveField.exposureProtection: 'Drysuit',
       };
 
       for (final field in DiveField.values) {

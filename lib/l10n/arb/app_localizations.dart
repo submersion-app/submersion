@@ -77663,6 +77663,18 @@ abstract class AppLocalizations {
   /// **'Scrubber Min'**
   String get enum_diveField_scrubberDuration_short;
 
+  /// No description provided for @enum_diveField_exposureProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure Protection'**
+  String get enum_diveField_exposureProtection;
+
+  /// No description provided for @enum_diveField_exposureProtection_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Suit'**
+  String get enum_diveField_exposureProtection_short;
+
   /// No description provided for @enum_diveField_weatherDescription_short.
   ///
   /// In en, this message translates to:
@@ -100044,6 +100056,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit method'**
   String get query_dives_exitMethod;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get query_dives_exposureProtection;
 
   /// Field label in the query builder
   ///

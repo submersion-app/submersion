@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/exposure_protection_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/table_editor/domain/cell_parsers.dart';
 import 'package:submersion/features/table_editor/domain/column_factories.dart';
@@ -179,6 +180,12 @@ List<DiveEditorColumn> diveEditorColumns({
     (d) => d.scrubber?.ratedMinutes,
     symbol: 'min',
     min: 0,
+  ),
+  choiceColumn(
+    DiveField.exposureProtection,
+    (d) => d.exposureProtection,
+    ExposureProtection.values,
+    (v, l) => v.localizedName(l),
   ),
   textColumn(DiveField.notes, (d) => d.notes.isEmpty ? null : d.notes),
   _weight(),

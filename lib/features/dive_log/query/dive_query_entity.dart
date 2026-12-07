@@ -649,6 +649,11 @@ final QueryEntity diveQueryEntity = QueryEntity(
     ),
     _enum('exitMethod', 'exit_method', _names(EntryMethod.values)),
     _enum('diveMode', 'dive_mode', _names(DiveMode.values)),
+    _enum(
+      'exposureProtection',
+      'exposure_protection',
+      _names(ExposureProtection.values),
+    ),
     _bool('favorite', 'is_favorite'),
     _bool('excludedFromStats', 'excluded_from_stats'),
     _bool('planned', 'is_planned'),

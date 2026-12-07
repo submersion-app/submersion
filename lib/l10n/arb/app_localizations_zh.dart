@@ -47047,6 +47047,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_diveField_scrubberDuration_short => '吸收罐分钟';
 
   @override
+  String get enum_diveField_exposureProtection => '保暖防护';
+
+  @override
+  String get enum_diveField_exposureProtection_short => '防寒服';
+
+  @override
   String get enum_diveField_weatherDescription_short => '天气';
 
   @override
@@ -60185,6 +60191,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_dives_exitMethod => '出水方式';
+
+  @override
+  String get query_dives_exposureProtection => '保暖防护';
 
   @override
   String get query_dives_favorite => '收藏';
