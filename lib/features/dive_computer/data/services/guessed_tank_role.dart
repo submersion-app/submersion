@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
@@ -26,4 +27,15 @@ bool roleGuessedForCorrectedGas(DiveTank row, TankData parsed) =>
     parsed.mixRecorded &&
     ((row.o2Percent - parsed.o2Percent).abs() > _sameMixTolerancePercent ||
         (row.hePercent - parsed.hePercent).abs() > _sameMixTolerancePercent) &&
+    row.tankRole == openCircuitGasRole(row.o2Percent);
+
+/// Whether [row]'s stored role is only the importer's guess, so a re-parse
+/// whose [parsed] tank the computer's sidemount stand-in setting made a
+/// sidemount cylinder may give it that role (issue #5484). A dive downloaded
+/// before the setting was turned on stored both cylinders as the O2 guess;
+/// only the stand-in's gas changes, so [roleGuessedForCorrectedGas] alone
+/// would re-role half the pair. A role the diver chose stays.
+bool roleGuessedForStandIn(DiveTank row, TankData parsed) =>
+    parsed.roleSource == TankRoleSource.sidemountStandIn.name &&
+    row.roleSource == null &&
     row.tankRole == openCircuitGasRole(row.o2Percent);
