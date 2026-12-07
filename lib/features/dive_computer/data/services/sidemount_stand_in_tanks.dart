@@ -2,6 +2,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/services/sidemount_stand_in.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
 
 /// [tanks] as a download or re-parse writes them, with a dive computer's
 /// sidemount stand-in [setting] applied (issue #5484): on a qualifying dive
@@ -51,12 +52,18 @@ List<TankData> applySidemountStandIn(
   ];
 }
 
-/// The tank indices [dive]'s samples read a pressure for.
+/// The tank indices [dive]'s samples read a pressure for, grouped as the
+/// download stores their series ([groupPressuresByTank]), so a download, a
+/// re-parse and the past-dive fix agree on which cylinders have readings.
 Set<int> sampledTankIndicesOf(DownloadedDive dive) => {
-  for (final sample in dive.profile) ...[
-    if (sample.tankPressures case final pressures?)
-      for (var i = 0; i < pressures.length; i++)
-        if (pressures[i] != null) i,
-    if (sample.pressure != null && sample.tankIndex != null) sample.tankIndex!,
-  ],
+  for (final MapEntry(key: index, value: points) in groupPressuresByTank([
+    for (final s in dive.profile)
+      (
+        timeSeconds: s.timeSeconds,
+        pressureBar: s.pressure,
+        tankIndex: s.tankIndex,
+        tankPressuresBar: s.tankPressures,
+      ),
+  ]).entries)
+    if (points.isNotEmpty) index,
 };

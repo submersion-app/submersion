@@ -212,9 +212,10 @@ the dive does not qualify. It is called from four places.
      cylinder another computer owns (`sharedComputerIds`, whose source
      index is that computer's) (final review I2);
    - never writes a field marked hand-set on that cylinder;
-   - writes through the repository's tank update (the bulk tank writers'
-     path), so every dive is restamped for sync and the change log records
-     it, with one History entry for the sweep that Undo reverts;
+   - writes each cylinder's own update and marks the cylinders and their
+     dives pending set-wise, as the bulk gas-mix writer does, so every dive
+     is restamped for sync and the change log records it, with one History
+     entry for the sweep that Undo reverts;
    - does not mark anything hand-set, because a later re-parse applies the
      same rule while the setting is on.
 4. **One dive (the dive action).** A "Make sidemount pair" action on the

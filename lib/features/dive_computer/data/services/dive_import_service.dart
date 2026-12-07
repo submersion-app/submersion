@@ -1086,8 +1086,9 @@ class DiveImportService {
     final profilePoints = _parser.parseProfile(dive);
     final events = _convertEvents(dive.events);
     var gasSwitches = _parser.parseGasSwitches(dive);
-    // Tanks are passed so gas switches can be matched to the existing
-    // cylinders by gas mix rather than by a possibly-stale cylinder index.
+    // Tanks are passed so a gas switch links to the stored cylinder this
+    // reading was matched to by source index, and by gas mix only where
+    // there is none, never by a possibly-stale cylinder index (issue #5484).
     // importProfile keeps the stored cylinders, which may be the diver's
     // edits, and adds only those this parse reports at an index none of them
     // holds, such as a sidemount pair's second transmitter (#2517).
