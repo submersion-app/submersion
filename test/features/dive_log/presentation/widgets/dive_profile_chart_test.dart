@@ -2358,6 +2358,57 @@ void main() {
       expect(markerCount(), 1);
     });
 
+    testWidgets(
+      'marks the cylinder a sidemount dive starts on at the first sample',
+      (tester) async {
+        // Issue #5500: two Air cylinders, switches only after the start.
+        final profile = makeRichProfile();
+        const right = DiveTank(id: 'right', role: TankRole.sidemountRight);
+        const left = DiveTank(
+          id: 'left',
+          role: TankRole.sidemountLeft,
+          order: 1,
+        );
+        GasSwitchWithTank switchTo(String tankId, int timestamp) =>
+            GasSwitchWithTank(
+              gasSwitch: GasSwitch(
+                id: 'gs-$tankId-$timestamp',
+                diveId: 'dive-1',
+                timestamp: timestamp,
+                tankId: tankId,
+                createdAt: DateTime(2026, 1, 1),
+              ),
+              tankName: tankId,
+              gasMix: 'Air',
+              o2Fraction: 0.21,
+            );
+
+        await tester.pumpWidget(
+          _buildChart(
+            profile: profile,
+            tanks: const [right, left],
+            gasSwitches: [switchTo('left', 120), switchTo('right', 210)],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final markerTimes = tester
+            .widget<LineChart>(find.byType(LineChart).first)
+            .data
+            .lineBarsData
+            .where(
+              (b) =>
+                  b.color == Colors.transparent &&
+                  b.barWidth == 0 &&
+                  b.spots.length == 1 &&
+                  b.dotData.show,
+            )
+            .map((b) => b.spots.single.x)
+            .toList();
+        expect(markerTimes, [profile.first.timestamp.toDouble(), 120, 210]);
+      },
+    );
+
     testWidgets('renders with playback timestamp cursor', (tester) async {
       final profile = makeRichProfile();
 

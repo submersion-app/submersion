@@ -320,7 +320,7 @@ class ChartOptionsDialog extends StatelessWidget {
         buildToggleItem(
           context,
           label: context.l10n.diveLog_legend_label_gasSwitches,
-          color: GasColors.nitrox,
+          color: GasColors.switchMarker,
           isEnabled: legendState.showGasSwitchMarkers,
           onTap: legendNotifier.toggleGasSwitchMarkers,
         ),

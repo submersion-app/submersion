@@ -5,7 +5,9 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_position.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_switch_dot_painter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_band.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_line_builders.dart'
     show SeriesGetsLeadIn, WithFlatSurfaceLeadIn;
@@ -13,49 +15,97 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_metric
 /// Build vertical markers for gas switch events on the profile.
 /// [ringColor] rings each dot to punch it out of the profile line; the
 /// chart passes the colour behind it.
+///
+/// Given the dive's [tanks], the cylinder the dive starts on gets a marker
+/// at [diveStart] (the first sample) too, when no switch names the starting
+/// gas: a sidemount diver otherwise sees one marker fewer than the
+/// cylinders breathed (issue #5500). It is the cylinder the switch editor
+/// names as the start ([startingTankOf]; [onLoop] as for it), and only a
+/// dive with a switch gets one: a single-gas dive shows no markers.
 List<LineChartBarData> buildGasSwitchMarkers(
   UnitFormatter units,
   List<GasSwitchWithTank>? gasSwitches,
   Map<String, bool> showTankPressure,
   double Function(int timestamp) findDepthAtTimestamp, {
   required Color ringColor,
+  List<DiveTank>? tanks,
+  int diveStart = 0,
+  bool onLoop = false,
 }) {
   if (gasSwitches == null || gasSwitches.isEmpty) {
     return [];
   }
 
+  final markers = <({int t, String tankId, Color color, double? depth})>[
+    ?_startingMarker(gasSwitches, tanks, diveStart, onLoop: onLoop),
+    for (final gs in gasSwitches)
+      (
+        t: gs.gasSwitch.timestamp,
+        tankId: gs.gasSwitch.tankId,
+        color: GasColors.forMixFraction(gs.o2Fraction, gs.heFraction),
+        depth: gs.depth,
+      ),
+  ];
+
   // A cylinder unchecked in the options dialog hides its switch markers,
   // the same way an unchecked tank hides its pressure trace. An untouched
   // cylinder keeps its markers even when the Pressure default hides its
   // trace: markers have their own default (showGasSwitchMarkers).
-  final visibleSwitches = gasSwitches.where(
-    (gs) => showTankPressure[gs.gasSwitch.tankId] ?? true,
+  return [
+    for (final m in markers)
+      if (showTankPressure[m.tankId] ?? true)
+        LineChartBarData(
+          spots: [
+            FlSpot(
+              m.t.toDouble(),
+              -units.convertDepth(m.depth ?? findDepthAtTimestamp(m.t)),
+            ),
+          ],
+          isCurved: false,
+          color: Colors.transparent,
+          barWidth: 0,
+          dotData: FlDotData(
+            show: true,
+            getDotPainter: (spot, percent, bar, index) => GasSwitchDotPainter(
+              gasColor: m.color,
+              ringColor: GasColors.switchMarker,
+              backdropColor: ringColor,
+            ),
+          ),
+        ),
+  ];
+}
+
+/// The marker for the cylinder the dive starts on, or null when a switch
+/// within [startingSwitchGraceSeconds] of [diveStart] names the starting gas
+/// already, or no switch names a cylinder of [tanks].
+({int t, String tankId, Color color, double? depth})? _startingMarker(
+  List<GasSwitchWithTank> gasSwitches,
+  List<DiveTank>? tanks,
+  int diveStart, {
+  required bool onLoop,
+}) {
+  if (tanks == null) return null;
+  final known = knownGasSwitches(tanks, gasSwitches);
+  if (known.isEmpty) return null;
+  if (known.any(
+    (s) => s.gasSwitch.timestamp <= diveStart + startingSwitchGraceSeconds,
+  )) {
+    return null;
+  }
+  final start = startingTankOf(
+    tanks: tanks,
+    switches: known.map((s) => s.gasSwitch),
+    diveStart: diveStart,
+    onLoop: onLoop,
   );
-
-  return visibleSwitches.map((gs) {
-    final color = GasColors.forMixFraction(gs.o2Fraction, gs.heFraction);
-
-    // Find the depth at this timestamp from profile
-    final depth = gs.depth ?? findDepthAtTimestamp(gs.timestamp);
-
-    return LineChartBarData(
-      spots: [FlSpot(gs.timestamp.toDouble(), -units.convertDepth(depth))],
-      isCurved: false,
-      color: Colors.transparent,
-      barWidth: 0,
-      dotData: FlDotData(
-        show: true,
-        getDotPainter: (spot, percent, bar, index) {
-          return FlDotCirclePainter(
-            radius: 6,
-            color: color,
-            strokeWidth: 2,
-            strokeColor: ringColor,
-          );
-        },
-      ),
-    );
-  }).toList();
+  if (start == null) return null;
+  return (
+    t: diveStart,
+    tankId: start.id,
+    color: GasColors.forGasMix(start.gasMix),
+    depth: null,
+  );
 }
 
 /// Build multiple pressure lines for multi-tank visualization
