@@ -95,7 +95,7 @@ void main() {
     // Issue #5475: with the pill gone the greeting keeps its own 320 point
     // slot at the desktop startup width (the test font draws every glyph a
     // full em wide, so any greeting fills it).
-    for (final width in [900.0, 1089.0]) {
+    for (final width in [1089.0, 1300.0]) {
       testWidgets('a $width desktop greeting keeps its 320 point slot', (
         tester,
       ) async {
@@ -110,6 +110,29 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    // Below a 960 point row the greeting shares the row with the stats, a
+    // third to two thirds, so the stats are not squeezed to a sliver.
+    testWidgets('a narrow desktop greeting shares the row with the stats', (
+      tester,
+    ) async {
+      await pumpBanner(tester, width: 900, dives: 412);
+      final greeting = tester.getSize(
+        find
+            .ancestor(
+              of: find.textContaining('Alex!'),
+              matching: find.byType(Column),
+            )
+            .first,
+      );
+      final stats = tester.getSize(
+        find
+            .ancestor(of: find.text('DIVES'), matching: find.byType(FittedBox))
+            .first,
+      );
+      expect(greeting.width, lessThan(320));
+      expect(stats.width, closeTo(greeting.width * 2, 1));
+    });
 
     // Issue #5243: the pinned banner trimmed to a 56 point logo and 10 points
     // of padding above and below.

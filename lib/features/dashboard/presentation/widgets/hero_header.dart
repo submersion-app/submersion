@@ -49,127 +49,133 @@ class HeroHeader extends ConsumerWidget {
             Spacing.s12,
             _verticalInset,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Collapses only when there is no diver to show; brings its own
-              // gap otherwise.
-              const HeroDiverAvatar(),
-              _greetingSlot(
-                isDesktop: isDesktop,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Greeting. A reload (a diver switch) keeps the last
-                    // name, as the avatar beside it keeps the last diver.
-                    diverAsync.when(
-                      skipLoadingOnReload: true,
-                      data: (diver) {
-                        final greeting = _getGreeting(context);
-                        final name =
-                            diver?.name.split(' ').first ??
-                            context.l10n.dashboard_hero_diverFallbackName;
-                        return Text(
-                          context.l10n.dashboard_greeting_withName(
-                            greeting,
-                            name,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Collapses only when there is no diver to show; brings its own
+                // gap otherwise.
+                const HeroDiverAvatar(),
+                _greetingSlot(
+                  ownWidth:
+                      isDesktop &&
+                      constraints.maxWidth >= _greetingSlotRowWidth,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Greeting. A reload (a diver switch) keeps the last
+                      // name, as the avatar beside it keeps the last diver.
+                      diverAsync.when(
+                        skipLoadingOnReload: true,
+                        data: (diver) {
+                          final greeting = _getGreeting(context);
+                          final name =
+                              diver?.name.split(' ').first ??
+                              context.l10n.dashboard_hero_diverFallbackName;
+                          return Text(
+                            context.l10n.dashboard_greeting_withName(
+                              greeting,
+                              name,
+                            ),
+                            // Two lines at most: the banner stays pinned, so
+                            // a long name at a large text size must not push
+                            // the panels off the screen.
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          );
+                        },
+                        loading: () => Text(
+                          context.l10n.dashboard_greeting_withoutName(
+                            _getGreeting(context),
                           ),
-                          // Two lines at most: the banner stays pinned, so
-                          // a long name at a large text size must not push
-                          // the panels off the screen.
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),
-                        );
-                      },
-                      loading: () => Text(
-                        context.l10n.dashboard_greeting_withoutName(
-                          _getGreeting(context),
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      error: (_, _) => Text(
-                        context.l10n.dashboard_greeting_withoutName(
-                          _getGreeting(context),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
+                        error: (_, _) => Text(
+                          context.l10n.dashboard_greeting_withoutName(
+                            _getGreeting(context),
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    ),
-                    // Desktop shows the greeting alone; the quiet center
-                    // stats carry the numbers.
-                    if (!isDesktop) ...[
-                      const SizedBox(height: 4),
-                      // Headline stats (phone)
-                      // A reload (pull to refresh) keeps the last totals
-                      // on screen rather than flashing the loading line.
-                      careerAsync.when(
-                        skipLoadingOnReload: true,
-                        data: (career) {
-                          final screenWidth = MediaQuery.sizeOf(context).width;
-                          final isNarrow = screenWidth < 600;
-                          return Text(
-                            career.combinedDives == 0
-                                ? _noDivesHeadline(context, ref)
-                                : _buildHeadlineStats(
-                                    context,
-                                    career,
-                                    isNarrow: isNarrow,
-                                  ),
+                      // Desktop shows the greeting alone; the quiet center
+                      // stats carry the numbers.
+                      if (!isDesktop) ...[
+                        const SizedBox(height: 4),
+                        // Headline stats (phone)
+                        // A reload (pull to refresh) keeps the last totals
+                        // on screen rather than flashing the loading line.
+                        careerAsync.when(
+                          skipLoadingOnReload: true,
+                          data: (career) {
+                            final screenWidth = MediaQuery.sizeOf(
+                              context,
+                            ).width;
+                            final isNarrow = screenWidth < 600;
+                            return Text(
+                              career.combinedDives == 0
+                                  ? _noDivesHeadline(context, ref)
+                                  : _buildHeadlineStats(
+                                      context,
+                                      career,
+                                      isNarrow: isNarrow,
+                                    ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.9),
+                              ),
+                            );
+                          },
+                          loading: () => Text(
+                            context.l10n.dashboard_hero_loading,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: Colors.white.withValues(alpha: 0.9),
                             ),
-                          );
-                        },
-                        loading: () => Text(
-                          context.l10n.dashboard_hero_loading,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                          error: (_, _) => Text(
+                            context.l10n.dashboard_hero_error,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
                           ),
                         ),
-                        error: (_, _) => Text(
-                          context.l10n.dashboard_hero_error,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              // Desktop spreads the quiet stats across the middle, with
-              // search as the magnifying glass by the logo at every width
-              // (issue #5475). A phone banner has no room for it: the
-              // greeting would wrap and the pinned banner grow.
-              if (isDesktop) ...[
-                const SizedBox(width: 24),
-                const Expanded(flex: 2, child: _QuietStats()),
-                const SizedBox(width: 12),
-                const HeroSearchButton(),
+                // Desktop spreads the quiet stats across the middle, with
+                // search as the magnifying glass by the logo at every width
+                // (issue #5475). A phone banner has no room for it: the
+                // greeting would wrap and the pinned banner grow.
+                if (isDesktop) ...[
+                  const SizedBox(width: 24),
+                  const Expanded(flex: 2, child: _QuietStats()),
+                  const SizedBox(width: 12),
+                  const HeroSearchButton(),
+                ],
+                const SizedBox(width: 16),
+                const _AboutLogo(),
               ],
-              const SizedBox(width: 16),
-              const _AboutLogo(),
-            ],
+            ),
           ),
         ),
       ),
@@ -185,16 +191,19 @@ class HeroHeader extends ConsumerWidget {
   /// logo and the text (issue #5243).
   static const double _verticalInset = 10;
 
-  /// The greeting's place in the row. On desktop it takes its own width, up
-  /// to 320 points, and the stats beside it scale down to what is left, so
-  /// a name wraps no sooner than it did beside the search pill (issue
-  /// #5475). A phone gives it all the room beside the logo.
+  /// The greeting's place in the row. A desktop row this wide or wider
+  /// gives it its own width, up to [_greetingMaxWidth], so a name wraps no
+  /// sooner than it did beside the old search pill (issue #5475); the stats
+  /// still fit beside it. A narrower desktop row shares its room with the
+  /// stats (a third and two thirds) so they stay legible, and a phone gives
+  /// the greeting everything beside the logo.
+  static const double _greetingSlotRowWidth = 960;
   static const double _greetingMaxWidth = 320;
 
   static Widget _greetingSlot({
-    required bool isDesktop,
+    required bool ownWidth,
     required Widget child,
-  }) => isDesktop
+  }) => ownWidth
       ? ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _greetingMaxWidth),
           child: child,

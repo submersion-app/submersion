@@ -17,9 +17,10 @@ magnifying-glass button at every width, so the banner reads simpler.
 ## Design (approved in chat)
 
 - Every desktop width shows greeting, stats spread in the middle, search
-  icon, logo. The pill and its width switch go. The greeting keeps its own
-  width up to 320 points and the stats scale down beside it, so a name
-  wraps no sooner than it did beside the pill (code review round 1).
+  icon, logo. The pill goes. From a 960-point row the greeting keeps its
+  own width up to 320 points, so a name wraps no sooner than it did beside
+  the pill; below that it shares the row with the stats, a third to two
+  thirds, so they stay legible (code review rounds 1 and 2).
 - Phones and tablets keep today's banner, with no search. Approved first
   with the icon on phones too, then changed after the screenshots: on a
   390 to 400 point phone the button left about 150 points for the greeting,

@@ -14,7 +14,7 @@
 
 - Colours and sizes come from the existing constants (`HeroSearchButton.fill`, `HeroSearchButton.iconColor`, 44-point drawn size); no new literals.
 - The button opens global search with the caret in its field, as today.
-- The tooltip names the shortcut where there is a keyboard (`shortcutLabel` returns non-null): `"<label> (<shortcut>)"`; otherwise the label alone.
+- The tooltip names the shortcut where there is a keyboard (`shortcutLabel` returns non-null), from the localized `dashboard_hero_searchWithShortcut(label, shortcut)`; otherwise the label alone.
 
 ## Review Focus
 
