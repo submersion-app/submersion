@@ -9,11 +9,13 @@ class _DecisionWrites {
   final _tails = <String, Future<void>>{};
 
   /// Runs [change] once every change of [mediaId] queued before it is
-  /// over. [change] must not throw: a failure is its own to log.
+  /// over, whether or not that one failed. A failure of [change] reaches
+  /// its own caller only.
   Future<void> run(String mediaId, Future<void> Function() change) {
-    final next = (_tails[mediaId] ?? Future<void>.value()).then(
-      (_) => change(),
-    );
+    final before = _tails[mediaId] ?? Future<void>.value();
+    final next = before
+        .then((_) {}, onError: (Object _) {})
+        .then((_) => change());
     _tails[mediaId] = next;
     return next.whenComplete(() {
       if (identical(_tails[mediaId], next)) _tails.remove(mediaId);

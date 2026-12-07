@@ -175,4 +175,30 @@ void main() {
     final again = (await identifications.forMedia('m1')).single;
     expect(again.reopened, isTrue);
   });
+
+  test('a fresh analysis brings back only what is still dismissed when it '
+      'writes', () async {
+    tagged = const [TaggedSpecies(speciesId: 'sp_queen_parrotfish')];
+    await service.request(photo('m1'));
+    final row = (await identifications.forMedia('m1')).single;
+    await service.reject('m1', [row.id]);
+
+    reading = Completer<void>();
+    readable = Completer<void>();
+    final analysing = service.request(photo('m1'), fresh: true);
+    await reading!.future;
+    // Accepted again meanwhile, as a sync from another device would.
+    await identifications.updateDecisions([
+      row.copyWith(
+        decision: IdentificationDecision.accepted,
+        decidedSpeciesId: 'sp_queen_parrotfish',
+        decidedAt: DateTime.utc(2026, 12, 7, 1),
+      ),
+    ]);
+    readable!.complete();
+    await analysing;
+
+    final again = (await identifications.forMedia('m1')).single;
+    expect(again.decision, IdentificationDecision.accepted);
+  });
 }
