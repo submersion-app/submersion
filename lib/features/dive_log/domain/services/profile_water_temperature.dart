@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 /// Water temperature read from a dive's profile samples, in Celsius.
-abstract final class ProfileTemperatureStats {
+abstract final class ProfileWaterTemperature {
   /// Whether a sample temperature, in Celsius, is believable as water.
   ///
   /// The band every temperature path applies (the v36 water_temp backfill,

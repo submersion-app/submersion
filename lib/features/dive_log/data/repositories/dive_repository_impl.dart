@@ -78,7 +78,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series_revi
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_temperature_stats.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
@@ -5511,7 +5511,7 @@ class DiveRepository {
 
   /// Minimum plausible sample temperature across [points], for a dive whose
   /// `water_temp` column is unset. Plausible as
-  /// [ProfileTemperatureStats.isPlausible] has it: a sentinel such as -128
+  /// [ProfileWaterTemperature.isPlausible] has it: a sentinel such as -128
   /// would otherwise land on the dive. Some imports populate per-sample
   /// temperature but miss the dive-level field. Returns null when [points]
   /// carries no usable temperature.
@@ -5519,7 +5519,7 @@ class DiveRepository {
     double? min;
     for (final point in points) {
       final temp = point.temperature;
-      if (temp == null || !ProfileTemperatureStats.isPlausible(temp)) {
+      if (temp == null || !ProfileWaterTemperature.isPlausible(temp)) {
         continue;
       }
       if (min == null || temp < min) min = temp;

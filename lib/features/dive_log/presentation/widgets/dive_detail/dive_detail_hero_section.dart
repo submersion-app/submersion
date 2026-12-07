@@ -7,7 +7,7 @@ import 'package:submersion/features/data_quality/presentation/providers/quality_
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_temperature_stats.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
@@ -54,7 +54,7 @@ class DiveDetailHeroSection extends ConsumerWidget {
     // From the series the chart draws: the viewed source's samples on a dive
     // several computers logged, never the merged union of them all, which
     // would mix two sensors' readings (#543).
-    final profileMinimumTemp = ProfileTemperatureStats.minimumOf(
+    final profileMinimumTemp = ProfileWaterTemperature.minimumOf(
       watchChartProfile(ref, dive),
     );
     final timesChanged =

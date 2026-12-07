@@ -159,6 +159,15 @@ void main() {
       );
 
       expect(find.textContaining('°C'), findsNothing);
+      // The temperature column itself reads '--', not an empty value.
+      final column = find.ancestor(
+        of: find.text('Min Water Temp'),
+        matching: find.byType(Column),
+      );
+      expect(
+        find.descendant(of: column.first, matching: find.text('--')),
+        findsOneWidget,
+      );
     });
   });
 }
