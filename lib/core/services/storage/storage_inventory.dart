@@ -26,6 +26,7 @@ class StorageInventory {
     required Future<double?> Function() mapTileKibibytes,
     required Future<Directory> Function() networkImageDirectory,
     required Future<int> Function() importedFileBytes,
+    Future<int> Function()? keptCopyBytes,
   }) : _supportDirectory = supportDirectory,
        _documentsDirectory = documentsDirectory,
        _temporaryDirectory = temporaryDirectory,
@@ -35,7 +36,8 @@ class StorageInventory {
        _mediaCacheBytes = mediaCacheBytes,
        _mapTileKibibytes = mapTileKibibytes,
        _networkImageDirectory = networkImageDirectory,
-       _importedFileBytes = importedFileBytes;
+       _importedFileBytes = importedFileBytes,
+       _keptCopyBytes = keptCopyBytes;
 
   final Future<Directory> Function() _supportDirectory;
   final Future<Directory> Function() _documentsDirectory;
@@ -47,6 +49,10 @@ class StorageInventory {
   final Future<double?> Function() _mapTileKibibytes;
   final Future<Directory> Function() _networkImageDirectory;
   final Future<int> Function() _importedFileBytes;
+
+  /// The offline copies kept on this device (issue #5443), from the index.
+  /// Null where nothing can be kept (the web), which leaves the row out.
+  final Future<int> Function()? _keptCopyBytes;
 
   static const _appDir = 'Submersion';
   static const _localCacheDb = 'submersion_local.db';
@@ -92,6 +98,12 @@ class StorageInventory {
       group: StorageGroup.mediaCache,
       measure: () => _mediaCacheBytes(MediaCacheKind.rendition),
     ),
+    if (_keptCopyBytes case final keptCopyBytes?)
+      StorageCategory(
+        id: StorageCategoryId.offlineCopies,
+        group: StorageGroup.mediaCache,
+        measure: keptCopyBytes,
+      ),
     // Staging and transcode are walked rather than read from the index: the
     // LRU caps in MediaCacheStore are enforced only over rows in
     // media_cache_entries, and neither subdirectory is indexed. Their bytes are

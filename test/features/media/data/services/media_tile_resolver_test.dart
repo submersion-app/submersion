@@ -4,6 +4,7 @@ import 'dart:ui' show Size;
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -446,6 +447,76 @@ void main() {
 
       expect(tiles.tileTargets, isEmpty);
       expect(tiles.originals, 1);
+    });
+  });
+
+  group('kept offline copies (issue #5443)', () {
+    late File keptFile;
+    late int keptCalls;
+
+    MediaTileResolver withKept({RemoteResolverLookup? remote}) {
+      keptCalls = 0;
+      return MediaTileResolver(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: native,
+        }),
+        remote: remote ?? () async => null,
+        kept: (item, {required thumbnail}) async {
+          keptCalls++;
+          return FileData(file: keptFile, servedFrom: ServedFrom.storeCache);
+        },
+      );
+    }
+
+    setUp(() {
+      keptFile = File(p.join(root.path, 'kept.mov'))..writeAsStringSync('kept');
+    });
+
+    test('a kept copy plays with no store attached', () async {
+      native.data = const UnavailableData(
+        kind: UnavailableKind.fromOtherDevice,
+      );
+
+      final r = await withKept().resolve(
+        _item(
+          contentHash: 'abc',
+          remoteUploadedAt: DateTime(2026),
+          mediaType: MediaType.video,
+        ),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect((r.data as FileData).file.path, keptFile.path);
+      expect(r.nativeFailure, UnavailableKind.fromOtherDevice);
+    });
+
+    test('a kept copy is used before the store is asked', () async {
+      native.data = const UnavailableData(kind: UnavailableKind.notFound);
+
+      final r = await withKept(remote: () async => remote).resolve(
+        _item(contentHash: 'abc', remoteUploadedAt: DateTime(2026)),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect((r.data as FileData).file.path, keptFile.path);
+      expect(remote.calls, 0);
+    });
+
+    test('a file here wins over a kept copy', () async {
+      final local = File(p.join(root.path, 'local.jpg'))
+        ..writeAsStringSync('l');
+      native.data = FileData(file: local, servedFrom: ServedFrom.localDisk);
+
+      final r = await withKept().resolve(
+        _item(contentHash: 'abc', remoteUploadedAt: DateTime(2026)),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect((r.data as FileData).file.path, local.path);
+      expect(keptCalls, 0);
     });
   });
 }

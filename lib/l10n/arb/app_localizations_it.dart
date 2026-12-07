@@ -71510,6 +71510,247 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get settings_offline_title => 'Offline su questo dispositivo';
+
+  @override
+  String get settings_offline_rowOff => 'Disattivato';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Video e foto, $keptString di $totalString video';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Video, $keptString di $totalString conservati';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Foto, $keptString di $totalString conservate';
+  }
+
+  @override
+  String get settings_offline_keepVideos =>
+      'Conserva i video su questo dispositivo';
+
+  @override
+  String get settings_offline_keepPhotos =>
+      'Conserva le foto su questo dispositivo';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$keptString di $totalString conservati, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Tutti i $totalString conservati, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'Ancora niente da conservare';
+
+  @override
+  String get settings_offline_useMobileData => 'Usa dati cellulare';
+
+  @override
+  String get settings_offline_waitsForWifi =>
+      'Disattivato: i download attendono il Wi-Fi';
+
+  @override
+  String get settings_offline_limit => 'Limite di spazio';
+
+  @override
+  String get settings_offline_limitNone => 'Nessun limite';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Conserva le foto e i video più recenti che ci stanno. Quelli più vecchi si riproducono da $store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Limite in GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Inserisci un numero intero da 1 a $maxString';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'Ridurre il limite di spazio?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Limite di spazio raggiunto: copie dal $date. Quelli più vecchi si riproducono da $store.';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString elementi superano l\'intero limite. Si riproducono da $store.',
+      one:
+          '$countString elemento supera l\'intero limite. Si riproduce da $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'In attesa del Wi-Fi';
+
+  @override
+  String get settings_offline_holdOffline => 'Nessuna connessione';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'In pausa: $free liberi su questo dispositivo';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'Collega $store su questo dispositivo per conservare le copie';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'Collega l\'account cloud su questo dispositivo per conservare le copie';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return 'Download di $name, $done di $total';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return 'Download di $name';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'I download avvengono mentre Submersion è aperto. Per un primo download grande, lascialo aperto in Wi-Fi.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString non scaricati',
+      one: '1 non scaricato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'Non scaricati';
+
+  @override
+  String get settings_offline_retry => 'Riprova';
+
+  @override
+  String get settings_offline_retryAll => 'Riprova tutto';
+
+  @override
+  String get settings_offline_errorNotFound => 'Non presente nella copia cloud';
+
+  @override
+  String get settings_offline_errorHash =>
+      'Il file scaricato non corrispondeva';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'Connessione non riuscita. Nuovo tentativo più tardi.';
+
+  @override
+  String get settings_offline_remove => 'Rimuovi le copie offline';
+
+  @override
+  String get settings_offline_removeConfirmTitle =>
+      'Rimuovere le copie offline?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Rimuove $countString copie, $size, da questo dispositivo. Restano in $store.',
+      one: 'Rimuove 1 copia, $size, da questo dispositivo. Resta in $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => 'Rimuovere i video conservati?';
+
+  @override
+  String get settings_offline_offPhotosTitle => 'Rimuovere le foto conservate?';
+
+  @override
+  String get settings_offline_removeAction => 'Rimuovi';
+
+  @override
+  String get settings_offline_theCloud => 'il cloud';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'Copie offline';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';
 
   @override

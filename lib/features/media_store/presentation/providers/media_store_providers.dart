@@ -51,6 +51,7 @@ import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -546,6 +547,7 @@ final FutureProvider<MediaStoreResolver?> mediaStoreProbeResolverProvider =
           : MediaStoreResolver(
               store: store,
               cache: await openMediaCacheStore(mediaCachePrefsOrNull(ref)),
+              kept: keptCopyStoreIfAny(ref),
             );
       ref.onDispose(resolver.dispose);
       return resolver;
@@ -603,7 +605,11 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
       }
 
       final cache = await openMediaCacheStore(mediaCachePrefsOrNull(ref));
-      final resolver = MediaStoreResolver(store: store, cache: cache);
+      final resolver = MediaStoreResolver(
+        store: store,
+        cache: cache,
+        kept: keptCopyStoreIfAny(ref),
+      );
       // Same reason as worker.dispose below: a superseded runtime must not
       // leave its resolver's budget timers armed behind the one that
       // replaced it.

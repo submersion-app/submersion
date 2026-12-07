@@ -11,6 +11,7 @@ import 'package:submersion/features/media/presentation/providers/media_byte_rete
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_serving_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 const _log = LoggerService('mediaBytesProvider');
@@ -117,6 +118,11 @@ Future<MediaSourceData> _resolveNative(Ref ref, MediaItem item) async {
 
 Future<MediaSourceData?> _resolveRemote(Ref ref, MediaItem item) async {
   try {
+    // This device's offline copy first (issue #5443): it needs no store.
+    final kept = await ref
+        .read(keptCopiesLookupProvider)
+        .find(item, thumbnail: false);
+    if (kept != null) return kept;
     final runtime = await ref.read(mediaStoreRuntimeProvider.future);
     return await runtime?.resolver.tryResolveRemote(item, thumbnail: false);
   } on Object catch (e, st) {
