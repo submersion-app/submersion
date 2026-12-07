@@ -82,6 +82,16 @@ class Dives extends Table {
   TextColumn get currentDirection => text().nullable()();
   TextColumn get currentStrength => text().nullable()();
   RealColumn get swellHeight => real().nullable()(); // meters
+
+  /// v422: low end of a swell range in meters, inclusive (issue #5197).
+  /// Written when the diver picks a band instead of a height; null with
+  /// [swellMaxMeters] set means "under that". Never set together with
+  /// [swellHeight]: the repository writes one shape or the other.
+  RealColumn get swellMinMeters => real().nullable()();
+
+  /// v422: high end of a swell range in meters, exclusive. Null with
+  /// [swellMinMeters] set means "that or more".
+  RealColumn get swellMaxMeters => real().nullable()();
   TextColumn get entryMethod => text().nullable()();
   TextColumn get exitMethod => text().nullable()();
   // The dive's own water type; null reads dive_sites.water_type

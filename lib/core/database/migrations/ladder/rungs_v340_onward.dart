@@ -565,5 +565,11 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 421: main holds 418 to 420.
     if (from < 421) await _assertMediaTripIdColumn();
     if (from < 421) await reportProgress();
+
+    // v422 (issue #5197): dives.swell_min_meters / swell_max_meters, a swell
+    // band picked instead of a height. Nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 422) await _assertSwellRangeColumns();
+    if (from < 422) await reportProgress();
   }
 }
