@@ -10,6 +10,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
 /// The photo a diver chose to stand for a site, a dive or a trip (issue
 /// #2023), kept in the record's own `cover_media_id` column.
@@ -20,7 +21,8 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 ///
 /// - a site: a photo attached to the site, or a photo of a dive at it;
 /// - a dive: one of its own photos;
-/// - a trip: a photo on the trip itself, or a photo of one of its dives.
+/// - a trip: a photo on the trip itself, or a photo of one of its dives,
+///   counting its valid side trips as the trip pages do (issue #3658).
 ///
 /// Only photos qualify, never a video or a document. A cover that no longer
 /// passes (its row gone, its dive moved to another site or trip) reads as
@@ -36,14 +38,17 @@ class CoverPhotoRepository {
   AppDatabase get _db => _dbOverride ?? DatabaseService.instance.database;
 
   /// The rule for [owner] as SQL over the media row `m`, with [ownerId] the
-  /// SQL expression naming the owner: a `?` or a column of the owner row.
+  /// SQL expression naming the owner: a numbered parameter such as `?2`, or
+  /// a column of the owner row. The trip rule names it more than once.
   static String _qualifies(CoverOwner owner, String ownerId) =>
       "m.file_type = 'photo' AND ${switch (owner) {
         CoverOwner.site => '(m.site_id = $ownerId OR m.dive_id IN '
             '(SELECT d.id FROM dives d WHERE d.site_id = $ownerId))',
         CoverOwner.dive => 'm.dive_id = $ownerId',
-        CoverOwner.trip => '(m.trip_id = $ownerId OR m.dive_id IN '
-            '(SELECT d.id FROM dives d WHERE d.trip_id = $ownerId))',
+        CoverOwner.trip => '(m.trip_id IN (SELECT $ownerId UNION ALL '
+            '${sideTripIdsSql(ownerId)}) OR m.dive_id IN '
+            '(SELECT d.id FROM dives d WHERE '
+            '${tripDivesScopeSql('d', ownerId)}))',
       }}";
 
   /// Ticks when a cover can have changed: a media row, or a site, dive or
@@ -69,13 +74,10 @@ class CoverPhotoRepository {
     if (mediaId == null) return null;
     final rows = await _db
         .customSelect(
-          'SELECT m.id FROM media m WHERE m.id = ? AND '
-          '${_qualifies(owner, '?')}',
-          variables: [
-            Variable(mediaId),
-            for (var i = 0; i < _placeholders(owner); i++) Variable(ownerId),
-          ],
-          readsFrom: {_db.media, _db.dives},
+          'SELECT m.id FROM media m WHERE m.id = ?1 AND '
+          '${_qualifies(owner, '?2')}',
+          variables: [Variable(mediaId), Variable(ownerId)],
+          readsFrom: {_db.media, _db.dives, _db.trips},
         )
         .get();
     if (rows.isEmpty) return null;
@@ -91,12 +93,9 @@ class CoverPhotoRepository {
       for (final row
           in await _db
               .customSelect(
-                'SELECT m.id FROM media m WHERE ${_qualifies(owner, '?')}',
-                variables: [
-                  for (var i = 0; i < _placeholders(owner); i++)
-                    Variable(ownerId),
-                ],
-                readsFrom: {_db.media, _db.dives},
+                'SELECT m.id FROM media m WHERE ${_qualifies(owner, '?1')}',
+                variables: [Variable(ownerId)],
+                readsFrom: {_db.media, _db.dives, _db.trips},
               )
               .get())
         row.read<String>('id'),
@@ -207,10 +206,6 @@ class CoverPhotoRepository {
         .getSingleOrNull();
     return row?.read<String?>('cover_media_id');
   }
-
-  /// How many times the rule names the owner: twice for a site or a trip
-  /// (its own photos and its dives' photos), once for a dive.
-  int _placeholders(CoverOwner owner) => owner == CoverOwner.dive ? 1 : 2;
 
   TableInfo<Table, Object?> _tableOf(CoverOwner owner) => switch (owner) {
     CoverOwner.site => _db.diveSites,

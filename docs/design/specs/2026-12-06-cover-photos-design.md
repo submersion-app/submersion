@@ -107,7 +107,9 @@ so what is saved is what is shown (the `_coverCandidate` pattern in
 - **Dive:** a photo whose `diveId` is the dive.
 - **Trip:** a photo whose `tripId` is the trip (a photo on the trip itself,
   added in #5417), or whose dive's `tripId` is the trip. Decided after the
-  merge of #5417 brought the media row's trip link.
+  merge of #5417 brought the media row's trip link. A valid side trip
+  (issue #3658) counts as part of the trip, as on the trip pages: its own
+  photos and its dives' photos qualify too.
 
 A cover id that fails the rule (row gone, not on this device, became a
 video, its dive moved to another site or trip) reads as **no cover**. No

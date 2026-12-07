@@ -165,6 +165,42 @@ void main() {
     expect(await covers.validCovers(CoverOwner.trip), {tripId: onTrip});
   });
 
+  // The trip pages count a side trip's dives and photos as the larger
+  // trip's (issue #3658), so its cover may be one of them.
+  test('a photo on a side trip, or of its dive, may stand for the larger '
+      'trip', () async {
+    final at = DateTime.utc(2027, 3, 9);
+    final sideTripId = (await TripRepository().createTrip(
+      Trip(
+        id: '',
+        name: 'Klein Bonaire day',
+        startDate: at,
+        endDate: at,
+        parentTripId: tripId,
+        createdAt: at,
+        updatedAt: at,
+      ),
+    )).id;
+    final sideDiveId = (await DiveRepository().createDive(
+      Dive(id: '', dateTime: DateTime.utc(2027, 3, 9, 9), tripId: sideTripId),
+    )).id;
+    final onSideTrip = await addMedia(tripId: sideTripId);
+    final ofSideDive = await addMedia(diveId: sideDiveId);
+
+    for (final photo in [onSideTrip, ofSideDive]) {
+      expect(
+        (await covers.coverFor(CoverOwner.trip, tripId, photo))?.id,
+        photo,
+      );
+    }
+    expect(
+      {for (final m in await covers.candidates(CoverOwner.trip, tripId)) m.id},
+      {onSideTrip, ofSideDive},
+    );
+    await covers.setCover(CoverOwner.trip, tripId, ofSideDive);
+    expect(await covers.validCovers(CoverOwner.trip), {tripId: ofSideDive});
+  });
+
   test('a video or document never qualifies', () async {
     final video = await addMedia(diveId: diveId, type: MediaType.video);
     final doc = await addMedia(siteId: siteId, type: MediaType.document);
