@@ -139,7 +139,6 @@ import 'package:submersion/features/settings/presentation/pages/settings_page.da
 import 'package:submersion/features/settings/presentation/settings_legacy_links.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_shortcuts.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_exit_blocker.dart';
-import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/features/settings/presentation/pages/appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/home_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/home_key_numbers_page.dart';
@@ -1582,10 +1581,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 // which belongs in the wrapper. The old Decompression section
                 // follows the window: the Safety pane on a master-detail
                 // window, its own page on a phone.
-                redirect: (context, state) => resolveSettingsSectionRedirect(
-                  state.pathParameters['sectionId'],
-                  masterDetail: ResponsiveBreakpoints.isMasterDetail(context),
-                ),
+                redirect: settingsSectionRedirect,
                 builder: (context, state) => SettingsSectionDetailPage(
                   sectionId: state.pathParameters['sectionId']!,
                 ),
