@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
@@ -216,5 +218,33 @@ void main() {
     expect(failure.kind, KeptCopyErrorKind.transient);
     expect(failure.nextAttemptAt, isNotNull);
     expect(await kept.partialHashes(), isEmpty);
+  });
+
+  test(
+    'a poster the store lacked is fetched once a new one is uploaded',
+    () async {
+      final item = await f.video(thumb: true);
+      f.store.objects.remove(StoreKeys.thumbKey(item.hash));
+      await f.keeper.reconcile();
+      expect(await kept.keptThumbHashes(), isEmpty);
+
+      f.store.objects[StoreKeys.thumbKey(item.hash)] = [7, 7, 7];
+      await (f.db.update(f.db.media)
+            ..where((t) => t.contentHash.equals(item.hash)))
+          .write(const MediaCompanion(remoteThumbUploadedAt: Value(2000)));
+      await f.keeper.reconcile();
+
+      expect(await kept.keptThumbHashes(), {item.hash});
+    },
+  );
+
+  test('a poster is not kept below the free-space floor', () async {
+    final item = await f.video(thumb: true);
+    await kept.put(item.hash, await f.source(item.bytes), thumb: false);
+    f.space = (free: 2 * keeperTestGib, total: 10 * keeperTestGib);
+
+    await f.keeper.reconcile();
+
+    expect(await kept.keptThumbHashes(), isEmpty);
   });
 }

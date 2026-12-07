@@ -240,6 +240,18 @@ class KeptCopyStore {
     };
   }
 
+  /// Bytes of each kept thumbnail, by hash.
+  Future<Map<String, int>> thumbSizes() async {
+    final entries = _db.mediaCacheEntries;
+    final query = _db.selectOnly(entries)
+      ..addColumns([entries.contentHash, entries.sizeBytes])
+      ..where(entries.kind.equals(keptThumbKind));
+    return {
+      for (final row in await query.get())
+        row.read(entries.contentHash)!: row.read(entries.sizeBytes) ?? 0,
+    };
+  }
+
   /// Bytes kept in all.
   Future<int> totalBytes() => bytesIn(_db);
 

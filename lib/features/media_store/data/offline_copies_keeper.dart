@@ -90,7 +90,9 @@ class OfflineCopiesKeeper {
 
   /// Thumbnails the store did not have this session, so a missing poster is
   /// asked for once, not on every pass.
-  final _thumbMisses = <String>{};
+  /// Keyed by hash, valued by the store and thumbnail upload the miss was
+  /// for: a new upload, or another store, is asked again.
+  final _thumbMisses = <String, String>{};
 
   static const lastSweepKey = 'media_keep_last_sweep';
   static const _progressEvery = Duration(milliseconds: 250);
@@ -283,7 +285,7 @@ class OfflineCopiesKeeper {
         if (!candidate.hasThumb ||
             !inLimit(candidate) ||
             thumbs.contains(hash) ||
-            _thumbMisses.contains(hash) ||
+            _thumbMisses[hash] == _thumbVersion(runtime, candidate) ||
             !versions.containsKey(hash)) {
           continue;
         }
@@ -333,6 +335,7 @@ class OfflineCopiesKeeper {
       ranked: ranked,
       wanted: wanted,
       keptSizes: await _kept.sizes(),
+      keptThumbSizes: await _kept.thumbSizes(),
       keptCopies: versions.keys.toSet(),
       needsFetch: (c) => _needsFetch(c, versions),
       sizeOf: (c) async => mayAsk ? _sizeOf(store, c) : null,
@@ -413,7 +416,7 @@ class OfflineCopiesKeeper {
     }
     final space = await _storage.space(_kept.root.path);
     if (space == null) return null;
-    final floor = max(2 * _gib, space.total ~/ 20);
+    final floor = _floorOf(space.total);
     // The row's record first: a HEAD per item only when it has none.
     final size = candidate.sizeBytes ?? await _sizeOf(store, candidate);
     final partial = await _kept.partialFile(_partialName(candidate));
@@ -423,6 +426,13 @@ class OfflineCopiesKeeper {
       return (hold: KeeperHold.lowStorage, free: space.free);
     }
     return null;
+  }
+
+  /// Whether [bytes] more would leave the kept volume above its floor; a
+  /// volume that cannot say has room.
+  Future<bool> _roomFor(int bytes) async {
+    final space = await _storage.space(_kept.root.path);
+    return space == null || space.free - bytes >= _floorOf(space.total);
   }
 
   /// The object's size, or null when the store cannot say. A failure here
@@ -612,7 +622,8 @@ class OfflineCopiesKeeper {
       } else {
         await runtime.store.getFile(StoreKeys.thumbKey(hash), temp);
       }
-      if (!await _wants(c.type)) {
+      // A poster is small, but the floor holds for it as for any copy.
+      if (!await _wants(c.type) || !await _roomFor(await temp.length())) {
         await _kept.discardPartial('$hash$_thumbSuffix');
         return false;
       }
@@ -623,7 +634,7 @@ class OfflineCopiesKeeper {
       // Only a thumbnail the store does not have is left alone; a network or
       // account failure is tried again on a later pass.
       if (e is MediaStoreException && e.kind == MediaStoreErrorKind.notFound) {
-        _thumbMisses.add(hash);
+        _thumbMisses[hash] = _thumbVersion(runtime, c);
       }
       await _kept.discardPartial('$hash$_thumbSuffix');
       return false;

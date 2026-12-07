@@ -68,3 +68,10 @@ bool _isNoSpace(Object e) {
   }
   return false;
 }
+
+/// The free space the kept volume keeps: max(2 GiB, 5% of the volume).
+int _floorOf(int total) => max(2 * _gib, total ~/ 20);
+
+/// Which thumbnail a miss was for: the store and the thumbnail's upload.
+String _thumbVersion(KeeperRuntime runtime, KeepCandidate c) =>
+    '${runtime.storeId}|${c.thumbStamp ?? ''}';

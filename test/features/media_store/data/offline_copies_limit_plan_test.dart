@@ -91,4 +91,20 @@ void main() {
     expect(plan.complete, isTrue);
     expect(plan.within, {'unsized', 'a'});
   });
+
+  test('a kept poster counts with the copy fetched beside it', () async {
+    final plan = await planOfflineCopiesLimit(
+      limit: 100,
+      ranked: [_at('h', 1)],
+      wanted: [_candidate('h', 80)],
+      keptSizes: {'h': 30},
+      keptThumbSizes: {'h': 30},
+      keptCopies: const {},
+      needsFetch: (_) => true,
+      sizeOf: (_) async => null,
+    );
+
+    expect(plan.within, isEmpty);
+    expect(plan.reached, isTrue);
+  });
 }

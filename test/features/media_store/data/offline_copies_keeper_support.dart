@@ -142,6 +142,12 @@ class KeeperFixture {
   /// The store is attached and reachable.
   bool hasStore = true;
 
+  /// What the kept volume reports.
+  ({int free, int total}) space = (
+    free: 100 * keeperTestGib,
+    total: 200 * keeperTestGib,
+  );
+
   /// [keptStore] builds the pool, for a test that hooks its writes.
   Future<void> setUp({
     KeptCopyStore Function(LocalCacheDatabase db, Directory root)? keptStore,
@@ -173,8 +179,7 @@ class KeeperFixture {
       network: network,
       storage: DeviceStorageService(
         host: DeviceStorageHost.ffi,
-        ffiSpace: (_) =>
-            (free: 100 * keeperTestGib, total: 200 * keeperTestGib),
+        ffiSpace: (_) => space,
       ),
       runtime:
           runtime ??

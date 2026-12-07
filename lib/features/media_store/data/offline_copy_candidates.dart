@@ -17,6 +17,7 @@ class KeepCandidate {
     this.originalFilename,
     this.localPath,
     this.sizeBytes,
+    this.thumbStamp,
   });
 
   /// The newest row with this hash, which names the item in the failures list.
@@ -44,6 +45,10 @@ class KeepCandidate {
   /// rendition's for a [rendition]) as some row of the hash records it, or
   /// null when none does. The storage limit plans with it.
   final int? sizeBytes;
+
+  /// When the store's thumbnail was uploaded (epoch milliseconds), so a
+  /// poster the store lacked is asked for again once one is uploaded.
+  final int? thumbStamp;
 
   /// `remoteUploadedAt|remoteCompressedUploadedAt` as the failures table keys
   /// a failure, so a new upload re-arms a permanent one.
@@ -160,6 +165,7 @@ class OfflineCopyCandidates {
                 ? null
                 : DateTime.fromMillisecondsSinceEpoch(stamp),
             hasThumb: row.readNullable<int>('tup') != null,
+            thumbStamp: row.readNullable<int>('tup'),
             originalFilename: row.readNullable<String>('fname'),
             localPath: row.readNullable<String>('lpath'),
             sizeBytes: row.readNullable<int>(up == null ? 'csize' : 'osize'),
