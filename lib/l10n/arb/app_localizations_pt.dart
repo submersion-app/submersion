@@ -57303,6 +57303,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get autoUpdate_banner_install => 'Instalar';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'A atualização ainda está sendo baixada. A janela dela abrirá quando estiver pronta.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Atualize com: $command';
   }

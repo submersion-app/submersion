@@ -54982,6 +54982,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoUpdate_banner_install => 'インストール';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'アップデートはまだダウンロード中です。準備ができるとウィンドウが開きます。';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return '更新コマンド：$command';
   }

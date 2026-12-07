@@ -56131,6 +56131,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get autoUpdate_banner_install => 'התקנה';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'העדכון עדיין בהורדה. החלון שלו ייפתח כשהוא יהיה מוכן.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'עדכן עם: $command';
   }

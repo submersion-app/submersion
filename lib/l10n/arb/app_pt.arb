@@ -16680,6 +16680,7 @@
   "diveSites_import_detail_maxDepth": "Máx {depth}",
   "autoUpdate_banner_download": "Baixar",
   "autoUpdate_banner_install": "Instalar",
+  "autoUpdate_userCheckHeld": "A atualização ainda está sendo baixada. A janela dela abrirá quando estiver pronta.",
   "autoUpdate_banner_packageManagerHint": "Atualize com: {command}",
   "settings_debugLog_search_hint": "Buscar nos logs...",
   "settings_debugLog_appBar_title": "Logs de Depuração",

@@ -57323,6 +57323,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get autoUpdate_banner_install => 'Installa';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'L\'aggiornamento è ancora in download. La sua finestra si aprirà quando sarà pronto.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Aggiorna con: $command';
   }

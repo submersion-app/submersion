@@ -56971,6 +56971,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get autoUpdate_banner_install => 'Installeren';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'De update wordt nog gedownload. Het venster opent zodra hij klaar is.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Bijwerken met: $command';
   }

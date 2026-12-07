@@ -16680,6 +16680,7 @@
   "diveSites_import_detail_maxDepth": "Max. {depth}",
   "autoUpdate_banner_download": "Letöltés",
   "autoUpdate_banner_install": "Telepítés",
+  "autoUpdate_userCheckHeld": "A frissítés letöltése még folyamatban van. Az ablaka megnyílik, amint elkészül.",
   "autoUpdate_banner_packageManagerHint": "Frissítés: {command}",
   "settings_debugLog_search_hint": "Keresés a naplókban...",
   "settings_debugLog_appBar_title": "Hibakeresési naplók",

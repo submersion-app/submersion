@@ -2,6 +2,8 @@ import 'package:auto_updater/auto_updater.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/auto_update/data/services/sparkle_status_listener.dart';
 import 'package:submersion/features/auto_update/data/services/sparkle_update_service.dart';
+import 'package:submersion/features/auto_update/data/services/sparkle_updater_controls.dart';
+import 'package:submersion/features/auto_update/data/services/update_service.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 
 /// Stands in for the auto_updater plugin, which tests cannot reach.
@@ -15,16 +17,100 @@ class _FakeEventSource implements UpdaterEventSource {
   void removeListener(UpdaterListener listener) => listeners.remove(listener);
 }
 
+/// Stands in for the plugin's calls, which tests cannot reach.
+class _FakeControls implements SparkleUpdaterControls {
+  final configured = <String>[];
+  int backgroundChecks = 0;
+  int userChecks = 0;
+
+  /// What the plugin answers a user check: false when it holds it.
+  bool checkedNow = true;
+  Object? failure;
+
+  @override
+  Future<void> configure(String feedUrl) async {
+    if (failure != null) throw failure!;
+    configured.add(feedUrl);
+  }
+
+  @override
+  Future<void> checkInBackground() async => backgroundChecks++;
+
+  @override
+  Future<bool> checkForUser() async {
+    userChecks++;
+    return checkedNow;
+  }
+}
+
 void main() {
   late _FakeEventSource events;
+  late _FakeControls controls;
   late SparkleUpdateService service;
 
   setUp(() {
     events = _FakeEventSource();
+    controls = _FakeControls();
     service = SparkleUpdateService(
       feedUrl: 'https://example.invalid/appcast.xml',
       events: events,
+      controls: controls,
+      supported: true,
     );
+  });
+
+  group('a user check', () {
+    test('starts the updater window once configured', () async {
+      final check = await service.checkForUpdateInteractively();
+
+      expect(controls.configured, ['https://example.invalid/appcast.xml']);
+      expect(controls.userChecks, 1);
+      expect(check, const UserUpdateCheck(UpToDate()));
+    });
+
+    /// Sparkle shows nothing while its silent download runs, so the app has
+    /// to say the update is still downloading (#5472).
+    test('says when the updater holds it behind a download', () async {
+      controls.checkedNow = false;
+
+      final check = await service.checkForUpdateInteractively();
+
+      expect(
+        check,
+        const UserUpdateCheck(UpToDate(), heldForBackgroundSession: true),
+      );
+    });
+
+    test('configures the updater only once', () async {
+      await service.checkForUpdateInteractively();
+      await service.checkForUpdate();
+
+      expect(controls.configured, hasLength(1));
+      expect(controls.backgroundChecks, 1);
+    });
+
+    test('reports a failure to start as an error', () async {
+      controls.failure = Exception('no plugin');
+
+      final check = await service.checkForUpdateInteractively();
+
+      expect(check.status, isA<UpdateError>());
+      expect(check.heldForBackgroundSession, isFalse);
+    });
+
+    test('does nothing where there is no Sparkle', () async {
+      final elsewhere = SparkleUpdateService(
+        feedUrl: 'https://example.invalid/appcast.xml',
+        events: events,
+        controls: controls,
+        supported: false,
+      );
+
+      final check = await elsewhere.checkForUpdateInteractively();
+
+      expect(check, const UserUpdateCheck(UpToDate()));
+      expect(controls.userChecks, 0);
+    });
   });
 
   test('registers with the plugin only once someone listens', () async {

@@ -16680,6 +16680,7 @@
   "diveSites_import_detail_maxDepth": "أقصى {depth}",
   "autoUpdate_banner_download": "تنزيل",
   "autoUpdate_banner_install": "تثبيت",
+  "autoUpdate_userCheckHeld": "لا يزال التحديث قيد التنزيل. ستُفتح نافذته عندما يصبح جاهزًا.",
   "autoUpdate_banner_packageManagerHint": "حدّث باستخدام: {command}",
   "settings_debugLog_search_hint": "البحث في السجلات...",
   "settings_debugLog_appBar_title": "سجلات التصحيح",

@@ -33785,6 +33785,10 @@
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Download",
   "autoUpdate_banner_install": "Install",
+  "autoUpdate_userCheckHeld": "The update is still downloading. Its window opens when it's ready.",
+  "@autoUpdate_userCheckHeld": {
+    "description": "Snack bar when the user clicks Install or Check for Updates on macOS while Sparkle is still downloading the update in the background. Sparkle shows its window once the download ends."
+  },
   "autoUpdate_banner_packageManagerHint": "Update with: {command}",
   "@autoUpdate_banner_packageManagerHint": {
     "description": "Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.",

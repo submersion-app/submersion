@@ -21,9 +21,9 @@ class _HangingBackgroundService extends UpdateService {
   }
 
   @override
-  Future<UpdateStatus> checkForUpdateInteractively() async {
+  Future<UserUpdateCheck> checkForUpdateInteractively() async {
     interactiveCalls++;
-    return const UpToDate();
+    return const UserUpdateCheck(UpToDate());
   }
 }
 
@@ -33,11 +33,18 @@ class _EventReportingService extends UpdateService {
   final statuses = StreamController<UpdateStatus>.broadcast();
   UpdateStatus callResult = const UpToDate();
 
+  /// Whether the updater holds a user check behind a background download.
+  bool holdsUserChecks = false;
+
   @override
   Stream<UpdateStatus> get statusChanges => statuses.stream;
 
   @override
   Future<UpdateStatus> checkForUpdate() async => callResult;
+
+  @override
+  Future<UserUpdateCheck> checkForUpdateInteractively() async =>
+      UserUpdateCheck(callResult, heldForBackgroundSession: holdsUserChecks);
 }
 
 void main() {
@@ -109,6 +116,40 @@ void main() {
       expect(status(), const UpdateAvailable(version: '1.8.9'));
     });
 
+    /// Sparkle shows nothing while its silent download runs, so the caller
+    /// says the update is still downloading (#5472).
+    test('a held user check says so and keeps the status', () async {
+      service.statuses.add(const UpdateAvailable(version: '1.8.9'));
+      await pumpEventQueue();
+      service.holdsUserChecks = true;
+
+      final held = await container
+          .read(updateStatusProvider.notifier)
+          .checkForUpdateInteractively();
+
+      expect(held, isTrue);
+      expect(status(), const UpdateAvailable(version: '1.8.9'));
+    });
+
+    test('a user check the updater starts is not held', () async {
+      final held = await container
+          .read(updateStatusProvider.notifier)
+          .checkForUpdateInteractively();
+
+      expect(held, isFalse);
+    });
+
+    test('a user check that fails to start shows its error', () async {
+      service.callResult = const UpdateError(message: 'no feed');
+
+      final held = await container
+          .read(updateStatusProvider.notifier)
+          .checkForUpdateInteractively();
+
+      expect(held, isFalse);
+      expect(status(), const UpdateError(message: 'no feed'));
+    });
+
     test('a check call does not stamp the check time itself', () async {
       await container.read(updateStatusProvider.notifier).checkForUpdate();
 
@@ -122,6 +163,34 @@ void main() {
 
       expect(status(), const UpdateError(message: 'no feed'));
     });
+  });
+
+  /// A user check runs fire-and-forget from a click, so a service that
+  /// cannot be built must show as an error, not escape as an uncaught one.
+  test('a service that cannot be built shows as an error', () async {
+    SharedPreferences.setMockInitialValues({'auto_update_enabled': false});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        updateServiceProvider.overrideWith(
+          (ref) async => throw Exception('no package info'),
+        ),
+      ],
+      // Riverpod retries a failed provider by default, and its future waits
+      // for the retries to give up.
+      retry: (_, _) => null,
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(updateStatusProvider.notifier);
+
+    final held = await notifier.checkForUpdateInteractively();
+    expect(held, isFalse);
+    expect(container.read(updateStatusProvider), isA<UpdateError>());
+
+    container.read(updateStatusProvider.notifier).state = const UpToDate();
+    await notifier.checkForUpdate();
+    expect(container.read(updateStatusProvider), isA<UpdateError>());
   });
 
   /// Check for Updates while a background check runs (issue #5346). The

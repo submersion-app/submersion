@@ -29,20 +29,32 @@ final class UserUpdateCheckGateTests: XCTestCase {
   func testChecksAtOnceWhenSparkleIsIdle() {
     let gate = makeGate()
 
-    gate.request()
+    let checkedNow = gate.request()
 
+    XCTAssertTrue(checkedNow)
     XCTAssertEqual(checks, 1)
     XCTAssertFalse(gate.isPending)
   }
 
+  /// The app says the update is still downloading when a click is held
+  /// (issue #5472), so the request reports that it did not check yet.
   func testHoldsTheRequestWhileABackgroundSessionRuns() {
     canCheck = false
     let gate = makeGate()
 
-    gate.request()
+    let checkedNow = gate.request()
 
+    XCTAssertFalse(checkedNow)
     XCTAssertEqual(checks, 0)
     XCTAssertTrue(gate.isPending)
+  }
+
+  func testEveryHeldClickReportsItWasHeld() {
+    canCheck = false
+    let gate = makeGate()
+
+    XCTAssertFalse(gate.request())
+    XCTAssertFalse(gate.request())
   }
 
   func testChecksOnceTheBackgroundSessionEnds() {
@@ -125,6 +137,15 @@ final class UserUpdateCheckGateTests: XCTestCase {
 
     XCTAssertEqual(checks, 1)
     XCTAssertFalse(gate.isPending)
+  }
+
+  /// The held request is replayed only when Sparkle's session ends. After an
+  /// automatic download, the session ends only if the plugin leaves the
+  /// install on quit to Sparkle: claiming it without ever calling the
+  /// installation block kept the session open until the app quit, so the
+  /// replay never came (issue #5472).
+  func testThePluginLeavesTheInstallOnQuitToSparkle() {
+    XCTAssertFalse(AutoUpdater.claimsInstallOnQuit)
   }
 
   func testIgnoresChangesWhenNobodyAsked() {

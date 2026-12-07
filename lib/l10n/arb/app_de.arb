@@ -16837,6 +16837,7 @@
   "diveSites_import_detail_maxDepth": "Max. {depth}",
   "autoUpdate_banner_download": "Herunterladen",
   "autoUpdate_banner_install": "Installieren",
+  "autoUpdate_userCheckHeld": "Das Update wird noch heruntergeladen. Sein Fenster öffnet sich, sobald es bereit ist.",
   "autoUpdate_banner_packageManagerHint": "Aktualisieren mit: {command}",
   "settings_debugLog_search_hint": "Protokolle durchsuchen...",
   "settings_debugLog_appBar_title": "Debug-Protokolle",
