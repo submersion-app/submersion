@@ -280,14 +280,14 @@ List<TankData> applyTransmitterRegistry(
   required DiveMode? diveMode,
 }) {
   if (matcher.isEmpty) return List.unmodifiable(tanks);
-  Transmitter? placedOf(TankData tank) => matcher.placed(
-    serial: tank.transmitterSerial,
+  Transmitter? placedOf(TankData tank) =>
+      _placedOf(matcher, tank, computerId: computerId);
+  final configuration = _fittingConfiguration(
+    tanks,
+    matcher,
     computerId: computerId,
-    index: tank.index,
+    diveMode: diveMode,
   );
-  final configuration = matcher.configurationFor({
-    for (final tank in tanks) ?placedOf(tank)?.transmitterEquipmentId,
-  }, diveMode ?? DiveMode.oc);
   return List.unmodifiable(
     tanks.map((tank) {
       final placed = placedOf(tank);
@@ -324,6 +324,67 @@ List<TankData> applyTransmitterRegistry(
     }),
   );
 }
+
+/// What [applyTransmitterRegistry] does with each of [tanks], by index:
+/// [setUp] are the tanks it sets up, by a fixed entry or by the one
+/// configuration that fits the dive; [unfitted] are those whose transmitter
+/// sits on a configuration while none, or more than one, fits (issue
+/// #5323). Nothing is guessed for an unfitted tank, so its role is still
+/// the computer's, and it is the diver's to pick a configuration for.
+({Set<int> setUp, Set<int> unfitted}) transmitterRegistryReach(
+  List<TankData> tanks,
+  TransmitterMatcher matcher, {
+  required String? computerId,
+  required DiveMode? diveMode,
+}) {
+  final configuration = _fittingConfiguration(
+    tanks,
+    matcher,
+    computerId: computerId,
+    diveMode: diveMode,
+  );
+  final setUp = <int>{};
+  final unfitted = <int>{};
+  for (final tank in tanks) {
+    final placed = _placedOf(matcher, tank, computerId: computerId);
+    if (placed != null) {
+      final fits = configuration?.cylinderByTransmitter.containsKey(
+        placed.transmitterEquipmentId,
+      );
+      (fits ?? false ? setUp : unfitted).add(tank.index);
+    } else if (matcher.match(
+          serial: tank.transmitterSerial,
+          computerId: computerId,
+          index: tank.index,
+        ) !=
+        null) {
+      setUp.add(tank.index);
+    }
+  }
+  return (setUp: setUp, unfitted: unfitted);
+}
+
+Transmitter? _placedOf(
+  TransmitterMatcher matcher,
+  TankData tank, {
+  required String? computerId,
+}) => matcher.placed(
+  serial: tank.transmitterSerial,
+  computerId: computerId,
+  index: tank.index,
+);
+
+/// The one configuration [tanks]' placed transmitters fit, in [diveMode]
+/// (null reads as open circuit), or null.
+TransmitterConfiguration? _fittingConfiguration(
+  List<TankData> tanks,
+  TransmitterMatcher matcher, {
+  required String? computerId,
+  required DiveMode? diveMode,
+}) => matcher.configurationFor({
+  for (final tank in tanks)
+    ?_placedOf(matcher, tank, computerId: computerId)?.transmitterEquipmentId,
+}, diveMode ?? DiveMode.oc);
 
 TankData _withSetup(
   TankData tank, {

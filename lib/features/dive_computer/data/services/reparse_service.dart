@@ -1322,9 +1322,10 @@ class ReparseService {
     // corrected gas and roles are this parse's own and never read as the
     // diver's edits.
     final diveMode = DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode));
+    final computerTanks = resolvedTanks.map(DiveParser.tankDataFrom).toList();
     final parsedTanks = applySidemountStandIn(
       applyTransmitterRegistry(
-        resolvedTanks.map(DiveParser.tankDataFrom).toList(),
+        computerTanks,
         matcher,
         computerId: computerId,
         diveMode: diveMode,
@@ -1380,18 +1381,20 @@ class ReparseService {
     // A stored role that is only the importer's O2 guess for a gas this parse
     // corrects follows the corrected gas (issue #5057): an older import gave
     // a back-gas transmitter the deco gas, and its roles with it. A
-    // registered transmitter is left out: its stored role came from the
-    // diver's registry, or from a configuration it sits on, even when it
-    // agrees with the O2 guess.
+    // tank the registry set up is left out: its stored role came from the
+    // diver's registry, or from the configuration its dive fits, even when
+    // it agrees with the O2 guess. A transmitter on configurations none of
+    // which fits this dive (issue #5323) set nothing up, so it is not.
     final computerRoles = {for (final t in resolvedTanks) t.index: t.role};
+    final registrySetUp = transmitterRegistryReach(
+      computerTanks,
+      matcher,
+      computerId: computerId,
+      diveMode: diveMode,
+    ).setUp;
     final parsedByIndex = {
       for (final t in parsedTanks)
-        if (!matcher.knows(
-          serial: t.transmitterSerial,
-          computerId: computerId,
-          index: t.index,
-        ))
-          t.index: t,
+        if (!registrySetUp.contains(t.index)) t.index: t,
     };
     //
     // A role the sidemount stand-in setting wrote is the computer's too

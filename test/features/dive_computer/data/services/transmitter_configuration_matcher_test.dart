@@ -307,4 +307,62 @@ void main() {
       expect(view.fits(DiveMode.oc), isFalse);
     },
   );
+
+  // What a re-parse and a download's notice read (issue #5323): a placed
+  // transmitter counts as set up only where a configuration fit its dive.
+  group('the registry\'s reach', () {
+    test('a tie sets nothing up and leaves the tank unfitted', () {
+      final matcher = TransmitterMatcher.fromEntries(
+        _keys,
+        configurations: [_singles, _doubles],
+      );
+
+      final reach = transmitterRegistryReach(
+        [_tank(0, '111111')],
+        matcher,
+        computerId: 'pc',
+        diveMode: DiveMode.oc,
+      );
+
+      expect(reach.setUp, isEmpty);
+      expect(reach.unfitted, {0});
+    });
+
+    test('a fitting configuration sets every placed tank up', () {
+      final matcher = TransmitterMatcher.fromEntries(
+        _keys,
+        configurations: [_sidemount, _ccr],
+      );
+
+      final reach = transmitterRegistryReach(
+        [_tank(0, '111111'), _tank(1, '222222')],
+        matcher,
+        computerId: 'pc',
+        diveMode: DiveMode.oc,
+      );
+
+      expect(reach.setUp, {0, 1});
+      expect(reach.unfitted, isEmpty);
+    });
+
+    test('a fixed entry sets its tank up beside an unfitted placed one', () {
+      final matcher = TransmitterMatcher.fromEntries(
+        [
+          ..._keys,
+          _key('k3', '333333', 'stage-tx', role: TankRole.stage, volumeL: 7),
+        ],
+        configurations: [_ccr],
+      );
+
+      final reach = transmitterRegistryReach(
+        [_tank(0, '111111'), _tank(1, '333333'), _tank(2, '999999')],
+        matcher,
+        computerId: 'pc',
+        diveMode: DiveMode.oc,
+      );
+
+      expect(reach.setUp, {1});
+      expect(reach.unfitted, {0});
+    });
+  });
 }
