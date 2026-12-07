@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xml/xml.dart';
 import 'package:submersion/core/services/export/uddf/uddf_tank_ref_router.dart';
 
 /// Shearwater Cloud's `<tankdata>` carry no id, so a sample's
@@ -118,5 +119,83 @@ void main() {
 
     expect(list[0].containsKey(kUddfSourceSlotKey), isFalse);
     expect(list[1].containsKey(kUddfSourceSlotKey), isFalse);
+  });
+
+  group('routing every ref up front (#5500)', () {
+    test('ties each ref by pressure before any falls back to order', () {
+      final list = tanks([207.25648, 200.9133]);
+      final router = UddfTankRefRouter(list)
+        // T3 is seen first and was routed to cylinder 0 by order.
+        ..routeAll({'T3': 200.9133, 'T2': 207.25648});
+
+      expect(router.indexFor('T3', 564.54292), 1);
+      expect(router.indexFor('T2', 207.25648), 0);
+      router.writeSlots();
+      expect(list.map((t) => t[kUddfSourceSlotKey]), [2, 3]);
+    });
+
+    test('a ref with no plausible reading takes what pressure leaves', () {
+      final list = tanks([207.25648, 200.9133]);
+      final router = UddfTankRefRouter(list)
+        ..routeAll({'T3': null, 'T2': 207.25648});
+
+      expect(router.indexFor('T3', 564.54292), 1);
+      expect(router.indexFor('T2', 207.25648), 0);
+      router.writeSlots();
+      expect(list[1].containsKey(kUddfSourceSlotKey), isFalse);
+    });
+
+    test('refs beyond the cylinders stay unrouted', () {
+      final router = UddfTankRefRouter(tanks([207.25648]))
+        ..routeAll({'T2': 207.25648, 'T3': 200.0});
+
+      expect(router.indexFor('T3', 200.0), isNull);
+    });
+  });
+
+  group('uddfFirstPlausibleReadings', () {
+    Iterable<XmlElement> waypoints(String samples) => XmlDocument.parse(
+      '<samples>$samples</samples>',
+    ).rootElement.findElements('waypoint');
+
+    test('skips the no-reading value and zero, keeping first-seen order', () {
+      final readings = uddfFirstPlausibleReadings(
+        waypoints('''
+<waypoint><tankpressure ref="T3">56454292</tankpressure></waypoint>
+<waypoint><tankpressure ref="T2">0</tankpressure>
+  <tankpressure ref="T3">20091330</tankpressure></waypoint>
+<waypoint><tankpressure ref="T2">20725648</tankpressure>
+  <tankpressure ref="T3">19000000</tankpressure></waypoint>
+'''),
+        skip: (_) => false,
+      );
+
+      expect(readings.keys, ['T3', 'T2']);
+      expect(readings['T3'], closeTo(200.9133, 1e-9));
+      expect(readings['T2'], closeTo(207.25648, 1e-9));
+    });
+
+    test('a ref with no plausible reading maps to null', () {
+      final readings = uddfFirstPlausibleReadings(
+        waypoints(
+          '<waypoint><tankpressure ref="T4">56454292</tankpressure></waypoint>',
+        ),
+        skip: (_) => false,
+      );
+
+      expect(readings, {'T4': null});
+    });
+
+    test('leaves out refs tied by a tank id', () {
+      final readings = uddfFirstPlausibleReadings(
+        waypoints(
+          '<waypoint><tankpressure ref="tank1">20000000</tankpressure>'
+          '<tankpressure ref="T2">21000000</tankpressure></waypoint>',
+        ),
+        skip: (ref) => ref == 'tank1',
+      );
+
+      expect(readings.keys, ['T2']);
+    });
   });
 }
