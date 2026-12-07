@@ -3,10 +3,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/services/float16.dart';
 
@@ -20,6 +22,27 @@ SpeciesPackManifest _manifest(String version) => SpeciesPackManifest.parse(
     (m['classifier']! as Map)['embeddingSize'] = 3;
   }),
 );
+
+/// The names file the tests write, as [_withNames] lists it.
+const _names = '{"2": {"de": "Braunes Schwalbenschwanz"}}';
+
+/// [_manifest] republished with a names file (issue #5448) listing
+/// [names] by its real size and digest.
+SpeciesPackManifest _withNames(String version, {String names = _names}) {
+  final bytes = utf8.encode(names);
+  return SpeciesPackManifest.parse(
+    manifestJson((m) {
+      m['packVersion'] = version;
+      (m['classifier']! as Map)['embeddingSize'] = 3;
+      (m['files']! as List).add({
+        'name': SpeciesPackManifest.namesFile,
+        'engine': SpeciesPackManifest.sharedEngine,
+        'size': bytes.length,
+        'sha256': sha256.convert(bytes).toString(),
+      });
+    }),
+  );
+}
 
 /// The same pack carrying both detectors (format 2).
 SpeciesPackManifest _pairManifest(String version) => SpeciesPackManifest.parse(
@@ -247,6 +270,119 @@ void main() {
       expect(File('${target.path}.tmp').existsSync(), isFalse);
     },
   );
+
+  group('pack names (issue #5448)', () {
+    const names = _names;
+
+    test('are read from the pack', () async {
+      final manifest = _withNames('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      File(p.join(pack.directory, 'names.json')).writeAsStringSync(names);
+
+      final read = await store.readNames(pack);
+
+      expect(read.nameFor(2, 'de'), 'Braunes Schwalbenschwanz');
+    });
+
+    // A names file moved in for a manifest whose write then failed.
+    test('are none when the file is not the one the manifest lists', () async {
+      final manifest = _withNames('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      File(
+        p.join(pack.directory, 'names.json'),
+      ).writeAsStringSync('{"2": {"de": "Anderer Name"}}');
+
+      expect(await store.readNames(pack), PackNames.empty);
+    });
+
+    // Review of #5448: a file that is not the one listed counts as
+    // missing, so the next check downloads the right one.
+    test('are on disk only as the manifest lists them', () async {
+      final manifest = _withNames('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      final file = File(p.join(pack.directory, 'names.json'));
+      expect(await store.hasNames(pack), isFalse);
+
+      file.writeAsStringSync('{"2": {"de": "Anderer Name"}}');
+      expect(await store.hasNames(pack), isFalse);
+
+      file.writeAsStringSync(names);
+      expect(await store.hasNames(pack), isTrue);
+    });
+
+    test('are none when the manifest lists no names file', () async {
+      final manifest = _manifest('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      // Left by an older build, or by a cleanup that failed.
+      File(p.join(pack.directory, 'names.json')).writeAsStringSync(names);
+
+      expect(await store.readNames(pack), PackNames.empty);
+    });
+
+    test('are none without a names file, or with a broken one', () async {
+      final manifest = _withNames('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      expect(await store.readNames(pack), PackNames.empty);
+
+      File(p.join(pack.directory, 'names.json')).writeAsStringSync('{');
+      expect(await store.readNames(pack), PackNames.empty);
+    });
+
+    test('an install keeps the names file it downloaded', () async {
+      final manifest = _withNames('2026.11.1');
+      await stage(manifest);
+      final staged = await store.staging(manifest.packVersion);
+      File(p.join(staged.path, 'names.json')).writeAsStringSync(names);
+
+      final pack = await store.install(manifest);
+
+      expect((await store.readNames(pack)).nameFor(2, 'de'), isNotNull);
+    });
+
+    test('a downloaded names file is moved in with its manifest', () async {
+      final manifest = _manifest('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      final download = File(store.namesDownloadPath(pack))
+        ..writeAsStringSync(names);
+
+      final adopted = await store.adoptManifest(
+        pack,
+        _withNames('2026.11.1'),
+        names: download,
+      );
+
+      expect(download.existsSync(), isFalse);
+      expect((await store.readNames(adopted)).nameFor(2, 'de'), isNotNull);
+    });
+
+    test('a manifest without names removes the names file', () async {
+      final manifest = _manifest('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      final file = File(p.join(pack.directory, 'names.json'))
+        ..writeAsStringSync(names);
+
+      await store.adoptManifest(pack, manifest);
+
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('the candidates are read on their own', () async {
+      final manifest = _manifest('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+
+      final candidates = await store.readCandidates(pack);
+
+      expect(candidates.map((c) => c.gbifKey), [1, 2]);
+    });
+  });
 
   test('removing clears the pack', () async {
     final manifest = _manifest('2026.11.1');

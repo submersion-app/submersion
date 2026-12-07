@@ -78,6 +78,8 @@ const Set<String> kUnmirroredDiveFields = {
   'handSetFields',
   // The correction for the diver's own camera (issue #4539).
   'mediaTimeOffsetSeconds',
+  // The photo the diver chose to stand for this dive (issue #2023).
+  'coverMediaId',
   // A draft is the diver's own mark at the site; a mirrored dive is a plan.
   'isDraft',
   'diveMode',

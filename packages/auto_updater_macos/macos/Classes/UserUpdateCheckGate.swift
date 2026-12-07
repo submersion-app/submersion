@@ -29,13 +29,19 @@ public final class UserUpdateCheckGate {
   }
 
   /// The user asked to check for updates. Main thread only.
-  public func request() {
+  ///
+  /// Returns whether Sparkle took the request now. False means it is held,
+  /// and Sparkle shows nothing until its session ends, so the app says the
+  /// update is still downloading instead (issue #5472).
+  @discardableResult
+  public func request() -> Bool {
     guard canCheck() else {
       isPending = true
-      return
+      return false
     }
     isPending = false
     check()
+    return true
   }
 
   /// Sparkle's `canCheckForUpdates` changed. Main thread only.

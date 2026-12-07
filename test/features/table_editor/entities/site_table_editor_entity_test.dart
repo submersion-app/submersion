@@ -153,6 +153,24 @@ void main() {
     expect(after.country, 'Mexico');
   });
 
+  // Issue #2026: a cell edit keeps the site's own dive types.
+  test('save keeps the site own dive type list', () async {
+    await seed('s1');
+    final stored = (await repo.getSiteById('s1'))!;
+    await repo.updateSite(stored.copyWith(diveTypeIds: ['cave', 'night']));
+    final e = entity();
+    final r = await row('s1');
+
+    await e.save(
+      {
+        's1': [draft('s1', SiteField.siteName, 'Site s1', 'Dos Ojos')],
+      },
+      {'s1': r},
+    );
+
+    expect((await repo.getSiteById('s1'))!.diveTypeIds, ['cave', 'night']);
+  });
+
   test('save clears a text field and a multi-value field', () async {
     await seed('s1', hazards: 'Boats');
     final e = entity();

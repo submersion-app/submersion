@@ -484,6 +484,48 @@ diver's (`NamingLevelNotifier.picked` is false until a level is stored), so
 a pack without Eager names at its most eager level with no note and no
 toggleable tile.
 
+## Names in other languages
+
+Candidates outside the built-in catalogue carry only an English
+`commonName` in `candidates.json`. The pack's `names.json` (issue #5448)
+holds their names in the app's other languages, by GBIF key:
+`{"<gbifKey>": {"de": "...", "fr": "..."}}`. The pack repository's
+`names.py` builds it from GBIF's vernacular names and iNaturalist's,
+picking one name per language: iNaturalist's preferred name when GBIF
+lists it too, else the name the most GBIF datasets list (ties to WoRMS,
+then the Catalogue of Life). It is not one of the naming files, so it
+never changes the measured bars, and every pack build writes it.
+`add_names.py` adds it to a published pack under the same version:
+
+```bash
+python3.14 add_names.py --manifest published/manifest.json \
+    --candidates published/candidates.json --work build/names --out out/
+```
+
+Upload `out/names.json` and `out/manifest.json` to that pack's release.
+
+**In the app.** A republished manifest whose only file change is the
+names file is still adoptable: the controller downloads `names.json`
+alone beside the pack, then adopts the manifest
+(`SpeciesPackController._downloadNewNames`, `SpeciesPackStore.adoptManifest`).
+A device with the pack checks the published manifest at app start at
+most once a day (`checkInBackground`), so names arrive without the diver
+opening the pack's page; it never downloads a new pack version there.
+`packNamesProvider` serves the names; a missing or broken file reads as
+none, and every name falls back to English.
+
+`candidateDisplayName` shows a candidate in the app's language wherever
+a suggestion is named, and a species created from a suggestion is stored
+under that name (`SuggestionAcceptor`, `packCandidateNameNow`), in the
+language the screens resolve: on System, the first of the platform's
+preferred languages the app has (`l10nAsShown`). The name is stored once, not translated at display time: the diver's own species
+render as stored. At app start and when names arrive,
+`PackSpeciesRenamer` renames each species of the diver's own whose
+scientific name is a candidate's and whose name is still exactly that
+candidate's English name; a species the diver renamed is never touched,
+and the rename only ever goes from English, so devices in different
+languages cannot keep renaming each other's species through sync.
+
 ## Training the naming layer
 
 A pack's naming rows can be trained on iNaturalist photos instead of read

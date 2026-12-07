@@ -322,7 +322,9 @@ void main() {
       expect(find.textContaining('Worst case at 11′'), findsOneWidget);
       expect(find.text('Bailout TTS 13′'), findsOneWidget);
       expect(find.textContaining('Required'), findsOneWidget);
-      expect(find.textContaining('Available'), findsOneWidget);
+      // Usable and total since #5425; no reserve set, so both match.
+      expect(find.textContaining('Usable'), findsOneWidget);
+      expect(find.textContaining('(total '), findsOneWidget);
       expect(
         find.text('Bailout gas insufficient for the worst case'),
         findsNothing,
@@ -415,7 +417,8 @@ void main() {
               'Worst case at 11′ · ${units.formatDepth(40, decimals: 0)}\n'
               'Bailout TTS 13′\n'
               'Required ${units.formatVolume(1500)}\n'
-              'Available ${units.formatVolume(2000)}',
+              'Usable ${units.formatVolume(2000)} '
+              '(total ${units.formatVolume(2000)})',
         ),
       );
       tester.widget<Semantics>(target).properties.onTap!();

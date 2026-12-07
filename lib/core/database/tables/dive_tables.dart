@@ -83,13 +83,13 @@ class Dives extends Table {
   TextColumn get currentStrength => text().nullable()();
   RealColumn get swellHeight => real().nullable()(); // meters
 
-  /// v422: low end of a swell range in meters, inclusive (issue #5197).
+  /// v424: low end of a swell range in meters, inclusive (issue #5197).
   /// Written when the diver picks a band instead of a height; null with
   /// [swellMaxMeters] set means "under that". Never set together with
   /// [swellHeight]: the repository writes one shape or the other.
   RealColumn get swellMinMeters => real().nullable()();
 
-  /// v422: high end of a swell range in meters, exclusive. Null with
+  /// v424: high end of a swell range in meters, exclusive. Null with
   /// [swellMinMeters] set means "that or more".
   RealColumn get swellMaxMeters => real().nullable()();
   TextColumn get entryMethod => text().nullable()();
@@ -267,6 +267,11 @@ class Dives extends Table {
   /// When the diver dismissed the site suggestion for this dive (photo GPS or
   /// dive-computer GPS). Null = never dismissed. Synced with the row.
   IntColumn get siteSuggestionDismissedAt => integer().nullable()();
+
+  /// The photo the diver chose to stand for this dive (issue #2023):
+  /// a soft reference to a media row, no foreign key. A reader treats an id
+  /// that no longer names a qualifying photo as no cover.
+  TextColumn get coverMediaId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

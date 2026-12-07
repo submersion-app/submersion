@@ -91,7 +91,7 @@ for swell (one decimal): "1.6-4.1 ft".
 
 ## Data model
 
-Schema v422 adds two nullable REAL columns to `dives`:
+Schema v424 adds two nullable REAL columns to `dives`:
 
 | Column | Meaning |
 | --- | --- |
@@ -260,7 +260,7 @@ work beyond what the new field brings in by itself.
 - `dive_mirror_fields`, the sync conflict catalogue
   (`dive_log_fields.dart`), planned-dive fill fields, consolidation fill and
   fill-if-empty treat the three columns as one field.
-- Sync: dive rows serialize generically; a payload from a pre-v422 peer
+- Sync: dive rows serialize generically; a payload from a pre-v424 peer
   hydrates both new columns as null. A test confirms it.
 - Agent access: the dive document shows the range; the dive write family
   accepts a range the way it accepts visibility's; the generated SQL column
@@ -268,7 +268,7 @@ work beyond what the new field brings in by itself.
 
 ## Migration
 
-v422 adds both columns with the idempotent column-assert pattern, called
+v424 adds both columns with the idempotent column-assert pattern, called
 from a rung in `migrations/ladder/rungs_v340_onward.dart` and from the
 beforeOpen backstop (in a part file: `before_open.dart` is at the 800-line
 guard). Columns go in `lib/core/database/tables/dive_tables.dart`, never in
@@ -289,8 +289,8 @@ guard). Columns go in `lib/core/database/tables/dive_tables.dart`, never in
 - Insights binning in metres, range dives, "Spans bands".
 - Query field: bounds with open ends, the empty check, the column filter,
   and a rule condition matching a range dive.
-- CSV, Excel and UDDF round trips (precise and range dives); merge takes one shape; pre-v422 sync payload.
-- Migration test for v422.
+- CSV, Excel and UDDF round trips (precise and range dives); merge takes one shape; pre-v424 sync payload.
+- Migration test for v424.
 
 ## Left to the builder
 

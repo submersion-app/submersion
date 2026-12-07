@@ -78,7 +78,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series_revi
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_temperature_stats.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
@@ -5488,6 +5488,7 @@ class DiveRepository {
       gasSwitchesEdited: row.gasSwitchesEdited,
       handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
+      coverMediaId: row.coverMediaId,
       tags: tags,
       // CCR/SCR rebreather fields (v1.5)
       diveMode: DiveMode.fromCode(row.diveMode),
@@ -5526,24 +5527,6 @@ class DiveRepository {
       // User-defined custom fields
       customFields: customFields,
     );
-  }
-
-  /// Minimum plausible sample temperature across [points], for a dive whose
-  /// `water_temp` column is unset. Plausible as
-  /// [ProfileTemperatureStats.isPlausible] has it: a sentinel such as -128
-  /// would otherwise land on the dive. Some imports populate per-sample
-  /// temperature but miss the dive-level field. Returns null when [points]
-  /// carries no usable temperature.
-  static double? _minProfileTemp(List<domain.DiveProfilePoint> points) {
-    double? min;
-    for (final point in points) {
-      final temp = point.temperature;
-      if (temp == null || !ProfileTemperatureStats.isPlausible(temp)) {
-        continue;
-      }
-      if (min == null || temp < min) min = temp;
-    }
-    return min;
   }
 
   /// Legacy method that loads all related data for a single dive (used for detail views)
@@ -5768,7 +5751,8 @@ class DiveRepository {
 
     // Derive waterTemp from the profile if not set on the dive row. Some
     // imports populate per-sample temperature but miss the dive-level field.
-    final effectiveWaterTemp = row.waterTemp ?? _minProfileTemp(seriesProfile);
+    final effectiveWaterTemp =
+        row.waterTemp ?? ProfileWaterTemperature.minimumOf(seriesProfile);
 
     final dive = domain.Dive(
       id: row.id,
@@ -5967,6 +5951,7 @@ class DiveRepository {
       gasSwitchesEdited: row.gasSwitchesEdited,
       handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
+      coverMediaId: row.coverMediaId,
       tags: tags,
       // CCR/SCR rebreather fields (v1.5)
       diveMode: DiveMode.fromCode(row.diveMode),

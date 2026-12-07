@@ -30,6 +30,16 @@ enum PlanIssueType {
   esotRun,
   gasReserveViolation,
   gasOut,
+
+  /// A bailout cylinder the worst-case bailout leaves below the plan's
+  /// reserve (#5425). [PlanIssue.value] is the pressure left and
+  /// [PlanIssue.threshold] the reserve, both in bar; [PlanIssue.atRuntime]
+  /// the worst-case instant the loop is assumed to fail at.
+  bailoutReserveViolation,
+
+  /// A bailout cylinder the worst-case bailout breathes dry (#5425).
+  /// [PlanIssue.value] is the shortfall as a negative pressure, in bar.
+  bailoutGasOut,
   ndlExceededNoDecoGas,
   noBailoutCarried,
 
@@ -100,6 +110,8 @@ enum PlanIssueType {
     bailoutGasHypoxic ||
     gasReserveViolation ||
     gasOut ||
+    bailoutReserveViolation ||
+    bailoutGasOut ||
     minGasViolation ||
     minGasAscentViolation ||
     shortSurfaceInterval => true,

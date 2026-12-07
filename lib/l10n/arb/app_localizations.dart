@@ -13036,18 +13036,6 @@ abstract class AppLocalizations {
   /// **'Min Water Temp'**
   String get diveLog_detail_stat_minWaterTemp;
 
-  /// No description provided for @diveLog_detail_stat_avgTempValue.
-  ///
-  /// In en, this message translates to:
-  /// **'avg {value}'**
-  String diveLog_detail_stat_avgTempValue(String value);
-
-  /// No description provided for @diveLog_detail_stat_maxTempValue.
-  ///
-  /// In en, this message translates to:
-  /// **'max {value}'**
-  String diveLog_detail_stat_maxTempValue(String value);
-
   /// No description provided for @diveLog_detail_tagCount.
   ///
   /// In en, this message translates to:
@@ -29824,6 +29812,12 @@ abstract class AppLocalizations {
   /// **'Building inventory...'**
   String get settings_export_progress_inventory;
 
+  /// No description provided for @settings_export_progress_inventoryPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding photos ({done} of {total})...'**
+  String settings_export_progress_inventoryPhotos(int done, int total);
+
   /// No description provided for @settings_export_success_inventory.
   ///
   /// In en, this message translates to:
@@ -29901,6 +29895,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off for a customs list'**
   String get equipmentReport_sheet_showPricesHelp;
+
+  /// No description provided for @equipmentReport_sheet_includePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Include photos'**
+  String get equipmentReport_sheet_includePhotos;
+
+  /// No description provided for @equipmentReport_sheet_includePhotosHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers in the list, then each item\'s photos'**
+  String get equipmentReport_sheet_includePhotosHelp;
 
   /// No description provided for @equipmentReport_sheet_gear.
   ///
@@ -30021,6 +30027,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} item has no price.} other{{count} items have no price.}}'**
   String equipmentReport_pdf_noPrice(int count);
+
+  /// No description provided for @equipmentReport_pdf_photosHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get equipmentReport_pdf_photosHeading;
+
+  /// No description provided for @equipmentReport_pdf_photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this device'**
+  String get equipmentReport_pdf_photoUnavailable;
+
+  /// No description provided for @equipmentReport_pdf_morePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String equipmentReport_pdf_morePhotos(int count);
+
+  /// No description provided for @equipmentReport_pdf_photosUnavailableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} photo is not on this device and prints as an empty frame.} other{{count} photos are not on this device and print as empty frames.}}'**
+  String equipmentReport_pdf_photosUnavailableNote(int count);
 
   /// No description provided for @equipmentReport_pdf_overdue.
   ///
@@ -36675,12 +36705,6 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get nav_search;
 
-  /// No description provided for @plannerCanvas_bailout_available.
-  ///
-  /// In en, this message translates to:
-  /// **'Available {liters}'**
-  String plannerCanvas_bailout_available(String liters);
-
   /// No description provided for @plannerCanvas_bailout_insufficient.
   ///
   /// In en, this message translates to:
@@ -36698,6 +36722,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required {liters}'**
   String plannerCanvas_bailout_required(String liters);
+
+  /// No description provided for @plannerCanvas_issue_bailoutReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout cylinder below {threshold} reserve in the worst case'**
+  String plannerCanvas_issue_bailoutReserve(String threshold);
+
+  /// No description provided for @plannerCanvas_issue_bailoutGasOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout cylinder runs empty in the worst case'**
+  String get plannerCanvas_issue_bailoutGasOut;
+
+  /// No description provided for @plannerCanvas_bailout_usableOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable {usable} (total {total})'**
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total);
+
+  /// No description provided for @plannerCanvas_bailoutInfo_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout gas'**
+  String get plannerCanvas_bailoutInfo_title;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the bailout gas suffices is checked for each cylinder: even when the sum fits, one cylinder can fall below the reserve. It is then marked red and listed under warnings.'**
+  String get plannerCanvas_bailoutInfo_summary;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_requiredTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get plannerCanvas_bailoutInfo_requiredTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_required.
+  ///
+  /// In en, this message translates to:
+  /// **'The gas the emergency ascent needs in the worst case: the loop fails at the worst moment, then the hypercapnia phase (if enabled) and the open-circuit ascent at the stressed breathing rate, decompression stops included.'**
+  String get plannerCanvas_bailoutInfo_required;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_usableTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable'**
+  String get plannerCanvas_bailoutInfo_usableTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_usable.
+  ///
+  /// In en, this message translates to:
+  /// **'The content of all bailout cylinders less the {reserve} reserve in each (Setup, Gas, Reserve).'**
+  String plannerCanvas_bailoutInfo_usable(String reserve);
+
+  /// No description provided for @plannerCanvas_bailoutInfo_totalTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get plannerCanvas_bailoutInfo_totalTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_total.
+  ///
+  /// In en, this message translates to:
+  /// **'The full content of all bailout cylinders, down to empty.'**
+  String get plannerCanvas_bailoutInfo_total;
 
   /// No description provided for @plannerCanvas_bailout_title.
   ///
@@ -64084,17 +64174,189 @@ abstract class AppLocalizations {
   /// **'Duration (min)'**
   String get divePlanner_segmentEditor_duration;
 
-  /// Checkbox in the segment editor: split this leg into travel at the configured descent/ascent rate plus a hold at the target depth for the remainder of the entered duration
+  /// Checkbox title in the segment editor for a descending leg: fly the depth change at the plan's descent rate and spend the rest of the duration at the target depth. {rate} is the rate with its unit, e.g. 18m/min.
   ///
   /// In en, this message translates to:
-  /// **'Use configured rate'**
-  String get divePlanner_segmentEditor_splitAtRate;
+  /// **'Descend at {rate}'**
+  String divePlanner_segmentEditor_splitDescendAt(Object rate);
 
-  /// No description provided for @divePlanner_segmentEditor_splitAtRateHint.
+  /// Checkbox title in the segment editor for an ascending leg, as splitDescendAt. {rate} is the ascent rate with its unit.
   ///
   /// In en, this message translates to:
-  /// **'Travel at the configured rate, the rest of the duration as hold time'**
-  String get divePlanner_segmentEditor_splitAtRateHint;
+  /// **'Ascend at {rate}'**
+  String divePlanner_segmentEditor_splitAscendAt(Object rate);
+
+  /// Subtitle under splitDescendAt/splitAscendAt: the time the travel leaves over is spent at the target depth {depth}.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining time at {depth}'**
+  String divePlanner_segmentEditor_splitRemainder(Object depth);
+
+  /// Summary line of a descending segment flown at the configured rate: {travel} and {hold} are m:ss times.
+  ///
+  /// In en, this message translates to:
+  /// **'Descent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}'**
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  );
+
+  /// Summary line of an ascending segment flown at the configured rate: {travel} and {hold} are m:ss times.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}'**
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  );
+
+  /// Summary line of a descending segment whose duration is too short for travel at the configured rate; the leg takes {travel} (m:ss) instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Descent {from} → {to} at {rate} takes {travel} min'**
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  );
+
+  /// As derivedDescentTravelOnly, for an ascent.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent {from} → {to} at {rate} takes {travel} min'**
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  );
+
+  /// No description provided for @divePlanner_maxDuration_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. {minutes} min ({limit})'**
+  String divePlanner_maxDuration_found(String minutes, String limit);
+
+  /// No description provided for @divePlanner_maxDuration_tooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long: max. {minutes} min ({limit})'**
+  String divePlanner_maxDuration_tooLong(String minutes, String limit);
+
+  /// No description provided for @divePlanner_maxDuration_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get divePlanner_maxDuration_apply;
+
+  /// No description provided for @divePlanner_maxDuration_computing.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out the maximum duration…'**
+  String get divePlanner_maxDuration_computing;
+
+  /// No description provided for @divePlanner_maxDuration_exceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas limit already exceeded ({limit})'**
+  String divePlanner_maxDuration_exceeded(String limit);
+
+  /// No description provided for @divePlanner_maxDuration_noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No gas limit within {minutes} min'**
+  String divePlanner_maxDuration_noLimit(String minutes);
+
+  /// No description provided for @divePlanner_maxDuration_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum duration needs a start pressure and a size on the cylinders'**
+  String get divePlanner_maxDuration_unknown;
+
+  /// No description provided for @divePlanner_maxDuration_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum duration could not be worked out'**
+  String get divePlanner_maxDuration_failed;
+
+  /// No description provided for @divePlanner_maxDuration_limitOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit}, {cylinder}'**
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder);
+
+  /// No description provided for @divePlanner_maxDuration_limitGasOut.
+  ///
+  /// In en, this message translates to:
+  /// **'cylinder empty'**
+  String get divePlanner_maxDuration_limitGasOut;
+
+  /// No description provided for @divePlanner_maxDuration_limitMinGas.
+  ///
+  /// In en, this message translates to:
+  /// **'minimum gas'**
+  String get divePlanner_maxDuration_limitMinGas;
+
+  /// No description provided for @divePlanner_maxDuration_limitTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'turn pressure'**
+  String get divePlanner_maxDuration_limitTurn;
+
+  /// No description provided for @divePlanner_maxDuration_limitReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'reserve'**
+  String get divePlanner_maxDuration_limitReserve;
+
+  /// No description provided for @divePlanner_maxDuration_limitBailoutReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'bailout reserve'**
+  String get divePlanner_maxDuration_limitBailoutReserve;
+
+  /// No description provided for @divePlanner_maxDuration_notes.
+  ///
+  /// In en, this message translates to:
+  /// **'At this duration: {notes}'**
+  String divePlanner_maxDuration_notes(String notes);
+
+  /// No description provided for @divePlanner_maxDuration_noteCnsCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'CNS over 100%'**
+  String get divePlanner_maxDuration_noteCnsCritical;
+
+  /// No description provided for @divePlanner_maxDuration_noteCnsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'CNS high'**
+  String get divePlanner_maxDuration_noteCnsWarning;
+
+  /// No description provided for @divePlanner_maxDuration_noteOtu.
+  ///
+  /// In en, this message translates to:
+  /// **'OTU high'**
+  String get divePlanner_maxDuration_noteOtu;
+
+  /// No description provided for @divePlanner_maxDuration_noteEsot.
+  ///
+  /// In en, this message translates to:
+  /// **'ESOT high'**
+  String get divePlanner_maxDuration_noteEsot;
+
+  /// No description provided for @divePlanner_maxDuration_noteDeco.
+  ///
+  /// In en, this message translates to:
+  /// **'decompression required'**
+  String get divePlanner_maxDuration_noteDeco;
 
   /// No description provided for @divePlanner_segmentEditor_editTitle.
   ///
@@ -89583,6 +89845,12 @@ abstract class AppLocalizations {
   /// **'Install'**
   String get autoUpdate_banner_install;
 
+  /// Snack bar when the user clicks Install or Check for Updates on macOS while Sparkle is still downloading the update in the background. Sparkle shows its window once the download ends.
+  ///
+  /// In en, this message translates to:
+  /// **'The update is still downloading. Its window opens when it\'s ready.'**
+  String get autoUpdate_userCheckHeld;
+
   /// Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.
   ///
   /// In en, this message translates to:
@@ -105580,6 +105848,42 @@ abstract class AppLocalizations {
   /// **'Remove cover photo'**
   String get equipment_photos_clearCover;
 
+  /// No description provided for @media_cover_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose cover photo'**
+  String get media_cover_choose;
+
+  /// No description provided for @media_cover_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cover photo'**
+  String get media_cover_remove;
+
+  /// No description provided for @media_cover_useAsCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as cover photo'**
+  String get media_cover_useAsCover;
+
+  /// No description provided for @media_cover_chooserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover photo'**
+  String get media_cover_chooserTitle;
+
+  /// No description provided for @media_cover_chooserEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos to choose a cover photo'**
+  String get media_cover_chooserEmpty;
+
+  /// No description provided for @media_cover_semanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get media_cover_semanticLabel;
+
   /// No description provided for @equipment_photos_remove.
   ///
   /// In en, this message translates to:
@@ -110132,11 +110436,17 @@ abstract class AppLocalizations {
   /// **'Dashboard greeting banner'**
   String get dashboard_semantics_greetingBanner;
 
-  /// Home welcome banner on desktop: the search field that opens global search; names what it finds, short
+  /// Home welcome banner on desktop: the search button that opens global search; its tooltip and spoken name, naming what it finds, short
   ///
   /// In en, this message translates to:
   /// **'Search dives, sites, buddies, gear'**
   String get dashboard_hero_search;
+
+  /// Tooltip of the Home banner search button where there is a keyboard: the search label followed by its keyboard shortcut, e.g. Cmd+F
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({shortcut})'**
+  String dashboard_hero_searchWithShortcut(String label, String shortcut);
 
   /// Heading of a group of equipment types in the equipment type picker
   ///
@@ -110809,6 +111119,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter {max} dives or fewer'**
   String trips_costs_estimate_divesTooMany(int max);
+
+  /// No description provided for @settings_conflict_field_linked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get settings_conflict_field_linked;
+
+  /// No description provided for @settings_conflict_field_siteDiveTypeIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types here'**
+  String get settings_conflict_field_siteDiveTypeIds;
+
+  /// Site types page: the dive types a site type adds, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {names}'**
+  String siteTypes_addsDiveTypes(String names);
+
+  /// No description provided for @siteTypes_addsNoDiveTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds no dive types'**
+  String get siteTypes_addsNoDiveTypes;
+
+  /// Title of the sheet editing which dive types a site type adds
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types for {name}'**
+  String siteTypes_mappingSheet_title(String name);
+
+  /// No description provided for @siteTypes_mappingSheet_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.'**
+  String get siteTypes_mappingSheet_hint;
+
+  /// Mapping sheet: the dive types a site type matches by name, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Matches by name: {names}'**
+  String siteTypes_mappingSheet_matchesByName(String names);
+
+  /// A hidden dive type shown in a picker because it is still selected
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (hidden)'**
+  String siteTypes_mappingSheet_hiddenType(String name);
+
+  /// No description provided for @diveSites_diveTypesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types here'**
+  String get diveSites_diveTypesHere;
+
+  /// Site editor: the dive types the site's types add, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'From site types: {names}'**
+  String diveSites_diveTypesFromSiteTypes(String names);
+
+  /// No description provided for @diveSites_diveTypesNoneFromSiteTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'None from site types'**
+  String get diveSites_diveTypesNoneFromSiteTypes;
+
+  /// No description provided for @diveSites_diveTypesChooseForSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose for this site'**
+  String get diveSites_diveTypesChooseForSite;
+
+  /// No description provided for @diveSites_diveTypesUseDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Use site type defaults'**
+  String get diveSites_diveTypesUseDefaults;
+
+  /// No description provided for @diveSites_diveTypesNoneFromSite.
+  ///
+  /// In en, this message translates to:
+  /// **'No dive types from this site'**
+  String get diveSites_diveTypesNoneFromSite;
 }
 
 class _AppLocalizationsDelegate

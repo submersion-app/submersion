@@ -7,7 +7,9 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 import '../../../../helpers/performance_data_generator.dart';
@@ -758,7 +760,107 @@ void main() {
       });
     });
 
+    // The survivor takes a merged-away site's cover when it has none of its
+    // own, as gear's fold does; the photo moves with the merge (#2023).
+    group('merging covers', () {
+      late DiveSite survivor;
+      late DiveSite gone;
+
+      setUp(() async {
+        survivor = await repository.createSite(
+          const DiveSite(id: 'mc-keep', name: 'Alpha'),
+        );
+        gone = await repository.createSite(
+          const DiveSite(id: 'mc-gone', name: 'Beta'),
+        );
+        await mediaRepository.createMedia(
+          _testMedia(id: 'mc-photo', siteId: gone.id),
+        );
+        await CoverPhotoRepository().setCover(
+          CoverOwner.site,
+          gone.id,
+          'mc-photo',
+        );
+      });
+
+      test('a survivor with no cover takes the merged-away cover, and the '
+          'undo gives it back', () async {
+        final snapshot = await repository.mergeSites(
+          mergedSite: survivor,
+          siteIds: [survivor.id, gone.id],
+        );
+        expect(
+          (await repository.getSiteById(survivor.id))!.coverMediaId,
+          'mc-photo',
+        );
+        expect(
+          (await CoverPhotoRepository().coverFor(
+            CoverOwner.site,
+            survivor.id,
+            'mc-photo',
+          ))?.id,
+          'mc-photo',
+        );
+
+        await repository.undoMerge(snapshot!);
+        expect((await repository.getSiteById(survivor.id))!.coverMediaId, null);
+        expect(
+          (await repository.getSiteById(gone.id))!.coverMediaId,
+          'mc-photo',
+        );
+      });
+
+      test('a survivor keeps its own cover', () async {
+        await mediaRepository.createMedia(
+          _testMedia(id: 'mc-own', siteId: survivor.id),
+        );
+        await CoverPhotoRepository().setCover(
+          CoverOwner.site,
+          survivor.id,
+          'mc-own',
+        );
+
+        await repository.mergeSites(
+          mergedSite: survivor,
+          siteIds: [survivor.id, gone.id],
+        );
+        expect(
+          (await repository.getSiteById(survivor.id))!.coverMediaId,
+          'mc-own',
+        );
+      });
+    });
+
     group('undoMerge', () {
+      // The cover is part of the site the undo brings back (issue #2023).
+      test('restores a merged-away site with its cover photo', () async {
+        final kept = await repository.createSite(
+          const DiveSite(id: 'cover-keep', name: 'Alpha'),
+        );
+        final gone = await repository.createSite(
+          const DiveSite(id: 'cover-gone', name: 'Beta'),
+        );
+        await mediaRepository.createMedia(
+          _testMedia(id: 'cover-photo', siteId: gone.id),
+        );
+        await CoverPhotoRepository().setCover(
+          CoverOwner.site,
+          gone.id,
+          'cover-photo',
+        );
+
+        final snapshot = await repository.mergeSites(
+          mergedSite: kept,
+          siteIds: [kept.id, gone.id],
+        );
+        await repository.undoMerge(snapshot!);
+
+        expect(
+          (await repository.getSiteById(gone.id))!.coverMediaId,
+          'cover-photo',
+        );
+      });
+
       test(
         'should fully reverse a merge including sites, dives, media, and species',
         () async {

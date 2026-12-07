@@ -86,6 +86,9 @@ class SiteDocument extends ClockedRecord {
     'altitude',
     'entryMethod',
     'exitMethod',
+    // The owner's own dive type list (issue #2026), as its stored JSON
+    // text. An older build keeps it in [extra] and writes it back.
+    'diveTypeIds',
     'siteTypes',
     'tags',
     'species',

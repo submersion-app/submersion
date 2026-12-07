@@ -19,6 +19,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/dashed_outline_painter.dart';
 import 'package:submersion/shared/widgets/one_line_overflow_row.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// The species tagged on a photo, as one line of chips over the viewer's
 /// dark overlay, followed by the species the app suggests (issue #4668).
@@ -207,9 +208,9 @@ List<Widget> speciesChipWidgets(
             // right, least of all on video (issue #5121). With the add icon
             // kept from semantics, the label is what says it is a guess.
             Text(
-              candidateDisplayName(l10n, s.top.candidate),
+              candidateDisplayName(l10n, s.top.candidate, packNamesNow(ref)),
               semanticsLabel: l10n.media_species_suggestedChipLabel(
-                candidateDisplayName(l10n, s.top.candidate),
+                candidateDisplayName(l10n, s.top.candidate, packNamesNow(ref)),
               ),
             ),
             if (nearbyRequest != null)

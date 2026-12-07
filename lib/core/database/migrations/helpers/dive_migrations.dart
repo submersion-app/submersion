@@ -529,7 +529,7 @@ extension DiveMigrations on AppDatabase {
     await _addColumnIfMissing('dives', 'visibility_max_meters', 'REAL');
   }
 
-  /// v422: the swell range columns (issue #5197). Idempotent, so the ladder
+  /// v424: the swell range columns (issue #5197). Idempotent, so the ladder
   /// rung and the beforeOpen backstop can both call it.
   Future<void> _assertSwellRangeColumns() async {
     await _addColumnIfMissing('dives', 'swell_min_meters', 'REAL');

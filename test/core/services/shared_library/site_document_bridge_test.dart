@@ -281,6 +281,31 @@ void main() {
     expect(site.rating, 4);
   });
 
+  test('a library site keeps its cover on this device (issue #2023)', () async {
+    await SiteRepository().createSite(
+      const DiveSite(id: 'c1', name: 'A', sharedLibraryId: 'L'),
+    );
+    await DatabaseService.instance.database.customUpdate(
+      "UPDATE dive_sites SET cover_media_id = 'photo-1' WHERE id = 'c1'",
+    );
+    final doc = await bridge.build(
+      'c1',
+      const SharedSiteState(siteId: 'c1', libraryId: 'L'),
+    );
+    expect(doc.fields.containsKey('coverMediaId'), isFalse);
+    expect(doc.fields.values, isNot(contains('photo-1')));
+
+    // A whole inbound document, every field, leaves the cover alone.
+    await bridge.apply(
+      doc.copyWith(fields: {...doc.fields, 'name': 'B'}),
+      libraryId: 'L',
+      vocabularyDiverId: 'd1',
+    );
+    final site = (await SiteRepository().getSiteById('c1'))!;
+    expect(site.name, 'B');
+    expect(site.coverMediaId, 'photo-1');
+  });
+
   group('country code (issue #4426)', () {
     Future<String?> applyAndRead(Map<String, Object?> fields) async {
       await bridge.apply(
@@ -374,6 +399,37 @@ void main() {
       expect(site.email, 'a@b.co');
       expect(site.website, 'b.co');
       expect(site.openingHours, hours);
+    });
+  });
+
+  group('dive types here (issue #2026)', () {
+    test('a site reads its own list into its document', () {
+      const own = DiveSite(id: 's1', name: 'Dos Ojos', diveTypeIds: ['cave']);
+      expect(SiteDocumentBridge.fieldValue(own, 'diveTypeIds'), '["cave"]');
+      const follows = DiveSite(id: 's2', name: 'Reef');
+      expect(SiteDocumentBridge.fieldValue(follows, 'diveTypeIds'), isNull);
+    });
+
+    test('a document writes the list into the library row', () async {
+      final doc = SiteDocument(
+        id: 's9',
+        fields: {'name': 'Dos Ojos', 'diveTypeIds': '["cave","cavern"]'},
+        clocks: allClocks(),
+      );
+      await bridge.apply(doc, libraryId: 'L', vocabularyDiverId: 'd1');
+      final site = (await SiteRepository().getSiteById('s9'))!;
+      expect(site.diveTypeIds, ['cave', 'cavern']);
+    });
+
+    test('a malformed list from another member is stored as none', () async {
+      final doc = SiteDocument(
+        id: 's9',
+        fields: {'name': 'Dos Ojos', 'diveTypeIds': 'oops'},
+        clocks: allClocks(),
+      );
+      await bridge.apply(doc, libraryId: 'L', vocabularyDiverId: 'd1');
+      final site = (await SiteRepository().getSiteById('s9'))!;
+      expect(site.diveTypeIds, isNull);
     });
   });
 }

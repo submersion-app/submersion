@@ -134,6 +134,11 @@ class SettingsKeys {
   static const String speciesIdDownloadPromptDismissed =
       'species_id_download_prompt_dismissed';
 
+  /// Device-local: when this device last read the published model pack's
+  /// manifest in the background, in milliseconds since the epoch (issue
+  /// #5448). Read at most once a day.
+  static const String speciesPackLastCheck = 'species_pack_last_check';
+
   /// Device-local: when such a tag logs its dive's sighting, by
   /// `SightingTiming` name (issue #4727).
   static const String speciesIdSightingTiming = 'species_id_sighting_timing';

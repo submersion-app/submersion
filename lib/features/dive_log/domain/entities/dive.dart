@@ -140,7 +140,7 @@ class Dive extends Equatable {
   final CurrentStrength? currentStrength;
   final double? swellHeight; // meters
 
-  /// Low end of a swell range in meters, inclusive (v422, issue #5197).
+  /// Low end of a swell range in meters, inclusive (v424, issue #5197).
   /// Set when the diver picked a band instead of a height; never together
   /// with [swellHeight].
   final double? swellMinMeters;
@@ -230,6 +230,11 @@ class Dive extends Equatable {
   /// dialog or an agent; saving a dive never rewrites it. Carried by the UDDF
   /// backup so a restored dive keeps its media where the diver put it.
   final int mediaTimeOffsetSeconds;
+
+  /// The photo chosen to stand for this dive (issue #2023), or null. A soft
+  /// reference: `CoverPhotoRepository` decides whether it still qualifies.
+  /// Written only by the cover writer, never by a general save.
+  final String? coverMediaId;
   final List<Tag> tags;
 
   // Dive mode (v1.5) - OC, CCR, or SCR
@@ -375,6 +380,7 @@ class Dive extends Equatable {
     this.gasSwitchesEdited = false,
     this.handSetFields,
     this.mediaTimeOffsetSeconds = 0,
+    this.coverMediaId,
     this.tags = const [],
     // CCR/SCR fields (v1.5)
     this.diveMode = DiveMode.oc,
@@ -1012,6 +1018,8 @@ class Dive extends Equatable {
     bool? gasSwitchesEdited,
     String? handSetFields,
     int? mediaTimeOffsetSeconds,
+    String? coverMediaId,
+    bool clearCoverMediaId = false,
     List<Tag>? tags,
     // CCR/SCR fields
     DiveMode? diveMode,
@@ -1190,6 +1198,9 @@ class Dive extends Equatable {
       handSetFields: handSetFields ?? this.handSetFields,
       mediaTimeOffsetSeconds:
           mediaTimeOffsetSeconds ?? this.mediaTimeOffsetSeconds,
+      coverMediaId: clearCoverMediaId
+          ? null
+          : (coverMediaId ?? this.coverMediaId),
       tags: tags ?? this.tags,
       // CCR/SCR fields
       diveMode: diveMode ?? this.diveMode,
@@ -1331,6 +1342,7 @@ class Dive extends Equatable {
     gasSwitchesEdited,
     handSetFields,
     mediaTimeOffsetSeconds,
+    coverMediaId,
     tags,
     // CCR/SCR fields
     diveMode,

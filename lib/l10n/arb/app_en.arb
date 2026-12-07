@@ -5094,10 +5094,6 @@
   "diveLog_detail_stat_maxDepth": "Max Depth",
   "diveLog_detail_stat_runtime": "Runtime",
   "diveLog_detail_stat_minWaterTemp": "Min Water Temp",
-  "diveLog_detail_stat_avgTempValue": "avg {value}",
-  "@diveLog_detail_stat_avgTempValue": {"placeholders": {"value": {"type": "String"}}},
-  "diveLog_detail_stat_maxTempValue": "max {value}",
-  "@diveLog_detail_stat_maxTempValue": {"placeholders": {"value": {"type": "String"}}},
   "diveLog_detail_tagCount": "{count} {count, plural, =1{tag} other{tags}}",
   "diveLog_detail_tideCalculated": "Calculated from tide model",
   "diveLog_detail_tooltip_addToFavorites": "Add to favorites",
@@ -11438,6 +11434,10 @@
   "transfer_export_serviceReportTitle": "Service Report",
   "transfer_export_serviceReportSubtitle": "PDF of what is due, with service history",
   "settings_export_progress_inventory": "Building inventory...",
+  "settings_export_progress_inventoryPhotos": "Adding photos ({done} of {total})...",
+  "@settings_export_progress_inventoryPhotos": {
+    "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
+  },
   "settings_export_success_inventory": "Inventory exported",
   "settings_export_saved_inventory": "Inventory saved",
   "settings_export_progress_serviceReport": "Building service report...",
@@ -11451,6 +11451,8 @@
   "equipmentReport_sheet_allLocations": "All locations",
   "equipmentReport_sheet_showPrices": "Show prices",
   "equipmentReport_sheet_showPricesHelp": "Turn off for a customs list",
+  "equipmentReport_sheet_includePhotos": "Include photos",
+  "equipmentReport_sheet_includePhotosHelp": "Covers in the list, then each item's photos",
   "equipmentReport_sheet_gear": "Gear",
   "equipmentReport_sheet_gearAll": "All gear",
   "equipmentReport_sheet_gearTrip": "Packed for a trip",
@@ -11481,6 +11483,16 @@
   "equipmentReport_pdf_pricesNote": "Prices are what was paid, not current value.",
   "equipmentReport_pdf_noPrice": "{count, plural, one{{count} item has no price.} other{{count} items have no price.}}",
   "@equipmentReport_pdf_noPrice": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "equipmentReport_pdf_photosHeading": "Photos",
+  "equipmentReport_pdf_photoUnavailable": "Not on this device",
+  "equipmentReport_pdf_morePhotos": "+{count} more",
+  "@equipmentReport_pdf_morePhotos": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "equipmentReport_pdf_photosUnavailableNote": "{count, plural, one{{count} photo is not on this device and prints as an empty frame.} other{{count} photos are not on this device and print as empty frames.}}",
+  "@equipmentReport_pdf_photosUnavailableNote": {
     "placeholders": {"count": {"type": "int"}}
   },
   "equipmentReport_pdf_overdue": "overdue",
@@ -14939,14 +14951,6 @@
   "@nav_trips": {
     "description": "Navigation label for trips section"
   },
-  "plannerCanvas_bailout_available": "Available {liters}",
-  "@plannerCanvas_bailout_available": {
-    "placeholders": {
-      "liters": {
-        "type": "String"
-      }
-    }
-  },
   "plannerCanvas_bailout_insufficient": "Bailout gas insufficient for the worst case",
   "plannerCanvas_bailout_schedule": "Schedule from the worst case",
   "plannerCanvas_bailout_required": "Required {liters}",
@@ -14957,6 +14961,20 @@
       }
     }
   },
+  "plannerCanvas_issue_bailoutReserve": "Bailout cylinder below {threshold} reserve in the worst case",
+  "@plannerCanvas_issue_bailoutReserve": {"placeholders": {"threshold": {"type": "String"}}},
+  "plannerCanvas_issue_bailoutGasOut": "Bailout cylinder runs empty in the worst case",
+  "plannerCanvas_bailout_usableOfTotal": "Usable {usable} (total {total})",
+  "@plannerCanvas_bailout_usableOfTotal": {"placeholders": {"usable": {"type": "String"}, "total": {"type": "String"}}},
+  "plannerCanvas_bailoutInfo_title": "Bailout gas",
+  "plannerCanvas_bailoutInfo_summary": "Whether the bailout gas suffices is checked for each cylinder: even when the sum fits, one cylinder can fall below the reserve. It is then marked red and listed under warnings.",
+  "plannerCanvas_bailoutInfo_requiredTerm": "Required",
+  "plannerCanvas_bailoutInfo_required": "The gas the emergency ascent needs in the worst case: the loop fails at the worst moment, then the hypercapnia phase (if enabled) and the open-circuit ascent at the stressed breathing rate, decompression stops included.",
+  "plannerCanvas_bailoutInfo_usableTerm": "Usable",
+  "plannerCanvas_bailoutInfo_usable": "The content of all bailout cylinders less the {reserve} reserve in each (Setup, Gas, Reserve).",
+  "@plannerCanvas_bailoutInfo_usable": {"placeholders": {"reserve": {"type": "String"}}},
+  "plannerCanvas_bailoutInfo_totalTerm": "Total",
+  "plannerCanvas_bailoutInfo_total": "The full content of all bailout cylinders, down to empty.",
   "plannerCanvas_bailout_title": "Bailout (open circuit)",
   "plannerCanvas_bailout_tts": "Bailout TTS {minutes}′",
   "@plannerCanvas_bailout_tts": {
@@ -24822,11 +24840,137 @@
     }
   },
   "divePlanner_segmentEditor_duration": "Duration (min)",
-  "divePlanner_segmentEditor_splitAtRate": "Use configured rate",
-  "@divePlanner_segmentEditor_splitAtRate": {
-    "description": "Checkbox in the segment editor: split this leg into travel at the configured descent/ascent rate plus a hold at the target depth for the remainder of the entered duration"
+  "divePlanner_segmentEditor_splitDescendAt": "Descend at {rate}",
+  "@divePlanner_segmentEditor_splitDescendAt": {
+    "description": "Checkbox title in the segment editor for a descending leg: fly the depth change at the plan's descent rate and spend the rest of the duration at the target depth. {rate} is the rate with its unit, e.g. 18m/min.",
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
   },
-  "divePlanner_segmentEditor_splitAtRateHint": "Travel at the configured rate, the rest of the duration as hold time",
+  "divePlanner_segmentEditor_splitAscendAt": "Ascend at {rate}",
+  "@divePlanner_segmentEditor_splitAscendAt": {
+    "description": "Checkbox title in the segment editor for an ascending leg, as splitDescendAt. {rate} is the ascent rate with its unit.",
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_splitRemainder": "Remaining time at {depth}",
+  "@divePlanner_segmentEditor_splitRemainder": {
+    "description": "Subtitle under splitDescendAt/splitAscendAt: the time the travel leaves over is spent at the target depth {depth}.",
+    "placeholders": {
+      "depth": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedDescentSplit": "Descent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}",
+  "@divePlanner_segmentEditor_derivedDescentSplit": {
+    "description": "Summary line of a descending segment flown at the configured rate: {travel} and {hold} are m:ss times.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      },
+      "hold": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedAscentSplit": "Ascent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}",
+  "@divePlanner_segmentEditor_derivedAscentSplit": {
+    "description": "Summary line of an ascending segment flown at the configured rate: {travel} and {hold} are m:ss times.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      },
+      "hold": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedDescentTravelOnly": "Descent {from} → {to} at {rate} takes {travel} min",
+  "@divePlanner_segmentEditor_derivedDescentTravelOnly": {
+    "description": "Summary line of a descending segment whose duration is too short for travel at the configured rate; the leg takes {travel} (m:ss) instead.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedAscentTravelOnly": "Ascent {from} → {to} at {rate} takes {travel} min",
+  "@divePlanner_segmentEditor_derivedAscentTravelOnly": {
+    "description": "As derivedDescentTravelOnly, for an ascent.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_maxDuration_found": "Max. {minutes} min ({limit})",
+  "@divePlanner_maxDuration_found": {"placeholders": {"minutes": {"type": "String"}, "limit": {"type": "String"}}},
+  "divePlanner_maxDuration_tooLong": "Too long: max. {minutes} min ({limit})",
+  "@divePlanner_maxDuration_tooLong": {"placeholders": {"minutes": {"type": "String"}, "limit": {"type": "String"}}},
+  "divePlanner_maxDuration_apply": "Apply",
+  "divePlanner_maxDuration_computing": "Working out the maximum duration…",
+  "divePlanner_maxDuration_exceeded": "Gas limit already exceeded ({limit})",
+  "@divePlanner_maxDuration_exceeded": {"placeholders": {"limit": {"type": "String"}}},
+  "divePlanner_maxDuration_noLimit": "No gas limit within {minutes} min",
+  "@divePlanner_maxDuration_noLimit": {"placeholders": {"minutes": {"type": "String"}}},
+  "divePlanner_maxDuration_unknown": "The maximum duration needs a start pressure and a size on the cylinders",
+  "divePlanner_maxDuration_failed": "The maximum duration could not be worked out",
+  "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
+  "@divePlanner_maxDuration_limitOn": {"placeholders": {"limit": {"type": "String"}, "cylinder": {"type": "String"}}},
+  "divePlanner_maxDuration_limitGasOut": "cylinder empty",
+  "divePlanner_maxDuration_limitMinGas": "minimum gas",
+  "divePlanner_maxDuration_limitTurn": "turn pressure",
+  "divePlanner_maxDuration_limitReserve": "reserve",
+  "divePlanner_maxDuration_limitBailoutReserve": "bailout reserve",
+  "divePlanner_maxDuration_notes": "At this duration: {notes}",
+  "@divePlanner_maxDuration_notes": {"placeholders": {"notes": {"type": "String"}}},
+  "divePlanner_maxDuration_noteCnsCritical": "CNS over 100%",
+  "divePlanner_maxDuration_noteCnsWarning": "CNS high",
+  "divePlanner_maxDuration_noteOtu": "OTU high",
+  "divePlanner_maxDuration_noteEsot": "ESOT high",
+  "divePlanner_maxDuration_noteDeco": "decompression required",
   "divePlanner_segmentEditor_editTitle": "Edit Segment",
   "divePlanner_segmentEditor_tankGas": "Cylinder / Gas",
   "divePlanner_segmentList_addSegment": "Add Segment",
@@ -33705,6 +33849,10 @@
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Download",
   "autoUpdate_banner_install": "Install",
+  "autoUpdate_userCheckHeld": "The update is still downloading. Its window opens when it's ready.",
+  "@autoUpdate_userCheckHeld": {
+    "description": "Snack bar when the user clicks Install or Check for Updates on macOS while Sparkle is still downloading the update in the background. Sparkle shows its window once the download ends."
+  },
   "autoUpdate_banner_packageManagerHint": "Update with: {command}",
   "@autoUpdate_banner_packageManagerHint": {
     "description": "Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.",
@@ -39973,6 +40121,12 @@
   "equipment_photos_empty": "Add photos of this item, its serial number label or markings, for reference.",
   "equipment_photos_setCover": "Use as cover photo",
   "equipment_photos_clearCover": "Remove cover photo",
+  "media_cover_choose": "Choose cover photo",
+  "media_cover_remove": "Remove cover photo",
+  "media_cover_useAsCover": "Use as cover photo",
+  "media_cover_chooserTitle": "Choose a cover photo",
+  "media_cover_chooserEmpty": "Add photos to choose a cover photo",
+  "media_cover_semanticLabel": "Cover photo",
   "equipment_photos_remove": "Remove",
   "equipment_photos_removeConfirmTitle": "Remove {count, plural, =1{{count} photo} other{{count} photos}}?",
   "@equipment_photos_removeConfirmTitle": {"placeholders": {"count": {"type": "int"}}},
@@ -40913,7 +41067,9 @@
   "@dashboard_hero_minutesUnderwater": {"placeholders": {"minutes": {"type": "Object"}}},
   "dashboard_semantics_greetingBanner": "Dashboard greeting banner",
   "dashboard_hero_search": "Search dives, sites, buddies, gear",
-  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search field that opens global search; names what it finds, short"},
+  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search button that opens global search; its tooltip and spoken name, naming what it finds, short"},
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
+  "@dashboard_hero_searchWithShortcut": {"description": "Tooltip of the Home banner search button where there is a keyboard: the search label followed by its keyboard shortcut, e.g. Cmd+F", "placeholders": {"label": {"type": "String"}, "shortcut": {"type": "String", "example": "Cmd+F"}}},
   "equipment_typeGroup_lifeSupport": "Life support",
   "@equipment_typeGroup_lifeSupport": {"description": "Heading of a group of equipment types in the equipment type picker"},
   "equipment_typeGroup_buoyancyTrim": "Buoyancy & trim",
@@ -41137,5 +41293,24 @@
   "diveCenters_prices_diveCountTooMany": "A package covers at most {max} dives",
   "@diveCenters_prices_diveCountTooMany": {"description": "Dive center price sheet: error when a package's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
   "trips_costs_estimate_divesTooMany": "Enter {max} dives or fewer",
-  "@trips_costs_estimate_divesTooMany": {"description": "Trip cost estimate sheet: error when the trip's dive count is above the limit", "placeholders": {"max": {"type": "int"}}}
+  "@trips_costs_estimate_divesTooMany": {"description": "Trip cost estimate sheet: error when the trip's dive count is above the limit", "placeholders": {"max": {"type": "int"}}},
+  "settings_conflict_field_linked": "Linked",
+  "settings_conflict_field_siteDiveTypeIds": "Dive types here",
+  "siteTypes_addsDiveTypes": "Adds {names}",
+  "@siteTypes_addsDiveTypes": {"description": "Site types page: the dive types a site type adds, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "siteTypes_addsNoDiveTypes": "Adds no dive types",
+  "siteTypes_mappingSheet_title": "Dive types for {name}",
+  "@siteTypes_mappingSheet_title": {"description": "Title of the sheet editing which dive types a site type adds", "placeholders": {"name": {"type": "String"}}},
+  "siteTypes_mappingSheet_hint": "Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.",
+  "siteTypes_mappingSheet_matchesByName": "Matches by name: {names}",
+  "@siteTypes_mappingSheet_matchesByName": {"description": "Mapping sheet: the dive types a site type matches by name, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "siteTypes_mappingSheet_hiddenType": "{name} (hidden)",
+  "@siteTypes_mappingSheet_hiddenType": {"description": "A hidden dive type shown in a picker because it is still selected", "placeholders": {"name": {"type": "String"}}},
+  "diveSites_diveTypesHere": "Dive types here",
+  "diveSites_diveTypesFromSiteTypes": "From site types: {names}",
+  "@diveSites_diveTypesFromSiteTypes": {"description": "Site editor: the dive types the site's types add, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
+  "diveSites_diveTypesNoneFromSiteTypes": "None from site types",
+  "diveSites_diveTypesChooseForSite": "Choose for this site",
+  "diveSites_diveTypesUseDefaults": "Use site type defaults",
+  "diveSites_diveTypesNoneFromSite": "No dive types from this site"
 }

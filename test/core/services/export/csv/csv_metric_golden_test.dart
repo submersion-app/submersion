@@ -25,7 +25,7 @@ import 'csv_test_fixtures.dart';
 /// Type IDs so every earlier column keeps its position: for issue #3229 (Dive
 /// Operator, Boat Name, Boat Captain and Surface Conditions), then for
 /// visibility ranges (v278, issue #3226: Visibility Min and Visibility Max),
-/// then for swell (v422, issue #5197: Swell Height, Swell Min, Swell Max).
+/// then for swell (v424, issue #5197: Swell Height, Swell Min, Swell Max).
 ///
 /// The dives, sites and equipment goldens moved once more, for Markdown
 /// notes (#3683): their notes cells (and a site's description and access

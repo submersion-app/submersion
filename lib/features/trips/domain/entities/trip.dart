@@ -36,6 +36,11 @@ class Trip extends Equatable {
   /// name a trip that is gone or is itself a side trip, and that counts as
   /// no parent.
   final String? parentTripId;
+
+  /// The photo chosen to stand for this trip (issue #2023), or null. A soft
+  /// reference: `CoverPhotoRepository` decides whether it still qualifies.
+  /// Written only by the cover writer, never by a general save.
+  final String? coverMediaId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -57,6 +62,7 @@ class Trip extends Equatable {
     this.diversSharingCylinders = 1,
     this.divesPerDayTarget,
     this.parentTripId,
+    this.coverMediaId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -160,6 +166,7 @@ class Trip extends Equatable {
     int? diversSharingCylinders,
     Object? divesPerDayTarget = _undefined,
     Object? parentTripId = _undefined,
+    Object? coverMediaId = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -196,6 +203,9 @@ class Trip extends Equatable {
       parentTripId: parentTripId == _undefined
           ? this.parentTripId
           : parentTripId as String?,
+      coverMediaId: coverMediaId == _undefined
+          ? this.coverMediaId
+          : coverMediaId as String?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -220,6 +230,7 @@ class Trip extends Equatable {
     diversSharingCylinders,
     divesPerDayTarget,
     parentTripId,
+    coverMediaId,
     createdAt,
     updatedAt,
   ];
