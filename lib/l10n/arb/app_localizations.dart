@@ -92631,6 +92631,12 @@ abstract class AppLocalizations {
   /// **'Tagged on this photo'**
   String get media_species_taggedOnPhoto;
 
+  /// Under the name on the sheet a tagged animal's label opens on a video: says the diver tagged this species on the video (issue #5165).
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged on this video'**
+  String get media_species_taggedOnVideo;
+
   /// No description provided for @media_species_removeTag.
   ///
   /// In en, this message translates to:

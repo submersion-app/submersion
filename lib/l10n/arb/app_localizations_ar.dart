@@ -60318,6 +60318,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_taggedOnPhoto => 'موسومة في هذه الصورة';
 
   @override
+  String get media_species_taggedOnVideo => 'موسومة في هذا الفيديو';
+
+  @override
   String media_species_removeTag(String name) {
     return 'إزالة $name';
   }

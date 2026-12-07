@@ -17326,6 +17326,7 @@
   "media_species_cropSuggested": "Sugestão, não marcada",
   "media_species_cropThumb": "Imagem {index} de {count}",
   "media_species_taggedOnPhoto": "Marcadas nesta foto",
+  "media_species_taggedOnVideo": "Marcadas neste vídeo",
   "media_species_removeTag": "Remover {name}",
   "media_species_unconfirmedLabel": "{name}, marcada pelo app, ainda não confirmada",
   "media_species_confirm": "Confirmar",

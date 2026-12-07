@@ -55663,6 +55663,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_taggedOnPhoto => '此照片中已标记';
 
   @override
+  String get media_species_taggedOnVideo => '此视频中已标记';
+
+  @override
   String media_species_removeTag(String name) {
     return '移除$name';
   }

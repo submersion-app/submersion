@@ -56929,6 +56929,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_taggedOnPhoto => 'この写真でタグ付け済み';
 
   @override
+  String get media_species_taggedOnVideo => 'この動画でタグ付け済み';
+
+  @override
   String media_species_removeTag(String name) {
     return '$nameを削除';
   }

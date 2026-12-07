@@ -59058,6 +59058,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_taggedOnPhoto => 'Ezen a fotón címkézve';
 
   @override
+  String get media_species_taggedOnVideo => 'Ezen a videón címkézve';
+
+  @override
   String media_species_removeTag(String name) {
     return '$name eltávolítása';
   }

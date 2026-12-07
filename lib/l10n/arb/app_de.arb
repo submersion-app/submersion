@@ -17478,6 +17478,7 @@
   "media_species_cropSuggested": "Vorschlag, nicht markiert",
   "media_species_cropThumb": "Bild {index} von {count}",
   "media_species_taggedOnPhoto": "Auf diesem Foto markiert",
+  "media_species_taggedOnVideo": "In diesem Video markiert",
   "media_species_removeTag": "{name} entfernen",
   "media_species_unconfirmedLabel": "{name}, von der App markiert, noch nicht bestätigt",
   "media_species_confirm": "Bestätigen",

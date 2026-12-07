@@ -59394,6 +59394,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_species_taggedOnPhoto => 'Taggate in questa foto';
 
   @override
+  String get media_species_taggedOnVideo => 'Taggate in questo video';
+
+  @override
   String media_species_removeTag(String name) {
     return 'Rimuovi $name';
   }

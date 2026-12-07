@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/tagged_identification_sheet.dart';
@@ -78,5 +79,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
     expect(find.byType(TaggedIdentificationSheet), findsNothing);
+  });
+
+  testWidgets('on a video it says the species is tagged on the video', (
+    tester,
+  ) async {
+    final item = testMediaItem(id: 'v1', mediaType: MediaType.video);
+    final session = EditSession<PhotoRecord>(
+      PhotoRecord(item: item, species: const [], people: const []),
+    );
+    addTearDown(session.dispose);
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...overrides,
+          identificationCropProvider.overrideWith((ref, key) async => null),
+        ],
+        child: TaggedIdentificationSheet(
+          item: item,
+          found: ruleId('a'),
+          name: 'Queen Parrotfish',
+          sitting: session,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tagged on this video'), findsOneWidget);
+    expect(find.text('Tagged on this photo'), findsNothing);
   });
 }

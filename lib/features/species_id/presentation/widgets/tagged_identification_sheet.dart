@@ -67,7 +67,9 @@ class TaggedIdentificationSheet extends ConsumerWidget {
         const SizedBox(height: Spacing.s16),
         Text(name, style: theme.textTheme.titleMedium),
         Text(
-          l10n.media_species_taggedOnPhoto,
+          item.isVideo
+              ? l10n.media_species_taggedOnVideo
+              : l10n.media_species_taggedOnPhoto,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

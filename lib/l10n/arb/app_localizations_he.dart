@@ -58153,6 +58153,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_species_taggedOnPhoto => 'מתויגים בתמונה זו';
 
   @override
+  String get media_species_taggedOnVideo => 'מתויגים בסרטון זה';
+
+  @override
   String media_species_removeTag(String name) {
     return 'הסרת $name';
   }

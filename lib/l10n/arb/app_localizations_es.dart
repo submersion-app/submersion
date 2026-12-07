@@ -59446,6 +59446,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_species_taggedOnPhoto => 'Etiquetadas en esta foto';
 
   @override
+  String get media_species_taggedOnVideo => 'Etiquetadas en este vídeo';
+
+  @override
   String media_species_removeTag(String name) {
     return 'Quitar $name';
   }

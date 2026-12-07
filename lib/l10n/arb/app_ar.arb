@@ -17326,6 +17326,7 @@
   "media_species_cropSuggested": "اقتراح، لم يُوسَم",
   "media_species_cropThumb": "الصورة {index} من {count}",
   "media_species_taggedOnPhoto": "موسومة في هذه الصورة",
+  "media_species_taggedOnVideo": "موسومة في هذا الفيديو",
   "media_species_removeTag": "إزالة {name}",
   "media_species_unconfirmedLabel": "{name}، وسمه التطبيق، لم يُؤكَّد بعد",
   "media_species_confirm": "تأكيد",
