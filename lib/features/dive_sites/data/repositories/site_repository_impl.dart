@@ -1158,10 +1158,20 @@ class SiteRepository {
         survivor: originalSurvivor,
         mergedAway: [for (final id in duplicateIds) ?deletedById[id]],
       );
+      // The cover photo (issue #2023) is not the merge page's either: the
+      // survivor keeps its own, else takes the first merged site's, whose
+      // photo moves to it with the merge, as gear's fold does.
+      final cover =
+          originalSurvivor.coverMediaId ??
+          [
+            for (final id in duplicateIds) deletedById[id]?.coverMediaId,
+          ].nonNulls.firstOrNull;
       final linkedSurvivor = guardedSurvivor.copyWith(
         catalogueId: claims.link,
         clearCatalogueId: claims.link == null,
         catalogueAnswers: claims.answers,
+        coverMediaId: cover,
+        clearCoverMediaId: cover == null,
       );
 
       final affectedDives = await (_db.select(
@@ -1857,6 +1867,9 @@ class SiteRepository {
   Future<void> _updateSiteRow(domain.DiveSite site, int now) async {
     await (_db.update(_db.diveSites)..where((t) => t.id.equals(site.id))).write(
       DiveSitesCompanion(
+        // A merge and its undo: the survivor's cover as the merge chose it,
+        // or as it was before (issue #2023).
+        coverMediaId: Value(site.coverMediaId),
         name: Value(site.name),
         description: Value(site.description),
         latitude: Value(site.location?.latitude),

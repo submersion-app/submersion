@@ -115,6 +115,10 @@ A cover id that fails the rule (row gone, not on this device, became a
 video, its dive moved to another site or trip) reads as **no cover**. No
 write happens on read.
 
+Merging sites: the survivor keeps its own cover, else takes the first
+merged-away site's (its photo moves with the merge), as gear's fold does;
+Undo puts every site's cover back. Decided in review.
+
 ### Writing
 
 - The cover is a recorded value, so it changes only while the page is
