@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/compiler/query_compiler.dart';
 import 'package:submersion/core/query/compiler/query_validator.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/query/presentation/query_completions.dart';
+import 'package:submersion/core/query/presentation/query_editor_context.dart';
+import 'package:submersion/core/query/presentation/query_labels.dart';
 import 'package:submersion/core/query/syntax/query_parser.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
@@ -115,7 +119,46 @@ void main() {
       'future',
       'blank',
     });
-    expect(await ids('tanks.role:none'), isEmpty);
+  });
+
+  // The role is never unset, so `:none` could only ever match nothing.
+  test('a role offers no is-set forms', () {
+    final role = appQueryRegistry.entityFor(QuerySubject.tanks).field('role')!;
+    expect(role.ops, {QueryOp.eq, QueryOp.neq, QueryOp.inList});
+    for (final text in ['tanks.role:none', 'tanks.role:any']) {
+      final parsed = QueryParser(
+        appQueryRegistry,
+        dives,
+        ParseContext(
+          prefs: kMetricPrefs,
+          now: DateTime(2026, 12, 7),
+          names: const MapNameResolver({}),
+        ),
+      ).parse(text);
+      final refused =
+          parsed is! ParseOk ||
+          validateQuery(parsed.node, dives, appQueryRegistry).isNotEmpty;
+      expect(refused, isTrue, reason: text);
+    }
+  });
+
+  test('the Text tab suggests roles inside a cylinder group', () {
+    final context = QueryEditorContext(
+      registry: appQueryRegistry,
+      root: dives,
+      prefs: kMetricPrefs,
+      names: const MapNameResolver({}),
+      labels: const MapQueryLabels(),
+      now: () => DateTime(2026, 12, 7),
+    );
+    List<String> offered(String text) =>
+        completionsAt(text, text.length, context).map((c) => c.text).toList();
+    expect(offered('tanks[role = st'), ['stage']);
+    expect(offered('tanks[role in [backGas, si'), [
+      'sidemountLeft',
+      'sidemountRight',
+    ]);
+    expect(offered('tanks[role = backGas and o'), ['o2']);
   });
 
   test('a role list matches either role', () async {

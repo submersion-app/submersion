@@ -54,11 +54,22 @@ collections all compile from the same registry, each one gains the field.
   `TankRole.fromName` and the tank configuration classifier use, so a cylinder
   the dive page shows as back gas matches `role = backGas`. The field compiles
   to `CASE WHEN tank_role IN (<known names>) THEN tank_role ELSE 'backGas' END`.
-- The role is therefore never unset: `tanks.role:none` matches nothing.
+- The role is therefore never unset, so the field offers only `=`, `!=` and
+  `in`: `tanks.role:none` and `tanks.role:any` are refused.
 - Labels: `query_tanks_role` ("Role") in every ARB locale, and the value
   labeller in `app_query_labels.dart` maps the field's values through the
-  existing `TankRoleDisplay.localizedName`, so the builder and the text
-  completions show translated role names.
+  existing `TankRoleDisplay.localizedName`, so the builder's value list shows
+  translated role names. The Text tab suggests the stored names (`backGas`),
+  which are what the parser reads.
+
+## Follow-ups from review
+
+- Text-tab completions inside a scoped group (`tanks[role = `) resolve
+  against the group's entity, not the root, so the recipe gets role and
+  cylinder field suggestions.
+- The agent-access query-language resource states the scoped group syntax
+  and lists the fields of subjects reached only through a relation
+  (cylinders, weights, custom fields), so an agent can find `tanks.role`.
 
 ## Left to the builder
 

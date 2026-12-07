@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
@@ -68,7 +69,8 @@ final tankQueryEntity = QueryEntity(
     // a fact about the dive even though its gas is not breathed. An empty or
     // unknown role (a newer peer's) reads as back gas, as TankRole.fromName
     // and the tank configuration classifier read it, so a cylinder the dive
-    // shows as back gas matches `role = backGas`; the role is never unset.
+    // shows as back gas matches `role = backGas`. The role is never unset,
+    // so `:none` and `:any` are not offered.
     QueryField(
       key: 'role',
       type: FieldType.enumName,
@@ -76,6 +78,7 @@ final tankQueryEntity = QueryEntity(
       emptySql: '0',
       labelKey: 'query_tanks_role',
       enumValues: [for (final role in TankRole.values) role.name],
+      ops: const {QueryOp.eq, QueryOp.neq, QueryOp.inList},
     ),
     _num(
       'tanks',
