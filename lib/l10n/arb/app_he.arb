@@ -20668,5 +20668,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "אין מסוגי האתר",
   "diveSites_diveTypesChooseForSite": "בחירה לאתר זה",
   "diveSites_diveTypesUseDefaults": "שימוש בברירות המחדל של סוגי האתר",
-  "diveSites_diveTypesNoneFromSite": "אין סוגי צלילה מאתר זה"
+  "diveSites_diveTypesNoneFromSite": "אין סוגי צלילה מאתר זה",
+  "cylinderConfigs_transmitter": "משדר",
+  "cylinderConfigs_transmitterNone": "ללא",
+  "cylinderConfigs_transmitterHelp": "הורדות שמדווחות בדיוק על המשדרים של תצורה זו נותנות לבלון של משדר זה את התפקיד, התווית והגודל שלו.",
+  "transmitters_onConfiguration": "מוגדר דרך תצורות בלונים",
+  "transmitters_field_onConfiguration": "משדר זה נמצא על בלונים בתצורות שלך. הורדות מגדירות אותו לפי התצורה שמתאימה לצלילה, ולא לפי ההגדרות שלמטה.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "בחר תצורת בלונים",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה."
 }

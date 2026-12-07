@@ -41480,5 +41480,19 @@
   "diveSites_diveTypesNoneFromSiteTypes": "None from site types",
   "diveSites_diveTypesChooseForSite": "Choose for this site",
   "diveSites_diveTypesUseDefaults": "Use site type defaults",
-  "diveSites_diveTypesNoneFromSite": "No dive types from this site"
+  "diveSites_diveTypesNoneFromSite": "No dive types from this site",
+  "cylinderConfigs_transmitter": "Transmitter",
+  "@cylinderConfigs_transmitter": {"description": "Cylinder configuration editor: label of the field naming the Transmitter gear item on a saved cylinder"},
+  "cylinderConfigs_transmitterNone": "None",
+  "@cylinderConfigs_transmitterNone": {"description": "Cylinder configuration editor: the transmitter field's choice for a cylinder without a transmitter"},
+  "cylinderConfigs_transmitterHelp": "When a download reports exactly this configuration's transmitters, the cylinder this transmitter reported takes this one's role, label and size.",
+  "@cylinderConfigs_transmitterHelp": {"description": "Cylinder configuration editor: helper under the transmitter field, saying what a download does with it"},
+  "transmitters_onConfiguration": "Set up by cylinder configurations",
+  "@transmitters_onConfiguration": {"description": "Transmitters list and the transmitter section: shown in place of the cylinder setup when a cylinder configuration names this transmitter"},
+  "transmitters_field_onConfiguration": "This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.",
+  "@transmitters_field_onConfiguration": {"description": "Transmitter key editor: note above the setup fields when a cylinder configuration names this transmitter"},
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Pick a cylinder configuration",
+  "@universalImport_summary_noticeNoConfigurationFitsTitle": {"description": "Import summary: title of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one"},
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Some dives' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive's cylinders and use Apply configuration.",
+  "@universalImport_summary_noticeNoConfigurationFitsBody": {"description": "Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name"}
 }

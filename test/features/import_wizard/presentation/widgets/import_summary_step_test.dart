@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
@@ -1459,6 +1460,38 @@ void main() {
 
       expect(find.text('Unassigned transmitters'), findsOneWidget);
       expect(find.text('Assign transmitters'), findsNothing);
+    });
+
+    // Issue #5323: dives whose transmitters fit no cylinder configuration,
+    // or several, are left for the diver to pick one on.
+    testWidgets('explains dives no cylinder configuration fits', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        importResult: const UnifiedImportResult(
+          importedCounts: {ImportEntityType.dives: 3},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          notices: [
+            ImportNotice(kind: ImportNoticeKind.noConfigurationFits, count: 2),
+          ],
+        ),
+      );
+      await tester.pumpWidget(_buildWidget(notifier));
+      await tester.pump();
+
+      final l10n = AppLocalizationsEn();
+      expect(
+        find.text(l10n.universalImport_summary_noticeNoConfigurationFitsTitle),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.universalImport_summary_noticeNoConfigurationFitsBody),
+        findsOneWidget,
+      );
     });
 
     testWidgets('explains unassigned transmitters with an action', (

@@ -180,6 +180,10 @@ final reachedThrough = <String, String>{
       'updateTemplate',
   'lib/features/safety/data/repositories/incident_repository.dart:unlinkFromDeletedEquipment':
       'deleteOwnedEquipment',
+  // An item's delete takes it off the configuration cylinders naming it as
+  // their transmitter (issue #5323).
+  'lib/features/cylinder_configs/data/repositories/cylinder_config_repository.dart:unlinkFromDeletedEquipment':
+      'deleteOwnedEquipment',
 };
 
 /// `repository file:method`, and the write entity that reaches it.
@@ -671,6 +675,10 @@ final covered = <String, String>{
   '$safety/incident_repository.dart:applyIncidentChanges': 'incidents',
   // An item's delete takes it off its incidents.
   '$safety/incident_repository.dart:unlinkFromDeletedEquipment': 'equipment',
+  // And off the configuration cylinders naming it (issue #5323).
+  'lib/features/cylinder_configs/data/repositories/cylinder_config_repository.dart:'
+          'unlinkFromDeletedEquipment':
+      'equipment',
   for (final method in const ['createChamber', 'deleteChamber'])
     '$safety/emergency_chamber_repository.dart:$method': 'emergency_chambers',
   for (final method in const [

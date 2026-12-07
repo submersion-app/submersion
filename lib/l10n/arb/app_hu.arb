@@ -20668,5 +20668,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "A helytípusokból egy sem",
   "diveSites_diveTypesChooseForSite": "Kiválasztás ehhez a helyhez",
   "diveSites_diveTypesUseDefaults": "A helytípusok alapértékei",
-  "diveSites_diveTypesNoneFromSite": "Ez a hely nem ad merülési típust"
+  "diveSites_diveTypesNoneFromSite": "Ez a hely nem ad merülési típust",
+  "cylinderConfigs_transmitter": "Jeladó",
+  "cylinderConfigs_transmitterNone": "Nincs",
+  "cylinderConfigs_transmitterHelp": "Azok a letöltések, amelyek pontosan ennek a konfigurációnak a jeladóit jelentik, ennek a jeladónak a palackjára átveszik a szerepet, a címkét és a méretet.",
+  "transmitters_onConfiguration": "Palackkonfigurációkkal beállítva",
+  "transmitters_field_onConfiguration": "Ez a jeladó a konfigurációid palackjain van. A letöltések a merüléshez illő konfiguráció szerint állítják be, nem az alábbi beállítások szerint.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Válassz palackkonfigurációt",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget."
 }

@@ -77,6 +77,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'deco_switch_depth': 'MOD in metres set by hand',
     'tank_material': 'TankMaterial.name',
     'tank_role': 'TankRole.name',
+    'transmitter_equipment_id': 'The Transmitter gear item on this cylinder when the diver dives this configuration',
   },
   'cylinder_fills': {
     'filled_together_id': 'the id the two fills of one twin set fill share, so an edit or delete of one can offer to follow on the other',

@@ -71486,4 +71486,29 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Ez a hely nem ad merülési típust';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Jeladó';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nincs';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Azok a letöltések, amelyek pontosan ennek a konfigurációnak a jeladóit jelentik, ennek a jeladónak a palackjára átveszik a szerepet, a címkét és a méretet.';
+
+  @override
+  String get transmitters_onConfiguration => 'Palackkonfigurációkkal beállítva';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Ez a jeladó a konfigurációid palackjain van. A letöltések a merüléshez illő konfiguráció szerint állítják be, nem az alábbi beállítások szerint.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Válassz palackkonfigurációt';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
 }

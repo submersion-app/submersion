@@ -20668,5 +20668,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "Nenhum dos tipos de local",
   "diveSites_diveTypesChooseForSite": "Escolher para este local",
   "diveSites_diveTypesUseDefaults": "Usar os padrões dos tipos de local",
-  "diveSites_diveTypesNoneFromSite": "Nenhum tipo de mergulho deste local"
+  "diveSites_diveTypesNoneFromSite": "Nenhum tipo de mergulho deste local",
+  "cylinderConfigs_transmitter": "Transmissor",
+  "cylinderConfigs_transmitterNone": "Nenhum",
+  "cylinderConfigs_transmitterHelp": "As transferências que indicam exatamente os transmissores desta configuração dão ao cilindro deste transmissor a sua função, etiqueta e tamanho.",
+  "transmitters_onConfiguration": "Configurado pelas configurações de cilindros",
+  "transmitters_field_onConfiguration": "Este transmissor está em cilindros das suas configurações. As transferências configuram-no a partir da configuração que corresponde ao mergulho, e não a partir dos dados abaixo.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Escolha uma configuração de cilindros",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração."
 }

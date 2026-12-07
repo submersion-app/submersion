@@ -46,6 +46,12 @@ enum ImportNoticeKind {
   /// #2595). [ImportNotice.count] is the number of imported dives affected.
   transmitterNameRoles,
 
+  /// A downloaded dive's transmitters sit on cylinder configurations, but no
+  /// configuration fits the dive, or more than one does (issue #5323), so
+  /// nothing set its cylinders up: the diver picks one on the dive.
+  /// [ImportNotice.count] is the number of imported dives affected.
+  noConfigurationFits,
+
   /// "Connect and download" on a hand-added Dive Computer item found a device
   /// another item already stands for (issue #3676). Its dives went to that
   /// item, and this one was left as it was. [ImportNotice.targetId] is the
@@ -145,6 +151,7 @@ enum ImportNoticeKind {
     noTankPressure ||
     unknownTransmitter ||
     transmitterNameRoles ||
+    noConfigurationFits ||
     sitesUnresolved ||
     macdiveDeviceTimeZone ||
     gasMixesCapped ||

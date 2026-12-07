@@ -428,6 +428,33 @@ void main() {
     expect((results.single! as TransmitterKeySaved).offerApply, isTrue);
   });
 
+  testWidgets('a first key on an item a configuration names says so and '
+      'offers no apply', (tester) async {
+    final db = DatabaseService.instance.database;
+    await db.customStatement(
+      "INSERT INTO cylinder_configs (id, diver_id, name, created_at, "
+      "updated_at) VALUES ('cfg', 'diver-1', 'Doubles', 1, 1)",
+    );
+    await db.customStatement(
+      "INSERT INTO cylinder_config_items (id, config_id, tank_role, "
+      "transmitter_equipment_id, created_at, updated_at) "
+      "VALUES ('cfg-1', 'cfg', 'twinSet', 'tx-gear', 1, 1)",
+    );
+    await open(tester);
+
+    expect(
+      find.textContaining(
+        'This transmitter is on cylinders in your '
+        'configurations.',
+      ),
+      findsOneWidget,
+    );
+    await type(tester, 'transmitter_serial', '555');
+    await tapSave(tester);
+
+    expect((results.single! as TransmitterKeySaved).offerApply, isFalse);
+  });
+
   testWidgets('Save pops without offerApply for an edit', (tester) async {
     await repo.create(key('k1'));
     await open(tester, transmitterId: 'k1');

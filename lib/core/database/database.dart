@@ -1969,6 +1969,10 @@ class AppDatabase extends _$AppDatabase {
     // no backfill; the floor rises to 411. Numbered 411: main holds up to
     // 409 and open work (#5291) claims 410.
     411,
+    // v412: cylinder_config_items.transmitter_equipment_id, the Transmitter
+    // gear item on a saved cylinder (issue #5323). Nullable, no backfill; the
+    // floor does not move.
+    412,
     // v413: diver_settings.show_dive_center_country_flags, seeded from
     // show_country_flags (issue #5333). The floor does not move. Numbered
     // 413 because open work (#5326) claims 412.
