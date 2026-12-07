@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/settings_page.dart';
+import 'package:submersion/features/settings/presentation/pages/visibility_scales_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -23,6 +24,12 @@ void main() {
         GoRoute(
           path: '/settings',
           builder: (context, state) => const SettingsPage(),
+          routes: [
+            GoRoute(
+              path: 'visibility-scales',
+              builder: (context, state) => const VisibilityScalesPage(),
+            ),
+          ],
         ),
       ],
     );
@@ -153,5 +160,19 @@ void main() {
 
     expect(find.text('Tropical'), findsOneWidget);
     expect(find.text('Per water type'), findsNothing);
+  });
+
+  testWidgets('the row opens the Visibility scales page (issue #5212)', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 3000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(buildUnitsSection(await getBaseOverrides()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Visibility scale'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(VisibilityScalesPage), findsOneWidget);
   });
 }
