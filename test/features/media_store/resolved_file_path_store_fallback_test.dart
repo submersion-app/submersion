@@ -12,10 +12,13 @@ import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/media/presentation/providers/video_playback_providers.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
@@ -173,6 +176,49 @@ void main() {
       await pumpEventQueue();
       await c.read(resolvedFilePathProvider(item).future);
       expect(probes, 1);
+    });
+
+    test('a linked video that stats but does not open plays the store '
+        'copy', () async {
+      // A row whose bookmark is not on this device: the sandbox lets the
+      // app stat its path but not open it.
+      final (item, bytes, local) = await linkedOnShare();
+      final c = containerWith([
+        videoBookmarksApplyProvider.overrideWithValue(false),
+        videoFileProbeProvider.overrideWithValue(
+          (path) async => throw FileSystemException('denied', path),
+        ),
+      ]);
+      final plan = await c.read(videoPlaybackProvider(item).future);
+      final path = (plan as FilePlayback).path;
+      expect(path, isNot(local));
+      expect(await File(path).readAsBytes(), bytes);
+    });
+
+    test('a bookmark out of reach goes straight to the store copy', () async {
+      // Its plain path is on the same share: asking it would wait again.
+      final (linkedItem, bytes, local) = await linkedOnShare();
+      final item = linkedItem.copyWith(bookmarkRef: 'bm-1');
+      var volumeProbes = 0;
+      final c = containerWith([
+        videoBookmarksApplyProvider.overrideWithValue(true),
+        videoFileLeaseProvider.overrideWithValue(
+          ({String? path, String? bookmarkRef}) =>
+              Completer<VideoFileLease?>().future,
+        ),
+        videoFileProbeTimeoutProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
+        linkedVolumeOnlineProvider.overrideWithValue((_) async {
+          volumeProbes++;
+          return true;
+        }),
+      ]);
+      final plan = await c.read(videoPlaybackProvider(item).future);
+      final path = (plan as FilePlayback).path;
+      expect(path, isNot(local));
+      expect(await File(path).readAsBytes(), bytes);
+      expect(volumeProbes, 0);
     });
 
     test('a volume probe that throws is taken as online', () async {

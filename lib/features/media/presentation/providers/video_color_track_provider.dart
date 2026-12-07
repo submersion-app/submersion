@@ -132,20 +132,34 @@ Future<VideoFileLease?> leaseWithin(
 ) => leasing.timeout(
   timeout,
   onTimeout: () {
-    unawaited(
-      leasing
-          .then((late) => late?.release())
-          .catchError(
-            (Object e, StackTrace stackTrace) => _log.warning(
-              'A late video file lease could not be released',
-              error: e,
-              stackTrace: stackTrace,
-            ),
-          ),
-    );
+    unawaited(_releaseLate(leasing));
     throw TimeoutException('The video file did not open in time', timeout);
   },
 );
+
+/// Lets go of a lease [leaseWithin] gave up on, once it arrives.
+Future<void> _releaseLate(Future<VideoFileLease?> leasing) async {
+  final VideoFileLease? arrived;
+  try {
+    arrived = await leasing;
+  } on Object catch (e, stackTrace) {
+    _log.warning(
+      'A video file lease failed after its timeout',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return;
+  }
+  try {
+    await arrived?.release();
+  } on Object catch (e, stackTrace) {
+    _log.warning(
+      'A late video file lease could not be released',
+      error: e,
+      stackTrace: stackTrace,
+    );
+  }
+}
 
 final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
   final lease = ref.watch(videoFileLeaseProvider);

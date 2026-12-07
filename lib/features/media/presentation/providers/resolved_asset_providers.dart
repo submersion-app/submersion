@@ -195,6 +195,15 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
     return localPath;
   }
 
+  return offDeviceFilePath(ref, item);
+}
+
+/// The copy of [item] that does not depend on a file this device links to:
+/// a network video downloaded with its source's headers, or the media
+/// store's original, fetched into the cache when it is not there yet. Null
+/// when there is neither. Video playback asks for it directly when the
+/// linked file is out of reach or will not open (issue #5492).
+Future<String?> offDeviceFilePath(Ref ref, MediaItem item) async {
   // A network video (a shared album's, a video link): downloaded with the
   // source's headers and played from disk, since a player sends none. The
   // diver may switch a conversion to its original.
