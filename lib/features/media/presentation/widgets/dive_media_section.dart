@@ -114,34 +114,6 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
   /// the open card can, holding what it changes until Save.
   bool get _canWrite => _canAttach && widget.editing != null;
 
-  /// In the open card, the one checked photo becomes the dive's cover, or
-  /// stops being it (issue #2023); held until Save. Null for anything but
-  /// one photo checked.
-  BulkAction? _coverAction(List<MediaItem> media) {
-    final editing = widget.editing;
-    if (editing == null) return null;
-    final checked = _selection.value.checkedIds;
-    if (checked.length != 1) return null;
-    final id = checked.single;
-    final isPhoto = media.any(
-      (m) => m.id == id && m.mediaType == MediaType.photo,
-    );
-    if (!isPhoto) return null;
-    final isCover = editing.valueOf(diveCoverField) == id;
-    return BulkAction(
-      id: 'setCover',
-      icon: isCover ? Icons.star : Icons.star_outline,
-      label: isCover
-          ? context.l10n.media_cover_remove
-          : context.l10n.media_cover_useAsCover,
-      maxCount: 1,
-      onInvoke: () async {
-        editing.set(diveCoverField, isCover ? null : id);
-        return BulkActionOutcome.completed;
-      },
-    );
-  }
-
   /// Owns the bulk-selection state machine for this section.
   ///
   /// Id-based, unlike the positional [DragSelectGridView] it drives. Indices
@@ -536,7 +508,14 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                         ),
                     onInvoke: () => _unlinkSelected(context, selectionMedia),
                   ),
-                  ?_coverAction(selectionMedia),
+                  // The checked photo as the dive's cover (issue #2023).
+                  ?coverSelectionAction(
+                    context,
+                    editing: widget.editing,
+                    field: diveCoverField,
+                    checkedIds: _selection.value.checkedIds,
+                    media: selectionMedia,
+                  ),
                 ],
               )
             else

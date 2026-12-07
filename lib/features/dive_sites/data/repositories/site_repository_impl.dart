@@ -1423,6 +1423,9 @@ class SiteRepository {
                         .withSeenOnlyFor(site.catalogueId)
                         .encode(),
                   ),
+                  // The cover comes back with the site; its photo moves
+                  // back below (issue #2023).
+                  coverMediaId: Value(site.coverMediaId),
                   createdAt: Value(ts?.createdAt ?? now),
                   updatedAt: Value(ts?.updatedAt ?? now),
                 ),

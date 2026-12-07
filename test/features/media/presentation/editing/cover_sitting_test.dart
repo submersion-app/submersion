@@ -18,6 +18,17 @@ void main() {
     expect(s.valueOf(diveCoverField), isNull);
   });
 
+  test('unlinking a held cover that still qualifies keeps it', () {
+    final s = session();
+    unlinkMediaClearingCover(
+      s,
+      {'m1', 'm2'},
+      diveCoverField,
+      stillQualifies: {'m1'},
+    );
+    expect(s.valueOf(diveCoverField), 'm1');
+  });
+
   test('unlinking another photo keeps it', () {
     final s = session();
     unlinkMediaClearingCover(s, {'m2'}, diveCoverField);

@@ -130,8 +130,17 @@ class _SiteMediaSectionState extends ConsumerState<SiteMediaSection> {
 
     final editing = widget.editing;
     if (confirmed == true && editing != null) {
-      // A cover among them is cleared with them (issue #2023).
-      unlinkMediaClearingCover(editing, selectedIds.toSet(), siteCoverField);
+      // A cover among them is cleared with them (issue #2023), unless its
+      // photo is also of a dive here and so still stands for the site.
+      unlinkMediaClearingCover(
+        editing,
+        selectedIds.toSet(),
+        siteCoverField,
+        stillQualifies: {
+          for (final m in media)
+            if (m.diveId != null) m.id,
+        },
+      );
       return BulkActionOutcome.completed;
     }
     // The card closed while the dialog was up: read only now.
@@ -263,34 +272,6 @@ class _SiteMediaSectionState extends ConsumerState<SiteMediaSection> {
     );
   }
 
-  /// In the open card, the one checked photo becomes the site's cover, or
-  /// stops being it (issue #2023); held until Save. Null outside a sitting
-  /// or for anything but one photo checked.
-  BulkAction? _coverAction(List<MediaItem> media) {
-    final editing = widget.editing;
-    if (editing == null || _readOnly) return null;
-    final checked = _selection.value.checkedIds;
-    if (checked.length != 1) return null;
-    final id = checked.single;
-    final isPhoto = media.any(
-      (m) => m.id == id && m.mediaType == MediaType.photo,
-    );
-    if (!isPhoto) return null;
-    final isCover = editing.valueOf(siteCoverField) == id;
-    return BulkAction(
-      id: 'setCover',
-      icon: isCover ? Icons.star : Icons.star_outline,
-      label: isCover
-          ? context.l10n.media_cover_remove
-          : context.l10n.media_cover_useAsCover,
-      maxCount: 1,
-      onInvoke: () async {
-        editing.set(siteCoverField, isCover ? null : id);
-        return BulkActionOutcome.completed;
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final scope = RecordEditScope.maybeOf<DiveSite>(context);
@@ -401,7 +382,14 @@ class _SiteMediaSectionState extends ConsumerState<SiteMediaSection> {
                       label: context.l10n.media_siteAttachment_setCategory,
                       onInvoke: () => _setCategoryForSelected(context),
                     ),
-                  ?_coverAction(selectionMedia),
+                  // The checked photo as the site's cover (issue #2023).
+                  ?coverSelectionAction(
+                    context,
+                    editing: _readOnly ? null : widget.editing,
+                    field: siteCoverField,
+                    checkedIds: _selection.value.checkedIds,
+                    media: selectionMedia,
+                  ),
                   if (!_editsInPlace)
                     BulkAction(
                       id: 'editDetails',

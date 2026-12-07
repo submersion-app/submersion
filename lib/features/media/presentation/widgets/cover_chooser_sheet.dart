@@ -72,7 +72,12 @@ class CoverChooserSheet extends ConsumerWidget {
                 child: photos.when(
                   loading: () =>
                       const Center(child: CircularProgressIndicator()),
-                  error: (_, _) => Text(l10n.media_cover_chooserEmpty),
+                  // A failed read is not an empty record: "add photos"
+                  // would send the diver to import duplicates.
+                  error: (_, _) => Text(
+                    l10n.media_diveMediaSection_errorLoading,
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   data: (items) => items.isEmpty
                       ? Text(
                           l10n.media_cover_chooserEmpty,

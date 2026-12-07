@@ -109,6 +109,7 @@ void main() {
       WidgetTester tester,
       List<String> ids, {
       Future<void> Function()? then,
+      bool fails = false,
     }) async {
       String? picked = 'unset';
       await tester.pumpWidget(
@@ -117,9 +118,10 @@ void main() {
             coverCandidatesProvider((
               owner: CoverOwner.site,
               ownerId: 's1',
-            )).overrideWith(
-              (ref) async => [for (final id in ids) testMediaItem(id: id)],
-            ),
+            )).overrideWith((ref) async {
+              if (fails) throw StateError('database is locked');
+              return [for (final id in ids) testMediaItem(id: id)];
+            }),
           ],
           home: Scaffold(
             body: Builder(
@@ -154,6 +156,16 @@ void main() {
       await open(tester, const []);
       expect(find.text('Choose a cover photo'), findsOneWidget);
       expect(find.text('Add photos to choose a cover photo'), findsOneWidget);
+    });
+
+    // A failed read is not an empty site: telling the diver to add photos
+    // would send them to import duplicates.
+    testWidgets('a failed read says so, not that there are no photos', (
+      tester,
+    ) async {
+      await open(tester, const [], fails: true);
+      expect(find.text('Error loading media'), findsOneWidget);
+      expect(find.text('Add photos to choose a cover photo'), findsNothing);
     });
   });
 }

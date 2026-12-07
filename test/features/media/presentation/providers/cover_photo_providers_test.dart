@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -14,14 +15,21 @@ class _CountingCovers extends CoverPhotoRepository {
 
   final Map<CoverOwner, Map<String, String>> covers;
   final calls = <CoverOwner>[];
+
+  /// The profile each read was made for.
+  final viewers = <String?>[];
   final changes = StreamController<void>.broadcast();
 
   @override
   Stream<void> watchChanges() => changes.stream;
 
   @override
-  Future<Map<String, String>> validCovers(CoverOwner owner) async {
+  Future<Map<String, String>> validCovers(
+    CoverOwner owner, {
+    String? viewerId,
+  }) async {
     calls.add(owner);
+    viewers.add(viewerId);
     return covers[owner] ?? const {};
   }
 
@@ -29,17 +37,20 @@ class _CountingCovers extends CoverPhotoRepository {
   Future<MediaItem?> coverFor(
     CoverOwner owner,
     String ownerId,
-    String? mediaId,
-  ) async => mediaId == covers[owner]?[ownerId] && mediaId != null
-      ? MediaItem(
-          id: mediaId,
-          filePath: '/p/$mediaId.jpg',
-          mediaType: MediaType.photo,
-          takenAt: DateTime.utc(2027, 3, 7),
-          createdAt: DateTime.utc(2027, 3, 7),
-          updatedAt: DateTime.utc(2027, 3, 7),
-        )
-      : null;
+    String? mediaId, {
+    String? viewerId,
+  }) async {
+    viewers.add(viewerId);
+    if (mediaId == null || mediaId != covers[owner]?[ownerId]) return null;
+    return MediaItem(
+      id: mediaId,
+      filePath: '/p/$mediaId.jpg',
+      mediaType: MediaType.photo,
+      takenAt: DateTime.utc(2027, 3, 7),
+      createdAt: DateTime.utc(2027, 3, 7),
+      updatedAt: DateTime.utc(2027, 3, 7),
+    );
+  }
 }
 
 /// The cover providers (issue #2023): lists read every cover of a kind in
@@ -54,7 +65,10 @@ void main() {
       CoverOwner.site: {'s1': 'm3'},
     });
     container = ProviderContainer(
-      overrides: [coverPhotoRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        coverPhotoRepositoryProvider.overrideWithValue(repository),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'ann'),
+      ],
     );
     addTearDown(container.dispose);
     addTearDown(repository.changes.close);
@@ -92,6 +106,20 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await container.read(coverPhotosByOwnerProvider(CoverOwner.site).future);
     expect(repository.calls, [CoverOwner.site, CoverOwner.site]);
+  });
+
+  // Another profile's photo the trip or site page hides is no cover to
+  // this one, so every read names the current profile (issue #2023).
+  test('covers are read as the current profile sees them', () async {
+    await container.read(coverPhotosByOwnerProvider(CoverOwner.dive).future);
+    await container.read(
+      coverMediaProvider((
+        owner: CoverOwner.site,
+        ownerId: 's1',
+        mediaId: 'm3',
+      )).future,
+    );
+    expect(repository.viewers, ['ann', 'ann']);
   });
 
   test('coverMediaProvider resolves a qualifying id', () async {

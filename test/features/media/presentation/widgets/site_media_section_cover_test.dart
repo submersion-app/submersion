@@ -21,6 +21,9 @@ void main() {
     testMediaItem(
       id: 'm1',
       siteId: 'site-1',
+      // Also a photo of a dive at the site: it still stands for the site
+      // once unlinked from the site's attachments.
+      diveId: 'dive-1',
       originalFilename: 'entry.png',
       takenAt: DateTime(2026, 3, 1, 9),
     ),
@@ -131,6 +134,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(session.valueOf(siteCoverField), isNull);
+  });
+
+  testWidgets('unlinking a held cover that is also a dive photo keeps it', (
+    tester,
+  ) async {
+    final session = openCard();
+    // The first tile is m1.
+    session.set(siteCoverField, 'm1');
+    await checkFirst(tester, session);
+
+    await tester.tap(find.byKey(const ValueKey('selection_action_unlink')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unlink'));
+    await tester.pumpAndSettle();
+
+    expect(session.valueOf(siteCoverField), 'm1');
   });
 
   testWidgets('a locked page offers no cover action', (tester) async {

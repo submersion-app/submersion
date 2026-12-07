@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -27,6 +28,12 @@ import 'package:submersion/features/trips/data/side_trip_sql.dart';
 /// Only photos qualify, never a video or a document. A cover that no longer
 /// passes (its row gone, its dive moved to another site or trip) reads as
 /// no cover; nothing is written on read, so it comes back if the dive does.
+///
+/// A reader that names a viewer (a profile) also gets only what the site
+/// and trip pages show that profile: on a trip, its own dives' photos, and
+/// a photo on a trip itself only where that trip is visible to it. The
+/// writer checks the rule without a viewer, as the record is one row for
+/// every profile.
 class CoverPhotoRepository {
   CoverPhotoRepository({AppDatabase? db, SyncRepository? syncRepository})
     : _dbOverride = db,
@@ -40,19 +47,28 @@ class CoverPhotoRepository {
   /// The rule for [owner] as SQL over the media row `m`, with [ownerId] the
   /// SQL expression naming the owner: a numbered parameter such as `?2`, or
   /// a column of the owner row. The trip rule names it more than once.
-  static String _qualifies(CoverOwner owner, String ownerId) =>
-      "m.file_type = 'photo' AND ${switch (owner) {
-        CoverOwner.site => '(m.site_id = $ownerId OR m.dive_id IN '
-            '(SELECT d.id FROM dives d WHERE d.site_id = $ownerId))',
-        CoverOwner.dive => 'm.dive_id = $ownerId',
-        CoverOwner.trip => '(m.trip_id IN (SELECT $ownerId UNION ALL '
-            '${sideTripIdsSql(ownerId)}) OR m.dive_id IN '
-            '(SELECT d.id FROM dives d WHERE '
-            '${tripDivesScopeSql('d', ownerId)}))',
-      }}";
+  /// [viewer], a numbered parameter, limits it to what that profile sees:
+  /// the visibility the site and trip media reads apply.
+  static String _qualifies(CoverOwner owner, String ownerId, {String? viewer}) {
+    final visible = viewer == null
+        ? ''
+        : ' AND ${VisibilityFilter.tripMediaVisibleSql('m', viewer)}';
+    final ownDives = viewer == null ? '' : ' AND d.diver_id = $viewer';
+    return "m.file_type = 'photo' AND ${switch (owner) {
+      // Every diver's dives at a site, as Site Details shows them.
+      CoverOwner.site => '((m.site_id = $ownerId$visible) OR m.dive_id IN '
+          '(SELECT d.id FROM dives d WHERE d.site_id = $ownerId))',
+      CoverOwner.dive => 'm.dive_id = $ownerId',
+      CoverOwner.trip => '((m.trip_id IN (SELECT $ownerId UNION ALL '
+          '${sideTripIdsSql(ownerId)})$visible) OR m.dive_id IN '
+          '(SELECT d.id FROM dives d WHERE '
+          '${tripDivesScopeSql('d', ownerId)}$ownDives))',
+    }}";
+  }
 
   /// Ticks when a cover can have changed: a media row, or a site, dive or
-  /// trip row (its cover, or a dive moving to another site or trip).
+  /// trip row (its cover, or a dive moving to another site or trip), or a
+  /// trip's sharing, which decides what a viewer sees.
   Stream<void> watchChanges() => _db
       .tableUpdates(
         TableUpdateQuery.onAllTables([
@@ -60,23 +76,30 @@ class CoverPhotoRepository {
           _db.dives,
           _db.diveSites,
           _db.trips,
+          _db.tripShares,
+          _db.tripHides,
         ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
 
   /// The photo [mediaId] when it may stand for [ownerId], else null (also
-  /// for a null id).
+  /// for a null id). With [viewerId], as that profile sees it.
   Future<MediaItem?> coverFor(
     CoverOwner owner,
     String ownerId,
-    String? mediaId,
-  ) async {
+    String? mediaId, {
+    String? viewerId,
+  }) async {
     if (mediaId == null) return null;
     final rows = await _db
         .customSelect(
           'SELECT m.id FROM media m WHERE m.id = ?1 AND '
-          '${_qualifies(owner, '?2')}',
-          variables: [Variable(mediaId), Variable(ownerId)],
+          '${_qualifies(owner, '?2', viewer: viewerId == null ? null : '?3')}',
+          variables: [
+            Variable(mediaId),
+            Variable(ownerId),
+            if (viewerId != null) Variable(viewerId),
+          ],
           readsFrom: {_db.media, _db.dives, _db.trips},
         )
         .get();
@@ -87,14 +110,27 @@ class CoverPhotoRepository {
     return row == null ? null : mediaItemFromRow(row);
   }
 
-  /// Every photo that may stand for [ownerId], newest first.
-  Future<List<MediaItem>> candidates(CoverOwner owner, String ownerId) async {
+  /// Every photo that may stand for [ownerId], newest first. With
+  /// [viewerId], only those that profile sees.
+  Future<List<MediaItem>> candidates(
+    CoverOwner owner,
+    String ownerId, {
+    String? viewerId,
+  }) async {
+    final rule = _qualifies(
+      owner,
+      '?1',
+      viewer: viewerId == null ? null : '?2',
+    );
     final ids = [
       for (final row
           in await _db
               .customSelect(
-                'SELECT m.id FROM media m WHERE ${_qualifies(owner, '?1')}',
-                variables: [Variable(ownerId)],
+                'SELECT m.id FROM media m WHERE $rule',
+                variables: [
+                  Variable(ownerId),
+                  if (viewerId != null) Variable(viewerId),
+                ],
                 readsFrom: {_db.media, _db.dives, _db.trips},
               )
               .get())
@@ -113,12 +149,22 @@ class CoverPhotoRepository {
 
   /// Every [owner] record whose cover passes the rule, as record id to
   /// photo id, in one query: the lists read covers this way, never per row.
-  Future<Map<String, String>> validCovers(CoverOwner owner) async {
+  /// With [viewerId], as that profile sees them.
+  Future<Map<String, String>> validCovers(
+    CoverOwner owner, {
+    String? viewerId,
+  }) async {
+    final rule = _qualifies(
+      owner,
+      'o.id',
+      viewer: viewerId == null ? null : '?1',
+    );
     final rows = await _db
         .customSelect(
           'SELECT o.id AS owner_id, o.cover_media_id AS media_id '
           'FROM ${owner.table} o JOIN media m ON m.id = o.cover_media_id '
-          'WHERE ${_qualifies(owner, 'o.id')}',
+          'WHERE $rule',
+          variables: [if (viewerId != null) Variable(viewerId)],
           readsFrom: {_db.media, _db.dives, _db.diveSites, _db.trips},
         )
         .get();

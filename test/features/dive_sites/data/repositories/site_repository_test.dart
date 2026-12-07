@@ -7,7 +7,9 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 import '../../../../helpers/performance_data_generator.dart';
@@ -759,6 +761,35 @@ void main() {
     });
 
     group('undoMerge', () {
+      // The cover is part of the site the undo brings back (issue #2023).
+      test('restores a merged-away site with its cover photo', () async {
+        final kept = await repository.createSite(
+          const DiveSite(id: 'cover-keep', name: 'Alpha'),
+        );
+        final gone = await repository.createSite(
+          const DiveSite(id: 'cover-gone', name: 'Beta'),
+        );
+        await mediaRepository.createMedia(
+          _testMedia(id: 'cover-photo', siteId: gone.id),
+        );
+        await CoverPhotoRepository().setCover(
+          CoverOwner.site,
+          gone.id,
+          'cover-photo',
+        );
+
+        final snapshot = await repository.mergeSites(
+          mergedSite: kept,
+          siteIds: [kept.id, gone.id],
+        );
+        await repository.undoMerge(snapshot!);
+
+        expect(
+          (await repository.getSiteById(gone.id))!.coverMediaId,
+          'cover-photo',
+        );
+      });
+
       test(
         'should fully reverse a merge including sites, dives, media, and species',
         () async {
