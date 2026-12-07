@@ -802,10 +802,10 @@ class UddfExportBuilders {
     // The dives whose computer-reported tissue state goes in the
     // <computertissue> block (issue #2557); a dive without any writes none.
     List<Dive>? computerTissueDives,
-    // The dives whose visibility range goes in the <visibilityranges> block
-    // (issue #3226), and whose swell band pick goes in the <swellranges>
-    // block (issue #5197); a dive without one writes none.
-    List<Dive>? visibilityRangeDives,
+    // Every exported dive, read for its band picks: a visibility range goes
+    // in the <visibilityranges> block (issue #3226) and a swell range in the
+    // <swellranges> block (issue #5197); a dive without one writes none.
+    List<Dive>? bandPickDives,
     // A streamed backup (issue #4249) has already written the sections that
     // carry the dives' recordings: the computer tissue, the data sources and
     // the attribution blocks. When given, those go in as its slots, and
@@ -850,8 +850,8 @@ class UddfExportBuilders {
         linkDives.isNotEmpty ||
         roleRows.isNotEmpty ||
         (computerTissueDives?.any(UddfComputerTissue.hasData) ?? false) ||
-        (visibilityRangeDives?.any(UddfVisibilityRange.hasData) ?? false) ||
-        (visibilityRangeDives?.any(UddfSwellRange.hasData) ?? false) ||
+        (bandPickDives?.any(UddfVisibilityRange.hasData) ?? false) ||
+        (bandPickDives?.any(UddfSwellRange.hasData) ?? false) ||
         (certifications?.isNotEmpty ?? false) ||
         !currency.isEmpty ||
         (diveCenters?.isNotEmpty ?? false) ||
@@ -1592,15 +1592,9 @@ class UddfExportBuilders {
 
             // Each band-picked dive's visibility range, which the standard
             // <visibility> element cannot hold.
-            UddfVisibilityRange.write(
-              builder,
-              visibilityRangeDives ?? const <Dive>[],
-            );
+            UddfVisibilityRange.write(builder, bandPickDives ?? const <Dive>[]);
             // And each band-picked swell (issue #5197), for the same reason.
-            UddfSwellRange.write(
-              builder,
-              visibilityRangeDives ?? const <Dive>[],
-            );
+            UddfSwellRange.write(builder, bandPickDives ?? const <Dive>[]);
 
             // Courses (no UDDF equivalent)
             if (courses != null && courses.isNotEmpty) {

@@ -110,6 +110,10 @@ void main() {
     // as the caption shows it takes each band (0.5 m is 1.64 ft).
     expect(await feet('swell <= 1.6'), contains('d3'));
     expect(await feet('swell >= 1.6'), containsAll(['d2', 'd5']));
+    // A between reads its ends the same way: Medium is 1.6 to 4.1 ft
+    // though 1.25 m is 4.101 ft.
+    expect(await feet('swell between 1.6 and 4.1'), contains('d2'));
+    expect(await feet('swell between 0.3 and 1.6'), contains('d3'));
   });
 
   test('feet compare the height as shown', () async {
