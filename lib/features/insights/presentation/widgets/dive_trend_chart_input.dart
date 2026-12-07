@@ -9,7 +9,9 @@ import 'package:submersion/core/ui/trackpad_zoom_recognizer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/chart_touch_recognizer.dart';
 
 /// Axis gutters `DiveTrendChart` reserves around its plot. A gesture's focal
-/// point is taken against the inner plot rect, not the whole widget.
+/// point is taken against the inner plot rect, not the whole widget. A value
+/// axis name adds its own gutter left of these (see
+/// [TrendChartInputLayer.plotInsets]).
 const trendChartPlotInsets = (left: 50.0, right: 0.0, top: 0.0, bottom: 30.0);
 
 /// Every pointer input a `DiveTrendChart` understands: mouse drag and wheel,
@@ -27,9 +29,15 @@ class TrendChartInputLayer extends StatefulWidget {
     required this.onViewportChanged,
     required this.child,
     this.onNavigationEnd,
+    this.plotInsets = trendChartPlotInsets,
   });
 
   final Size box;
+
+  /// The gutters the chart reserves around its plot this frame: zoom is
+  /// anchored on the plot rect inside them, and scroll-to-zoom acts only
+  /// there (issue #5478).
+  final ({double left, double right, double top, double bottom}) plotInsets;
   final ChartViewport viewport;
   final ValueChanged<ChartViewport> onViewportChanged;
   final Widget child;
@@ -96,29 +104,70 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
   double _focalX(Offset localPos) => chartFocalFraction(
     localPos,
     widget.box,
-    left: trendChartPlotInsets.left,
-    right: trendChartPlotInsets.right,
-    top: trendChartPlotInsets.top,
-    bottom: trendChartPlotInsets.bottom,
+    left: widget.plotInsets.left,
+    right: widget.plotInsets.right,
+    top: widget.plotInsets.top,
+    bottom: widget.plotInsets.bottom,
   ).fx;
 
+  /// Whether [localPos] is over the plot rather than an axis. Wheel and
+  /// trackpad scrolls act only here; over an axis they belong to the page.
+  bool _inPlot(Offset localPos) => chartPlotContains(
+    localPos,
+    widget.box,
+    left: widget.plotInsets.left,
+    right: widget.plotInsets.right,
+    top: widget.plotInsets.top,
+    bottom: widget.plotInsets.bottom,
+  );
+
   double _plotWidth() =>
-      (widget.box.width -
-              trendChartPlotInsets.left -
-              trendChartPlotInsets.right)
+      (widget.box.width - widget.plotInsets.left - widget.plotInsets.right)
           .clamp(1.0, double.infinity);
+
+  /// The window [_current] zoomed by [factor] about [localPosition].
+  ChartViewport _zoomedAt(Offset localPosition, double factor) =>
+      _current.zoomedAt(_focalX(localPosition), 0, factor);
+
+  /// The window a wheel step over the plot moves to. A horizontal wheel, or
+  /// shift with a vertical one, scrolls through time; a plain vertical wheel
+  /// zooms at the pointer.
+  ChartViewport _wheelStep(PointerScrollEvent event) {
+    final horizontal = event.scrollDelta.dx != 0
+        ? event.scrollDelta.dx
+        : HardwareKeyboard.instance.isShiftPressed
+        ? event.scrollDelta.dy
+        : 0.0;
+    if (horizontal != 0) {
+      return _current.pannedBy(horizontal / _plotWidth() / _current.zoom, 0);
+    }
+    return _zoomedAt(
+      event.localPosition,
+      event.scrollDelta.dy < 0 ? 1.1 : 1 / 1.1,
+    );
+  }
+
+  void _onWheel(PointerScrollEvent event) {
+    _activePointerKind = PointerDeviceKind.mouse;
+    _emit(_wheelStep(event));
+    _settle();
+  }
 
   void _zoomAt(Offset localPosition, double zoomDelta) {
     if (zoomDelta == 0) return;
     _activePointerKind = PointerDeviceKind.trackpad;
-    _emit(
-      _current.zoomedAt(
-        _focalX(localPosition),
-        0,
-        math.pow(2, zoomDelta).toDouble(),
-      ),
-    );
+    _emit(_zoomedAt(localPosition, math.pow(2, zoomDelta).toDouble()));
   }
+
+  /// Whether a trackpad move would change the window: a zoom out of the
+  /// whole range, or a pan of it, has nothing to do and is left to the page.
+  bool _trackpadWouldAct(Offset localPosition, double zoomDelta, double dx) =>
+      (zoomDelta != 0 &&
+          !_zoomedAt(
+            localPosition,
+            math.pow(2, zoomDelta).toDouble(),
+          ).sameWindowAs(_current)) ||
+      (dx != 0 && !_pannedByPixels(dx).sameWindowAs(_current));
 
   void _beginPinch() {
     _pinchPointers = _touchPositions.keys.take(2).toList(growable: false);
@@ -148,9 +197,10 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
 
   /// Pans by a pointer movement of [dxPixels], the way a drag does: content
   /// follows the movement, so the window moves the other way.
-  void _panByPixels(double dxPixels) {
-    _emit(_current.pannedBy(-dxPixels / _plotWidth() / _current.zoom, 0));
-  }
+  ChartViewport _pannedByPixels(double dxPixels) =>
+      _current.pannedBy(-dxPixels / _plotWidth() / _current.zoom, 0);
+
+  void _panByPixels(double dxPixels) => _emit(_pannedByPixels(dxPixels));
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
@@ -184,6 +234,8 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
               () => TrackpadZoomGestureRecognizer(debugOwner: this),
               (recognizer) => recognizer
                 ..onZoom = _zoomAt
+                ..claimsGestureAt = _inPlot
+                ..wouldAct = _trackpadWouldAct
                 ..onPan = (_, dx) => _panByPixels(dx),
             ),
       },
@@ -244,28 +296,20 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
           _settle();
         },
         onPointerPanZoomEnd: (_) => _settle(),
-        // Trackpad pan-zoom is claimed by the recognizer above so it does
-        // not also scroll the enclosing page.
+        // Trackpad pan-zoom is claimed by the recognizer above, and the
+        // wheel over the plot through the pointer signal resolver, so
+        // neither also scrolls the enclosing page. A step that would change
+        // nothing (zooming out the whole range) is left to the page.
         onPointerSignal: (event) {
-          if (event is! PointerScrollEvent) return;
-          _activePointerKind = PointerDeviceKind.mouse;
-          // A horizontal wheel, or shift with a vertical one, scrolls through
-          // time; a plain vertical wheel keeps zooming at the pointer.
-          final horizontal = event.scrollDelta.dx != 0
-              ? event.scrollDelta.dx
-              : HardwareKeyboard.instance.isShiftPressed
-              ? event.scrollDelta.dy
-              : 0.0;
-          if (horizontal != 0) {
-            _emit(
-              _current.pannedBy(horizontal / _plotWidth() / _current.zoom, 0),
-            );
-            _settle();
+          if (event is! PointerScrollEvent ||
+              !_inPlot(event.localPosition) ||
+              _wheelStep(event).sameWindowAs(_current)) {
             return;
           }
-          final factor = event.scrollDelta.dy < 0 ? 1.1 : 1 / 1.1;
-          _emit(_current.zoomedAt(_focalX(event.localPosition), 0, factor));
-          _settle();
+          GestureBinding.instance.pointerSignalResolver.register(
+            event,
+            (signal) => _onWheel(signal as PointerScrollEvent),
+          );
         },
         child: Stack(
           children: [
