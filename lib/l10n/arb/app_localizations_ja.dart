@@ -5713,6 +5713,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_action_copyLink => 'リンクをコピー';
 
   @override
+  String get common_filter_all => 'すべて';
+
+  @override
   String get common_link_couldNotOpen => 'リンクを開けませんでした';
 
   @override

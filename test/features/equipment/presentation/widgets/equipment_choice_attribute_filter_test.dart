@@ -113,6 +113,62 @@ void main() {
     expect(find.byType(Text), findsNothing);
   });
 
+  testWidgets('each field leads with an All chip that clears only it', (
+    tester,
+  ) async {
+    final defs = EquipmentChoiceAttributeFilter.choiceDefsFor(
+      EquipmentType.fins,
+    );
+    final first = defs[0];
+    final second = defs[1];
+    Finder all(String key) =>
+        find.byKey(ValueKey('equipment_filter_attr_${key}_all'));
+    bool allSelected(String key) => tester
+        .widget<FilterChip>(
+          find.descendant(of: all(key), matching: find.byType(FilterChip)),
+        )
+        .selected;
+
+    var conditions = <EquipmentAttrCondition>[
+      EquipmentAttrCondition(
+        key: first.key,
+        choices: {first.choiceKeys.first},
+        types: const {EquipmentType.fins},
+      ),
+      EquipmentAttrCondition(
+        key: second.key,
+        choices: {second.choiceKeys.first},
+        types: const {EquipmentType.fins},
+      ),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StatefulBuilder(
+              builder: (context, setState) => EquipmentChoiceAttributeFilter(
+                type: EquipmentType.fins,
+                conditions: conditions,
+                onChanged: (next) => setState(() => conditions = next),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(allSelected(first.key), isFalse);
+    await tester.tap(all(first.key));
+    await tester.pumpAndSettle();
+
+    expect(conditions.map((c) => c.key), [second.key]);
+    expect(allSelected(first.key), isTrue);
+    expect(allSelected(second.key), isFalse);
+  });
+
   test('choiceDefsFor lists spec choice fields only', () {
     final keys = EquipmentChoiceAttributeFilter.choiceDefsFor(
       EquipmentType.hose,

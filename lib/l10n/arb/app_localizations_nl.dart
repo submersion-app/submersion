@@ -5920,6 +5920,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get common_action_copyLink => 'Link kopiëren';
 
   @override
+  String get common_filter_all => 'Alle';
+
+  @override
   String get common_link_couldNotOpen => 'Kan de link niet openen';
 
   @override

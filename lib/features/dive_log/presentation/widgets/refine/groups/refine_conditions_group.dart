@@ -11,10 +11,12 @@ import 'package:submersion/features/dive_log/presentation/widgets/environment_en
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
 const kRefineNoEntryMethodSwitchKey = ValueKey('refine-no-entry-method');
+const kRefineWaterTypeAllChipKey = ValueKey('refine-water-type-all');
 
 /// The Refine panel's Conditions group (#2773): depth, bottom time, deco,
 /// water temperature, visibility, water type and the dives with no entry
@@ -303,6 +305,14 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
         Wrap(
           spacing: 8,
           children: [
+            // Not recorded counts too: All means the row does not filter.
+            AllFilterChip(
+              key: kRefineWaterTypeAllChipKey,
+              selected: d.waterTypes.isEmpty && d.noWaterType != true,
+              onClear: () => write(
+                d.copyWith(waterTypes: const [], clearNoWaterType: true),
+              ),
+            ),
             for (final type in WaterType.values)
               FilterChip(
                 label: Text(type.localizedName(l10n)),

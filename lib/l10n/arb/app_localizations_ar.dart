@@ -6068,6 +6068,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_action_copyLink => 'نسخ الرابط';
 
   @override
+  String get common_filter_all => 'الكل';
+
+  @override
   String get common_link_couldNotOpen => 'تعذر فتح الرابط';
 
   @override

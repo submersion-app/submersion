@@ -1664,6 +1664,7 @@
   "common_action_clearRating": "Limpar avaliação",
   "common_action_close": "Fechar",
   "common_action_copyLink": "Copiar ligação",
+  "common_filter_all": "Todos",
   "common_link_couldNotOpen": "Não foi possível abrir a ligação",
   "common_action_delete": "Excluir",
   "connections_title": "Ligações",

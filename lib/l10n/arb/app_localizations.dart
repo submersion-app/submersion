@@ -9205,6 +9205,12 @@ abstract class AppLocalizations {
   /// **'Copy link'**
   String get common_action_copyLink;
 
+  /// Leading chip of a multi-select filter row; ticked when the row filters nothing, and tapping it clears the row
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get common_filter_all;
+
   /// No description provided for @common_link_couldNotOpen.
   ///
   /// In en, this message translates to:

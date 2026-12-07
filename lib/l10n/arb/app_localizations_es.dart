@@ -5959,6 +5959,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_action_copyLink => 'Copiar enlace';
 
   @override
+  String get common_filter_all => 'Todos';
+
+  @override
   String get common_link_couldNotOpen => 'No se pudo abrir el enlace';
 
   @override

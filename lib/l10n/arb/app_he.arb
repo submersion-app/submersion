@@ -1664,6 +1664,7 @@
   "common_action_clearRating": "נקה דירוג",
   "common_action_close": "סגירה",
   "common_action_copyLink": "העתקת קישור",
+  "common_filter_all": "הכול",
   "common_link_couldNotOpen": "לא ניתן לפתוח את הקישור",
   "common_action_delete": "מחיקה",
   "connections_title": "קשרים",

@@ -1789,6 +1789,7 @@
   "common_action_clearRating": "評価をクリア",
   "common_action_close": "閉じる",
   "common_action_copyLink": "リンクをコピー",
+  "common_filter_all": "すべて",
   "common_link_couldNotOpen": "リンクを開けませんでした",
   "common_action_continue": "続行",
   "common_action_delete": "削除",
