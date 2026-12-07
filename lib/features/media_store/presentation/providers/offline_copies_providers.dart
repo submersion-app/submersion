@@ -95,6 +95,16 @@ class OfflineCopiesSettingsNotifier extends Notifier<OfflineCopiesSettings?> {
   OfflineCopiesPolicies get _policies =>
       ref.read(offlineCopiesPoliciesProvider);
 
+  /// Switch changes run one after another, so two flipped in quick
+  /// succession are saved, and read back, in the order the diver made them.
+  Future<void> _turn = Future.value();
+
+  Future<void> _inTurn(Future<void> Function() change) {
+    final next = _turn.then((_) => change());
+    _turn = next.then((_) {}, onError: (Object _) {});
+    return next;
+  }
+
   /// Reads the switches; any failure reads as all off, so the page never
   /// waits on settings it cannot read.
   Future<void> _load() async {
@@ -122,22 +132,22 @@ class OfflineCopiesSettingsNotifier extends Notifier<OfflineCopiesSettings?> {
 
   // Saved before the download is stopped: the keeper re-reads the switch
   // before each item, so a stop that lands between two items still holds.
-  Future<void> setVideos(bool on) async {
+  Future<void> setVideos(bool on) => _inTurn(() async {
     await _policies.setKeepVideos(on);
     if (!on) (await _keeper())?.cancelCurrent();
     await _changed();
-  }
+  });
 
-  Future<void> setPhotos(bool on) async {
+  Future<void> setPhotos(bool on) => _inTurn(() async {
     await _policies.setKeepPhotos(on);
     if (!on) (await _keeper())?.cancelCurrent();
     await _changed();
-  }
+  });
 
-  Future<void> setCellular(bool on) async {
+  Future<void> setCellular(bool on) => _inTurn(() async {
     await _policies.setUseCellular(on);
     await _changed();
-  }
+  });
 
   Future<void> _changed() async {
     await _load();

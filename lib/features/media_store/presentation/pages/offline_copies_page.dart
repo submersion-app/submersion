@@ -95,8 +95,7 @@ class OfflineCopiesPage extends ConsumerWidget {
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => showOfflineCopiesFailures(context),
                   ),
-                if (summary != null &&
-                    summary.videosKept + summary.photosKept > 0)
+                if (summary != null && summary.keptCount > 0)
                   ListTile(
                     leading: const Icon(Icons.delete_outline),
                     title: Text(l10n.settings_offline_remove),
@@ -197,7 +196,7 @@ class OfflineCopiesPage extends ConsumerWidget {
     final confirmed = await confirmRemoveOfflineCopies(
       context,
       title: context.l10n.settings_offline_removeConfirmTitle,
-      count: summary.videosKept + summary.photosKept,
+      count: summary.keptCount,
       bytes: summary.totalBytes,
       store: store,
     );

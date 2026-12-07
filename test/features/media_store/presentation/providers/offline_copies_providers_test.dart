@@ -37,6 +37,28 @@ class _BrokenPolicies extends OfflineCopiesPolicies {
   Future<bool> keepVideos() => Future.error(StateError('no prefs'));
 }
 
+/// Policies whose video write waits on [gate], and which record the order
+/// the switches were written in.
+class _GatedPolicies extends OfflineCopiesPolicies {
+  _GatedPolicies(SharedPreferences prefs, this.gate) : super(prefs: prefs);
+
+  final Future<void> gate;
+  final writes = <String>[];
+
+  @override
+  Future<void> setKeepVideos(bool value) async {
+    writes.add('videos');
+    await gate;
+    await super.setKeepVideos(value);
+  }
+
+  @override
+  Future<void> setKeepPhotos(bool value) async {
+    writes.add('photos');
+    await super.setKeepPhotos(value);
+  }
+}
+
 /// A device id that needs no sync set-up.
 class _FixedIdSyncRepository extends SyncRepository {
   @override
@@ -281,6 +303,36 @@ void main() {
       await pumpEventQueue();
 
       expect(c.exists(offlineCopiesSummaryProvider), isFalse);
+    });
+
+    test('switch changes are saved one after another', () async {
+      final gate = Completer<void>();
+      final policies = _GatedPolicies(prefs, gate.future);
+      final c = ProviderContainer(
+        overrides: [
+          offlineCopiesPoliciesProvider.overrideWithValue(policies),
+          offlineCopiesKeeperProvider.overrideWith((ref) async => keeper),
+        ],
+      );
+      addTearDown(c.dispose);
+      await loaded(c);
+      final notifier = c.read(offlineCopiesSettingsProvider.notifier);
+
+      final first = notifier.setVideos(true);
+      final second = notifier.setPhotos(true);
+      await pumpEventQueue();
+
+      expect(policies.writes, ['videos']);
+
+      gate.complete();
+      await Future.wait([first, second]);
+
+      expect(policies.writes, ['videos', 'photos']);
+      expect(c.read(offlineCopiesSettingsProvider), (
+        videos: true,
+        photos: true,
+        cellular: false,
+      ));
     });
 
     test('turning cellular on saves it and reconciles', () async {
@@ -595,6 +647,27 @@ void main() {
       expect(summary.videosWanted, 1);
       expect(summary.videosKept, 1);
     });
+
+    test(
+      'a copy no row names still counts towards removing them all',
+      () async {
+        await row('v1', 'video');
+        await keep('v1', '12');
+        await keep('gone', '123');
+
+        final summary = await loadOfflineCopiesSummary(
+          candidates: OfflineCopyCandidates(db: db),
+          kept: kept,
+          failures: const [],
+          storeId: null,
+          deviceId: 'me',
+        );
+
+        expect(summary.videosKept, 1);
+        expect(summary.keptCount, 2);
+        expect(summary.totalBytes, 5);
+      },
+    );
 
     test('with no store the counts are of what is kept', () async {
       await row('v1', 'video');

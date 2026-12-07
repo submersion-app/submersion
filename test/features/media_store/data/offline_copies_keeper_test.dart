@@ -503,6 +503,39 @@ void main() {
     expect(await kept.keptHashes(), {ph.hash});
   });
 
+  test('removeType also removes copies no row names any more', () async {
+    final ph = await video(type: 'photo');
+    await kept.put(ph.hash, await source(ph.bytes), thumb: false);
+    await kept.put('deleted-row', await source([1, 2, 3]), thumb: false);
+
+    await keeper.removeType(MediaType.video);
+
+    expect(await kept.keptHashes(), {ph.hash});
+  });
+
+  test(
+    "removeType clears that type's failures and keeps the other's",
+    () async {
+      await policies.setKeepPhotos(true);
+      final v = await video();
+      final ph = await video(type: 'photo');
+      for (final candidate in await candidates.wanted(
+        videos: true,
+        photos: true,
+        storeId: 'store-1',
+        deviceId: 'me',
+      )) {
+        await failures.record(candidate, KeptCopyErrorKind.notFound, 'x');
+      }
+
+      await keeper.removeType(MediaType.video);
+
+      final left = await failures.watch().first;
+      expect([for (final f in left) f.contentHash], [ph.hash]);
+      expect(left.any((f) => f.contentHash == v.hash), isFalse);
+    },
+  );
+
   test('removeAll empties the pool and the failures', () async {
     final v = await video();
     await kept.put(v.hash, await source(v.bytes), thumb: false);

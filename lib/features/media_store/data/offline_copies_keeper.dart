@@ -538,18 +538,25 @@ class OfflineCopiesKeeper {
     await prefs.setInt(lastSweepKey, now);
   }
 
-  /// Removes every kept copy of [type], and its partial downloads: the
-  /// diver turned its switch off.
+  /// Removes every kept copy of [type], its partial downloads and its
+  /// failures: the diver turned its switch off. A copy no row names any more
+  /// (its item was deleted) goes too, as it belongs to no switch; with no
+  /// store attached no pass would ever remove it.
   Future<void> removeType(MediaType type) async {
     final types = await _candidates.typesOfHashes();
+    bool goes(String hash) => (types[hash] ?? type) == type;
     for (final hash in await _kept.keptHashes()) {
-      if (types[hash] == type) await _kept.remove(hash);
+      if (goes(hash)) await _kept.remove(hash);
     }
     for (final name in await _kept.partialHashes()) {
-      if (types[_hashOfPartial(name)] == type) {
-        await _kept.discardPartial(name);
-      }
+      if (goes(_hashOfPartial(name))) await _kept.discardPartial(name);
     }
+    // The last switch turned off ends passes at the all-off guard, before
+    // the tail that drops failures no longer wanted, so drop them here.
+    await _failures.keepOnly({
+      for (final MapEntry(key: hash, value: t) in types.entries)
+        if (t != type) hash,
+    });
   }
 
   /// Removes every kept copy, partial and failure.

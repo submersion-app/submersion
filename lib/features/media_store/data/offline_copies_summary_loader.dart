@@ -13,6 +13,8 @@ class OfflineCopiesSummary {
     required this.videoBytes,
     required this.photoBytes,
     required this.failures,
+    this.otherKept = 0,
+    this.otherBytes = 0,
   });
 
   final int videosKept;
@@ -23,7 +25,16 @@ class OfflineCopiesSummary {
   final int photoBytes;
   final List<KeptCopyFailure> failures;
 
-  int get totalBytes => videoBytes + photoBytes;
+  /// Kept copies the counts above leave out: one whose item was deleted, or
+  /// one past what is wanted that the next pass will remove. They still
+  /// count towards removing every copy.
+  final int otherKept;
+  final int otherBytes;
+
+  /// Every kept copy, for removing them all.
+  int get keptCount => videosKept + photosKept + otherKept;
+
+  int get totalBytes => videoBytes + photoBytes + otherBytes;
 }
 
 /// Counts and sizes kept copies by type, against what the library would
@@ -53,6 +64,7 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
   }
   var videoBytes = 0;
   var photoBytes = 0;
+  var otherBytes = 0;
   for (final MapEntry(key: hash, value: bytes) in sizes.entries) {
     switch (types[hash]) {
       case MediaType.video:
@@ -60,7 +72,7 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
       case MediaType.photo:
         photoBytes += bytes;
       default:
-        break;
+        otherBytes += bytes;
     }
   }
   final wanted = storeId == null
@@ -68,13 +80,17 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
       : await candidates.eligibleCounts(storeId: storeId, deviceId: deviceId);
   // A copy no longer wanted stays until the keeper's next pass removes it;
   // it never counts past what is wanted.
+  final shownVideos = videosKept < wanted.videos ? videosKept : wanted.videos;
+  final shownPhotos = photosKept < wanted.photos ? photosKept : wanted.photos;
   return OfflineCopiesSummary(
-    videosKept: videosKept < wanted.videos ? videosKept : wanted.videos,
+    videosKept: shownVideos,
     videosWanted: wanted.videos,
-    photosKept: photosKept < wanted.photos ? photosKept : wanted.photos,
+    photosKept: shownPhotos,
     photosWanted: wanted.photos,
     videoBytes: videoBytes,
     photoBytes: photoBytes,
     failures: failures,
+    otherKept: keptHashes.length - shownVideos - shownPhotos,
+    otherBytes: otherBytes,
   );
 }
