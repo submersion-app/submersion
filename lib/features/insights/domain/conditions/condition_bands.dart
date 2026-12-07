@@ -49,12 +49,6 @@ const List<double> humidityBandEdges = <double>[40, 60, 80];
 List<double> surfacePressureBandEdges({required bool metric}) =>
     metric ? const <double>[900, 1000, 1020] : const <double>[27, 29.5, 30.1];
 
-/// Swell height edges in the depth unit.
-List<double> swellHeightBandEdges(DepthUnit unit) => switch (unit) {
-  DepthUnit.meters => const <double>[0.5, 1, 2],
-  DepthUnit.feet => const <double>[2, 3, 6],
-};
-
 /// m/s to km/h or knots, with the factors `UnitFormatter.convertWindSpeed`
 /// uses. The domain cannot depend on settings, so the factors are repeated
 /// here and a test pins them to the formatter's.

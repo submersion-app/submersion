@@ -125,6 +125,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'manufacturer': 'e.g., "Shearwater"',
     'model': 'e.g., "Perdix AI"',
     'name': 'User-friendly name e.g., "My Perdix"',
+    'sidemount_stand_in': 'This computer has no sidemount mode, so its diver logs a sidemount pair as two gases, the second a stand-in mix',
+    'stand_in_left_slot': 'Which transmitter\'s cylinder is on the diver\'s left while sidemount_stand_in is on: 0 for Transmitter 1, 1 for Transmitter 2',
+    'stand_in_real_slot': 'Which transmitter carries the real gas while sidemount_stand_in is on: 0 for Transmitter 1, 1 for Transmitter 2',
   },
   'dive_data_sources': {
     'imported_file_id': 'The ImportedFiles row holding the original logbook file this source was parsed out of, so a later parser fix can be replayed onto the dive',
@@ -527,6 +530,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'surface_interval_seconds': 'Surface interval before this dive as the computer or diver gave it, NULL when neither did: the app then shows the gap from the previous dive\'s exit',
     'surface_pressure': 'Surface pressure for altitude/weather corrections',
     'swell_height': 'meters',
+    'swell_max_meters': 'high end of a swell range in meters, exclusive',
+    'swell_min_meters': 'low end of a swell range in meters, inclusive',
     'trip_id': 'Trip reference',
     'visibility': 'Legacy visibility bucket (pre-v144)',
     'visibility_max_meters': 'high end of a visibility range in meters, exclusive',

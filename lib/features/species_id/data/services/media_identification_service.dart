@@ -37,6 +37,7 @@ import 'package:submersion/features/species_id/domain/services/video_tracker.dar
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
 part 'media_identification_carry_on.dart';
+part 'media_identification_decision_writes.dart';
 part 'media_identification_fresh.dart';
 part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
@@ -238,6 +239,9 @@ class MediaIdentificationService {
 
   /// Media being settled for good: never carried on.
   final _settling = <String>{};
+
+  /// Decision changes of one item, run one at a time.
+  final _decisionWrites = _DecisionWrites();
   _Job? _running;
 
   /// Completes when the running job's work is over, whether or not its
@@ -430,8 +434,12 @@ class MediaIdentificationService {
 
   /// Records accepted and rejected decisions against the photo's current
   /// species tags. Nothing is written if another logbook opened while the
-  /// rows and tags were being read.
-  Future<void> reconcile(String mediaId) async {
+  /// rows and tags were being read. Runs after any dismissal of the same
+  /// item already under way, never beside it.
+  Future<void> reconcile(String mediaId) =>
+      _decisionWrites.run(mediaId, () => _reconcile(mediaId));
+
+  Future<void> _reconcile(String mediaId) async {
     final generation = _databaseGeneration();
     try {
       // Which animals a tag may accept follows the naming level. Only
@@ -460,7 +468,12 @@ class MediaIdentificationService {
   /// The diver dismissed these suggestions; they come back only when the
   /// diver asks for the item to be analysed again (issue #4825). Never
   /// throws, and writes nothing if another logbook opened while it read.
-  Future<void> reject(String mediaId, List<String> identificationIds) async {
+  /// Runs after any reconcile of the same item already under way, so that
+  /// one cannot write a decision over it from rows read before it.
+  Future<void> reject(String mediaId, List<String> identificationIds) =>
+      _decisionWrites.run(mediaId, () => _reject(mediaId, identificationIds));
+
+  Future<void> _reject(String mediaId, List<String> identificationIds) async {
     final ids = identificationIds.toSet();
     final now = _now().toUtc();
     final generation = _databaseGeneration();
@@ -828,27 +841,48 @@ class MediaIdentificationService {
       if (reopened == null) return;
       stored = reopened;
     }
-    final carried = carryDecisions(previous: stored, fresh: fresh);
     final manifest = pack.pack.manifest;
-    if (_databaseGeneration() != generation) return;
-    await _identifications.storeRun(
-      MediaIdentificationRun(
-        mediaId: item.id,
-        packVersion: manifest.packVersion,
-        detectorId: manifest.detectorSetId,
-        classifierId: manifest.classifier.embeddingId,
-        locationCell: cell,
-        analysedAt: now,
-        imageWidth: analysis.imageWidth,
-        imageHeight: analysis.imageHeight,
-        detectionCount: carried.keep.length + carried.insert.length,
-        analysedBy: await _deviceId(),
-        runId: _newRunId(),
-        namingBars: NamingBars.fromNaming(manifest.naming),
-      ),
-      insert: carried.insert,
-      deleteIds: carried.deleteIds,
+    final analysedBy = await _deviceId();
+    late final ({
+      List<MediaIdentification> keep,
+      List<MediaIdentification> insert,
+      List<String> deleteIds,
+    })
+    carried;
+    // What the diver said is carried as it is stored when the run is
+    // written, read in the same transaction: a pill dismissed while the
+    // photo was being analysed stays dismissed (issue #5165).
+    final wrote = await _identifications.storeRunAfterReading(
+      item.id,
+      read: stored.isNotEmpty,
+      build: (current) async {
+        final asStored = {for (final i in current ?? stored) i.id: i};
+        carried = carryDecisions(
+          previous: [for (final i in stored) ?asStored[i.id]],
+          fresh: fresh,
+        );
+        if (_databaseGeneration() != generation) return null;
+        return (
+          run: MediaIdentificationRun(
+            mediaId: item.id,
+            packVersion: manifest.packVersion,
+            detectorId: manifest.detectorSetId,
+            classifierId: manifest.classifier.embeddingId,
+            locationCell: cell,
+            analysedAt: now,
+            imageWidth: analysis.imageWidth,
+            imageHeight: analysis.imageHeight,
+            detectionCount: carried.keep.length + carried.insert.length,
+            analysedBy: analysedBy,
+            runId: _newRunId(),
+            namingBars: NamingBars.fromNaming(manifest.naming),
+          ),
+          insert: carried.insert,
+          deleteIds: carried.deleteIds,
+        );
+      },
     );
+    if (!wrote) return;
     SpeciesItemTiming.current?.step('storeRun');
     // Rows first: a crop or embedding that fails to write leaves a row the
     // next opening sees as incomplete, and analyses again.

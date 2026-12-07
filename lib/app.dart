@@ -61,6 +61,7 @@ import 'package:submersion/features/cylinder_passports/presentation/utils/scan_c
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
 import 'package:submersion/features/media/presentation/providers/subscription_polling.dart';
+import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_origin_republish_provider.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_page.dart';
 import 'package:submersion/core/services/suunto_cloud/suunto_json_file_reader.dart';
@@ -253,6 +254,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // through a relation. The keeper runs each cache writer while a filter
     // names its field, and leaves the engines idle otherwise (#2365, #4461).
     ref.listenManual(queryCachesKeeperProvider, (_, _) {});
+    // Offline copies of the diver's photos and videos (issue #5443): the
+    // keeper runs while the app does, and the watch reconciles when the
+    // store becomes available while a switch is on.
+    ref.listenManual(offlineCopiesKeeperProvider, (_, _) {});
+    ref.listenManual(offlineCopiesRuntimeWatchProvider, (_, _) {});
     // A delete that takes a diver's current medical clearance, on any path,
     // hands its reminders back to the one it superseded (#4609).
     ref.listenManual(clearanceDeleteRearmProvider, (_, _) {});
@@ -406,6 +412,12 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         _focusArbiter.mainLeft();
       case LifecycleMeaning.resumed:
         _focusArbiter.mainReturned();
+        // Downloads stop while the app is away; carry on from the partial.
+        unawaited(
+          ref
+              .read(offlineCopiesKeeperProvider.future)
+              .then((keeper) => keeper?.reconcile(), onError: (Object _) {}),
+        );
         // Scans carried on in the background stopped there (issue #5334).
         if (marineLifeIdEnabled &&
             ref.exists(mediaIdentificationServiceProvider)) {

@@ -4,6 +4,7 @@ part of 'bulk_dive_edit_page.dart';
 extension _BulkDiveEditSave on _BulkDiveEditPageState {
   BulkScalarInputs _collectScalarInputs(UnitFormatter units) {
     final bulkVisibility = _bulkVisibility(units);
+    final bulkSwell = _bulkSwell(units);
     // High-value Logistics + notes fields. Extended per group in later tasks.
     return BulkScalarInputs(
       diveCenterId: _selectedDiveCenter?.id,
@@ -23,9 +24,9 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       visibilityMaxMeters: bulkVisibility.range?.maxM,
       currentDirection: _currentDirection?.name,
       currentStrength: _currentStrength?.name,
-      swellHeight: _savedNumber(
-        _swellHeightController,
-      ).map(units.depthToMeters),
+      swellHeight: bulkSwell.meters,
+      swellMinMeters: bulkSwell.range?.minM,
+      swellMaxMeters: bulkSwell.range?.maxM,
       surfaceConditions: trimmedOrNull(_surfaceConditionsController.text),
       entryMethod: _entryMethod?.name,
       exitMethod: _exitMethod?.name,
@@ -452,6 +453,9 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       scheduleDerivedMetricsRefresh(ids);
       if (_bulkEnabled.contains(BulkField.visibility)) {
         _rememberVisibilityMode(_bulkVisibility(units));
+      }
+      if (_bulkEnabled.contains(BulkField.swellHeight)) {
+        _rememberSwellMode(_bulkSwell(units));
       }
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);

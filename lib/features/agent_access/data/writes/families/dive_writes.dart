@@ -97,7 +97,8 @@ class DiveWrites extends WritableEntry {
       CurrentStrength.values,
       nullable: true,
     ),
-    'swell_height_m': const FieldCodec.number(min: 0, max: 30, nullable: true),
+    for (final key in swellKeys)
+      key: const FieldCodec.number(min: 0, max: 30, nullable: true),
     'surface_conditions': _text,
     'entry_method': FieldCodec.enumName(EntryMethod.values, nullable: true),
     'exit_method': FieldCodec.enumName(EntryMethod.values, nullable: true),
@@ -140,26 +141,7 @@ class DiveWrites extends WritableEntry {
   };
 
   @override
-  String get note =>
-      'buddy_roles names every buddy on the dive, each with its role ids '
-      '(an empty list is Buddy), and replaces the list; buddies adds or '
-      'removes buddies as Buddy. A dive put on a trip, or moved to another '
-      'day on one, stretches the trip to cover it. center links the dive to '
-      'a dive center, read as dive_center; dive_operator stays free text. A '
-      'dive with an exit_time has the runtime its timestamps give: setting '
-      'exit_time sets runtime_s, and a runtime_s that disagrees with the exit '
-      'is refused. bottom_time_s stands alone. surface_interval_s reads as '
-      'the stored interval, else '
-      'the gap from the previous dive\'s exit, as the app shows it; a write '
-      'stores it, and null clears it back to that gap. A dive holds one '
-      'visibility: a band (visibility), a measurement (visibility_m) or a '
-      'range (visibility_min_m, '
-      'visibility_max_m, either end open), and setting one clears the '
-      'others. A create without dive_number takes the next free number. '
-      'media_time_offset_s is the seconds added to each photo\'s capture '
-      'time before it is placed on the dive: negative when the camera\'s '
-      'clock ran ahead of the dive computer, 0 for none. Media pinned with '
-      'manual_elapsed_s stays where it was pinned.';
+  String get note => diveWritesNote;
 
   @override
   Set<String> get requiredOnCreate => const {'date_time'};
@@ -171,6 +153,7 @@ class DiveWrites extends WritableEntry {
     'visibility',
     'exit_time',
     ...measuredVisibilityKeys,
+    ...swellKeys,
   };
 
   @override
@@ -220,7 +203,7 @@ class DiveWrites extends WritableEntry {
     final entered =
         diveNumberProblem(check.values, check.document) ??
         diveTimesProblem(check.values, check.document) ??
-        visibilityProblem(check.values, check.document);
+        shapesProblem(check.values, check.document);
     if (entered != null) return entered;
     final notes = await annotationLinksProblem(_annotations, check);
     if (notes != null) return notes;
@@ -325,7 +308,7 @@ class DiveWrites extends WritableEntry {
       if (gained.isNotEmpty) relations['gear'] = gained;
       if (dropped.isNotEmpty) lost['gear'] = dropped;
     }
-    for (final key in visibilityCleared(update.values)) {
+    for (final key in shapesCleared(update.values)) {
       if (document[key] != null && !update.values.containsKey(key)) {
         fields[key] = null;
       }
@@ -487,6 +470,8 @@ class DiveWrites extends WritableEntry {
         ),
         currentStrength: _enum(CurrentStrength.values, v['current_strength']),
         swellHeight: v['swell_height_m'] as double?,
+        swellMinMeters: v['swell_min_m'] as double?,
+        swellMaxMeters: v['swell_max_m'] as double?,
         surfaceConditions: v['surface_conditions'] as String?,
         entryMethod: _enum(EntryMethod.values, v['entry_method']),
         exitMethod: _enum(EntryMethod.values, v['exit_method']),
@@ -596,7 +581,7 @@ class DiveWrites extends WritableEntry {
   DivesCompanion _scalars(Map<String, Object?> v, int? runtimeFromExit) {
     // Visibility shapes contradict each other, so the one named clears the
     // rest, as bulk edit and the editor never leave two.
-    final cleared = visibilityCleared(v);
+    final cleared = shapesCleared(v);
     Value<T> field<T>(String key) => v.containsKey(key)
         ? Value(v[key] as T)
         : cleared.contains(key)
@@ -639,6 +624,8 @@ class DiveWrites extends WritableEntry {
       currentDirection: field('current_direction'),
       currentStrength: field('current_strength'),
       swellHeight: field('swell_height_m'),
+      swellMinMeters: field('swell_min_m'),
+      swellMaxMeters: field('swell_max_m'),
       surfaceConditions: field('surface_conditions'),
       entryMethod: field('entry_method'),
       exitMethod: field('exit_method'),

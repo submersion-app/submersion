@@ -19,6 +19,7 @@ import 'package:submersion/features/media/domain/color/video_color_track.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/data/services/bookmark_refresh.dart';
 
 final _log = LoggerService.forClass(VideoTrackKey);
 
@@ -104,6 +105,12 @@ final videoFileLeaseProvider = Provider<VideoFileLeaser>((ref) {
         final blob = await storage.read(bookmarkRef);
         if (blob != null) {
           final resolved = await platform.resolveBookmark(blob);
+          // A stale bookmark comes back with a fresh one to keep (#5502).
+          await storeRefreshedBookmark(
+            storage,
+            bookmarkRef,
+            resolved.refreshedBookmark,
+          );
           return VideoFileLease(
             resolved.filePath,
             release: () => platform.releaseBookmark(resolved.bookmarkRef),

@@ -125,6 +125,7 @@ import 'package:submersion/features/shared_library/presentation/pages/shared_lib
 import 'package:submersion/features/shared_library/presentation/pages/shared_library_page.dart';
 import 'package:submersion/features/shared_library/presentation/pages/suggestion_inbox_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
+import 'package:submersion/features/media_store/presentation/pages/offline_copies_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/transfers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
 import 'package:submersion/features/settings/presentation/pages/account_detail_page.dart';
@@ -138,7 +139,6 @@ import 'package:submersion/features/settings/presentation/pages/settings_page.da
 import 'package:submersion/features/settings/presentation/settings_legacy_links.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_shortcuts.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_exit_blocker.dart';
-import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/features/settings/presentation/pages/appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/home_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/home_key_numbers_page.dart';
@@ -1579,12 +1579,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 // second app bar from the wrapper, so send deep links to the
                 // dedicated route. Returns null for genuine section content,
                 // which belongs in the wrapper. The old Decompression section
-                // follows the window: the Safety pane on a master-detail
-                // window, its own page on a phone.
-                redirect: (context, state) => resolveSettingsSectionRedirect(
-                  state.pathParameters['sectionId'],
-                  masterDetail: ResponsiveBreakpoints.isMasterDetail(context),
-                ),
+                // opens by the window's width when the link is followed: the
+                // Safety pane on a master-detail window, its own page on a
+                // phone. Read once, never tracked (settingsSectionRedirect).
+                redirect: settingsSectionRedirect,
                 builder: (context, state) => SettingsSectionDetailPage(
                   sectionId: state.pathParameters['sectionId']!,
                 ),
@@ -1974,6 +1972,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'uploads',
                     name: 'photosUploads',
                     builder: (context, state) => const TransfersPage(),
+                  ),
+                  GoRoute(
+                    path: 'offline',
+                    name: 'photosOffline',
+                    builder: (context, state) => const OfflineCopiesPage(),
                   ),
                 ],
               ),

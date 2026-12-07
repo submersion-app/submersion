@@ -72,6 +72,16 @@ void main() {
       expect(r.base, TankBaseConfiguration.sidemount);
     });
 
+    // Issue #5484: the pair a stand-in setting makes.
+    test('a sidemount pair alone is sidemount with no extras', () {
+      final r = classify([
+        tank(TankRole.sidemountLeft),
+        tank(TankRole.sidemountRight),
+      ]);
+      expect(r.base, TankBaseConfiguration.sidemount);
+      expect(r.extras, isEmpty);
+    });
+
     test('sidemount pair plus a stage is sidemount with stages', () {
       final r = classify([
         tank(TankRole.sidemountLeft),

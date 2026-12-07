@@ -565,6 +565,9 @@ class CsvTransformer {
         base == 'visibilitymeters' ||
         base == 'visibilityminmeters' ||
         base == 'visibilitymaxmeters' ||
+        base == 'swellheight' ||
+        base == 'swellminmeters' ||
+        base == 'swellmaxmeters' ||
         base == 'windspeed' ||
         base == 'humidity' ||
         base == 'sampledepth' ||

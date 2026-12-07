@@ -31121,6 +31121,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Name des Senders';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Sidemount-Einstellung des Tauchcomputers';
+
+  @override
   String get enum_safetySeverity_caution => 'Vorsicht';
 
   @override
@@ -40525,6 +40529,70 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auto-Connect für diesen Computer überspringen';
 
   @override
+  String get diveComputer_standIn_title => 'Sidemount mit einem Platzhaltergas';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Echtes Gas ist auf';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Sender 1 ist';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'Für einen Computer ohne Sidemount-Modus. Bei einem Tauchgang mit zwei ähnlichen Gemischen erhält die andere Flasche das echte Gas.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Sender $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Links';
+
+  @override
+  String get diveComputer_standIn_right => 'Rechts';
+
+  @override
+  String get diveComputer_standIn_applyPast =>
+      'Auf frühere Tauchgänge anwenden';
+
+  @override
+  String get diveComputer_standIn_offerTitle =>
+      'Frühere Tauchgänge korrigieren?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frühere Tauchgänge dieses Computers korrigieren?',
+      one: '1 früheren Tauchgang dieses Computers korrigieren?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Korrigieren';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Nicht jetzt';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge korrigiert',
+      one: '1 Tauchgang korrigiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix =>
+      'Keine früheren Tauchgänge zu korrigieren';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'App-Einstellung: aus';
 
   @override
@@ -48898,6 +48966,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_visibilityBand_poor => 'Schlecht';
+
+  @override
+  String get enum_swellBand_none => 'Keine';
+
+  @override
+  String get enum_swellBand_small => 'Klein';
+
+  @override
+  String get enum_swellBand_medium => 'Mittel';
+
+  @override
+  String get enum_swellBand_high => 'Hoch';
 
   @override
   String visibility_range_between(String min, String max, String unit) {
@@ -59512,6 +59592,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Artenseite';
 
   @override
+  String get media_species_notThisOne => 'Nicht dieses Tier';
+
+  @override
   String get media_species_cropSuggested => 'Vorschlag, nicht markiert';
 
   @override
@@ -59521,6 +59604,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'Auf diesem Foto markiert';
+
+  @override
+  String get media_species_taggedOnVideo => 'In diesem Video markiert';
 
   @override
   String media_species_removeTag(String name) {
@@ -62432,6 +62518,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Druckverlauf neu zuordnen';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Sidemount-Paar bilden';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Sidemount-Paar';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Echtes Gas ist in';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Linke Flasche';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Übernehmen';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'Die Messwerte wechseln beim Speichern zu ihren neuen Flaschen.';
 
@@ -63906,6 +64007,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get query_dives_visibility => 'Sicht';
 
   @override
+  String get query_dives_swell => 'Wellenhöhe';
+
+  @override
   String get query_dives_waterTemp => 'Wassertemperatur';
 
   @override
@@ -64246,6 +64350,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Sauerstoff';
+
+  @override
+  String get query_tanks_role => 'Rolle';
 
   @override
   String get query_tanks_startPressure => 'Anfangsdruck';
@@ -67276,6 +67383,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'Doppelte Flaschen entfernt';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'Sidemount-Paare aus einem Platzhaltergas gebildet';
 
   @override
   String get changeLog_label_moveMedia =>
@@ -71360,6 +71471,245 @@ class AppLocalizationsDe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Höchstens $max Tauchgänge eingeben';
   }
+
+  @override
+  String get settings_offline_title => 'Offline auf diesem Gerät';
+
+  @override
+  String get settings_offline_rowOff => 'Aus';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos und Fotos, $keptString von $totalString Videos';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos, $keptString von $totalString gespeichert';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Fotos, $keptString von $totalString gespeichert';
+  }
+
+  @override
+  String get settings_offline_keepVideos => 'Videos auf diesem Gerät behalten';
+
+  @override
+  String get settings_offline_keepPhotos => 'Fotos auf diesem Gerät behalten';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$keptString von $totalString gespeichert, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Alle $totalString gespeichert, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'Noch nichts zu speichern';
+
+  @override
+  String get settings_offline_useMobileData => 'Mobile Daten verwenden';
+
+  @override
+  String get settings_offline_waitsForWifi => 'Aus: Downloads warten auf WLAN';
+
+  @override
+  String get settings_offline_limit => 'Speicherlimit';
+
+  @override
+  String get settings_offline_limitNone => 'Kein Limit';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Behält die neuesten Fotos und Videos, die hineinpassen. Ältere werden aus $store abgespielt.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Speicherlimit in GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Eine ganze Zahl von 1 bis $maxString eingeben';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'Speicherlimit senken?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Speicherlimit erreicht: Kopien ab $date. Ältere werden aus $store abgespielt.';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Elemente sind größer als das gesamte Limit und werden aus $store abgespielt.',
+      one:
+          '$countString Element ist größer als das gesamte Limit und wird aus $store abgespielt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Warten auf WLAN';
+
+  @override
+  String get settings_offline_holdOffline => 'Keine Verbindung';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'Pausiert: $free frei auf diesem Gerät';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return '$store auf diesem Gerät verbinden, um Kopien zu behalten';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'Cloud-Konto auf diesem Gerät verbinden, um Kopien zu behalten';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return '$name wird geladen, $done von $total';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return '$name wird geladen';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'Downloads laufen, solange Submersion geöffnet ist. Für einen großen ersten Download Submersion im WLAN geöffnet lassen.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString konnten nicht geladen werden',
+      one: '1 konnte nicht geladen werden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'Nicht geladen';
+
+  @override
+  String get settings_offline_retry => 'Erneut versuchen';
+
+  @override
+  String get settings_offline_retryAll => 'Alle erneut versuchen';
+
+  @override
+  String get settings_offline_errorNotFound => 'Nicht in der Cloud-Kopie';
+
+  @override
+  String get settings_offline_errorHash =>
+      'Die geladene Datei stimmte nicht überein';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'Keine Verbindung. Später neuer Versuch.';
+
+  @override
+  String get settings_offline_remove => 'Offline-Kopien entfernen';
+
+  @override
+  String get settings_offline_removeConfirmTitle => 'Offline-Kopien entfernen?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Entfernt $countString Kopien, $size, von diesem Gerät. In $store bleiben sie erhalten.',
+      one:
+          'Entfernt $countString Kopie, $size, von diesem Gerät. In $store bleibt sie erhalten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle =>
+      'Gespeicherte Videos entfernen?';
+
+  @override
+  String get settings_offline_offPhotosTitle => 'Gespeicherte Fotos entfernen?';
+
+  @override
+  String get settings_offline_removeAction => 'Entfernen';
+
+  @override
+  String get settings_offline_theCloud => 'der Cloud';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'Offline-Kopien';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

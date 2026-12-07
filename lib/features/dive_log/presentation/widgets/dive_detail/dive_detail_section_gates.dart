@@ -54,6 +54,7 @@ bool hasLoggedEnvironmentData(Dive dive) {
       dive.currentDirection != null ||
       dive.currentStrength != null ||
       dive.swellHeight != null ||
+      dive.swellRange != null ||
       dive.effectiveEntryMethod != null ||
       dive.exitMethod != null;
 }

@@ -44,6 +44,8 @@ import 'package:submersion/features/dive_computer/data/services/parsed_tank_reso
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_parser.dart';
 import 'package:submersion/features/dive_computer/data/services/guessed_tank_role.dart';
+import 'package:submersion/features/dive_computer/data/services/sidemount_stand_in_tanks.dart';
+import 'package:submersion/features/dive_log/domain/services/sidemount_stand_in.dart';
 import 'package:submersion/features/dive_computer/data/services/transmitter_registry_matcher.dart';
 import 'package:submersion/features/dive_computer/data/services/unused_oc_gas_cleanup.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
@@ -1272,6 +1274,17 @@ class ReparseService {
     return starts;
   }
 
+  /// The sidemount stand-in setting of the computer [computerId] (issue
+  /// #5484), or null when it is off or the computer is unknown.
+  Future<StandInSetting?> _standInSettingOf(String? computerId) async {
+    if (computerId == null) return null;
+    final row = await (db.select(
+      db.diveComputers,
+    )..where((t) => t.id.equals(computerId))).getSingleOrNull();
+    if (row == null || !row.sidemountStandIn) return null;
+    return (realSlot: row.standInRealSlot, leftSlot: row.standInLeftSlot);
+  }
+
   /// Re-creates/updates dive_tanks from the parse's [resolvedTanks] and
   /// returns a map of tank index -> tank row id, used to attach tank pressure
   /// profiles, with each cylinder value the diver set by hand that the parse
@@ -1305,10 +1318,18 @@ class ReparseService {
 
     // Build a map of existing tanks by tankOrder
     final matcher = await _loadMatcher();
-    final parsedTanks = applyTransmitterRegistry(
-      resolvedTanks.map(DiveParser.tankDataFrom).toList(),
-      matcher,
-      computerId: computerId,
+    // Then the computer's sidemount stand-in setting (issue #5484), so the
+    // corrected gas and roles are this parse's own and never read as the
+    // diver's edits.
+    final parsedTanks = applySidemountStandIn(
+      applyTransmitterRegistry(
+        resolvedTanks.map(DiveParser.tankDataFrom).toList(),
+        matcher,
+        computerId: computerId,
+      ),
+      await _standInSettingOf(computerId),
+      mode: DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode)),
+      sampled: _sampledTankIndices(parsed),
     );
 
     // Which existing row takes each parsed tank index (see
@@ -1370,9 +1391,22 @@ class ReparseService {
             null)
           t.index: t,
     };
+    //
+    // A role the sidemount stand-in setting wrote is the computer's too
+    // (issue #5484): this parse sets it again while the setting is on and
+    // takes it back when it is off, and over the importer's O2 guess it
+    // gives both cylinders of the pair their sides.
+    final standInByIndex = {
+      for (final t in parsedTanks)
+        if (t.roleSource == TankRoleSource.sidemountStandIn.name) t.index: t,
+    };
     bool roleIsComputers(DiveTank existing, int index) =>
         TankRoleSource.fromName(existing.roleSource) ==
             TankRoleSource.transmitterName ||
+        TankRoleSource.fromName(existing.roleSource) ==
+            TankRoleSource.sidemountStandIn ||
+        (standInByIndex[index] != null &&
+            roleGuessedForStandIn(existing, standInByIndex[index]!)) ||
         (existing.roleSource == null &&
             existing.tankRole == nameDerivedRoles[index]) ||
         upgradesToHydrotank(

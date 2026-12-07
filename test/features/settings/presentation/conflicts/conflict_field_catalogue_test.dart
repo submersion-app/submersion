@@ -87,6 +87,14 @@ void main() {
       conflictFieldFor('dives', 'visibilityMaxMeters').kind,
       FieldKind.visibility,
     );
+    expect(
+      conflictFieldFor('dives', 'swellMinMeters').kind,
+      FieldKind.swellEdge,
+    );
+    expect(
+      conflictFieldFor('dives', 'swellMaxMeters').kind,
+      FieldKind.swellEdge,
+    );
     expect(conflictFieldFor('dives', 'notes').kind, FieldKind.longText);
     expect(conflictFieldFor('dives', 'diveDateTime').kind, FieldKind.wallClock);
     expect(conflictFieldFor('dives', 'entryTime').kind, FieldKind.wallClock);

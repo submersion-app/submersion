@@ -29372,6 +29372,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => '发射器名称';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn => '潜水电脑的侧挂设置';
+
+  @override
   String get enum_safetySeverity_caution => '注意';
 
   @override
@@ -38140,6 +38143,65 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_autoDownload_disableTitle => '跳过此潜水电脑的自动连接';
 
   @override
+  String get diveComputer_standIn_title => '使用替代气体的侧挂';
+
+  @override
+  String get diveComputer_standIn_realGas => '真实气体所在';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => '发射器 1 位于';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      '适用于没有侧挂模式的电脑。在使用两种相近混合气的潜水中，另一个气瓶将使用真实气体。';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return '发射器 $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => '左侧';
+
+  @override
+  String get diveComputer_standIn_right => '右侧';
+
+  @override
+  String get diveComputer_standIn_applyPast => '应用到以往潜水';
+
+  @override
+  String get diveComputer_standIn_offerTitle => '修正以往潜水？';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '修正此电脑的 $count 次以往潜水？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => '修正';
+
+  @override
+  String get diveComputer_standIn_notNow => '暂不';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已修正 $count 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => '没有需要修正的以往潜水';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => '应用设置：关';
 
   @override
@@ -46086,6 +46148,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_visibilityBand_poor => '较差';
+
+  @override
+  String get enum_swellBand_none => '无';
+
+  @override
+  String get enum_swellBand_small => '小';
+
+  @override
+  String get enum_swellBand_medium => '中';
+
+  @override
+  String get enum_swellBand_high => '大';
 
   @override
   String visibility_range_between(String min, String max, String unit) {
@@ -55903,6 +55977,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_openSpeciesPage => '物种页面';
 
   @override
+  String get media_species_notThisOne => '不是这个';
+
+  @override
   String get media_species_cropSuggested => '建议，未标记';
 
   @override
@@ -55912,6 +55989,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => '此照片中已标记';
+
+  @override
+  String get media_species_taggedOnVideo => '此视频中已标记';
 
   @override
   String media_species_removeTag(String name) {
@@ -58653,6 +58733,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tank_reassignSeries => '重新分配压力曲线';
 
   @override
+  String get diveLog_tank_makeSidemountPair => '设为侧挂气瓶组';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => '侧挂气瓶组';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => '真实气体所在气瓶';
+
+  @override
+  String get diveLog_tank_sidemountLeft => '左侧气瓶';
+
+  @override
+  String get diveLog_tank_sidemountApply => '应用';
+
+  @override
   String get diveLog_tank_reassignPending => '保存时，读数会移到新的气瓶。';
 
   @override
@@ -60063,6 +60158,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_visibility => '能见度';
 
   @override
+  String get query_dives_swell => '涌浪高度';
+
+  @override
   String get query_dives_waterTemp => '水温';
 
   @override
@@ -60403,6 +60501,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => '氧气';
+
+  @override
+  String get query_tanks_role => '角色';
 
   @override
   String get query_tanks_startPressure => '起始压力';
@@ -63271,6 +63372,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_removeDuplicateCylinders => '已移除重复气瓶';
+
+  @override
+  String get changeLog_label_sidemountStandIn => '已由替代气体生成侧挂气瓶组';
 
   @override
   String get changeLog_label_moveMedia => '已移至另一次潜水';
@@ -67007,6 +67111,236 @@ class AppLocalizationsZh extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '请输入不超过 $max 次潜水';
   }
+
+  @override
+  String get settings_offline_title => '在此设备上离线';
+
+  @override
+  String get settings_offline_rowOff => '关闭';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '视频和照片，$totalString 个视频中的 $keptString 个';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '视频，已保留 $totalString 个中的 $keptString 个';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '照片，已保留 $totalString 张中的 $keptString 张';
+  }
+
+  @override
+  String get settings_offline_keepVideos => '在此设备上保留视频';
+
+  @override
+  String get settings_offline_keepPhotos => '在此设备上保留照片';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '已保留 $totalString 个中的 $keptString 个，$size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '已全部保留 $totalString 个，$size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => '暂无可保留的内容';
+
+  @override
+  String get settings_offline_useMobileData => '使用蜂窝数据';
+
+  @override
+  String get settings_offline_waitsForWifi => '关闭：下载将等待 Wi-Fi';
+
+  @override
+  String get settings_offline_limit => '存储上限';
+
+  @override
+  String get settings_offline_limitNone => '无上限';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return '保留能放下的最新照片和视频。较早的从 $store 播放。';
+  }
+
+  @override
+  String get settings_offline_limitField => '上限（GB）';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '请输入 1 到 $maxString 之间的整数';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => '降低存储上限？';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return '已达到存储上限：保留 $date 及之后的副本。较早的从 $store 播放。';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个项目超过整个上限，将从 $store 播放。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => '正在等待 Wi-Fi';
+
+  @override
+  String get settings_offline_holdOffline => '无连接';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return '已暂停：此设备剩余 $free';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return '在此设备上连接 $store 以保留副本';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric => '在此设备上连接云账户以保留副本';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return '正在下载 $name，$done / $total';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return '正在下载 $name';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      '下载仅在 Submersion 打开时进行。首次下载量较大时，请在 Wi-Fi 下保持打开。';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个无法下载',
+      one: '1 个无法下载',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => '无法下载的项目';
+
+  @override
+  String get settings_offline_retry => '重试';
+
+  @override
+  String get settings_offline_retryAll => '全部重试';
+
+  @override
+  String get settings_offline_errorNotFound => '云端副本中没有';
+
+  @override
+  String get settings_offline_errorHash => '下载的文件不匹配';
+
+  @override
+  String get settings_offline_errorTransient => '无法连接，稍后重试。';
+
+  @override
+  String get settings_offline_remove => '移除离线副本';
+
+  @override
+  String get settings_offline_removeConfirmTitle => '移除离线副本？';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从此设备移除 $countString 个副本（$size）。它们仍保留在 $store 中。',
+      one: '从此设备移除 1 个副本（$size）。它仍保留在 $store 中。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => '移除已保留的视频？';
+
+  @override
+  String get settings_offline_offPhotosTitle => '移除已保留的照片？';
+
+  @override
+  String get settings_offline_removeAction => '移除';
+
+  @override
+  String get settings_offline_theCloud => '云端';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => '离线副本';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';

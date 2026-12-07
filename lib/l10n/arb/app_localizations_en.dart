@@ -30678,6 +30678,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Transmitter name';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Dive computer\'s sidemount setting';
+
+  @override
   String get enum_safetySeverity_caution => 'Caution';
 
   @override
@@ -39951,6 +39955,67 @@ class AppLocalizationsEn extends AppLocalizations {
       'Skip auto-connect for this computer';
 
   @override
+  String get diveComputer_standIn_title => 'Sidemount with a stand-in gas';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Real gas is on';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Transmitter 1 is';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Transmitter $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Left';
+
+  @override
+  String get diveComputer_standIn_right => 'Right';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'Apply to past dives';
+
+  @override
+  String get diveComputer_standIn_offerTitle => 'Fix past dives?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fix $count past dives from this computer?',
+      one: 'Fix 1 past dive from this computer?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Fix';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Not now';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives fixed',
+      one: '1 dive fixed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => 'No past dives to fix';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'App setting: off';
 
   @override
@@ -48210,6 +48275,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_visibilityBand_poor => 'Poor';
+
+  @override
+  String get enum_swellBand_none => 'None';
+
+  @override
+  String get enum_swellBand_small => 'Small';
+
+  @override
+  String get enum_swellBand_medium => 'Medium';
+
+  @override
+  String get enum_swellBand_high => 'High';
 
   @override
   String visibility_range_between(String min, String max, String unit) {
@@ -58735,6 +58812,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Species page';
 
   @override
+  String get media_species_notThisOne => 'Not this one';
+
+  @override
   String get media_species_cropSuggested => 'Suggested, not tagged';
 
   @override
@@ -58744,6 +58824,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'Tagged on this photo';
+
+  @override
+  String get media_species_taggedOnVideo => 'Tagged on this video';
 
   @override
   String media_species_removeTag(String name) {
@@ -61604,6 +61687,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_tank_reassignSeries => 'Reassign pressure series';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'Make sidemount pair';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Sidemount pair';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Real gas is in';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Left cylinder';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Apply';
+
+  @override
   String get diveLog_tank_reassignPending =>
       'The readings move to their new cylinders when you save.';
 
@@ -63062,6 +63160,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_visibility => 'Visibility';
 
   @override
+  String get query_dives_swell => 'Swell height';
+
+  @override
   String get query_dives_waterTemp => 'Water temperature';
 
   @override
@@ -63402,6 +63503,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Oxygen';
+
+  @override
+  String get query_tanks_role => 'Role';
 
   @override
   String get query_tanks_startPressure => 'Start pressure';
@@ -66384,6 +66488,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'Removed duplicate cylinders';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'Made sidemount pairs from a stand-in gas';
 
   @override
   String get changeLog_label_moveMedia => 'Moved to another dive';
@@ -70427,6 +70535,242 @@ class AppLocalizationsEn extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Enter $max dives or fewer';
   }
+
+  @override
+  String get settings_offline_title => 'Offline on this device';
+
+  @override
+  String get settings_offline_rowOff => 'Off';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos and photos, $keptString of $totalString videos';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos, $keptString of $totalString kept';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Photos, $keptString of $totalString kept';
+  }
+
+  @override
+  String get settings_offline_keepVideos => 'Keep videos on this device';
+
+  @override
+  String get settings_offline_keepPhotos => 'Keep photos on this device';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$keptString of $totalString kept, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'All $totalString kept, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'Nothing to keep yet';
+
+  @override
+  String get settings_offline_useMobileData => 'Use cellular data';
+
+  @override
+  String get settings_offline_waitsForWifi => 'Off: downloads wait for Wi-Fi';
+
+  @override
+  String get settings_offline_limit => 'Storage limit';
+
+  @override
+  String get settings_offline_limitNone => 'No limit';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Keeps the newest photos and videos that fit. Older ones play from $store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Limit in GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Enter a whole number from 1 to $maxString';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'Lower the storage limit?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Storage limit reached: copies back to $date. Older ones play from $store.';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString items are larger than the whole limit. They play from $store.',
+      one:
+          '$countString item is larger than the whole limit. It plays from $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get settings_offline_holdOffline => 'No connection';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'Paused: $free free on this device';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'Connect $store on this device to keep copies';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'Connect the cloud account on this device to keep copies';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return 'Downloading $name, $done of $total';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return 'Downloading $name';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'Downloads run while Submersion is open. For a large first download, keep it open on Wi-Fi.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString couldn\'t download',
+      one: '1 couldn\'t download',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'Couldn\'t download';
+
+  @override
+  String get settings_offline_retry => 'Retry';
+
+  @override
+  String get settings_offline_retryAll => 'Retry all';
+
+  @override
+  String get settings_offline_errorNotFound => 'Not in the cloud copy';
+
+  @override
+  String get settings_offline_errorHash => 'The downloaded file didn\'t match';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'Couldn\'t connect. Trying again later.';
+
+  @override
+  String get settings_offline_remove => 'Remove offline copies';
+
+  @override
+  String get settings_offline_removeConfirmTitle => 'Remove offline copies?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Removes $countString copies, $size, from this device. They stay in $store.',
+      one: 'Removes 1 copy, $size, from this device. It stays in $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => 'Remove kept videos?';
+
+  @override
+  String get settings_offline_offPhotosTitle => 'Remove kept photos?';
+
+  @override
+  String get settings_offline_removeAction => 'Remove';
+
+  @override
+  String get settings_offline_theCloud => 'the cloud';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'Offline copies';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

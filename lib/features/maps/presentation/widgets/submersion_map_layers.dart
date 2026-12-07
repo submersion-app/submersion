@@ -7,6 +7,7 @@ import 'package:submersion/features/bathymetry/presentation/depth_contours_layer
 import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/domain/map_overlay_scope.dart';
 import 'package:submersion/features/maps/presentation/widgets/chart_overlay_layers.dart';
+import 'package:submersion/features/maps/presentation/widgets/tile_load_retrier.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 export 'package:submersion/features/maps/domain/map_overlay_scope.dart';
@@ -18,8 +19,9 @@ export 'package:submersion/features/maps/domain/map_overlay_scope.dart';
 ///
 /// One widget for every map, so layer order, the native-zoom cap that keeps
 /// Esri Ocean placeholders out of the cache, and the rule that thumbnails
-/// show the basemap alone live in one place (issue #5356).
-class SubmersionMapLayers extends ConsumerWidget {
+/// show the basemap alone live in one place (issue #5356). A tile that
+/// fails, basemap or chart, is loaded again a few times (issue #5442).
+class SubmersionMapLayers extends ConsumerStatefulWidget {
   const SubmersionMapLayers({
     super.key,
     required this.overlays,
@@ -37,7 +39,22 @@ class SubmersionMapLayers extends ConsumerWidget {
   final TileDisplay tileDisplay;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SubmersionMapLayers> createState() =>
+      _SubmersionMapLayersState();
+}
+
+class _SubmersionMapLayersState extends ConsumerState<SubmersionMapLayers> {
+  final _retrier = TileLoadRetrier();
+
+  @override
+  void dispose() {
+    _retrier.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final overlays = widget.overlays;
     final style = ref.watch(settingsProvider.select((s) => s.mapStyle));
     final nativeMaxZoom = MapTileConfig.nativeMaxZoom(style);
     final showCharts = overlays == MapOverlayScope.all;
@@ -59,9 +76,13 @@ class SubmersionMapLayers extends ConsumerWidget {
       // Unbounded unless a thumbnail caps it: flutter_map draws nothing past
       // a layer's maxZoom, and most maps zoom further than the style's own
       // maximum (Nautical's 17). maxNativeZoom stretches the last real tiles.
-      maxZoom: maxZoomOverride ?? double.infinity,
+      maxZoom: widget.maxZoomOverride ?? double.infinity,
       maxNativeZoom: nativeMaxZoom,
-      tileDisplay: tileDisplay,
+      tileDisplay: widget.tileDisplay,
+      // A failed tile is tried again: by the retrier where it stands, and,
+      // on a map that moves, afresh once it has left the view and returns.
+      errorTileCallback: _retrier.onTileError,
+      evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
       tileProvider: TileCacheService.instance.tileProviderFor(
         urlTemplate: urlTemplate,
       ),
@@ -74,8 +95,13 @@ class SubmersionMapLayers extends ConsumerWidget {
         basemap(MapTileConfig.urlTemplate(style)),
         if (labels != null) basemap(labels),
         if (overlays != MapOverlayScope.none) const DepthContoursLayer(),
-        if (noaa) noaaChartTileLayer(unit: depthUnit, overDepth: depth),
-        if (seamarks) seamarkTileLayer(),
+        if (noaa)
+          noaaChartTileLayer(
+            unit: depthUnit,
+            overDepth: depth,
+            errorTileCallback: _retrier.onTileError,
+          ),
+        if (seamarks) seamarkTileLayer(errorTileCallback: _retrier.onTileError),
       ],
     );
   }

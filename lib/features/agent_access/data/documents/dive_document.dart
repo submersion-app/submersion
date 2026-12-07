@@ -82,6 +82,8 @@ Map<String, Object?> diveDocument(Dive dive) {
     'current_direction': dive.currentDirection?.name,
     'current_strength': dive.currentStrength?.name,
     'swell_height_m': dive.swellHeight,
+    'swell_min_m': dive.swellMinMeters,
+    'swell_max_m': dive.swellMaxMeters,
     'surface_conditions': dive.surfaceConditions,
     'entry_method': dive.entryMethod?.name,
     'exit_method': dive.exitMethod?.name,

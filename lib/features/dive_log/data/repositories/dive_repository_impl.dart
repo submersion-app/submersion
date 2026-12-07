@@ -2675,6 +2675,15 @@ class DiveRepository {
                 currentDirection: Value(dive.currentDirection?.name),
                 currentStrength: Value(dive.currentStrength?.name),
                 swellHeight: Value(dive.swellHeight),
+                // One swell shape per dive (issue #5197): a height wins over
+                // a range, written as Value(null) for the same reason as
+                // visibility above.
+                swellMinMeters: Value(
+                  dive.swellHeight == null ? dive.swellMinMeters : null,
+                ),
+                swellMaxMeters: Value(
+                  dive.swellHeight == null ? dive.swellMaxMeters : null,
+                ),
                 entryMethod: Value(dive.entryMethod?.name),
                 exitMethod: Value(dive.exitMethod?.name),
                 waterType: Value(dive.waterType?.name),
@@ -3034,6 +3043,13 @@ class DiveRepository {
             currentDirection: Value(dive.currentDirection?.name),
             currentStrength: Value(dive.currentStrength?.name),
             swellHeight: Value(dive.swellHeight),
+            // One swell shape per dive (issue #5197).
+            swellMinMeters: Value(
+              dive.swellHeight == null ? dive.swellMinMeters : null,
+            ),
+            swellMaxMeters: Value(
+              dive.swellHeight == null ? dive.swellMaxMeters : null,
+            ),
             entryMethod: Value(dive.entryMethod?.name),
             exitMethod: Value(dive.exitMethod?.name),
             waterType: Value(dive.waterType?.name),
@@ -5473,6 +5489,9 @@ class DiveRepository {
             )
           : null,
       swellHeight: row.swellHeight,
+      // A height beside a range (an older device's sync) reads as a height.
+      swellMinMeters: row.swellHeight == null ? row.swellMinMeters : null,
+      swellMaxMeters: row.swellHeight == null ? row.swellMaxMeters : null,
       entryMethod: row.entryMethod != null
           ? EntryMethod.values.firstWhere(
               (e) => e.name == row.entryMethod,
@@ -5934,6 +5953,9 @@ class DiveRepository {
             )
           : null,
       swellHeight: row.swellHeight,
+      // A height beside a range (an older device's sync) reads as a height.
+      swellMinMeters: row.swellHeight == null ? row.swellMinMeters : null,
+      swellMaxMeters: row.swellHeight == null ? row.swellMaxMeters : null,
       entryMethod: row.entryMethod != null
           ? EntryMethod.values.firstWhere(
               (e) => e.name == row.entryMethod,

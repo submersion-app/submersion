@@ -29818,6 +29818,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'トランスミッター名';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn => 'ダイブコンピューターのサイドマウント設定';
+
+  @override
   String get enum_safetySeverity_caution => '注意';
 
   @override
@@ -38821,6 +38824,65 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveComputer_autoDownload_disableTitle => 'このコンピューターの自動接続をスキップ';
 
   @override
+  String get diveComputer_standIn_title => '代用ガスによるサイドマウント';
+
+  @override
+  String get diveComputer_standIn_realGas => '実際のガスのトランスミッター';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'トランスミッター1の位置';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'サイドマウントモードのないコンピューター向け。近い2種類のガスのダイビングでは、もう一方のタンクに実際のガスを設定します。';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'トランスミッター$number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => '左';
+
+  @override
+  String get diveComputer_standIn_right => '右';
+
+  @override
+  String get diveComputer_standIn_applyPast => '過去のダイビングに適用';
+
+  @override
+  String get diveComputer_standIn_offerTitle => '過去のダイビングを修正しますか？';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このコンピューターの過去のダイビング$count件を修正しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => '修正';
+
+  @override
+  String get diveComputer_standIn_notNow => '今はしない';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイビングを修正しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => '修正する過去のダイビングはありません';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'アプリの設定：オフ';
 
   @override
@@ -46893,6 +46955,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_visibilityBand_poor => '悪い';
+
+  @override
+  String get enum_swellBand_none => 'なし';
+
+  @override
+  String get enum_swellBand_small => '小';
+
+  @override
+  String get enum_swellBand_medium => '中';
+
+  @override
+  String get enum_swellBand_high => '大';
 
   @override
   String visibility_range_between(String min, String max, String unit) {
@@ -57171,6 +57245,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_openSpeciesPage => '種のページ';
 
   @override
+  String get media_species_notThisOne => 'これではない';
+
+  @override
   String get media_species_cropSuggested => '候補、タグなし';
 
   @override
@@ -57180,6 +57257,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'この写真でタグ付け済み';
+
+  @override
+  String get media_species_taggedOnVideo => 'この動画でタグ付け済み';
 
   @override
   String media_species_removeTag(String name) {
@@ -59945,6 +60025,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_tank_reassignSeries => '圧力データを割り当て直す';
 
   @override
+  String get diveLog_tank_makeSidemountPair => 'サイドマウントのペアにする';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'サイドマウントのペア';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => '実際のガスのタンク';
+
+  @override
+  String get diveLog_tank_sidemountLeft => '左のタンク';
+
+  @override
+  String get diveLog_tank_sidemountApply => '適用';
+
+  @override
   String get diveLog_tank_reassignPending => '保存すると、測定値は新しいタンクに移動します。';
 
   @override
@@ -61378,6 +61473,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_visibility => '透明度';
 
   @override
+  String get query_dives_swell => 'うねりの高さ';
+
+  @override
   String get query_dives_waterTemp => '水温';
 
   @override
@@ -61718,6 +61816,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => '酸素';
+
+  @override
+  String get query_tanks_role => '役割';
 
   @override
   String get query_tanks_startPressure => '開始圧';
@@ -64633,6 +64734,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_removeDuplicateCylinders => '重複したタンクを削除';
+
+  @override
+  String get changeLog_label_sidemountStandIn => '代用ガスからサイドマウントのペアを作成';
 
   @override
   String get changeLog_label_moveMedia => '別のダイブに移動';
@@ -68548,6 +68652,237 @@ class AppLocalizationsJa extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '$maxダイブ以下で入力してください';
   }
+
+  @override
+  String get settings_offline_title => 'このデバイスでオフライン';
+
+  @override
+  String get settings_offline_rowOff => 'オフ';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '動画と写真、動画 $totalString 件中 $keptString 件';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '動画、$totalString 件中 $keptString 件を保存済み';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '写真、$totalString 件中 $keptString 件を保存済み';
+  }
+
+  @override
+  String get settings_offline_keepVideos => '動画をこのデバイスに保存';
+
+  @override
+  String get settings_offline_keepPhotos => '写真をこのデバイスに保存';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString 件中 $keptString 件を保存済み、$size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString 件すべて保存済み、$size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => '保存する項目はまだありません';
+
+  @override
+  String get settings_offline_useMobileData => 'モバイルデータ通信を使用';
+
+  @override
+  String get settings_offline_waitsForWifi => 'オフ: ダウンロードは Wi-Fi を待ちます';
+
+  @override
+  String get settings_offline_limit => 'ストレージ上限';
+
+  @override
+  String get settings_offline_limitNone => '上限なし';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return '収まる範囲で最新の写真と動画を保存します。古いものは $store から再生されます。';
+  }
+
+  @override
+  String get settings_offline_limitField => '上限 (GB)';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '1 から $maxString までの整数を入力してください';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'ストレージ上限を下げますか？';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'ストレージ上限に達しました: $date 以降のコピーを保存しています。古いものは $store から再生されます。';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 件の項目が上限全体より大きいため、$store から再生されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Wi-Fi を待機中';
+
+  @override
+  String get settings_offline_holdOffline => '接続なし';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return '一時停止中: このデバイスの空き容量 $free';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'コピーを保存するには、このデバイスで $store に接続してください';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'コピーを保存するには、このデバイスでクラウドアカウントに接続してください';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return '$name をダウンロード中、$total 中 $done';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return '$name をダウンロード中';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'ダウンロードは Submersion を開いている間に行われます。最初の大きなダウンロードでは、Wi-Fi 接続で開いたままにしてください。';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 件をダウンロードできませんでした',
+      one: '1 件をダウンロードできませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'ダウンロードできなかった項目';
+
+  @override
+  String get settings_offline_retry => '再試行';
+
+  @override
+  String get settings_offline_retryAll => 'すべて再試行';
+
+  @override
+  String get settings_offline_errorNotFound => 'クラウドのコピーにありません';
+
+  @override
+  String get settings_offline_errorHash => 'ダウンロードしたファイルが一致しませんでした';
+
+  @override
+  String get settings_offline_errorTransient => '接続できませんでした。後で再試行します。';
+
+  @override
+  String get settings_offline_remove => 'オフラインのコピーを削除';
+
+  @override
+  String get settings_offline_removeConfirmTitle => 'オフラインのコピーを削除しますか?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このデバイスからコピー $countString 件 ($size) を削除します。$store には残ります。',
+      one: 'このデバイスからコピー 1 件 ($size) を削除します。$store には残ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => '保存済みの動画を削除しますか?';
+
+  @override
+  String get settings_offline_offPhotosTitle => '保存済みの写真を削除しますか?';
+
+  @override
+  String get settings_offline_removeAction => '削除';
+
+  @override
+  String get settings_offline_theCloud => 'クラウド';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'オフラインのコピー';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';

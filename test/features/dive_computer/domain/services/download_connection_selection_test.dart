@@ -48,6 +48,21 @@ void main() {
     expect(copy.autoDownloadDisabled, isTrue);
   });
 
+  test('the sidemount stand-in setting survives the copy, for the same '
+      'reason (issue #5484)', () {
+    final standIn = _computer().copyWith(
+      sidemountStandIn: true,
+      standInRealSlot: 1,
+      standInLeftSlot: 1,
+    );
+
+    final copy = computerForDownload(standIn, [
+      _connection('ble', DiveComputerConnectionKind.ble, address: 'AA'),
+    ]);
+
+    expect(copy.standInSetting, (realSlot: 1, leftSlot: 1));
+  });
+
   final ble = _connection(
     'ble',
     DiveComputerConnectionKind.ble,

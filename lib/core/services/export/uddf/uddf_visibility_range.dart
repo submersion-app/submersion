@@ -1,6 +1,7 @@
 import 'package:xml/xml.dart';
 
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
+import 'package:submersion/core/services/export/uddf/uddf_metre_range_block.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 /// A dive's visibility range in UDDF (issue #3226).
@@ -29,49 +30,15 @@ abstract final class UddfVisibilityRange {
 
   /// Writes the block for the [dives] that have a range; writes nothing when
   /// none has.
-  static void write(XmlBuilder builder, Iterable<Dive> dives) {
-    final withData = dives.where(hasData).toList();
-    if (withData.isEmpty) return;
-    builder.element(
-      sectionName,
-      nest: () {
-        for (final dive in withData) {
-          final range = dive.visibilityRange!;
-          builder.element(
-            'dive',
-            attributes: {
-              'ref': 'dive_${dive.id}',
-              if (range.minM case final min?) 'min': min.toString(),
-              if (range.maxM case final max?) 'max': max.toString(),
-            },
-          );
-        }
-      },
-    );
-  }
+  static void write(XmlBuilder builder, Iterable<Dive> dives) =>
+      writeMetreRangeBlock(builder, sectionName, {
+        for (final dive in dives.where(hasData)) dive.id: dive.visibilityRange!,
+      });
 
   /// Reads the block: per dive ref, its range. An entry with no ref, or
   /// whose range is unreadable ([VisibilityRange.tryParse]), is skipped.
-  static Map<String, VisibilityRange> parse(XmlElement block) {
-    final byDive = <String, VisibilityRange>{};
-    for (final dive in block.findElements('dive')) {
-      final ref = dive.getAttribute('ref');
-      if (ref == null || ref.isEmpty) continue;
-      final minText = dive.getAttribute('min');
-      final maxText = dive.getAttribute('max');
-      final min = minText == null ? null : double.tryParse(minText);
-      final max = maxText == null ? null : double.tryParse(maxText);
-      // A present but unreadable end makes the whole entry unreadable,
-      // rather than an open range the diver never logged.
-      if ((minText != null && min == null) ||
-          (maxText != null && max == null)) {
-        continue;
-      }
-      final range = VisibilityRange.tryParse(min, max);
-      if (range != null) byDive[ref] = range;
-    }
-    return byDive;
-  }
+  static Map<String, VisibilityRange> parse(XmlElement block) =>
+      parseMetreRangeBlock(block);
 
   /// Puts [range] on the parsed [dive] map under the keys
   /// `UddfEntityImporter` reads. A measurement on the same dive wins, as in

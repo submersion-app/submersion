@@ -303,10 +303,14 @@ LoweredClause _number(QueryClause c, ExploreField field, UnitPrefs units) {
         // "20 psi/min" is 19.5 to 20.5. Counts stay exact, and any other
         // measured value is everything shown as the number (#4398). So is a
         // field shown finer below a threshold (visibility, #5214): "exactly
-        // 0.5 m" is 0.45 to 0.55, "exactly 2 m" 1.95 to 2.5.
+        // 0.5 m" is 0.45 to 0.55, "exactly 2 m" 1.95 to 2.5. A depth shown
+        // to a tenth (swell, #5197) is a twentieth either side: "exactly
+        // 1 m" is 0.95 to 1.05.
         final half = field.field?.finerBelow != null
             ? 0.0
             : switch (field.dimension) {
+                FieldDimension.depth when field.field?.displayDecimals == 1 =>
+                  0.05,
                 FieldDimension.depth || FieldDimension.temperature => 0.5,
                 FieldDimension.pressureRate =>
                   rateUnitSaid(c.unit, units) == PressureUnit.psi ? 0.5 : 0.05,

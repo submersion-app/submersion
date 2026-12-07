@@ -294,14 +294,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
         ),
         _gatedRow(
           BulkField.swellHeight,
-          FormRow.text(
-            label: context.l10n.diveLog_edit_label_swellHeight,
-            controller: _swellHeightController,
-            suffixText: units.depthSymbol,
-            keyboardType: TextInputType.number,
-            alwaysEditing: true,
-            inputValidator: _bulkValidator(BulkField.swellHeight),
-          ),
+          _swellInput(units, validator: _bulkValidator(BulkField.swellHeight)),
         ),
         _gatedRow(
           BulkField.surfaceConditions,

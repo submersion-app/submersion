@@ -475,6 +475,20 @@ final QueryEntity diveQueryEntity = QueryEntity(
           "AND ({r}.visibility IS NULL OR TRIM({r}.visibility) = ''))",
     ),
     _num(
+      'swell',
+      '{r}.swell_height',
+      dimension: FieldDimension.depth,
+      // Shown and typed to a tenth (issue #5197).
+      displayDecimals: 1,
+      sanity: (min: 0, max: 30),
+      // A band pick stores a range instead.
+      rangeSql: (low: '{r}.swell_min_meters', high: '{r}.swell_max_meters'),
+      emptySql:
+          '({r}.swell_height IS NULL '
+          'AND {r}.swell_min_meters IS NULL '
+          'AND {r}.swell_max_meters IS NULL)',
+    ),
+    _num(
       'rating',
       '{r}.rating',
       dimension: FieldDimension.count,

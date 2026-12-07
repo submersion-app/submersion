@@ -18,6 +18,8 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -85,6 +87,10 @@ Future<String?> onDeviceVideoPathOf(Ref ref, MediaItem item) async {
         if (await file.exists() && await file.length() > 0) return file.path;
       }
     }
+    final kept = await ref
+        .read(keptCopiesLookupProvider)
+        .find(item, thumbnail: false);
+    if (kept is FileData) return kept.file.path;
     final hash = item.contentHash;
     if (hash != null && hash.isNotEmpty) {
       final cache = (await ref.read(mediaStoreRuntimeProvider.future))?.cache;
