@@ -3017,8 +3017,6 @@
   "diveLog_detail_stat_maxDepth": "Profundidad máxima",
   "diveLog_detail_stat_runtime": "Tiempo total",
   "diveLog_detail_stat_minWaterTemp": "Temp. mín. del agua",
-  "diveLog_detail_stat_avgTempValue": "media {value}",
-  "diveLog_detail_stat_maxTempValue": "máx. {value}",
   "diveLog_detail_tagCount": "{count} {count, plural, =1{etiqueta} other{etiquetas}}",
   "diveLog_detail_tideCalculated": "Calculado a partir del modelo de mareas",
   "diveLog_detail_tooltip_addToFavorites": "Agregar a favoritos",
