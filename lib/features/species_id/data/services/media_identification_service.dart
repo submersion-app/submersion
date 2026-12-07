@@ -37,6 +37,7 @@ import 'package:submersion/features/species_id/domain/services/video_tracker.dar
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
 part 'media_identification_carry_on.dart';
+part 'media_identification_decision_writes.dart';
 part 'media_identification_fresh.dart';
 part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
@@ -238,6 +239,9 @@ class MediaIdentificationService {
 
   /// Media being settled for good: never carried on.
   final _settling = <String>{};
+
+  /// Decision changes of one item, run one at a time.
+  final _decisionWrites = _DecisionWrites();
   _Job? _running;
 
   /// Completes when the running job's work is over, whether or not its
@@ -430,8 +434,12 @@ class MediaIdentificationService {
 
   /// Records accepted and rejected decisions against the photo's current
   /// species tags. Nothing is written if another logbook opened while the
-  /// rows and tags were being read.
-  Future<void> reconcile(String mediaId) async {
+  /// rows and tags were being read. Runs after any dismissal of the same
+  /// item already under way, never beside it.
+  Future<void> reconcile(String mediaId) =>
+      _decisionWrites.run(mediaId, () => _reconcile(mediaId));
+
+  Future<void> _reconcile(String mediaId) async {
     final generation = _databaseGeneration();
     try {
       // Which animals a tag may accept follows the naming level. Only
@@ -460,7 +468,12 @@ class MediaIdentificationService {
   /// The diver dismissed these suggestions; they come back only when the
   /// diver asks for the item to be analysed again (issue #4825). Never
   /// throws, and writes nothing if another logbook opened while it read.
-  Future<void> reject(String mediaId, List<String> identificationIds) async {
+  /// Runs after any reconcile of the same item already under way, so that
+  /// one cannot write a decision over it from rows read before it.
+  Future<void> reject(String mediaId, List<String> identificationIds) =>
+      _decisionWrites.run(mediaId, () => _reject(mediaId, identificationIds));
+
+  Future<void> _reject(String mediaId, List<String> identificationIds) async {
     final ids = identificationIds.toSet();
     final now = _now().toUtc();
     final generation = _databaseGeneration();
