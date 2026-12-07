@@ -146,6 +146,8 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
 
   Future<bool> _guardedRefresh() async {
     _fetched = false;
+    // Never while the pack is being removed: it would read or write it.
+    await _removalDone();
     try {
       await _refresh();
     } on Object catch (e) {
@@ -332,17 +334,29 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   /// Downloads every file of the published pack for this device, then
   /// installs it. Resumes what an earlier attempt left.
   Future<void> download() async {
-    final manifest = _published;
+    final shown = _published;
     final engineName = ref.read(visionEngineProvider).engineName;
-    if (_busy || manifest == null || engineName == null) return;
+    if (_busy || shown == null || engineName == null) return;
     _cancelled = false;
+    state = PackDownloading(
+      received: 0,
+      total: shown.downloadBytesFor(engineName),
+    );
+    // A check under way may still be writing the installed pack's names
+    // and manifest, and a removal deleting it: both are waited out before
+    // anything here touches the pack, and with this download showing a
+    // check leaves the state alone.
+    await _removalDone();
+    await _refreshing;
+    // The check waited for may have read a newer pack: that one is the
+    // download, not the one the page showed before it.
+    final latest = _published;
+    final manifest = latest != null && latest.supportsEngine(engineName)
+        ? latest
+        : shown;
     final files = manifest.filesFor(engineName);
     final total = manifest.downloadBytesFor(engineName);
     state = PackDownloading(received: 0, total: total);
-    // A check under way may still be writing the installed pack's names
-    // and manifest: it is waited out before anything here touches the pack,
-    // and with this download showing it leaves the state alone.
-    await _refreshing;
     final store = ref.read(speciesPackStoreProvider);
     final client = ref.read(speciesPackManifestClientProvider);
     final downloader = ref.read(speciesPackDownloaderProvider);
@@ -461,13 +475,39 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   void cancel() => _cancelled = true;
 
   Future<void> remove() async {
+    // Never beside a download or install, whose files it would delete.
+    if (_busy) return;
+    if (_removing case final removal?) return removal;
     // A check under way could download the names back into the pack this
-    // removes, so it is waited out first.
+    // removes, so it is waited out first; checks and downloads asked for
+    // meanwhile wait for the removal.
     await _refreshing;
+    final removal = _removing = _removePack();
+    try {
+      await removal;
+    } finally {
+      _removing = null;
+    }
+    await _refreshAfterChange();
+  }
+
+  /// The removal under way, which checks and downloads wait out.
+  Future<void>? _removing;
+
+  Future<void> _removePack() async {
     final store = ref.read(speciesPackStoreProvider);
     await ref.read(mediaIdentificationServiceProvider).changePack(store.remove);
     ref.invalidate(installedSpeciesPackProvider);
-    await _refreshAfterChange();
+  }
+
+  /// Waits for a removal under way, whether or not it succeeds: the caller
+  /// then reads the pack as the removal left it.
+  Future<void> _removalDone() async {
+    try {
+      await _removing;
+    } on Object {
+      // The removal's own caller sees its failure.
+    }
   }
 
   Future<bool> _hasPartial(String packVersion) async {

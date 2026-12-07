@@ -136,8 +136,12 @@ class _Store extends SpeciesPackStore {
     );
   }
 
+  /// Holds a removal until completed.
+  Completer<void>? removeGate;
+
   @override
   Future<void> remove() async {
+    await removeGate?.future;
     removals++;
     heldAtRemoval.add(changing());
     current = null;
@@ -793,6 +797,63 @@ void main() {
       downloader.gate = null;
       await download;
       expect(state(), isA<PackInstalled>());
+    });
+
+    // Review of #5448: a download waits for a check under way and takes
+    // the manifest it fetched, not the one the page showed before.
+    test('a download takes the manifest of the check it waited for', () async {
+      await controller().refresh();
+      client.manifest = _manifest(version: '2026.12.1');
+      client.gate = Completer<void>();
+      final check = controller().refresh();
+      await pumpEventQueue();
+
+      final download = controller().download();
+      await pumpEventQueue();
+      client.gate!.complete();
+      client.gate = null;
+      await Future.wait([check, download]);
+
+      expect(store.current!.manifest.packVersion, '2026.12.1');
+      expect((state() as PackInstalled).version, '2026.12.1');
+    });
+
+    // Review of #5448: a remove never runs beside a download or install.
+    test('removing during a download does nothing', () async {
+      await controller().refresh();
+      downloader.gate = Completer<void>();
+      final download = controller().download();
+      await pumpEventQueue();
+
+      await controller().remove();
+      expect(store.removals, 0);
+
+      downloader.gate!.complete();
+      downloader.gate = null;
+      await download;
+      expect(state(), isA<PackInstalled>());
+    });
+
+    // Review of #5448: a check waits for a removal under way, so it never
+    // reads or writes the pack while it is deleted.
+    test('a check asked for during a removal waits for it', () async {
+      await controller().refresh();
+      await controller().download();
+      var fetches = 0;
+      client.onFetch = () => fetches++;
+      store.removeGate = Completer<void>();
+      final removed = controller().remove();
+      await pumpEventQueue();
+
+      final check = controller().refresh();
+      await pumpEventQueue();
+      expect(fetches, 0);
+
+      store.removeGate!.complete();
+      store.removeGate = null;
+      await Future.wait([removed, check]);
+      expect(store.removals, 1);
+      expect(state(), isA<PackNotInstalled>());
     });
 
     test('a check asked for during another waits for it', () async {
