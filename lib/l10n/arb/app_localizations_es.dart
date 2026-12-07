@@ -71986,5 +71986,5 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
-      'Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que sus botellas quedaron como las informó el ordenador de buceo. Abre las botellas de una inmersión y usa Aplicar configuración.';
+      'Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que ninguna configuración preparó sus botellas. Abre las botellas de una inmersión y usa Aplicar configuración.';
 }

@@ -71918,5 +71918,5 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
-      'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso os cilindros ficaram como o computador de mergulho os indicou. Abra os cilindros de um mergulho e use Aplicar configuração.';
+      'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração.';
 }

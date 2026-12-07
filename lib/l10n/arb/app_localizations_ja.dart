@@ -68971,5 +68971,5 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
-      '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、タンクはダイブコンピューターの記録どおりのままです。ダイビングのタンクを開いて「構成を適用」を使ってください。';
+      '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。';
 }

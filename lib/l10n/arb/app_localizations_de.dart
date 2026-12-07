@@ -71803,5 +71803,5 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
-      'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher blieben ihre Flaschen so, wie der Tauchcomputer sie gemeldet hat. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
+      'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
 }

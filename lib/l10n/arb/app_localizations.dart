@@ -111765,7 +111765,7 @@ abstract class AppLocalizations {
   /// Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name
   ///
   /// In en, this message translates to:
-  /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so their cylinders were left as the dive computer reported them. Open a dive\'s cylinders and use Apply configuration.'**
+  /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
 }
 

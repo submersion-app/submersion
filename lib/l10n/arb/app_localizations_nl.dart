@@ -71521,5 +71521,5 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
-      'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus hun flessen bleven zoals de duikcomputer ze meldde. Open de flessen van een duik en gebruik Configuratie toepassen.';
+      'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
 }

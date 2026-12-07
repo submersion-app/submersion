@@ -70861,5 +70861,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
-      'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so their cylinders were left as the dive computer reported them. Open a dive\'s cylinders and use Apply configuration.';
+      'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.';
 }
