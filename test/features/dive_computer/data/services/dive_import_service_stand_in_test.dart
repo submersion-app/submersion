@@ -51,6 +51,13 @@ void main() {
       ),
     ).thenAnswer((_) async => null);
     when(
+      repo.findComputerDivesContainingTime(
+        computerId: anyNamed('computerId'),
+        time: anyNamed('time'),
+        diverId: anyNamed('diverId'),
+      ),
+    ).thenAnswer((_) async => []);
+    when(
       repo.clearSourceAndProfiles(
         diveId: anyNamed('diveId'),
         computerId: anyNamed('computerId'),
@@ -211,6 +218,71 @@ void main() {
     expect(writtenTanks().map((t) => (t.o2Percent, t.role)), [
       (21.0, 'backGas'),
       (22.0, 'backGas'),
+    ]);
+  });
+
+  // Review M1: a computer that reports a transmitter only in the samples,
+  // with no start or end pressure, still reported it.
+  test('a second transmitter read only in the samples counts', () async {
+    stubComputer();
+    final dive = hudDive(t2Start: null, t2End: null);
+    await service().importDives(
+      dives: [
+        DownloadedDive(
+          fingerprint: dive.fingerprint,
+          startTime: dive.startTime,
+          durationSeconds: dive.durationSeconds,
+          maxDepth: dive.maxDepth,
+          diveMode: dive.diveMode,
+          profile: const [
+            ProfileSample(timeSeconds: 0, depth: 0, tankPressures: [200, 200]),
+            ProfileSample(
+              timeSeconds: 60,
+              depth: 20,
+              tankPressures: [195, 200],
+            ),
+          ],
+          events: const [],
+          tanks: dive.tanks,
+        ),
+      ],
+      computer: computerWith(),
+    );
+
+    expect(writtenTanks().map((t) => (t.o2Percent, t.role)), [
+      (21.0, 'sidemountLeft'),
+      (21.0, 'sidemountRight'),
+    ]);
+  });
+
+  // Review I1: a third gas configured on the computer but never read does
+  // not stop the pair, whatever the unused-gas switch says.
+  test('an unused third gas does not block the pair', () async {
+    stubComputer();
+    final dive = hudDive();
+    await service().importDives(
+      dives: [
+        DownloadedDive(
+          fingerprint: dive.fingerprint,
+          startTime: dive.startTime,
+          durationSeconds: dive.durationSeconds,
+          maxDepth: dive.maxDepth,
+          diveMode: dive.diveMode,
+          profile: const [],
+          events: const [],
+          tanks: [
+            ...dive.tanks,
+            const DownloadedTank(index: 2, o2Percent: 50.0, role: 'deco'),
+          ],
+        ),
+      ],
+      computer: computerWith(),
+    );
+
+    expect(writtenTanks().map((t) => (t.o2Percent, t.role)), [
+      (21.0, 'sidemountLeft'),
+      (21.0, 'sidemountRight'),
+      (50.0, 'deco'),
     ]);
   });
 

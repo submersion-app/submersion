@@ -1329,6 +1329,7 @@ class ReparseService {
       ),
       await _standInSettingOf(computerId),
       mode: DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode)),
+      sampled: _sampledTankIndices(parsed),
     );
 
     // Which existing row takes each parsed tank index (see

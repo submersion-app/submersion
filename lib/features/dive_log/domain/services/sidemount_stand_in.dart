@@ -34,9 +34,10 @@ bool mixesAreClose(double o2a, double hea, double o2b, double heb) =>
 /// The sidemount pair a computer with no sidemount mode logged as two gases
 /// (issue #5484), or null when the dive does not qualify.
 ///
-/// A dive qualifies when it is open circuit and its breathing cylinders are
-/// exactly slots 0 and 1, both with transmitter readings, with close mixes
-/// ([mixesAreClose]). Then the cylinder not on [StandInSetting.realSlot]
+/// A dive qualifies when it is open circuit and the breathing cylinders the
+/// computer read a transmitter for are exactly slots 0 and 1, with close
+/// mixes ([mixesAreClose]). A gas the computer lists with no readings is not
+/// a cylinder it reported: it neither blocks the pair nor joins it. Then the cylinder not on [StandInSetting.realSlot]
 /// takes the real one's mix, the one on [StandInSetting.leftSlot] becomes
 /// Sidemount Left and the other Sidemount Right. The result lists slot 0,
 /// then slot 1.
@@ -46,16 +47,15 @@ List<StandInChange>? sidemountStandInChanges(
   required DiveMode mode,
 }) {
   if (mode != DiveMode.oc) return null;
-  final breathing = [
+  final reported = [
     for (final c in cylinders)
-      if (c.breathing) c,
+      if (c.breathing && c.hasReadings) c,
   ];
-  if (breathing.length != 2) return null;
-  final bySlot = {for (final c in breathing) c.slot: c};
+  if (reported.length != 2) return null;
+  final bySlot = {for (final c in reported) c.slot: c};
   final first = bySlot[0];
   final second = bySlot[1];
   if (first == null || second == null) return null;
-  if (!first.hasReadings || !second.hasReadings) return null;
   if (!mixesAreClose(first.o2, first.he, second.o2, second.he)) return null;
 
   final real = setting.realSlot == 1 ? second : first;

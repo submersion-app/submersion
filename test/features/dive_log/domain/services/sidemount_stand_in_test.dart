@@ -73,6 +73,13 @@ void main() {
       expect(changes([cyl(0, 21), cyl(1, 22), cyl(2, 50)]), isNull);
     });
 
+    // Review I1: a gas the computer lists but no transmitter read is not a
+    // cylinder it reported, so it neither blocks the pair nor joins it.
+    test('a configured gas with no readings does not block the pair', () {
+      final c = changes([cyl(0, 21), cyl(1, 22), cyl(2, 50, readings: false)]);
+      expect(c?.map((x) => x.slot), [0, 1]);
+    });
+
     test('a third cylinder that is not breathed is left out', () {
       expect(
         changes([cyl(0, 21), cyl(1, 22), cyl(2, 0, breathing: false)]),

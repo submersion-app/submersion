@@ -419,13 +419,6 @@ class DiveImportService {
     }
   }
 
-  /// The preset to fill downloaded cylinders with.
-  ///
-  /// [importDives] resolves it once for the whole batch. The wizard's
-  /// per-dive entry points ([importSingleDiveAsNew], [resolveConflict])
-  /// resolve it per call: one small preset lookup beside a profile write of
-  /// thousands of samples, and deliberately not cached across calls so a
-  /// toggle flipped in Settings applies to the next download.
   /// The sidemount stand-in setting of the computer [computerId] (issue
   /// #5484), read at import time so a setting saved a moment ago applies to
   /// the next download, or null when it is off, the computer is unknown or
@@ -443,6 +436,13 @@ class DiveImportService {
     }
   }
 
+  /// The preset to fill downloaded cylinders with.
+  ///
+  /// [importDives] resolves it once for the whole batch. The wizard's
+  /// per-dive entry points ([importSingleDiveAsNew], [resolveConflict])
+  /// resolve it per call: one small preset lookup beside a profile write of
+  /// thousands of samples, and deliberately not cached across calls so a
+  /// toggle flipped in Settings applies to the next download.
   Future<TankPresetEntity?> _loadDefaultTankPreset(String? diverId) async {
     final loader = _defaultTankPresetForImports;
     if (loader == null) return null;
@@ -926,6 +926,7 @@ class DiveImportService {
       preset,
       await _loadStandInSetting(computerId),
       mode: dive.diveMode,
+      sampled: sampledTankIndicesOf(dive),
     );
 
     // Convert events to EventData
@@ -1124,7 +1125,12 @@ class DiveImportService {
     // download adds arrives as a sidemount pair's, and the switches link by
     // slot where the pair shares its gas (issue #5484).
     final standIn = await _loadStandInSetting(computerId);
-    tanks = applySidemountStandIn(tanks, standIn, mode: dive.diveMode);
+    tanks = applySidemountStandIn(
+      tanks,
+      standIn,
+      mode: dive.diveMode,
+      sampled: sampledTankIndicesOf(dive),
+    );
 
     // Re-import using the existing dive's start time so that importProfile
     // matches it back to the same dive row.
