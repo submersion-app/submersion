@@ -20,9 +20,10 @@ Submersion export carrying two distinct sites under one name round-trips.
 
 Fix: `foldImportSites` takes the same-name radius as a parameter. A UDDF file
 whose `<generator>` names another app folds same-name entries that sit on the
-same spot (within 1 m), or where one side has no position and the two state
-no different place (the existing rule). Files written by Submersion, and files
-with no generator, keep `foldSameName: false`.
+same spot (within 1 m). It passes `foldSameNameWithoutPosition: false`, so a
+same-name entry with no position never folds there (see the decisions below).
+Files written by Submersion, and files with no generator, keep
+`foldSameName: false`.
 
 ## 3. Cylinders under owner equipment (#5438)
 
