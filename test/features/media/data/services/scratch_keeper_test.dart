@@ -272,6 +272,106 @@ void main() {
     expect(session.isKept(a), isTrue);
   });
 
+  group('a library pick the dive already links (#5400)', () {
+    /// A keeper that links [a] to library asset 'asset-42', as a pick
+    /// the photo library holds is linked.
+    ScratchKeeper galleryKeeper({
+      Future<Set<String>> Function(String diveId)? galleryIdsOnDive,
+    }) => ScratchKeeper(
+      session: session,
+      media: MediaRepository(),
+      identifications: MediaIdentificationRepository(),
+      embeddings: IdentificationEmbeddingRepository(),
+      crops: realCrops,
+      species: SpeciesRepository(),
+      tagging: SpeciesTaggingService(
+        tags: MediaSpeciesRepository(),
+        media: MediaRepository(),
+        species: SpeciesRepository(),
+      ),
+      galleryIdsOnDive: galleryIdsOnDive,
+      linkFile: (item) async => item.copyWith(
+        sourceType: MediaSourceType.platformGallery,
+        platformAssetId: 'asset-42',
+        localPath: null,
+      ),
+    );
+
+    setUp(() async {
+      await insertTestSite('s1', 'Blue Hole');
+      await insertTestDive(id: 'd1', at: DateTime(2026, 11, 1), siteId: 's1');
+      await insertTestDive(id: 'd2', at: DateTime(2026, 11, 2), siteId: 's1');
+    });
+
+    test('is refused, leaving the one row it has', () async {
+      final first = await galleryKeeper().keep(
+        [a],
+        const DiveAttachTarget('d1'),
+        {},
+      );
+      expect(first.keptIds.keys, [a]);
+
+      final again = await galleryKeeper().keep(
+        [b],
+        const DiveAttachTarget('d1'),
+        {},
+      );
+
+      expect(again.keptIds, isEmpty);
+      expect(again.failures[b], isA<ScratchAlreadyLinked>());
+      expect(await count('media'), 1);
+      expect(session.isKept(b), isFalse);
+    });
+
+    test('two of one asset in one keep make one row', () async {
+      var reads = 0;
+      final keeper = galleryKeeper(
+        galleryIdsOnDive: (_) async {
+          reads++;
+          return const {};
+        },
+      );
+
+      final result = await keeper.keep(
+        [a, b],
+        const DiveAttachTarget('d1'),
+        {},
+      );
+
+      expect(result.keptIds.keys, [a]);
+      expect(result.failures[b], isA<ScratchAlreadyLinked>());
+      expect(await count('media'), 1);
+      // The dive's links are read once for the whole keep.
+      expect(reads, 1);
+    });
+
+    test('a failed read of the dive\'s links keeps every file', () async {
+      // Not knowing what the dive links only lets a duplicate through, as
+      // in the Files tab: it never stops the keep.
+      final keeper = galleryKeeper(
+        galleryIdsOnDive: (_) async => throw StateError('database busy'),
+      );
+
+      final result = await keeper.keep([a], const DiveAttachTarget('d1'), {});
+
+      expect(result.keptIds.keys, [a]);
+      expect(result.failures, isEmpty);
+    });
+
+    test('is kept on another dive', () async {
+      await galleryKeeper().keep([a], const DiveAttachTarget('d1'), {});
+
+      final other = await galleryKeeper().keep(
+        [b],
+        const DiveAttachTarget('d2'),
+        {},
+      );
+
+      expect(other.keptIds.keys, [b]);
+      expect(await count('media'), 2);
+    });
+  });
+
   test('a file gone from disk fails alone', () async {
     gone.add(a);
 
