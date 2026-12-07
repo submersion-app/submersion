@@ -26,6 +26,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
@@ -80,6 +82,7 @@ void main() {
     List<GasSwitch> switches = const [],
     Map<String, List<TankPressurePoint>> pressures = const {},
     List<CylinderConfig> configs = const [],
+    List<Transmitter> transmitters = const [],
     MissedSwitches? detected,
   }) async {
     tester.view.physicalSize = const Size(900, 3600);
@@ -107,6 +110,8 @@ void main() {
           ),
           tankPressuresProvider(dive.id).overrideWith((ref) async => pressures),
           cylinderConfigsProvider.overrideWith((ref) async => configs),
+          // Loaded on first read, as when nothing has shown the registry yet.
+          transmittersProvider.overrideWith((ref) async => transmitters),
           if (detected != null)
             detectedGasSwitchesProvider(
               dive.id,
@@ -320,6 +325,74 @@ void main() {
 
       expect([for (final t in s.working.tanks) t.id], contains('arrived'));
       expect(s.working.tanks.first.volume, 15);
+    });
+
+    // Issue #5323: each cylinder claims the tank its transmitter reported,
+    // even when nothing has loaded the registry before the apply.
+    testWidgets('a cylinder naming a transmitter claims the tank it reported', (
+      tester,
+    ) async {
+      Transmitter key(String id, String serial, String item) => Transmitter(
+        id: id,
+        transmitterSerial: serial,
+        transmitterEquipmentId: item,
+        label: id,
+        createdAt: t0,
+        updatedAt: t0,
+      );
+      CylinderConfigItem side(String id, TankRole role, String item, int at) =>
+          CylinderConfigItem(
+            id: id,
+            configId: 'sm',
+            sortOrder: at,
+            tankRole: role,
+            transmitterEquipmentId: item,
+            createdAt: t0,
+            updatedAt: t0,
+          );
+      final sidemount = CylinderConfig(
+        id: 'sm',
+        name: 'Sidemount',
+        items: [
+          side('l', TankRole.sidemountLeft, 'swift', 0),
+          side('r', TankRole.sidemountRight, 'gps', 1),
+        ],
+        createdAt: t0,
+        updatedAt: t0,
+      );
+      final dive = oc.copyWith(
+        tanks: const [
+          DiveTank(id: 'gps-tank', volume: 11, transmitterSerial: '111111'),
+          DiveTank(
+            id: 'swift-tank',
+            volume: 11,
+            transmitterSerial: '222222',
+            order: 1,
+          ),
+        ],
+      );
+      final c = await pumpEditor(
+        tester,
+        dive,
+        configs: [sidemount],
+        transmitters: [
+          key('k1', '111111', 'gps'),
+          key('k2', '222222', 'swift'),
+        ],
+      );
+
+      await tester.tap(find.byTooltip(l.cylinderConfigs_applyAction));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sidemount').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.cylinderConfigs_overwriteConfirm));
+      await tester.pumpAndSettle();
+
+      final roles = {for (final t in c.session!.working.tanks) t.id: t.role};
+      expect(roles, {
+        'gps-tank': TankRole.sidemountRight,
+        'swift-tank': TankRole.sidemountLeft,
+      });
     });
   });
 

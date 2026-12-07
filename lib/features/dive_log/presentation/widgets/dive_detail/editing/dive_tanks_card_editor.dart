@@ -141,6 +141,28 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
     ]);
   }
 
+  /// The canonical serials of each transmitter [config]'s cylinders name,
+  /// or none when they name none or the registry cannot be read.
+  Future<Map<String, Set<String>>> _transmitterSerials(
+    CylinderConfig config,
+  ) async {
+    if (config.items.every((i) => i.transmitterEquipmentId == null)) {
+      return const {};
+    }
+    try {
+      return Transmitter.serialsByItem(
+        await ref.read(transmittersProvider.future),
+      );
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Reading the transmitters failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const {};
+    }
+  }
+
   /// A saved configuration merged into the cylinders, as the form does
   /// (`_applyCylinderConfig`): what it would overwrite is asked first.
   Future<void> _applyConfig(CylinderConfig config) async {
@@ -148,12 +170,11 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
     final l10n = context.l10n;
     final units = ref.read(unitFormatterProvider);
     const adapter = DiveTankConfigAdapter();
-    final tanks = _session.valueOf(diveTanksField);
     // Each cylinder that names a transmitter claims the tank it reported
-    // (issue #5323).
-    final transmitterSerials = Transmitter.serialsByItem(
-      ref.read(transmittersProvider).value ?? const <Transmitter>[],
-    );
+    // (issue #5323). Awaited: nothing may have loaded the registry yet.
+    final transmitterSerials = await _transmitterSerials(config);
+    if (!mounted || _session.isDisposed || _session.isFrozen) return;
+    final tanks = _session.valueOf(diveTanksField);
     var result = adapter.apply(
       tanks: tanks,
       items: config.items,
