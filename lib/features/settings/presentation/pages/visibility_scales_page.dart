@@ -22,9 +22,20 @@ class VisibilityScalesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final settings = ref.watch(settingsProvider);
-    final units = UnitFormatter(settings);
-    final scales = settings.visibilityScales;
+    final units = ref.watch(unitFormatterProvider);
+    // Only what the rows show, so an unrelated settings edit does not
+    // rebuild the page.
+    final shown = ref.watch(
+      settingsProvider.select(
+        (s) => (
+          scales: s.visibilityScales,
+          salt: _appliedPreset(s, WaterType.salt),
+          fresh: _appliedPreset(s, WaterType.fresh),
+          brackish: _appliedPreset(s, WaterType.brackish),
+        ),
+      ),
+    );
+    final scales = shown.scales;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings_visibilityScales_title)),
       body: ListView(
@@ -46,20 +57,11 @@ class VisibilityScalesPage extends ConsumerWidget {
           for (final water in WaterType.values)
             Builder(
               builder: (context) {
-                // A custom fresh or brackish scale whose thresholds are
-                // missing or out of order applies the salt scale, so it
-                // reads as Same as salt, the scale that applies.
-                final stored = visibilityPresetFor(settings, water);
-                final preset =
-                    water != WaterType.salt &&
-                        stored == VisibilityScalePreset.custom &&
-                        retainedCustomVisibilityScale(
-                              settings,
-                              waterType: water,
-                            ) ==
-                            null
-                    ? null
-                    : stored;
+                final preset = switch (water) {
+                  WaterType.salt => shown.salt,
+                  WaterType.fresh => shown.fresh,
+                  WaterType.brackish => shown.brackish,
+                };
                 final scale = scales.forWaterType(water);
                 return SettingsValueTile(
                   key: ValueKey('visibility_scale_${water.name}'),
@@ -80,7 +82,7 @@ class VisibilityScalesPage extends ConsumerWidget {
                   onTap: () => showVisibilityScalePicker(
                     context,
                     ref,
-                    settings,
+                    ref.read(settingsProvider),
                     waterType: water,
                   ),
                 );
@@ -90,6 +92,18 @@ class VisibilityScalesPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// [water]'s preset as applied. A custom fresh or brackish scale whose
+/// thresholds are missing or out of order applies the salt scale, so it
+/// reads as Same as salt (null), the scale that applies.
+VisibilityScalePreset? _appliedPreset(AppSettings settings, WaterType water) {
+  final stored = visibilityPresetFor(settings, water);
+  final broken =
+      water != WaterType.salt &&
+      stored == VisibilityScalePreset.custom &&
+      retainedCustomVisibilityScale(settings, waterType: water) == null;
+  return broken ? null : stored;
 }
 
 /// The four bands as two lines, Excellent and Good over Moderate and Poor,
