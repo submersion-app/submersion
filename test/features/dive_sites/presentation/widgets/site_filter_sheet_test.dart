@@ -195,6 +195,7 @@ void main() {
     Future<ProviderContainer> classificationContainer({
       SiteFilterState filter = const SiteFilterState(),
       bool withSiteTag = true,
+      bool withSiteTypes = true,
     }) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -207,20 +208,22 @@ void main() {
           siteFilterProvider.overrideWith((ref) => filter),
           siteTypesProvider.overrideWith(
             (ref) async => [
-              SiteTypeEntity(
-                id: 'wreck',
-                name: 'Wreck',
-                isBuiltIn: true,
-                createdAt: now,
-                updatedAt: now,
-              ),
-              SiteTypeEntity(
-                id: 'lake',
-                name: 'Lake',
-                isBuiltIn: true,
-                createdAt: now,
-                updatedAt: now,
-              ),
+              if (withSiteTypes)
+                SiteTypeEntity(
+                  id: 'wreck',
+                  name: 'Wreck',
+                  isBuiltIn: true,
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              if (withSiteTypes)
+                SiteTypeEntity(
+                  id: 'lake',
+                  name: 'Lake',
+                  isBuiltIn: true,
+                  createdAt: now,
+                  updatedAt: now,
+                ),
             ],
           ),
           tagsProvider.overrideWith(
@@ -360,6 +363,25 @@ void main() {
               .selected,
           isFalse,
         );
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).siteTypeIds, isEmpty);
+      });
+
+      testWidgets('a held type keeps the row with no types listed', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          withSiteTypes: false,
+          filter: const SiteFilterState(siteTypeIds: {'gone'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, typeAll), isFalse);
+        await tester.tap(find.byKey(typeAll));
+        await tester.pumpAndSettle();
         await apply(tester);
 
         expect(container.read(siteFilterProvider).siteTypeIds, isEmpty);

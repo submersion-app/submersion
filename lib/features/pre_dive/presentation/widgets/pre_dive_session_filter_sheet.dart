@@ -141,7 +141,10 @@ class _PreDiveSessionFilterSheetState
                     controller: scrollController,
                     padding: const EdgeInsets.all(16),
                     children: [
-                      if (templateNames.isNotEmpty) ...[
+                      // A held checklist with no sessions left still needs
+                      // the row, so All can clear it.
+                      if (templateNames.isNotEmpty ||
+                          _templateNames.isNotEmpty) ...[
                         _SectionLabel(l10n.preDive_sessions_filterChecklist),
                         Wrap(
                           spacing: 8,

@@ -183,6 +183,19 @@ void main() {
     expect(_allSelected(tester, kRefineEquipmentAllChipKey), isTrue);
   });
 
+  testWidgets('a held item with no gear left keeps the row and its All chip', (
+    tester,
+  ) async {
+    final h = await pump(
+      tester,
+      initial: const DiveFilterState(equipmentIds: ['gone']),
+    );
+    expect(_allSelected(tester, kRefineEquipmentAllChipKey), isFalse);
+    await tester.tap(find.byKey(kRefineEquipmentAllChipKey));
+    await tester.pump();
+    expect(h.draft.equipmentIds, isEmpty);
+  });
+
   // Review Focus 3 (the sheet's #1064 rules).
   test('a deleted computer resolves to all computers on apply', () {
     const d = DiveFilterState(computerId: 'gone');

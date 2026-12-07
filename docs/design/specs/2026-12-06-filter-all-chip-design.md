@@ -43,7 +43,7 @@ every list in the filters.
    the rows differ too much (avatars, synthetic chips, keyed state); a large
    refactor that makes rows harder to change.
 3. **Inline `FilterChip` per row.** No new widget, but the label and select
-   logic copied fifteen times and free to drift.
+   logic copied sixteen times and free to drift.
 
 The user chose approach 1.
 

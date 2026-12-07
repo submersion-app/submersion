@@ -641,7 +641,9 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
   /// until the types load, and leaves its own trailing gap.
   Widget _buildSiteTypeSection() {
     final types = ref.watch(siteTypesProvider).value ?? const [];
-    if (types.isEmpty) return const SizedBox.shrink();
+    // A held type that has since gone still needs the row, so All can clear
+    // it.
+    if (types.isEmpty && _siteTypeIds.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(

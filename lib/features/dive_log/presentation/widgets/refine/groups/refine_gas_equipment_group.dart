@@ -295,7 +295,9 @@ class _RefineGasEquipmentGroupState
                     if (!item.isWanted || d.equipmentIds.contains(item.id))
                       item,
                 ];
-                return items.isEmpty
+                // A held item that has since gone still needs the row, so
+                // All can clear it.
+                return items.isEmpty && d.equipmentIds.isEmpty
                     ? Text(
                         l10n.diveLog_equipmentPicker_noEquipment,
                         style: const TextStyle(fontStyle: FontStyle.italic),

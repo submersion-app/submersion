@@ -16,6 +16,7 @@ const _statusAll = ValueKey('pre_dive_filter_status_all');
 Future<ProviderContainer> _open(
   WidgetTester tester, {
   PreDiveSessionFilter filter = const PreDiveSessionFilter(),
+  List<String> names = const ['Boat', 'Shore'],
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1;
@@ -24,7 +25,7 @@ Future<ProviderContainer> _open(
   final container = ProviderContainer(
     overrides: [
       ...base.cast(),
-      preDiveSessionTemplateNamesProvider.overrideWithValue(['Boat', 'Shore']),
+      preDiveSessionTemplateNamesProvider.overrideWithValue(names),
     ],
   );
   addTearDown(container.dispose);
@@ -108,6 +109,31 @@ void main() {
       final applied = container.read(preDiveSessionFilterProvider);
       expect(applied.statuses, isEmpty);
       expect(applied.templateNames, {'Boat'});
+    });
+
+    testWidgets('a held checklist with no sessions left keeps its row', (
+      tester,
+    ) async {
+      final container = await _open(
+        tester,
+        filter: const PreDiveSessionFilter(templateNames: {'Boat'}),
+        names: const [],
+      );
+      expect(_allSelected(tester, _checklistAll), isFalse);
+      await tester.tap(find.byKey(_checklistAll));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      final applied = container.read(preDiveSessionFilterProvider);
+      expect(applied.templateNames, isEmpty);
+    });
+
+    testWidgets('no sessions and nothing held hides the checklist row', (
+      tester,
+    ) async {
+      await _open(tester, names: const []);
+      expect(find.byKey(_checklistAll), findsNothing);
     });
   });
 }
