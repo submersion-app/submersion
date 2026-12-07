@@ -156,7 +156,26 @@ void main() {
       );
       final plan = await container.read(videoPlaybackProvider(linked).future);
       expect((plan as FilePlayback).path, '/store.mp4');
-      expect(released, [scoped]);
+      // Held by the read that has not answered, and let go once it does.
+      expect(released, isEmpty);
+    });
+
+    test('a bookmark that never resolves plays as before', () async {
+      final container = containerWith([
+        videoBookmarksApplyProvider.overrideWithValue(true),
+        videoFileLeaseProvider.overrideWithValue(
+          ({String? path, String? bookmarkRef}) =>
+              Completer<VideoFileLease?>().future,
+        ),
+        bookmarkedVideoProbeTimeoutProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
+        resolvedFilePathProvider(
+          linked,
+        ).overrideWith((ref) async => '/store.mp4'),
+      ]);
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      expect((plan as FilePlayback).path, '/store.mp4');
     });
 
     test('a probe access that will not release still plays', () async {

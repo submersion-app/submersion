@@ -113,10 +113,12 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
 /// sandboxed macOS build may stat a linked file by its path after a relaunch
 /// but not open it, and an iOS row keeps no path at all. The file is opened
 /// here only to prove it reads; the player takes its own access to it for
-/// as long as it plays. Null when there is no bookmark, or its file does
-/// not open within [bookmarkedVideoProbeTimeoutProvider]'s time (a share that dropped
-/// can leave an open waiting for good), so the row plays from wherever it
-/// did before.
+/// as long as it plays.
+///
+/// Null when there is no bookmark, or its file does not open, so the row
+/// plays from wherever it did before. Resolving the bookmark and reading its
+/// first byte share one time limit: either can wait on a share that dropped.
+/// Access taken for a probe that ran out of time is let go once it answers.
 Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
   final bookmark = item.bookmarkRef;
   if (bookmark == null ||
@@ -124,28 +126,37 @@ Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
       !ref.watch(videoBookmarksApplyProvider)) {
     return null;
   }
-  final lease = await ref.read(videoFileLeaseProvider)(bookmarkRef: bookmark);
-  if (lease == null) return null;
+  final leaser = ref.read(videoFileLeaseProvider);
+  final probe = ref.read(bookmarkedVideoProbeProvider);
+  Future<String?> openedPath() async {
+    final lease = await leaser(bookmarkRef: bookmark);
+    if (lease == null) return null;
+    try {
+      await probe(lease.path);
+      return lease.path;
+    } on FileSystemException {
+      return null;
+    } finally {
+      try {
+        await lease.release();
+      } on Object catch (e, stackTrace) {
+        // The file read: a failed release must not cost the diver the video.
+        _log.warning(
+          'A bookmarked video\'s probe access could not be released',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
+    }
+  }
+
   try {
-    await ref
-        .read(bookmarkedVideoProbeProvider)(lease.path)
-        .timeout(ref.read(bookmarkedVideoProbeTimeoutProvider));
-    return FilePlayback(lease.path, bookmarkRef: bookmark);
-  } on FileSystemException {
-    return null;
+    final path = await openedPath().timeout(
+      ref.read(bookmarkedVideoProbeTimeoutProvider),
+    );
+    return path == null ? null : FilePlayback(path, bookmarkRef: bookmark);
   } on TimeoutException {
     _log.warning('A bookmarked video did not open in time: ${item.id}');
     return null;
-  } finally {
-    try {
-      await lease.release();
-    } on Object catch (e, stackTrace) {
-      // The file read: a failed release must not cost the diver the video.
-      _log.warning(
-        'A bookmarked video\'s probe access could not be released',
-        error: e,
-        stackTrace: stackTrace,
-      );
-    }
   }
 }
