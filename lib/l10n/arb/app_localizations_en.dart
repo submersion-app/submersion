@@ -6551,6 +6551,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_gauges_noInsurance => 'No insurance on file';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Medical valid to $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Medical expires $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Medical expired';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Medical clearance on file';
+
+  @override
   String get dashboard_gauges_noFlyClear => 'No-fly 0:00';
 
   @override
@@ -29736,6 +29752,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Insurer';
 
   @override
+  String get documents_field_issuerMedical => 'Doctor';
+
+  @override
   String get documents_field_referenceNumber => 'Number';
 
   @override
@@ -30028,6 +30047,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Documents';
+
+  @override
+  String get settings_homeChips_medical => 'Medical clearance';
 
   @override
   String notifications_document_expiresSoon_title(String title) {

@@ -6508,6 +6508,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_gauges_noInsurance => 'אין ביטוח רשום';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'אישור רפואי בתוקף עד $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'האישור הרפואי פג ב-$date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'תוקף האישור הרפואי פג';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'אישור רפואי שמור';
+
+  @override
   String get dashboard_gauges_noFlyClear => 'איסור טיסה 0:00';
 
   @override
@@ -29480,6 +29496,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documents_field_issuerInsurance => 'חברת הביטוח';
 
   @override
+  String get documents_field_issuerMedical => 'רופא';
+
+  @override
   String get documents_field_referenceNumber => 'מספר';
 
   @override
@@ -29771,6 +29790,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'מסמכים';
+
+  @override
+  String get settings_homeChips_medical => 'אישור רפואי';
 
   @override
   String notifications_document_expiresSoon_title(String title) {

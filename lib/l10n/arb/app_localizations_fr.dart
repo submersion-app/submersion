@@ -6663,6 +6663,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_gauges_noInsurance => 'Aucune assurance enregistrée';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Certificat médical valide jusqu\'au $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Certificat médical expire le $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Certificat médical expiré';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Certificat médical enregistré';
+
+  @override
   String get dashboard_gauges_noFlyClear => 'Délai avant vol 0:00';
 
   @override
@@ -30295,6 +30311,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Assureur';
 
   @override
+  String get documents_field_issuerMedical => 'Médecin';
+
+  @override
   String get documents_field_referenceNumber => 'Numéro';
 
   @override
@@ -30590,6 +30609,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Documents';
+
+  @override
+  String get settings_homeChips_medical => 'Certificat médical';
 
   @override
   String notifications_document_expiresSoon_title(String title) {

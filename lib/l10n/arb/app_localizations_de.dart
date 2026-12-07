@@ -6650,6 +6650,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_gauges_noInsurance => 'Keine Versicherung hinterlegt';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Tauchtauglichkeit gültig bis $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Tauchtauglichkeit läuft am $date ab';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Tauchtauglichkeit abgelaufen';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Tauchtauglichkeit hinterlegt';
+
+  @override
   String get dashboard_gauges_noFlyClear => 'Flugverbot 0:00';
 
   @override
@@ -30168,6 +30184,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Versicherer';
 
   @override
+  String get documents_field_issuerMedical => 'Arzt';
+
+  @override
   String get documents_field_referenceNumber => 'Nummer';
 
   @override
@@ -30465,6 +30484,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Dokumente';
+
+  @override
+  String get settings_homeChips_medical => 'Tauchtauglichkeit';
 
   @override
   String notifications_document_expiresSoon_title(String title) {

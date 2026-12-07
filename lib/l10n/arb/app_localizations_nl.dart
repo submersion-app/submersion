@@ -6614,6 +6614,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_gauges_noInsurance => 'Geen verzekering geregistreerd';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Medische keuring geldig tot $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Medische keuring verloopt $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Medische keuring verlopen';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Medische keuring vastgelegd';
+
+  @override
   String get dashboard_gauges_noFlyClear => 'Vliegverbod 0:00';
 
   @override
@@ -30045,6 +30061,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documents_field_issuerInsurance => 'Verzekeraar';
 
   @override
+  String get documents_field_issuerMedical => 'Arts';
+
+  @override
   String get documents_field_referenceNumber => 'Nummer';
 
   @override
@@ -30340,6 +30359,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Documenten';
+
+  @override
+  String get settings_homeChips_medical => 'Medische keuring';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
