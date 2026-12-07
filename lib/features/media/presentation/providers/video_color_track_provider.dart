@@ -161,10 +161,28 @@ Future<void> _releaseLate(Future<VideoFileLease?> leasing) async {
   }
 }
 
+/// How long [videoFileAccessProvider] waits on a bookmark before it reads
+/// the plain path instead (issue #5492). The frame extraction gate runs one
+/// read at a time across the app and bounds only the read itself, so a
+/// resolve waiting on a share that dropped would hold every clip behind it.
+final videoFileLeaseTimeoutProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 30),
+);
+
 final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
   final lease = ref.watch(videoFileLeaseProvider);
+  final timeout = ref.watch(videoFileLeaseTimeoutProvider);
   return <T>({path, bookmarkRef, required read}) async {
-    final held = await lease(path: path, bookmarkRef: bookmarkRef);
+    VideoFileLease? held;
+    try {
+      held = await leaseWithin(
+        lease(path: path, bookmarkRef: bookmarkRef),
+        timeout,
+      );
+    } on TimeoutException {
+      _log.warning('A video file\'s bookmark did not resolve in time');
+      held = path == null ? null : VideoFileLease(path);
+    }
     if (held == null) return null;
     try {
       return await read(held.path);

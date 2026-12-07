@@ -201,8 +201,12 @@ Future<VideoPlayback> _plainFilePlayback(Ref ref, MediaItem item) async {
   final path = await ref.watch(resolvedFilePathProvider(item).future);
   if (path == null || path != item.localPath) return _fileOrNone(path);
   final left = ref.read(videoFileProbeTimeoutProvider) - elapsed.elapsed;
-  if (await _reads(ref, path, left) ?? false) return FilePlayback(path);
-  _log.warning('A linked video does not open here: ${item.id}');
+  final reads = await _reads(ref, path, left);
+  if (reads == true) return FilePlayback(path);
+  // A timeout is logged by _reads; false is a file the sandbox will not open.
+  if (reads == false) {
+    _log.warning('A linked video does not open here: ${item.id}');
+  }
   return _fileOrNone(await offDeviceFilePath(ref, item));
 }
 

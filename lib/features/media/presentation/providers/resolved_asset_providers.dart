@@ -150,9 +150,11 @@ final resolvedFullResolutionProvider =
 /// Resolved file path provider for video playback.
 ///
 /// Resolution order: gallery asset (when the item carries an asset id) ->
-/// the item's own localPath when that file exists -> the media store
-/// fallback (downloads the original into the content-addressed cache;
-/// design spec section 10) -> null.
+/// the item's own localPath, when its volume is mounted and the file exists
+/// within [linkedFileStatTimeoutProvider]'s limit (issue #5492) -> a network
+/// video downloaded with its source's headers -> the media store fallback
+/// (downloads the original into the content-addressed cache; design spec
+/// section 10) -> null. The last two are [offDeviceFilePath].
 ///
 /// Disposes as soon as it has answered, so the next open asks again: the
 /// answer does not stay true. A cached original can be evicted, or purged by

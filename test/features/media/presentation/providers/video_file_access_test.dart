@@ -228,4 +228,31 @@ void main() {
       expect(released, ['/scoped/dive.mp4']);
     });
   });
+
+  group('a bookmark that never resolves (issue #5492)', () {
+    test('reads the plain path once the limit runs out', () async {
+      final c = ProviderContainer(
+        overrides: [
+          videoFileLeaseProvider.overrideWithValue(({
+            String? path,
+            String? bookmarkRef,
+          }) {
+            // The share the bookmark points at stopped answering.
+            if (bookmarkRef != null) return Completer<VideoFileLease?>().future;
+            return Future.value(path == null ? null : VideoFileLease(path));
+          }),
+          videoFileLeaseTimeoutProvider.overrideWithValue(
+            const Duration(milliseconds: 20),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      final opened = await c.read(videoFileAccessProvider)<String>(
+        path: '/cache/copy.mp4',
+        bookmarkRef: 'bm-1',
+        read: (path) async => 'read:$path',
+      );
+      expect(opened, 'read:/cache/copy.mp4');
+    });
+  });
 }
