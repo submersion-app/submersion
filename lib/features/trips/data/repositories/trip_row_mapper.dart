@@ -61,6 +61,7 @@ domain.Trip tripFromData(Map<String, Object?> data) {
     diversSharingCylinders: (data['divers_sharing_cylinders'] as int?) ?? 1,
     divesPerDayTarget: data['dives_per_day_target'] as int?,
     parentTripId: data['parent_trip_id'] as String?,
+    coverMediaId: data['cover_media_id'] as String?,
     createdAt: DateTime.fromMillisecondsSinceEpoch(data['created_at'] as int),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(data['updated_at'] as int),
   );

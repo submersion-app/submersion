@@ -13,6 +13,10 @@ import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/domain/entities/document_page.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
@@ -42,6 +46,43 @@ void main() {
   });
 
   tearDown(tearDownTestDatabase);
+
+  // The spec (issue #2023): a site that leaves the library keeps its cover.
+  test('the personal copy keeps the library site\'s cover', () async {
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'dv', diveNumber: 1).copyWith(
+        site: const DiveSite(id: 'lib', name: 'Reef Survey'),
+      ),
+    );
+    final at = DateTime.utc(2027, 3, 7);
+    final photo = (await MediaRepository().createMedia(
+      MediaItem(
+        id: '',
+        diveId: 'dv',
+        filePath: '/photos/detach-cover.jpg',
+        mediaType: MediaType.photo,
+        takenAt: at,
+        createdAt: at,
+        updatedAt: at,
+      ),
+    )).id;
+    await CoverPhotoRepository().setCover(CoverOwner.site, 'lib', photo);
+
+    final newId = await SiteDetacher().detachOrRemove(
+      siteId: 'lib',
+      ownerDiverId: 'd1',
+    );
+
+    expect((await SiteRepository().getSiteById(newId!))!.coverMediaId, photo);
+    expect(
+      (await CoverPhotoRepository().coverFor(
+        CoverOwner.site,
+        newId,
+        photo,
+      ))?.id,
+      photo,
+    );
+  });
 
   test(
     'a site with a dive survives as a personal site under a new id',

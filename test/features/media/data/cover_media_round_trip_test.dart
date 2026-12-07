@@ -135,4 +135,23 @@ void main() {
     await trips.updateTrip(read.copyWith(coverMediaId: 'm9'));
     expect(await rawCover('trips', trip.id), 'm1');
   });
+
+  test('trips read through custom queries carry their cover', () async {
+    final trips = TripRepository();
+    final at = DateTime.utc(2027, 3, 6);
+    final trip = await trips.createTrip(
+      Trip(
+        id: '',
+        name: 'Bonaire 2027',
+        startDate: at,
+        endDate: at.add(const Duration(days: 6)),
+        createdAt: at,
+        updatedAt: at,
+      ),
+    );
+    await setRawCover('trips', trip.id, 'm1');
+
+    expect((await trips.searchTrips('Bonaire')).single.coverMediaId, 'm1');
+    expect((await trips.getAllTripsWithStats()).single.trip.coverMediaId, 'm1');
+  });
 }

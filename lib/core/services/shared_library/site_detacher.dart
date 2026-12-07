@@ -77,6 +77,19 @@ class SiteDetacher {
             clearSharedLibraryId: true,
           ),
         );
+        // The cover goes with it (issue #2023): createSite writes no cover,
+        // and the photo it names follows the relink below. Written before
+        // sync reads the new row, so it reaches the diver's other devices.
+        if (site.coverMediaId != null) {
+          await _db.customUpdate(
+            'UPDATE dive_sites SET cover_media_id = ? WHERE id = ?',
+            variables: [
+              Variable.withString(site.coverMediaId!),
+              Variable.withString(newId),
+            ],
+            updates: {_db.diveSites},
+          );
+        }
       }
       // Shared documents stay as the diver's own, filed on the site until
       // the relink below moves them with the rest.
