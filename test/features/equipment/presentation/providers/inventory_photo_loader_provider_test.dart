@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show Size;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 
 final _photo = MediaItem(
   id: 'p1',
@@ -130,5 +132,39 @@ void main() {
 
     // The original, not the store's 512 px thumb.
     expect(store.asked, [(id: 'p1', thumbnail: false)]);
+  });
+
+  test('a store that never starts is waited for only so long', () async {
+    final container = ProviderContainer(
+      overrides: [
+        gearPhotoRepositoryProvider.overrideWithValue(_Photos()),
+        mediaSourceResolverRegistryProvider.overrideWithValue(
+          MediaSourceResolverRegistry({MediaSourceType.localFile: _NotHere()}),
+        ),
+        networkUrlResolverProvider.overrideWithValue(
+          NetworkUrlResolver(
+            client: MockClient((_) async => http.Response('', 404)),
+            credentials: _NoCredentials(),
+          ),
+        ),
+        // A runtime whose build keeps failing and retrying never answers.
+        mediaStoreRuntimeProvider.overrideWith(
+          (ref) => Completer<MediaStoreRuntime?>().future,
+        ),
+        mediaStoreRuntimeWaitProvider.overrideWithValue(
+          const Duration(milliseconds: 10),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final photos = await container
+        .read(inventoryPhotoLoaderProvider)
+        .load(const [
+          EquipmentItem(id: 'reg', name: 'reg', type: EquipmentType.regulator),
+        ])
+        .timeout(const Duration(seconds: 5));
+
+    expect(photos['reg']!.photos.single.isAvailable, isFalse);
   });
 }

@@ -19,6 +19,7 @@ import 'package:submersion/features/equipment/presentation/providers/gear_photo_
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_gear_ids_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -31,9 +32,12 @@ final inventoryPhotoLoaderProvider = Provider<InventoryPhotoLoader>((ref) {
   final network = ref.watch(networkUrlResolverProvider);
   // Taken now, not read from [ref] at download time: a rebuild mid-export
   // disposes this ref, and the loader already handed out must keep working.
-  // A store that fails to start is no store.
+  // A store that fails to start is no store, and so is one still starting
+  // after the app's usual wait: a build that keeps failing is retried and
+  // never answers, which would hold the export forever.
   final runtime = ref
       .watch(mediaStoreRuntimeProvider.future)
+      .timeout(ref.watch(mediaStoreRuntimeWaitProvider))
       .then<MediaStoreRuntime?>((r) => r, onError: (Object _) => null);
   return InventoryPhotoLoader(
     identificationPhotos: photos.identificationPhotos,
