@@ -56,6 +56,27 @@ class TransmitterConfiguration {
   /// Whether a dive logged in [mode] can be this configuration's.
   bool fits(DiveMode mode) =>
       rebreather == (mode == DiveMode.ccr || mode == DiveMode.scr);
+
+  /// [placed]'s key with the setup of the cylinder it sits on here, for the
+  /// fills that read an entry (a file import's, issue #4388): the cylinder's
+  /// role, label and size, and no gear link or preset, as a download takes
+  /// them. Null when no cylinder here names [placed]'s transmitter.
+  Transmitter? setupFor(Transmitter placed) {
+    final cylinder = cylinderByTransmitter[placed.transmitterEquipmentId];
+    if (cylinder == null) return null;
+    return placed.copyWith(
+      label: cylinder.label?.trim() ?? '',
+      role: cylinder.tankRole,
+      volumeL: cylinder.volumeL,
+      clearVolumeL: cylinder.volumeL == null,
+      workingPressureBar: cylinder.workingPressureBar,
+      clearWorkingPressureBar: cylinder.workingPressureBar == null,
+      material: cylinder.tankMaterial,
+      clearMaterial: cylinder.tankMaterial == null,
+      clearPresetName: true,
+      clearEquipmentId: true,
+    );
+  }
 }
 
 /// The diver's transmitter registry, indexed for the two lookups an import

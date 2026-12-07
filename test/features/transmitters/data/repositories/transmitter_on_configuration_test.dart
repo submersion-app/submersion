@@ -2,7 +2,8 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/database/database.dart' show DiveTanksCompanion;
+import 'package:submersion/core/database/database.dart'
+    show DiveTank, DiveTanksCompanion;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_config_repository.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
@@ -66,18 +67,31 @@ void main() {
     ),
   );
 
-  Future<void> placeOnConfiguration() async {
-    final id = await configs.createConfig(diverId: 'diver-1', name: 'Doubles');
+  Future<void> placeOnConfiguration({
+    String diverId = 'diver-1',
+    String? label,
+    double? volumeL,
+  }) async {
+    final id = await configs.createConfig(diverId: diverId, name: 'Doubles');
     await configs.saveItems(id, [
       CylinderConfigItem(
         id: '',
         configId: id,
+        label: label,
         tankRole: TankRole.twinSet,
+        volumeL: volumeL,
         transmitterEquipmentId: 'gps',
         createdAt: t0,
         updatedAt: t0,
       ),
     ]);
+  }
+
+  Future<DiveTank> tank1() {
+    final db = DatabaseService.instance.database;
+    return (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('tank-1'))).getSingle();
   }
 
   setUp(() async {
@@ -112,11 +126,11 @@ void main() {
   });
 
   test('an item reads as on a configuration before it has a key', () async {
-    expect(await repo.isOnConfiguration('gps'), isFalse);
+    expect(await repo.isOnConfiguration('gps', diverId: 'diver-1'), isFalse);
 
     await placeOnConfiguration();
 
-    expect(await repo.isOnConfiguration('gps'), isTrue);
+    expect(await repo.isOnConfiguration('gps', diverId: 'diver-1'), isTrue);
   });
 
   test('a key a newer version wrote, with a role and material this one does '
@@ -145,7 +159,48 @@ void main() {
 
       expect((await repo.previewApplyToExistingDives(key)).tanksUpdated, 0);
       expect((await repo.applyToExistingDives(key)).tanksUpdated, 0);
-      expect((await repo.applyToDives(['d1'])).tanksUpdated, 0);
+    },
+  );
+
+  test('a file import sets a placed transmitter up from the one '
+      'configuration its dive fits, not from the key', () async {
+    await createKey(volumeL: 24);
+    await placeOnConfiguration(label: 'Doubles', volumeL: 12);
+
+    expect((await repo.applyToDives(['d1'])).tanksUpdated, 1);
+
+    final tank = await tank1();
+    expect(tank.tankRole, TankRole.twinSet.name);
+    expect(tank.tankName, 'Doubles');
+    expect(tank.volume, 12);
+  });
+
+  test('a file import gives a rebreather dive no open-circuit '
+      'configuration', () async {
+    await createKey(volumeL: 24);
+    await placeOnConfiguration(volumeL: 12);
+    await DatabaseService.instance.database.customStatement(
+      "UPDATE dives SET dive_mode = 'ccr' WHERE id = 'd1'",
+    );
+
+    expect((await repo.applyToDives(['d1'])).tanksUpdated, 0);
+    expect((await tank1()).tankRole, TankRole.backGas.name);
+  });
+
+  test(
+    'another diver\'s configuration does not place this diver\'s key',
+    () async {
+      await DatabaseService.instance.database.customStatement(
+        "INSERT INTO divers (id, name, created_at, updated_at) "
+        "VALUES ('diver-2', 'B', 1, 1)",
+      );
+      final key = await createKey(volumeL: 24);
+      await placeOnConfiguration(diverId: 'diver-2');
+
+      expect((await repo.getById('k1'))!.onConfiguration, isFalse);
+      expect(await repo.isOnConfiguration('gps', diverId: 'diver-1'), isFalse);
+      expect(await repo.isOnConfiguration('gps', diverId: 'diver-2'), isTrue);
+      expect((await repo.previewApplyToExistingDives(key)).tanksUpdated, 1);
     },
   );
 

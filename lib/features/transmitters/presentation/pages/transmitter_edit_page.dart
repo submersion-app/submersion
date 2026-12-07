@@ -140,10 +140,16 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
     try {
       item = await ref.read(equipmentItemProvider(widget.equipmentId).future);
       keys = await repo.getForEquipment(widget.equipmentId);
-      onConfiguration = await repo.isOnConfiguration(widget.equipmentId);
       editing = widget.transmitterId == null
           ? null
           : await repo.getById(widget.transmitterId!);
+      // The key's own diver's configurations, as its downloads read them.
+      onConfiguration = await repo.isOnConfiguration(
+        widget.equipmentId,
+        diverId:
+            editing?.diverId ??
+            await ref.read(validatedCurrentDiverIdProvider.future),
+      );
     } catch (e, stackTrace) {
       _log.warning('Loading the key failed', error: e, stackTrace: stackTrace);
       if (mounted) _leaveUnopened(context.l10n.recordEdit_loadFailed);

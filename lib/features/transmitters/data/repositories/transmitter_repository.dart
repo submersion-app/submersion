@@ -67,7 +67,7 @@ class TransmitterRepository {
       query.where((t) => t.diverId.equals(diverId));
     }
     final rows = await query.get();
-    final placed = await _placedIds();
+    final placed = await _placedByDiver();
     return [
       for (final r in sortedByText(rows, (r) => r.label)) _map(r, placed),
     ];
@@ -85,7 +85,7 @@ class TransmitterRepository {
                 (t) => OrderingTerm.asc(t.id),
               ]))
             .get();
-    final placed = await _placedIds();
+    final placed = await _placedByDiver();
     return [for (final r in rows) _map(r, placed)];
   }
 
@@ -123,7 +123,7 @@ class TransmitterRepository {
     final row = await (_db.select(
       _db.transmitters,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
-    return row == null ? null : _map(row, await _placedIds());
+    return row == null ? null : _map(row, await _placedByDiver());
   }
 
   /// The most recently logged [TankRole] among [diverId]'s own dives that
@@ -491,8 +491,8 @@ class TransmitterRepository {
     final matchers = <String?, TransmitterMatcher>{};
     for (final diverId in {for (final t in serialTanks) t.diverId}) {
       // A transmitter on a configuration's cylinder has no one setup to
-      // fill (issue #5323), so the configurations come along to leave it
-      // out.
+      // fill (issue #5323): the configurations come along so its tanks take
+      // the one configuration their dive fits instead.
       final matcher = TransmitterMatcher.fromEntries(
         await _entriesOfDiver(diverId),
         configurations: await CylinderConfigRepository().getAllConfigs(
@@ -512,8 +512,20 @@ class TransmitterRepository {
           index: 0,
         ),
     };
-    final tankIds = entryByTank.keys.toList();
+    // A transmitter on a configuration's cylinder takes the one
+    // configuration its dive fits, as on a download (issue #5323).
+    final placedByTank = <String, Transmitter>{
+      for (final t in serialTanks)
+        t.tankId: ?matchers[t.diverId]?.placed(
+          serial: t.serial,
+          computerId: null,
+          index: 0,
+        ),
+    };
+    final diverOfTank = {for (final t in serialTanks) t.tankId: t.diverId};
+    final tankIds = [...entryByTank.keys, ...placedByTank.keys];
     final pairs = <(DiveTank, Transmitter)>[];
+    final placedRowsByDive = <String, List<DiveTank>>{};
     for (var i = 0; i < tankIds.length; i += 500) {
       final chunk = tankIds.sublist(i, (i + 500).clamp(0, tankIds.length));
       final rows =
@@ -525,10 +537,48 @@ class TransmitterRepository {
                 ]))
               .get();
       for (final row in rows) {
-        pairs.add((row, entryByTank[row.id]!));
+        if (entryByTank[row.id] case final entry?) {
+          pairs.add((row, entry));
+        } else {
+          placedRowsByDive.putIfAbsent(row.diveId, () => []).add(row);
+        }
+      }
+    }
+    final modes = await _diveModes(placedRowsByDive.keys);
+    for (final MapEntry(key: diveId, value: rows) in placedRowsByDive.entries) {
+      final matcher = matchers[diverOfTank[rows.first.id]]!;
+      final configuration = matcher.configurationFor({
+        for (final row in rows) ?placedByTank[row.id]!.transmitterEquipmentId,
+      }, modes[diveId] ?? DiveMode.oc);
+      if (configuration == null) continue;
+      for (final row in rows) {
+        if (configuration.setupFor(placedByTank[row.id]!) case final setup?) {
+          pairs.add((row, setup));
+        }
       }
     }
     return _fill(pairs);
+  }
+
+  /// The dive mode of each of [diveIds], chunked under SQLite's variable
+  /// limit.
+  Future<Map<String, DiveMode>> _diveModes(Iterable<String> diveIds) async {
+    final ids = diveIds.toList();
+    final modes = <String, DiveMode>{};
+    for (var i = 0; i < ids.length; i += 500) {
+      final chunk = ids.sublist(i, (i + 500).clamp(0, ids.length));
+      final rows =
+          await (_db.selectOnly(_db.dives)
+                ..addColumns([_db.dives.id, _db.dives.diveMode])
+                ..where(_db.dives.id.isIn(chunk)))
+              .get();
+      for (final row in rows) {
+        modes[row.read(_db.dives.id)!] = DiveMode.fromCode(
+          row.read(_db.dives.diveMode) ?? DiveMode.oc.code,
+        );
+      }
+    }
+    return modes;
   }
 
   /// [diverId]'s own registry rows; for a dive with no diver, the rows that
@@ -538,28 +588,41 @@ class TransmitterRepository {
     final rows = await (_db.select(
       _db.transmitters,
     )..where((t) => t.diverId.isNull())).get();
-    final placed = await _placedIds();
+    final placed = await _placedByDiver();
     return [for (final r in rows) _map(r, placed)];
   }
 
-  /// Whether a configuration's cylinder names Transmitter item
-  /// [equipmentId] (issue #5323), so its keys are set up from the
-  /// configurations, including one that has no key yet.
-  Future<bool> isOnConfiguration(String equipmentId) async =>
-      (await _placedIds()).contains(equipmentId);
+  /// Whether a cylinder of one of [diverId]'s configurations names
+  /// Transmitter item [equipmentId] (issue #5323), so that diver's keys are
+  /// set up from the configurations, including one that has no key yet.
+  /// Another diver's configuration, on an item shared with them, does not
+  /// count: downloads read only the diver's own.
+  Future<bool> isOnConfiguration(
+    String equipmentId, {
+    required String? diverId,
+  }) async => (await _placedByDiver())[diverId]?.contains(equipmentId) ?? false;
 
-  /// The Transmitter gear items a configuration's cylinder names (issue
-  /// #5323).
-  Future<Set<String>> _placedIds() async {
+  /// The Transmitter gear items each diver's configurations name (issue
+  /// #5323), keyed by the configuration's diver: a download's matcher loads
+  /// only the diver's own configurations, so a key is placed only by those.
+  Future<Map<String?, Set<String>>> _placedByDiver() async {
     final rows = await _db
         .customSelect(
-          'SELECT DISTINCT transmitter_equipment_id AS id '
-          'FROM cylinder_config_items '
-          'WHERE transmitter_equipment_id IS NOT NULL',
-          readsFrom: {_db.cylinderConfigItems},
+          'SELECT DISTINCT c.diver_id AS diver_id, '
+          'i.transmitter_equipment_id AS id '
+          'FROM cylinder_config_items i '
+          'JOIN cylinder_configs c ON c.id = i.config_id '
+          'WHERE i.transmitter_equipment_id IS NOT NULL',
+          readsFrom: {_db.cylinderConfigItems, _db.cylinderConfigs},
         )
         .get();
-    return {for (final row in rows) row.read<String>('id')};
+    final placed = <String?, Set<String>>{};
+    for (final row in rows) {
+      placed
+          .putIfAbsent(row.read<String?>('diver_id'), () => <String>{})
+          .add(row.read<String>('id'));
+    }
+    return placed;
   }
 
   static const ApplyToExistingResult _nothingFilled = (
@@ -623,7 +686,8 @@ class TransmitterRepository {
   ) async {
     // A transmitter on a configuration's cylinder moves between cylinders
     // (issue #5323): it has no one setup to write onto every dive.
-    if ((await _placedIds()).contains(t.transmitterEquipmentId)) {
+    final placed = (await _placedByDiver())[t.diverId] ?? const <String>{};
+    if (placed.contains(t.transmitterEquipmentId)) {
       return const [];
     }
     final keyed = await _tanksForEntry(t);
@@ -772,32 +836,35 @@ class TransmitterRepository {
     updatedAt: Value(now),
   );
 
-  Transmitter _map(TransmitterRow r, [Set<String> placed = const {}]) =>
-      Transmitter(
-        id: r.id,
-        diverId: r.diverId,
-        transmitterSerial: r.transmitterSerial,
-        diveComputerId: r.diveComputerId,
-        channelIndex: r.channelIndex,
-        label: r.label,
-        role: TankRole.values.firstWhere(
-          (e) => e.name == r.tankRole,
-          orElse: () => TankRole.backGas,
-        ),
-        volumeL: r.volumeL,
-        workingPressureBar: r.workingPressureBar,
-        material: r.tankMaterial == null
-            ? null
-            : TankMaterial.values.firstWhere(
-                (e) => e.name == r.tankMaterial,
-                orElse: () => TankMaterial.aluminum,
-              ),
-        presetName: r.presetName,
-        equipmentId: r.equipmentId,
-        transmitterEquipmentId: r.transmitterEquipmentId,
-        isConfigured: r.isConfigured,
-        onConfiguration: placed.contains(r.transmitterEquipmentId),
-        createdAt: DateTime.fromMillisecondsSinceEpoch(r.createdAt),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(r.updatedAt),
-      );
+  Transmitter _map(
+    TransmitterRow r, [
+    Map<String?, Set<String>> placed = const {},
+  ]) => Transmitter(
+    id: r.id,
+    diverId: r.diverId,
+    transmitterSerial: r.transmitterSerial,
+    diveComputerId: r.diveComputerId,
+    channelIndex: r.channelIndex,
+    label: r.label,
+    role: TankRole.values.firstWhere(
+      (e) => e.name == r.tankRole,
+      orElse: () => TankRole.backGas,
+    ),
+    volumeL: r.volumeL,
+    workingPressureBar: r.workingPressureBar,
+    material: r.tankMaterial == null
+        ? null
+        : TankMaterial.values.firstWhere(
+            (e) => e.name == r.tankMaterial,
+            orElse: () => TankMaterial.aluminum,
+          ),
+    presetName: r.presetName,
+    equipmentId: r.equipmentId,
+    transmitterEquipmentId: r.transmitterEquipmentId,
+    isConfigured: r.isConfigured,
+    onConfiguration:
+        placed[r.diverId]?.contains(r.transmitterEquipmentId) ?? false,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(r.createdAt),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(r.updatedAt),
+  );
 }
