@@ -21,6 +21,7 @@ Future<String?> showCoverChooserSheet(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
+  useSafeArea: true,
   builder: (_) =>
       CoverChooserSheet(owner: owner, ownerId: ownerId, currentId: currentId),
 );
