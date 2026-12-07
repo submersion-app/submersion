@@ -348,4 +348,93 @@ void main() {
       throwsA(isA<SqliteException>()),
     );
   });
+
+  group('exposure protection recorded on the dive (issue #5144)', () {
+    Future<void> logged(
+      String id,
+      int day,
+      ExposureProtection? protection, [
+      List<EquipmentItem> items = const [],
+    ]) => diveRepo.createDive(
+      domain.Dive(
+        id: id,
+        dateTime: DateTime(2026, 2, day),
+        exposureProtection: protection,
+        gear: looseGear(items),
+      ),
+    );
+
+    test('counts a dive with no suit item under what it records', () async {
+      await logged('none', 1, ExposureProtection.none);
+      await logged('shorty', 2, ExposureProtection.shorty);
+      await logged('wet', 3, ExposureProtection.wetsuit);
+      await logged('semi', 4, ExposureProtection.semiDry);
+      await logged('dry', 5, ExposureProtection.drysuit);
+      await logged('dry2', 6, ExposureProtection.drysuit);
+      await logged('unrecorded', 7, null);
+
+      expect(await stats.getDivesBySuitType(), [
+        (type: const SuitType.none(), count: 1),
+        (type: const SuitType.wetsuit(style: 'shorty'), count: 1),
+        (type: const SuitType.wetsuit(style: 'semi_dry'), count: 1),
+        (type: const SuitType.wetsuit(), count: 1),
+        (type: const SuitType.drysuit(), count: 2),
+      ]);
+    });
+
+    test('a suit in the gear wins over the recorded protection', () async {
+      final full5 = await wetsuit('f5', mm: 5, style: 'full');
+      await logged('d1', 1, ExposureProtection.drysuit, [full5]);
+      // Gear that is not a suit leaves the recorded protection in charge.
+      final fins = await gear('fins', EquipmentType.fins);
+      await logged('d2', 2, ExposureProtection.drysuit, [fins]);
+
+      expect(await stats.getDivesBySuitType(), [
+        (type: const SuitType.wetsuit(mm: 5, style: 'full'), count: 1),
+        (type: const SuitType.drysuit(), count: 1),
+      ]);
+    });
+
+    test('a recorded protection joins the gear suits of its type', () async {
+      final bareDry = await gear('dry', EquipmentType.drysuit);
+      await dive('g1', 1, [bareDry]);
+      await logged('l1', 2, ExposureProtection.drysuit);
+
+      expect(await stats.getDivesBySuitType(), [
+        (type: const SuitType.drysuit(), count: 2),
+      ]);
+      expect(
+        await stats.getSuitTypeDiveIds(type: const SuitType.drysuit()),
+        unorderedEquals(['g1', 'l1']),
+      );
+    });
+
+    test('each bar opens the dives it counts', () async {
+      await logged('none', 1, ExposureProtection.none);
+      await logged('shorty', 2, ExposureProtection.shorty);
+      await logged('wet', 3, ExposureProtection.wetsuit);
+
+      for (final bar in await stats.getDivesBySuitType()) {
+        expect(
+          await stats.getSuitTypeDiveIds(type: bar.type),
+          hasLength(bar.count),
+          reason: bar.type.key,
+        );
+      }
+      expect(await stats.getSuitTypeDiveIds(type: const SuitType.none()), [
+        'none',
+      ]);
+      expect(await stats.getSuitTypeDiveIds(type: const SuitType.wetsuit()), [
+        'wet',
+      ]);
+      // Another diver's log has none of them.
+      expect(
+        await stats.getSuitTypeDiveIds(
+          type: const SuitType.none(),
+          diverId: 'someone-else',
+        ),
+        isEmpty,
+      );
+    });
+  });
 }

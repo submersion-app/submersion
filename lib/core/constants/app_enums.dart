@@ -153,6 +153,21 @@ enum CurrentStrength {
   const CurrentStrength(this.displayName);
 }
 
+/// The exposure protection worn on a dive, recorded on the dive itself
+/// (issue #5144) so a rented or borrowed suit counts without a gear item.
+/// Stored by [name]; the gear on the dive, when it has a suit, still says
+/// what the suit was.
+enum ExposureProtection {
+  none('None'),
+  shorty('Shorty'),
+  wetsuit('Wetsuit'),
+  semiDry('Semi-dry'),
+  drysuit('Drysuit');
+
+  final String displayName;
+  const ExposureProtection(this.displayName);
+}
+
 /// Water type
 enum WaterType {
   salt('Salt Water'),

@@ -646,5 +646,10 @@ extension RungsFromV340 on AppDatabase {
       await clearTransmitterLabelTankNames(this, ownRowsOnly: true);
     }
     if (from < 430) await reportProgress();
+
+    // v431: dives.exposure_protection (issue #5144). Column only, no
+    // backfill; re-asserted in beforeOpen. The floor does not move.
+    if (from < 431) await _assertDiveExposureProtectionColumn();
+    if (from < 431) await reportProgress();
   }
 }

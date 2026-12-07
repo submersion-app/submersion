@@ -6,18 +6,66 @@ String _gasTypeSql(String dive) =>
     "CASE ${diveGasClassSql(dive)} WHEN 'air' THEN 'Air' "
     "WHEN 'nitrox' THEN 'Nitrox' WHEN 'trimix' THEN 'Trimix' END";
 
-/// A dive's exposure suits with their curated thickness (`ea`) and style
-/// (`es`), for the Suit Type chart and the Focus "Suit" factor (#4490). Both
-/// attribute joins are LEFT JOINs limited to wetsuits, so a suit missing
-/// either still reaches a bucket and a drysuit reads neither. Read the style
-/// as `TRIM(es.value_text)`, so a padded value from a sync or an import
-/// lands in the same bucket as the catalog key.
+/// A dive's exposure suits as `su` (`is_none`, `is_drysuit`, `mm`, `style`),
+/// for the Suit Type chart (#4490): each suit in its gear with the curated
+/// thickness and style, else the exposure protection recorded on the dive
+/// itself (issue #5144). The gear's attribute joins are LEFT JOINs limited
+/// to wetsuits, so a suit missing either still reaches a bucket and a
+/// drysuit reads neither. The style is read as `TRIM(es.value_text)`, so a
+/// padded value from a sync or an import lands in the same bucket as the
+/// catalog key.
 const _suitJoinsSql =
     '''
-  JOIN dive_equipment de ON de.dive_id = d.id
-  JOIN equipment e ON e.id = de.equipment_id
-    AND e.type IN ('wetsuit', 'drysuit')
-  $_suitAttributeJoinsSql
+  JOIN (
+    SELECT de.dive_id AS dive_id,
+      0 AS is_none,
+      e.type = 'drysuit' AS is_drysuit,
+      ea.value_num AS mm,
+      TRIM(es.value_text) AS style
+    FROM dive_equipment de
+    JOIN equipment e ON e.id = de.equipment_id
+      AND e.type IN ('wetsuit', 'drysuit')
+    $_suitAttributeJoinsSql
+    UNION ALL
+    SELECT ld.id,
+      ld.exposure_protection = 'none',
+      ld.exposure_protection = 'drysuit',
+      NULL,
+      $_loggedSuitStyleSql
+    FROM dives ld
+    WHERE ld.exposure_protection IN $_loggedProtectionsSql
+      AND NOT EXISTS (
+        SELECT 1 FROM dive_equipment lde
+        JOIN equipment le ON le.id = lde.equipment_id
+          AND le.type IN ('wetsuit', 'drysuit')
+        WHERE lde.dive_id = ld.id)
+  ) su ON su.dive_id = d.id
+''';
+
+/// The [ExposureProtection] names a dive's recorded protection is read from.
+const _loggedProtectionsSql =
+    "('none', 'shorty', 'wetsuit', 'semiDry', 'drysuit')";
+
+/// The `suit_style` key a recorded protection of `ld` stands for: a shorty
+/// and a semi-dry are wetsuit styles; a plain wetsuit records none.
+const _loggedSuitStyleSql = '''
+  CASE ld.exposure_protection
+    WHEN 'shorty' THEN 'shorty'
+    WHEN 'semiDry' THEN 'semi_dry'
+  END
+''';
+
+/// The [SuitType.key] of the exposure protection recorded on dive `d`, or
+/// null when none is: what the Focus "Suit" factor falls back to for a dive
+/// with no suit in its gear (issue #5144).
+const _loggedSuitKeySql = '''
+  CASE d.exposure_protection
+    WHEN 'none' THEN 'none'
+    WHEN 'drysuit' THEN 'drysuit'
+    WHEN 'wetsuit' THEN 'wetsuit::'
+    WHEN 'shorty' THEN 'wetsuit::shorty'
+    WHEN 'semiDry' THEN 'wetsuit::semi_dry'
+  END
 ''';
 
 const _suitAttributeJoinsSql = '''
@@ -182,12 +230,20 @@ mixin InsightsChartDives {
       '''
       SELECT DISTINCT d.id AS id FROM dives d
       $_suitJoinsSql
-      WHERE (e.type = 'drysuit') = ?
-        AND ea.value_num IS ?
-        AND TRIM(es.value_text) IS ?
+      WHERE su.is_none = ?
+        AND su.is_drysuit = ?
+        AND su.mm IS ?
+        AND su.style IS ?
         ${_diverClause(diverId)} ${df.clause}
       ''',
-      [type.isDrysuit ? 1 : 0, type.mm, type.style, ?diverId, ...df.params],
+      [
+        type.isNone ? 1 : 0,
+        type.isDrysuit ? 1 : 0,
+        type.mm,
+        type.style,
+        ?diverId,
+        ...df.params,
+      ],
     );
   }
 

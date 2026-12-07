@@ -8360,6 +8360,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'قوة التيار';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'الحماية الحرارية';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'حاسوب الغوص';
 
   @override
@@ -8803,6 +8806,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعدات التي استخدمتها، لعدد غطساتها وسجل صيانتها. الأسطوانة المدرجة هنا لا تضيف بيانات غاز؛ أضفها أيضًا ضمن الأسطوانات.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'ما ارتديته. لبدلة ليست ضمن معداتك، مثل بدلة مستأجرة؛ تستخدم إحصاءات البدلات أولاً بدلة من معداتك.';
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'خطأ في تحميل أنواع الغوص: $error';
   }
@@ -8914,6 +8921,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'قوة التيار';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'الحماية الحرارية';
 
   @override
   String get diveLog_edit_label_diveTypes => 'أنواع الغوص';
@@ -15476,6 +15486,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'قوي';
+
+  @override
+  String get enum_exposureProtection_none => 'بدون';
+
+  @override
+  String get enum_exposureProtection_shorty => 'شورتي';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'بدلة غوص';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'بدلة شبه جافة';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'بدلة جافة';
 
   @override
   String get enum_diveMode_ccr => 'جهاز إعادة تنفس دائرة مغلقة';
@@ -46872,6 +46897,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_suitType_style_semiDry => 'شبه جافة';
+
+  @override
+  String get insights_suitType_none => 'بدون بدلة';
 
   @override
   String get diveLog_filter_sectionSuitThickness => 'سماكة البدلة (مم)';

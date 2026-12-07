@@ -7886,6 +7886,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => '流れの強さ';
 
   @override
+  String get diveLog_detail_label_exposureProtection => '保温スーツ';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'ダイブコンピューター';
 
   @override
@@ -8313,6 +8316,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '使用した器材です。ダイブ本数とメンテナンス履歴に使われます。ここに載せたタンクはガスのデータを追加しないため、「タンク」にも追加してください。';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      '着用したスーツ。レンタルなど、器材に登録していないスーツに使います。スーツの統計では器材に登録したスーツが優先されます。';
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'ダイブの種類の読み込み中にエラーが発生しました：$error';
   }
@@ -8417,6 +8424,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => '流れの強さ';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => '保温スーツ';
 
   @override
   String get diveLog_edit_label_diveTypes => 'ダイブの種類';
@@ -14636,6 +14646,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => '強い';
+
+  @override
+  String get enum_exposureProtection_none => 'なし';
+
+  @override
+  String get enum_exposureProtection_shorty => 'ショーティ';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'ウェットスーツ';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'セミドライ';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'ドライスーツ';
 
   @override
   String get enum_diveMode_ccr => '閉鎖式リブリーザー（CCR）';
@@ -44223,6 +44248,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_suitType_style_semiDry => 'セミドライ';
+
+  @override
+  String get insights_suitType_none => 'スーツなし';
 
   @override
   String get diveLog_filter_sectionSuitThickness => 'スーツの厚さ（mm）';

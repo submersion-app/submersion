@@ -8200,6 +8200,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Intensità corrente';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Protezione termica';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Computer subacqueo';
 
   @override
@@ -8641,6 +8644,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'attrezzatura usata, per il conteggio delle immersioni e lo storico della manutenzione. Una bombola elencata qui non fornisce dati sul gas; aggiungila anche in Bombole.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Cosa indossavi. Per una muta che non è nella tua attrezzatura, come una a noleggio; le statistiche sulle mute usano prima una muta della tua attrezzatura.';
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Errore nel caricamento dei tipi di immersione: $error';
   }
@@ -8748,6 +8755,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'Intensità corrente';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'Protezione termica';
 
   @override
   String get diveLog_edit_label_diveTypes => 'Tipi di immersione';
@@ -15199,6 +15209,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Forte';
+
+  @override
+  String get enum_exposureProtection_none => 'Nessuna';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Muta';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semistagna';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Muta stagna';
 
   @override
   String get enum_diveMode_ccr => 'Rebreather a circuito chiuso';
@@ -46217,6 +46242,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_suitType_style_semiDry => 'semistagna';
+
+  @override
+  String get insights_suitType_none => 'Senza muta';
 
   @override
   String get diveLog_filter_sectionSuitThickness => 'Spessore della muta (mm)';

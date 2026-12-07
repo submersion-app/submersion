@@ -57,7 +57,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
             AND ${breathingTankSql('t')}
             ORDER BY t.tank_order LIMIT 1) AS first_tank_volume,
           ${recordedWeightKgSql('d')} AS weight_amount,
-          (SELECT CASE
+          COALESCE((SELECT CASE
               WHEN e.type = 'drysuit' THEN 'drysuit'
               ELSE 'wetsuit:' || COALESCE(ea.value_num, '') || ':'
                 || COALESCE(TRIM(es.value_text), '')
@@ -72,7 +72,9 @@ extension InsightsRepositoryFocus on InsightsRepository {
             ORDER BY e.type = 'drysuit' DESC,
               ea.value_num IS NULL, ea.value_num DESC,
               es.value_text IS NULL, TRIM(es.value_text)
-            LIMIT 1) AS suit_key,
+            LIMIT 1),
+            -- No suit in the gear: the protection recorded on the dive.
+            $_loggedSuitKeySql) AS suit_key,
           EXISTS (SELECT 1 FROM dive_buddies db
             WHERE db.dive_id = d.id AND ${buddyLinkCountsSql('db')})
             AS has_linked_buddy,

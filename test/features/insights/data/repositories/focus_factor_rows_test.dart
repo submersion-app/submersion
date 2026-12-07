@@ -250,6 +250,56 @@ void main() {
     expect(byId['styleOnly']!.suitKey, 'wetsuit::semi_dry');
   });
 
+  test(
+    'a dive with no suit in its gear takes its recorded protection (#5144)',
+    () async {
+      final equipment = EquipmentRepository();
+      final dives = DiveRepository();
+      final dry = await equipment.createEquipment(
+        const EquipmentItem(
+          id: 'dry',
+          name: 'Dry',
+          type: EquipmentType.drysuit,
+        ),
+      );
+      Future<void> dive(
+        String id,
+        int day,
+        ExposureProtection? protection, [
+        List<EquipmentItem> gear = const [],
+      ]) => dives.createDive(
+        domain.Dive(
+          id: id,
+          dateTime: DateTime(2025, 4, day),
+          exposureProtection: protection,
+          gear: looseGear(gear),
+        ),
+      );
+      await dive('none', 1, ExposureProtection.none);
+      await dive('shorty', 2, ExposureProtection.shorty);
+      await dive('wetsuit', 3, ExposureProtection.wetsuit);
+      await dive('semiDry', 4, ExposureProtection.semiDry);
+      await dive('drysuit', 5, ExposureProtection.drysuit);
+      // A suit in the gear says what the suit was.
+      await dive('gearWins', 6, ExposureProtection.shorty, [dry]);
+      await dive('unrecorded', 7, null);
+
+      final byId = {
+        for (final r in await repository.getFocusFactorRows(
+          visibilityScales: const VisibilityScales.uniform(scale),
+        ))
+          r.diveId: r,
+      };
+      expect(byId['none']!.suitKey, 'none');
+      expect(byId['shorty']!.suitKey, 'wetsuit::shorty');
+      expect(byId['wetsuit']!.suitKey, 'wetsuit::');
+      expect(byId['semiDry']!.suitKey, 'wetsuit::semi_dry');
+      expect(byId['drysuit']!.suitKey, 'drysuit');
+      expect(byId['gearWins']!.suitKey, 'drysuit');
+      expect(byId['unrecorded']!.suitKey, isNull);
+    },
+  );
+
   test('the Insights filter applies', () async {
     await dive('shallow', maxDepth: 8);
     await dive('deep', day: 2, maxDepth: 30);

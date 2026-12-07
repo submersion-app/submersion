@@ -1079,8 +1079,10 @@ class InsightsRepository with InsightsChartDives {
 
   /// Dives grouped by the type of exposure suit linked to them (issues
   /// #1824, #4490): a bucket per wetsuit thickness and style pair, either
-  /// of which may be missing, and one for every drysuit. COUNT(DISTINCT) so
-  /// a dive with two suits of the same type counts once there.
+  /// of which may be missing, and one for every drysuit. A dive with no suit
+  /// in its gear counts under the protection recorded on it, if any, with a
+  /// bucket for no suit (issue #5144). COUNT(DISTINCT) so a dive with two
+  /// suits of the same type counts once there.
   Future<SuitTypeStats> getDivesBySuitType({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -1092,20 +1094,23 @@ class InsightsRepository with InsightsChartDives {
 
       final results = await _db.customSelect('''
         SELECT
-          e.type = 'drysuit' AS is_drysuit,
-          ea.value_num AS mm,
-          TRIM(es.value_text) AS style,
+          su.is_none AS is_none,
+          su.is_drysuit AS is_drysuit,
+          su.mm AS mm,
+          su.style AS style,
           COUNT(DISTINCT d.id) AS count
         FROM dives d
         $_suitJoinsSql
         WHERE 1=1 $diverFilter ${df.clause}
-        GROUP BY is_drysuit, ea.value_num, TRIM(es.value_text)
+        GROUP BY su.is_none, su.is_drysuit, su.mm, su.style
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       final stats = [
         for (final row in results)
           (
-            type: row.read<int>('is_drysuit') == 1
+            type: row.read<int>('is_none') == 1
+                ? const SuitType.none()
+                : row.read<int>('is_drysuit') == 1
                 ? const SuitType.drysuit()
                 : SuitType.wetsuit(
                     mm: row.read<double?>('mm'),

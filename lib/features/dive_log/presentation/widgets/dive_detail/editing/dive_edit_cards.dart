@@ -311,7 +311,7 @@ final Map<DiveDetailSectionId, EditCard<Dive>> diveEditCards = {
       size: 20,
       color: Theme.of(context).colorScheme.primary,
     ),
-    isEmpty: (dive) => dive.gear.isEmpty,
+    isEmpty: (dive) => dive.gear.isEmpty && dive.exposureProtection == null,
     editorBuilder: (context, session) =>
         DiveEquipmentCardEditor(session: session),
   ),

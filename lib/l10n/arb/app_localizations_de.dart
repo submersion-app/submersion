@@ -8197,6 +8197,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Strömungsstärke';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Kälteschutz';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Tauchcomputer';
 
   @override
@@ -8635,6 +8638,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benutzte Ausrüstung, für Tauchgangsanzahl und Wartungshistorie. Eine hier aufgeführte Flasche liefert keine Gasdaten; sie gehört zusätzlich unter Flaschen.';
 
   @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'Was du getragen hast. Für einen Anzug, der nicht in deiner Ausrüstung ist, etwa einen Leihanzug; Anzugstatistiken nutzen zuerst einen Anzug aus deiner Ausrüstung.';
+
+  @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
     return 'Fehler beim Laden der Tauchgangsarten: $error';
   }
@@ -8743,6 +8750,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'Strömungsstärke';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'Kälteschutz';
 
   @override
   String get diveLog_edit_label_diveTypes => 'Tauchgangstypen';
@@ -15197,6 +15207,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_currentStrength_strong => 'Stark';
+
+  @override
+  String get enum_exposureProtection_none => 'Kein Anzug';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Neoprenanzug';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Halbtrockenanzug';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Trockentauchanzug';
 
   @override
   String get enum_diveMode_ccr => 'Geschlossener Kreislauf Rebreather';
@@ -46116,6 +46141,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_suitType_style_semiDry => 'halbtrocken';
+
+  @override
+  String get insights_suitType_none => 'Kein Anzug';
 
   @override
   String get diveLog_filter_sectionSuitThickness => 'Anzugdicke (mm)';

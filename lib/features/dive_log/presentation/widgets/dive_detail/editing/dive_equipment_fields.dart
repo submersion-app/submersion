@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/dive_detail_sections.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -38,6 +39,17 @@ final diveGearField = EditField<Dive, List<GearLink>>(
   read: (dive) => dive.gear,
   write: (dive, gear) => dive.copyWith(gear: gear),
   equals: _sameGear,
+);
+
+/// The exposure protection worn, edited on the Equipment card (issue #5144).
+final diveExposureProtectionField = EditField<Dive, ExposureProtection?>(
+  id: 'exposureProtection',
+  cardId: diveEquipmentCardId,
+  read: (dive) => dive.exposureProtection,
+  write: (dive, value) => dive.copyWith(
+    exposureProtection: value,
+    clearExposureProtection: value == null,
+  ),
 );
 
 /// The sitting's gear rows, with where each came from.

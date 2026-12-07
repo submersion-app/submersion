@@ -29,6 +29,7 @@ void main() {
     waterType: WaterType.salt,
     currentDirection: CurrentDirection.north,
     currentStrength: CurrentStrength.light,
+    exposureProtection: ExposureProtection.shorty,
     swellHeight: 0.5,
     exitMethod: EntryMethod.boat,
     weightAmount: 6,
@@ -94,6 +95,7 @@ void main() {
     expect(textOf(after, 'currentdirection'), 'north');
     expect(textOf(after, 'currentstrength'), 'light');
     expect(textOf(after, 'swellheight'), '0.5');
+    expect(textOf(after, 'exposureprotection'), 'shorty');
     expect(textOf(after, 'exittype'), 'boat');
     expect(textOf(after.getElement('weightused')!, 'amount'), '6.0');
     expect(textOf(after.getElement('weightused')!, 'type'), 'belt');

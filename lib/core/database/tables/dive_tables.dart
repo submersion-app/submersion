@@ -96,6 +96,9 @@ class Dives extends Table {
   TextColumn get exitMethod => text().nullable()();
   // The dive's own water type; null reads dive_sites.water_type
   TextColumn get waterType => text().nullable()();
+  // v431: the exposure protection worn, an [ExposureProtection] name (issue
+  // #5144). Null when not recorded.
+  TextColumn get exposureProtection => text().nullable()();
   // The dive's own altitude in meters; null reads dive_sites.altitude
   RealColumn get altitude => real().nullable()();
   // Surface pressure for altitude/weather corrections

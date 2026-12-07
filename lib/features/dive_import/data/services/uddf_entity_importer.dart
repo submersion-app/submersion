@@ -3317,6 +3317,10 @@ class UddfEntityImporter {
         waterType: importedWaterType == linkedSite?.waterType
             ? null
             : importedWaterType,
+        exposureProtection: _parseEnum(
+          diveData['exposureProtection'],
+          ExposureProtection.values,
+        ),
         altitude: importedAltitude == linkedSite?.altitude
             ? null
             : importedAltitude,

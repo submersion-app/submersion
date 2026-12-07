@@ -500,6 +500,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'entry_time': 'Unix timestamp - when diver entered water',
     'excluded_from_stats': 'Statistics exclusion',
     'exit_time': 'Unix timestamp - when diver exited water',
+    'exposure_protection': 'the exposure protection worn, an ExposureProtection name',
     'gas_switches_edited': 'set once the diver saves a change to the dive\'s gas switches',
     'gradient_factor_high': '0-100',
     'gradient_factor_low': 'Decompression gradient factors',
