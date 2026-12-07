@@ -1579,8 +1579,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 // second app bar from the wrapper, so send deep links to the
                 // dedicated route. Returns null for genuine section content,
                 // which belongs in the wrapper. The old Decompression section
-                // follows the window: the Safety pane on a master-detail
-                // window, its own page on a phone.
+                // opens by the window's width when the link is followed: the
+                // Safety pane on a master-detail window, its own page on a
+                // phone. Read once, never tracked (settingsSectionRedirect).
                 redirect: settingsSectionRedirect,
                 builder: (context, state) => SettingsSectionDetailPage(
                   sectionId: state.pathParameters['sectionId']!,

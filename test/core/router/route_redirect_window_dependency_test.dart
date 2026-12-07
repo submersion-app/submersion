@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/router/app_router.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Counts how often its dependencies change.
 class _Probe extends StatefulWidget {
@@ -49,12 +50,12 @@ final _param = RegExp(r':(\w+)(\([^)]*\))?');
 /// context depend on, the Router parses its route again when it changes, and
 /// go_router then takes the page pushed on top for one being left: its
 /// `onExit` asks to discard an editor's changes, or the page is built anew.
-/// The window changes each time the on-screen keyboard opens or closes, so no
-/// redirect may depend on MediaQuery (#5497).
+/// The window changes each time the on-screen keyboard opens or closes, the
+/// theme when the system turns dark, the locale when the diver picks another,
+/// so no redirect may depend on any of them (#5497).
 void main() {
-  testWidgets('no route redirect makes the Router follow the window', (
-    tester,
-  ) async {
+  testWidgets('no route redirect makes the Router follow the window, the '
+      'theme or the locale', (tester) async {
     final container = ProviderContainer(
       overrides: [hasAnyDiversProvider.overrideWith((ref) async => true)],
     );
@@ -66,13 +67,22 @@ void main() {
       contains('/settings/section/:sectionId'),
     );
 
+    addTearDown(tester.view.resetViewInsets);
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     final offenders = <String>[];
     for (final (fullPath, route) in redirecting) {
       final key = UniqueKey();
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: MaterialApp(home: _Probe(key: key)),
+          child: MaterialApp(
+            theme: ThemeData(brightness: Brightness.light),
+            darkTheme: ThemeData(brightness: Brightness.dark),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: const [Locale('en'), Locale('fr')],
+            home: _Probe(key: key),
+          ),
         ),
       );
       final probe = tester.state<_ProbeState>(find.byKey(key));
@@ -98,15 +108,27 @@ void main() {
         // A redirect that needs more than a bare state still shows whether
         // it read the window before it gave up.
       }
+      // An async redirect carries on past an await that completes at once.
+      await tester.pump();
+      final settled = probe.dependencyChanges;
+      if (settled != before) offenders.add('$fullPath (on its own)');
 
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      tester.platformDispatcher.localesTestValue = const [Locale('fr')];
       await tester.pump();
       tester.view.resetViewInsets();
+      tester.platformDispatcher.clearPlatformBrightnessTestValue();
+      tester.platformDispatcher.clearLocalesTestValue();
       await tester.pump();
 
-      if (probe.dependencyChanges != before) offenders.add(fullPath);
+      if (probe.dependencyChanges != settled) offenders.add(fullPath);
     }
 
-    expect(offenders, isEmpty, reason: 'these redirects read MediaQuery');
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'these redirects read MediaQuery, Theme or Localizations',
+    );
   });
 }
