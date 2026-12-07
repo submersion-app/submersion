@@ -167,9 +167,21 @@ class UpdateStatusNotifier extends StateNotifier<UpdateStatus> {
   }
 
   Future<void> checkForUpdate() async {
-    final service = await _ref.read(updateServiceProvider.future);
+    final service = await _service();
     if (service == null) return;
     await _runCheck(service, service.checkForUpdate);
+  }
+
+  /// The update service, or null when there is none or it could not be
+  /// built. A failure shows as an error: checks start fire-and-forget from a
+  /// click, where a thrown error would go unseen.
+  Future<UpdateService?> _service() async {
+    try {
+      return await _ref.read(updateServiceProvider.future);
+    } catch (e) {
+      if (mounted) state = UpdateError(message: e.toString());
+      return null;
+    }
   }
 
   /// User-initiated update check. Uses the platform's interactive UI
@@ -179,10 +191,19 @@ class UpdateStatusNotifier extends StateNotifier<UpdateStatus> {
   /// Only the platform updater knows when its window can show: on macOS the
   /// vendored auto_updater_macos holds the request until Sparkle's background
   /// session ends, which Dart cannot see (#5346).
-  Future<void> checkForUpdateInteractively() async {
-    final service = await _ref.read(updateServiceProvider.future);
-    if (service == null) return;
-    await _runCheck(service, service.checkForUpdateInteractively);
+  ///
+  /// Returns true when the updater holds the request that way. Nothing shows
+  /// until the background download ends, so the caller says so (#5472).
+  Future<bool> checkForUpdateInteractively() async {
+    final service = await _service();
+    if (service == null) return false;
+    var held = false;
+    await _runCheck(service, () async {
+      final check = await service.checkForUpdateInteractively();
+      held = check.heldForBackgroundSession;
+      return check.status;
+    });
+    return held;
   }
 
   Future<void> _runCheck(

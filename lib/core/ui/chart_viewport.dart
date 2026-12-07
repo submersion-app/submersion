@@ -198,6 +198,22 @@ class ChartViewport {
   );
 }
 
+/// Whether [localPos] (in the full widget [box]) lies on the inner plot rect,
+/// edges included, rather than in an axis gutter. Scroll-to-zoom only acts
+/// here, so a scroll over an axis is left to the page (issue #5478).
+bool chartPlotContains(
+  Offset localPos,
+  Size box, {
+  required double left,
+  required double right,
+  required double top,
+  required double bottom,
+}) =>
+    localPos.dx >= left &&
+    localPos.dx <= box.width - right &&
+    localPos.dy >= top &&
+    localPos.dy <= box.height - bottom;
+
 /// What a drag/scale event should do on an interactive chart.
 enum ChartDragIntent { pan, scrub, zoomPan, none }
 

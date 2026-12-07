@@ -28,6 +28,8 @@ import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
 import 'package:submersion/shared/widgets/shared_items/shared_item_dialogs.dart';
 import 'package:submersion/shared/widgets/shared_items/share_target_dialog.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// The trip page's header block (issue #4527, phase 3): its line on the
 /// Overview and its editor.
@@ -102,11 +104,23 @@ class TripHeaderRows extends ConsumerWidget {
         ),
       ?sharing,
     ];
+    // The photo the diver chose to stand for the trip (issue #2023), a band
+    // with the trip's name across the top of its header.
+    final cover = watchShownCover<Trip>(
+      ref,
+      context,
+      owner: CoverOwner.trip,
+      ownerId: trip.id,
+      storedId: trip.coverMediaId,
+      field: tripCoverField,
+    );
     // Locked, a trip with none of these draws nothing; unlocked the block
     // is always there, so its pencil is.
-    if (items.isEmpty && !unlocked) return const SizedBox.shrink();
+    if (items.isEmpty && !unlocked && cover == null) {
+      return const SizedBox.shrink();
+    }
     final title = TripCardId.header.localizedDisplayName(l10n);
-    return Padding(
+    final rows = Padding(
       key: const Key('trip-header-rows'),
       padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 0, 4),
       child: Row(
@@ -116,6 +130,15 @@ class TripHeaderRows extends ConsumerWidget {
           RecordCardPencil(cardTitle: title),
         ],
       ),
+    );
+    if (cover == null) return rows;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HeaderCoverBand(item: cover, title: trip.name),
+        if (items.isNotEmpty || unlocked) rows,
+      ],
     );
   }
 
@@ -377,6 +400,13 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The trip's cover photo (issue #2023), held until Save.
+        CoverEditor<Trip>(
+          session: _session,
+          field: tripCoverField,
+          owner: CoverOwner.trip,
+          ownerId: _session.stored.id,
+        ),
         SegmentedButton<TripType>(
           key: const Key('trip-edit-type'),
           // Four types across a card on a phone: the check and the

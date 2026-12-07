@@ -123,6 +123,7 @@ String _recordCardName(
   'dives' => _diveSectionsByName[id]?.localizedDisplayName(l) ?? id,
   // The site page's header block is a card but not a section too.
   'dive_sites' when id == siteHeaderCardId => l.diveSites_detail_section_header,
+  'dive_sites' when id == siteCoverCardId => l.media_cover_semanticLabel,
   'dive_sites' => _siteSectionsByName[id]?.localizedDisplayName(l) ?? id,
   'buddies' => _buddyCardsByName[id]?.localizedDisplayName(l) ?? id,
   'dive_centers' => _diveCenterCardsByName[id]?.localizedDisplayName(l) ?? id,

@@ -9,6 +9,9 @@ import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
+import 'package:submersion/features/media/data/services/cover_save.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
 
 const _log = LoggerService('TripEditSaveService');
 
@@ -16,7 +19,14 @@ const _log = LoggerService('TripEditSaveService');
 /// values and every held write, in one transaction and one History entry
 /// labelled with the cards it changed.
 class TripEditSaveService {
-  TripEditSaveService(this._trips, this._days, this._vessels);
+  TripEditSaveService(
+    this._trips,
+    this._days,
+    this._vessels, {
+    CoverPhotoRepository? covers,
+  }) : _covers = covers ?? CoverPhotoRepository();
+
+  final CoverPhotoRepository _covers;
 
   final TripRepository _trips;
   final ItineraryDayRepository _days;
@@ -62,6 +72,16 @@ class TripEditSaveService {
       alsoWrite: () async {
         await alsoWrite?.call();
         await _tidy(written, tripId);
+        final w = written;
+        if (w != null) {
+          await writeSittingCover(
+            _covers,
+            owner: CoverOwner.trip,
+            ownerId: tripId,
+            before: w.stored.coverMediaId,
+            after: w.merged.coverMediaId,
+          );
+        }
       },
       alsoWriteIsAChange: alsoWriteIsAChange,
     );

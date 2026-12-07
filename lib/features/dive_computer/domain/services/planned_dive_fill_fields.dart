@@ -53,6 +53,7 @@ const Set<String> kHumanDiveFields = {
   'gasSwitchesEdited',
   'handSetFields',
   'mediaTimeOffsetSeconds',
+  'coverMediaId',
   'airTemp',
   'visibility',
   'visibilityMeters',

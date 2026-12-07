@@ -12,6 +12,7 @@ import 'package:submersion/features/media/presentation/editing/photo_sitting_sho
 import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
@@ -22,11 +23,17 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// A candidate's name as shown: the catalogue's translation when it is a
-/// catalogue species, else its English common name.
-String candidateDisplayName(AppLocalizations l10n, PackCandidate candidate) {
+/// catalogue species, else the pack's name for it in the app's language
+/// (issue #5448), else its English common name. A widget passes
+/// `packNamesNow(ref)` as [names].
+String candidateDisplayName(
+  AppLocalizations l10n,
+  PackCandidate candidate,
+  PackNames names,
+) {
   final catalogId = candidate.catalogId;
   return catalogId == null
-      ? candidate.commonName
+      ? localizedCandidateName(candidate, names, l10n.localeName)
       : localizedSpeciesName(l10n, catalogId, candidate.commonName);
 }
 
@@ -220,7 +227,7 @@ class _SuggestionRow extends ConsumerWidget {
     final l10n = context.l10n;
     final candidate = suggestion.top.candidate;
     final key = candidate.gbifKey;
-    final name = candidateDisplayName(l10n, candidate);
+    final name = candidateDisplayName(l10n, candidate, packNamesNow(ref));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -353,7 +360,13 @@ class SuggestionCropView extends ConsumerWidget {
               'media_suggested_candidate_${alternative.candidate.gbifKey}',
             ),
             contentPadding: EdgeInsets.zero,
-            title: Text(candidateDisplayName(l10n, alternative.candidate)),
+            title: Text(
+              candidateDisplayName(
+                l10n,
+                alternative.candidate,
+                packNamesNow(ref),
+              ),
+            ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

@@ -16,7 +16,7 @@
 - Transmitter 1 is parsed tank index 0 / `sourceTankIndex` 0; Transmitter 2 is index 1. A null `sourceTankIndex` means the same as `tankOrder`.
 - Qualifying (automatic paths): open-circuit dive; exactly two breathing (`TankRole.isBreathingGas`) cylinders from this computer, slots 0 and 1; both with transmitter readings (a start or end pressure from the computer, or a pressure series); mixes close.
 - Setting defaults: off, real gas slot 0, left slot 0. Columns `sidemount_stand_in INTEGER NOT NULL DEFAULT 0`, `stand_in_real_slot INTEGER NOT NULL DEFAULT 0`, `stand_in_left_slot INTEGER NOT NULL DEFAULT 0`.
-- Schema v422 (renumber with `currentSchemaVersion` and `migrationVersions` if main moves). Additive; the sync floor does not move. Tables and rungs never go in `database.dart` beyond the version constant and the list entry.
+- Schema v424 (renumber with `currentSchemaVersion` and `migrationVersions` if main moves). Additive; the sync floor does not move. Tables and rungs never go in `database.dart` beyond the version constant and the list entry.
 - Never overwrite a cylinder field marked hand-set (`CylinderHandSetField.gasMix`), nor a role the diver chose (null `roleSource` and not the parser's `openCircuitGasRole` guess).
 - Pressures, series, serials, sizes, names and gas switch times are never changed by the rule.
 - Strings in all 12 locales (ar, de, en, es, fr, he, hu, it, ja, nl, pt, zh); Arabic plurals carry zero/one/two/few/many/other. Run `flutter test test/l10n` before pushing ARB edits.
@@ -124,24 +124,24 @@ test('withSidemountPair copies the real mix and sets roles, roleSource null, oth
 
 ---
 
-### Task 3: The setting on the computer record (schema v422)
+### Task 3: The setting on the computer record (schema v424)
 
 **Files:**
 - Modify: `lib/core/database/tables/dive_profile_tables.dart` (three columns on `DiveComputers`, documented)
 - Create: `lib/core/database/migrations/helpers/dive_computer_stand_in_migrations.dart` (`_assertDiveComputerStandInColumns()`, three `_addColumnIfMissing` calls), registered as a `part` in `app_database_migrations.dart`
-- Modify: `lib/core/database/migrations/ladder/rungs_v340_onward.dart` (v422 rung), `lib/core/database/migrations/before_open_child_columns.dart` (backstop), `lib/core/database/database.dart` (`currentSchemaVersion = 422`, list entry 422 with comment)
+- Modify: `lib/core/database/migrations/ladder/rungs_v340_onward.dart` (v424 rung), `lib/core/database/migrations/before_open_child_columns.dart` (backstop), `lib/core/database/database.dart` (`currentSchemaVersion = 422`, list entry 422 with comment)
 - Modify: `lib/features/dive_log/domain/entities/dive_computer.dart` (fields `sidemountStandIn` bool, `standInRealSlot` int, `standInLeftSlot` int; constructor defaults false/0/0; `copyWith`; `props`; getter `StandInSetting? get standInSetting`)
 - Modify: `lib/features/dive_log/data/repositories/dive_computer_repository_impl.dart` (insert companions near 405 and 495, row mapper near 2931, new `Future<void> setSidemountStandIn(String id, {required bool enabled, required int realSlot, required int leftSlot})` modelled on `setAutoDownloadDisabled`)
 - Modify: `lib/features/dive_log/data/repositories/dive_computer_merge_repository.dart` (658, 687), `lib/features/dive_computer/domain/services/dive_computer_merge_rules.dart` (on wins; the first record with it on, survivor first, supplies both slots)
 - Modify: `lib/features/settings/presentation/conflicts/catalogue/equipment_fields.dart` (`sidemountStandIn` boolean, `standInRealSlot` and `standInLeftSlot` as integers, labels from Task 8's strings: add those three keys here first)
 - Modify: `lib/features/agent_access/data/writes/families/dive_computer_writes.dart` (`sidemount_stand_in` flag, `stand_in_real_slot` and `stand_in_left_slot` integers 0..1, written through `setSidemountStandIn` with the stored values for any not given), `lib/features/agent_access/data/documents/logbook_documents.dart`, then `dart run tool/generate_sql_column_notes.dart`
-- Test: Create `test/core/database/migration_v422_dive_computer_stand_in_test.dart` (copy `migration_v420_dive_type_order_test.dart`'s shape for `dive_computers`), add cases to `test/features/dive_computer/domain/services/dive_computer_merge_rules_test.dart` and the repository's `dive_computer_repository_impl_test.dart`.
+- Test: Create `test/core/database/migration_v424_dive_computer_stand_in_test.dart` (copy `migration_v420_dive_type_order_test.dart`'s shape for `dive_computers`), add cases to `test/features/dive_computer/domain/services/dive_computer_merge_rules_test.dart` and the repository's `dive_computer_repository_impl_test.dart`.
 
 **Interfaces:**
 - Consumes: `StandInSetting` (Task 1).
 - Produces: `DiveComputer.standInSetting` (null when off), `DiveComputerRepository.setSidemountStandIn(...)`.
 
-- [ ] **Step 1: Failing tests:** v422 in the ladder, floor unmoved; upgrading from v421 adds the three columns at 0 and keeps the row; a database already carrying them keeps their values; `setSidemountStandIn('c', enabled: true, realSlot: 1, leftSlot: 0)` reads back as `standInSetting == (realSlot: 1, leftSlot: 0)` and marks the record pending; merge of off survivor + on duplicate (real 1, left 1) gives on, 1, 1.
+- [ ] **Step 1: Failing tests:** v424 in the ladder, floor unmoved; upgrading from v421 adds the three columns at 0 and keeps the row; a database already carrying them keeps their values; `setSidemountStandIn('c', enabled: true, realSlot: 1, leftSlot: 0)` reads back as `standInSetting == (realSlot: 1, leftSlot: 0)` and marks the record pending; merge of off survivor + on duplicate (real 1, left 1) gives on, 1, 1.
 - [ ] **Step 2: Run** those test files. Expected: FAIL.
 - [ ] **Step 3: Implement** all files above; run `dart run build_runner build --delete-conflicting-outputs` in the background and wait for it.
 - [ ] **Step 4: Run** the new and changed tests plus `test/core/database/fresh_schema_declared_columns_test.dart`, `test/features/settings/presentation/conflicts/conflict_field_catalogue_coverage_test.dart`, `test/features/agent_access/data/resources/schema_resource_test.dart`. Expected: PASS.

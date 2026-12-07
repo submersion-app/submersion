@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v422: a dive computer's sidemount stand-in setting (issue #5484),
+/// Schema v424: a dive computer's sidemount stand-in setting (issue #5484),
 /// three columns on dive_computers defaulting to off, Transmitter 1 real,
 /// Transmitter 1 left. Additive, so the sync floor holds.
 void main() {
@@ -41,19 +41,19 @@ void main() {
               .getSingle())
           .data;
 
-  test('v422 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(422));
-    expect(AppDatabase.migrationVersions, contains(422));
+  test('v424 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(424));
+    expect(AppDatabase.migrationVersions, contains(424));
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(422));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(424));
   });
 
   test(
-    'upgrading from v421 adds the setting, off, and keeps the row',
+    'upgrading from v423 adds the setting, off, and keeps the row',
     () async {
-      final db = AppDatabase(dbAt(421));
+      final db = AppDatabase(dbAt(423));
       addTearDown(db.close);
       expect(await stored(db), {
         'name': 'G2 HUD',
@@ -66,7 +66,7 @@ void main() {
 
   // The rung re-runs on a database that already gained the columns, and the
   // beforeOpen backstop runs on every open: neither may reset the setting.
-  for (final version in [421, 422]) {
+  for (final version in [423, 424]) {
     test('a database at v$version already carrying the columns keeps the '
         'setting', () async {
       final db = AppDatabase(dbAt(version, withColumns: true));

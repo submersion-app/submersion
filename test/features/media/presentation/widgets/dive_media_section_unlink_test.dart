@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -133,5 +135,82 @@ void main() {
     final row = await tester.runAsync(() => repo.getMediaById('m1'));
     expect(row, isNotNull);
     expect(row!.diveId, 'd1');
+  });
+
+  Future<EditSession<Dive>> pumpOpenCard(WidgetTester tester) async {
+    await insertDive('d1');
+    await repo.createMedia(item('m1', diveId: 'd1'));
+    final controller = RecordEditController<Dive>(onSave: (_) async {})
+      ..unlock(Dive(id: 'd1', dateTime: DateTime(2026)));
+    addTearDown(controller.dispose);
+    final session = controller.session!;
+    holdSittingMedia(
+      session,
+      SittingMediaWriters(
+        writeRows: (_) async => const [],
+        insertNetwork: (_) async => const [],
+        unlink: (_) async {},
+        replace: (_, _, _) async {},
+        drainDeletes: () async {},
+        enqueueUpload: (_) {},
+      ),
+      cardId: DiveDetailSectionId.media.name,
+    );
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: ListenableBuilder(
+                  listenable: session,
+                  builder: (_, _) =>
+                      DiveMediaSection(diveId: 'd1', editing: session),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+    });
+    await tester.tap(find.byKey(const ValueKey('enter_selection')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('selection_select_all')));
+    await tester.pumpAndSettle();
+    return session;
+  }
+
+  testWidgets('Use as cover photo holds the one checked photo as the dive '
+      'cover (issue #2023)', (tester) async {
+    final session = await pumpOpenCard(tester);
+
+    await tester.tap(find.byKey(const ValueKey('selection_action_setCover')));
+    await tester.pumpAndSettle();
+
+    expect(session.valueOf(diveCoverField), 'm1');
+  });
+
+  testWidgets('unlinking the held cover clears it (issue #2023)', (
+    tester,
+  ) async {
+    final session = await pumpOpenCard(tester);
+    session.set(diveCoverField, 'm1');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('selection_action_unlink')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unlink'));
+    await tester.pumpAndSettle();
+
+    expect(sittingMedia(session).unlinked, {'m1'});
+    expect(session.valueOf(diveCoverField), isNull);
   });
 }

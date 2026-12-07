@@ -73,6 +73,11 @@ class DiveSites extends Table {
   /// (issue #1104). Snapped onto a dive when the site is assigned.
   TextColumn get entryMethod => text().nullable()();
   TextColumn get exitMethod => text().nullable()();
+
+  /// The dive types this site adds to a dive it is assigned to, as a JSON
+  /// array of dive type ids (v422, issue #2026). Null follows the site's
+  /// types; a list, even empty, replaces them.
+  TextColumn get diveTypeIds => text().nullable()();
   BoolColumn get isShared => boolean().withDefault(const Constant(false))();
 
   /// The shared site library this site belongs to (issue #2567); null for a
@@ -84,6 +89,11 @@ class DiveSites extends Table {
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
+
+  /// The photo the diver chose to stand for this site (issue #2023):
+  /// a soft reference to a media row, no foreign key. A reader treats an id
+  /// that no longer names a qualifying photo as no cover.
+  TextColumn get coverMediaId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

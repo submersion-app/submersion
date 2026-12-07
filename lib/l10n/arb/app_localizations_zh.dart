@@ -7981,16 +7981,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => '最低水温';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return '平均 $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return '最高 $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -18041,6 +18031,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_export_progress_inventory => '正在生成清单...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return '正在添加照片（$done/$total）…';
+  }
+
+  @override
   String get settings_export_success_inventory => '清单已导出';
 
   @override
@@ -18078,6 +18073,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => '用于海关清单时请关闭';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => '包含照片';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp => '列表中显示每件装备的封面，之后列出其照片';
 
   @override
   String get equipmentReport_sheet_gear => '装备';
@@ -18153,6 +18154,28 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 件物品没有价格。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => '照片';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => '不在此设备上';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '另外 $count 张';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片不在此设备上，将打印为空白框。',
+      one: '$count 张照片不在此设备上，将打印为空白框。',
     );
     return '$_temp0';
   }
@@ -22260,11 +22283,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nav_search => '搜索';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return '可用 $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient => '逃生气体不足以应对最坏情况';
 
   @override
@@ -22274,6 +22292,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return '需要 $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return '最坏情况下应急气瓶低于 $threshold 储备';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut => '最坏情况下应急气瓶将用尽';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return '可用 $usable(总计 $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => '应急气体';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      '应急气体是否足够按每个气瓶单独检查:即使总量足够,单个气瓶也可能低于储备。此时它会标为红色并列在警告中。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => '所需';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      '最坏情况下紧急上升所需的气体:回路在最不利的时刻失效,随后是高碳酸血症阶段(如已启用)以及以应激呼吸量进行的开路上升,包括减压停留。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => '可用';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return '所有应急气瓶的内容减去每个气瓶 $reserve 的储备(设置、气体、储备)。';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => '总计';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total => '所有应急气瓶直至用尽的全部内容。';
 
   @override
   String get plannerCanvas_bailout_title => '逃生（开式呼吸）';
@@ -38750,10 +38809,133 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => '时长 (分钟)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => '使用设定速率';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return '以 $rate 下降';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint => '以设定速率移动，剩余时间作为停留时间';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return '以 $rate 上升';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return '剩余时间停留在 $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '下降 $from → $to，$rate（$travel 分钟），然后在 $to 停留 $hold 分钟';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '上升 $from → $to，$rate（$travel 分钟），然后在 $to 停留 $hold 分钟';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '下降 $from → $to，$rate，需 $travel 分钟';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '上升 $from → $to，$rate，需 $travel 分钟';
+  }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return '最长 $minutes 分钟($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return '过长:最长 $minutes 分钟($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => '应用';
+
+  @override
+  String get divePlanner_maxDuration_computing => '正在计算最长时间…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return '已超出气体限制($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return '$minutes 分钟内没有气体限制';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown => '计算最长时间需要气瓶的起始压力和容积';
+
+  @override
+  String get divePlanner_maxDuration_failed => '无法计算最长时间';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit,$cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => '气瓶用尽';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => '最低气量';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => '折返压力';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => '储备';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => '应急储备';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return '在此时长下:$notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS 超过 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS 偏高';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU 偏高';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT 偏高';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => '需要减压';
 
   @override
   String get divePlanner_segmentEditor_editTitle => '编辑段落';
@@ -53791,6 +53973,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoUpdate_banner_install => '安装';
 
   @override
+  String get autoUpdate_userCheckHeld => '更新仍在下载中。准备就绪后将打开其窗口。';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return '更新命令：$command';
   }
@@ -63751,6 +63936,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_photos_clearCover => '移除封面照片';
 
   @override
+  String get media_cover_choose => '选择封面照片';
+
+  @override
+  String get media_cover_remove => '移除封面照片';
+
+  @override
+  String get media_cover_useAsCover => '设为封面照片';
+
+  @override
+  String get media_cover_chooserTitle => '选择一张封面照片';
+
+  @override
+  String get media_cover_chooserEmpty => '添加照片后即可选择封面照片';
+
+  @override
+  String get media_cover_semanticLabel => '封面照片';
+
+  @override
   String get equipment_photos_remove => '移除';
 
   @override
@@ -66412,6 +66615,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_hero_search => '搜索潜水、潜水点、潜伴、装备';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label（$shortcut）';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => '生命支持';
 
   @override
@@ -66820,4 +67028,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '请输入不超过 $max 次潜水';
   }
+
+  @override
+  String get settings_conflict_field_linked => '已关联';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => '此处的潜水类型';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return '添加 $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => '不添加潜水类型';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return '$name 的潜水类型';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      '将此类型的潜点分配给潜水时，会添加此处勾选的潜水类型。拥有自己潜水类型的潜点会改用其自己的类型。';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return '名称匹配：$names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name（已隐藏）';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => '此处的潜水类型';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return '来自潜点类型：$names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => '潜点类型未提供';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => '为此潜点选择';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => '使用潜点类型默认值';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => '此潜点不添加潜水类型';
 }

@@ -15,6 +15,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/forms/discard_dialog.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// Species to review (issue #4727): what the app tagged on its own and what
 /// it only suggests, for one dive or the whole log. Every decision is held
@@ -211,7 +212,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
         // by the names shown (issue #656).
         for (final row in sortedByText(
           group.tagged,
-          (row) => reviewRowName(l10n, row),
+          (row) => reviewRowName(l10n, row, packNamesNow(ref)),
         ))
           _row(group, row),
       ],

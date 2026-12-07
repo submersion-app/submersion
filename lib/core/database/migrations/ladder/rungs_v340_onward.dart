@@ -566,10 +566,27 @@ extension RungsFromV340 on AppDatabase {
     if (from < 421) await _assertMediaTripIdColumn();
     if (from < 421) await reportProgress();
 
-    // v422 (issue #5484): a dive computer's sidemount stand-in setting, three
-    // dive_computers columns defaulting to off. Additive, no backfill;
-    // re-asserted in beforeOpen. The floor does not move.
-    if (from < 422) await _assertDiveComputerStandInColumns();
+    // v422 (issue #2026): site_type_dive_types, the diver's edits to which
+    // dive types a site type adds, and dive_sites.dive_type_ids, a site's
+    // own list. A new synced table and a nullable column, no backfill, so
+    // the floor does not move. Both re-asserted in beforeOpen. Numbered
+    // 422: main holds 421.
+    if (from < 422) await _assertSiteTypeDiveTypesTable();
+    if (from < 422) await _assertSiteDiveTypeIdsColumn();
     if (from < 422) await reportProgress();
+
+    // v423 (issue #2023): cover_media_id on dive_sites, dives and trips, the
+    // photo a diver chose to stand for the record. Nullable, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 423: main
+    // holds 422.
+    if (from < 423) await _assertCoverMediaColumns();
+    if (from < 423) await reportProgress();
+
+    // v424 (issue #5484): a dive computer's sidemount stand-in setting, three
+    // dive_computers columns defaulting to off. Additive, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 424: main
+    // holds 422 and 423.
+    if (from < 424) await _assertDiveComputerStandInColumns();
+    if (from < 424) await reportProgress();
   }
 }

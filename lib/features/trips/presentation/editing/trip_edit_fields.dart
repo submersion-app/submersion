@@ -39,6 +39,15 @@ final tripNameField = EditField<Trip, String>(
   equals: (a, b) => a.trim() == b.trim(),
 );
 
+/// The photo chosen to stand for the trip (issue #2023), held on the header
+/// card and written on Save by the cover writer.
+final tripCoverField = EditField<Trip, String?>(
+  id: 'cover',
+  cardId: _header,
+  read: (t) => t.coverMediaId,
+  write: (t, id) => t.copyWith(coverMediaId: id),
+);
+
 final tripTypeField = EditField<Trip, TripType>(
   id: 'tripType',
   cardId: _header,

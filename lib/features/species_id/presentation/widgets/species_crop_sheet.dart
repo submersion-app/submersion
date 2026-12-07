@@ -15,6 +15,7 @@ import 'package:submersion/features/species_id/domain/services/species_crops.dar
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 
 final _log = LoggerService.forClass(SpeciesCropSheet);
 
@@ -99,12 +100,15 @@ Future<void> openSuggestionCrops(
   ValueChanged<Duration>? onMoment,
 }) {
   final candidate = suggestion.top.candidate;
+  // The suggestion's chip watched the names to draw its label, so they are
+  // read by now; English until they are (issue #5448).
+  final names = ref.read(packNamesProvider).value ?? PackNames.empty;
   return _openCrops(
     context,
     ref,
     item: item,
     subject: CropSubject(
-      name: candidateDisplayName(context.l10n, candidate),
+      name: candidateDisplayName(context.l10n, candidate, names),
       scientificName: candidate.scientificName,
       suggested: true,
     ),
