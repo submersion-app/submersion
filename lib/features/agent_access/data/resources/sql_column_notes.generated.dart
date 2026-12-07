@@ -435,7 +435,10 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'trend_gap_collapse_months': 'calendar months a stretch with no dives must exceed before the trend charts collapse it into a break',
     'trim_tank_pressure_at_surfacing': 'Read cylinder end pressure at surfacing rather than at the end of the recording',
     'trip_service_lead_days': 'days before a trip to nag about gear due before trip end',
+    'visibility_scale_brackish_preset': 'the brackish water visibility scale',
     'visibility_scale_excellent_m': 'Custom calibration thresholds in meters, used only when visibilityScalePreset is \'custom\'',
+    'visibility_scale_fresh_excellent_m': 'Custom fresh water thresholds in meters, used only when visibilityScaleFreshPreset is \'custom\'',
+    'visibility_scale_fresh_preset': 'the fresh water visibility scale',
     'visibility_scale_preset': 'per-diver calibration deciding which measured distances count as excellent/good/moderate/poor visibility',
   },
   'diver_weight_entries': {

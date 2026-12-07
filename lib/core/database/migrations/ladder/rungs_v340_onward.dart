@@ -565,5 +565,11 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 421: main holds 418 to 420.
     if (from < 421) await _assertMediaTripIdColumn();
     if (from < 421) await reportProgress();
+
+    // v422 (issue #5212): diver_settings gains a fresh and a brackish
+    // visibility scale. Nullable columns, no backfill (null is "Same as
+    // salt"); re-asserted in beforeOpen. The floor does not move.
+    if (from < 422) await _assertVisibilityScaleWaterTypeColumns();
+    if (from < 422) await reportProgress();
   }
 }

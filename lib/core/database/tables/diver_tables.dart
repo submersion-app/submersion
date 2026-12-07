@@ -146,6 +146,26 @@ class DiverSettings extends Table {
   RealColumn get visibilityScaleGoodM => real().nullable()();
   RealColumn get visibilityScaleModerateM => real().nullable()();
 
+  /// v422: the fresh water visibility scale (issue #5212). The four columns
+  /// above are the salt scale, which also labels dives of unknown water
+  /// type. A null preset means "Same as salt"; it is never a copy of salt's
+  /// values, so a later change to the salt scale carries through.
+  TextColumn get visibilityScaleFreshPreset => text().nullable()();
+
+  /// Custom fresh water thresholds in meters, used only when
+  /// [visibilityScaleFreshPreset] is 'custom'. Kept while another preset is
+  /// active, so switching back to Custom restores them.
+  RealColumn get visibilityScaleFreshExcellentM => real().nullable()();
+  RealColumn get visibilityScaleFreshGoodM => real().nullable()();
+  RealColumn get visibilityScaleFreshModerateM => real().nullable()();
+
+  /// v422: the brackish water visibility scale (issue #5212). As the fresh
+  /// columns: a null preset means "Same as salt".
+  TextColumn get visibilityScaleBrackishPreset => text().nullable()();
+  RealColumn get visibilityScaleBrackishExcellentM => real().nullable()();
+  RealColumn get visibilityScaleBrackishGoodM => real().nullable()();
+  RealColumn get visibilityScaleBrackishModerateM => real().nullable()();
+
   /// v150: how GPS coordinates are rendered and entered (issue #1041).
   ///
   /// Presentational only -- coordinates are always stored as decimal-degree
