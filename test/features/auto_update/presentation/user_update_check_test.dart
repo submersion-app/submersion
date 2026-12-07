@@ -71,6 +71,14 @@ void main() {
     return captured;
   }
 
+  /// A snack bar's display timer starts only once its entrance animation
+  /// ends, so one long pump would leave it on screen.
+  Future<void> outlastNotice(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  }
+
   /// Sparkle shows nothing while its silent download runs, so a held click
   /// would look ignored without the notice (#5472).
   testWidgets('says the update is still downloading when the check is held', (
@@ -92,6 +100,33 @@ void main() {
     expect(find.text(_notice), findsOneWidget);
     // Let the notifier's delayed startup check run out.
     await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('repeated held clicks show the notice once', (tester) async {
+    final updater = _Updater(holds: true);
+    final messenger = GlobalKey<ScaffoldMessengerState>();
+    final ref = await pumpApp(tester, updater, messenger);
+    Future<void> click() => runUserUpdateCheck(
+      ref.read(updateStatusProvider.notifier),
+      messenger: () => messenger.currentState,
+    );
+
+    await tester.runAsync(click);
+    await tester.pump();
+    await tester.runAsync(click);
+    await tester.pump();
+    expect(updater.userChecks, 2);
+    expect(find.text(_notice), findsOneWidget);
+
+    // Past the first notice: no queued copy follows it.
+    await outlastNotice(tester);
+    expect(find.text(_notice), findsNothing);
+
+    // Once it has gone, a later held click shows it again.
+    await tester.runAsync(click);
+    await tester.pump();
+    expect(find.text(_notice), findsOneWidget);
+    await outlastNotice(tester);
   });
 
   testWidgets('says nothing when the updater opens its window at once', (

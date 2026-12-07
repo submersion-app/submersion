@@ -156,7 +156,8 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
     /// ends its session: `canCheckForUpdates` stayed NO until the app quit, so
     /// every later Check for Updates was held for good (issue #5472).
     /// Answering NO ends the session, and a user check then shows Sparkle's
-    /// window for the downloaded update.
+    /// window for the downloaded update. Sparkle's next scheduled check also
+    /// shows it, as a reminder, if the app is still open by then.
     public func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem, immediateInstallationBlock immediateInstallHandler: @escaping () -> Void) -> Bool {
         let data: NSDictionary = [
             "appcastItem": item.toDictionary()

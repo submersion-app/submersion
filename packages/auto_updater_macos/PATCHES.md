@@ -41,6 +41,13 @@ plugin now answers `AutoUpdater.claimsInstallOnQuit` (`false`): it still sends
 the `before-quit-for-update` event, Sparkle installs the update on quit as
 before, and a user check shows Sparkle's window for it.
 
+With the session ended, Sparkle's scheduled checks run again. When one finds
+the downloaded update still waiting (the app was left open), it shows
+Sparkle's ready-to-install window by itself. This is Sparkle's documented
+reminder for an updater "given responsibility" for the install, and what any
+Sparkle app with automatic downloads does; the stuck session had only hidden
+it.
+
 ## Routine aborts are not reported as errors
 
 Sparkle ends every check that finds nothing with `updater:didAbortWithError:`

@@ -1,5 +1,6 @@
-import 'package:auto_updater/auto_updater.dart';
 import 'package:flutter/services.dart';
+
+import 'package:auto_updater/auto_updater.dart';
 
 /// The auto_updater plugin calls SparkleUpdateService makes: the plugin in the
 /// app, a fake in tests, which cannot reach the plugin's channels.

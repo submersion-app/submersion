@@ -165,6 +165,34 @@ void main() {
     });
   });
 
+  /// A user check runs fire-and-forget from a click, so a service that
+  /// cannot be built must show as an error, not escape as an uncaught one.
+  test('a service that cannot be built shows as an error', () async {
+    SharedPreferences.setMockInitialValues({'auto_update_enabled': false});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        updateServiceProvider.overrideWith(
+          (ref) async => throw Exception('no package info'),
+        ),
+      ],
+      // Riverpod retries a failed provider by default, and its future waits
+      // for the retries to give up.
+      retry: (_, _) => null,
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(updateStatusProvider.notifier);
+
+    final held = await notifier.checkForUpdateInteractively();
+    expect(held, isFalse);
+    expect(container.read(updateStatusProvider), isA<UpdateError>());
+
+    container.read(updateStatusProvider.notifier).state = const UpToDate();
+    await notifier.checkForUpdate();
+    expect(container.read(updateStatusProvider), isA<UpdateError>());
+  });
+
   /// Check for Updates while a background check runs (issue #5346). The
   /// platform updater decides when its window can show (the macOS plugin
   /// holds the request until Sparkle's session ends), so the notifier hands
