@@ -74,6 +74,19 @@ void main() {
     expect(await store.keptThumbHashes(), {_hash});
   });
 
+  test("a thumb's upload stamp reads back apart from the copy's", () async {
+    await store.put(_hash, await source('a', 'full'), thumb: false);
+    await store.put(
+      _hash,
+      await source('t', 'thumb'),
+      thumb: true,
+      sourceVersion: 2000,
+    );
+
+    expect(await store.keptThumbVersions(), {_hash: 2000});
+    expect(await store.keptVersions(), {_hash: null});
+  });
+
   test('a dangling row reads as missing and is dropped', () async {
     final file = await store.put(_hash, await source('a'), thumb: false);
     await file.delete();

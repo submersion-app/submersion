@@ -206,7 +206,7 @@ class OfflineCopiesKeeper {
       deviceId: deviceId,
     );
     final versions = await _kept.keptVersions();
-    final thumbs = await _kept.keptThumbHashes();
+    final thumbs = await _kept.keptThumbVersions();
     // The storage limit, when one is set: only the newest that fit stay.
     final limit = await _policies.limitBytes();
     final ranked = limit == null
@@ -254,13 +254,14 @@ class OfflineCopiesKeeper {
       // A copy already in the media cache needs no network and no room.
       if (await _promote(runtime, candidate)) {
         if (candidate.hasThumb &&
-            !thumbs.contains(candidate.contentHash) &&
+            !_thumbCurrent(candidate, thumbs) &&
             await _keepThumb(
               runtime,
               candidate,
               fromStore: await _networkAllows(),
+              replacing: thumbs.containsKey(candidate.contentHash),
             )) {
-          thumbs.add(candidate.contentHash);
+          thumbs[candidate.contentHash] = candidate.thumbStamp;
         }
         continue;
       }
@@ -273,9 +274,14 @@ class OfflineCopiesKeeper {
       final outcome = await _keep(runtime, candidate);
       if (outcome == _Outcome.kept &&
           candidate.hasThumb &&
-          !thumbs.contains(candidate.contentHash)) {
-        if (await _keepThumb(runtime, candidate, fromStore: true)) {
-          thumbs.add(candidate.contentHash);
+          !_thumbCurrent(candidate, thumbs)) {
+        if (await _keepThumb(
+          runtime,
+          candidate,
+          fromStore: true,
+          replacing: thumbs.containsKey(candidate.contentHash),
+        )) {
+          thumbs[candidate.contentHash] = candidate.thumbStamp;
         }
       }
       if (outcome == _Outcome.lowStorage) {
@@ -297,12 +303,17 @@ class OfflineCopiesKeeper {
         final hash = candidate.contentHash;
         if (!candidate.hasThumb ||
             !inLimit(candidate) ||
-            thumbs.contains(hash) ||
+            _thumbCurrent(candidate, thumbs) ||
             _thumbMisses[hash] == _thumbVersion(runtime, candidate) ||
             !versions.containsKey(hash)) {
           continue;
         }
-        await _keepThumb(runtime, candidate, fromStore: fromStore);
+        await _keepThumb(
+          runtime,
+          candidate,
+          fromStore: fromStore,
+          replacing: thumbs.containsKey(hash),
+        );
       }
     }
     await _tail(
@@ -627,15 +638,19 @@ class OfflineCopiesKeeper {
   /// Fetches [c]'s thumbnail into the pool: from the media cache when it is
   /// there, else from the store when [fromStore] allows. Best-effort: a
   /// missing thumb fails nothing. True when it is kept.
+  ///
+  /// [replacing] a poster uploaded again skips the media cache, whose poster
+  /// carries no version and may be the old one.
   Future<bool> _keepThumb(
     KeeperRuntime runtime,
     KeepCandidate c, {
     required bool fromStore,
+    bool replacing = false,
   }) async {
     final hash = c.contentHash;
     // [c] was wanted when the pass began; its switch may be off by now.
     if (!await _wants(c.type)) return false;
-    final cached = await runtime.cache?.peekThumb(hash);
+    final cached = replacing ? null : await runtime.cache?.peekThumb(hash);
     if (cached == null && !fromStore) return false;
     final temp = await _kept.partialFile('$hash$_thumbSuffix');
     try {
@@ -649,7 +664,7 @@ class OfflineCopiesKeeper {
         await _kept.discardPartial('$hash$_thumbSuffix');
         return false;
       }
-      await _kept.put(hash, temp, thumb: true);
+      await _kept.put(hash, temp, thumb: true, sourceVersion: c.thumbStamp);
       return true;
     } on Object catch (e) {
       _log.info('No offline thumbnail for $hash', error: e);
@@ -686,12 +701,15 @@ class OfflineCopiesKeeper {
     // A partial of an object no longer wanted, or of another variant of a
     // wanted one (a rendition since replaced, or upgraded to the original),
     // can never be resumed. One outside the limit only takes room.
-    // A copy kept as it is will not be upgraded, so the upgrade's partial
-    // only takes room.
+    // A copy kept as it is will not be upgraded, and one kept by now
+    // (downloaded, or promoted from the media cache) needs no download, so
+    // their partials only take room.
+    final kept = await _kept.keptVersions();
     final live = {
       for (final c in wanted)
         if (limitKeeps == null || limitKeeps.contains(c.contentHash)) ...[
-          if (!keepAsIs.contains(c.contentHash)) _partialName(c),
+          if (!keepAsIs.contains(c.contentHash) && _needsFetch(c, kept))
+            _partialName(c),
           '${c.contentHash}$_thumbSuffix',
         ],
     };

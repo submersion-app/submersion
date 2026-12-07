@@ -216,13 +216,18 @@ class KeptCopyStore {
   }
 
   /// Hashes with a kept thumbnail.
-  Future<Set<String>> keptThumbHashes() async {
+  Future<Set<String>> keptThumbHashes() async =>
+      (await keptThumbVersions()).keys.toSet();
+
+  /// Each kept thumbnail's hash and the upload stamp its bytes are of.
+  Future<Map<String, int?>> keptThumbVersions() async {
     final entries = _db.mediaCacheEntries;
     final query = _db.selectOnly(entries)
-      ..addColumns([entries.contentHash])
+      ..addColumns([entries.contentHash, entries.sourceVersion])
       ..where(entries.kind.equals(keptThumbKind));
     return {
-      for (final row in await query.get()) row.read(entries.contentHash)!,
+      for (final row in await query.get())
+        row.read(entries.contentHash)!: row.read(entries.sourceVersion),
     };
   }
 

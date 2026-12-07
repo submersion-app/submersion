@@ -11,6 +11,7 @@ import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media_store/data/kept_copy_failures_repository.dart';
 import 'package:submersion/features/media_store/data/kept_copy_store.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
 import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
 
@@ -246,5 +247,54 @@ void main() {
     await f.keeper.reconcile();
 
     expect(await kept.keptThumbHashes(), isEmpty);
+  });
+
+  test('a partial left from an earlier download goes once the copy is '
+      'promoted from the cache', () async {
+    final item = await f.video();
+    await (await kept.partialFile('${item.hash}.o')).writeAsBytes([1, 2]);
+    await f.cache.put(
+      item.hash,
+      MediaCacheKind.original,
+      await f.source(item.bytes),
+      extension: 'mov',
+    );
+
+    await f.keeper.reconcile();
+
+    expect(await kept.keptHashes(), {item.hash});
+    expect(await kept.partialHashes(), isEmpty);
+  });
+
+  test('a poster uploaded again replaces the kept one, from the store '
+      'rather than the cache', () async {
+    final item = await f.video(thumb: true);
+    await f.keeper.reconcile();
+    f.store.objects[StoreKeys.thumbKey(item.hash)] = [7, 7, 7];
+    await f.cache.put(
+      item.hash,
+      MediaCacheKind.thumb,
+      await f.source([5, 5]),
+      extension: 'jpg',
+    );
+    await (f.db.update(f.db.media)
+          ..where((t) => t.contentHash.equals(item.hash)))
+        .write(const MediaCompanion(remoteThumbUploadedAt: Value(2000)));
+
+    await f.keeper.reconcile();
+
+    final poster = await kept.entry(item.hash, thumb: true);
+    expect(await poster!.file.readAsBytes(), [7, 7, 7]);
+  });
+
+  test('a kept poster as new as the upload is not fetched again', () async {
+    final item = await f.video(thumb: true);
+    await f.keeper.reconcile();
+    f.store.objects[StoreKeys.thumbKey(item.hash)] = [7, 7, 7];
+
+    await f.keeper.reconcile();
+
+    final poster = await kept.entry(item.hash, thumb: true);
+    expect(await poster!.file.readAsBytes(), [9, 9, 9]);
   });
 }

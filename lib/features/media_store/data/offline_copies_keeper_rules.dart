@@ -28,6 +28,16 @@ bool _needsFetch(KeepCandidate c, Map<String, int?> versions) {
   return stamp != null && version < stamp;
 }
 
+/// Whether [c]'s kept poster is the one the store holds: kept, and of an
+/// upload no older than [c]'s. A poster uploaded again is fetched anew.
+bool _thumbCurrent(KeepCandidate c, Map<String, int?> thumbs) {
+  if (!thumbs.containsKey(c.contentHash)) return false;
+  final stamp = c.thumbStamp;
+  if (stamp == null) return true;
+  final version = thumbs[c.contentHash];
+  return version != null && version >= stamp;
+}
+
 String _objectKey(KeepCandidate c) => c.rendition
     ? StoreKeys.renditionKey(
         c.contentHash,
