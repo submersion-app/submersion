@@ -841,27 +841,48 @@ class MediaIdentificationService {
       if (reopened == null) return;
       stored = reopened;
     }
-    final carried = carryDecisions(previous: stored, fresh: fresh);
     final manifest = pack.pack.manifest;
-    if (_databaseGeneration() != generation) return;
-    await _identifications.storeRun(
-      MediaIdentificationRun(
-        mediaId: item.id,
-        packVersion: manifest.packVersion,
-        detectorId: manifest.detectorSetId,
-        classifierId: manifest.classifier.embeddingId,
-        locationCell: cell,
-        analysedAt: now,
-        imageWidth: analysis.imageWidth,
-        imageHeight: analysis.imageHeight,
-        detectionCount: carried.keep.length + carried.insert.length,
-        analysedBy: await _deviceId(),
-        runId: _newRunId(),
-        namingBars: NamingBars.fromNaming(manifest.naming),
-      ),
-      insert: carried.insert,
-      deleteIds: carried.deleteIds,
+    final analysedBy = await _deviceId();
+    late final ({
+      List<MediaIdentification> keep,
+      List<MediaIdentification> insert,
+      List<String> deleteIds,
+    })
+    carried;
+    // What the diver said is carried as it is stored when the run is
+    // written, read in the same transaction: a pill dismissed while the
+    // photo was being analysed stays dismissed (issue #5165).
+    final wrote = await _identifications.storeRunAfterReading(
+      item.id,
+      read: stored.isNotEmpty,
+      build: (current) async {
+        final asStored = {for (final i in current ?? stored) i.id: i};
+        carried = carryDecisions(
+          previous: [for (final i in stored) ?asStored[i.id]],
+          fresh: fresh,
+        );
+        if (_databaseGeneration() != generation) return null;
+        return (
+          run: MediaIdentificationRun(
+            mediaId: item.id,
+            packVersion: manifest.packVersion,
+            detectorId: manifest.detectorSetId,
+            classifierId: manifest.classifier.embeddingId,
+            locationCell: cell,
+            analysedAt: now,
+            imageWidth: analysis.imageWidth,
+            imageHeight: analysis.imageHeight,
+            detectionCount: carried.keep.length + carried.insert.length,
+            analysedBy: analysedBy,
+            runId: _newRunId(),
+            namingBars: NamingBars.fromNaming(manifest.naming),
+          ),
+          insert: carried.insert,
+          deleteIds: carried.deleteIds,
+        );
+      },
     );
+    if (!wrote) return;
     SpeciesItemTiming.current?.step('storeRun');
     // Rows first: a crop or embedding that fails to write leaves a row the
     // next opening sees as incomplete, and analyses again.

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
@@ -53,6 +54,9 @@ void main() {
   late Directory support;
   late _HeldReadRepository identifications;
   late MediaIdentificationService service;
+  late LoadedPack installed;
+  Completer<void>? reading;
+  Completer<void>? readable;
   var ids = 0;
 
   setUp(() async {
@@ -63,14 +67,21 @@ void main() {
     support = await Directory.systemTemp.createTemp('identification_race');
     identifications = _HeldReadRepository(library);
     ids = 0;
+    installed = pack();
+    reading = null;
+    readable = null;
     service = MediaIdentificationService(
       engine: FakeEngine(),
-      loadPack: () async => pack(),
+      loadPack: () async => installed,
       identifications: identifications,
       embeddings: IdentificationEmbeddingRepository(database: local),
       crops: IdentificationCropStore(supportPath: () async => support.path),
-      resolveImage: (item) async =>
-          IdentificationImage.path('/photos/${item.id}.jpeg'),
+      resolveImage: (item) async {
+        // Held, once armed: the analysis has read the rows by now.
+        reading?.complete();
+        await readable?.future;
+        return IdentificationImage.path('/photos/${item.id}.jpeg');
+      },
       taggedSpecies: (_) async => const [TaggedSpecies(speciesId: 'sp_x')],
       enabled: () => true,
       runEnabled: () => true,
@@ -125,5 +136,27 @@ void main() {
       (await identifications.forMedia('m1')).single.decision,
       IdentificationDecision.rejected,
     );
+  });
+
+  test('a dismissal made while the photo is analysed again is carried to '
+      'the fresh detection', () async {
+    await service.request(photo('m1'));
+    final row = (await identifications.forMedia('m1')).single;
+    await service.claim('m1', row.id, 'sp_x');
+    await service.reconcile('m1');
+
+    installed = pack(detector: 'det-b');
+    await service.packChanged();
+    reading = Completer<void>();
+    readable = Completer<void>();
+    final analysing = service.request(photo('m1'));
+    await reading!.future;
+    await service.reject('m1', [row.id]);
+    readable!.complete();
+    await analysing;
+
+    final fresh = (await identifications.forMedia('m1')).single;
+    expect(fresh.id, isNot(row.id));
+    expect(fresh.decision, IdentificationDecision.rejected);
   });
 }
