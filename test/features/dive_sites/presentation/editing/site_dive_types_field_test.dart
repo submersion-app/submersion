@@ -175,6 +175,34 @@ void main() {
     expect(inField(find.textContaining('site types')), findsNothing);
   });
 
+  testWidgets('an own list can go back to following without the mapping', (
+    tester,
+  ) async {
+    final never = Completer<List<SiteTypeDiveTypeLink>>();
+    final h = await pump(
+      tester,
+      own: const ['cave'],
+      overrides: [
+        siteTypeDiveTypeLinksProvider.overrideWith((ref) => never.future),
+      ],
+    );
+    await tester.tap(inField(find.text('Use site type defaults')));
+    await tester.pump();
+    expect(h.session.valueOf(siteDiveTypeIdsField), isNull);
+  });
+
+  testWidgets('an own list says nothing until the dive types have loaded', (
+    tester,
+  ) async {
+    final never = Completer<List<DiveTypeEntity>>();
+    await pump(
+      tester,
+      own: const ['cave'],
+      overrides: [diveTypesProvider.overrideWith((ref) => never.future)],
+    );
+    expect(inField(find.text('No dive types from this site')), findsNothing);
+  });
+
   testWidgets('Use site type defaults goes back to following', (tester) async {
     final h = await pump(tester, own: const ['cave']);
     await tester.tap(inField(find.text('Use site type defaults')));

@@ -252,7 +252,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
-    // The diver's site type to dive type mapping (v420, issue #2026)
+    // The diver's site type to dive type mapping (v422, issue #2026)
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,

@@ -10813,6 +10813,18 @@ class SyncDataSerializer {
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'diveTypes':
+        // A custom type's mapping rows go too (issue #2026), as its site
+        // type twin's links do below: a row made here concurrently has an
+        // id the deleting device never saw, so no tombstone reaches it.
+        // Built-ins are seeded on every device, so their rows stay.
+        final diveType = await (_db.select(
+          _db.diveTypes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        if (diveType != null && !diveType.isBuiltIn) {
+          await (_db.delete(
+            _db.siteTypeDiveTypes,
+          )..where((t) => t.diveTypeId.equals(recordId))).go();
+        }
         await (_db.delete(
           _db.diveTypes,
         )..where((t) => t.id.equals(recordId))).go();
@@ -10828,6 +10840,10 @@ class SyncDataSerializer {
         if (kBuiltInSiteTypeIds.contains(recordId)) return;
         await (_db.delete(
           _db.siteSiteTypes,
+        )..where((t) => t.siteTypeId.equals(recordId))).go();
+        // And its dive type mapping rows (issue #2026), for the same reason.
+        await (_db.delete(
+          _db.siteTypeDiveTypes,
         )..where((t) => t.siteTypeId.equals(recordId))).go();
         await (_db.delete(
           _db.siteTypes,

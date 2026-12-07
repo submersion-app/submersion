@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_types/data/repositories/dive_type_repository.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
@@ -195,5 +196,22 @@ void main() {
       throwsA(anything),
     );
     expect(await rows(), isEmpty);
+  });
+
+  test('an import that changes nothing does not ask for a sync', () async {
+    await repository.setMapping(
+      diverId: 'd1',
+      siteType: quarry,
+      diveTypes: diveTypes,
+      selectedDiveTypeIds: {'training'},
+    );
+    var notices = 0;
+    final subscription = SyncEventBus.changes.listen((_) => notices++);
+    addTearDown(subscription.cancel);
+    await repository.importLinks('d1', [
+      (siteTypeId: 'quarry', diveTypeId: 'training', linked: true),
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    expect(notices, 0);
   });
 }

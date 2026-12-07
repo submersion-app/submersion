@@ -84,6 +84,49 @@ void main() {
     expect(await count('2026-12-02T00:00:00.000-0000'), 0);
   });
 
+  // A peer's tombstone for a type cannot name a mapping row made here, so
+  // applying it removes the type's rows as it removes its site links.
+  group('a type deleted on another device', () {
+    Future<void> insertRow(String id, String siteType, String diveType) => db
+        .into(db.siteTypeDiveTypes)
+        .insert(
+          SiteTypeDiveTypesCompanion.insert(
+            id: id,
+            diverId: 'd1',
+            siteTypeId: siteType,
+            diveTypeId: diveType,
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+
+    test('takes the custom site type mapping rows with it', () async {
+      await db.customStatement(
+        "INSERT INTO site_types (id, name, diver_id, is_built_in, "
+        "created_at, updated_at) VALUES ('mine_x1', 'Mine', 'd1', 0, 0, 0)",
+      );
+      await insertRow('m-6', 'mine_x1', 'cave');
+      await serializer.deleteRecord('siteTypes', 'mine_x1');
+      expect((await rows()).map((r) => r.id), ['m-5']);
+    });
+
+    test('takes the custom dive type mapping rows with it', () async {
+      await db.customStatement(
+        "INSERT INTO dive_types (id, name, diver_id, is_built_in, "
+        "created_at, updated_at) VALUES ('muck_x1', 'Muck', 'd1', 0, 0, 0)",
+      );
+      await insertRow('m-6', 'reef', 'muck_x1');
+      await serializer.deleteRecord('diveTypes', 'muck_x1');
+      expect((await rows()).map((r) => r.id), ['m-5']);
+    });
+
+    test('a tombstone naming a built-in dive type keeps its rows', () async {
+      await insertRow('m-6', 'wreck', 'wreck');
+      await serializer.deleteRecord('diveTypes', 'wreck');
+      expect((await rows()).map((r) => r.id), containsAll(['m-5', 'm-6']));
+    });
+  });
+
   group('two devices that edit the same pair', () {
     Map<String, dynamic> peerCopy(
       String id, {

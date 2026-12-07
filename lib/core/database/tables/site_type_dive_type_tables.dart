@@ -7,10 +7,11 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/tables/diver_tables.dart';
 
-/// One difference from the name match between a site type and a dive type
-/// (v422, issue #2026). A site type adds the dive types whose names match
-/// its own; a [linked] row adds a pair the names do not match, an unlinked
-/// row switches a match off. Neither id has a foreign key: built-ins are
+/// A diver's choice for one site type and dive type pair (v422, issue
+/// #2026). A site type adds the dive types whose names match its own; a
+/// [linked] row adds the pair and an unlinked row leaves it out. A row is
+/// written once the diver changes the pair from the name match and is kept
+/// after, even when changed back to agree. Neither id has a foreign key: built-ins are
 /// referenced by slug, as in `site_site_types`. The diver cascades. One row
 /// per (diver, site type, dive type); sync settles two devices' copies of a
 /// pair by that key.

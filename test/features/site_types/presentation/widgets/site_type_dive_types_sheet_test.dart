@@ -5,6 +5,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_types/presentation/pages/site_types_page.dart';
+import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -31,6 +32,7 @@ void main() {
     WidgetTester tester, {
     AppSettings settings = const AppSettings(),
     String? diverId = 'diver-1',
+    List<Object> overrides = const [],
   }) async {
     tester.view.physicalSize = const Size(800, 2600);
     tester.view.devicePixelRatio = 1;
@@ -43,6 +45,7 @@ void main() {
           settingsProvider.overrideWith(
             (ref) => MockSettingsNotifier(settings),
           ),
+          ...overrides,
         ].cast(),
         child: const MaterialApp(
           locale: Locale('en'),
@@ -151,6 +154,27 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a mapping that cannot be read says so, not a spinner', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      overrides: [
+        siteTypeDiveTypeLinksProvider.overrideWith(
+          (ref) => Future.error(StateError('unreadable')),
+        ),
+      ],
+    );
+    await tester.tap(find.widgetWithText(ListTile, 'Wreck'));
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('a hidden dive type shows only while it is linked', (

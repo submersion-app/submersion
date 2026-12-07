@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1402,7 +1404,11 @@ void main() {
         updatedAt: now,
       );
 
-      Future<void> pumpSite(WidgetTester tester, DiveSite site) async {
+      Future<void> pumpSite(
+        WidgetTester tester,
+        DiveSite site, {
+        Future<List<DiveTypeEntity>>? diveTypes,
+      }) async {
         _setMobileTestSurfaceSize(tester);
         final overrides = await getBaseOverrides();
         await tester.pumpWidget(
@@ -1420,7 +1426,12 @@ void main() {
                 site.id,
               ).overrideWith((ref) async => const []),
               diveTypesProvider.overrideWith(
-                (ref) async => [type('cave', 'Cave'), type('night', 'Night')],
+                (ref) =>
+                    diveTypes ??
+                    Future.value([
+                      type('cave', 'Cave'),
+                      type('night', 'Night'),
+                    ]),
               ),
             ],
             child: MaterialApp(
@@ -1432,7 +1443,12 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        if (diveTypes == null) {
+          await tester.pumpAndSettle();
+        } else {
+          await tester.pump();
+          await tester.pump();
+        }
       }
 
       testWidgets('a site with its own list shows it', (tester) async {
@@ -1455,6 +1471,17 @@ void main() {
         );
         expect(find.text('Dive types here'), findsOneWidget);
         expect(find.text('No dive types from this site'), findsOneWidget);
+      });
+
+      testWidgets('says nothing about an own list until the dive types load', (
+        tester,
+      ) async {
+        await pumpSite(
+          tester,
+          const DiveSite(id: 'own', name: 'Dos Ojos', diveTypeIds: ['cave']),
+          diveTypes: Completer<List<DiveTypeEntity>>().future,
+        );
+        expect(find.text('No dive types from this site'), findsNothing);
       });
 
       testWidgets('a site following its types shows no row', (tester) async {

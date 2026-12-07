@@ -50,11 +50,22 @@ class _SiteTypeDiveTypesSheetState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final diveTypes = ref.watch(diveTypesProvider).value;
-    final links = ref.watch(siteTypeDiveTypeLinksProvider).value;
+    final diveTypesAsync = ref.watch(diveTypesProvider);
+    final linksAsync = ref.watch(siteTypeDiveTypeLinksProvider);
     final hidden = ref.watch(
       hiddenBuiltInIdsProvider(BuiltInCatalog.diveTypes),
     );
+    // Without either there is no true mapping to show or to save from.
+    if (diveTypesAsync.hasError || linksAsync.hasError) {
+      return Padding(
+        padding: const EdgeInsets.all(Spacing.s32),
+        child: Center(
+          child: Text(l10n.common_error_tryAgain, textAlign: TextAlign.center),
+        ),
+      );
+    }
+    final diveTypes = diveTypesAsync.value;
+    final links = linksAsync.value;
     if (diveTypes == null || links == null) {
       return const Padding(
         padding: EdgeInsets.all(Spacing.s32),

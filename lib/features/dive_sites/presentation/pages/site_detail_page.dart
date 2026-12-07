@@ -34,7 +34,6 @@ import 'package:submersion/features/site_scape/presentation/site_scape_view.dart
 import 'package:submersion/features/site_scape/presentation/site_seascape_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
@@ -1297,10 +1296,12 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     DiveSite site,
   ) {
     final l10n = context.l10n;
+    final diveTypes = ref.watch(diveTypesProvider).value;
+    // Until the dive types are read the list names nothing yet.
+    if (diveTypes == null) return const SizedBox.shrink();
     final wanted = site.diveTypeIds?.toSet() ?? const <String>{};
     final names = [
-      for (final type
-          in ref.watch(diveTypesProvider).value ?? const <DiveTypeEntity>[])
+      for (final type in diveTypes)
         if (wanted.contains(type.id)) type.localizedName(l10n),
     ];
     return _buildDetailRow(

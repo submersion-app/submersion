@@ -1948,7 +1948,7 @@ class SyncService {
           ),
           (type: 'diveTypes', records: data.diveTypes, hasUpdatedAt: true),
           (type: 'siteTypes', records: data.siteTypes, hasUpdatedAt: true),
-          // After its diver (v420, issue #2026). The type ids carry no
+          // After its diver (v422, issue #2026). The type ids carry no
           // foreign key: built-ins are seeded, not synced.
           (
             type: 'siteTypeDiveTypes',

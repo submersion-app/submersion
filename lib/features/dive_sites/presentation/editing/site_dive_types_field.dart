@@ -80,22 +80,21 @@ class SiteDiveTypesField extends ConsumerWidget {
             FormOverline(
               label: l10n.diveSites_diveTypesHere,
               actions: [
-                // Not before the dive types, the site's types and the
-                // mapping are read: choosing then would store a list that
-                // misses what they add.
-                if (!readOnly && loaded != null && known)
-                  own == null
-                      ? FormOverlineAction(
-                          label: l10n.diveSites_diveTypesChooseForSite,
-                          icon: Icons.edit_outlined,
-                          onPressed: () => setOwn(fromTypes),
-                        )
-                      : FormOverlineAction(
-                          label: l10n.diveSites_diveTypesUseDefaults,
-                          icon: Icons.undo,
-                          onPressed: () =>
-                              session.set(siteDiveTypeIdsField, null),
-                        ),
+                // Choosing waits for the dive types, the site's types and
+                // the mapping: before then it would store a list that
+                // misses what they add. Going back to following needs none.
+                if (!readOnly && own == null && loaded != null && known)
+                  FormOverlineAction(
+                    label: l10n.diveSites_diveTypesChooseForSite,
+                    icon: Icons.edit_outlined,
+                    onPressed: () => setOwn(fromTypes),
+                  ),
+                if (!readOnly && own != null)
+                  FormOverlineAction(
+                    label: l10n.diveSites_diveTypesUseDefaults,
+                    icon: Icons.undo,
+                    onPressed: () => session.set(siteDiveTypeIdsField, null),
+                  ),
               ],
             ),
             Padding(
@@ -105,7 +104,8 @@ class SiteDiveTypesField extends ConsumerWidget {
                 FormStyle.rowInset,
                 Spacing.s12,
               ),
-              child: own == null && !known
+              // Nothing true to say until what it names has been read.
+              child: (own == null && !known) || (own != null && loaded == null)
                   ? const SizedBox.shrink()
                   : own == null
                   ? Text(

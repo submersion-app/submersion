@@ -50,19 +50,21 @@ class SiteTypeDiveTypeRepository {
         siteTypes: [siteType],
         diveTypes: diveTypes,
       ).toSet();
-      final existing = {
-        for (final row
-            in await (_db.select(_db.siteTypeDiveTypes)..where(
-                  (t) =>
-                      t.diverId.equals(diverId) &
-                      t.siteTypeId.equals(siteType.id),
-                ))
-                .get())
-          row.diveTypeId: row,
-      };
       final now = DateTime.now().millisecondsSinceEpoch;
       var changed = false;
       await _db.transaction(() async {
+        // Read inside the write's transaction, so a sync apply landing in
+        // between cannot add a row for a pair this would insert again.
+        final existing = {
+          for (final row
+              in await (_db.select(_db.siteTypeDiveTypes)..where(
+                    (t) =>
+                        t.diverId.equals(diverId) &
+                        t.siteTypeId.equals(siteType.id),
+                  ))
+                  .get())
+            row.diveTypeId: row,
+        };
         for (final type in diveTypes) {
           final wanted = selectedDiveTypeIds.contains(type.id);
           final row = existing[type.id];
@@ -124,14 +126,16 @@ class SiteTypeDiveTypeRepository {
           link,
     ];
     if (links.isEmpty) return;
-    final existing = {
-      for (final row in await (_db.select(
-        _db.siteTypeDiveTypes,
-      )..where((t) => t.diverId.equals(diverId))).get())
-        (row.siteTypeId, row.diveTypeId): row,
-    };
     final now = DateTime.now().millisecondsSinceEpoch;
+    var changed = false;
     await _db.transaction(() async {
+      // Read inside the transaction, as [setMapping] does.
+      final existing = {
+        for (final row in await (_db.select(
+          _db.siteTypeDiveTypes,
+        )..where((t) => t.diverId.equals(diverId))).get())
+          (row.siteTypeId, row.diveTypeId): row,
+      };
       for (final link in links) {
         final row = existing[(link.siteTypeId, link.diveTypeId)];
         if (row != null && row.linked == link.linked) continue;
@@ -154,9 +158,10 @@ class SiteTypeDiveTypeRepository {
           recordId: id,
           localUpdatedAt: now,
         );
+        changed = true;
       }
     });
-    SyncEventBus.notifyLocalChange();
+    if (changed) SyncEventBus.notifyLocalChange();
   }
 
   static SiteTypeDiveTypeLink _toEntity(SiteTypeDiveTypeRow row) =>

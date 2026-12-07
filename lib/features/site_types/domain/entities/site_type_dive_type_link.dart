@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-/// One difference a diver made to which dive types a site type adds (issue
-/// #2026). A site type adds the dive types whose names match its own; a
-/// [linked] row adds a pair the names do not match, and an unlinked row
-/// switches a name match off. Pairs that agree with the name match have no
-/// row.
+/// A diver's choice for one site type and dive type pair (issue #2026). A
+/// site type adds the dive types whose names match its own; a [linked] row
+/// adds the pair and an unlinked row leaves it out, whatever the names say.
+/// A pair gets a row only once the diver changes it from the name match, and
+/// keeps it after, even when changed back to agree.
 class SiteTypeDiveTypeLink extends Equatable {
   final String id;
   final String diverId;
