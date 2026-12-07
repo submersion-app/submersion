@@ -6,7 +6,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The finished operation the Backups page last reported, so a result is
 /// told once: not again when the desktop schedule's backup puts that same
-/// state back after its run, and not again each time the page opens.
+/// state back after its run, and not again each time the page opens. Results
+/// are matched by identity, so every result state must be a new object: a
+/// const result would be the same instance on every run and told only once.
 final backupOperationReportedProvider = StateProvider<BackupOperationState?>(
   (ref) => null,
 );

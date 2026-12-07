@@ -461,7 +461,11 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
         fileName: fileName,
         sourcePath: temp.path,
       );
-      state = const BackupOperationState(
+      // Not const: the Backups page tells each result once, by identity, so
+      // a second export's result must be a new object, not the canonical
+      // const the first one was (issue #5463).
+      // ignore: prefer_const_constructors
+      state = BackupOperationState(
         status: BackupOperationStatus.success,
         message: 'Backup exported',
       );
