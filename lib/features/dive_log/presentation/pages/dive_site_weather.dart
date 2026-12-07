@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -175,6 +176,8 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
     await repository.replaceDiveConditions(
       dive.id,
       fetchedFor: fetchedFor,
+      // The weather the save left: one edited since wins over this fetch.
+      replacing: replacedWeatherOf(dive),
       windSpeed: data.windSpeed,
       windDirection: data.windDirection,
       cloudCover: data.cloudCover,
