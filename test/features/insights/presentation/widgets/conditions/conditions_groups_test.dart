@@ -62,6 +62,9 @@ void main() {
     double? airTemp,
     CloudCover? cloudCover,
     CurrentStrength? currentStrength,
+    double? swellHeight,
+    double? swellMin,
+    double? swellMax,
     double? altitude,
     EntryMethod? exitMethod,
   }) => ConditionsRow(
@@ -70,6 +73,9 @@ void main() {
     airTemp: airTemp,
     cloudCover: cloudCover,
     currentStrength: currentStrength,
+    swellHeight: swellHeight,
+    swellMinMeters: swellMin,
+    swellMaxMeters: swellMax,
     altitude: altitude,
     exitMethod: exitMethod,
   );
@@ -101,6 +107,30 @@ void main() {
     expect(find.text('Current Strength'), findsOneWidget);
     expect(find.text('Swell Height'), findsNothing);
     expect(find.text('Based on 1 of 3 dives'), findsNWidgets(2));
+  });
+
+  testWidgets('swell shows one bar per band, named as the chips (#5197)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      () async => [
+        row('a', swellHeight: 0.3),
+        row('b', swellMin: 0.5, swellMax: 1.25),
+      ],
+    );
+    expect(find.text('Swell Height'), findsOneWidget);
+    for (final band in ['None', 'Small', 'Medium', 'High']) {
+      expect(find.text(band), findsWidgets, reason: band);
+    }
+    expect(find.text('Spans bands'), findsNothing);
+  });
+
+  testWidgets('an imported range across an edge shows as Spans bands', (
+    tester,
+  ) async {
+    await pump(tester, () async => [row('a', swellMin: 0.3, swellMax: 0.8)]);
+    expect(find.text('Spans bands'), findsOneWidget);
   });
 
   testWidgets('air temperature shows trend and bands', (tester) async {
