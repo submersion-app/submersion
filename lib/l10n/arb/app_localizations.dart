@@ -110178,11 +110178,17 @@ abstract class AppLocalizations {
   /// **'Dashboard greeting banner'**
   String get dashboard_semantics_greetingBanner;
 
-  /// Home welcome banner on desktop: the search field that opens global search; names what it finds, short
+  /// Home welcome banner on desktop: the search button that opens global search; its tooltip and spoken name, naming what it finds, short
   ///
   /// In en, this message translates to:
   /// **'Search dives, sites, buddies, gear'**
   String get dashboard_hero_search;
+
+  /// Tooltip of the Home banner search button where there is a keyboard: the search label followed by its keyboard shortcut, e.g. Cmd+F
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({shortcut})'**
+  String dashboard_hero_searchWithShortcut(String label, String shortcut);
 
   /// Heading of a group of equipment types in the equipment type picker
   ///

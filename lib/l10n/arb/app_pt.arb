@@ -20411,6 +20411,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} minutos submerso",
   "dashboard_semantics_greetingBanner": "Banner de saudação do painel",
   "dashboard_hero_search": "Pesquisar mergulhos, pontos de mergulho, duplas, equipamentos",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "Suporte de vida",
   "equipment_typeGroup_buoyancyTrim": "Flutuabilidade e trim",
   "equipment_typeGroup_exposureProtection": "Proteção térmica",

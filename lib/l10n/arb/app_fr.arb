@@ -20411,6 +20411,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} minutes sous l'eau",
   "dashboard_semantics_greetingBanner": "Bannière d'accueil du tableau de bord",
   "dashboard_hero_search": "Rechercher plongées, sites, binômes, équipement",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "Respiration",
   "equipment_typeGroup_buoyancyTrim": "Flottabilité & assiette",
   "equipment_typeGroup_exposureProtection": "Protection thermique",

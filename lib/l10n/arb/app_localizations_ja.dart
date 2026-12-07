@@ -67925,6 +67925,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label（$shortcut）';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => '生命維持';
 
   @override

@@ -20411,6 +20411,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} دقائق تحت الماء",
   "dashboard_semantics_greetingBanner": "شعار ترحيب لوحة التحكم",
   "dashboard_hero_search": "ابحث في الغوصات والمواقع وزملاء الغوص والمعدات",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "دعم الحياة",
   "equipment_typeGroup_buoyancyTrim": "الطفو والتوازن",
   "equipment_typeGroup_exposureProtection": "الحماية الحرارية",

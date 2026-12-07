@@ -70968,6 +70968,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rechercher plongées, sites, binômes, équipement';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Respiration';
 
   @override

@@ -66391,6 +66391,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_hero_search => '搜索潜水、潜水点、潜伴、装备';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label（$shortcut）';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => '生命支持';
 
   @override

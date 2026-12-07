@@ -20411,6 +20411,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} minutos bajo el agua",
   "dashboard_semantics_greetingBanner": "Banner de bienvenida del panel",
   "dashboard_hero_search": "Buscar inmersiones, puntos de buceo, compañeros, equipo",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "Soporte vital",
   "equipment_typeGroup_buoyancyTrim": "Flotabilidad y trimado",
   "equipment_typeGroup_exposureProtection": "Protección térmica",

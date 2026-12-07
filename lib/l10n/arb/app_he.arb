@@ -20411,6 +20411,7 @@
   "dashboard_hero_minutesUnderwater": "{minutes} דקות מתחת למים",
   "dashboard_semantics_greetingBanner": "באנר ברכה בלוח המחוונים",
   "dashboard_hero_search": "חיפוש צלילות, אתרים, שותפים, ציוד",
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
   "equipment_typeGroup_lifeSupport": "תמיכת חיים",
   "equipment_typeGroup_buoyancyTrim": "ציפה ואיזון",
   "equipment_typeGroup_exposureProtection": "הגנה תרמית",

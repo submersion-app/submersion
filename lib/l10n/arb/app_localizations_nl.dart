@@ -70417,6 +70417,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zoek duiken, duikstekken, buddy\'s, uitrusting';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Ademhaling';
 
   @override
