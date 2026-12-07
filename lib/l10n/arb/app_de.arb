@@ -1,4 +1,7 @@
 {
+  "divePlanner_field_diluentAlsoBailout": "Auch als Bailout nutzbar",
+  "divePlanner_field_diluentAlsoBailoutHint": "Gemeinsame Diluent-/Bailout-Flasche oder Offboard-Diluent. Speist sie auch den Trockentauchanzug, einen tieferen Fülldruck eingeben.",
+  "divePlanner_label_bailoutFromDiluent": "Bailout aus der Diluent-Flasche",
   "equipment_filter_owner_all": "Alle",
   "equipment_delete_notOwner": "Nur der Besitzer kann dieses Teil löschen",
   "equipment_sharedWithMe": "Mit mir geteilt",
@@ -43,6 +46,7 @@
   "equipment_history_shared": "Geteilt mit {name}",
   "equipment_history_unshared": "Nicht mehr geteilt mit {name}",
   "equipment_history_transferred": "Von {from} an {to} übertragen",
+  "settings_conflict_field_diluentAlsoBailout": "Diluent auch Bailout",
   "settings_shareAllEquipment_title": "Meine gesamte Ausrüstung teilen...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Teile dein 1 Teil mit den gewählten Profilen.} other{Teile deine {count} Teile mit den gewählten Profilen.}}",
   "settings_oauth_connect_browserFailed": "Der Browser konnte nicht geöffnet werden. Verwende „Link kopieren“ und füge die Adresse in deinen Browser ein.",

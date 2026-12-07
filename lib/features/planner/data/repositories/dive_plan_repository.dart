@@ -991,6 +991,7 @@ class DivePlanRepository {
       presetName: Value(tank.presetName),
       decoSwitchDepth: Value(tank.decoSwitchDepth),
       isTravelGas: Value(tank.isTravelGas),
+      diluentAlsoBailout: Value(tank.diluentAlsoBailout),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt ?? now),
       updatedAt: Value(now),
@@ -1156,6 +1157,7 @@ class DivePlanRepository {
               presetName: t.presetName,
               decoSwitchDepth: t.decoSwitchDepth,
               isTravelGas: t.isTravelGas,
+              diluentAlsoBailout: t.diluentAlsoBailout,
             ),
           )
           .toList(),

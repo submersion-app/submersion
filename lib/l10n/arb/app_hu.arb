@@ -1,4 +1,7 @@
 {
+  "divePlanner_field_diluentAlsoBailout": "Bailoutként is használható",
+  "divePlanner_field_diluentAlsoBailoutHint": "Közös hígító/bailout palack vagy külső hígító. Ha a szárazruhát is táplálja, adj meg alacsonyabb töltőnyomást.",
+  "divePlanner_label_bailoutFromDiluent": "Bailout a hígítópalackból",
   "equipment_filter_owner_all": "Összes",
   "equipment_delete_notOwner": "Ezt az elemet csak a tulajdonosa törölheti",
   "equipment_sharedWithMe": "Velem megosztva",
@@ -43,6 +46,7 @@
   "equipment_history_shared": "Megosztva vele: {name}",
   "equipment_history_unshared": "Megosztás megszüntetve vele: {name}",
   "equipment_history_transferred": "Átadva {from} részéről {to} részére",
+  "settings_conflict_field_diluentAlsoBailout": "Hígító bailoutként is",
   "settings_shareAllEquipment_title": "Minden felszerelésem megosztása...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Oszd meg az 1 elemedet a kiválasztott profilokkal.} other{Oszd meg a(z) {count} elemedet a kiválasztott profilokkal.}}",
   "settings_oauth_connect_browserFailed": "Nem sikerült megnyitni a böngészőt. Használd a Link másolása gombot, és illeszd be a címet a böngésződbe.",

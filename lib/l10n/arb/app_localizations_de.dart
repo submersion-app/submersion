@@ -530,6 +530,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connections_tab_view => 'Ansicht';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => 'Auch als Bailout nutzbar';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Gemeinsame Diluent-/Bailout-Flasche oder Offboard-Diluent. Speist sie auch den Trockentauchanzug, einen tieferen Fülldruck eingeben.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout aus der Diluent-Flasche';
+
+  @override
   String get equipment_filter_owner_all => 'Alle';
 
   @override
@@ -1228,6 +1239,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV-Team';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluent auch Bailout';
 
   @override
   String get settings_shareAllEquipment_title =>

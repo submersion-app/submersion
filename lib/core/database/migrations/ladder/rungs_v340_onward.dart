@@ -601,5 +601,12 @@ extension RungsFromV340 on AppDatabase {
     // holds 422 to 425.
     if (from < 426) await _assertDiveComputerStandInColumns();
     if (from < 426) await reportProgress();
+
+    // v427 (issue #5499): dive_plan_tanks.diluent_also_bailout, a plan's
+    // diluent cylinder that is also the bailout, defaulting to off. Additive,
+    // no backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 427: main holds 426.
+    if (from < 427) await _assertDiluentAlsoBailoutColumn();
+    if (from < 427) await reportProgress();
   }
 }

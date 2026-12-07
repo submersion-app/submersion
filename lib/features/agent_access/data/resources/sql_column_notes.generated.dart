@@ -193,6 +193,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'dive_plan_tanks': {
     'deco_switch_depth': 'MOD set by hand in meters, for any role',
+    'diluent_also_bailout': 'Whether this diluent cylinder is also the open-circuit bailout: a shared diluent/bailout cylinder or an offboard diluent',
     'is_travel_gas': 'Whether this cylinder also doubles as travel gas, breathed on the descent before switching to its primary role\'s gas',
     'material': 'TankMaterial enum name',
     'role': 'TankRole enum name',

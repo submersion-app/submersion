@@ -1,4 +1,7 @@
 {
+  "divePlanner_field_diluentAlsoBailout": "قابل للاستخدام كغاز إنقاذ أيضًا",
+  "divePlanner_field_diluentAlsoBailoutHint": "أسطوانة مشتركة للمخفِّف وغاز الإنقاذ أو مخفِّف خارجي. أدخل ضغط تعبئة أقل إذا كانت تغذي البدلة الجافة أيضًا.",
+  "divePlanner_label_bailoutFromDiluent": "غاز الإنقاذ من أسطوانة المخفِّف",
   "equipment_filter_owner_all": "الكل",
   "equipment_delete_notOwner": "يمكن لمالك هذا العنصر وحده حذفه",
   "equipment_sharedWithMe": "مُشارَك معي",
@@ -43,6 +46,7 @@
   "equipment_history_shared": "تمت المشاركة مع {name}",
   "equipment_history_unshared": "توقفت المشاركة مع {name}",
   "equipment_history_transferred": "نُقل من {from} إلى {to}",
+  "settings_conflict_field_diluentAlsoBailout": "المخفِّف غاز إنقاذ أيضًا",
   "settings_shareAllEquipment_title": "مشاركة كل معداتي...",
   "settings_shareAllEquipment_body": "{count, plural, =1{شارك عنصرك الوحيد مع الملفات التي تختارها.} two{شارك عنصريك مع الملفات التي تختارها.} few{شارك عناصرك الـ {count} مع الملفات التي تختارها.} many{شارك عناصرك الـ {count} مع الملفات التي تختارها.} other{شارك عناصرك الـ {count} مع الملفات التي تختارها.}}",
   "settings_oauth_connect_browserFailed": "تعذر فتح المتصفح. استخدم نسخ الرابط والصق العنوان في متصفحك.",

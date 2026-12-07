@@ -164,6 +164,9 @@
   "connections_tab_filterCount": "Filter ({count})",
   "@connections_tab_filterCount": {"placeholders": {"count": {"type": "int"}}},
   "connections_tab_view": "View",
+  "divePlanner_field_diluentAlsoBailout": "Also usable as bailout",
+  "divePlanner_field_diluentAlsoBailoutHint": "Shared diluent/bailout or offboard diluent. Enter a lower fill pressure if it also feeds the drysuit.",
+  "divePlanner_label_bailoutFromDiluent": "Bailout from the diluent cylinder",
   "equipment_filter_owner_all": "All",
   "equipment_delete_notOwner": "Only its owner can delete this item",
   "equipment_sharedWithMe": "Shared with me",
@@ -710,6 +713,7 @@
     }
   },
   "plannerMission_team_title": "DPV team",
+  "settings_conflict_field_diluentAlsoBailout": "Diluent also bailout",
   "settings_shareAllEquipment_title": "Share all my equipment...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Share your 1 item with the profiles you choose.} other{Share your {count} items with the profiles you choose.}}",
   "@settings_shareAllEquipment_body": {"placeholders": {"count": {"type": "int"}}},

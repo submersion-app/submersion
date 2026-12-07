@@ -1,4 +1,7 @@
 {
+  "divePlanner_field_diluentAlsoBailout": "Utilizable también como bailout",
+  "divePlanner_field_diluentAlsoBailoutHint": "Botella compartida de diluyente/bailout o diluyente externo. Introduce una presión de llenado menor si también alimenta el traje seco.",
+  "divePlanner_label_bailoutFromDiluent": "Bailout desde la botella de diluyente",
   "equipment_filter_owner_all": "Todos",
   "equipment_delete_notOwner": "Solo su propietario puede eliminar este elemento",
   "equipment_sharedWithMe": "Compartido conmigo",
@@ -43,6 +46,7 @@
   "equipment_history_shared": "Compartido con {name}",
   "equipment_history_unshared": "Se dejó de compartir con {name}",
   "equipment_history_transferred": "Transferido de {from} a {to}",
+  "settings_conflict_field_diluentAlsoBailout": "Diluyente también bailout",
   "settings_shareAllEquipment_title": "Compartir todo mi equipo...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Comparte tu 1 elemento con los perfiles que elijas.} other{Comparte tus {count} elementos con los perfiles que elijas.}}",
   "settings_oauth_connect_browserFailed": "No se pudo abrir el navegador. Usa Copiar enlace y pega la dirección en tu navegador.",

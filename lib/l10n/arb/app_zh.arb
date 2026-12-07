@@ -1,4 +1,7 @@
 {
+  "divePlanner_field_diluentAlsoBailout": "也可用作应急气源",
+  "divePlanner_field_diluentAlsoBailoutHint": "稀释气与应急气共用气瓶或外接稀释气。如果它还为干衣供气，请输入较低的充气压力。",
+  "divePlanner_label_bailoutFromDiluent": "从稀释气瓶应急",
   "equipment_filter_owner_all": "全部",
   "equipment_delete_notOwner": "只有所有者可以删除此装备",
   "equipment_sharedWithMe": "与我共享",
@@ -43,6 +46,7 @@
   "equipment_history_shared": "已共享给 {name}",
   "equipment_history_unshared": "已停止共享给 {name}",
   "equipment_history_transferred": "已从 {from} 转给 {to}",
+  "settings_conflict_field_diluentAlsoBailout": "稀释气兼作应急气源",
   "settings_shareAllEquipment_title": "共享我的全部装备...",
   "settings_shareAllEquipment_body": "{count, plural, =1{将你的 1 件装备共享给所选资料。} other{将你的 {count} 件装备共享给所选资料。}}",
   "settings_oauth_connect_browserFailed": "无法打开浏览器。请使用“复制链接”，并将地址粘贴到浏览器中。",

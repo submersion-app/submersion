@@ -200,6 +200,9 @@
     }
   },
   "connections_tab_view": "表示",
+  "divePlanner_field_diluentAlsoBailout": "ベイルアウトとしても使用可能",
+  "divePlanner_field_diluentAlsoBailoutHint": "ディリュエントとベイルアウトの共用シリンダー、または外付けディリュエント。ドライスーツにも給気する場合は充填圧を低めに入力してください。",
+  "divePlanner_label_bailoutFromDiluent": "ディリュエントシリンダーからベイルアウト",
   "equipment_filter_owner_all": "すべて",
   "equipment_delete_notOwner": "この項目を削除できるのは所有者のみです",
   "equipment_sharedWithMe": "共有されている器材",
@@ -363,6 +366,7 @@
   "plannerMission_team_removeDiver": "ダイバーを外す",
   "plannerMission_team_scooterSummary": "{name}：{speed}、稼働{minutes}分",
   "plannerMission_team_title": "DPVチーム",
+  "settings_conflict_field_diluentAlsoBailout": "ディリュエント兼ベイルアウト",
   "settings_shareAllEquipment_title": "すべての器材を共有…",
   "settings_shareAllEquipment_body": "{count, plural, =1{自分の器材1件を、選択したプロフィールと共有します。} other{自分の器材{count}件を、選択したプロフィールと共有します。}}",
   "settings_oauth_connect_browserFailed": "ブラウザを開けませんでした。「リンクをコピー」を使って、アドレスをブラウザに貼り付けてください。",

@@ -520,6 +520,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get connections_tab_view => 'תצוגה';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => 'שמיש גם כבייל-אאוט';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'מכל משותף לדילואנט ולבייל-אאוט או דילואנט חיצוני. הזן לחץ מילוי נמוך יותר אם הוא מזין גם את החליפה היבשה.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent => 'בייל-אאוט ממכל הדילואנט';
+
+  @override
   String get equipment_filter_owner_all => 'הכל';
 
   @override
@@ -1207,6 +1217,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'צוות DPV';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'דילואנט גם בייל-אאוט';
 
   @override
   String get settings_shareAllEquipment_title => 'שיתוף כל הציוד שלי...';

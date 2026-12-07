@@ -8,6 +8,7 @@ import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/deco/deco_ppo2_limits.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/export/csv/codec/tank_capacity.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -125,7 +126,11 @@ class PlanTankList extends ConsumerWidget {
               _groupHeading(theme, context.l10n.divePlanner_label_bailoutGases),
               if (_bailoutTanks(planState).isEmpty)
                 Text(
-                  context.l10n.divePlanner_label_noBailout,
+                  // A diluent that is also the bailout (issue #5499) stays
+                  // with the loop slots, but the plan does carry bailout gas.
+                  planState.tanks.any((t) => t.isBailoutDiluent)
+                      ? context.l10n.divePlanner_label_bailoutFromDiluent
+                      : context.l10n.divePlanner_label_noBailout,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.outline,
                   ),
@@ -219,7 +224,15 @@ class PlanTankList extends ConsumerWidget {
             null => null,
           },
           modExceedsLimit: modCheck?.exceedsLimit ?? false,
-          roleBadge: isLoopSlot ? tank.role.localizedName(context.l10n) : null,
+          // A diluent that is also the bailout (issue #5499) names both.
+          roleBadge: !isLoopSlot
+              ? null
+              : tank.isBailoutDiluent
+              ? [
+                  TankRole.diluent.localizedName(context.l10n),
+                  TankRole.bailout.localizedName(context.l10n),
+                ].join(' / ')
+              : tank.role.localizedName(context.l10n),
           onEdit: () => _showEditTankDialog(context, ref, tank, units),
           onDelete:
               !ref.watch(planLockedProvider) && _canDelete(planState, tank)
@@ -416,6 +429,10 @@ class _TankEditDialogState extends State<_TankEditDialog> {
   bool _isTravelGas = false;
   bool _isDiluent = false;
 
+  /// The diluent is also the bailout (issue #5499). Only offered, and only
+  /// saved, while [_isDiluent] is ticked.
+  bool _diluentAlsoBailout = false;
+
   /// The MOD set by hand in metres, or null for the default (#3567).
   late double? _modOverride = widget.tank?.decoSwitchDepth;
 
@@ -463,6 +480,7 @@ class _TankEditDialogState extends State<_TankEditDialog> {
     // diluent is the one explicit choice there, which TankRoleResolver
     // honours and never re-derives from anything else (#3135).
     _isDiluent = widget.tank?.role == TankRole.diluent;
+    _diluentAlsoBailout = widget.tank?.isBailoutDiluent ?? false;
   }
 
   @override
@@ -622,8 +640,35 @@ class _TankEditDialogState extends State<_TankEditDialog> {
                     onChanged: widget.isOnlyDiluent
                         ? null
                         : (value) {
-                            setState(() => _isDiluent = value ?? false);
+                            setState(() {
+                              _isDiluent = value ?? false;
+                              // A bailout diluent stops being one with the
+                              // role (issue #5499).
+                              if (!_isDiluent) _diluentAlsoBailout = false;
+                            });
                           },
+                  ),
+                // A shared diluent/bailout cylinder or an offboard diluent
+                // (issue #5499): the bailout solver counts it, net of the
+                // loop gas taken from it before the failure.
+                if (widget.mode != PlanMode.oc && _isDiluent)
+                  CheckboxListTile(
+                    key: const ValueKey('diluentAlsoBailout'),
+                    contentPadding: const EdgeInsetsDirectional.only(
+                      start: Spacing.s24,
+                    ),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _diluentAlsoBailout,
+                    title: Text(
+                      context.l10n.divePlanner_field_diluentAlsoBailout,
+                    ),
+                    subtitle: Text(
+                      context.l10n.divePlanner_field_diluentAlsoBailoutHint,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    onChanged: (value) {
+                      setState(() => _diluentAlsoBailout = value ?? false);
+                    },
                   ),
               ],
             ],
@@ -782,6 +827,8 @@ class _TankEditDialogState extends State<_TankEditDialog> {
           : TankRole.backGas,
       order: widget.tank?.order ?? 0,
       isTravelGas: _isTravelGas,
+      diluentAlsoBailout:
+          !widget.lockedOxygenSlot && _isDiluent && _diluentAlsoBailout,
     );
 
     widget.onSave(tank);

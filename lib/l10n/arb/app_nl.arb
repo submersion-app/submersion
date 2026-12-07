@@ -1,4 +1,7 @@
 {
+  "divePlanner_field_diluentAlsoBailout": "Ook bruikbaar als bailout",
+  "divePlanner_field_diluentAlsoBailoutHint": "Gedeelde diluent-/bailoutfles of offboard diluent. Vul een lagere vuldruk in als hij ook het droogpak voedt.",
+  "divePlanner_label_bailoutFromDiluent": "Bailout uit de diluentfles",
   "equipment_filter_owner_all": "Alle",
   "equipment_delete_notOwner": "Alleen de eigenaar kan dit item verwijderen",
   "equipment_sharedWithMe": "Met mij gedeeld",
@@ -43,6 +46,7 @@
   "equipment_history_shared": "Gedeeld met {name}",
   "equipment_history_unshared": "Niet meer gedeeld met {name}",
   "equipment_history_transferred": "Overgedragen van {from} aan {to}",
+  "settings_conflict_field_diluentAlsoBailout": "Diluent ook bailout",
   "settings_shareAllEquipment_title": "Al mijn uitrusting delen...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Deel je 1 item met de gekozen profielen.} other{Deel je {count} items met de gekozen profielen.}}",
   "settings_oauth_connect_browserFailed": "Kan de browser niet openen. Gebruik Link kopiëren en plak het adres in je browser.",

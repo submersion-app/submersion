@@ -281,6 +281,12 @@ class DivePlanTanks extends Table {
   /// descent before switching to its primary role's gas (v156).
   BoolColumn get isTravelGas => boolean().withDefault(const Constant(false))();
 
+  /// Whether this diluent cylinder is also the open-circuit bailout: a shared
+  /// diluent/bailout cylinder or an offboard diluent (v427, issue #5499).
+  /// Read only while the role is diluent.
+  BoolColumn get diluentAlsoBailout =>
+      boolean().withDefault(const Constant(false))();
+
   /// The tank this one carries over from (issue #3565, v341): a logged dive's
   /// tank or an earlier plan's tank in the series. Deliberately no foreign
   /// key, since it can name a row of either table.

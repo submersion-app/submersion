@@ -529,6 +529,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get connections_tab_view => 'Vue';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'Utilisable aussi comme bailout';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Bouteille diluant/bailout partagée ou diluant externe. Saisissez une pression de remplissage plus basse si elle alimente aussi l\'étanche.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout depuis la bouteille de diluant';
+
+  @override
   String get equipment_filter_owner_all => 'Tous';
 
   @override
@@ -1227,6 +1239,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'Équipe DPV';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluant aussi bailout';
 
   @override
   String get settings_shareAllEquipment_title =>

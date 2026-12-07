@@ -528,6 +528,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_tab_view => 'Nézet';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'Bailoutként is használható';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Közös hígító/bailout palack vagy külső hígító. Ha a szárazruhát is táplálja, adj meg alacsonyabb töltőnyomást.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout a hígítópalackból';
+
+  @override
   String get equipment_filter_owner_all => 'Összes';
 
   @override
@@ -1227,6 +1239,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV-csapat';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Hígító bailoutként is';
 
   @override
   String get settings_shareAllEquipment_title =>

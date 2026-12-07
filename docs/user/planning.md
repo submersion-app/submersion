@@ -58,10 +58,18 @@ factors and altitude jump straight to the matching settings.
 
 Under **Cylinders**, **Add Cylinder** opens a cylinder with a **Name**, **Volume (L)**,
 **Start (bar)**, **O₂ %** and **He %**. Switch on **Also used as travel gas** for
-a cylinder you breathe on the way down, and on a rebreather plan mark
-**Bailout gas**. You do not pick a role: the planner works out back gas, deco and
-stage cylinders from the gas and how it is used. **Saved cylinders** keeps cylinders you
-reuse from plan to plan.
+a cylinder you breathe on the way down, and on a rebreather plan tick
+**Diluent** for the loop's diluent; every other cylinder is bailout. You do not
+pick a role: the planner works out back gas, deco and stage cylinders from the
+gas and how it is used. **Saved cylinders** keeps cylinders you reuse from plan
+to plan.
+
+When the diluent is also your bailout, as with a shared diluent/bailout
+cylinder on a sidemount rebreather or a bailout stage plugged in as offboard
+diluent, tick **Also usable as bailout** under **Diluent**. The worst-case
+bailout then counts that cylinder, less the gas the loop took from it on the
+way down, and the list shows it as **Diluent / Bailout**. If the cylinder also
+feeds your drysuit, enter a correspondingly lower start pressure.
 
 A new plan starts with one 11.1 L cylinder at 200 bar on air.
 

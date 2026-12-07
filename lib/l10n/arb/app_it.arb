@@ -1,4 +1,7 @@
 {
+  "divePlanner_field_diluentAlsoBailout": "Utilizzabile anche come bailout",
+  "divePlanner_field_diluentAlsoBailoutHint": "Bombola condivisa diluente/bailout o diluente esterno. Inserisci una pressione di riempimento più bassa se alimenta anche la muta stagna.",
+  "divePlanner_label_bailoutFromDiluent": "Bailout dalla bombola del diluente",
   "equipment_filter_owner_all": "Tutti",
   "equipment_delete_notOwner": "Solo il proprietario può eliminare questo elemento",
   "equipment_sharedWithMe": "Condiviso con me",
@@ -43,6 +46,7 @@
   "equipment_history_shared": "Condiviso con {name}",
   "equipment_history_unshared": "Non più condiviso con {name}",
   "equipment_history_transferred": "Trasferito da {from} a {to}",
+  "settings_conflict_field_diluentAlsoBailout": "Diluente anche bailout",
   "settings_shareAllEquipment_title": "Condividi tutta la mia attrezzatura...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Condividi il tuo elemento con i profili scelti.} other{Condividi i tuoi {count} elementi con i profili scelti.}}",
   "settings_oauth_connect_browserFailed": "Impossibile aprire il browser. Usa Copia link e incolla l'indirizzo nel browser.",

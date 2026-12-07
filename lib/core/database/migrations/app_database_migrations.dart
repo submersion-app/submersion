@@ -99,6 +99,7 @@ part 'helpers/visibility_scale_water_type_migrations.dart';
 part 'helpers/dive_center_prices_migrations.dart';
 part 'helpers/dive_media_time_offset_migrations.dart';
 part 'helpers/dive_migrations.dart';
+part 'helpers/dive_plan_diluent_bailout_migrations.dart';
 part 'helpers/dive_plan_migrations.dart';
 part 'helpers/dive_plan_series_migrations.dart';
 part 'helpers/dive_profile_migrations.dart';

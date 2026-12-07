@@ -1,4 +1,7 @@
 {
+  "divePlanner_field_diluentAlsoBailout": "Também utilizável como bailout",
+  "divePlanner_field_diluentAlsoBailoutHint": "Cilindro partilhado de diluente/bailout ou diluente externo. Introduza uma pressão de enchimento menor se também alimentar o fato seco.",
+  "divePlanner_label_bailoutFromDiluent": "Bailout a partir do cilindro de diluente",
   "equipment_filter_owner_all": "Todos",
   "equipment_delete_notOwner": "Só o proprietário pode eliminar este item",
   "equipment_sharedWithMe": "Partilhado comigo",
@@ -43,6 +46,7 @@
   "equipment_history_shared": "Partilhado com {name}",
   "equipment_history_unshared": "Deixou de ser partilhado com {name}",
   "equipment_history_transferred": "Transferido de {from} para {to}",
+  "settings_conflict_field_diluentAlsoBailout": "Diluente também bailout",
   "settings_shareAllEquipment_title": "Partilhar todo o meu equipamento...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Partilhe o seu item com os perfis escolhidos.} other{Partilhe os seus {count} itens com os perfis escolhidos.}}",
   "settings_oauth_connect_browserFailed": "Não foi possível abrir o navegador. Use Copiar link e cole o endereço no navegador.",

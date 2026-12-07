@@ -503,6 +503,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_tab_view => '视图';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => '也可用作应急气源';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      '稀释气与应急气共用气瓶或外接稀释气。如果它还为干衣供气，请输入较低的充气压力。';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent => '从稀释气瓶应急';
+
+  @override
   String get equipment_filter_owner_all => '全部';
 
   @override
@@ -1170,6 +1180,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV 队伍';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout => '稀释气兼作应急气源';
 
   @override
   String get settings_shareAllEquipment_title => '共享我的全部装备...';

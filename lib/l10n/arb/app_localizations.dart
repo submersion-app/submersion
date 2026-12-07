@@ -958,6 +958,24 @@ abstract class AppLocalizations {
   /// **'View'**
   String get connections_tab_view;
 
+  /// No description provided for @divePlanner_field_diluentAlsoBailout.
+  ///
+  /// In en, this message translates to:
+  /// **'Also usable as bailout'**
+  String get divePlanner_field_diluentAlsoBailout;
+
+  /// No description provided for @divePlanner_field_diluentAlsoBailoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared diluent/bailout or offboard diluent. Enter a lower fill pressure if it also feeds the drysuit.'**
+  String get divePlanner_field_diluentAlsoBailoutHint;
+
+  /// No description provided for @divePlanner_label_bailoutFromDiluent.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout from the diluent cylinder'**
+  String get divePlanner_label_bailoutFromDiluent;
+
   /// No description provided for @equipment_filter_owner_all.
   ///
   /// In en, this message translates to:
@@ -1965,6 +1983,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DPV team'**
   String get plannerMission_team_title;
+
+  /// No description provided for @settings_conflict_field_diluentAlsoBailout.
+  ///
+  /// In en, this message translates to:
+  /// **'Diluent also bailout'**
+  String get settings_conflict_field_diluentAlsoBailout;
 
   /// No description provided for @settings_shareAllEquipment_title.
   ///

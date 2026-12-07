@@ -504,6 +504,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_tab_view => '表示';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => 'ベイルアウトとしても使用可能';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'ディリュエントとベイルアウトの共用シリンダー、または外付けディリュエント。ドライスーツにも給気する場合は充填圧を低めに入力してください。';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent => 'ディリュエントシリンダーからベイルアウト';
+
+  @override
   String get equipment_filter_owner_all => 'すべて';
 
   @override
@@ -1180,6 +1190,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPVチーム';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout => 'ディリュエント兼ベイルアウト';
 
   @override
   String get settings_shareAllEquipment_title => 'すべての器材を共有…';

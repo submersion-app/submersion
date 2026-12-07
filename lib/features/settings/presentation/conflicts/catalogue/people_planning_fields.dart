@@ -147,6 +147,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_deviationTimeMinutes,
     FieldKind.durationMinutes,
   ),
+  // A plan's diluent cylinder that is also the bailout (issue #5499).
+  'diluentAlsoBailout': ConflictField(
+    (l) => l.settings_conflict_field_diluentAlsoBailout,
+    FieldKind.boolean,
+  ),
   'distanceM': ConflictField(
     (l) => l.settings_conflict_field_distanceM,
     FieldKind.distance,

@@ -528,6 +528,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get connections_tab_view => 'Weergave';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'Ook bruikbaar als bailout';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Gedeelde diluent-/bailoutfles of offboard diluent. Vul een lagere vuldruk in als hij ook het droogpak voedt.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout uit de diluentfles';
+
+  @override
   String get equipment_filter_owner_all => 'Alle';
 
   @override
@@ -1223,6 +1235,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV-team';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluent ook bailout';
 
   @override
   String get settings_shareAllEquipment_title => 'Al mijn uitrusting delen...';

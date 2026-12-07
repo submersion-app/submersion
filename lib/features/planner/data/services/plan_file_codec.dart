@@ -138,6 +138,9 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
         'he': tank.gasMix.he,
         'role': tank.role.name,
         'isTravelGas': tank.isTravelGas,
+        // Issue #5499. Written only when set, so a file from a plan without
+        // it reads the same in an app that predates it.
+        if (tank.diluentAlsoBailout) 'diluentAlsoBailout': true,
         'order': tank.order,
       },
   ],
@@ -345,6 +348,8 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
           _ => null,
         }),
         isTravelGas: tank['isTravelGas'] as bool? ?? false,
+        // Anything but a JSON true (missing, null, a foreign type) is off.
+        diluentAlsoBailout: tank['diluentAlsoBailout'] == true,
         order: (tank['order'] as num?)?.toInt() ?? index,
       ),
     );

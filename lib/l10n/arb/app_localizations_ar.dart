@@ -545,6 +545,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_tab_view => 'العرض';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'قابل للاستخدام كغاز إنقاذ أيضًا';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'أسطوانة مشتركة للمخفِّف وغاز الإنقاذ أو مخفِّف خارجي. أدخل ضغط تعبئة أقل إذا كانت تغذي البدلة الجافة أيضًا.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'غاز الإنقاذ من أسطوانة المخفِّف';
+
+  @override
   String get equipment_filter_owner_all => 'الكل';
 
   @override
@@ -1251,6 +1263,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'فريق DPV';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'المخفِّف غاز إنقاذ أيضًا';
 
   @override
   String get settings_shareAllEquipment_title => 'مشاركة كل معداتي...';
