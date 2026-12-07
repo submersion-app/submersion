@@ -223,6 +223,34 @@ void main() {
       expect(span(tester), full);
     });
 
+    testWidgets('the wheel over the plot zooms without scrolling the page', (
+      tester,
+    ) async {
+      final page = ScrollController();
+      addTearDown(page.dispose);
+      await tester.pumpWidget(
+        host(
+          SingleChildScrollView(
+            controller: page,
+            child: Column(
+              children: [
+                DiveTrendChart(chartId: 'c', points: series(60)),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+        ),
+      );
+      final full = span(tester);
+      page.jumpTo(50);
+      await tester.pump();
+
+      await wheelIn(tester, tester.getCenter(find.byType(LineChart)));
+
+      expect(span(tester), lessThan(full));
+      expect(page.offset, 50);
+    });
+
     testWidgets('a trackpad scroll zooms over the plot', (tester) async {
       await tester.pumpWidget(chart());
       final full = span(tester);

@@ -162,6 +162,21 @@ void main() {
       expect(_timeSpan(tester), lessThan(fullSpan));
     });
 
+    testWidgets('over the plot zooms without also scrolling the page', (
+      tester,
+    ) async {
+      final fullSpan = await pumpChart(tester);
+      page.jumpTo(100);
+      await tester.pump();
+
+      // A wheel up would scroll the page back to the top if the chart left
+      // it to the page.
+      await _wheelIn(tester, _chartRect(tester).center);
+
+      expect(_timeSpan(tester), lessThan(fullSpan));
+      expect(page.offset, 100);
+    });
+
     testWidgets('does not zoom over the depth axis, and scrolls the page', (
       tester,
     ) async {

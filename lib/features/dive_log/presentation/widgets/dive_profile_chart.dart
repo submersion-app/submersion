@@ -3850,21 +3850,39 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
               // TrackpadZoomGestureRecognizer above (it wins the gesture arena so
               // it cannot also scroll the enclosing page).
               onPointerSignal: (event) {
-                if (event is PointerScrollEvent &&
-                    inPlot(event.localPosition)) {
+                if (event is! PointerScrollEvent ||
+                    !inPlot(event.localPosition)) {
+                  return;
+                }
+                void wheelZoom(PointerSignalEvent signal) {
+                  final scroll = signal as PointerScrollEvent;
                   final box = constraints.biggest;
                   final insets = _plotInsets(constraints.maxWidth, units);
                   final focal = chartFocalFraction(
-                    event.localPosition,
+                    scroll.localPosition,
                     box,
                     left: insets.left,
                     right: insets.right,
                     top: insets.top,
                     bottom: insets.bottom,
                   );
-                  final factor = event.scrollDelta.dy < 0 ? 1.1 : 1 / 1.1;
+                  final factor = scroll.scrollDelta.dy < 0 ? 1.1 : 1 / 1.1;
                   _viewport = _zoomBy(_viewport, focal.fx, focal.fy, factor);
                 }
+
+                // The pinned copy's window is set from outside and its wheel
+                // belongs to the page (PageScrollForwarder), so it does not
+                // claim the scroll.
+                if (widget.viewport != null) {
+                  wheelZoom(event);
+                  return;
+                }
+                // Claimed, like the trackpad, so the wheel over the plot
+                // zooms without also scrolling the enclosing page.
+                GestureBinding.instance.pointerSignalResolver.register(
+                  event,
+                  wheelZoom,
+                );
               },
               onPointerHover: (event) {
                 _activePointerKind = PointerDeviceKind.mouse;

@@ -125,6 +125,26 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
       (widget.box.width - widget.plotInsets.left - widget.plotInsets.right)
           .clamp(1.0, double.infinity);
 
+  /// A wheel step over the plot. A horizontal wheel, or shift with a
+  /// vertical one, scrolls through time; a plain vertical wheel zooms at the
+  /// pointer.
+  void _onWheel(PointerScrollEvent event) {
+    _activePointerKind = PointerDeviceKind.mouse;
+    final horizontal = event.scrollDelta.dx != 0
+        ? event.scrollDelta.dx
+        : HardwareKeyboard.instance.isShiftPressed
+        ? event.scrollDelta.dy
+        : 0.0;
+    if (horizontal != 0) {
+      _emit(_current.pannedBy(horizontal / _plotWidth() / _current.zoom, 0));
+      _settle();
+      return;
+    }
+    final factor = event.scrollDelta.dy < 0 ? 1.1 : 1 / 1.1;
+    _emit(_current.zoomedAt(_focalX(event.localPosition), 0, factor));
+    _settle();
+  }
+
   void _zoomAt(Offset localPosition, double zoomDelta) {
     if (zoomDelta == 0) return;
     _activePointerKind = PointerDeviceKind.trackpad;
@@ -262,30 +282,17 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
           _settle();
         },
         onPointerPanZoomEnd: (_) => _settle(),
-        // Trackpad pan-zoom is claimed by the recognizer above so it does
-        // not also scroll the enclosing page.
+        // Trackpad pan-zoom is claimed by the recognizer above, and the
+        // wheel over the plot through the pointer signal resolver, so
+        // neither also scrolls the enclosing page.
         onPointerSignal: (event) {
           if (event is! PointerScrollEvent || !_inPlot(event.localPosition)) {
             return;
           }
-          _activePointerKind = PointerDeviceKind.mouse;
-          // A horizontal wheel, or shift with a vertical one, scrolls through
-          // time; a plain vertical wheel keeps zooming at the pointer.
-          final horizontal = event.scrollDelta.dx != 0
-              ? event.scrollDelta.dx
-              : HardwareKeyboard.instance.isShiftPressed
-              ? event.scrollDelta.dy
-              : 0.0;
-          if (horizontal != 0) {
-            _emit(
-              _current.pannedBy(horizontal / _plotWidth() / _current.zoom, 0),
-            );
-            _settle();
-            return;
-          }
-          final factor = event.scrollDelta.dy < 0 ? 1.1 : 1 / 1.1;
-          _emit(_current.zoomedAt(_focalX(event.localPosition), 0, factor));
-          _settle();
+          GestureBinding.instance.pointerSignalResolver.register(
+            event,
+            (signal) => _onWheel(signal as PointerScrollEvent),
+          );
         },
         child: Stack(
           children: [
