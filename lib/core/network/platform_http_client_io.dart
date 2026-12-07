@@ -9,8 +9,8 @@ import 'package:submersion/core/network/proxy/app_http_overrides.dart';
 ///
 /// [connectionTimeout] bounds the TCP connect: a bare `http.Client()` leaves
 /// it null, so a connect to an unreachable endpoint waits on the OS default,
-/// minutes on some Windows configurations. Null keeps that default for the
-/// one caller that wants it.
+/// minutes on some Windows configurations. Null keeps that default; no
+/// caller in the app passes it today.
 ///
 /// [omitDefaultUserAgent] drops dart:io's own `User-Agent`, so the header a
 /// request sets is the one that reaches the server (map tile servers require

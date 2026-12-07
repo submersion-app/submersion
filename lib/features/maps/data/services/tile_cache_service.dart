@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/retry.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/maps/data/services/region_download_layer.dart';
 import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
+import 'package:submersion/features/maps/data/services/tile_deadline_client.dart';
 
 /// Statistics about the tile cache.
 class CacheStats {
@@ -378,14 +380,26 @@ class TileCacheService {
     // coverage:ignore-end
   }
 
-  /// The browse provider for [urlTemplate], or null until [initialize] has
-  /// succeeded.
+  /// The provider a map hands to `TileLayer.tileProvider`: the caching
+  /// browse provider once [initialize] has succeeded, otherwise a plain
+  /// network provider, so a cache that failed to start, and every map on the
+  /// web, still works, just uncached.
   ///
-  /// This is what a map hands to `TileLayer.tileProvider`: null there means
-  /// flutter_map's own network provider, so a cache that failed to start
-  /// leaves the maps working, just uncached.
-  FMTCTileProvider? tileProviderFor({required String urlTemplate}) =>
-      isInitialized ? getTileProvider(urlTemplate: urlTemplate) : null;
+  /// The network provider never aborts a request (issue #5442). Two maps
+  /// showing the same tile share one load through the ImageCache; flutter_map
+  /// aborts it when one map drops the tile and hands the other a transparent
+  /// tile as a success, so that map keeps a blank hole with no error to
+  /// retry. It uses the same client with deadlines as the cache.
+  TileProvider tileProviderFor({required String urlTemplate}) => isInitialized
+      ? getTileProvider(urlTemplate: urlTemplate)
+      : NetworkTileProvider(
+          // Retries a transient 5xx as flutter_map's own client does.
+          httpClient: RetryClient(_httpClientFor(urlTemplate)),
+          abortObsoleteRequests: false,
+          // A failure must reach the layer's error callback, so the map can
+          // load the tile again; silenced, it would draw a transparent tile.
+          silenceExceptions: false,
+        );
 
   /// One HTTP client per tile URL template, shared by every provider this
   /// service builds for that template.
@@ -405,14 +419,35 @@ class TileCacheService {
   /// leaves these open for the next.
   static final Map<String, http.Client> _httpClients = {};
 
+  /// Each request has deadlines (issue #5442): without them a request on a
+  /// socket that went quiet, as when a phone moves between networks, never
+  /// completes, and its tile stays blank on a map that does not move. A
+  /// deadline turns it into a failure, which the map then loads again, and
+  /// aborts the request so a stalled socket does not stay open beside the
+  /// retry.
   static http.Client _httpClientFor(String urlTemplate) =>
       _httpClients.putIfAbsent(
         urlTemplate,
-        () => createPlatformHttpClient(
-          connectionTimeout: null,
-          omitDefaultUserAgent: true,
+        () => TileDeadlineClient(
+          createPlatformHttpClient(
+            connectionTimeout: tileConnectTimeout,
+            omitDefaultUserAgent: true,
+          ),
+          responseTimeout: tileResponseTimeout,
+          idleTimeout: tileIdleTimeout,
+          connectTimeout: tileConnectTimeout,
         ),
       );
+
+  /// How long a tile's TCP connect may take.
+  static const Duration tileConnectTimeout = Duration(seconds: 15);
+
+  /// How long a tile request may wait for the server's response headers.
+  static const Duration tileResponseTimeout = Duration(seconds: 20);
+
+  /// Longest gap a tile's body may go without delivering a byte. A tile is
+  /// tens of kilobytes, so a body that stalls this long has stopped.
+  static const Duration tileIdleTimeout = Duration(seconds: 15);
 
   /// The provider [getTileProvider] hands out, without the initialization
   /// guard, so its identity can be asserted without an ObjectBox backend.
@@ -458,8 +493,10 @@ class TileCacheService {
         ' cause=${original.runtimeType}: ${_describeError(original)}',
       );
     }
-    // An offline miss is expected; anything else is a real problem.
-    if (error.type == FMTCBrowsingErrorType.noConnectionDuringFetch) {
+    // An offline miss, or a tile past its deadline on a weak network, is
+    // expected; anything else is a real problem.
+    if (error.type == FMTCBrowsingErrorType.noConnectionDuringFetch ||
+        original is TimeoutException) {
       _log.info(details.toString());
     } else {
       _log.warning(details.toString());
