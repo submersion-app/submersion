@@ -85,10 +85,15 @@ class _FakeKeeper implements OfflineCopiesKeeper {
   /// When set, a removal waits on it.
   Completer<void>? removing;
 
+  /// When set, a removal throws it.
+  Object? removeError;
+
   @override
   Future<void> removeType(MediaType type) async {
     calls.add('remove ${type.name}');
     await removing?.future;
+    final error = removeError;
+    if (error != null) throw error;
   }
 
   @override
@@ -361,12 +366,34 @@ void main() {
 
         expect(keeper.calls, ['remove video']);
         expect(prefs.getBool('media_keep_videos'), isFalse);
+        // The switch shows off at once, not when the removal ends.
+        expect(c.read(offlineCopiesSettingsProvider)!.videos, isFalse);
 
         keeper.removing!.complete();
         await Future.wait([off, on]);
 
         expect(prefs.getBool('media_keep_videos'), isTrue);
         expect(c.read(offlineCopiesSettingsProvider)!.videos, isTrue);
+        expect(keeper.calls.last, 'reconcile');
+      },
+    );
+
+    test(
+      'a removal that fails still shows the switch off and looks again',
+      () async {
+        await prefs.setBool('media_keep_videos', true);
+        keeper.removeError = StateError('disk');
+        final c = container();
+        await loaded(c);
+
+        await expectLater(
+          c
+              .read(offlineCopiesSettingsProvider.notifier)
+              .switchOffAndRemove(MediaType.video),
+          throwsStateError,
+        );
+
+        expect(c.read(offlineCopiesSettingsProvider)!.videos, isFalse);
         expect(keeper.calls.last, 'reconcile');
       },
     );

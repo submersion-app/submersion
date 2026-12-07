@@ -8,6 +8,9 @@ extension _Removal on OfflineCopiesKeeper {
   /// [remove] is done. A pass asked for meanwhile runs after it.
   Future<void> _exclusively(Future<void> Function() remove) async {
     _removals++;
+    // A pass under way stops early, perhaps between items with nothing cut
+    // short: it runs again once the removal is done.
+    if (_running != null) _afterRemoval = true;
     try {
       cancelCurrent();
       for (var running = _running; running != null; running = _running) {

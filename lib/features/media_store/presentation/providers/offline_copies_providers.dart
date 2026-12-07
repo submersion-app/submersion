@@ -151,16 +151,25 @@ class OfflineCopiesSettingsNotifier extends Notifier<OfflineCopiesSettings?> {
     await (type == MediaType.video
         ? _policies.setKeepVideos(false)
         : _policies.setKeepPhotos(false));
-    await (await _keeper())?.removeType(type);
-    await _changed();
+    // Shown off at once: the removal waits for the pass under way.
+    await _load();
+    try {
+      await (await _keeper())?.removeType(type);
+    } finally {
+      await _changed();
+    }
   });
 
   /// Turns both switches off and removes every copy, in one turn.
   Future<void> switchOffAndRemoveAll() => _inTurn(() async {
     await _policies.setKeepVideos(false);
     await _policies.setKeepPhotos(false);
-    await (await _keeper())?.removeAll();
-    await _changed();
+    await _load();
+    try {
+      await (await _keeper())?.removeAll();
+    } finally {
+      await _changed();
+    }
   });
 
   Future<void> setCellular(bool on) => _inTurn(() async {

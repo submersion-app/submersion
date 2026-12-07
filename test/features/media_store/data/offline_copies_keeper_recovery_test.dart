@@ -369,4 +369,31 @@ void main() {
 
     expect(await kept.keptHashes(), {item.hash});
   });
+
+  test(
+    'a pass stopped between items by a removal runs again after it',
+    () async {
+      final cached = await f.video(takenAt: 2000);
+      final later = await f.video(takenAt: 1000);
+      await f.cache.put(
+        cached.hash,
+        MediaCacheKind.original,
+        await f.source(cached.bytes),
+        extension: 'mov',
+      );
+      Future<void>? removal;
+      kept.afterPut = (thumb) {
+        if (!thumb) removal ??= f.keeper.removeType(MediaType.photo);
+      };
+
+      await f.keeper.reconcile();
+      await removal;
+      for (var i = 0; i < 50; i++) {
+        if ((await kept.keptHashes()).contains(later.hash)) break;
+        await pumpEventQueue();
+      }
+
+      expect(await kept.keptHashes(), {cached.hash, later.hash});
+    },
+  );
 }
