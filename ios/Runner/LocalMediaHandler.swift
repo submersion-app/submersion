@@ -16,6 +16,14 @@ import Foundation
 ///         - bookmarkRef: a session-local key to release the resource later
 ///         - filePath: the resolved file path
 ///         - stale: whether the bookmark needs to be re-created
+///         - refreshedBookmark: when stale, a fresh bookmark minted while
+///           access is held, for the Dart side to store in place of the old
+///           one (absent when not stale or minting failed)
+///
+///   - readBookmarkBytes(bookmarkBlob: FlutterStandardTypedData) -> Dictionary
+///       Resolves, reads and releases in one call, and returns:
+///         - bytes: the file's contents
+///         - refreshedBookmark: as for resolveBookmark
 ///
 ///   - releaseBookmark(bookmarkRef: String) -> Void
 ///       Stops the security-scoped resource access for the given session ref.
@@ -171,6 +179,23 @@ class LocalMediaHandler: NSObject {
         }
     }
 
+    /// A fresh bookmark for [url] when the one it resolved from was [stale]
+    /// (the file moved, or its folder was renamed), for the Dart side to
+    /// store in place of the old one (issue #5502). Minted while
+    /// security-scoped access to [url] is held, with the same options as
+    /// createBookmark. Nil when the bookmark was not stale, or when minting
+    /// fails: the stale one still resolves, so a refresh is best-effort.
+    private static func refreshed(_ url: URL, stale: Bool) -> FlutterStandardTypedData? {
+        guard stale,
+            let data = try? url.bookmarkData(
+                options: .minimalBookmark,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+        else { return nil }
+        return FlutterStandardTypedData(bytes: data)
+    }
+
     /// Resolves a bookmark and starts security-scoped access.
     ///
     /// Off the platform thread for the same reason as readBookmarkBytes:
@@ -198,7 +223,16 @@ class LocalMediaHandler: NSObject {
                     return
                 }
                 let ref = UUID().uuidString
-                let isStale = stale
+                // Off the main thread: minting touches the location too.
+                var reply: [String: Any] = [
+                    "bookmarkRef": ref,
+                    "filePath": url.path,
+                    "stale": stale,
+                ]
+                if let fresh = Self.refreshed(url, stale: stale) {
+                    reply["refreshedBookmark"] = fresh
+                }
+                let answer = reply
                 DispatchQueue.main.async {
                     guard let self else {
                         // The handler went away mid-resolve, so nothing will
@@ -213,11 +247,7 @@ class LocalMediaHandler: NSObject {
                         return
                     }
                     self.active[ref] = url
-                    result([
-                        "bookmarkRef": ref,
-                        "filePath": url.path,
-                        "stale": isStale,
-                    ])
+                    result(answer)
                 }
             } catch {
                 DispatchQueue.main.async {
@@ -275,8 +305,13 @@ class LocalMediaHandler: NSObject {
                 }
                 defer { url.stopAccessingSecurityScopedResource() }
                 let data = try Data(contentsOf: url)
+                var reply: [String: Any] = ["bytes": FlutterStandardTypedData(bytes: data)]
+                if let fresh = Self.refreshed(url, stale: stale) {
+                    reply["refreshedBookmark"] = fresh
+                }
+                let answer = reply
                 DispatchQueue.main.async {
-                    result(FlutterStandardTypedData(bytes: data))
+                    result(answer)
                 }
             } catch {
                 DispatchQueue.main.async {

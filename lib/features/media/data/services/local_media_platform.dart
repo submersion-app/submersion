@@ -10,11 +10,28 @@ class ResolvedBookmark {
   final String filePath;
   final bool stale;
 
+  /// A fresh bookmark for [filePath], minted while access was held, when
+  /// the stored one resolved [stale] (issue #5502). The caller stores it in
+  /// place of the old one; null when the bookmark was not stale or the
+  /// native side could not mint one.
+  final Uint8List? refreshedBookmark;
+
   const ResolvedBookmark({
     required this.bookmarkRef,
     required this.filePath,
     required this.stale,
+    this.refreshedBookmark,
   });
+}
+
+/// A bookmarked file's bytes, read in one native call, and a fresh bookmark
+/// when the stored one resolved stale (issue #5502): see
+/// [ResolvedBookmark.refreshedBookmark].
+class BookmarkedBytes {
+  const BookmarkedBytes(this.bytes, {this.refreshedBookmark});
+
+  final Uint8List bytes;
+  final Uint8List? refreshedBookmark;
 }
 
 /// Dart wrapper around the platform-channel for security-scoped bookmarks
@@ -65,6 +82,7 @@ class LocalMediaPlatform {
       bookmarkRef: r['bookmarkRef'] as String,
       filePath: r['filePath'] as String,
       stale: (r['stale'] as bool?) ?? false,
+      refreshedBookmark: r['refreshedBookmark'] as Uint8List?,
     );
     // coverage:ignore-end
   }
@@ -143,11 +161,12 @@ class LocalMediaPlatform {
   /// [bookmarkBlob] is the raw bookmark data — callers retrieve it from
   /// `LocalBookmarkStorage`. The native side resolves the bookmark, starts
   /// security-scoped resource access, reads the file, releases access, and
-  /// returns the bytes.
+  /// returns the bytes, with a fresh bookmark when the stored one resolved
+  /// stale.
   ///
   /// On Android use [readUriBytes] instead — Android URIs don't go through
   /// the bookmark API.
-  Future<Uint8List> readBookmarkBytes(Uint8List bookmarkBlob) async {
+  Future<BookmarkedBytes> readBookmarkBytes(Uint8List bookmarkBlob) async {
     if (!HostPlatform.isIOS && !HostPlatform.isMacOS) {
       // coverage:ignore-start
       // UnsupportedError throw — exercised by
@@ -159,11 +178,16 @@ class LocalMediaPlatform {
       // coverage:ignore-end
     }
     // coverage:ignore-start
-    final result = await _channel.invokeMethod<Uint8List>('readBookmarkBytes', {
-      'bookmarkBlob': bookmarkBlob,
-    });
-    if (result == null) throw StateError('readBookmarkBytes returned null');
-    return result;
+    final result = await _channel.invokeMapMethod<String, dynamic>(
+      'readBookmarkBytes',
+      {'bookmarkBlob': bookmarkBlob},
+    );
+    final bytes = result?['bytes'] as Uint8List?;
+    if (bytes == null) throw StateError('readBookmarkBytes returned no bytes');
+    return BookmarkedBytes(
+      bytes,
+      refreshedBookmark: result?['refreshedBookmark'] as Uint8List?,
+    );
     // coverage:ignore-end
   }
 

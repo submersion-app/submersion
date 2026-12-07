@@ -8,6 +8,7 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/resolvers/media_fetch_gate.dart';
 import 'package:submersion/features/media/domain/services/diagnostic_probe.dart';
+import 'package:submersion/features/media/data/services/bookmark_refresh.dart';
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
 import 'package:submersion/features/media/data/services/local_thumbnail_cache.dart';
@@ -410,8 +411,13 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         // access in a single call. Returning BytesData here (instead of
         // FileData from a resolved bookmark handle) avoids leaking the
         // security scope when callers forget to invoke releaseBookmark.
-        final bytes = await _platform.readBookmarkBytes(blob);
-        return BytesData(bytes: bytes, servedFrom: ServedFrom.localDisk);
+        final read = await _platform.readBookmarkBytes(blob);
+        await storeRefreshedBookmark(
+          _bookmarkStorage,
+          ref,
+          read.refreshedBookmark,
+        );
+        return BytesData(bytes: read.bytes, servedFrom: ServedFrom.localDisk);
       } catch (e, st) {
         _log.warning(
           'readBookmarkBytes failed for item ${item.id}',
