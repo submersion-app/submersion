@@ -919,11 +919,7 @@ void main() {
     // "Same as salt" until the diver picks one.
     testWidgets('a fresh water picker lists Same as salt first, ticked while '
         'unset', (tester) async {
-      await pumpPicker(
-        tester,
-        const AppSettings(),
-        waterType: WaterType.fresh,
-      );
+      await pumpPicker(tester, const AppSettings(), waterType: WaterType.fresh);
       final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
       expect((tiles.first.title! as Text).data, 'Same as salt');
       expect(tiles.first.trailing, isA<Icon>());
@@ -946,7 +942,10 @@ void main() {
         saved.single.visibilityScaleFreshPreset,
         VisibilityScalePreset.coldWater,
       );
-      expect(saved.single.visibilityScalePreset, VisibilityScalePreset.tropical);
+      expect(
+        saved.single.visibilityScalePreset,
+        VisibilityScalePreset.tropical,
+      );
     });
 
     testWidgets('Same as salt clears a brackish preset', (tester) async {
