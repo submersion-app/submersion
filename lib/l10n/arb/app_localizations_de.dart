@@ -71071,4 +71071,60 @@ class AppLocalizationsDe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Höchstens $max Tauchgänge eingeben';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Verknüpft';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Tauchgangsarten hier';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Fügt $names hinzu';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Fügt keine Tauchgangsarten hinzu';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tauchgangsarten für $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Wird einem Tauchgang ein Tauchplatz dieses Typs zugewiesen, werden die hier markierten Tauchgangsarten hinzugefügt. Ein Tauchplatz mit eigenen Tauchgangsarten verwendet stattdessen diese.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Namensgleich: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (ausgeblendet)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tauchgangsarten hier';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Aus den Tauchplatztypen: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes =>
+      'Keine aus den Tauchplatztypen';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Für diesen Tauchplatz wählen';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Vorgaben der Tauchplatztypen verwenden';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Keine Tauchgangsarten von diesem Tauchplatz';
 }

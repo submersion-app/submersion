@@ -70141,4 +70141,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Enter $max dives or fewer';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Linked';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Dive types here';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Adds $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Adds no dive types';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Dive types for $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Matches by name: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (hidden)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Dive types here';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'From site types: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'None from site types';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Choose for this site';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'Use site type defaults';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'No dive types from this site';
 }

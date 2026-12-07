@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -130,6 +131,7 @@ class SiteDocumentBridge {
         'altitude' => site.altitude,
         'entryMethod' => encodeEntryMethods(site.entryMethods),
         'exitMethod' => encodeEntryMethods(site.exitMethods),
+        'diveTypeIds' => encodeSiteDiveTypeIds(site.diveTypeIds),
         _ => null,
       };
 
@@ -220,6 +222,11 @@ class SiteDocumentBridge {
         altitude: pick('altitude', dbl),
         entryMethod: pick('entryMethod', strOrNull),
         exitMethod: pick('exitMethod', strOrNull),
+        // Normalised like the hours: a malformed list is stored as none.
+        diveTypeIds: pick(
+          'diveTypeIds',
+          (raw) => encodeSiteDiveTypeIds(decodeSiteDiveTypeIds(strOrNull(raw))),
+        ),
       );
       if (exists == null) {
         await _db.into(_db.diveSites).insert(companion);

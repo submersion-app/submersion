@@ -68269,4 +68269,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '$maxダイブ以下で入力してください';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'リンク';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'ここでのダイビングタイプ';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return '$names を追加';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'ダイビングタイプを追加しない';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return '$name のダイビングタイプ';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'このタイプのサイトをダイブに割り当てると、ここでチェックしたダイビングタイプが追加されます。独自のダイビングタイプを持つサイトでは、そちらが使われます。';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return '名前が一致：$names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name（非表示）';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'ここでのダイビングタイプ';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'サイトタイプから: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'サイトタイプからはなし';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'このサイト用に選ぶ';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'サイトタイプの既定を使う';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'このサイトからはダイビングタイプなし';
 }

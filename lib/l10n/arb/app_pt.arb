@@ -20511,5 +20511,19 @@
   "insights_spending_empty": "Nenhum custo registrado ainda. Adicione-os na aba Custos de uma viagem ou nos Detalhes de um mergulho.",
   "insights_spending_error": "Não foi possível carregar os gastos",
   "diveCenters_prices_diveCountTooMany": "Um pacote cobre no máximo {max} mergulhos",
-  "trips_costs_estimate_divesTooMany": "Insira {max} mergulhos ou menos"
+  "trips_costs_estimate_divesTooMany": "Insira {max} mergulhos ou menos",
+  "settings_conflict_field_linked": "Vinculado",
+  "settings_conflict_field_siteDiveTypeIds": "Tipos de mergulho aqui",
+  "siteTypes_addsDiveTypes": "Adiciona {names}",
+  "siteTypes_addsNoDiveTypes": "Não adiciona tipos de mergulho",
+  "siteTypes_mappingSheet_title": "Tipos de mergulho para {name}",
+  "siteTypes_mappingSheet_hint": "Atribuir um local deste tipo a um mergulho adiciona os tipos de mergulho marcados aqui. Um local com os seus próprios tipos de mergulho usa esses em vez disso.",
+  "siteTypes_mappingSheet_matchesByName": "Mesmo nome: {names}",
+  "siteTypes_mappingSheet_hiddenType": "{name} (oculto)",
+  "diveSites_diveTypesHere": "Tipos de mergulho aqui",
+  "diveSites_diveTypesFromSiteTypes": "Dos tipos de local: {names}",
+  "diveSites_diveTypesNoneFromSiteTypes": "Nenhum dos tipos de local",
+  "diveSites_diveTypesChooseForSite": "Escolher para este local",
+  "diveSites_diveTypesUseDefaults": "Usar os padrões dos tipos de local",
+  "diveSites_diveTypesNoneFromSite": "Nenhum tipo de mergulho deste local"
 }

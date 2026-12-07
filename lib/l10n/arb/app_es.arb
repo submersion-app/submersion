@@ -20511,5 +20511,19 @@
   "insights_spending_empty": "Aún no hay gastos. Añádelos en la pestaña Gastos de un viaje o en los Detalles de una inmersión.",
   "insights_spending_error": "No se pudo cargar el gasto en buceo",
   "diveCenters_prices_diveCountTooMany": "Un paquete cubre como máximo {max} inmersiones",
-  "trips_costs_estimate_divesTooMany": "Introduce {max} inmersiones o menos"
+  "trips_costs_estimate_divesTooMany": "Introduce {max} inmersiones o menos",
+  "settings_conflict_field_linked": "Vinculado",
+  "settings_conflict_field_siteDiveTypeIds": "Tipos de inmersión aquí",
+  "siteTypes_addsDiveTypes": "Añade {names}",
+  "siteTypes_addsNoDiveTypes": "No añade tipos de inmersión",
+  "siteTypes_mappingSheet_title": "Tipos de inmersión para {name}",
+  "siteTypes_mappingSheet_hint": "Al asignar a una inmersión un sitio de este tipo, se añaden los tipos de inmersión marcados aquí. Un sitio con sus propios tipos de inmersión usa esos en su lugar.",
+  "siteTypes_mappingSheet_matchesByName": "Coincide por nombre: {names}",
+  "siteTypes_mappingSheet_hiddenType": "{name} (oculto)",
+  "diveSites_diveTypesHere": "Tipos de inmersión aquí",
+  "diveSites_diveTypesFromSiteTypes": "De los tipos de sitio: {names}",
+  "diveSites_diveTypesNoneFromSiteTypes": "Ninguno de los tipos de sitio",
+  "diveSites_diveTypesChooseForSite": "Elegir para este sitio",
+  "diveSites_diveTypesUseDefaults": "Usar lo de los tipos de sitio",
+  "diveSites_diveTypesNoneFromSite": "Ningún tipo de inmersión de este sitio"
 }

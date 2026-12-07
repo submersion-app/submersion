@@ -2204,6 +2204,11 @@ class UniversalAdapter implements ImportSourceAdapter {
                 const [])
           if (type is Map<String, dynamic>) type,
       ],
+      // The site type to dive type mapping (issue #2026), metadata likewise.
+      siteTypeDiveTypes: _metadataRows(
+        payload,
+        ImportPayload.siteTypeDiveTypesKey,
+      ),
       // Certification currency (issue #2267), metadata for the same reason.
       // Custom service kinds (issue #2651), metadata like the site types.
       serviceKinds: _metadataRows(payload, ImportPayload.serviceKindsKey),

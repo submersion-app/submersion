@@ -110767,6 +110767,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter {max} dives or fewer'**
   String trips_costs_estimate_divesTooMany(int max);
+
+  /// No description provided for @settings_conflict_field_linked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get settings_conflict_field_linked;
+
+  /// No description provided for @settings_conflict_field_siteDiveTypeIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types here'**
+  String get settings_conflict_field_siteDiveTypeIds;
+
+  /// Site types page: the dive types a site type adds, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {names}'**
+  String siteTypes_addsDiveTypes(String names);
+
+  /// No description provided for @siteTypes_addsNoDiveTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds no dive types'**
+  String get siteTypes_addsNoDiveTypes;
+
+  /// Title of the sheet editing which dive types a site type adds
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types for {name}'**
+  String siteTypes_mappingSheet_title(String name);
+
+  /// No description provided for @siteTypes_mappingSheet_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.'**
+  String get siteTypes_mappingSheet_hint;
+
+  /// Mapping sheet: the dive types a site type matches by name, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Matches by name: {names}'**
+  String siteTypes_mappingSheet_matchesByName(String names);
+
+  /// A hidden dive type shown in a picker because it is still selected
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (hidden)'**
+  String siteTypes_mappingSheet_hiddenType(String name);
+
+  /// No description provided for @diveSites_diveTypesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types here'**
+  String get diveSites_diveTypesHere;
+
+  /// Site editor: the dive types the site's types add, as a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'From site types: {names}'**
+  String diveSites_diveTypesFromSiteTypes(String names);
+
+  /// No description provided for @diveSites_diveTypesNoneFromSiteTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'None from site types'**
+  String get diveSites_diveTypesNoneFromSiteTypes;
+
+  /// No description provided for @diveSites_diveTypesChooseForSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose for this site'**
+  String get diveSites_diveTypesChooseForSite;
+
+  /// No description provided for @diveSites_diveTypesUseDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Use site type defaults'**
+  String get diveSites_diveTypesUseDefaults;
+
+  /// No description provided for @diveSites_diveTypesNoneFromSite.
+  ///
+  /// In en, this message translates to:
+  /// **'No dive types from this site'**
+  String get diveSites_diveTypesNoneFromSite;
 }
 
 class _AppLocalizationsDelegate

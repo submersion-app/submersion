@@ -282,6 +282,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'city': 'Location hierarchy',
     'country_code': 'The country\'s ISO 3166-1 alpha-2 code: from the geocoder when the location is geocoded, else read from country',
     'difficulty': 'Beginner, Intermediate, Advanced, Technical',
+    'dive_type_ids': 'The dive types this site adds to a dive it is assigned to, as a JSON array of dive type ids',
     'email': 'Contact email address',
     'entry_method': 'Typical entry and exit method at this site, stored as EntryMethod.name',
     'hazards': 'Currents, boats, marine life, etc.',
@@ -788,6 +789,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'bearing_deg': '0-359 compass degrees',
     'depth_meters': 'Stored meters',
     'type': 'SiteFeatureType enum name',
+  },
+  'site_type_dive_types': {
+    'linked': 'True adds the pair, false switches a name match off',
   },
   'site_types': {
     'diver_id': 'null for built-ins',

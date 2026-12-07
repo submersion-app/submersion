@@ -1097,6 +1097,16 @@ class UddfImportParsers {
     final tagRefs = _tagRefsOf(siteElement);
     if (tagRefs.isNotEmpty) site['tagRefs'] = tagRefs;
 
+    // The site's own dive types (issue #2026): an empty element is an empty
+    // list, no element leaves the key out (the site follows its types).
+    final ownDiveTypes = siteElement.findElements('sitedivetypes').firstOrNull;
+    if (ownDiveTypes != null) {
+      site['diveTypeIds'] = [
+        for (final ref in ownDiveTypes.findElements('divetyperef'))
+          if (ref.innerText.trim().isNotEmpty) ref.innerText.trim(),
+      ];
+    }
+
     // Site features (issue #2200), on the site map for the same reason.
     final siteFeatures = parseSiteFeatures(siteElement);
     if (siteFeatures.isNotEmpty) site['siteFeatures'] = siteFeatures;

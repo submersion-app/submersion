@@ -20511,5 +20511,19 @@
   "insights_spending_empty": "Még nincs rögzített költség. Add meg egy út Költségek lapján vagy egy merülés Részleteinél.",
   "insights_spending_error": "A merülési kiadások nem tölthetők be",
   "diveCenters_prices_diveCountTooMany": "Egy csomag legfeljebb {max} merülést tartalmaz",
-  "trips_costs_estimate_divesTooMany": "Legfeljebb {max} merülést adj meg"
+  "trips_costs_estimate_divesTooMany": "Legfeljebb {max} merülést adj meg",
+  "settings_conflict_field_linked": "Összekapcsolva",
+  "settings_conflict_field_siteDiveTypeIds": "Merülési típusok itt",
+  "siteTypes_addsDiveTypes": "Hozzáadja: {names}",
+  "siteTypes_addsNoDiveTypes": "Nem ad hozzá merülési típust",
+  "siteTypes_mappingSheet_title": "Merülési típusok ehhez: {name}",
+  "siteTypes_mappingSheet_hint": "Ha egy ilyen típusú merülőhelyet egy merüléshez rendelsz, az itt bejelölt merülési típusok hozzáadódnak. A saját merülési típusokkal rendelkező hely ezeket használja helyettük.",
+  "siteTypes_mappingSheet_matchesByName": "Névegyezés: {names}",
+  "siteTypes_mappingSheet_hiddenType": "{name} (rejtett)",
+  "diveSites_diveTypesHere": "Merülési típusok itt",
+  "diveSites_diveTypesFromSiteTypes": "A helytípusokból: {names}",
+  "diveSites_diveTypesNoneFromSiteTypes": "A helytípusokból egy sem",
+  "diveSites_diveTypesChooseForSite": "Kiválasztás ehhez a helyhez",
+  "diveSites_diveTypesUseDefaults": "A helytípusok alapértékei",
+  "diveSites_diveTypesNoneFromSite": "Ez a hely nem ad merülési típust"
 }
