@@ -9,6 +9,7 @@ import 'package:submersion/features/transmitters/data/repositories/transmitter_r
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_gear_linker.dart';
 
+import '../../../../helpers/test_database.dart';
 import 'dive_computer_adapter_test.mocks.dart';
 
 class _RecordingRegistrar extends TransmitterAutoRegistrar {
@@ -40,10 +41,17 @@ class _RecordingLinker extends TransmitterGearLinker {
 class _Registry extends TransmitterRepository {
   _Registry(this.needingSetup);
   final Set<String> needingSetup;
+  final applied = <List<String>>[];
 
   @override
   Future<Set<String>> serialsNeedingSetup(String? diverId) async =>
       needingSetup;
+
+  @override
+  Future<ApplyToExistingResult> applyToDives(Iterable<String> diveIds) async {
+    applied.add(diveIds.toList());
+    return (tanksUpdated: 0, divesUpdated: 0, mixesKept: 0);
+  }
 }
 
 /// A download creates the Transmitter item for each new serial, puts every
@@ -56,6 +64,7 @@ void main() {
   late _RecordingRegistrar registrar;
   late _RecordingLinker linker;
   late DiveComputerAdapter adapter;
+  late _Registry registry;
 
   final computer = DiveComputer(
     id: 'comp-1',
@@ -89,7 +98,7 @@ void main() {
       knownComputer: computer,
       transmitterRegistrar: registrar,
       transmitterGearLinker: linker,
-      transmitterRepository: _Registry({'777'}),
+      transmitterRepository: registry = _Registry({'777'}),
     );
     when(
       diveRepo.getSourceKeysByDiveId(diverId: anyNamed('diverId')),
@@ -181,5 +190,34 @@ void main() {
 
     final byKind = {for (final n in result.notices) n.kind: n.count};
     expect(byKind[ImportNoticeKind.noConfigurationFits], 1);
+  });
+
+  // Issue #5323: a serial seen for the first time gets its key only in the
+  // registration after the import, attached to the Transmitter item the
+  // diver made with that serial, which may sit on a configuration. So the
+  // download's dives take the transmitter setup once registration is done.
+  test('the download\'s dives take the transmitter setup after '
+      'registration', () async {
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    final dives = [dive('a', '999', 1), dive('b', '555', 2)];
+    adapter.setDownloadedDives(dives);
+    final bundle = await adapter.buildBundle();
+    when(importService.unmatchedTransmitterSerials).thenReturn(['999']);
+    for (final (i, d) in dives.indexed) {
+      when(
+        importService.importSingleDiveAsNew(
+          d,
+          computerId: computer.id,
+          diverId: diverId,
+        ),
+      ).thenAnswer((_) async => 'new-$i');
+    }
+
+    await adapter.performImport(bundle, {
+      ImportEntityType.dives: {0, 1},
+    }, const {});
+
+    expect(registry.applied.single, unorderedEquals(['new-0', 'new-1']));
   });
 }

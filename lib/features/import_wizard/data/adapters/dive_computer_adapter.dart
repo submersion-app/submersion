@@ -947,7 +947,6 @@ class DiveComputerAdapter
     final fillOutcomes = <PlannedDiveFillOutcome>[];
     final filledDives = <DownloadedDive>{};
     var filledNameRoleDives = 0;
-    final filledPlannedIds = <String>[];
     final processedDives = <DownloadedDive>[];
     // Dives this run actually wrote (new, consolidated, kept standalone or
     // source-replaced); skipped duplicates never count toward a notice.
@@ -988,7 +987,6 @@ class DiveComputerAdapter
             fillOutcomes.add(outcome);
             filled++;
             filledDives.add(dive);
-            filledPlannedIds.add(plannedId);
             // A fill skips the import service's registry step (issue
             // #5323): the dive is checked against the configurations here.
             await _importService.noteConfigurationFit(
@@ -1115,11 +1113,12 @@ class DiveComputerAdapter
 
     final unmatched = _importService.unmatchedTransmitterSerials;
     final needingSetup = await _registerTransmitters(unmatched, writtenDives);
-    // The transmitter setup a fill skipped: each set-up transmitter, and
-    // each placed one from the configuration its dive fits (issue #5323),
-    // fill-only, as on a file import.
+    // The transmitter setup, once registration is done, fill-only, as on a
+    // file import: a fill skipped it, and a serial seen for the first time
+    // only now has its key, on the Transmitter item the diver made with
+    // that serial, which may sit on a configuration (issue #5323).
     await applyTransmitterSetupToDives(
-      filledPlannedIds,
+      importedDiveIds,
       repository: _transmitters,
     );
     final needsSetupDives = _divesCarrying(needingSetup, writtenDives);
