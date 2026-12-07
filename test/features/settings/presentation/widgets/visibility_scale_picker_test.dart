@@ -962,6 +962,22 @@ void main() {
       expect(saved.single.visibilityScaleBrackishPreset, isNull);
     });
 
+    testWidgets('a broken custom fresh scale ticks Same as salt, the scale '
+        'that applies', (tester) async {
+      await pumpPicker(
+        tester,
+        const AppSettings(
+          visibilityScaleFreshPreset: VisibilityScalePreset.custom,
+          visibilityScaleFreshExcellentM: 12,
+        ),
+        waterType: WaterType.fresh,
+      );
+      final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+      expect((tiles.first.title! as Text).data, 'Same as salt');
+      expect(tiles.first.trailing, isA<Icon>());
+      expect(tiles.skip(1).every((t) => t.trailing == null), isTrue);
+    });
+
     testWidgets('the salt picker has no Same as salt row', (tester) async {
       await pumpPicker(tester, const AppSettings());
       expect(find.text('Same as salt'), findsNothing);

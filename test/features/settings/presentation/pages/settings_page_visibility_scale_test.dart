@@ -130,4 +130,28 @@ void main() {
     expect(find.text('Per water type'), findsOneWidget);
     expect(find.text('Tropical'), findsNothing);
   });
+
+  testWidgets('a broken custom fresh scale still reads the salt preset', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 3000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      buildUnitsSection(
+        await getBaseOverrides(
+          settingsNotifier: MockSettingsNotifier(
+            const AppSettings(
+              visibilityScaleFreshPreset: VisibilityScalePreset.custom,
+              visibilityScaleFreshExcellentM: 12,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tropical'), findsOneWidget);
+    expect(find.text('Per water type'), findsNothing);
+  });
 }

@@ -619,8 +619,13 @@ class _UnitsSectionContent extends ConsumerWidget {
                   // One preset name while fresh and brackish follow salt, as
                   // before the split (issue #5212).
                   value:
-                      settings.visibilityScaleFreshPreset == null &&
-                          settings.visibilityScaleBrackishPreset == null
+                      appliedVisibilityPreset(settings, WaterType.fresh) ==
+                              null &&
+                          appliedVisibilityPreset(
+                                settings,
+                                WaterType.brackish,
+                              ) ==
+                              null
                       ? visibilityPresetLabel(
                           context.l10n,
                           settings.visibilityScalePreset,

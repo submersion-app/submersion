@@ -29,9 +29,9 @@ class VisibilityScalesPage extends ConsumerWidget {
       settingsProvider.select(
         (s) => (
           scales: s.visibilityScales,
-          salt: _appliedPreset(s, WaterType.salt),
-          fresh: _appliedPreset(s, WaterType.fresh),
-          brackish: _appliedPreset(s, WaterType.brackish),
+          salt: appliedVisibilityPreset(s, WaterType.salt),
+          fresh: appliedVisibilityPreset(s, WaterType.fresh),
+          brackish: appliedVisibilityPreset(s, WaterType.brackish),
         ),
       ),
     );
@@ -92,18 +92,6 @@ class VisibilityScalesPage extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// [water]'s preset as applied. A custom fresh or brackish scale whose
-/// thresholds are missing or out of order applies the salt scale, so it
-/// reads as Same as salt (null), the scale that applies.
-VisibilityScalePreset? _appliedPreset(AppSettings settings, WaterType water) {
-  final stored = visibilityPresetFor(settings, water);
-  final broken =
-      water != WaterType.salt &&
-      stored == VisibilityScalePreset.custom &&
-      retainedCustomVisibilityScale(settings, waterType: water) == null;
-  return broken ? null : stored;
 }
 
 /// The four bands as two lines, Excellent and Good over Moderate and Poor,

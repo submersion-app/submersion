@@ -31,6 +31,22 @@ VisibilityScalePreset? visibilityPresetFor(
   WaterType.brackish => settings.visibilityScaleBrackishPreset,
 };
 
+/// [waterType]'s preset as applied (issue #5212). A custom fresh or brackish
+/// scale whose thresholds are missing or out of order applies the salt
+/// scale, so it reads as Same as salt (null) wherever it is shown: the
+/// Settings row, the Visibility scales page and this picker.
+VisibilityScalePreset? appliedVisibilityPreset(
+  AppSettings settings,
+  WaterType waterType,
+) {
+  final stored = visibilityPresetFor(settings, waterType);
+  final broken =
+      waterType != WaterType.salt &&
+      stored == VisibilityScalePreset.custom &&
+      retainedCustomVisibilityScale(settings, waterType: waterType) == null;
+  return broken ? null : stored;
+}
+
 /// [waterType]'s retained custom thresholds, each null when never set.
 ({double? excellentM, double? goodM, double? moderateM}) _retainedThresholds(
   AppSettings settings,
@@ -78,7 +94,7 @@ void showVisibilityScalePicker(
       scrollable: true,
       title: Text(_pickerTitle(l10n, waterType)),
       content: VisibilityScalePresetList(
-        selected: visibilityPresetFor(settings, waterType),
+        selected: appliedVisibilityPreset(settings, waterType),
         units: UnitFormatter(settings),
         custom: retainedCustomVisibilityScale(settings, waterType: waterType),
         sameAsSalt: followsSalt ? settings.visibilityScales.salt : null,
