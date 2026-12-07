@@ -289,7 +289,9 @@ class HandSetChange extends HandSetReviewChange {
 /// [companion] with its exit at the dive's start plus runtime, when the
 /// start or the runtime is the diver's and the exit is not: the parse
 /// computed its exit from its own start and duration, which a kept value
-/// no longer matches. A companion writing no exit is left alone.
+/// no longer matches. A companion writing no exit is left alone, and so is a
+/// marked exit: kept, it is not written, and replaced, it is the parse's exit
+/// the diver chose as the review showed it.
 DivesCompanion _exitFollowsKeptTimes(
   DivesCompanion companion,
   Dive stored,
@@ -298,7 +300,7 @@ DivesCompanion _exitFollowsKeptTimes(
 ) {
   bool kept(HandSetField field) =>
       marked.contains(field) && !replace.contains(field);
-  if (!companion.exitTime.present || kept(HandSetField.exitTime)) {
+  if (!companion.exitTime.present || marked.contains(HandSetField.exitTime)) {
     return companion;
   }
   if (!kept(HandSetField.entryTime) && !kept(HandSetField.runtime)) {
