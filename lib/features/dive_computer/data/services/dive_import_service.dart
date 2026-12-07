@@ -12,6 +12,8 @@ import 'package:submersion/features/dive_computer/data/services/downloaded_tank_
 import 'package:submersion/features/dive_computer/domain/services/profile_overlap_match.dart';
 import 'package:submersion/features/dive_computer/data/services/transmitter_registry_matcher.dart';
 import 'package:submersion/features/dive_computer/data/services/unused_oc_gas_cleanup.dart';
+import 'package:submersion/features/dive_computer/data/services/sidemount_stand_in_tanks.dart';
+import 'package:submersion/features/dive_log/domain/services/sidemount_stand_in.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -411,6 +413,23 @@ class DiveImportService {
   /// resolve it per call: one small preset lookup beside a profile write of
   /// thousands of samples, and deliberately not cached across calls so a
   /// toggle flipped in Settings applies to the next download.
+  /// The sidemount stand-in setting of the computer [computerId] (issue
+  /// #5484), read at import time so a setting saved a moment ago applies to
+  /// the next download, or null when it is off, the computer is unknown or
+  /// the read fails: a download must never fail because of it.
+  Future<StandInSetting?> _loadStandInSetting(String computerId) async {
+    try {
+      return (await _repository.getComputerById(computerId))?.standInSetting;
+    } catch (e, st) {
+      _log.warning(
+        'Sidemount stand-in setting unavailable, importing as parsed',
+        error: e,
+        stackTrace: st,
+      );
+      return null;
+    }
+  }
+
   Future<TankPresetEntity?> _loadDefaultTankPreset(String? diverId) async {
     final loader = _defaultTankPresetForImports;
     if (loader == null) return null;
@@ -885,9 +904,16 @@ class DiveImportService {
     final kept = omitUnusedOcGases
         ? dropUnusedOcGases(claim.tanks).tanks
         : claim.tanks;
-    final tanks = defaultTankPreset == null
+    final preset = defaultTankPreset == null
         ? kept
         : applyDefaultPresetToTanks(kept, defaultTankPreset);
+    // After the default preset, which fills back-gas cylinders only, so a
+    // sidemount pair still gets the diver's default size (issue #5484).
+    final tanks = applySidemountStandIn(
+      preset,
+      await _loadStandInSetting(computerId),
+      mode: dive.diveMode,
+    );
 
     // Convert events to EventData
     final events = _convertEvents(dive.events);
@@ -1081,6 +1107,14 @@ class DiveImportService {
           ),
       ];
     }
+    // The stored cylinders stay as they are (#2517); a cylinder this
+    // download adds arrives as a sidemount pair's, and the switches link by
+    // slot where the pair shares its gas (issue #5484).
+    tanks = applySidemountStandIn(
+      tanks,
+      await _loadStandInSetting(computerId),
+      mode: dive.diveMode,
+    );
 
     // Re-import using the existing dive's start time so that importProfile
     // matches it back to the same dive row.
@@ -1168,9 +1202,13 @@ class DiveImportService {
     final trimTankPressureAtSurfacing = await loadTrimTankPressureAtSurfacing(
       diverId,
     );
-    final tanks = _parser.parseTanks(
-      dive,
-      trimTankPressureAtSurfacing: trimTankPressureAtSurfacing,
+    final tanks = applySidemountStandIn(
+      _parser.parseTanks(
+        dive,
+        trimTankPressureAtSurfacing: trimTankPressureAtSurfacing,
+      ),
+      await _loadStandInSetting(computerId),
+      mode: dive.diveMode,
     );
     final attachedTo = await _repository.importProfile(
       computerId: computerId,
