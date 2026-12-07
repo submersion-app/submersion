@@ -38,8 +38,8 @@ const _note = PlanAnnotation(
 
 const _style = TextStyle(fontSize: 9);
 
-final _geometry = PlanChartGeometry(
-  size: const Size(500, 400),
+const _geometry = PlanChartGeometry(
+  size: Size(500, 400),
   maxTimeSeconds: 1200,
   maxDepthMeters: 30,
   depthUnitScale: 1,
@@ -155,9 +155,11 @@ void main() {
       return container;
     }
 
-    Offset belowProfile(WidgetTester tester) =>
-        tester.getRect(find.byKey(const Key('planChartOverlay'))).center +
-        const Offset(0, 120);
+    // Mid-plot, well above the bottom leg and the warning markers on it: an
+    // empty spot, where a hold is not a tap on a marker.
+    Offset emptySpot(WidgetTester tester) =>
+        tester.getRect(find.byKey(const Key('planChartOverlay'))).center -
+        const Offset(0, 40);
 
     Future<void> rightClick(WidgetTester tester, Offset at) async {
       final gesture = await tester.startGesture(
@@ -181,12 +183,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('a right-click off the profile adds a note there', (
+    testWidgets('a right-click on an empty spot adds a note there', (
       tester,
     ) async {
       final container = await pump(tester);
       final before = container.read(divePlanNotifierProvider).segments;
-      await rightClick(tester, belowProfile(tester));
+      await rightClick(tester, emptySpot(tester));
       expect(find.text('New note'), findsOneWidget);
 
       await saveTag(tester, 'Jump');
@@ -202,11 +204,11 @@ void main() {
       );
     });
 
-    testWidgets('a long-press off the profile adds a note on touch', (
+    testWidgets('a long-press on an empty spot adds a note on touch', (
       tester,
     ) async {
       final container = await pump(tester);
-      await tester.longPressAt(belowProfile(tester));
+      await tester.longPressAt(emptySpot(tester));
       await tester.pumpAndSettle();
       expect(find.text('New note'), findsOneWidget);
       await saveTag(tester, 'Touch');
@@ -242,7 +244,7 @@ void main() {
       expect(pin, findsOneWidget);
       await tester.tap(pin);
       await tester.pumpAndSettle();
-      await rightClick(tester, belowProfile(tester));
+      await rightClick(tester, emptySpot(tester));
       expect(find.text('Edit note'), findsNothing);
       expect(find.text('New note'), findsNothing);
     });

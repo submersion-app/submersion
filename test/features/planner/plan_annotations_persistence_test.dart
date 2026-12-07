@@ -139,6 +139,18 @@ void main() {
       final restored = subplanFromJson(jsonEncode(map));
       expect(restored.annotations.single.tag, 'First T');
     });
+
+    test('a hand-written note without an id is imported', () {
+      final map =
+          jsonDecode(planToSubplanJson(_plan())) as Map<String, dynamic>;
+      (map['plan'] as Map<String, dynamic>)['annotations'] = [
+        {'t': 600, 'd': 21, 'tag': 'Stage drop'},
+      ];
+      final note = subplanFromJson(jsonEncode(map)).annotations.single;
+      expect(note.tag, 'Stage drop');
+      expect(note.runtimeSeconds, 600);
+      expect(note.id, isNotEmpty);
+    });
   });
 
   group('editor state', () {

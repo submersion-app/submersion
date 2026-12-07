@@ -478,20 +478,14 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
     mission: plan['mission'] == null
         ? null
         : missionFromFileMap(plan['mission'] as Map<String, dynamic>, _uuid.v4),
-    // Fresh ids, as every imported record gets; an entry this build cannot
-    // read is skipped rather than failing the import (issue #3533).
+    // Fresh ids, as every imported record gets, so a hand-written entry needs
+    // none of its own; an entry this build cannot read is skipped rather
+    // than failing the import (issue #3533).
     annotations: sortedAnnotations([
       if (plan['annotations'] case final List<Object?> entries)
         for (final entry in entries)
-          if (PlanAnnotation.tryFromJson(entry) case final note?)
-            PlanAnnotation(
-              id: _uuid.v4(),
-              runtimeSeconds: note.runtimeSeconds,
-              depthMeters: note.depthMeters,
-              tag: note.tag,
-              icon: note.icon,
-              description: note.description,
-            ),
+          if (entry case final Map<Object?, Object?> fields)
+            ?PlanAnnotation.tryFromJson({...fields, 'id': _uuid.v4()}),
     ]),
   );
 }

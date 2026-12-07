@@ -19,6 +19,10 @@ Future<void> editPlanAnnotation(
   double depthMeters = 0,
 }) async {
   if (ref.read(planLockedProvider)) return;
+  // The chart or list that opened the sheet may be gone when it closes (a
+  // layout switch on rotation or resize), and its ref with it: apply the
+  // result through the scope's container, which outlives both.
+  final container = ProviderScope.containerOf(context, listen: false);
   final result = await showPlanAnnotationSheet(
     context,
     existing: existing,
@@ -26,8 +30,8 @@ Future<void> editPlanAnnotation(
     depthMeters: depthMeters,
     units: ref.read(unitFormatterProvider),
   );
-  if (result == null) return;
-  final notifier = ref.read(divePlanNotifierProvider.notifier);
+  if (result == null || container.read(planLockedProvider)) return;
+  final notifier = container.read(divePlanNotifierProvider.notifier);
   switch (result) {
     case PlanAnnotationSaved(:final annotation):
       if (existing == null) {

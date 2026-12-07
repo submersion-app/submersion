@@ -271,6 +271,57 @@ void main() {
       expect(container.read(divePlanNotifierProvider).annotations, isEmpty);
     });
 
+    testWidgets('a note is still added when the list is gone by the time the '
+        'sheet closes', (tester) async {
+      // A layout switch (rotation, resize) can dispose the widget that
+      // opened the sheet while it is open.
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...plannerResultsInline(),
+            settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          ],
+          child: ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, value, _) => value
+                ? const SingleChildScrollView(child: PlanAnnotationsSection())
+                : const SizedBox.shrink(),
+          ),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PlanAnnotationsSection)),
+      );
+      container
+          .read(divePlanNotifierProvider.notifier)
+          .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+      await tester.pumpAndSettle();
+
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('planAnnotation_add')),
+      );
+      shown.value = false;
+      await tester.pumpAndSettle();
+      expect(find.byType(PlanAnnotationsSection), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('planAnnotation_tag')),
+        'Kept',
+      );
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey('planAnnotation_save')),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        container.read(divePlanNotifierProvider).annotations.single.tag,
+        'Kept',
+      );
+    });
+
     testWidgets('a locked plan lists its notes and edits none', (tester) async {
       final container = await pump(tester, locked: true);
       container

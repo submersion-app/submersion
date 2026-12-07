@@ -415,15 +415,19 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
             } else {
               _scrubTo(geometry, event.localPosition);
             }
-            // Touch has no right-click: holding still adds a note there.
-            if (!mouse && notesEditable && notePress == null) {
+            // Touch has no right-click: holding still on an empty spot adds
+            // a note there. A hold on a warning marker or the worst-case
+            // pill stays a tap on it.
+            if (!mouse &&
+                notesEditable &&
+                notePress == null &&
+                _markerPress == null &&
+                !_worstCasePress) {
               final local = event.localPosition;
               _longPressTimer = Timer(kLongPressTimeout, () {
                 _longPressTimer = null;
                 if (!mounted || _moved) return;
                 _pressHandled = true;
-                _markerPress = null;
-                _worstCasePress = false;
                 _clearScrub();
                 Feedback.forLongPress(context);
                 openNoteAt(geometry, notes, local);
