@@ -15,14 +15,15 @@ final backupOperationReportedProvider = StateProvider<BackupOperationState?>(
 /// running, by record id, so only its row spins. Null when none is.
 final backupRecordInProgressProvider = StateProvider<String?>((ref) => null);
 
-/// Runs [work] for the history backup [recordId], marking its row busy for
-/// as long as it runs, even when it throws.
+/// Runs [work] for the history backup [recordId], marking its row busy in
+/// [busy] (`backupRecordInProgressProvider.notifier`) for as long as it runs,
+/// even when it throws. Callers read [busy] before any await, since the
+/// widget whose ref it came from may be gone by the time [work] starts.
 Future<T> runForBackupRecord<T>(
-  WidgetRef ref,
+  StateController<String?> busy,
   String recordId,
   Future<T> Function() work,
 ) async {
-  final busy = ref.read(backupRecordInProgressProvider.notifier);
   busy.state = recordId;
   try {
     return await work();

@@ -370,6 +370,52 @@ void main() {
     await disposeContainer(tester, container);
   });
 
+  testWidgets('deleting a history backup spins its row until it is gone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final record = BackupRecord(
+      id: 'hist-1',
+      filename: 'hist-1.db',
+      timestamp: DateTime(2026, 12, 1),
+      sizeBytes: 2048,
+      location: BackupLocation.local,
+      diveCount: 3,
+      siteCount: 1,
+    );
+    service.deleteGate = Completer<void>();
+    final container = ProviderContainer(
+      overrides: overrides(history: [record]),
+    );
+    await tester.pumpWidget(buildIn(container));
+    await tester.pumpAndSettle();
+    final row = find.byType(BackupHistoryTile);
+    await tester.scrollUntilVisible(row, 200);
+
+    await tester.tap(
+      find.descendant(of: row, matching: find.byType(PopupMenuButton<String>)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await tester.pump();
+    await tester.pump();
+    expect(spinnerIn(row), findsOneWidget);
+
+    service.deleteGate!.complete();
+    await tester.pumpAndSettle();
+    expect(container.read(backupRecordInProgressProvider), isNull);
+    expect(snackBarText('Backup deleted'), findsOneWidget);
+
+    await disposeContainer(tester, container);
+  });
+
   group('snackBarFor', () {
     const done = BackupOperationState(
       status: BackupOperationStatus.success,
@@ -479,6 +525,16 @@ class _GatedBackupService extends BackupService {
 
   @override
   Future<bool> isCloudBackupBlockedByEncryptionLock() async => false;
+
+  Completer<void>? deleteGate;
+
+  @override
+  Future<bool> mayBeAnotherDevicesCopy(BackupRecord record) async => false;
+
+  @override
+  Future<void> deleteBackup(BackupRecord record) async {
+    await deleteGate?.future;
+  }
 
   @override
   Future<BackupRecord> exportBackupToPath(

@@ -198,6 +198,8 @@ class BackupHistorySection extends ConsumerWidget {
     WidgetRef ref,
     BackupRecord record,
   ) async {
+    final notifier = ref.read(backupOperationProvider.notifier);
+    final busy = ref.read(backupRecordInProgressProvider.notifier);
     // A cloud-only row may be another device's only copy (issue #3214).
     final mayBeShared = await ref
         .read(backupServiceProvider)
@@ -230,9 +232,9 @@ class BackupHistorySection extends ConsumerWidget {
     );
     if (confirmed ?? false) {
       await runForBackupRecord(
-        ref,
+        busy,
         record.id,
-        () => ref.read(backupOperationProvider.notifier).deleteBackup(record),
+        () => notifier.deleteBackup(record),
       );
     }
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -42,20 +43,23 @@ class _BackupNowTileState extends ConsumerState<BackupNowTile> {
     final result = await BackupNoteDialog.show(context);
     if (result == null || !mounted) return;
     setState(() => _running = true);
+    final notifier = ref.read(backupOperationProvider.notifier);
+    // A scheduled backup may have started while the dialog was open; the
+    // diver's own backup, with their note, runs once nothing else does,
+    // rather than being dropped, even if they leave the page meanwhile.
+    var latest = ref.read(backupOperationProvider);
+    final watch = notifier.stream.listen((s) => latest = s);
     try {
-      final notifier = ref.read(backupOperationProvider.notifier);
-      // A scheduled backup may have started while the dialog was open; the
-      // diver's own backup, with their note, runs once it ends rather than
-      // being dropped.
-      if (ref.read(backupOperationProvider).status ==
-          BackupOperationStatus.inProgress) {
+      while (latest.status == BackupOperationStatus.inProgress) {
         await notifier.stream.firstWhere(
           (s) => s.status != BackupOperationStatus.inProgress,
         );
       }
-      if (!mounted) return;
       await notifier.performBackup(note: result.note, pin: result.pin);
     } finally {
+      // Not awaited: a broadcast stream's cancel can wait on its controller,
+      // and nothing here depends on it.
+      unawaited(watch.cancel());
       if (mounted) setState(() => _running = false);
     }
   }

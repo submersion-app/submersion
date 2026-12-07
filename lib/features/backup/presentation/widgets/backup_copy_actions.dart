@@ -36,6 +36,7 @@ Future<void> showBackupCopySheet(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
   final notifier = ref.read(backupOperationProvider.notifier);
+  final busy = ref.read(backupRecordInProgressProvider.notifier);
   final dialogTitle = l10n.settings_backups_saveFile;
 
   await BackupCopySheet.show(
@@ -51,7 +52,7 @@ Future<void> showBackupCopySheet(
           final folder = await SubmersionSaf.pickFolder();
           if (folder == null) return;
           await runForBackupRecord(
-            ref,
+            busy,
             record.id,
             () => notifier.saveBackupCopyToSafTree(record, folder.uri),
           );
@@ -60,7 +61,7 @@ Future<void> showBackupCopySheet(
         final dir = await FilePicker.getDirectoryPath(dialogTitle: dialogTitle);
         if (dir == null) return;
         await runForBackupRecord(
-          ref,
+          busy,
           record.id,
           () => notifier.saveBackupCopyToDirectory(record, dir),
         );
@@ -76,7 +77,7 @@ Future<void> showBackupCopySheet(
         ? () async {
             // coverage:ignore-start
             final file = await runForBackupRecord(
-              ref,
+              busy,
               record.id,
               () => notifier.prepareBackupForSharing(record),
             );
