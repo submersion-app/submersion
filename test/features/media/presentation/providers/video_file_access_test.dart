@@ -119,4 +119,59 @@ void main() {
     expect(read, ['/plain/dive.mp4']);
     expect(await access(platform)(read: reader), isNull);
   });
+
+  group('lease (issue #5492)', () {
+    VideoFileLeaser leaser(_Platform platform, {bool bookmarksApply = true}) {
+      final c = ProviderContainer(
+        overrides: [
+          localBookmarkStorageProvider.overrideWithValue(
+            _Storage(Uint8List.fromList([1, 2, 3])),
+          ),
+          localMediaPlatformProvider.overrideWithValue(platform),
+          videoBookmarksApplyProvider.overrideWithValue(bookmarksApply),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c.read(videoFileLeaseProvider);
+    }
+
+    test('holds the bookmark until it is released', () async {
+      final platform = _Platform();
+      final lease = await leaser(platform)(
+        path: '/plain/dive.mp4',
+        bookmarkRef: 'bm-1',
+      );
+      expect(lease!.path, '/scoped/dive.mp4');
+      expect(platform.released, isEmpty);
+      await lease.release();
+      expect(platform.released, ['lease-1']);
+    });
+
+    test('an unreadable bookmark leases the plain path', () async {
+      final platform = _Platform(fails: true);
+      final lease = await leaser(platform)(
+        path: '/plain/dive.mp4',
+        bookmarkRef: 'bm-1',
+      );
+      expect(lease!.path, '/plain/dive.mp4');
+      await lease.release();
+      expect(platform.released, isEmpty);
+    });
+
+    test('where bookmarks do not apply the plain path is leased', () async {
+      final platform = _Platform();
+      final lease = await leaser(platform, bookmarksApply: false)(
+        path: '/plain/dive.mp4',
+        bookmarkRef: 'bm-1',
+      );
+      expect(lease!.path, '/plain/dive.mp4');
+      await lease.release();
+      expect(platform.released, isEmpty);
+    });
+
+    test('an unreadable bookmark with no path is no lease', () async {
+      final platform = _Platform(fails: true);
+      expect(await leaser(platform)(bookmarkRef: 'bm-1'), isNull);
+    });
+  });
 }

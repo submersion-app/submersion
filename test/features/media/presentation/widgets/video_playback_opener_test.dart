@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/video_playback_opener.dart';
 import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
@@ -457,6 +458,100 @@ void main() {
     expect(controller.dataSource, endsWith('/videos/clip.mp4'));
     expect(await opener.reopenAfterError(controller), isNull);
   });
+
+  group('a file opened through its bookmark (issue #5492)', () {
+    late List<String> leased;
+    late List<String> released;
+
+    setUp(() {
+      leased = [];
+      released = [];
+    });
+
+    Future<VideoFileLease?> lease({String? path, String? bookmarkRef}) async {
+      leased.add(bookmarkRef ?? '');
+      return VideoFileLease(
+        '/scoped/clip.mp4',
+        release: () async => released.add('/scoped/clip.mp4'),
+      );
+    }
+
+    test('plays the leased file and holds it until dispose', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: lease,
+      );
+      final controller = await opener.open();
+      expect(controller.dataSource, endsWith('/scoped/clip.mp4'));
+      expect(leased, ['bm-1']);
+      expect(released, isEmpty);
+      opener.dispose();
+      await pumpEventQueue();
+      expect(released, ['/scoped/clip.mp4']);
+    });
+
+    test('a file that fails to open lets its lease go', () async {
+      platform.failing.add('file:///scoped/clip.mp4');
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: lease,
+      );
+      await expectLater(opener.open(), throwsA(isA<PlatformException>()));
+      expect(released, ['/scoped/clip.mp4']);
+    });
+
+    test('a file with no bookmark takes no lease', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4'),
+        release: release,
+        file: file,
+        lease: lease,
+      );
+      final controller = await opener.open();
+      expect(controller.dataSource, endsWith('/videos/clip.mp4'));
+      expect(leased, isEmpty);
+    });
+
+    test('no lease to be had plays the plain path', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) async => null,
+      );
+      final controller = await opener.open();
+      expect(controller.dataSource, endsWith('/videos/clip.mp4'));
+    });
+  });
+
+  test(
+    'a file that never opens fails rather than waits (issue #5492)',
+    () async {
+      // The viewer shows "Failed to load video" for a throw; a player that
+      // never answers would leave it spinning.
+      final gate = platform.createGate = Completer<void>();
+      // Let the hung player finish creating, so it can be disposed.
+      addTearDown(gate.complete);
+      final released = <String>[];
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) async => VideoFileLease(
+          '/scoped/clip.mp4',
+          release: () async => released.add('/scoped/clip.mp4'),
+        ),
+        fileOpenTimeout: const Duration(milliseconds: 20),
+      );
+      await expectLater(opener.open(), throwsA(isA<TimeoutException>()));
+      expect(releasing, hasLength(1));
+      expect(released, ['/scoped/clip.mp4']);
+    },
+  );
 
   test('a second error in a row moves on to the rendition', () async {
     // The original's metadata parses but it will not decode: reopening it

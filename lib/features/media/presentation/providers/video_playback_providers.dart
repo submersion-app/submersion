@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
@@ -5,6 +7,7 @@ import 'package:submersion/features/media/data/streaming/video_playback_plan.dar
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_stream_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// The copies of each video that [videoPlaybackProvider] holds a playback
@@ -59,6 +62,8 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
     final resolving = ref.keepAlive();
     try {
       if (!ref.watch(deviceCapabilitiesProvider).isBrowser) {
+        final bookmarked = await _bookmarkedPlayback(ref, item);
+        if (bookmarked != null) return bookmarked;
         final path = await ref.watch(resolvedFilePathProvider(item).future);
         return path == null
             ? const NoPlayback(NoPlaybackReason.notFound)
@@ -84,3 +89,29 @@ final videoPlaybackProvider = FutureProvider.family<VideoPlayback, MediaItem>(
   isAutoDispose: true,
   retry: (_, _) => null,
 );
+
+/// A row linked through a security-scoped bookmark (iOS, macOS) plays the
+/// file its bookmark opens (issue #5492), ahead of any other copy: the
+/// sandboxed macOS build may stat a linked file by its path after a relaunch
+/// but not open it, and an iOS row keeps no path at all. The file is opened
+/// here only to prove it reads; the player takes its own access to it for
+/// as long as it plays. Null when there is no bookmark, or its file does
+/// not open, so the row plays from wherever it did before.
+Future<FilePlayback?> _bookmarkedPlayback(Ref ref, MediaItem item) async {
+  final bookmark = item.bookmarkRef;
+  if (bookmark == null ||
+      bookmark.isEmpty ||
+      !ref.watch(videoBookmarksApplyProvider)) {
+    return null;
+  }
+  final lease = await ref.read(videoFileLeaseProvider)(bookmarkRef: bookmark);
+  if (lease == null) return null;
+  try {
+    await File(lease.path).openRead(0, 1).drain<void>();
+    return FilePlayback(lease.path, bookmarkRef: bookmark);
+  } on FileSystemException {
+    return null;
+  } finally {
+    await lease.release();
+  }
+}

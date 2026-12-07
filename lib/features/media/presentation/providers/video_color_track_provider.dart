@@ -19,7 +19,6 @@ import 'package:submersion/features/media/domain/color/video_color_track.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
-import 'package:submersion/features/media/data/services/local_media_platform.dart';
 
 final _log = LoggerService.forClass(VideoTrackKey);
 
@@ -74,16 +73,41 @@ final videoBookmarksApplyProvider = Provider<bool>(
   (ref) => HostPlatform.isIOS || HostPlatform.isMacOS,
 );
 
-final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
+/// A video's file opened for as long as the holder needs it: [path] is the
+/// file to open, and [release] lets go of the access taken for it (a
+/// security-scoped bookmark's), when there is any. Release it once.
+class VideoFileLease {
+  const VideoFileLease(this.path, {Future<void> Function()? release})
+    : _release = release;
+
+  final String path;
+  final Future<void> Function()? _release;
+
+  Future<void> release() async => _release?.call();
+}
+
+/// Opens a video's file as [VideoFileAccess] does, but holds the access
+/// until the lease is released rather than for one read: a player keeps
+/// reading the file for as long as it plays (issue #5492). Null when the
+/// file cannot be opened.
+typedef VideoFileLeaser =
+    Future<VideoFileLease?> Function({String? path, String? bookmarkRef});
+
+final videoFileLeaseProvider = Provider<VideoFileLeaser>((ref) {
   final storage = ref.watch(localBookmarkStorageProvider);
   final platform = ref.watch(localMediaPlatformProvider);
   final bookmarksApply = ref.watch(videoBookmarksApplyProvider);
-  return <T>({path, bookmarkRef, required read}) async {
+  return ({path, bookmarkRef}) async {
     if (bookmarksApply && bookmarkRef != null && bookmarkRef.isNotEmpty) {
-      ResolvedBookmark? lease;
       try {
         final blob = await storage.read(bookmarkRef);
-        if (blob != null) lease = await platform.resolveBookmark(blob);
+        if (blob != null) {
+          final resolved = await platform.resolveBookmark(blob);
+          return VideoFileLease(
+            resolved.filePath,
+            release: () => platform.releaseBookmark(resolved.bookmarkRef),
+          );
+        }
       } on Object catch (e, stackTrace) {
         // An unreadable bookmark is not fatal: the plain path may still open.
         _log.warning(
@@ -92,15 +116,21 @@ final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
           stackTrace: stackTrace,
         );
       }
-      if (lease != null) {
-        try {
-          return await read(lease.filePath);
-        } finally {
-          await platform.releaseBookmark(lease.bookmarkRef);
-        }
-      }
     }
-    return path == null ? null : read(path);
+    return path == null ? null : VideoFileLease(path);
+  };
+});
+
+final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
+  final lease = ref.watch(videoFileLeaseProvider);
+  return <T>({path, bookmarkRef, required read}) async {
+    final held = await lease(path: path, bookmarkRef: bookmarkRef);
+    if (held == null) return null;
+    try {
+      return await read(held.path);
+    } finally {
+      await held.release();
+    }
   };
 });
 
