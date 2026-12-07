@@ -33,6 +33,17 @@ void main() {
       expect(labels.single.kind, TrackLabelKind.accepted);
     });
 
+    test('a head and a tail stored before the whole fish draw one label, on '
+        'the whole fish', () {
+      const tail = IdentificationBox(x: 0.5, y: 0.3, width: 0.2, height: 0.3);
+      final labels = photoLabels([
+        tagged('head', front),
+        tagged('tail', tail),
+        tagged('all', whole),
+      ]);
+      expect(labels.map((l) => l.identificationId), ['all']);
+    });
+
     test('two suggestions of the same species, one inside the other, draw '
         'one label', () {
       final labels = photoLabels([

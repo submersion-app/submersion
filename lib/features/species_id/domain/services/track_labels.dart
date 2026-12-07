@@ -538,9 +538,20 @@ List<TrackLabel> _oneEach(
       // the larger: two boxes of one animal that merely overlap keep the
       // stored order, so a label never hops between them as they change
       // size from frame to frame.
+      // Every other part already kept (a head and a tail) folds in too.
+      final parts = [
+        for (final p in kept)
+          if (p == j ||
+              (_sameAnimal(labels[p], labels[k]) &&
+                  _partOf(labels[p], labels[k])))
+            p,
+      ];
       kept[kept.indexOf(j)] = k;
-      final had = span.remove(j);
-      if (had != null) widen(k, had);
+      for (final p in parts) {
+        if (p != j) kept.remove(p);
+        final had = span.remove(p);
+        if (had != null) widen(k, had);
+      }
       j = null;
     }
     final from = labels[k].fadeFromMs;
