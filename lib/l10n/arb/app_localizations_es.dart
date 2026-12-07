@@ -71494,6 +71494,21 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      '¿Tiempo del nuevo punto de buceo?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Esta inmersión ya tiene datos meteorológicos. ¿Sustituirlos por el tiempo en $site? Se conservan la temperatura del aire y la presión en superficie.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Conservar';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Sustituir';
+
+  @override
   String get settings_conflict_field_linked => 'Vinculado';
 
   @override

@@ -71461,6 +71461,20 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Questa immersione ha già dei dati meteo. Sostituirli con il meteo di $site? Temperatura dell\'aria e pressione in superficie vengono mantenute.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Mantieni';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Sostituisci';
+
+  @override
   String get settings_conflict_field_linked => 'Collegato';
 
   @override

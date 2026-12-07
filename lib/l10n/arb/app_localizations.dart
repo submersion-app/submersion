@@ -111114,6 +111114,30 @@ abstract class AppLocalizations {
   /// **'Enter {max} dives or fewer'**
   String trips_costs_estimate_divesTooMany(int max);
 
+  /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new site?'**
+  String get diveLog_edit_siteWeatherReplace_title;
+
+  /// Dive editor: body of the site weather question; site is the new dive site's name
+  ///
+  /// In en, this message translates to:
+  /// **'This dive already has weather data. Replace it with the weather at {site}? Air temperature and surface pressure are kept.'**
+  String diveLog_edit_siteWeatherReplace_body(String site);
+
+  /// Dive editor: site weather question, keep the stored weather
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get diveLog_edit_siteWeatherReplace_keep;
+
+  /// Dive editor: site weather question, replace the weather with the new site's
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get diveLog_edit_siteWeatherReplace_replace;
+
   /// No description provided for @settings_conflict_field_linked.
   ///
   /// In en, this message translates to:

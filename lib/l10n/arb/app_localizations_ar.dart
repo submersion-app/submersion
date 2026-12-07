@@ -72629,6 +72629,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'الطقس في موقع الغوص الجديد؟';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'تحتوي هذه الغطسة على بيانات طقس بالفعل. هل تريد استبدالها بالطقس في $site؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'الاحتفاظ';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'استبدال';
+
+  @override
   String get settings_conflict_field_linked => 'مرتبط';
 
   @override

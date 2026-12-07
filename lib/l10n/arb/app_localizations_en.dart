@@ -70381,6 +70381,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Weather for the new site?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'This dive already has weather data. Replace it with the weather at $site? Air temperature and surface pressure are kept.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Keep';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Replace';
+
+  @override
   String get settings_conflict_field_linked => 'Linked';
 
   @override

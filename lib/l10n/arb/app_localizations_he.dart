@@ -69999,6 +69999,21 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'מזג האוויר באתר הצלילה החדש?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'לצלילה זו כבר יש נתוני מזג אוויר. להחליף אותם במזג האוויר ב-$site? טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'השאר';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'החלף';
+
+  @override
   String get settings_conflict_field_linked => 'מקושר';
 
   @override

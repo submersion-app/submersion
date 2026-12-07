@@ -66963,6 +66963,20 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return '此潜水已有天气数据。要替换为$site的天气吗？气温和地面气压将保留。';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => '保留';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => '替换';
+
+  @override
   String get settings_conflict_field_linked => '已关联';
 
   @override

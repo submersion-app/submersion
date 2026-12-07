@@ -316,6 +316,9 @@ mixin _DiveDetailPageCreating
         // A new dive's quality scan, sensor summary and derived metrics have
         // never run: the gear refresh runs them whatever the sitting changed.
         changedCardIds: {...changedCardIds, DiveDetailSectionId.tanks.name},
+        // A new dive's weather is fetched once it is created, and only when
+        // the diver gave it none ([NewDiveAfterCreate]).
+        fetchSiteWeather: false,
         mediaAfterCommit: mediaAfterCommit(session),
         buddyIds: buddyIds,
         skippedRouteIds:

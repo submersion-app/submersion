@@ -71313,6 +71313,21 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Wetter für den neuen Tauchplatz?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Dieser Tauchgang hat bereits Wetterdaten. Durch das Wetter bei $site ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Behalten';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Ersetzen';
+
+  @override
   String get settings_conflict_field_linked => 'Verknüpft';
 
   @override

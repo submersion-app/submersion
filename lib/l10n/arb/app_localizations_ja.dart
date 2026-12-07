@@ -68503,6 +68503,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'このダイブにはすでに天気データがあります。$siteの天気に置き換えますか？気温と地表気圧はそのまま残ります。';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => '保持';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => '置き換え';
+
+  @override
   String get settings_conflict_field_linked => 'リンク';
 
   @override
