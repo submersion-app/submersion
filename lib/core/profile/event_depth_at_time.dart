@@ -11,13 +11,15 @@ double? eventDepthAtTime<T>(
   if (points.isEmpty) return null;
 
   // The nearest points either side by time, not by list order: a profile
-  // read in any order brackets the event the same way.
+  // read in any order brackets the event the same way. Among points sharing a
+  // time, before takes the last listed and after the first, as a sorted walk
+  // does, so a repeated second keeps the depth read last at it.
   T? before;
   T? after;
 
   for (final point in points) {
     final t = time(point);
-    if (t <= timestamp && (before == null || t > time(before))) {
+    if (t <= timestamp && (before == null || t >= time(before))) {
       before = point;
     }
     if (t >= timestamp && (after == null || t < time(after))) {

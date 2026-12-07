@@ -33,6 +33,16 @@ void main() {
     expect(at(const [(300, 20.0), (100, 5.0)], 300), 20.0);
   });
 
+  test('samples sharing a time give the last one listed before the event', () {
+    // A repeated second keeps the depth read last at that second, as a
+    // sorted profile always has.
+    expect(
+      at(const [(0, 0.0), (600, 30.0), (600, 32.0), (1200, 10.0)], 600),
+      32.0,
+    );
+    expect(at(const [(0, 0.0), (0, 2.0), (600, 30.0)], 300), 16.0);
+  });
+
   test('an event between unsorted samples is interpolated by time', () {
     expect(at(const [(1200, 10.0), (0, 0.0), (600, 30.0)], 300), 15.0);
     expect(at(const [(600, 30.0), (1200, 10.0), (0, 0.0)], 900), 20.0);
