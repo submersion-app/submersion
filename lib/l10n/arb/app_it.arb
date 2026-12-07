@@ -18683,6 +18683,7 @@
   "query_tanks_he": "Elio",
   "query_tanks_name": "Nome",
   "query_tanks_o2": "Ossigeno",
+  "query_tanks_role": "Ruolo",
   "query_tanks_startPressure": "Pressione iniziale",
   "query_tanks_volume": "Volume",
   "query_trips_diveCount": "Numero di immersioni",

@@ -60503,6 +60503,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_tanks_o2 => '氧气';
 
   @override
+  String get query_tanks_role => '角色';
+
+  @override
   String get query_tanks_startPressure => '起始压力';
 
   @override

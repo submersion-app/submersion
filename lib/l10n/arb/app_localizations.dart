@@ -100708,6 +100708,12 @@ abstract class AppLocalizations {
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
+  /// **'Role'**
+  String get query_tanks_role;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
   /// **'Start pressure'**
   String get query_tanks_startPressure;
 

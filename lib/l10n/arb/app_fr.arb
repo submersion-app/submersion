@@ -18683,6 +18683,7 @@
   "query_tanks_he": "Hélium",
   "query_tanks_name": "Nom",
   "query_tanks_o2": "Oxygène",
+  "query_tanks_role": "Rôle",
   "query_tanks_startPressure": "Pression de départ",
   "query_tanks_volume": "Volume",
   "query_trips_diveCount": "Nombre de plongées",

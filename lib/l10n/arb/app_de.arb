@@ -18847,6 +18847,7 @@
   "query_tanks_he": "Helium",
   "query_tanks_name": "Name",
   "query_tanks_o2": "Sauerstoff",
+  "query_tanks_role": "Rolle",
   "query_tanks_startPressure": "Anfangsdruck",
   "query_tanks_volume": "Volumen",
   "query_trips_diveCount": "Anzahl Tauchgänge",

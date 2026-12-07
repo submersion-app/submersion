@@ -38567,6 +38567,8 @@
   "@query_tanks_name": {"description": "Field label in the query builder"},
   "query_tanks_o2": "Oxygen",
   "@query_tanks_o2": {"description": "Field label in the query builder"},
+  "query_tanks_role": "Role",
+  "@query_tanks_role": {"description": "Field label in the query builder"},
   "query_tanks_startPressure": "Start pressure",
   "@query_tanks_startPressure": {"description": "Field label in the query builder"},
   "query_tanks_volume": "Volume",

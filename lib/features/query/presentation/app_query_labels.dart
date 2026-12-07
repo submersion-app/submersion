@@ -90,6 +90,9 @@ class AppQueryLabels implements QueryLabels {
         return i < 0 ? value : weekdayAbbreviation(_context, i + 1);
       case 'query_weights_type':
         return byName(WeightType.values)?.localizedName(_l10n) ?? value;
+      // Not TankRole.fromName, which reads an unknown role as back gas.
+      case 'query_tanks_role':
+        return byName(TankRole.values)?.localizedName(_l10n) ?? value;
       case 'query_equipment_type':
         return byName(EquipmentType.values)?.localizedName(_l10n) ?? value;
       case 'query_equipment_status':

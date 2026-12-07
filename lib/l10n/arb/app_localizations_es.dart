@@ -64540,6 +64540,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_tanks_o2 => 'Oxígeno';
 
   @override
+  String get query_tanks_role => 'Función';
+
+  @override
   String get query_tanks_startPressure => 'Presión inicial';
 
   @override

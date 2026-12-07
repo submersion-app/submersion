@@ -18683,6 +18683,7 @@
   "query_tanks_he": "Hélio",
   "query_tanks_name": "Nome",
   "query_tanks_o2": "Oxigênio",
+  "query_tanks_role": "Função",
   "query_tanks_startPressure": "Pressão inicial",
   "query_tanks_volume": "Volume",
   "query_trips_diveCount": "Número de mergulhos",

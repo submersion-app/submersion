@@ -18683,6 +18683,7 @@
   "query_tanks_he": "הליום",
   "query_tanks_name": "שם",
   "query_tanks_o2": "חמצן",
+  "query_tanks_role": "תפקיד",
   "query_tanks_startPressure": "לחץ התחלתי",
   "query_tanks_volume": "נפח",
   "query_trips_diveCount": "מספר צלילות",
