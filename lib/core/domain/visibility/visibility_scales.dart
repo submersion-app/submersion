@@ -18,6 +18,12 @@ class VisibilityScales {
     required this.brackish,
   });
 
+  /// One scale for every water type, as before the split.
+  const VisibilityScales.uniform(VisibilityScale scale)
+    : salt = scale,
+      fresh = scale,
+      brackish = scale;
+
   /// The scale a dive of [type] is labelled on. Null, an unknown water type,
   /// is [salt].
   VisibilityScale forWaterType(WaterType? type) => switch (type) {

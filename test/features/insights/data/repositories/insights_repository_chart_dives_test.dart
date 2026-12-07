@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
@@ -317,12 +318,14 @@ void main() {
       await dive('excluded', visibility: 40, excluded: true);
       await dive('planned', visibility: 40, planned: true);
 
-      final rows = await repository.getVisibilityDistribution(scale: scale);
+      final rows = await repository.getVisibilityDistribution(
+        scales: VisibilityScales.uniform(scale),
+      );
 
       expect(rows, hasLength(3));
       for (final row in rows) {
         final ids = await repository.getVisibilityDiveIds(
-          scale: scale,
+          scales: VisibilityScales.uniform(scale),
           bucket: row.label,
         );
         expect(ids, hasLength(row.count), reason: row.label);

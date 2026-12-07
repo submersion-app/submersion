@@ -120,4 +120,12 @@ void main() {
     expect(uniform.isUniform, isTrue);
     expect(scales.isUniform, isFalse);
   });
+
+  test('uniform gives every water type the same scale', () {
+    const uniform = VisibilityScales.uniform(VisibilityScale.coldWater);
+    expect(uniform.salt, VisibilityScale.coldWater);
+    expect(uniform.fresh, VisibilityScale.coldWater);
+    expect(uniform.brackish, VisibilityScale.coldWater);
+    expect(uniform.isUniform, isTrue);
+  });
 }

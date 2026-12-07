@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -81,12 +82,12 @@ void main() {
     await link('a', 'dry');
 
     final all = await repo.getVisibilityDistribution(
-      scale: VisibilityScale.tropical,
+      scales: VisibilityScales.uniform(VisibilityScale.tropical),
     );
     expect(all.length, 2);
 
     final filtered = await repo.getVisibilityDistribution(
-      scale: VisibilityScale.tropical,
+      scales: VisibilityScales.uniform(VisibilityScale.tropical),
       filter: const DiveFilterState(tagIds: ['dry']),
     );
     expect(filtered.length, 1);

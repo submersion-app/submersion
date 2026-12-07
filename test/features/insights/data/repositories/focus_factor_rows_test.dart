@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
@@ -42,6 +43,7 @@ void main() {
     double? visibilityMinMeters,
     double? visibilityMaxMeters,
     double? legacyWeight = 6,
+    String? waterType,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db
@@ -63,6 +65,7 @@ void main() {
             visibilityMeters: Value(visibilityMeters),
             visibilityMinMeters: Value(visibilityMinMeters),
             visibilityMaxMeters: Value(visibilityMaxMeters),
+            waterType: Value(waterType),
             excludedFromStats: Value(excluded),
             isPlanned: Value(planned),
             createdAt: Value(now),
@@ -94,7 +97,9 @@ void main() {
     await dive('in');
     await dive('out', excluded: true);
     await dive('plan', planned: true);
-    final result = await repository.getFocusFactorRows(visibilityScale: scale);
+    final result = await repository.getFocusFactorRows(
+      visibilityScales: VisibilityScales.uniform(scale),
+    );
     expect(result.map((r) => r.diveId), ['in']);
   });
 
@@ -103,7 +108,7 @@ void main() {
     await dive('bt', day: 2, runtime: null, bottomTime: 1800);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScale: scale,
+        visibilityScales: VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -122,7 +127,7 @@ void main() {
     await dive('none', day: 4);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScale: scale,
+        visibilityScales: VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -140,7 +145,7 @@ void main() {
     await dive('unknown', day: 3);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScale: scale,
+        visibilityScales: VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -154,7 +159,7 @@ void main() {
     await dive('none', day: 2);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScale: scale,
+        visibilityScales: VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -167,7 +172,7 @@ void main() {
     await dive('spans', day: 2, visibilityMinMeters: 1, visibilityMaxMeters: 8);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScale: VisibilityScale.coldWater,
+        visibilityScales: VisibilityScales.uniform(VisibilityScale.coldWater),
       ))
         r.diveId: r,
     };
@@ -230,7 +235,7 @@ void main() {
     await dive('styleOnly', 7, [styleOnly, bare]);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScale: scale,
+        visibilityScales: VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -247,7 +252,7 @@ void main() {
     await dive('shallow', maxDepth: 8);
     await dive('deep', day: 2, maxDepth: 30);
     final result = await repository.getFocusFactorRows(
-      visibilityScale: scale,
+      visibilityScales: VisibilityScales.uniform(scale),
       filter: const DiveFilterState(minDepth: 15),
     );
     expect(result.map((r) => r.diveId), ['deep']);
@@ -273,7 +278,7 @@ void main() {
       await dive('legacy', day: 2);
       final byId = {
         for (final r in await repository.getFocusFactorRows(
-          visibilityScale: scale,
+          visibilityScales: VisibilityScales.uniform(scale),
         ))
           r.diveId: r,
       };
@@ -285,7 +290,9 @@ void main() {
 
   test('a zero legacy weight is no recorded weight (issue #3914)', () async {
     await dive('zero', legacyWeight: 0);
-    final rows = await repository.getFocusFactorRows(visibilityScale: scale);
+    final rows = await repository.getFocusFactorRows(
+      visibilityScales: VisibilityScales.uniform(scale),
+    );
     expect(rows.single.weight, isNull);
   });
 
@@ -308,7 +315,7 @@ void main() {
           );
       final byId = {
         for (final r in await repository.getFocusFactorRows(
-          visibilityScale: scale,
+          visibilityScales: VisibilityScales.uniform(scale),
         ))
           r.diveId: r,
       };
@@ -333,7 +340,7 @@ void main() {
     }
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScale: scale,
+        visibilityScales: VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -385,7 +392,7 @@ void main() {
 
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScale: scale,
+        visibilityScales: VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -419,10 +426,28 @@ void main() {
         const DivesCompanion(siteId: Value('beach')),
       );
 
-      final rows = await repository.getFocusFactorRows(visibilityScale: scale);
+      final rows = await repository.getFocusFactorRows(
+        visibilityScales: VisibilityScales.uniform(scale),
+      );
       final byId = {for (final r in rows) r.diveId: r};
       expect(byId['at-both']!.entryMethod, isNull);
       expect(byId['at-beach']!.entryMethod, 'shore');
     },
   );
+
+  test('a fresh water dive keys its visibility on the fresh scale '
+      '(issue #5212)', () async {
+    await dive('lake', visibilityMeters: 10, waterType: 'fresh');
+    await dive('sea', day: 2, visibilityMeters: 10, waterType: 'salt');
+    final rows = await repository.getFocusFactorRows(
+      visibilityScales: const VisibilityScales(
+        salt: VisibilityScale.tropical,
+        fresh: VisibilityScale.coldWater,
+        brackish: VisibilityScale.tropical,
+      ),
+    );
+    final byId = {for (final r in rows) r.diveId: r};
+    expect(byId['lake']!.visibilityKey, 'good');
+    expect(byId['sea']!.visibilityKey, 'moderate');
+  });
 }
