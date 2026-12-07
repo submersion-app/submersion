@@ -135,6 +135,58 @@ void main() {
     expect(await row('sm2'), (23.0, 'sidemountRight', 'sidemountStandIn'));
   });
 
+  test('writes the pair onto the cylinders it read, not a row sharing their '
+      'slot', () async {
+    // A cylinder the diver added and moved to the top, on a dive whose rows
+    // name no computer: its order is the reading's slot 0, but it has no
+    // readings, so the rule's pair is the two transmitters.
+    await dive('sm');
+    await tank('added', 'sm', 0, 32, start: null, legacySlot: true);
+    await tank('t1', 'sm', 1, 21, sourceIndex: 0);
+    await tank('t2', 'sm', 2, 22, sourceIndex: 1);
+
+    await SidemountStandInSweep(db: db).apply('g2hud', setting);
+
+    expect(await row('added'), (32.0, 'backGas', null));
+    expect(await row('t1'), (21.0, 'sidemountLeft', 'sidemountStandIn'));
+    expect(await row('t2'), (21.0, 'sidemountRight', 'sidemountStandIn'));
+  });
+
+  test('stamps each changed cylinder and its dive for sync, and only '
+      'those', () async {
+    await seedLog();
+
+    await SidemountStandInSweep(db: db).apply('g2hud', setting);
+
+    final clocks = await db
+        .customSelect(
+          "SELECT id, hlc FROM dive_tanks WHERE dive_id IN ('sm', 'deco')",
+        )
+        .get();
+    expect(
+      {
+        for (final r in clocks)
+          r.read<String>('id'): r.read<String?>('hlc') != null,
+      },
+      {'sm1': true, 'sm2': true, 'deco1': false, 'deco2': false},
+    );
+    final pending = await db
+        .customSelect('SELECT entity_type, record_id FROM sync_records')
+        .get();
+    expect(
+      {
+        for (final r in pending)
+          (r.read<String>('entity_type'), r.read<String>('record_id')),
+      },
+      {('diveTanks', 'sm1'), ('diveTanks', 'sm2'), ('dives', 'sm')},
+    );
+    final dive = await (db.select(
+      db.dives,
+    )..where((d) => d.id.equals('sm'))).getSingle();
+    expect(dive.hlc, isNotNull);
+    expect(dive.updatedAt, greaterThan(nowMs));
+  });
+
   test('is one History entry, and undoing it restores the cylinders', () async {
     await seedLog();
 

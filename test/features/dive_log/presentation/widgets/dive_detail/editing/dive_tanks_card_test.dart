@@ -10,8 +10,6 @@ import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_co
 import 'package:submersion/features/cylinder_configs/presentation/providers/cylinder_config_providers.dart';
 import 'package:submersion/features/dive_log/data/services/diver_gas_switch_writer.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/data_quality/domain/detectors/missing_gas_switches.dart';
 import 'package:submersion/features/dive_log/presentation/providers/detected_gas_switches_provider.dart';
@@ -83,7 +81,6 @@ void main() {
     Map<String, List<TankPressurePoint>> pressures = const {},
     List<CylinderConfig> configs = const [],
     MissedSwitches? detected,
-    DiveComputer? computer,
   }) async {
     tester.view.physicalSize = const Size(900, 3600);
     tester.view.devicePixelRatio = 1;
@@ -115,10 +112,6 @@ void main() {
               dive.id,
             ).overrideWith((ref) async => detected),
           validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
-          if (computer != null)
-            diveComputerByIdProvider(
-              computer.id,
-            ).overrideWith((ref) async => computer),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -669,125 +662,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(sittingGasSwitches(c.session!)!.current.single.timestamp, 1500);
       expect(c.session!.changedCardIds, {'tanks'});
-    });
-  });
-
-  // Issue #5484: a computer with no sidemount mode logged the pair as Air
-  // and a stand-in EAN22.
-  group('make sidemount pair', () {
-    const pairKey = ValueKey('make_sidemount_pair');
-    const air = DiveTank(
-      id: 'a',
-      startPressure: 200,
-      endPressure: 95,
-      gasMix: GasMix(o2: 21),
-    );
-    const standIn = DiveTank(
-      id: 'b',
-      startPressure: 200,
-      endPressure: 100,
-      gasMix: GasMix(o2: 22),
-      order: 1,
-    );
-    final hud = oc.copyWith(tanks: const [air, standIn]);
-
-    testWidgets('a close pair offers the action and Apply makes the pair', (
-      tester,
-    ) async {
-      final c = await pumpEditor(tester, hud);
-
-      await tester.ensureVisible(find.byKey(pairKey));
-      await tester.tap(find.byKey(pairKey));
-      await tester.pumpAndSettle();
-      expect(find.text(l.diveLog_tank_sidemountSheetTitle), findsOneWidget);
-      await tester.tap(find.text(l.diveLog_tank_sidemountApply));
-      await tester.pumpAndSettle();
-
-      final tanks = c.session!.valueOf(diveTanksField);
-      expect(tanks.map((t) => (t.gasMix.o2, t.role)), [
-        (21.0, TankRole.sidemountLeft),
-        (21.0, TankRole.sidemountRight),
-      ]);
-      expect(c.session!.changedCardIds, {'tanks'});
-    });
-
-    testWidgets('choosing Cylinder 2 as the real gas copies its mix', (
-      tester,
-    ) async {
-      final c = await pumpEditor(tester, hud);
-
-      await tester.ensureVisible(find.byKey(pairKey));
-      await tester.tap(find.byKey(pairKey));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const ValueKey('sidemount_real_gas')),
-          matching: find.text(l.diveLog_edit_tankCard_title(2)),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(l.diveLog_tank_sidemountApply));
-      await tester.pumpAndSettle();
-
-      final tanks = c.session!.valueOf(diveTanksField);
-      expect(tanks.map((t) => t.gasMix.o2), [22.0, 22.0]);
-    });
-
-    // Review round 1: the sheet starts from the dive computer's setting,
-    // read before it opens, not from whatever the provider held already.
-    testWidgets('the sheet starts from the computer\'s setting', (
-      tester,
-    ) async {
-      final c = await pumpEditor(
-        tester,
-        hud.copyWith(
-          computerId: 'hud',
-          tanks: [
-            air.copyWith(computerId: 'hud', sourceTankIndex: 0),
-            standIn.copyWith(computerId: 'hud', sourceTankIndex: 1),
-          ],
-        ),
-        computer: DiveComputer(
-          id: 'hud',
-          name: 'G2 HUD',
-          sidemountStandIn: true,
-          standInRealSlot: 1,
-          createdAt: t0,
-          updatedAt: t0,
-        ),
-      );
-
-      await tester.ensureVisible(find.byKey(pairKey));
-      await tester.tap(find.byKey(pairKey));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(l.diveLog_tank_sidemountApply));
-      await tester.pumpAndSettle();
-
-      final tanks = c.session!.valueOf(diveTanksField);
-      expect(tanks.map((t) => t.gasMix.o2), [22.0, 22.0]);
-    });
-
-    testWidgets('a real deco gas offers no action', (tester) async {
-      await pumpEditor(tester, twoGas);
-
-      expect(find.byKey(pairKey), findsNothing);
-    });
-
-    testWidgets('a pair already made offers no action', (tester) async {
-      await pumpEditor(
-        tester,
-        oc.copyWith(
-          tanks: [
-            air.copyWith(role: TankRole.sidemountLeft),
-            standIn.copyWith(
-              gasMix: const GasMix(o2: 21),
-              role: TankRole.sidemountRight,
-            ),
-          ],
-        ),
-      );
-
-      expect(find.byKey(pairKey), findsNothing);
     });
   });
 

@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/services/sidemount_stand_in.dart';
@@ -91,12 +92,16 @@ class SidemountStandInSweep {
   }
 
   /// Writes [plan], stamping each cylinder and dive for sync, and returns
-  /// the dives it changed.
+  /// the dives it changed. The marks are set-based, one per table, so a
+  /// computer with thousands of dives is fixed in a few statements per
+  /// cylinder rather than a clock and a mark each.
   Future<List<String>> _write(Map<String, List<_TankWrite>> plan) async {
-    final changed = <String>[];
+    if (plan.isEmpty) return const [];
     final now = DateTime.now().millisecondsSinceEpoch;
-    for (final MapEntry(key: diveId, value: writes) in plan.entries) {
+    final tankIds = <String>[];
+    for (final writes in plan.values) {
       for (final w in writes) {
+        // child-clock: markRecordsPending below stamps every row's clock.
         await (db.update(
           db.diveTanks,
         )..where((t) => t.id.equals(w.tankId))).write(
@@ -109,26 +114,28 @@ class SidemountStandInSweep {
             roleSource: w.role == null
                 ? const Value.absent()
                 : Value(TankRoleSource.sidemountStandIn.name),
-            hlc: Value(await _sync.issueRowClock()),
           ),
         );
-        await _sync.markRecordPending(
-          entityType: 'diveTanks',
-          recordId: w.tankId,
-          localUpdatedAt: now,
-        );
+        tankIds.add(w.tankId);
       }
-      await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
+    }
+    final diveIds = plan.keys.toList();
+    for (final chunk in seriesIdChunks(diveIds)) {
+      await (db.update(db.dives)..where((t) => t.id.isIn(chunk))).write(
         DivesCompanion(updatedAt: Value(now)),
       );
-      await _sync.markRecordPending(
-        entityType: 'dives',
-        recordId: diveId,
-        localUpdatedAt: now,
-      );
-      changed.add(diveId);
     }
-    return changed;
+    await _sync.markRecordsPending(
+      entityType: 'diveTanks',
+      recordIds: tankIds,
+      localUpdatedAt: now,
+    );
+    await _sync.markRecordsPending(
+      entityType: 'dives',
+      recordIds: diveIds,
+      localUpdatedAt: now,
+    );
+    return diveIds;
   }
 
   /// [row] as the rule sees it. A start or end pressure the diver typed
@@ -195,15 +202,23 @@ class SidemountStandInSweep {
 
     final plan = <String, List<_TankWrite>>{};
     for (final MapEntry(key: diveId, value: tanks) in byDive.entries) {
+      final cylinders = [for (final t in tanks) _cylinderOf(t)];
       final changes = sidemountStandInChanges(
-        [for (final t in tanks) _cylinderOf(t)],
+        cylinders,
         setting,
         mode: DiveMode.fromCode(tanks.first.read<String>('dive_mode')),
       );
       if (changes == null) continue;
+      // The row the rule counted for each slot: a slot is a source index or,
+      // on an older row, an order, so a cylinder the diver added can share
+      // it, and only the reported one is the transmitter's.
+      final rowOfSlot = {
+        for (final (i, c) in cylinders.indexed)
+          if (c.breathing && c.hasReadings) c.slot: tanks[i],
+      };
       final writes = <_TankWrite>[];
       for (final change in changes) {
-        final t = tanks.firstWhere((r) => r.read<int>('slot') == change.slot);
+        final t = rowOfSlot[change.slot]!;
         final o2 = t.read<double>('o2_percent');
         final he = t.read<double>('he_percent');
         final role = t.read<String>('tank_role');

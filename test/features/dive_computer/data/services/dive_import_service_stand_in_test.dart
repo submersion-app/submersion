@@ -338,6 +338,39 @@ void main() {
     expect(storedFixes, [('g2hud', 'existing-1', (realSlot: 0, leftSlot: 0))]);
   });
 
+  test('a stored fix that fails leaves the re-download done', () async {
+    stubComputer();
+    when(
+      repo.findMatchingDiveWithScore(
+        profileStartTime: anyNamed('profileStartTime'),
+        toleranceMinutes: anyNamed('toleranceMinutes'),
+        durationSeconds: anyNamed('durationSeconds'),
+        maxDepth: anyNamed('maxDepth'),
+        diverId: anyNamed('diverId'),
+      ),
+    ).thenAnswer(
+      (_) async => const DiveMatchResult(
+        diveId: 'existing-1',
+        score: 0.95,
+        timeDifferenceMs: 0,
+      ),
+    );
+    final failing = DiveImportService(
+      repository: repo,
+      diveRepository: diveRepo,
+      standInStoredFix: (_, _, _) async => throw StateError('locked'),
+    );
+
+    final result = await failing.importDives(
+      dives: [hudDive()],
+      computer: computerWith(),
+      mode: ImportMode.all,
+      defaultResolution: ConflictResolution.replaceSource,
+    );
+
+    expect(result.updated, 1);
+  });
+
   test('a new dive needs no stored fix', () async {
     stubComputer();
     await service().importDives(dives: [hudDive()], computer: computerWith());

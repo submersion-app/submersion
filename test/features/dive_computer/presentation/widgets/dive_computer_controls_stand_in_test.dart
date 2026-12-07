@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_computer/data/services/sidemount_stand_in_sweep.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/sidemount_stand_in_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_controls.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
@@ -18,6 +20,7 @@ class _RecordingNotifier extends StateNotifier<AsyncValue<List<DiveComputer>>>
   _RecordingNotifier() : super(const AsyncValue.data(<DiveComputer>[]));
 
   final written = <(String, bool, int, int)>[];
+  Object? failWith;
 
   @override
   Future<void> setSidemountStandIn(
@@ -25,13 +28,32 @@ class _RecordingNotifier extends StateNotifier<AsyncValue<List<DiveComputer>>>
     required bool enabled,
     required int realSlot,
     required int leftSlot,
-  }) async => written.add((id, enabled, realSlot, leftSlot));
+  }) async {
+    if (failWith case final error?) throw error;
+    written.add((id, enabled, realSlot, leftSlot));
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-Widget _build(_RecordingNotifier notifier) {
+/// A sweep with [qualifying] dives to fix.
+class _FakeSweep implements SidemountStandInSweep {
+  _FakeSweep(this.qualifying);
+
+  final int qualifying;
+
+  @override
+  Future<int> countQualifying(
+    String computerId,
+    ({int realSlot, int leftSlot}) setting,
+  ) async => qualifying;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+Widget _build(_RecordingNotifier notifier, {int qualifying = 0}) {
   final now = DateTime(2026, 1, 1);
   final computer = DiveComputer(
     id: _computerId,
@@ -56,6 +78,7 @@ Widget _build(_RecordingNotifier notifier) {
     overrides: [
       settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       diveComputerNotifierProvider.overrideWith((ref) => notifier),
+      sidemountStandInSweepProvider.overrideWithValue(_FakeSweep(qualifying)),
       diveComputerByIdProvider(
         _computerId,
       ).overrideWith((ref) async => computer),
@@ -83,5 +106,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(notifier.written, [(_computerId, true, 0, 0)]);
+  });
+
+  testWidgets('turning it on there offers to fix past dives', (tester) async {
+    final notifier = _RecordingNotifier();
+    await tester.pumpWidget(_build(notifier, qualifying: 3));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(_standInKey), 200);
+
+    await tester.tap(find.byKey(_standInKey));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fix 3 past dives from this computer?'), findsOneWidget);
+  });
+
+  testWidgets('a write that fails there is logged, not thrown', (tester) async {
+    final notifier = _RecordingNotifier()..failWith = StateError('locked');
+    await tester.pumpWidget(_build(notifier, qualifying: 3));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(_standInKey), 200);
+
+    await tester.tap(find.byKey(_standInKey));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Fix 3 past dives from this computer?'), findsNothing);
   });
 }

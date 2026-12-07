@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_computer/presentation/providers/sidemou
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_stand_in_card.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/stand_in_sweep_offer.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
 import 'package:submersion/features/dive_computer/domain/services/download_connection_selection.dart';
@@ -159,7 +160,7 @@ class _Controls extends ConsumerWidget {
               (session == null ? null : heldStandInChoice(session)) ??
               storedStandInChoice(computer),
           stored: storedStandInChoice(computer),
-          onChanged: _standInChange(ref, controller),
+          onChanged: _standInChange(context, ref, controller),
           onApplyPast: () => runDiveComputerOperation(
             operations,
             () => applyStandInToPastDives(context, ref, computer),
@@ -182,24 +183,49 @@ class _Controls extends ConsumerWidget {
 extension on _Controls {
   /// How the stand-in card takes a change: held in the gear item's sitting
   /// while its card is open, nothing while the page is locked, and written
-  /// at once where the page edits nothing in place.
+  /// at once where the page edits nothing in place, where turning it on
+  /// offers to fix past dives as the gear item's Save does.
   ValueChanged<StandInChoice>? _standInChange(
+    BuildContext context,
     WidgetRef ref,
     RecordEditController<EquipmentItem>? controller,
   ) {
     if (controller == null) {
-      return (next) => ref
-          .read(diveComputerNotifierProvider.notifier)
-          .setSidemountStandIn(
-            computer.id,
-            enabled: next.on,
-            realSlot: next.realSlot,
-            leftSlot: next.leftSlot,
-          );
+      return (next) => logFailure(
+        _writeStandInNow(context, ref, next),
+        DiveComputerControls,
+        'save the sidemount stand-in setting',
+      );
     }
     final editing = this.editing;
     if (editing == null) return null;
     return (next) => holdStandInChoice(editing, computer: computer, next: next);
+  }
+
+  /// Writes [next] at once and, when it turns the setting on, offers the
+  /// past-dive fix with it.
+  Future<void> _writeStandInNow(
+    BuildContext context,
+    WidgetRef ref,
+    StandInChoice next,
+  ) async {
+    final turnsOn = next.on && !computer.sidemountStandIn;
+    final sweep = ref.read(sidemountStandInSweepProvider);
+    await ref
+        .read(diveComputerNotifierProvider.notifier)
+        .setSidemountStandIn(
+          computer.id,
+          enabled: next.on,
+          realSlot: next.realSlot,
+          leftSlot: next.leftSlot,
+        );
+    if (!turnsOn || !context.mounted) return;
+    final setting = (realSlot: next.realSlot, leftSlot: next.leftSlot);
+    await offerStandInSweep(
+      context,
+      count: () => sweep.countQualifying(computer.id, setting),
+      apply: () => sweep.apply(computer.id, setting),
+    );
   }
 }
 

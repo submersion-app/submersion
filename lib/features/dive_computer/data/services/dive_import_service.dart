@@ -262,9 +262,6 @@ class ImportResult {
 typedef DefaultTankPresetLoader =
     Future<TankPresetEntity?> Function(String? diverId);
 
-/// Loads the transmitter registry of the diver a dive is imported for (null
-/// for the active diver), at import time so an entry saved a moment ago
-/// applies to the next download (issue #2050).
 /// Fixes the stored cylinders of the dive [diveId] with the computer
 /// [computerId]'s sidemount stand-in [setting] (issue #5484), after a
 /// download onto a dive already in the log has linked their switches.
@@ -275,6 +272,9 @@ typedef StandInStoredFix =
       StandInSetting setting,
     );
 
+/// Loads the transmitter registry of the diver a dive is imported for (null
+/// for the active diver), at import time so an entry saved a moment ago
+/// applies to the next download (issue #2050).
 typedef ImportTransmitterMatcherLoader =
     Future<TransmitterMatcher> Function(String? diverId);
 
@@ -1180,10 +1180,20 @@ class DiveImportService {
       addMissingTanks: true,
       trimTankPressureAtSurfacing: trimTankPressureAtSurfacing,
     );
-    // The stored cylinders, now their switches are linked by slot.
+    // The stored cylinders, now their switches are linked by slot. Best
+    // effort, as the setting's read: the profile is already written, so a
+    // failure here must not fail the download.
     final storedFix = _standInStoredFix;
     if (standIn != null && storedFix != null) {
-      await storedFix(computerId, existingDiveId, standIn);
+      try {
+        await storedFix(computerId, existingDiveId, standIn);
+      } catch (e, st) {
+        _log.warning(
+          'Sidemount stand-in fix of the stored cylinders failed',
+          error: e,
+          stackTrace: st,
+        );
+      }
     }
   }
 
