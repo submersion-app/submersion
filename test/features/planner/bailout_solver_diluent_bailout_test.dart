@@ -180,6 +180,15 @@ void main() {
     );
   });
 
+  test('on a semi-closed loop the flag is ignored: the diluent is the '
+      'supply, drawn down for the whole dive', () {
+    for (final mode in [domain.PlanMode.scr, domain.PlanMode.pscr]) {
+      final plan = _plan([_diluent()]).copyWith(mode: mode);
+      expect(planMayHaveBailout(plan), isFalse, reason: mode.name);
+      expect(solver.solve(plan), isNull, reason: mode.name);
+    }
+  });
+
   test('a trimix shared diluent sizes a deco bailout', () {
     final plan = _plan([_diluent(gas: _tx)], depth: 45, gas: _tx);
     final outcome = solver.solve(plan)!;

@@ -64,9 +64,11 @@ pick a role: the planner works out back gas, deco and stage cylinders from the
 gas and how it is used. **Saved cylinders** keeps cylinders you reuse from plan
 to plan.
 
-When the diluent is also your bailout, as with a shared diluent/bailout
-cylinder on a sidemount rebreather or a bailout stage plugged in as offboard
-diluent, tick **Also usable as bailout** under **Diluent**. The worst-case
+When the diluent of a CCR plan is also your bailout, as with a shared
+diluent/bailout cylinder on a sidemount rebreather or a bailout stage plugged
+in as offboard diluent, tick **Also usable as bailout** under **Diluent**. The
+option is not offered on semi-closed plans, where the diluent is the supply gas
+breathed down through the whole dive. The worst-case
 bailout then counts that cylinder, less the gas the loop took from it on the
 way down, and the list shows it as **Diluent / Bailout**. If the cylinder also
 feeds your drysuit, enter a correspondingly lower start pressure.

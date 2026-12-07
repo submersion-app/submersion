@@ -233,13 +233,16 @@ bool planMayHaveBailout(domain.DivePlan plan) {
   // bailout, so this is simply whatever the resolver left over, never a
   // separate derivation of its own.
   // A diluent the diver marked as also the bailout (issue #5499) counts too.
-  return const TankRoleResolver().apply(plan).tanks.any(_isBailoutCylinder);
+  return const TankRoleResolver()
+      .apply(plan)
+      .tanks
+      .any((t) => _isBailoutCylinder(plan, t));
 }
 
 /// Whether the solver sizes [tank] as a bailout cylinder: a resolved bailout,
 /// or a diluent that is also the bailout (issue #5499).
-bool _isBailoutCylinder(DiveTank tank) =>
-    tank.role == TankRole.bailout || tank.isBailoutDiluent;
+bool _isBailoutCylinder(domain.DivePlan plan, DiveTank tank) =>
+    tank.role == TankRole.bailout || isBailoutDiluentOn(plan, tank);
 
 /// Answers "what if the loop dies HERE": walks the CCR plan's bottom phase,
 /// and at bounded sample intervals computes the full open-circuit bailout
@@ -282,7 +285,9 @@ class BailoutSolver {
     }
     if (!planMayHaveBailout(inputPlan)) return null;
     final plan = const TankRoleResolver().apply(inputPlan);
-    final bailoutTanks = plan.tanks.where(_isBailoutCylinder).toList();
+    final bailoutTanks = plan.tanks
+        .where((t) => _isBailoutCylinder(plan, t))
+        .toList();
     final segments = withDiluentSwitchTime(
       expandRateSplitSegments(
         List<PlanSegment>.from(plan.segments)
@@ -388,7 +393,7 @@ class BailoutSolver {
     // PlanEngine charges them on every descent is gone before the failure.
     final bailoutDiluentIds = {
       for (final tank in bailoutTanks)
-        if (tank.isBailoutDiluent) tank.id,
+        if (isBailoutDiluentOn(plan, tank)) tank.id,
     };
     final planTankIds = {for (final tank in plan.tanks) tank.id};
     // PlanEngine's fallback for a leg naming a cylinder no longer on the plan.

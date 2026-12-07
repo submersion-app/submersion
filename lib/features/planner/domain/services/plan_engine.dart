@@ -2521,7 +2521,7 @@ class PlanEngine {
     // off the loop even though it feeds it.
     final carriesBailout = plan.tanks.any(
       (t) =>
-          t.isBailoutDiluent ||
+          isBailoutDiluentOn(plan, t) ||
           (!loopTankIds.contains(t.id) &&
               t.role != TankRole.diluent &&
               t.role != TankRole.oxygenSupply),
@@ -2632,7 +2632,7 @@ class PlanEngine {
     // A diluent that is also the bailout (issue #5499) is checked like any
     // bailout cylinder, the same set BailoutSolver sizes.
     final bailoutTanks = plan.tanks
-        .where((t) => t.role == TankRole.bailout || t.isBailoutDiluent)
+        .where((t) => t.role == TankRole.bailout || isBailoutDiluentOn(plan, t))
         .toList();
     if (bailoutTanks.isEmpty) return;
     final gases = config.bailoutAscentGas(bailoutTanks, environment);

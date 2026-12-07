@@ -157,4 +157,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(alsoBailout, findsNothing);
   });
+
+  for (final mode in [PlanMode.scr, PlanMode.pscr]) {
+    testWidgets('absent on ${mode.name}, where the diluent is the supply', (
+      tester,
+    ) async {
+      await pumpList(tester, mode: mode);
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+      await tapDiluent(tester);
+      await tester.pumpAndSettle();
+      expect(alsoBailout, findsNothing);
+    });
+  }
 }
