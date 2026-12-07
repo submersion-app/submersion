@@ -198,6 +198,7 @@ void main() {
         [_tank(0, '111111')],
         matcher,
         computerId: 'pc',
+        diveMode: DiveMode.oc,
       );
 
       expect(out.single.role, TankRole.twinSet.name);
@@ -237,6 +238,7 @@ void main() {
       [_tank(0, '111111'), _tank(1, '333333')],
       matcher,
       computerId: 'pc',
+      diveMode: DiveMode.oc,
     );
 
     expect(out[0].role, TankRole.twinSet.name);
@@ -255,6 +257,7 @@ void main() {
       [_tank(0, '111111')],
       matcher,
       computerId: 'pc',
+      diveMode: DiveMode.oc,
     );
 
     expect(out.single.role, TankRole.twinSet.name);

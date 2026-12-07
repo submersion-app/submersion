@@ -47,7 +47,7 @@ void main() {
       role: 'stage',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1', diveMode: DiveMode.oc);
 
     expect(out.single.role, 'stage');
     expect(out.single.tankName, isNull);
@@ -67,7 +67,7 @@ void main() {
       role: 'hydrotank',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1', diveMode: DiveMode.oc);
 
     expect(out.single.role, TankRole.hydrotank.name);
     expect(out.single.tankName, 'Avelo');
@@ -86,7 +86,7 @@ void main() {
       role: 'backGas',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1', diveMode: DiveMode.oc);
 
     expect(out.single.role, 'oxygenSupply');
     expect(out.single.equipmentId, 'g1');
@@ -112,7 +112,7 @@ void main() {
       roleSource: 'transmitterName',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1', diveMode: DiveMode.oc);
 
     expect(out.single.role, 'bailout');
     expect(out.single.roleSource, isNull);
@@ -128,7 +128,7 @@ void main() {
       roleSource: 'transmitterName',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1', diveMode: DiveMode.oc);
 
     expect(out.single.roleSource, 'transmitterName');
   });
@@ -141,7 +141,7 @@ void main() {
       transmitterSerial: ' 180777 ',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: null);
+    final out = applyTransmitterRegistry([tank], matcher, computerId: null, diveMode: DiveMode.oc);
 
     expect(out.single.role, 'oxygenSupply');
   });
@@ -155,7 +155,7 @@ void main() {
       transmitterSerial: '180777',
     );
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: null);
+    final out = applyTransmitterRegistry([tank], matcher, computerId: null, diveMode: DiveMode.oc);
 
     expect(out.single.volumeLiters, 12);
     expect(out.single.role, 'oxygenSupply');
@@ -173,11 +173,11 @@ void main() {
     const tank = TankData(index: 1, o2Percent: 21);
 
     expect(
-      applyTransmitterRegistry([tank], matcher, computerId: 'c1').single.role,
+      applyTransmitterRegistry([tank], matcher, computerId: 'c1', diveMode: DiveMode.oc).single.role,
       'diluent',
     );
     expect(
-      applyTransmitterRegistry([tank], matcher, computerId: 'c2').single.role,
+      applyTransmitterRegistry([tank], matcher, computerId: 'c2', diveMode: DiveMode.oc).single.role,
       isNull,
     );
   });
@@ -195,7 +195,7 @@ void main() {
     ]);
     const tank = TankData(index: 0, o2Percent: 21, transmitterSerial: '180777');
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1');
+    final out = applyTransmitterRegistry([tank], matcher, computerId: 'c1', diveMode: DiveMode.oc);
 
     expect(out.single.role, 'oxygenSupply');
   });
@@ -207,7 +207,7 @@ void main() {
       TankData(index: 1, o2Percent: 32, transmitterSerial: '180777'),
     ];
 
-    final out = applyTransmitterRegistry(tanks, matcher, computerId: null);
+    final out = applyTransmitterRegistry(tanks, matcher, computerId: null, diveMode: DiveMode.oc);
 
     expect(out.map((t) => t.role), ['oxygenSupply', 'oxygenSupply']);
   });
@@ -216,7 +216,7 @@ void main() {
     final matcher = TransmitterMatcher.fromEntries([_entry()]);
     const tank = TankData(index: 0, o2Percent: 21, transmitterSerial: '999');
 
-    final out = applyTransmitterRegistry([tank], matcher, computerId: null);
+    final out = applyTransmitterRegistry([tank], matcher, computerId: null, diveMode: DiveMode.oc);
 
     expect(out.single, same(tank));
   });
@@ -268,6 +268,7 @@ void main() {
       [tank],
       const TransmitterMatcher.empty(),
       computerId: null,
+      diveMode: DiveMode.oc,
     );
     expect(out.single, same(tank));
   });

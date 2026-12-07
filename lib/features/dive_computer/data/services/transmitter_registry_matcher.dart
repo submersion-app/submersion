@@ -256,7 +256,7 @@ List<TankData> applyTransmitterRegistry(
   List<TankData> tanks,
   TransmitterMatcher matcher, {
   required String? computerId,
-  DiveMode? diveMode,
+  required DiveMode? diveMode,
 }) {
   if (matcher.isEmpty) return List.unmodifiable(tanks);
   Transmitter? placedOf(TankData tank) => matcher.placed(
