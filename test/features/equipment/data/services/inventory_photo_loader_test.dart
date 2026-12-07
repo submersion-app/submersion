@@ -176,7 +176,24 @@ void main() {
     expect(resizes.single.sourceBytes, [9, 9]);
     expect(resizes.single.maxDimension, 1000);
     expect(resizes.single.jpegQuality, 80);
+    // The gallery's rendition is a JPEG whatever the original's name.
+    expect(resizes.single.declaredName, 'rendition.jpg');
     expect(photos['reg']!.photos.single.jpeg, [1, 2, 3, 1000 % 256]);
+  });
+
+  test('a gallery photo read from the store keeps its own name', () async {
+    gallery.onThumbnail = (_) =>
+        const UnavailableData(kind: UnavailableKind.fromOtherDevice);
+    remote = (item) async => BytesData(bytes: Uint8List.fromList([5]));
+    photosByItem['reg'] = [
+      _photo('g1', source: MediaSourceType.platformGallery),
+    ];
+    await loader().load([_item('reg')]);
+
+    // The store holds the original, which may be a HEIC or a TIFF: the
+    // fallback decoder picks its format by this name.
+    expect(resizes.single.sourceBytes, [5]);
+    expect(resizes.single.declaredName, 'g1.heic');
   });
 
   test('local file reads the original', () async {

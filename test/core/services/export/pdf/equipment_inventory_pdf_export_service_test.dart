@@ -316,6 +316,31 @@ void main() {
       );
     });
 
+    test(
+      'a photo the PDF cannot read prints as a frame, not a failure',
+      () async {
+        final report = _report([reg]).withPhotos({
+          reg.id: InventoryItemPhotos(
+            // Claimed available, but not an image at all.
+            photos: [
+              InventoryPhoto(Uint8List.fromList([1, 2, 3])),
+            ],
+            firstIsCover: true,
+            leftOut: 0,
+          ),
+        });
+        final out = pdfVisibleText(await bytes(report));
+
+        expect(out, contains('Not on this device'));
+        expect(
+          out,
+          contains(
+            '1 photo is not on this device and prints as an empty frame.',
+          ),
+        );
+      },
+    );
+
     test('the unavailable note prints with prices hidden', () async {
       const noPrices = InventoryReportOptions(showPrices: false);
       final report = _report([

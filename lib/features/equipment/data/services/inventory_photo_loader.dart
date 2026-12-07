@@ -14,6 +14,10 @@ import 'package:submersion/features/media_store/data/native_image_resize.dart';
 
 const _log = LoggerService('InventoryPhotoLoader');
 
+/// The name a gallery rendition is decoded under: the gallery always answers
+/// a sized request with a JPEG.
+const _renditionName = 'rendition.jpg';
+
 /// Reads and scales the gear photos the equipment inventory prints (issues
 /// #2024, #2148): each item's identification photos, its cover first, as
 /// small JPEGs sized to the inventory's budget ([inventoryPhotoEdge]).
@@ -107,23 +111,21 @@ class InventoryPhotoLoader {
   Future<InventoryPhoto> _loadOne(MediaItem item, int edge) async {
     File? staged;
     try {
-      final data = await _source(item, edge);
+      final source = await _source(item, edge);
+      if (source == null) return const InventoryPhoto.unavailable();
       staged = await _stagingFile();
-      final request = switch (data) {
+      final request = switch (source.data) {
         FileData(file: final file) => ImageResizeRequest.fromFile(
           sourcePath: file.path,
           destinationPath: staged.path,
-          declaredName: item.originalFilename,
+          declaredName: source.name,
           maxDimension: edge,
           jpegQuality: inventoryPhotoJpegQuality,
         ),
         BytesData(bytes: final bytes) => ImageResizeRequest.fromBytes(
           bytes: bytes,
           destinationPath: staged.path,
-          // A gallery rendition is a JPEG whatever the original's name.
-          declaredName: item.sourceType == MediaSourceType.platformGallery
-              ? 'rendition.jpg'
-              : item.originalFilename,
+          declaredName: source.name,
           maxDimension: edge,
           jpegQuality: inventoryPhotoJpegQuality,
         ),
@@ -144,9 +146,13 @@ class InventoryPhotoLoader {
     }
   }
 
-  /// Where [item]'s pixels come from: this device's own source, else the
-  /// media store. Null when neither has them.
-  Future<MediaSourceData?> _source(MediaItem item, int edge) async {
+  /// Where [item]'s pixels come from (this device's own source, else the
+  /// media store) and the file name that tells the fallback decoder their
+  /// format. Null when neither has them.
+  Future<({MediaSourceData data, String? name})?> _source(
+    MediaItem item,
+    int edge,
+  ) async {
     var native = await _native(item, edge);
     // A photo linked by URL is downloaded like any photo not on this device.
     // Only the URL is passed on: [_fetch] looks the credentials up for each
@@ -155,9 +161,21 @@ class InventoryPhotoLoader {
       final bytes = await _fetch(url);
       native = bytes == null ? null : BytesData(bytes: bytes);
     }
-    if (native is FileData || native is BytesData) return native;
+    if (native != null && (native is FileData || native is BytesData)) {
+      return (
+        data: native,
+        // The gallery answers with its rendition, a JPEG whatever the
+        // original's name.
+        name: item.sourceType == MediaSourceType.platformGallery
+            ? _renditionName
+            : item.originalFilename,
+      );
+    }
+    // The store holds the original itself, in its own format.
     final remote = await _remote(item);
-    return remote is FileData || remote is BytesData ? remote : null;
+    return remote != null && (remote is FileData || remote is BytesData)
+        ? (data: remote, name: item.originalFilename)
+        : null;
   }
 
   /// The gallery serves a rendition at the asked size (and downloads an

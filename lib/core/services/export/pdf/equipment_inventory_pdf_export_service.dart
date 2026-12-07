@@ -30,7 +30,7 @@ class EquipmentInventoryPdfExportService
     final l10n = loc.l10n;
     final images = InventoryPdfImages();
     final unavailable = options.includePhotos
-        ? inventoryUnavailablePhotos(report)
+        ? inventoryUnavailablePhotos(report, images)
         : 0;
     final pdf = pw.Document(theme: await loadTheme(loc));
     pdf.addPage(

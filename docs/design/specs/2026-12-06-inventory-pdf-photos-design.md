@@ -125,8 +125,12 @@ A new `InventoryPhotoLoader` (data layer, equipment feature), behind
 - Runs photos one at a time and reports progress (n of total) so the export's
   progress message can say "Adding photos (12 of 40)".
 - Output: `Map<String, InventoryItemPhotos>` keyed by item id, where
-  `InventoryItemPhotos` holds the ordered list of `Uint8List?` (null for
-  unavailable), whether the first is the cover, and the count left out.
+  `InventoryItemPhotos` holds the ordered list of `InventoryPhoto` (a scaled
+  JPEG, or unavailable), whether the first is the cover, and the count left
+  out. A downloaded body that is not an image counts as no download, so the
+  media store is tried next. A photo whose bytes the PDF cannot read prints
+  as a frame and counts in the footnote, so one bad photo never fails the
+  export.
 
 `InventoryReport` gets a `photos` field (empty by default) and a
 `withPhotos(map)` copy. `EquipmentReportExports.exportEquipmentInventory`

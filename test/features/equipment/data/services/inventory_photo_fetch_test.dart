@@ -11,6 +11,9 @@ import 'package:submersion/features/media/data/services/network_url_resolver.dar
 
 const _chunk = 1024 * 1024;
 
+/// The start of a JPEG: what a photo server sends.
+final _jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+
 /// Saved credentials per host, as the credentials service keeps them.
 class _Creds implements NetworkCredentialsService {
   _Creds(this.byHost);
@@ -52,7 +55,7 @@ void main() {
       sent[request.url.host] = request.headers['Authorization'];
       return request.url.host == 'example.com'
           ? http.Response('', 302, headers: {'location': 'https://cdn.test/r'})
-          : http.Response.bytes([1, 2, 3], 200);
+          : http.Response.bytes(_jpeg, 200);
     });
 
     final bytes = await fetchInventoryPhoto(
@@ -62,7 +65,7 @@ void main() {
       url,
     );
 
-    expect(bytes, Uint8List.fromList([1, 2, 3]));
+    expect(bytes, _jpeg);
     expect(sent, {'example.com': 'Bearer t', 'cdn.test': null});
   });
 
@@ -70,7 +73,7 @@ void main() {
     Map<String, String>? sent;
     final client = MockClient((request) async {
       sent = request.headers;
-      return http.Response.bytes([1, 2, 3], 200);
+      return http.Response.bytes(_jpeg, 200);
     });
 
     final bytes = await fetchInventoryPhoto(
@@ -80,7 +83,7 @@ void main() {
       url,
     );
 
-    expect(bytes, Uint8List.fromList([1, 2, 3]));
+    expect(bytes, _jpeg);
     expect(sent?['Authorization'], 'Bearer t');
   });
 
@@ -121,6 +124,42 @@ void main() {
     expect(messages, isNotEmpty);
     expect(messages.join('\n'), isNot(contains('s3cr3t')));
     expect(messages.join('\n'), contains('photos.example.com'));
+  });
+
+  test('a sign-in page served as a success is no photo', () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        '<html><body>Sign in</body></html>',
+        200,
+        headers: {'content-type': 'text/html'},
+      ),
+    );
+    expect(await fetchInventoryPhoto(_resolver(client), url), isNull);
+  });
+
+  test(
+    'bytes that are not an image are no photo, whatever the label',
+    () async {
+      final client = MockClient(
+        (_) async => http.Response.bytes(
+          [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+          200,
+          headers: {'content-type': 'image/jpeg'},
+        ),
+      );
+      expect(await fetchInventoryPhoto(_resolver(client), url), isNull);
+    },
+  );
+
+  test('an image under a binary label is a photo', () async {
+    final client = MockClient(
+      (_) async => http.Response.bytes(
+        _jpeg,
+        200,
+        headers: {'content-type': 'application/octet-stream'},
+      ),
+    );
+    expect(await fetchInventoryPhoto(_resolver(client), url), _jpeg);
   });
 
   test('a failed response is no photo', () async {

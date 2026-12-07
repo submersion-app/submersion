@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/network_url_resolver.dart';
+import 'package:submersion/features/species_id/data/services/network_identification_image.dart';
 
 const _log = LoggerService('InventoryPhotoFetch');
 
@@ -13,8 +14,9 @@ const inventoryPhotoFetchMaxBytes = 50 * 1024 * 1024;
 const _timeout = Duration(seconds: 30);
 
 /// The bytes at [url], a gear photo linked by URL; null when the server says
-/// no, the body is over [inventoryPhotoFetchMaxBytes], the time runs out or
-/// the network fails. Never throws.
+/// no, the body is over [inventoryPhotoFetchMaxBytes], the time runs out, the
+/// network fails, or what came back is not an image (a sign-in or error page
+/// served as a success), so the caller can try the media store. Never throws.
 ///
 /// Fetched through [resolver], the app's one path for network media: it
 /// follows each redirect itself and looks credentials up for every hop, so
@@ -32,8 +34,12 @@ Future<Uint8List?> fetchInventoryPhoto(
       timeout: _timeout,
     );
     switch (result) {
-      case NetworkBytesOk(:final bytes):
+      // Judged by the bytes, not the label: a share answers its sign-in page
+      // with a 200, and a photo server labels files in many ways.
+      case NetworkBytesOk(:final bytes) when looksLikeImage(bytes):
         return bytes;
+      case NetworkBytesOk(:final contentType):
+        _log.warning('Photo from ${url.host} is not an image ($contentType)');
       case NetworkBytesUnauthenticated():
         _log.warning('Photo from ${url.host} needs a sign-in');
       case NetworkBytesError(:final statusCode):

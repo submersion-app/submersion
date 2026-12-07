@@ -2,6 +2,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:submersion/core/services/export/pdf/equipment_report_pdf_parts.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_photos.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
 import 'package:submersion/features/equipment/domain/reports/report_gear_sets.dart';
@@ -19,17 +20,28 @@ const _photoGap = 4 * PdfPageFormat.mm;
 
 const _frameColor = PdfColors.grey400;
 
+const _log = LoggerService('InventoryPhotoPdf');
+
 /// One PDF image per printed photo, so the cover drawn in the table and in
 /// the Photos section is embedded once: the pdf package caches the image
 /// object on the [pw.MemoryImage] instance.
 class InventoryPdfImages {
-  final _images = Map<InventoryPhoto, pw.MemoryImage>.identity();
+  final _images = Map<InventoryPhoto, pw.MemoryImage?>.identity();
 
-  /// [photo]'s image, or null when it is unavailable.
+  /// [photo]'s image, or null when it is unavailable or its bytes are not an
+  /// image the PDF can hold: one bad photo prints as a frame and never fails
+  /// the export.
   pw.MemoryImage? of(InventoryPhoto photo) {
     final jpeg = photo.jpeg;
     if (jpeg == null) return null;
-    return _images.putIfAbsent(photo, () => pw.MemoryImage(jpeg));
+    return _images.putIfAbsent(photo, () {
+      try {
+        return pw.MemoryImage(jpeg);
+      } on Object catch (e) {
+        _log.warning('Inventory photo not printable: ${e.runtimeType}');
+        return null;
+      }
+    });
   }
 }
 
@@ -223,9 +235,13 @@ pw.Widget _photo(
   );
 }
 
-/// How many of [report]'s printed photos this device could not read.
-int inventoryUnavailablePhotos(InventoryReport report) => [
+/// How many of [report]'s printed photos print as empty frames: those this
+/// device could not read, and any whose bytes [images] cannot print.
+int inventoryUnavailablePhotos(
+  InventoryReport report,
+  InventoryPdfImages images,
+) => [
   for (final photos in report.photos.values)
     for (final photo in photos.photos)
-      if (!photo.isAvailable) photo,
+      if (images.of(photo) == null) photo,
 ].length;
