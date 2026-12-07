@@ -25,7 +25,9 @@ void main() {
     expect(find.text('Sidemount with a stand-in gas'), findsOneWidget);
     expect(
       tester
-          .widget<SwitchListTile>(find.byKey(const ValueKey('dive_computer_stand_in')))
+          .widget<SwitchListTile>(
+            find.byKey(const ValueKey('dive_computer_stand_in')),
+          )
           .value,
       isFalse,
     );
@@ -83,7 +85,9 @@ void main() {
 
     expect(
       tester
-          .widget<SwitchListTile>(find.byKey(const ValueKey('dive_computer_stand_in')))
+          .widget<SwitchListTile>(
+            find.byKey(const ValueKey('dive_computer_stand_in')),
+          )
           .onChanged,
       isNull,
     );

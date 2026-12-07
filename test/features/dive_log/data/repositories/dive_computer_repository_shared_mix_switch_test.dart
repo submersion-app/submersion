@@ -26,7 +26,7 @@ void main() {
   });
   tearDown(() => tearDownTestDatabase());
 
-  final points = [
+  const points = [
     ProfilePointData(timestamp: 0, depth: 0, pressure: 200, tankIndex: 0),
     ProfilePointData(timestamp: 600, depth: 20, pressure: 170, tankIndex: 0),
     ProfilePointData(timestamp: 900, depth: 20, pressure: 170, tankIndex: 1),

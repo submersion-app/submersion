@@ -41,28 +41,31 @@ void main() {
     ));
   });
 
-  test('turning it on is written with the Save, and offers the sweep', () async {
-    final c1 = await computer();
-    final session = EditSession(item);
-    addTearDown(session.dispose);
+  test(
+    'turning it on is written with the Save, and offers the sweep',
+    () async {
+      final c1 = await computer();
+      final session = EditSession(item);
+      addTearDown(session.dispose);
 
-    holdStandInChoice(
-      session,
-      computer: c1,
-      next: (on: true, realSlot: 1, leftSlot: 0),
-    );
-    expect(session.changedCardIds, {'diveComputer'});
-    expect(heldStandInChoice(session), (on: true, realSlot: 1, leftSlot: 0));
-    expect(standInSweepOffer(session), (
-      computerId: 'c1',
-      setting: (realSlot: 1, leftSlot: 0),
-    ));
-    expect((await computer()).sidemountStandIn, isFalse);
+      holdStandInChoice(
+        session,
+        computer: c1,
+        next: (on: true, realSlot: 1, leftSlot: 0),
+      );
+      expect(session.changedCardIds, {'diveComputer'});
+      expect(heldStandInChoice(session), (on: true, realSlot: 1, leftSlot: 0));
+      expect(standInSweepOffer(session), (
+        computerId: 'c1',
+        setting: (realSlot: 1, leftSlot: 0),
+      ));
+      expect((await computer()).sidemountStandIn, isFalse);
 
-    await session.runHeldWrites();
+      await session.runHeldWrites();
 
-    expect((await computer()).standInSetting, (realSlot: 1, leftSlot: 0));
-  });
+      expect((await computer()).standInSetting, (realSlot: 1, leftSlot: 0));
+    },
+  );
 
   test('back to stored releases the change', () async {
     final c1 = await computer();
