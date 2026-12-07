@@ -48,6 +48,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       setpointDeco: _setpointDeco,
       scrubberType: _scrubberType,
       scrubberDuration: _scrubberDurationMinutes,
+      exposureProtection: _exposureProtection?.name,
       notes: _notesController.text,
     );
   }

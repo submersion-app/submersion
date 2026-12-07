@@ -40,6 +40,18 @@ void main() {
     expect(bad.costCurrency.value, isNull);
   });
 
+  test('the exposure protection gate writes its column (#5144)', () {
+    final set = buildScalarCompanion({
+      BulkField.exposureProtection,
+    }, BulkScalarInputs(exposureProtection: 'drysuit'));
+    expect(set.exposureProtection.value, 'drysuit');
+    final cleared = buildScalarCompanion({
+      BulkField.exposureProtection,
+    }, BulkScalarInputs());
+    expect(cleared.exposureProtection.present, isTrue);
+    expect(cleared.exposureProtection.value, isNull);
+  });
+
   test('an empty enabled set yields an all-absent companion', () {
     final c = buildScalarCompanion({}, BulkScalarInputs());
     expect(c.toColumns(false), isEmpty);

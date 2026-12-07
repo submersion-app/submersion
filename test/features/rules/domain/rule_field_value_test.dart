@@ -106,4 +106,20 @@ void main() {
     expect(diveFieldKind(BulkField.diveCenter), RuleValueKind.entityRef);
     expect(diveFieldKind(BulkField.trip), RuleValueKind.entityRef);
   });
+
+  test('exposure protection is an enum field on its own column (#5144)', () {
+    expect(kRuleSettableDiveFields, contains(BulkField.exposureProtection));
+    expect(diveFieldKind(BulkField.exposureProtection), RuleValueKind.enumName);
+    expect(diveFieldEnumValues(BulkField.exposureProtection), [
+      'none',
+      'shorty',
+      'wetsuit',
+      'semiDry',
+      'drysuit',
+    ]);
+    expect(
+      diveFieldColumn(BulkField.exposureProtection),
+      'exposure_protection',
+    );
+  });
 }
