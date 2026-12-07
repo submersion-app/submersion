@@ -87,11 +87,16 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
     
     /// User-initiated check. Waits out a background session instead of being
     /// dropped by Sparkle (issue #5346).
-    public func checkForUpdates() {
-        _userCheckGate.request()
-        if _userCheckGate.isPending {
+    ///
+    /// Returns whether Sparkle took the request now; false means it is held
+    /// until the session ends (issue #5472).
+    @discardableResult
+    public func checkForUpdates() -> Bool {
+        let checkedNow = _userCheckGate.request()
+        if !checkedNow {
             NSLog("[AutoUpdater] Sparkle session in progress; holding Check for Updates until it ends")
         }
+        return checkedNow
     }
     
     public func checkForUpdatesInBackground() {
@@ -143,13 +148,27 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
         _emitEvent("update-downloaded", data)
     }
     
+    /// Leaves the install to Sparkle, which installs the update when the app
+    /// quits either way.
+    ///
+    /// Answering YES claims the install for this plugin, which never calls
+    /// `immediateInstallHandler`, and Sparkle's automatic driver then never
+    /// ends its session: `canCheckForUpdates` stayed NO until the app quit, so
+    /// every later Check for Updates was held for good (issue #5472).
+    /// Answering NO ends the session, and a user check then shows Sparkle's
+    /// window for the downloaded update.
     public func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem, immediateInstallationBlock immediateInstallHandler: @escaping () -> Void) -> Bool {
         let data: NSDictionary = [
             "appcastItem": item.toDictionary()
         ]
         _emitEvent("before-quit-for-update", data)
-        return true
+        return AutoUpdater.claimsInstallOnQuit
     }
+
+    /// What `updater(_:willInstallUpdateOnQuit:immediateInstallationBlock:)`
+    /// answers. Must stay false while this plugin never calls the
+    /// installation block (issue #5472).
+    public static let claimsInstallOnQuit = false
     
     /// Whether an abort is one of the two Sparkle documents as routine:
     /// `SUNoUpdateError` and `SUInstallationCanceledError`.

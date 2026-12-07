@@ -16660,6 +16660,7 @@
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Télécharger",
   "autoUpdate_banner_install": "Installer",
+  "autoUpdate_userCheckHeld": "La mise à jour est encore en cours de téléchargement. Sa fenêtre s'ouvrira dès qu'elle sera prête.",
   "autoUpdate_banner_packageManagerHint": "Mettre à jour avec : {command}",
   "settings_debugLog_search_hint": "Rechercher dans les journaux...",
   "settings_debugLog_appBar_title": "Journaux de débogage",

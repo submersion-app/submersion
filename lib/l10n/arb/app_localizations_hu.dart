@@ -56833,6 +56833,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get autoUpdate_banner_install => 'Telepítés';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'A frissítés letöltése még folyamatban van. Az ablaka megnyílik, amint elkészül.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Frissítés: $command';
   }

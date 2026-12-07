@@ -16660,6 +16660,7 @@
   "diveSites_import_detail_maxDepth": "最大 {depth}",
   "autoUpdate_banner_download": "下载",
   "autoUpdate_banner_install": "安装",
+  "autoUpdate_userCheckHeld": "更新仍在下载中。准备就绪后将打开其窗口。",
   "autoUpdate_banner_packageManagerHint": "更新命令：{command}",
   "settings_debugLog_search_hint": "搜索日志...",
   "settings_debugLog_appBar_title": "调试日志",

@@ -89427,6 +89427,12 @@ abstract class AppLocalizations {
   /// **'Install'**
   String get autoUpdate_banner_install;
 
+  /// Snack bar when the user clicks Install or Check for Updates on macOS while Sparkle is still downloading the update in the background. Sparkle shows its window once the download ends.
+  ///
+  /// In en, this message translates to:
+  /// **'The update is still downloading. Its window opens when it\'s ready.'**
+  String get autoUpdate_userCheckHeld;
+
   /// Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.
   ///
   /// In en, this message translates to:

@@ -53620,6 +53620,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoUpdate_banner_install => '安装';
 
   @override
+  String get autoUpdate_userCheckHeld => '更新仍在下载中。准备就绪后将打开其窗口。';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return '更新命令：$command';
   }

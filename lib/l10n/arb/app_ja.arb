@@ -16952,6 +16952,7 @@
   "diveSites_import_detail_maxDepth": "最大{depth}",
   "autoUpdate_banner_download": "ダウンロード",
   "autoUpdate_banner_install": "インストール",
+  "autoUpdate_userCheckHeld": "アップデートはまだダウンロード中です。準備ができるとウィンドウが開きます。",
   "autoUpdate_banner_packageManagerHint": "更新コマンド：{command}",
   "settings_debugLog_search_hint": "ログを検索…",
   "settings_debugLog_appBar_title": "デバッグログ",

@@ -16660,6 +16660,7 @@
   "diveSites_import_detail_maxDepth": "מקסימום {depth}",
   "autoUpdate_banner_download": "הורדה",
   "autoUpdate_banner_install": "התקנה",
+  "autoUpdate_userCheckHeld": "העדכון עדיין בהורדה. החלון שלו ייפתח כשהוא יהיה מוכן.",
   "autoUpdate_banner_packageManagerHint": "עדכן עם: {command}",
   "settings_debugLog_search_hint": "חיפוש ביומנים...",
   "settings_debugLog_appBar_title": "יומני ניפוי באגים",

@@ -16660,6 +16660,7 @@
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Downloaden",
   "autoUpdate_banner_install": "Installeren",
+  "autoUpdate_userCheckHeld": "De update wordt nog gedownload. Het venster opent zodra hij klaar is.",
   "autoUpdate_banner_packageManagerHint": "Bijwerken met: {command}",
   "settings_debugLog_search_hint": "Logs doorzoeken...",
   "settings_debugLog_appBar_title": "Debuglogs",

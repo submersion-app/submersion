@@ -58038,6 +58038,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoUpdate_banner_install => 'تثبيت';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'لا يزال التحديث قيد التنزيل. ستُفتح نافذته عندما يصبح جاهزًا.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'حدّث باستخدام: $command';
   }
