@@ -18969,6 +18969,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Creazione dell\'inventario...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Aggiunta foto ($done di $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Inventario esportato';
 
   @override
@@ -19010,6 +19015,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get equipmentReport_sheet_showPricesHelp =>
       'Disattiva per un elenco doganale';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Includi foto';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'La copertina di ogni articolo nell\'elenco e poi le sue foto';
 
   @override
   String get equipmentReport_sheet_gear => 'Attrezzatura';
@@ -19088,6 +19100,31 @@ class AppLocalizationsIt extends AppLocalizations {
       locale: localeName,
       other: '$count articoli non hanno prezzo.',
       one: '$count articolo non ha prezzo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'Foto';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable =>
+      'Non su questo dispositivo';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count altre';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count foto non sono su questo dispositivo e vengono stampate come cornici vuote.',
+      one:
+          '$count foto non è su questo dispositivo e viene stampata come cornice vuota.',
     );
     return '$_temp0';
   }

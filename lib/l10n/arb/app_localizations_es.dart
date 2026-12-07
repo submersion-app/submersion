@@ -18955,6 +18955,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_export_progress_inventory => 'Creando inventario...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Añadiendo fotos ($done de $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Inventario exportado';
 
   @override
@@ -18996,6 +19001,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get equipmentReport_sheet_showPricesHelp =>
       'Desactívalo para una lista de aduanas';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Incluir fotos';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'La portada de cada artículo en la lista y después sus fotos';
 
   @override
   String get equipmentReport_sheet_gear => 'Equipo';
@@ -19074,6 +19086,31 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$count artículos no tienen precio.',
       one: '$count artículo no tiene precio.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'Fotos';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable =>
+      'No está en este dispositivo';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count más';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fotos no están en este dispositivo y se imprimen como marcos vacíos.',
+      one:
+          '$count foto no está en este dispositivo y se imprime como un marco vacío.',
     );
     return '$_temp0';
   }

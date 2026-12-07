@@ -11434,6 +11434,10 @@
   "transfer_export_serviceReportTitle": "Service Report",
   "transfer_export_serviceReportSubtitle": "PDF of what is due, with service history",
   "settings_export_progress_inventory": "Building inventory...",
+  "settings_export_progress_inventoryPhotos": "Adding photos ({done} of {total})...",
+  "@settings_export_progress_inventoryPhotos": {
+    "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
+  },
   "settings_export_success_inventory": "Inventory exported",
   "settings_export_saved_inventory": "Inventory saved",
   "settings_export_progress_serviceReport": "Building service report...",
@@ -11447,6 +11451,8 @@
   "equipmentReport_sheet_allLocations": "All locations",
   "equipmentReport_sheet_showPrices": "Show prices",
   "equipmentReport_sheet_showPricesHelp": "Turn off for a customs list",
+  "equipmentReport_sheet_includePhotos": "Include photos",
+  "equipmentReport_sheet_includePhotosHelp": "Covers in the list, then each item's photos",
   "equipmentReport_sheet_gear": "Gear",
   "equipmentReport_sheet_gearAll": "All gear",
   "equipmentReport_sheet_gearTrip": "Packed for a trip",
@@ -11477,6 +11483,16 @@
   "equipmentReport_pdf_pricesNote": "Prices are what was paid, not current value.",
   "equipmentReport_pdf_noPrice": "{count, plural, one{{count} item has no price.} other{{count} items have no price.}}",
   "@equipmentReport_pdf_noPrice": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "equipmentReport_pdf_photosHeading": "Photos",
+  "equipmentReport_pdf_photoUnavailable": "Not on this device",
+  "equipmentReport_pdf_morePhotos": "+{count} more",
+  "@equipmentReport_pdf_morePhotos": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "equipmentReport_pdf_photosUnavailableNote": "{count, plural, one{{count} photo is not on this device and prints as an empty frame.} other{{count} photos are not on this device and print as empty frames.}}",
+  "@equipmentReport_pdf_photosUnavailableNote": {
     "placeholders": {"count": {"type": "int"}}
   },
   "equipmentReport_pdf_overdue": "overdue",

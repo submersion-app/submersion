@@ -18282,6 +18282,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_export_progress_inventory => '器材一覧を作成中…';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return '写真を追加中（$done/$total）…';
+  }
+
+  @override
   String get settings_export_success_inventory => '器材一覧をエクスポートしました';
 
   @override
@@ -18319,6 +18324,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => '税関用のリストではオフにしてください';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => '写真を含める';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp => '一覧に各アイテムのカバー写真、その後に写真';
 
   @override
   String get equipmentReport_sheet_gear => '器材';
@@ -18396,6 +18407,28 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$count点のアイテムに価格がありません。',
       one: '$count点のアイテムに価格がありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => '写真';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'このデバイスにありません';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '他$count枚';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の写真はこのデバイスになく、空の枠として印刷されます。',
+      one: '$count枚の写真はこのデバイスになく、空の枠として印刷されます。',
     );
     return '$_temp0';
   }

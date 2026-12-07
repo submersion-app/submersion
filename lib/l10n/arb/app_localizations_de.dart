@@ -18943,6 +18943,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_export_progress_inventory => 'Inventar wird erstellt...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Fotos werden hinzugefügt ($done von $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Inventar exportiert';
 
   @override
@@ -18984,6 +18989,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get equipmentReport_sheet_showPricesHelp =>
       'Für eine Zollliste ausschalten';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Fotos einschließen';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'Titelbild jedes Teils in der Liste, danach seine Fotos';
 
   @override
   String get equipmentReport_sheet_gear => 'Ausrüstung';
@@ -19062,6 +19074,30 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count Teile haben keinen Preis.',
       one: '$count Teil hat keinen Preis.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'Fotos';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'Nicht auf diesem Gerät';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count weitere';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Fotos sind nicht auf diesem Gerät und erscheinen als leere Rahmen.',
+      one:
+          '$count Foto ist nicht auf diesem Gerät und erscheint als leerer Rahmen.',
     );
     return '$_temp0';
   }

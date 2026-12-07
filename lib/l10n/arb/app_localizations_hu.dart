@@ -18900,6 +18900,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_export_progress_inventory => 'Leltár készítése...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Fényképek hozzáadása ($done/$total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Leltár exportálva';
 
   @override
@@ -18939,6 +18944,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => 'Vámlistához kapcsold ki';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Fényképek belefoglalása';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'Minden tétel borítóképe a listában, utána a fényképei';
 
   @override
   String get equipmentReport_sheet_gear => 'Felszerelés';
@@ -19017,6 +19029,30 @@ class AppLocalizationsHu extends AppLocalizations {
       locale: localeName,
       other: '$count tételnek nincs ára.',
       one: '$count tételnek nincs ára.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'Fényképek';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'Nincs ezen az eszközön';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count további';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count fénykép nincs ezen az eszközön, és üres keretként jelenik meg.',
+      one:
+          '$count fénykép nincs ezen az eszközön, és üres keretként jelenik meg.',
     );
     return '$_temp0';
   }

@@ -18573,6 +18573,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_export_progress_inventory => 'בונה מלאי...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'מוסיף תמונות ($done מתוך $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'המלאי יוצא';
 
   @override
@@ -18610,6 +18615,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => 'כבה לרשימת מכס';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'כלול תמונות';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'הכריכה של כל פריט ברשימה ואחריה התמונות שלו';
 
   @override
   String get equipmentReport_sheet_gear => 'ציוד';
@@ -18688,6 +18700,28 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other: 'ל-$count פריטים אין מחיר.',
       one: 'לפריט $count אין מחיר.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'תמונות';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'לא במכשיר זה';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count נוספות';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תמונות אינן במכשיר זה ויודפסו כמסגרות ריקות.',
+      one: 'תמונה $count אינה במכשיר זה ותודפס כמסגרת ריקה.',
     );
     return '$_temp0';
   }
