@@ -15,10 +15,15 @@ final _log = LoggerService.forClass(PackSpeciesRenamer);
 /// then the rename of species still named in English. Never throws.
 Future<void> namePackSpeciesAtLaunch(ProviderContainer container) async {
   if (!marineLifeIdEnabled) return;
-  await container
-      .read(speciesPackControllerProvider.notifier)
-      .checkInBackground();
-  await container.read(packSpeciesRenameProvider)();
+  try {
+    await container
+        .read(speciesPackControllerProvider.notifier)
+        .checkInBackground();
+    await container.read(packSpeciesRenameProvider)();
+  } on Object catch (e) {
+    // A soft restart disposes the container while launch steps still run.
+    _log.debug('Pack names at launch stopped', error: e);
+  }
 }
 
 /// Runs [renamePackSpeciesIn] for this container: what the pack controller

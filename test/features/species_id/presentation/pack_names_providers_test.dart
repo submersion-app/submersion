@@ -221,6 +221,13 @@ void main() {
       expect(await launch(), ['check', 'rename']);
     });
 
+    // A soft restart disposes the container while launch steps still run.
+    test('never throws once its container is disposed', () async {
+      final container = ProviderContainer();
+      container.dispose();
+      await expectLater(namePackSpeciesAtLaunch(container), completes);
+    });
+
     test('does nothing while identification is off', () async {
       marineLifeIdEnabled = false;
       expect(await launch(), isEmpty);
