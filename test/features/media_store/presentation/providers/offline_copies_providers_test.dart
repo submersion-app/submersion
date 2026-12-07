@@ -648,6 +648,40 @@ void main() {
       expect(summary.videosKept, 1);
     });
 
+    test('copies of another store count towards removing their type', () async {
+      await db
+          .into(db.media)
+          .insert(
+            MediaCompanion.insert(
+              id: 'old',
+              filePath: '/old',
+              fileType: const Value('video'),
+              contentHash: const Value('v1'),
+              remoteUploadedAt: const Value(1),
+              remoteStoreId: const Value('old-store'),
+              originDeviceId: const Value('peer'),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await keep('v1', '12');
+      await keep('gone', '123');
+
+      final summary = await loadOfflineCopiesSummary(
+        candidates: OfflineCopyCandidates(db: db),
+        kept: kept,
+        failures: const [],
+        storeId: 'store',
+        deviceId: 'me',
+      );
+
+      expect(summary.videosKept, 0);
+      expect(summary.videoCopies, 1);
+      expect(summary.strayCopies, 1);
+      expect(summary.strayBytes, 3);
+      expect(summary.keptCount, 2);
+    });
+
     test(
       'a copy no row names still counts towards removing them all',
       () async {

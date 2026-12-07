@@ -80,6 +80,9 @@ OfflineCopiesSummary summaryOf({
   int photosWanted = 0,
   int videoBytes = 0,
   int photoBytes = 0,
+  int? videoCopies,
+  int strayCopies = 0,
+  int strayBytes = 0,
   List<KeptCopyFailure> failures = const [],
 }) => OfflineCopiesSummary(
   videosKept: videosKept,
@@ -88,6 +91,9 @@ OfflineCopiesSummary summaryOf({
   photosWanted: photosWanted,
   videoBytes: videoBytes,
   photoBytes: photoBytes,
+  videoCopies: videoCopies,
+  strayCopies: strayCopies,
+  strayBytes: strayBytes,
   failures: failures,
 );
 

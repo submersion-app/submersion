@@ -155,10 +155,11 @@ class OfflineCopiesKeeper {
     _scheduledRetryAt = null;
     KeeperRuntime? runtime;
     try {
-      runtime = await _runtime().timeout(
-        _runtimeTimeout,
-        onTimeout: () => null,
-      );
+      // Re-typed first: a runtime future typed non-nullable (a closure that
+      // never returns null) would reject the null [onTimeout] gives.
+      runtime = await _runtime()
+          .then<KeeperRuntime?>((runtime) => runtime)
+          .timeout(_runtimeTimeout, onTimeout: () => null);
     } on Object catch (e) {
       // A runtime that failed to build (credentials expired, an account
       // gone) is no store here, and the page says so.
@@ -385,15 +386,22 @@ class OfflineCopiesKeeper {
     );
     final partialName = _partialName(c);
     final partial = await _kept.partialFile(partialName);
+    if (c.rendition) await _dropReplacedPartial(runtime.store, c, partial);
+    final held = await _lengthOf(partial);
     try {
       await _download(runtime.store, _objectKey(c), partial);
       if (!c.rendition &&
           (await sha256OfFile(partial)).hash.toLowerCase() !=
               hash.toLowerCase()) {
         await _kept.discardPartial(partialName);
+        // Bytes resumed from an earlier partial are the likeliest culprit,
+        // and the partial is gone now: one more download from zero, with
+        // backoff, before it waits for the diver.
         await _failures.record(
           c,
-          KeptCopyErrorKind.hashMismatch,
+          held > 0
+              ? KeptCopyErrorKind.transient
+              : KeptCopyErrorKind.hashMismatch,
           'downloaded bytes do not match',
         );
         return _Outcome.failed;
@@ -409,6 +417,12 @@ class OfflineCopiesKeeper {
         extension: extension,
         sourceVersion: version,
       );
+      // A switch turned off (and its copies removed) while the copy was
+      // being put leaves nothing behind.
+      if (!await _wants(c.type)) {
+        await _kept.remove(hash);
+        return _Outcome.cancelled;
+      }
       await _failures.clear(hash);
       return _Outcome.kept;
     } on DownloadCancelled {
@@ -418,7 +432,16 @@ class OfflineCopiesKeeper {
       if (_isNoSpace(e)) return _Outcome.lowStorage;
       final notFound =
           e is MediaStoreException && e.kind == MediaStoreErrorKind.notFound;
-      if (notFound) await _kept.discardPartial(partialName);
+      if (notFound) {
+        await _kept.discardPartial(partialName);
+      } else if (await _lengthOf(partial) > held) {
+        // Cut short after progress (the app sent to the background, a
+        // dropped connection): not a failure, so no backoff. The pass runs
+        // again and resumes from the partial at once; an attempt that gets
+        // nowhere is recorded as usual.
+        _again = true;
+        return _Outcome.failed;
+      }
       await _failures.record(
         c,
         notFound ? KeptCopyErrorKind.notFound : KeptCopyErrorKind.transient,
@@ -427,6 +450,36 @@ class OfflineCopiesKeeper {
       return _Outcome.failed;
     } finally {
       _emit(_current.copyWith(clearCurrent: true));
+    }
+  }
+
+  static Future<int> _lengthOf(File file) async {
+    try {
+      return await file.exists() ? await file.length() : 0;
+    } on FileSystemException {
+      return 0;
+    }
+  }
+
+  /// Discards [c]'s partial rendition when the store has replaced the object
+  /// since the partial was last written. Every version of a rendition shares
+  /// one key, and renditions carry no hash to check, so resuming would
+  /// splice two encodes into a file that will not play. A store that cannot
+  /// say leaves the partial as it is.
+  Future<void> _dropReplacedPartial(
+    MediaObjectStore store,
+    KeepCandidate c,
+    File partial,
+  ) async {
+    try {
+      if (await _lengthOf(partial) == 0) return;
+      final info = await store.head(_objectKey(c));
+      if (info != null &&
+          info.lastModified.isAfter(await partial.lastModified())) {
+        await _kept.discardPartial(_partialName(c));
+      }
+    } on Object catch (e) {
+      _log.info('Could not check the partial of ${c.contentHash}', error: e);
     }
   }
 
@@ -465,6 +518,8 @@ class OfflineCopiesKeeper {
     required bool fromStore,
   }) async {
     final hash = c.contentHash;
+    // [c] was wanted when the pass began; its switch may be off by now.
+    if (!await _wants(c.type)) return false;
     final cached = await runtime.cache?.peekThumb(hash);
     if (cached == null && !fromStore) return false;
     final temp = await _kept.partialFile('$hash$_thumbSuffix');
@@ -473,6 +528,10 @@ class OfflineCopiesKeeper {
         await cached.copy(temp.path);
       } else {
         await runtime.store.getFile(StoreKeys.thumbKey(hash), temp);
+      }
+      if (!await _wants(c.type)) {
+        await _kept.discardPartial('$hash$_thumbSuffix');
+        return false;
       }
       await _kept.put(hash, temp, thumb: true);
       return true;
@@ -496,7 +555,7 @@ class OfflineCopiesKeeper {
     required Set<String> keepable,
   }) async {
     final hashes = {for (final c in wanted) c.contentHash};
-    for (final hash in await _kept.keptHashes()) {
+    for (final hash in await _everyKeptHash()) {
       if (!keepable.contains(hash)) await _kept.remove(hash);
     }
     await _failures.keepOnly(hashes);
@@ -519,12 +578,14 @@ class OfflineCopiesKeeper {
   /// due again.
   Future<void> _scheduleRetry(Set<String> wanted) async {
     final next = await _failures.nextAttempt(among: wanted);
-    if (next == null || _disposed) return;
+    // One already due was held back by a gate (offline, waiting for Wi-Fi,
+    // low storage) or needs no download: the gate's own trigger brings the
+    // keeper back. A timer for it would fire at once, pass after pass.
+    if (next == null || _disposed || !next.isAfter(_clock.now())) return;
     _scheduledRetryAt = next;
-    final wait = next.difference(_clock.now());
     _retryTimer?.cancel();
     _retryTimer = Timer(
-      wait.isNegative ? Duration.zero : wait + const Duration(seconds: 1),
+      next.difference(_clock.now()) + const Duration(seconds: 1),
       () => unawaited(reconcile()),
     );
   }
@@ -545,7 +606,7 @@ class OfflineCopiesKeeper {
   Future<void> removeType(MediaType type) async {
     final types = await _candidates.typesOfHashes();
     bool goes(String hash) => (types[hash] ?? type) == type;
-    for (final hash in await _kept.keptHashes()) {
+    for (final hash in await _everyKeptHash()) {
       if (goes(hash)) await _kept.remove(hash);
     }
     for (final name in await _kept.partialHashes()) {
@@ -558,6 +619,13 @@ class OfflineCopiesKeeper {
         if (t != type) hash,
     });
   }
+
+  /// Hashes with a kept copy or a kept thumbnail: a thumbnail can outlive
+  /// its copy (a file that went missing, a removal that raced a pass).
+  Future<Set<String>> _everyKeptHash() async => {
+    ...await _kept.keptHashes(),
+    ...await _kept.keptThumbHashes(),
+  };
 
   /// Removes every kept copy, partial and failure.
   Future<void> removeAll() async {

@@ -165,8 +165,10 @@ class OfflineCopiesPage extends ConsumerWidget {
       summary = null;
     }
     if (!context.mounted) return;
-    final count = isVideo ? summary?.videosKept : summary?.photosKept;
-    final bytes = isVideo ? summary?.videoBytes : summary?.photoBytes;
+    // Every copy the removal takes, not only those the counts show.
+    final removed = summary?.removedWith(type);
+    final count = removed?.count;
+    final bytes = removed?.bytes;
     if (count != null && count > 0) {
       final l10n = context.l10n;
       final confirmed = await confirmRemoveOfflineCopies(

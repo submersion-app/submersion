@@ -13,9 +13,12 @@ class OfflineCopiesSummary {
     required this.videoBytes,
     required this.photoBytes,
     required this.failures,
-    this.otherKept = 0,
-    this.otherBytes = 0,
-  });
+    int? videoCopies,
+    int? photoCopies,
+    this.strayCopies = 0,
+    this.strayBytes = 0,
+  }) : videoCopies = videoCopies ?? videosKept,
+       photoCopies = photoCopies ?? photosKept;
 
   final int videosKept;
   final int videosWanted;
@@ -25,16 +28,28 @@ class OfflineCopiesSummary {
   final int photoBytes;
   final List<KeptCopyFailure> failures;
 
-  /// Kept copies the counts above leave out: one whose item was deleted, or
-  /// one past what is wanted that the next pass will remove. They still
-  /// count towards removing every copy.
-  final int otherKept;
-  final int otherBytes;
+  /// Every kept copy of each type, those the counts above leave out
+  /// included: a copy past what the attached store wants (one whose row
+  /// another store stamped stays kept), which turning the switch off
+  /// removes all the same.
+  final int videoCopies;
+  final int photoCopies;
+
+  /// Kept copies no media row names any more (the item was deleted). They
+  /// belong to no switch, and go with either type's removal.
+  final int strayCopies;
+  final int strayBytes;
 
   /// Every kept copy, for removing them all.
-  int get keptCount => videosKept + photosKept + otherKept;
+  int get keptCount => videoCopies + photoCopies + strayCopies;
 
-  int get totalBytes => videoBytes + photoBytes + otherBytes;
+  int get totalBytes => videoBytes + photoBytes + strayBytes;
+
+  /// What turning [type]'s switch off removes: its copies and the strays.
+  ({int count, int bytes}) removedWith(MediaType type) =>
+      type == MediaType.video
+      ? (count: videoCopies + strayCopies, bytes: videoBytes + strayBytes)
+      : (count: photoCopies + strayCopies, bytes: photoBytes + strayBytes);
 }
 
 /// Counts and sizes kept copies by type, against what the library would
@@ -52,6 +67,7 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
   final sizes = await kept.sizes();
   var videosKept = 0;
   var photosKept = 0;
+  var strayCopies = 0;
   for (final hash in keptHashes) {
     switch (types[hash]) {
       case MediaType.video:
@@ -59,12 +75,12 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
       case MediaType.photo:
         photosKept++;
       default:
-        break;
+        strayCopies++;
     }
   }
   var videoBytes = 0;
   var photoBytes = 0;
-  var otherBytes = 0;
+  var strayBytes = 0;
   for (final MapEntry(key: hash, value: bytes) in sizes.entries) {
     switch (types[hash]) {
       case MediaType.video:
@@ -72,7 +88,7 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
       case MediaType.photo:
         photoBytes += bytes;
       default:
-        otherBytes += bytes;
+        strayBytes += bytes;
     }
   }
   final wanted = storeId == null
@@ -90,7 +106,9 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
     videoBytes: videoBytes,
     photoBytes: photoBytes,
     failures: failures,
-    otherKept: keptHashes.length - shownVideos - shownPhotos,
-    otherBytes: otherBytes,
+    videoCopies: videosKept,
+    photoCopies: photosKept,
+    strayCopies: strayCopies,
+    strayBytes: strayBytes,
   );
 }

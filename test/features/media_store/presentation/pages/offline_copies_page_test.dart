@@ -30,6 +30,8 @@ void main() {
     int photosKept = 0,
     int photosWanted = 0,
     int videoBytes = 96 * _gib,
+    int? videoCopies,
+    int strayCopies = 0,
     OfflineCopiesStatus status = const OfflineCopiesStatus(),
     List<KeptCopyFailure> failureList = const [],
     Map<String, MediaItem> items = const {},
@@ -52,6 +54,8 @@ void main() {
             photosKept: photosKept,
             photosWanted: photosWanted,
             videoBytes: videoBytes,
+            videoCopies: videoCopies,
+            strayCopies: strayCopies,
             failures: failureList,
           ),
           status: status,
@@ -241,6 +245,27 @@ void main() {
 
     expect(settings.calls, ['videos false']);
     expect(keeper.calls, ['remove video']);
+  });
+
+  testWidgets('turning videos off asks about copies the counts leave out', (
+    tester,
+  ) async {
+    // Copies kept from another store's rows count as none of what the
+    // attached store wants, but turning the switch off removes them.
+    final settings = await pump(
+      tester,
+      videosKept: 0,
+      videosWanted: 0,
+      videoCopies: 2,
+      strayCopies: 1,
+    );
+
+    await tester.tap(find.text('Keep videos on this device'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remove kept videos?'), findsOneWidget);
+    expect(find.textContaining('Removes 3 copies'), findsOneWidget);
+    expect(settings.calls, isEmpty);
   });
 
   testWidgets('cancelling the switch-off changes nothing', (tester) async {

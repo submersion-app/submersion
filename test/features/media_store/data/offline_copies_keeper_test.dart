@@ -14,7 +14,6 @@ import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/core/services/media_store/offline_copies_policies.dart';
-import 'package:submersion/core/services/media_store/resumable_download.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/core/services/storage/device_storage_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -25,69 +24,10 @@ import 'package:submersion/features/media_store/data/offline_copies_keeper.dart'
 import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
 import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
 
-import '../../../helpers/in_memory_media_object_store.dart';
 import '../../../helpers/test_database.dart';
+import 'offline_copies_keeper_support.dart';
 
 const _gib = 1024 * 1024 * 1024;
-
-/// A store that downloads in 4-byte pieces, as a ranged adapter does.
-class _ResumableStore extends InMemoryMediaObjectStore
-    implements ResumableDownloadStore {
-  final downloads = <String>[];
-  final starts = <int>[];
-  int active = 0;
-  int maxActive = 0;
-
-  /// Runs before each piece; may throw, or cancel.
-  FutureOr<void> Function(String key, int piece)? beforePiece;
-
-  @override
-  Future<void> getFileFrom(
-    String key,
-    File partial, {
-    TransferProgressCallback? onProgress,
-    bool Function()? isCancelled,
-  }) async {
-    final bytes = objects[key];
-    if (bytes == null) {
-      throw const MediaStoreException('nf', kind: MediaStoreErrorKind.notFound);
-    }
-    downloads.add(key);
-    active++;
-    maxActive = active > maxActive ? active : maxActive;
-    try {
-      var received = await partial.exists() ? await partial.length() : 0;
-      starts.add(received);
-      var piece = 0;
-      while (received < bytes.length) {
-        if (isCancelled?.call() ?? false) throw const DownloadCancelled();
-        await beforePiece?.call(key, piece++);
-        if (isCancelled?.call() ?? false) throw const DownloadCancelled();
-        final end = received + 4 > bytes.length ? bytes.length : received + 4;
-        await partial.writeAsBytes(
-          bytes.sublist(received, end),
-          mode: FileMode.append,
-        );
-        received = end;
-        onProgress?.call(received, bytes.length);
-        await Future<void>.delayed(Duration.zero);
-      }
-    } finally {
-      active--;
-    }
-  }
-}
-
-class _FakeNetwork implements NetworkStatusService {
-  NetworkKind kind = NetworkKind.unmetered;
-  final controller = StreamController<NetworkKind>.broadcast();
-
-  @override
-  Future<NetworkKind> current() async => kind;
-
-  @override
-  Stream<NetworkKind> get changes => controller.stream;
-}
 
 class _CountingCandidates extends OfflineCopyCandidates {
   _CountingCandidates(AppDatabase db) : super(db: db);
@@ -123,8 +63,8 @@ void main() {
   late KeptCopyStore kept;
   late KeptCopyFailuresRepository failures;
   late OfflineCopiesPolicies policies;
-  late _FakeNetwork network;
-  late _ResumableStore store;
+  late FakeNetwork network;
+  late ResumableTestStore store;
   late MediaCacheStore cache;
   late _CountingCandidates candidates;
   late OfflineCopiesKeeper keeper;
@@ -145,8 +85,8 @@ void main() {
     SharedPreferences.setMockInitialValues({'media_keep_videos': true});
     prefs = await SharedPreferences.getInstance();
     policies = OfflineCopiesPolicies(prefs: prefs);
-    network = _FakeNetwork();
-    store = _ResumableStore();
+    network = FakeNetwork();
+    store = ResumableTestStore();
     cache = MediaCacheStore(
       database: cacheDb,
       root: Directory(p.join(temp.path, 'media_cache')),
