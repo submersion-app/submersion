@@ -2095,6 +2095,10 @@ class DiveComputerRepository {
       // first of them: a switch to that gas is to the primary cylinder, not
       // to whichever of its partners happened to be listed last.
       final tankIdByGas = <(double, double), String>{};
+      // Mixes held by more than one of this computer's stored cylinders
+      // matched by source index: a sidemount pair on one gas (issue #5484),
+      // whose switches the mix alone cannot tell apart.
+      final sharedMixes = <(double, double)>{};
       // Parsed indices of the tanks this import inserted, whose start and end
       // pressures may still need deriving from their own series.
       final insertedTankIndices = <int>{};
@@ -2202,10 +2206,9 @@ class DiveComputerRepository {
           final claimed = {for (final row in matches.values) row.id};
           for (final tank in existingTanks) {
             if (!claimed.contains(tank.id)) continue;
-            tankIdByGas.putIfAbsent((
-              tank.o2Percent,
-              tank.hePercent,
-            ), () => tank.id);
+            final mix = (tank.o2Percent, tank.hePercent);
+            if (tankIdByGas.containsKey(mix)) sharedMixes.add(mix);
+            tankIdByGas.putIfAbsent(mix, () => tank.id);
           }
           final missing = [
             for (final tank in tanks)
@@ -2391,9 +2394,14 @@ class DiveComputerRepository {
         await _db.batch((batch) {
           for (final sw in gasSwitches) {
             final gas = gasByIndex[sw.toTankIndex];
+            // An existing dive links by mix, except where this computer's
+            // cylinders share it: then the cylinder its slot was matched to.
+            final bySlot = gas != null && sharedMixes.contains(gas)
+                ? tankIdsByIndex[sw.toTankIndex]
+                : null;
             final tankId = isNewDive
                 ? tankIdsByIndex[sw.toTankIndex]
-                : (gas != null ? tankIdByGas[gas] : null);
+                : bySlot ?? (gas != null ? tankIdByGas[gas] : null);
             if (tankId == null) continue;
             if (heldSwitches.contains((tankId, sw.timestamp))) continue;
             inserted++;
