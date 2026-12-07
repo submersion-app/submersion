@@ -146,7 +146,7 @@ class DiverSettings extends Table {
   RealColumn get visibilityScaleGoodM => real().nullable()();
   RealColumn get visibilityScaleModerateM => real().nullable()();
 
-  /// v422: the fresh water visibility scale (issue #5212). The four columns
+  /// v424: the fresh water visibility scale (issue #5212). The four columns
   /// above are the salt scale, which also labels dives of unknown water
   /// type. A null preset means "Same as salt"; it is never a copy of salt's
   /// values, so a later change to the salt scale carries through.
@@ -157,24 +157,24 @@ class DiverSettings extends Table {
   /// active, so switching back to Custom restores them.
   RealColumn get visibilityScaleFreshExcellentM => real().nullable()();
 
-  /// Custom fresh water threshold for Good, in meters (v422).
+  /// Custom fresh water threshold for Good, in meters (v424).
   RealColumn get visibilityScaleFreshGoodM => real().nullable()();
 
-  /// Custom fresh water threshold for Moderate, in meters (v422).
+  /// Custom fresh water threshold for Moderate, in meters (v424).
   RealColumn get visibilityScaleFreshModerateM => real().nullable()();
 
-  /// v422: the brackish water visibility scale (issue #5212). As the fresh
+  /// v424: the brackish water visibility scale (issue #5212). As the fresh
   /// columns: a null preset means "Same as salt".
   TextColumn get visibilityScaleBrackishPreset => text().nullable()();
 
-  /// Custom brackish water threshold for Excellent, in meters (v422), used
+  /// Custom brackish water threshold for Excellent, in meters (v424), used
   /// only when [visibilityScaleBrackishPreset] is 'custom'.
   RealColumn get visibilityScaleBrackishExcellentM => real().nullable()();
 
-  /// Custom brackish water threshold for Good, in meters (v422).
+  /// Custom brackish water threshold for Good, in meters (v424).
   RealColumn get visibilityScaleBrackishGoodM => real().nullable()();
 
-  /// Custom brackish water threshold for Moderate, in meters (v422).
+  /// Custom brackish water threshold for Moderate, in meters (v424).
   RealColumn get visibilityScaleBrackishModerateM => real().nullable()();
 
   /// v150: how GPS coordinates are rendered and entered (issue #1041).

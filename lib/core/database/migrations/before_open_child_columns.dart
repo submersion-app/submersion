@@ -49,6 +49,11 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v404: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
 
+    // v423: cover_media_id on dive_sites, dives and trips (issue #2023).
+    // Every read of those rows selects the whole row, for the same reason
+    // as the tank columns.
+    await _assertCoverMediaColumns();
+
     // v325: trips.parent_trip_id (issue #3658). Every trip read selects the
     // whole row, for the same reason as the tank columns.
     await _assertTripParentColumn();
@@ -142,6 +147,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v388: a dive site's address, contact details and opening hours
     // (issue #5073). Every site read selects the whole row.
     await _assertSiteContactHoursColumns();
+
+    // v422: dive_sites.dive_type_ids, a site's own dive types (issue
+    // #2026). Every site read selects the whole row.
+    await _assertSiteDiveTypeIdsColumn();
 
     // v372: buddies.country and buddies.country_code (issue #4457). Every
     // buddy read selects the whole row.

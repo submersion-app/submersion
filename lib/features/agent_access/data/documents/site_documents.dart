@@ -42,6 +42,8 @@ Map<String, Object?> siteDocument(DiveSite s) => {
   },
   'entry_methods': [for (final m in s.entryMethods) m.name],
   'exit_methods': [for (final m in s.exitMethods) m.name],
+  // The site's own dive types (issue #2026); null follows its types.
+  'dive_type_ids': s.diveTypeIds,
   'is_shared': s.isShared,
   'shared_library_id': s.sharedLibraryId,
 };

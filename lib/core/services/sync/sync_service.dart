@@ -1948,6 +1948,13 @@ class SyncService {
           ),
           (type: 'diveTypes', records: data.diveTypes, hasUpdatedAt: true),
           (type: 'siteTypes', records: data.siteTypes, hasUpdatedAt: true),
+          // After its diver (v422, issue #2026). The type ids carry no
+          // foreign key: built-ins are seeded, not synced.
+          (
+            type: 'siteTypeDiveTypes',
+            records: data.siteTypeDiveTypes,
+            hasUpdatedAt: true,
+          ),
           (type: 'diveRoles', records: data.diveRoles, hasUpdatedAt: true),
           (
             type: 'customCertificationAgencies',
@@ -3361,6 +3368,7 @@ class SyncService {
     'itineraryDays': true,
     'tripDayWeather': true,
     'tripSiteWishes': true,
+    'siteTypeDiveTypes': true,
     'tripCosts': true,
     'tripCylinders': true,
     'tripCylinderEvents': true,
@@ -4013,6 +4021,9 @@ class SyncService {
     'tripSiteWishes': [
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'siteId', parent: 'diveSites', nullable: false),
+    ],
+    'siteTypeDiveTypes': [
+      (field: 'diverId', parent: 'divers', nullable: false),
     ],
     'tripCosts': [
       (field: 'tripId', parent: 'trips', nullable: false),

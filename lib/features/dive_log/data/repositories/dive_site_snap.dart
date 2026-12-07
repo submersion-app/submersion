@@ -2,13 +2,17 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/presentation/utils/dive_type_autofill.dart';
 import 'package:submersion/features/dive_log/presentation/utils/entry_exit_autofill.dart';
 import 'package:submersion/features/dive_log/presentation/utils/water_type_autofill.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
 import 'package:submersion/features/dive_types/data/repositories/dive_type_repository.dart';
+import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 
 /// The `dives` columns a site link rewrites besides `site_id`: the water type
 /// and entry/exit methods [site] carries, under the snap rules the dive form's
@@ -40,16 +44,28 @@ DivesCompanion siteSnapColumns(Dive dive, domain.DiveSite? site) {
   );
 }
 
-/// The ids of the dive types [siteId]'s site types stand for, from the
-/// built-in types plus [diverId]'s own (see [diveTypeIdsForSiteTypes]).
+/// The ids of the dive types [siteId]'s site adds to [diverId]'s dive
+/// (issue #2026): the site's own list when it has one, else what its types
+/// add under the diver's mapping (see [resolveSiteDiveTypeIds]). Built-in
+/// dive types plus the diver's own count.
 Future<List<String>> diveTypeIdsForSite(String siteId, String? diverId) async {
-  final siteTypes = await SiteClassificationRepository().getTypesForSite(
-    siteId,
-  );
-  if (siteTypes.isEmpty) return const [];
-  return diveTypeIdsForSiteTypes(
+  final db = DatabaseService.instance.database;
+  final row = await (db.select(
+    db.diveSites,
+  )..where((t) => t.id.equals(siteId))).getSingleOrNull();
+  if (row == null) return const [];
+  final own = decodeSiteDiveTypeIds(row.diveTypeIds);
+  final siteTypes = own == null
+      ? await SiteClassificationRepository().getTypesForSite(siteId)
+      : const <SiteTypeEntity>[];
+  if (own == null && siteTypes.isEmpty) return const [];
+  return resolveSiteDiveTypeIds(
+    siteDiveTypeIds: own,
     siteTypes: siteTypes,
     diveTypes: await DiveTypeRepository().getAllDiveTypes(diverId: diverId),
+    links: own == null
+        ? await SiteTypeDiveTypeRepository().getLinks(diverId)
+        : const [],
   );
 }
 

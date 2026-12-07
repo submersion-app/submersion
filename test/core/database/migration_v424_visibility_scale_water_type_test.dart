@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v422: diver_settings gains a fresh and a brackish visibility scale
+/// Schema v424: diver_settings gains a fresh and a brackish visibility scale
 /// (issue #5212). Eight nullable columns, no backfill: a null preset means
 /// "Same as salt", so the sync floor holds.
 void main() {
@@ -50,18 +50,18 @@ void main() {
         },
       );
 
-  test('v422 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(422));
-    expect(AppDatabase.migrationVersions, contains(422));
+  test('v424 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(424));
+    expect(AppDatabase.migrationVersions, contains(424));
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(422));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(424));
   });
 
-  test('upgrading from v421 adds the eight columns as null and keeps the '
+  test('upgrading from v423 adds the eight columns as null and keeps the '
       'salt scale', () async {
-    final db = AppDatabase(setupDb(421));
+    final db = AppDatabase(setupDb(423));
     addTearDown(db.close);
     final row = await db
         .customSelect(
@@ -77,7 +77,7 @@ void main() {
 
   // The rung re-runs on a database that already gained the columns, and the
   // beforeOpen backstop runs on every open: neither may touch the values.
-  for (final version in [421, 422]) {
+  for (final version in [423, 424]) {
     test('a database at v$version already carrying the columns keeps its '
         'values', () async {
       final db = AppDatabase(setupDb(version, withColumns: true));

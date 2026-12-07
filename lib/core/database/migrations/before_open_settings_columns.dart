@@ -104,7 +104,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v420 backstop: diver_settings.dive_type_order (issue #5418).
     await _assertDiveTypeOrderColumn();
 
-    // v422 backstop: the fresh and brackish visibility scale columns on
+    // v424 backstop: the fresh and brackish visibility scale columns on
     // diver_settings (issue #5212).
     await _assertVisibilityScaleWaterTypeColumns();
 

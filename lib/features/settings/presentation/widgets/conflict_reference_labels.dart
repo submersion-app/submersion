@@ -54,6 +54,10 @@ String conflictReferenceLabel(
       return l10n.settings_conflict_ref_soldBy;
     case 'linkedDiverId':
       return l10n.settings_conflict_ref_samePerson;
+    // The one photo standing for a site, dive, trip or gear item (issues
+    // #2023 and #3355), not one of its photos.
+    case 'coverMediaId':
+      return l10n.media_cover_semanticLabel;
   }
   switch (reference.targetType) {
     case 'dives':

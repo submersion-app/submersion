@@ -165,6 +165,16 @@ final _showTextArray = RegExp(r'\[(.*?)\]\s*TJ', dotAll: true);
 /// A PDF literal string, honoring backslash escapes.
 final _literal = RegExp(r'\(((?:[^()\\]|\\.)*)\)');
 
+/// How many image objects [bytes] embeds, whether the writer left their
+/// dictionaries in the open or packed them into a compressed object stream.
+int pdfImageCount(List<int> bytes) {
+  final pattern = RegExp(r'/Subtype\s*/Image\b');
+  return [
+    latin1.decode(bytes),
+    ..._streamPayloads(bytes),
+  ].fold(0, (sum, text) => sum + pattern.allMatches(text).length);
+}
+
 String _unescape(String raw) =>
     raw.replaceAll(r'\(', '(').replaceAll(r'\)', ')').replaceAll(r'\\', r'\');
 

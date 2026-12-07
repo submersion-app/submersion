@@ -135,6 +135,11 @@ class SettingsKeys {
   static const String speciesIdDownloadPromptDismissed =
       'species_id_download_prompt_dismissed';
 
+  /// Device-local: when this device last read the published model pack's
+  /// manifest in the background, in milliseconds since the epoch (issue
+  /// #5448). Read at most once a day.
+  static const String speciesPackLastCheck = 'species_pack_last_check';
+
   /// Device-local: when such a tag logs its dive's sighting, by
   /// `SightingTiming` name (issue #4727).
   static const String speciesIdSightingTiming = 'species_id_sighting_timing';
@@ -330,7 +335,7 @@ class AppSettings implements UnitFormatterSettings {
   final double? visibilityScaleGoodM;
   final double? visibilityScaleModerateM;
 
-  /// The fresh water visibility scale (v422, issue #5212). Null is "Same as
+  /// The fresh water visibility scale (v424, issue #5212). Null is "Same as
   /// salt": fresh dives read on the salt scale above.
   final VisibilityScalePreset? visibilityScaleFreshPreset;
 
@@ -341,7 +346,7 @@ class AppSettings implements UnitFormatterSettings {
   final double? visibilityScaleFreshGoodM;
   final double? visibilityScaleFreshModerateM;
 
-  /// The brackish water visibility scale (v422, issue #5212). Null is "Same
+  /// The brackish water visibility scale (v424, issue #5212). Null is "Same
   /// as salt".
   final VisibilityScalePreset? visibilityScaleBrackishPreset;
   final double? visibilityScaleBrackishExcellentM;

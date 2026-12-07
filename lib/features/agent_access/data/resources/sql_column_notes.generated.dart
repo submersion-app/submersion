@@ -281,7 +281,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'catalogue_id': 'The id of the built-in catalogue record this site was adopted from',
     'city': 'Location hierarchy',
     'country_code': 'The country\'s ISO 3166-1 alpha-2 code: from the geocoder when the location is geocoded, else read from country',
+    'cover_media_id': 'The photo the diver chose to stand for this site: a soft reference to a media row, no foreign key',
     'difficulty': 'Beginner, Intermediate, Advanced, Technical',
+    'dive_type_ids': 'The dive types this site adds to a dive it is assigned to, as a JSON array of dive type ids',
     'email': 'Contact email address',
     'entry_method': 'Typical entry and exit method at this site, stored as EntryMethod.name',
     'hazards': 'Currents, boats, marine life, etc.',
@@ -479,6 +481,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'cost': 'what the diver paid for this dive on its own, in costCurrency',
     'cost_currency': 'ISO 4217 code of cost',
     'course_id': 'Training course this dive belongs to',
+    'cover_media_id': 'The photo the diver chose to stand for this dive: a soft reference to a media row, no foreign key',
     'deco_conservatism': 'Personal adjustment (0=neutral)',
     'diluent_he': 'Diluent/supply He%',
     'diluent_o2': 'Diluent/Supply Gas - quick reference for CCR/SCR',
@@ -797,6 +800,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'depth_meters': 'Stored meters',
     'type': 'SiteFeatureType enum name',
   },
+  'site_type_dive_types': {
+    'linked': 'True adds the pair, false switches a name match off',
+  },
   'site_types': {
     'diver_id': 'null for built-ins',
     'id': 'Unique identifier (slug)',
@@ -900,6 +906,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'checked_off_at': 'When the diver ticked the wish off by hand',
   },
   'trips': {
+    'cover_media_id': 'The photo the diver chose to stand for this trip: a soft reference to a media row, no foreign key',
     'divers_sharing_cylinders': 'the fill forecast\'s inputs: how many divers breathe from the trip\'s cylinders, and a dives-per-day target (null derives it)',
     'end_date': 'Unix timestamp',
     'expected_dives': 'overrides for the scrubber trip-margin estimate (phase 4)',

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
+import 'package:submersion/features/equipment/domain/reports/inventory_photos.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
 
 EquipmentItem _item(
@@ -192,5 +193,35 @@ void main() {
       const InventoryReportOptions(showPrices: false),
       const InventoryReportOptions(showPrices: false),
     );
+  });
+
+  group('photos', () {
+    test('photos are included by default and part of equality', () {
+      expect(const InventoryReportOptions().includePhotos, isTrue);
+      expect(
+        const InventoryReportOptions(includePhotos: false),
+        isNot(const InventoryReportOptions()),
+      );
+    });
+
+    test('withPhotos keeps the report and attaches the photos', () {
+      final report = _build([_item('a', price: 10)]);
+      const photos = {
+        'a': InventoryItemPhotos(
+          photos: [InventoryPhoto.unavailable()],
+          firstIsCover: false,
+          leftOut: 0,
+        ),
+      };
+      final withPhotos = report.withPhotos(photos);
+      expect(report.photos, isEmpty);
+      expect(withPhotos.photos, same(photos));
+      expect(withPhotos.groups, same(report.groups));
+      expect(withPhotos.totals, same(report.totals));
+      expect(withPhotos.itemCount, report.itemCount);
+      expect(withPhotos.unpricedCount, report.unpricedCount);
+      expect(withPhotos.fallbackCurrency, report.fallbackCurrency);
+      expect(withPhotos.scopeLabel, report.scopeLabel);
+    });
   });
 }

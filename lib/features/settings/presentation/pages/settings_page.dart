@@ -68,6 +68,7 @@ import 'package:submersion/features/auto_update/domain/entities/update_channel.d
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/auto_update/presentation/update_status_text.dart';
+import 'package:submersion/features/auto_update/presentation/user_update_check.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/settings/presentation/pages/network_settings_page.dart';
@@ -2265,9 +2266,12 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
             subtitle: Text(statusText),
             onTap: updateStatus is Checking
                 ? null
-                : () => ref
-                      .read(updateStatusProvider.notifier)
-                      .checkForUpdateInteractively(),
+                : () => runUserUpdateCheck(
+                    ref.read(updateStatusProvider.notifier),
+                    messenger: () => context.mounted
+                        ? ScaffoldMessenger.maybeOf(context)
+                        : null,
+                  ),
           ),
           const Divider(height: 1),
           SwitchListTile(

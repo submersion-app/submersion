@@ -11,15 +11,19 @@ import 'package:submersion/features/species_id/presentation/widgets/species_revi
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// The name a review row shows: the species the app tagged, else the app's
-/// name for the suggestion.
-String reviewRowName(AppLocalizations l10n, ReviewRow row) {
+/// name for the suggestion, in the app's language when the pack has one
+/// ([names], issue #5448).
+String reviewRowName(AppLocalizations l10n, ReviewRow row, PackNames names) {
   final species = row.species;
   if (species != null) {
     return localizedSpeciesName(l10n, species.id, species.commonName);
   }
-  return candidateDisplayName(l10n, row.candidate!);
+  return candidateDisplayName(l10n, row.candidate!, names);
 }
 
 /// A group's id among the page's groups: its dive, else its kind.
@@ -43,7 +47,7 @@ String? reviewRowResult(
 
 /// One species on one dive (issue #4727): its name, Yes or No for all its
 /// photos, and every photo as a crop that opens the preview (issue #5340).
-class SpeciesReviewRowTile extends StatelessWidget {
+class SpeciesReviewRowTile extends ConsumerWidget {
   const SpeciesReviewRowTile({
     super.key,
     required this.row,
@@ -62,14 +66,20 @@ class SpeciesReviewRowTile extends StatelessWidget {
   final void Function(int index) onOpen;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) =>
-        _build(context, narrow: constraints.maxWidth < kReviewRowNarrow),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final names = packNamesNow(ref);
+    return LayoutBuilder(
+      builder: (context, constraints) => _build(
+        context,
+        names,
+        narrow: constraints.maxWidth < kReviewRowNarrow,
+      ),
+    );
+  }
 
-  Widget _build(BuildContext context, {required bool narrow}) {
+  Widget _build(BuildContext context, PackNames names, {required bool narrow}) {
     final l10n = context.l10n;
-    final name = reviewRowName(l10n, row);
+    final name = reviewRowName(l10n, row, names);
     final result = reviewRowResult(l10n, row, edits);
     final actions = result != null
         ? _Settled(

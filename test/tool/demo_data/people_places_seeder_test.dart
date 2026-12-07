@@ -63,6 +63,28 @@ void main() {
     }
   });
 
+  // Issue #2026: the custom platform type adds Training, and a platform site
+  // carries that type, so the demo shows the mapping at work.
+  test('a site carries the custom platform type, mapped to Training', () async {
+    final carried = await ctx.db
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM site_site_types l '
+          'JOIN site_types t ON t.id = l.site_type_id '
+          "WHERE t.name = 'Training platform'",
+        )
+        .getSingle();
+    expect(carried.read<int>('n'), greaterThan(0));
+    final mapped = await ctx.db
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM site_type_dive_types m '
+          'JOIN site_types t ON t.id = m.site_type_id '
+          "WHERE t.name = 'Training platform' AND m.dive_type_id = 'training' "
+          'AND m.linked = 1',
+        )
+        .getSingle();
+    expect(mapped.read<int>('n'), 1);
+  });
+
   test(
     'centres, gear notes, tags and the species catalogue are there',
     () async {

@@ -143,6 +143,8 @@ class PayloadMerger {
     // across files by design, like dive type slugs, so the same id in two
     // files is the same type and is not namespaced.
     final customSiteTypes = <String, Map<String, dynamic>>{};
+    // Keyed by (site type, dive type): the first file's choice wins.
+    final siteTypeDiveTypes = <String, Map<String, dynamic>>{};
     final serviceKinds = <String, Map<String, dynamic>>{};
     // Certification currency (issue #2267). Rules key on their own id, like
     // dive roles. Prefs and events name a certification by its uddfId, which
@@ -181,6 +183,17 @@ class PayloadMerger {
       for (final type in siteTypes is List ? siteTypes : const []) {
         if (type is Map<String, dynamic> && type['id'] is String) {
           customSiteTypes.putIfAbsent(type['id'] as String, () => type);
+        }
+      }
+      final links = input.payload.metadata[ImportPayload.siteTypeDiveTypesKey];
+      for (final link in links is List ? links : const []) {
+        if (link is Map<String, dynamic> &&
+            link['siteTypeId'] is String &&
+            link['diveTypeId'] is String) {
+          siteTypeDiveTypes.putIfAbsent(
+            '${link['siteTypeId']}\u0000${link['diveTypeId']}',
+            () => link,
+          );
         }
       }
       final kinds = input.payload.metadata[ImportPayload.serviceKindsKey];
@@ -279,6 +292,8 @@ class PayloadMerger {
           ImportPayload.customDiveRolesKey: customDiveRoles.values.toList(),
         if (customSiteTypes.isNotEmpty)
           ImportPayload.customSiteTypesKey: customSiteTypes.values.toList(),
+        if (siteTypeDiveTypes.isNotEmpty)
+          ImportPayload.siteTypeDiveTypesKey: siteTypeDiveTypes.values.toList(),
         if (serviceKinds.isNotEmpty)
           ImportPayload.serviceKindsKey: serviceKinds.values.toList(),
         if (currencyRules.isNotEmpty)

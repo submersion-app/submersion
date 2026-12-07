@@ -258,6 +258,11 @@ class Dives extends Table {
   /// dive-computer GPS). Null = never dismissed. Synced with the row.
   IntColumn get siteSuggestionDismissedAt => integer().nullable()();
 
+  /// The photo the diver chose to stand for this dive (issue #2023):
+  /// a soft reference to a media row, no foreign key. A reader treats an id
+  /// that no longer names a qualifying photo as no cover.
+  TextColumn get coverMediaId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

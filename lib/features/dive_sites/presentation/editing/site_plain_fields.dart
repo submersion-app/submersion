@@ -20,6 +20,35 @@ final siteNameField = EditField<DiveSite, String>(
   write: (site, name) => site.copyWith(name: name),
 );
 
+/// The site's cover photo, a card of its own though drawn on the header
+/// block (issue #2023): on a shared library site it is the reader's own,
+/// kept on this device, never a field proposed to the owner.
+const String siteCoverCardId = 'cover';
+
+/// The photo chosen to stand for the site (issue #2023), held in its own
+/// card and written on Save by the cover writer.
+final siteCoverField = EditField<DiveSite, String?>(
+  id: 'cover',
+  cardId: siteCoverCardId,
+  read: (site) => site.coverMediaId,
+  write: (site, id) => id == null
+      ? site.copyWith(clearCoverMediaId: true)
+      : site.copyWith(coverMediaId: id),
+);
+
+/// The dive types the site adds to a dive it is assigned to (issue #2026),
+/// edited on the header block. Null follows the site's types.
+final siteDiveTypeIdsField = EditField<DiveSite, List<String>?>(
+  id: 'diveTypeIds',
+  cardId: siteHeaderCardId,
+  read: (site) => site.diveTypeIds,
+  write: (site, ids) => ids == null
+      ? site.copyWith(clearDiveTypeIds: true)
+      : site.copyWith(diveTypeIds: ids),
+  // By content: every pick builds a new list, and the same ids are no edit.
+  equals: (a, b) => a == null ? b == null : b != null && listEquals(a, b),
+);
+
 /// The site's water, edited on the header block.
 final siteWaterTypeField = EditField<DiveSite, WaterType?>(
   id: 'waterType',
@@ -241,7 +270,9 @@ bool _sameMethods(List<EntryMethod> a, List<EntryMethod> b) =>
 /// census checks against the table's columns.
 final List<EditField<DiveSite, Object?>> siteSittingFields = [
   siteNameField,
+  siteCoverField,
   siteWaterTypeField,
+  siteDiveTypeIdsField,
   siteDescriptionField,
   siteMinDepthField,
   siteMaxDepthField,

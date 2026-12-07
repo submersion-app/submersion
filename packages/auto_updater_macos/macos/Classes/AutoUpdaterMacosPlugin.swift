@@ -48,10 +48,12 @@ public class AutoUpdaterMacosPlugin: NSObject, FlutterPlugin,FlutterStreamHandle
             let inBackground = args["inBackground"] as! Bool
             if(inBackground) {
                 autoUpdater.checkForUpdatesInBackground()
+                result(true)
             }else {
-                autoUpdater.checkForUpdates()
+                // False: held behind a background session, which the app
+                // tells the user about (issue #5472).
+                result(autoUpdater.checkForUpdates())
             }
-            result(true)
             break
         case "setScheduledCheckInterval":
             let interval = args["interval"] as! Int
