@@ -1170,8 +1170,14 @@ class TripListTile extends ConsumerWidget {
             theme.colorScheme,
             DiveCardPhotoScrim.textBase(theme.brightness),
           );
-    final detailColor =
-        photoColors?.primaryText ?? theme.colorScheme.onSurfaceVariant;
+    // Over a photo on the light theme the faded secondary colour washes into
+    // the picture, so the details take the title's colour there, as on the
+    // dive card.
+    final detailColor = photoColors == null
+        ? theme.colorScheme.onSurfaceVariant
+        : theme.brightness == Brightness.light
+        ? photoColors.primaryText
+        : photoColors.secondaryText;
     final statColor = photoColors?.accent ?? theme.colorScheme.primary;
 
     return Semantics(
@@ -1269,7 +1275,7 @@ class TripListTile extends ConsumerWidget {
                         child: Icon(
                           Icons.people_outline,
                           size: 16,
-                          color: theme.colorScheme.primary,
+                          color: statColor,
                         ),
                       ),
                     ],

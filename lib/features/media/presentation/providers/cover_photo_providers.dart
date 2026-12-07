@@ -19,18 +19,16 @@ typedef CoverOwnerRef = ({CoverOwner owner, String ownerId});
 /// The photo [CoverRef.mediaId] when it may stand for the record, else null.
 ///
 /// Keyed by the id the caller holds, so a new choice is a new key.
-final coverMediaProvider = FutureProvider.family<MediaItem?, CoverRef>((
-  ref,
-  key,
-) async {
-  final repository = ref.watch(coverPhotoRepositoryProvider);
-  ref.invalidateSelfWhen(repository.watchChanges());
-  return repository.coverFor(key.owner, key.ownerId, key.mediaId);
-});
+final coverMediaProvider = FutureProvider.autoDispose
+    .family<MediaItem?, CoverRef>((ref, key) async {
+      final repository = ref.watch(coverPhotoRepositoryProvider);
+      ref.invalidateSelfWhen(repository.watchChanges());
+      return repository.coverFor(key.owner, key.ownerId, key.mediaId);
+    });
 
 /// The photos that may stand for a record, newest first, for the chooser.
-final coverCandidatesProvider =
-    FutureProvider.family<List<MediaItem>, CoverOwnerRef>((ref, key) async {
+final coverCandidatesProvider = FutureProvider.autoDispose
+    .family<List<MediaItem>, CoverOwnerRef>((ref, key) async {
       final repository = ref.watch(coverPhotoRepositoryProvider);
       ref.invalidateSelfWhen(repository.watchChanges());
       return repository.candidates(key.owner, key.ownerId);

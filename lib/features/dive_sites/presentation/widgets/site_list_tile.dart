@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -106,9 +107,14 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
           );
     final primaryTextColor =
         photoColors?.primaryText ?? (shouldShowMap ? Colors.white : null);
-    final secondaryTextColor =
-        photoColors?.primaryText ??
-        (shouldShowMap ? Colors.white70 : colorScheme.onSurfaceVariant);
+    // Over a photo on the light theme the faded secondary colour washes into
+    // the picture, so the details take the title's colour there, as on the
+    // dive card.
+    final secondaryTextColor = photoColors == null
+        ? (shouldShowMap ? Colors.white70 : colorScheme.onSurfaceVariant)
+        : Theme.of(context).brightness == Brightness.light
+        ? photoColors.primaryText
+        : photoColors.secondaryText;
     final statColor =
         photoColors?.accent ??
         (shouldShowMap ? Colors.white : (accent ?? colorScheme.primary));
@@ -360,7 +366,10 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
 
     if (cover != null) {
       return Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        margin: const EdgeInsets.symmetric(
+          horizontal: Spacing.s16,
+          vertical: Spacing.s4,
+        ),
         clipBehavior: Clip.antiAlias,
         child: Semantics(
           button: true,

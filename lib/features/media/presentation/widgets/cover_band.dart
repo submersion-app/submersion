@@ -115,9 +115,9 @@ class CoverBand extends StatelessWidget {
                     ),
                   ),
                 if (actions.isNotEmpty)
-                  Positioned(
+                  PositionedDirectional(
                     top: Spacing.s8,
-                    right: Spacing.s8,
+                    end: Spacing.s8,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: actions,
