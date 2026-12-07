@@ -14,6 +14,7 @@ import 'package:submersion/core/services/shared_library/shared_library_membershi
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/shared_library/shared_library_transport.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -41,7 +42,10 @@ class LibraryBackupService {
   final Future<String> Function() _backupsDirectory;
   final String _appVersion;
   final DateTime Function() _now;
-  final _log = LoggerService.forClass(LibraryBackupService);
+  final _log = LoggerService.forClass(
+    LibraryBackupService,
+    category: LogCategory.backup,
+  );
 
   Future<String> _dirOf(String libraryId) async {
     if (!SharedLibraryLayout.isValidLibraryId(libraryId)) {

@@ -15796,6 +15796,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_logCategory_media => 'Multimedia';
 
   @override
+  String get enum_logCategory_backup => 'Copia de seguridad';
+
+  @override
   String get enum_visibility_excellent => 'Excelente (>30m / >100ft)';
 
   @override
@@ -57536,6 +57539,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Ninguna entrada de registro coincide con los filtros actuales';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Solo se guardan las advertencias, los errores y la actividad de copias de seguridad y multimedia. Activa el modo de depuración para guardarlo todo a partir de ahora.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Activar';
 
   @override
   String settings_debugLog_loadError(Object error) {

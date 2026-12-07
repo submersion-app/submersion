@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/backup/data/services/backup_attribution.dart';
 import 'package:submersion/features/backup/data/services/backup_crypto.dart';
@@ -88,7 +89,10 @@ class OrphanedBackupScan {
   /// Whether the directory is private to this app, so that no other device can
   /// have written into it. Lifts the ownership restriction, never the others.
   final bool _appPrivateFolder;
-  final _log = LoggerService.forClass(OrphanedBackupScan);
+  final _log = LoggerService.forClass(
+    OrphanedBackupScan,
+    category: LogCategory.backup,
+  );
 
   static const String _prefix = 'submersion_backup_';
 

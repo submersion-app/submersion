@@ -15025,6 +15025,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_logCategory_media => '媒体';
 
   @override
+  String get enum_logCategory_backup => '备份';
+
+  @override
   String get enum_visibility_excellent => '极好 (>30m / >100ft)';
 
   @override
@@ -53932,6 +53935,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_debugLog_empty => '没有日志条目符合当前筛选条件';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      '仅保留警告、错误以及备份和媒体活动。开启调试模式后，从现在起将保留所有记录。';
+
+  @override
+  String get settings_debugLog_detailOffAction => '开启';
 
   @override
   String settings_debugLog_loadError(Object error) {

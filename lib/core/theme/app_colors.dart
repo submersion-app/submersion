@@ -41,6 +41,15 @@ class AppColors {
   static const Color chartPressure = Color(0xFF22C55E);
   static const Color chartHeartRate = Color(0xFFEF4444);
 
+  // Debug log viewer category tags
+  static const Color logCategoryApp = Color(0xFF607D8B);
+  static const Color logCategoryBluetooth = Color(0xFF3F51B5);
+  static const Color logCategorySerial = Color(0xFF009688);
+  static const Color logCategoryLibdc = Color(0xFF673AB7);
+  static const Color logCategoryDatabase = Color(0xFF4CAF50);
+  static const Color logCategoryMedia = Color(0xFF00BCD4);
+  static const Color logCategoryBackup = Color(0xFF795548);
+
   // Surface/background
   static const Color surfaceLight = Color(0xFFF8FAFC);
   static const Color surfaceDark = Color(0xFF1E293B);

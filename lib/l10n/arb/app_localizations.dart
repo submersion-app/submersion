@@ -25042,6 +25042,12 @@ abstract class AppLocalizations {
   /// **'Media'**
   String get enum_logCategory_media;
 
+  /// Debug log viewer filter chip for backup and restore activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get enum_logCategory_backup;
+
   /// No description provided for @enum_visibility_excellent.
   ///
   /// In en, this message translates to:
@@ -89862,6 +89868,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No log entries match the current filters'**
   String get settings_debugLog_empty;
+
+  /// Banner on the debug log viewer while debug mode is off: says which lines the log file keeps, so a diver filtering for info lines knows why none appear.
+  ///
+  /// In en, this message translates to:
+  /// **'Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.'**
+  String get settings_debugLog_detailOffNotice;
+
+  /// Button on the debug log viewer banner that turns on debug mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get settings_debugLog_detailOffAction;
 
   /// Shown when the log file cannot be read.
   ///

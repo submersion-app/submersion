@@ -15831,6 +15831,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_logCategory_media => 'Médias';
 
   @override
+  String get enum_logCategory_backup => 'Sauvegarde';
+
+  @override
   String get enum_visibility_excellent => 'Excellente (>30m / >100ft)';
 
   @override
@@ -57602,6 +57605,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Aucune entrée de journal ne correspond aux filtres actuels';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Seuls les avertissements, les erreurs et l\'activité des sauvegardes et des médias sont conservés. Activez le mode débogage pour tout conserver à partir de maintenant.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Activer';
 
   @override
   String settings_debugLog_loadError(Object error) {
