@@ -9,7 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/services/media_store/media_store_attach_state.dart';
 import 'package:submersion/core/services/media_store/offline_copies_policies.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -19,9 +22,11 @@ import 'package:submersion/features/media_store/data/offline_copies_keeper.dart'
 import 'package:submersion/features/media_store/data/offline_copies_summary_loader.dart';
 import 'package:submersion/features/media_store/data/offline_copies_triggers.dart';
 import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
+import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 
 import '../../../../helpers/in_memory_media_object_store.dart';
 import '../../../../helpers/test_database.dart';
@@ -32,9 +37,22 @@ class _BrokenPolicies extends OfflineCopiesPolicies {
   Future<bool> keepVideos() => Future.error(StateError('no prefs'));
 }
 
+/// A device id that needs no sync set-up.
+class _FixedIdSyncRepository extends SyncRepository {
+  @override
+  Future<String> getDeviceId() async => 'me';
+}
+
 /// Records what the providers ask of the keeper.
 class _FakeKeeper implements OfflineCopiesKeeper {
   final calls = <String>[];
+  final statuses = StreamController<OfflineCopiesStatus>.broadcast();
+
+  @override
+  OfflineCopiesStatus current = const OfflineCopiesStatus();
+
+  @override
+  Stream<OfflineCopiesStatus> get status => statuses.stream;
 
   @override
   Future<void> reconcile() async => calls.add('reconcile');
@@ -265,6 +283,126 @@ void main() {
       expect(c.exists(offlineCopiesSummaryProvider), isFalse);
     });
 
+    test('turning cellular on saves it and reconciles', () async {
+      final c = container();
+      await loaded(c);
+
+      await c.read(offlineCopiesSettingsProvider.notifier).setCellular(true);
+
+      expect(prefs.getBool('media_keep_on_cellular'), isTrue);
+      expect(c.read(offlineCopiesSettingsProvider)!.cellular, isTrue);
+      expect(keeper.calls, ['reconcile']);
+    });
+
+    test('a keeper that failed to build still lets a switch change', () async {
+      await prefs.setBool('media_keep_videos', true);
+      final c = ProviderContainer(
+        overrides: [
+          offlineCopiesPoliciesProvider.overrideWithValue(
+            OfflineCopiesPolicies(prefs: prefs),
+          ),
+          offlineCopiesKeeperProvider.overrideWith(
+            (ref) async => throw StateError('no keeper'),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      await loaded(c);
+
+      await c.read(offlineCopiesSettingsProvider.notifier).setVideos(false);
+
+      expect(prefs.getBool('media_keep_videos'), isFalse);
+      expect(c.read(offlineCopiesSettingsProvider)!.videos, isFalse);
+    });
+
+    test('the status starts where the keeper is, then follows it', () async {
+      keeper.current = const OfflineCopiesStatus(hold: KeeperHold.offline);
+      final c = container();
+      final seen = <OfflineCopiesStatus>[];
+      c.listen(offlineCopiesStatusProvider, (_, next) {
+        final status = next.value;
+        if (status != null) seen.add(status);
+      });
+      await pumpEventQueue();
+
+      keeper.statuses.add(const OfflineCopiesStatus(running: true));
+      await pumpEventQueue();
+
+      expect(
+        [for (final status in seen) (status.hold, status.running)],
+        [(KeeperHold.offline, false), (KeeperHold.none, true)],
+      );
+    });
+
+    test('the summary counts again when the keeper moves on', () async {
+      final temp = await Directory.systemTemp.createTemp('summary_provider');
+      final db = await setUpTestDatabase();
+      final cacheDb = LocalCacheDatabase(NativeDatabase.memory());
+      addTearDown(() async {
+        await tearDownTestDatabase();
+        await cacheDb.close();
+        await temp.delete(recursive: true);
+      });
+      final kept = KeptCopyStore(
+        database: cacheDb,
+        root: Directory(p.join(temp.path, 'kept')),
+      );
+      await db
+          .into(db.media)
+          .insert(
+            MediaCompanion.insert(
+              id: 'v',
+              filePath: '/v',
+              fileType: const Value('video'),
+              contentHash: const Value('v1'),
+              remoteUploadedAt: const Value(1),
+              originDeviceId: const Value('peer'),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      final source = File(p.join(temp.path, 'v1'))..writeAsStringSync('1234');
+      await kept.put('v1', source, thumb: false);
+      final c = ProviderContainer(
+        overrides: [
+          offlineCopiesPoliciesProvider.overrideWithValue(
+            OfflineCopiesPolicies(prefs: prefs),
+          ),
+          offlineCopiesKeeperProvider.overrideWith((ref) async => keeper),
+          keptCopyStoreProvider.overrideWith((ref) async => kept),
+          keptCopyFailuresRepositoryProvider.overrideWithValue(
+            KeptCopyFailuresRepository(database: cacheDb),
+          ),
+          mediaStoreAttachStateProvider.overrideWithValue(
+            MediaStoreAttachState(prefs: prefs),
+          ),
+          syncRepositoryProvider.overrideWithValue(_FixedIdSyncRepository()),
+        ],
+      );
+      addTearDown(c.dispose);
+      final summaries = <OfflineCopiesSummary>[];
+      c.listen(offlineCopiesSummaryProvider, (_, next) {
+        final summary = next.value;
+        if (summary != null) summaries.add(summary);
+      });
+      for (var i = 0; i < 20 && summaries.isEmpty; i++) {
+        await pumpEventQueue();
+      }
+      final before = summaries.length;
+
+      keeper.statuses.add(
+        const OfflineCopiesStatus(running: true, currentName: 'v.mp4'),
+      );
+      for (var i = 0; i < 20 && summaries.length == before; i++) {
+        await pumpEventQueue();
+      }
+
+      expect(before, greaterThan(0));
+      expect(summaries.length, greaterThan(before));
+      expect(summaries.last.videosKept, 1);
+      expect(summaries.last.videoBytes, 4);
+    });
+
     test('with both switches off the store runtime is never built', () async {
       var built = 0;
       final c = container(
@@ -278,6 +416,82 @@ void main() {
       await pumpEventQueue();
 
       expect(built, 0);
+    });
+  });
+
+  group('offlineCopiesKeeperProvider', () {
+    late Directory temp;
+    late LocalCacheDatabase cacheDb;
+    late SharedPreferences prefs;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+      temp = await Directory.systemTemp.createTemp('keeper_provider');
+      cacheDb = LocalCacheDatabase(NativeDatabase.memory());
+    });
+
+    tearDown(() async {
+      await cacheDb.close();
+      await temp.delete(recursive: true);
+    });
+
+    ProviderContainer container({
+      KeptCopyStore? kept,
+      DeviceCapabilities? capabilities,
+    }) {
+      final c = ProviderContainer(
+        overrides: [
+          offlineCopiesPoliciesProvider.overrideWithValue(
+            OfflineCopiesPolicies(prefs: prefs),
+          ),
+          keptCopyStoreProvider.overrideWith((ref) async => kept),
+          keptCopyFailuresRepositoryProvider.overrideWithValue(
+            KeptCopyFailuresRepository(database: cacheDb),
+          ),
+          mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+          if (capabilities != null)
+            deviceCapabilitiesProvider.overrideWithValue(capabilities),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('builds over the kept pool and looks at once', () async {
+      final c = container(
+        kept: KeptCopyStore(
+          database: cacheDb,
+          root: Directory(p.join(temp.path, 'kept')),
+        ),
+      );
+
+      final keeper = await c.read(offlineCopiesKeeperProvider.future);
+      for (var i = 0; i < 20 && keeper!.current.hold != KeeperHold.off; i++) {
+        await pumpEventQueue();
+      }
+
+      expect(keeper, isA<OfflineCopiesKeeper>());
+      // Both switches start off, so the first pass holds at off.
+      expect(keeper!.current.hold, KeeperHold.off);
+    });
+
+    test('no kept pool means no keeper', () async {
+      final c = container();
+
+      expect(await c.read(offlineCopiesKeeperProvider.future), isNull);
+    });
+
+    test('a device that cannot attach media has no keeper', () async {
+      final c = container(
+        kept: KeptCopyStore(
+          database: cacheDb,
+          root: Directory(p.join(temp.path, 'kept')),
+        ),
+        capabilities: DeviceCapabilities.web,
+      );
+
+      expect(await c.read(offlineCopiesKeeperProvider.future), isNull);
     });
   });
 
