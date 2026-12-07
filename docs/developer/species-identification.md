@@ -516,8 +516,9 @@ none, and every name falls back to English.
 
 `candidateDisplayName` shows a candidate in the app's language wherever
 a suggestion is named, and a species created from a suggestion is stored
-under that name (`SuggestionAcceptor`, `packCandidateNameNow`). The name
-is stored once, not translated at display time: the diver's own species
+under that name (`SuggestionAcceptor`, `packCandidateNameNow`), in the
+language the screens resolve: on System, the first of the platform's
+preferred languages the app has (`l10nAsShown`). The name is stored once, not translated at display time: the diver's own species
 render as stored. At app start and when names arrive,
 `PackSpeciesRenamer` renames each species of the diver's own whose
 scientific name is a candidate's and whose name is still exactly that

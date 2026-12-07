@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,14 +49,30 @@ class _Store extends SpeciesPackStore {
   ];
 }
 
-class _Species extends SpeciesRepository {
-  _Species(this.rows);
+/// A pack that arrives while a pass is reading the store: the first
+/// read sees none and waits for [gate].
+class _ArrivingStore extends _Store {
+  final gate = Completer<void>();
+  InstalledPack? arrived;
 
-  final List<Species> rows;
+  @override
+  Future<InstalledPack?> installed() async {
+    installedReads++;
+    final seen = arrived;
+    if (installedReads == 1) await gate.future;
+    return seen;
+  }
+}
+
+/// Species kept as a rename leaves them, so a second pass sees the first's.
+class _Species extends SpeciesRepository {
+  _Species(this._rows);
+
+  List<Species> _rows;
   final updated = <Species>[];
 
   @override
-  Future<List<Species>> getAllSpecies({List<String>? ids}) async => rows;
+  Future<List<Species>> getAllSpecies({List<String>? ids}) async => _rows;
 
   @override
   Future<bool> renameIfStill(
@@ -63,9 +80,11 @@ class _Species extends SpeciesRepository {
     required String from,
     required String to,
   }) async {
-    final row = rows.firstWhere((s) => s.id == id);
+    final row = _rows.firstWhere((s) => s.id == id);
     if (row.commonName != from) return false;
-    updated.add(row.copyWith(commonName: to));
+    final renamed = row.copyWith(commonName: to);
+    _rows = [for (final s in _rows) s.id == id ? renamed : s];
+    updated.add(renamed);
     return true;
   }
 }
@@ -183,24 +202,89 @@ void main() {
     });
   });
 
-  // Review of #5448: one pass at a time, so no row is written twice.
-  test('a rename asked for during another joins it', () async {
-    final store = _Store(pack: _pack);
-    final container = ProviderContainer(
-      overrides: [
-        speciesPackStoreProvider.overrideWithValue(store),
-        speciesRepositoryProvider.overrideWithValue(_Species([_brownChromis])),
-        settingsProvider.overrideWith(
-          (ref) => MockSettingsNotifier(const AppSettings(locale: 'de')),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    final rename = container.read(packSpeciesRenameProvider);
+  group('renames asked for during a pass', () {
+    ProviderContainer containerFor(_Store store, _Species repo) {
+      final container = ProviderContainer(
+        overrides: [
+          speciesPackStoreProvider.overrideWithValue(store),
+          speciesRepositoryProvider.overrideWithValue(repo),
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier(const AppSettings(locale: 'de')),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
 
-    await Future.wait([rename(), rename()]);
+    // Review of #5448: one pass at a time, so no row is written twice, and
+    // however many ask meanwhile, one more pass follows.
+    test('run one more pass after it, never alongside', () async {
+      final store = _Store(pack: _pack);
+      final repo = _Species([_brownChromis]);
+      final rename = containerFor(store, repo).read(packSpeciesRenameProvider);
 
-    expect(store.installedReads, 1);
+      await Future.wait([rename(), rename(), rename()]);
+
+      expect(store.installedReads, 2);
+      expect(repo.updated, hasLength(1));
+    });
+
+    // Review of #5448: names or a pack that arrive while a pass runs are
+    // used by the pass after it, not left for the next launch.
+    test('use a pack that arrived meanwhile', () async {
+      final store = _ArrivingStore();
+      final repo = _Species([_brownChromis]);
+      final rename = containerFor(store, repo).read(packSpeciesRenameProvider);
+
+      final first = rename();
+      await pumpEventQueue();
+      store.arrived = _pack;
+      final second = rename();
+      store.gate.complete();
+      await Future.wait([first, second]);
+
+      expect(repo.updated.single.commonName, 'Brauner Chromis');
+    });
+  });
+
+  // Review of #5448: the name is stored in the language it is shown in,
+  // which on System is resolved over every preferred language.
+  group('the app\'s language', () {
+    test('is the one chosen in settings', () {
+      expect(
+        l10nAsShown('de', preferred: const [Locale('fr')]).localeName,
+        'de',
+      );
+    });
+
+    test('on System is the first preferred one the app has', () {
+      expect(
+        l10nAsShown(
+          'system',
+          preferred: const [Locale('ko'), Locale('de', 'AT')],
+        ).localeName,
+        'de',
+      );
+    });
+
+    test('on System skips a generic locale', () {
+      expect(
+        l10nAsShown(
+          'system',
+          preferred: const [Locale('C'), Locale('fr')],
+        ).localeName,
+        'fr',
+      );
+    });
+
+    test('on System is English when the app has none of them', () {
+      expect(
+        l10nAsShown('system', preferred: const [Locale('ko')]).localeName,
+        'en',
+      );
+      expect(l10nAsShown('system', preferred: const []).localeName, 'en');
+    });
   });
 
   // Review of #5448: the check comes first, so names it brings are used.

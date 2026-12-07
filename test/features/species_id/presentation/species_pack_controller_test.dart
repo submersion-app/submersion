@@ -172,6 +172,30 @@ class _Service extends RecordingIdentificationService {
 SpeciesPackManifest _manifest({String version = '2026.11.1'}) =>
     SpeciesPackManifest.parse(manifestJson((m) => m['packVersion'] = version));
 
+/// The test pack, measured, as a device installs it before names exist.
+SpeciesPackManifest _measured() => SpeciesPackManifest.parse(
+  manifestJson(
+    (m) => (m['naming']! as Map<String, Object?>)['provisional'] = false,
+  ),
+);
+
+/// [_measured] republished with a names file (issue #5448); with
+/// [suggestScore], a bar changed too, which is never taken in place.
+SpeciesPackManifest _withNames({double? suggestScore}) =>
+    SpeciesPackManifest.parse(
+      manifestJson((m) {
+        final naming = m['naming']! as Map<String, Object?>;
+        naming['provisional'] = false;
+        if (suggestScore != null) naming['suggestScore'] = suggestScore;
+        (m['files']! as List).add({
+          'name': SpeciesPackManifest.namesFile,
+          'engine': SpeciesPackManifest.sharedEngine,
+          'size': 9,
+          'sha256': 'd' * 64,
+        });
+      }),
+    );
+
 void main() {
   late Directory root;
   late FakeEngine engine;
@@ -586,18 +610,6 @@ void main() {
 
     // Issue #5448: names reach a device that has the pack without the pack.
     group('that only adds names', () {
-      SpeciesPackManifest withNames() => SpeciesPackManifest.parse(
-        manifestJson((m) {
-          (m['naming']! as Map<String, Object?>)['provisional'] = false;
-          (m['files']! as List).add({
-            'name': SpeciesPackManifest.namesFile,
-            'engine': SpeciesPackManifest.sharedEngine,
-            'size': 9,
-            'sha256': 'd' * 64,
-          });
-        }),
-      );
-
       test('downloads the names file alone and takes the manifest', () async {
         client.manifest = measured();
         await controller().refresh();
@@ -607,7 +619,7 @@ void main() {
         store.names = const PackNames({
           2: {'de': 'Braunes Schwalbenschwanz'},
         });
-        client.manifest = withNames();
+        client.manifest = _withNames();
 
         await controller().refresh();
 
@@ -626,7 +638,7 @@ void main() {
         downloader.failure = const PackDownloadException(
           PackDownloadFailure.network,
         );
-        client.manifest = withNames();
+        client.manifest = _withNames();
 
         await controller().refresh();
 
@@ -640,7 +652,7 @@ void main() {
         await controller().refresh();
         await controller().download();
         renames = 0;
-        client.manifest = withNames();
+        client.manifest = _withNames();
 
         await controller().refresh();
         await pumpEventQueue();
@@ -649,7 +661,7 @@ void main() {
       });
 
       test('a names file gone from disk is downloaded again', () async {
-        client.manifest = withNames();
+        client.manifest = _withNames();
         await controller().refresh();
         await controller().download();
         downloader.downloaded.clear();
@@ -661,8 +673,25 @@ void main() {
         expect(store.adopted, 1);
       });
 
+      // Review of #5448: a missing names file is fetched again only for
+      // the manifest installed, never as a way past a changed pack.
+      test('a missing names file never takes a changed pack', () async {
+        client.manifest = _withNames();
+        await controller().refresh();
+        await controller().download();
+        downloader.downloaded.clear();
+        store.namesOnDisk = false;
+        client.manifest = _withNames(suggestScore: 0.55);
+
+        await controller().refresh();
+
+        expect(downloader.downloaded, isEmpty);
+        expect(store.adopted, 0);
+        expect(store.current!.manifest.naming.suggestScore, 0.50);
+      });
+
       test('names already installed are not downloaded again', () async {
-        client.manifest = withNames();
+        client.manifest = _withNames();
         await controller().refresh();
         await controller().download();
         downloader.downloaded.clear();
@@ -696,6 +725,48 @@ void main() {
       await Future.wait([check, removed]);
 
       expect(state(), isA<PackNotInstalled>());
+    });
+
+    // Review of #5448: a remove waits out the check under way, which could
+    // otherwise write the names back into the pack it removed.
+    test('removing waits for a check under way', () async {
+      await controller().refresh();
+      await controller().download();
+      client.gate = Completer<void>();
+      final check = controller().refresh();
+      await pumpEventQueue();
+
+      final removed = controller().remove();
+      await pumpEventQueue();
+      expect(store.removals, 0);
+
+      client.gate!.complete();
+      client.gate = null;
+      await Future.wait([check, removed]);
+      expect(store.removals, 1);
+      expect(state(), isA<PackNotInstalled>());
+    });
+
+    // Review of #5448: a check that ends while a download runs leaves the
+    // download showing, so its button cannot start a second one.
+    test('a check ending during a download leaves it showing', () async {
+      await controller().refresh();
+      client.gate = Completer<void>();
+      final check = controller().refresh();
+      await pumpEventQueue();
+      downloader.gate = Completer<void>();
+      final download = controller().download();
+      await pumpEventQueue();
+
+      client.gate!.complete();
+      client.gate = null;
+      await check;
+      expect(state(), isA<PackDownloading>());
+
+      downloader.gate!.complete();
+      downloader.gate = null;
+      await download;
+      expect(state(), isA<PackInstalled>());
     });
 
     test('a check asked for during another waits for it', () async {
@@ -816,6 +887,22 @@ void main() {
 
       await controller().checkInBackground(now: () => morning);
 
+      expect(prefs.getInt(SettingsKeys.speciesPackLastCheck), isNull);
+    });
+
+    // Review of #5448: names that did not download are tried again at the
+    // next launch, not a day later.
+    test('a check whose names did not arrive is not remembered', () async {
+      client.manifest = _measured();
+      await installPack();
+      client.manifest = _withNames();
+      downloader.failure = const PackDownloadException(
+        PackDownloadFailure.network,
+      );
+
+      await controller().checkInBackground(now: () => morning);
+
+      expect(fetches, 1);
       expect(prefs.getInt(SettingsKeys.speciesPackLastCheck), isNull);
     });
 

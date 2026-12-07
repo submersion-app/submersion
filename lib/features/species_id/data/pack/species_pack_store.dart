@@ -205,8 +205,17 @@ class SpeciesPackStore {
   String _namesPath(InstalledPack pack) =>
       p.join(pack.directory, SpeciesPackManifest.namesFile);
 
-  /// Whether [pack]'s names file is on disk.
-  Future<bool> hasNames(InstalledPack pack) => File(_namesPath(pack)).exists();
+  /// Whether [pack]'s names file is on disk as its manifest lists it, by
+  /// size and SHA-256: one missing, damaged or of another manifest counts
+  /// as absent, so a check downloads it again. Never throws.
+  Future<bool> hasNames(InstalledPack pack) async {
+    try {
+      return await _listedNames(pack) != null;
+    } on Object catch (e) {
+      _log.warning('Could not read the pack names', error: e);
+      return false;
+    }
+  }
 
   /// [pack]'s names in the app's other languages (issue #5448). None when
   /// its manifest lists no names file, or the file on disk is not the one
@@ -214,21 +223,28 @@ class SpeciesPackStore {
   /// manifest whose write then failed), or it is missing or broken: names
   /// are a nicety, and the pack still names crops in English. Never throws.
   Future<PackNames> readNames(InstalledPack pack) async {
-    final entry = pack.manifest.namesEntry;
-    if (entry == null) return PackNames.empty;
-    final file = File(_namesPath(pack));
     try {
-      if (!await file.exists()) return PackNames.empty;
-      final bytes = await file.readAsBytes();
-      if (bytes.length != entry.size ||
-          sha256.convert(bytes).toString() != entry.sha256) {
-        return PackNames.empty;
-      }
+      final bytes = await _listedNames(pack);
+      if (bytes == null) return PackNames.empty;
       return parsePackNames(utf8.decode(bytes));
     } on Object catch (e) {
       _log.warning('Could not read the pack names', error: e);
       return PackNames.empty;
     }
+  }
+
+  /// The bytes of [pack]'s names file when it is the one its manifest
+  /// lists; null without a listed file, or with a file that is not it.
+  Future<Uint8List?> _listedNames(InstalledPack pack) async {
+    final entry = pack.manifest.namesEntry;
+    if (entry == null) return null;
+    final file = File(_namesPath(pack));
+    if (!await file.exists()) return null;
+    final bytes = await file.readAsBytes();
+    return bytes.length == entry.size &&
+            sha256.convert(bytes).toString() == entry.sha256
+        ? bytes
+        : null;
   }
 
   /// [pack]'s candidates, without the rest of [load].

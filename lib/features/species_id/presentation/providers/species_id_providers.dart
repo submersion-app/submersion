@@ -50,7 +50,6 @@ import 'package:submersion/features/species_id/domain/entities/vision_analysis.d
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
-import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/presentation/providers/pack_names_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
@@ -630,7 +629,8 @@ Future<String> packCandidateNameNow(Ref ref, PackCandidate candidate) async {
   final names = await ref
       .read(packNamesProvider.future)
       .catchError((Object _) => PackNames.empty);
-  final l10n = l10nForLocaleTag(ref.read(localeProvider));
+  // As the screens resolve it, so the name is the one the diver was shown.
+  final l10n = l10nAsShown(ref.read(localeProvider));
   // A catalogue candidate is named as its suggestion shows it: the app's
   // own translation (its catalogue row may be gone, so one of the diver's
   // own is made in its place).

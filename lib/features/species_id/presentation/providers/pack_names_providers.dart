@@ -1,3 +1,7 @@
+import 'dart:ui' show Locale, PlatformDispatcher;
+
+import 'package:flutter/widgets.dart' show basicLocaleListResolution;
+
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -6,9 +10,37 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/species_id/data/services/pack_species_renamer.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 final _log = LoggerService.forClass(PackSpeciesRenamer);
+
+/// The app's language as its screens resolve it (review of #5448): the one
+/// chosen in settings, or on `system` the platform's preferred languages
+/// resolved as MaterialApp resolves them, the whole list rather than the
+/// first alone as [l10nForLocaleTag] reads it. A species is named in the
+/// language its suggestion was shown in. [preferred] stands in for the
+/// platform's list.
+AppLocalizations l10nAsShown(String localeTag, {List<Locale>? preferred}) {
+  if (localeTag != 'system') return l10nForLocaleTag(localeTag);
+  final usable = [
+    for (final locale in preferred ?? PlatformDispatcher.instance.locales)
+      if (!_genericLanguages.contains(locale.languageCode.trim().toLowerCase()))
+        locale,
+  ];
+  const supported = AppLocalizations.supportedLocales;
+  final known = usable.any(
+    (locale) => supported.any((s) => s.languageCode == locale.languageCode),
+  );
+  final resolved = known
+      ? basicLocaleListResolution(usable, supported)
+      : const Locale('en');
+  return lookupAppLocalizations(Locale(resolved.languageCode));
+}
+
+/// Platform locales that name no language (some Linux setups report them),
+/// which MaterialApp's resolution skips too.
+const _genericLanguages = {'', 'c', 'posix'};
 
 /// The pack's names at app start (issue #5448): the once-a-day check for a
 /// republished manifest, which brings names a device with the pack lacks,
@@ -28,13 +60,33 @@ Future<void> namePackSpeciesAtLaunch(ProviderContainer container) async {
 
 /// Runs [renamePackSpeciesIn] for this container: what the pack controller
 /// calls once names arrive or a pack is installed, and what launch calls.
-/// One pass at a time: a call while one runs joins it, so two passes never
-/// both read a row in English and write it twice. Tests replace it.
+/// One pass at a time, so two passes never both read a row in English and
+/// write it twice. A call while one runs waits for it and has one more pass
+/// run after it, however many ask: the running pass may have read the pack
+/// before the names or the pack the call is about arrived. Tests replace
+/// it.
 final packSpeciesRenameProvider = Provider<Future<void> Function()>((ref) {
   Future<void>? running;
-  return () => running ??= renamePackSpeciesIn(
-    ref.container,
-  ).whenComplete(() => running = null);
+  var again = false;
+  Future<void> passes() async {
+    try {
+      do {
+        again = false;
+        await renamePackSpeciesIn(ref.container);
+      } while (again);
+    } finally {
+      // Cleared in the same step as the last look at [again], so no call
+      // can join a run that has already decided to stop.
+      running = null;
+    }
+  }
+
+  return () {
+    final run = running;
+    if (run == null) return running = passes();
+    again = true;
+    return run;
+  };
 });
 
 /// Renames the diver's species still named in a pack candidate's English
@@ -52,9 +104,7 @@ Future<void> renamePackSpeciesIn(ProviderContainer container) async {
     } on Object {
       return;
     }
-    final language = l10nForLocaleTag(
-      container.read(localeProvider),
-    ).localeName;
+    final language = l10nAsShown(container.read(localeProvider)).localeName;
     if (language == 'en') return;
     final store = container.read(speciesPackStoreProvider);
     final pack = await store.installed();

@@ -128,6 +128,28 @@ void main() {
       expect(repo.created, isEmpty);
     });
 
+    // Review of #5448: nothing is awaited between looking for the species
+    // and creating it, so one another accept made meanwhile is not made
+    // twice.
+    test('a species made while the name is read is not made again', () async {
+      final repo = _Species({});
+      final acceptor = SuggestionAcceptor(
+        species: repo,
+        nameFor: (c) async {
+          // Another accept of the same suggestion finishes meanwhile.
+          await repo.createSpecies(
+            commonName: c.commonName,
+            scientificName: c.scientificName,
+            category: c.category,
+          );
+          return 'Brauner Chromis';
+        },
+      );
+      final resolved = await acceptor.resolveWithOrigin(chromis);
+      expect(resolved.created, isFalse);
+      expect(repo.created, hasLength(1));
+    });
+
     test('is not given to a species the logbook already has', () async {
       const own = Species(
         id: 'own-2',

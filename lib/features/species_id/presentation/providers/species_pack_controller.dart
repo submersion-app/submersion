@@ -150,16 +150,23 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       await _refresh();
     } on Object catch (e) {
       _log.warning('Could not check the marine life model', error: e);
-      state = const PackFailed(reason: PackDownloadFailure.network, bytes: 0);
+      _settle(const PackFailed(reason: PackDownloadFailure.network, bytes: 0));
     }
     return _fetched;
+  }
+
+  /// A check's answer, unless a download or install began while it ran:
+  /// that one's progress stays showing, so its button cannot start a
+  /// second download into the same files.
+  void _settle(SpeciesPackState next) {
+    if (!_busy) state = next;
   }
 
   Future<void> _refresh() async {
     final engine = ref.read(visionEngineProvider);
     final availability = await engine.availability();
     if (availability != VisionAvailability.available) {
-      state = PackUnsupported(availability);
+      _settle(PackUnsupported(availability));
       return;
     }
     final engineName = engine.engineName!;
@@ -171,9 +178,11 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
       _fetched = true;
     } on PackDownloadException catch (e) {
       if (installed == null) {
-        state = e.reason == PackDownloadFailure.unsupportedFormat
-            ? const PackNeedsAppUpdate()
-            : PackFailed(reason: e.reason, bytes: 0);
+        _settle(
+          e.reason == PackDownloadFailure.unsupportedFormat
+              ? const PackNeedsAppUpdate()
+              : PackFailed(reason: e.reason, bytes: 0),
+        );
         return;
       }
     }
@@ -182,7 +191,9 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     // A manifest republished for the installed pack, with only its naming
     // levels, their precision, its credits or its names changed, is taken
     // in place: at most the names file is downloaded (issues #4721, #5448).
-    if (installed != null &&
+    // Not while a download or install runs: it is replacing this pack.
+    if (!_busy &&
+        installed != null &&
         published != null &&
         (installed.manifest.adoptableFrom(published, engine: engineName) ||
             await _namesMissing(installed, published))) {
@@ -198,6 +209,9 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         if (names != null) unawaited(ref.read(packSpeciesRenameProvider)());
       } on PackDownloadException catch (e) {
         // Taken at the next check: the names file is all it would download.
+        // Not counted as read, so the background check tries again at the
+        // next launch rather than a day later.
+        _fetched = false;
         _log.warning('Could not download the pack names', error: e);
       } on FileSystemException catch (e) {
         _log.warning('Could not take the republished model manifest', error: e);
@@ -211,22 +225,26 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
               published.supportsEngine(engineName)
           ? published.downloadBytesFor(engineName)
           : null;
-      state = PackInstalled(
-        version: installed.manifest.packVersion,
-        bytes: await store.sizeBytes(),
-        updateBytes: update,
-        credits: installed.manifest.credits,
+      _settle(
+        PackInstalled(
+          version: installed.manifest.packVersion,
+          bytes: await store.sizeBytes(),
+          updateBytes: update,
+          credits: installed.manifest.credits,
+        ),
       );
       return;
     }
     if (published == null) {
-      state = const PackNotPublished();
+      _settle(const PackNotPublished());
     } else if (!published.supportsEngine(engineName)) {
-      state = const PackNotForThisDevice();
+      _settle(const PackNotForThisDevice());
     } else {
-      state = PackNotInstalled(
-        bytes: published.downloadBytesFor(engineName),
-        resumable: await _hasPartial(published.packVersion),
+      _settle(
+        PackNotInstalled(
+          bytes: published.downloadBytesFor(engineName),
+          resumable: await _hasPartial(published.packVersion),
+        ),
       );
     }
   }
@@ -271,16 +289,17 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
 
   static DateTime _now() => DateTime.now();
 
-  /// Whether [installed] lists the names file [published] lists, of the
-  /// same pack version, but the file is not on disk: it is downloaded again
+  /// Whether [published] is the manifest installed, names file and all,
+  /// but that file is not on disk as it lists it: it is downloaded again
   /// rather than leaving every name in English until the next republish.
+  /// Only for that manifest: any other change goes through
+  /// [SpeciesPackManifestAdoption.adoptableFrom].
   Future<bool> _namesMissing(
     InstalledPack installed,
     SpeciesPackManifest published,
   ) async =>
-      published.packVersion == installed.manifest.packVersion &&
+      published == installed.manifest &&
       installed.manifest.namesEntry != null &&
-      published.namesEntry == installed.manifest.namesEntry &&
       !await ref.read(speciesPackStoreProvider).hasNames(installed);
 
   /// The names file [published] lists, downloaded and verified beside
@@ -437,6 +456,9 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   void cancel() => _cancelled = true;
 
   Future<void> remove() async {
+    // A check under way could download the names back into the pack this
+    // removes, so it is waited out first.
+    await _refreshing;
     final store = ref.read(speciesPackStoreProvider);
     await ref.read(mediaIdentificationServiceProvider).changePack(store.remove);
     ref.invalidate(installedSpeciesPackProvider);

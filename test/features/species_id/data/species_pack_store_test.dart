@@ -297,6 +297,22 @@ void main() {
       expect(await store.readNames(pack), PackNames.empty);
     });
 
+    // Review of #5448: a file that is not the one listed counts as
+    // missing, so the next check downloads the right one.
+    test('are on disk only as the manifest lists them', () async {
+      final manifest = _withNames('2026.11.1');
+      await stage(manifest);
+      final pack = await store.install(manifest);
+      final file = File(p.join(pack.directory, 'names.json'));
+      expect(await store.hasNames(pack), isFalse);
+
+      file.writeAsStringSync('{"2": {"de": "Anderer Name"}}');
+      expect(await store.hasNames(pack), isFalse);
+
+      file.writeAsStringSync(names);
+      expect(await store.hasNames(pack), isTrue);
+    });
+
     test('are none when the manifest lists no names file', () async {
       final manifest = _manifest('2026.11.1');
       await stage(manifest);
