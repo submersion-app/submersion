@@ -1,5 +1,7 @@
 import 'package:submersion/core/constants/enums.dart' show TankRole, WeightType;
 import 'package:submersion/core/database/database.dart' show DivesCompanion;
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     show BuddyWithRole;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -182,17 +184,32 @@ class SightingsOp extends BulkCollectionOp {
 
 /// A single bulk edit: a partial scalar companion (only enabled columns are
 /// present), an optional notes-append, and zero or more collection ops.
+/// A visibility band picked in bulk edit (issue #5212). It is written to
+/// each dive as the range [band] covers on that dive's own scale, read from
+/// [scales] by the water type the dive has once the edit is written.
+class VisibilityBandPick {
+  final VisibilityBand band;
+  final VisibilityScales scales;
+
+  const VisibilityBandPick({required this.band, required this.scales});
+}
+
 class BulkEditRequest {
   final List<String> diveIds;
   final DivesCompanion scalars;
   final String? notesAppend;
   final List<BulkCollectionOp> ops;
 
+  /// A band picked in the Visibility row, resolved per dive. When set,
+  /// [scalars] carries no visibility columns.
+  final VisibilityBandPick? visibilityBand;
+
   const BulkEditRequest({
     required this.diveIds,
     this.scalars = const DivesCompanion(),
     this.notesAppend,
     this.ops = const [],
+    this.visibilityBand,
   });
 
   /// True when at least one column of [scalars] is present (non-absent).

@@ -1,0 +1,60 @@
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+
+/// A dive's own water type and its site's, as stored (issue #5212). The
+/// dive is labelled by its own, else its site's, as
+/// `Dive.effectiveWaterType` reads it; both halves are kept so bulk edit can
+/// work out what a site or water type change in the same edit leaves.
+typedef DiveWaterTypes = ({WaterType? own, WaterType? site});
+
+/// The water type [dive] reads once a bulk edit is written (issue #5212).
+///
+/// Mirrors the order `BulkDiveEditService.apply` writes in: the site first,
+/// whose snap empties the dive's own water type when the new site has one
+/// (`waterTypeAfterSiteAssign`), then the Water type row on top. A cleared
+/// Water type row ([setsWaterType] with a null [waterType]) leaves the site's.
+WaterType? waterTypeAfterBulkEdit(
+  DiveWaterTypes dive, {
+  bool setsSite = false,
+  DiveSite? site,
+  bool setsWaterType = false,
+  WaterType? waterType,
+}) {
+  var own = dive.own;
+  var siteWater = dive.site;
+  if (setsSite) {
+    if (site?.waterType != null) own = null;
+    siteWater = site?.waterType;
+  }
+  if (setsWaterType) own = waterType;
+  return own ?? siteWater;
+}
+
+/// The one scale every dive of [selection] reads on after the edit, or null
+/// when they read on different scales, so a band picked there stands for
+/// different metres on different dives. An empty selection reads on salt.
+VisibilityScale? bulkVisibilityScale(
+  VisibilityScales scales,
+  Iterable<DiveWaterTypes> selection, {
+  bool setsSite = false,
+  DiveSite? site,
+  bool setsWaterType = false,
+  WaterType? waterType,
+}) {
+  final distinct = {
+    for (final dive in selection)
+      scales.forWaterType(
+        waterTypeAfterBulkEdit(
+          dive,
+          setsSite: setsSite,
+          site: site,
+          setsWaterType: setsWaterType,
+          waterType: waterType,
+        ),
+      ),
+  };
+  if (distinct.isEmpty) return scales.salt;
+  return distinct.length == 1 ? distinct.single : null;
+}

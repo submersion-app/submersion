@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/core/constants/enums.dart' as en;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_water_types.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_tank_undo_writer.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
@@ -64,6 +66,36 @@ class BulkDiveEditService {
         _db,
         before.sublist(i, end),
         issueRowClock: _sync.issueRowClock,
+      );
+    }
+  }
+
+  /// Writes [pick]'s band to each of [ids] as the range it covers on that
+  /// dive's own scale (issue #5212), one write per distinct range so a
+  /// selection of one water type is a single update, as a range picked
+  /// before this split was.
+  Future<void> _applyVisibilityBand(
+    List<String> ids,
+    VisibilityBandPick pick,
+  ) async {
+    final waterTypes = await readDiveWaterTypes(_db, ids);
+    final byRange = <VisibilityRange, List<String>>{};
+    for (final id in ids) {
+      final range = pick.scales
+          .forWaterType(waterTypes[id]?.effective)
+          .rangeFor(pick.band);
+      (byRange[range] ??= []).add(id);
+    }
+    for (final MapEntry(key: range, value: group) in byRange.entries) {
+      await _diveRepo.bulkUpdateFields(
+        group,
+        DivesCompanion(
+          visibilityMeters: const Value(null),
+          visibilityMinMeters: Value(range.minM),
+          visibilityMaxMeters: Value(range.maxM),
+          // A legacy bucket would sit beside the range otherwise.
+          visibility: const Value(null),
+        ),
       );
     }
   }
@@ -220,14 +252,20 @@ class BulkDiveEditService {
       for (final op in req.ops.whereType<SiteOp>()) {
         await _diveRepo.bulkSetSite(ids, op.siteId);
       }
-      if (req.hasScalarChanges) {
+      final band = req.visibilityBand;
+      if (req.hasScalarChanges || band != null) {
         // Read here, after the site's snap, so only what the diver set is
         // compared: the computer-written values this edit changes are theirs
         // from now on, kept by a re-parse or resync (issue #4909).
         final rowsBefore = await (_db.select(
           _db.dives,
         )..where((t) => t.id.isIn(ids))).get();
-        await _diveRepo.bulkUpdateFields(ids, req.scalars);
+        if (req.hasScalarChanges) {
+          await _diveRepo.bulkUpdateFields(ids, req.scalars);
+        }
+        // After the site and the scalars, so a water type either one set
+        // decides the scale (issue #5212).
+        if (band != null) await _applyVisibilityBand(ids, band);
         await markHandSetChanges(_db, rowsBefore);
       }
       // Only the dives this edit moves: one already on the trip stays where
