@@ -529,13 +529,6 @@ extension DiveMigrations on AppDatabase {
     await _addColumnIfMissing('dives', 'visibility_max_meters', 'REAL');
   }
 
-  /// v424: the swell range columns (issue #5197). Idempotent, so the ladder
-  /// rung and the beforeOpen backstop can both call it.
-  Future<void> _assertSwellRangeColumns() async {
-    await _addColumnIfMissing('dives', 'swell_min_meters', 'REAL');
-    await _addColumnIfMissing('dives', 'swell_max_meters', 'REAL');
-  }
-
   /// v179: site_suggestion_dismissed_at on dives. Null means the site
   /// suggestion (from photo GPS or dive-computer GPS) was never dismissed.
   Future<void> _assertSiteSuggestionDismissedAtColumn() async {
