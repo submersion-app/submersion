@@ -17,6 +17,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/ink_centered_text_style.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_site_badge.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// A dive's hero header: map backdrop, number badge, name and site, entry and
 /// exit times, rating/mode/type badges, and the depth, runtime, bottom-time
@@ -348,8 +352,32 @@ class DiveHeroHeader extends ConsumerWidget {
       ),
     );
 
+    // The photo the diver chose to stand for the dive (issue #2023), a band
+    // across the top of the card above the stats; the map stays behind them.
+    final cover = watchShownCover<Dive>(
+      ref,
+      context,
+      owner: CoverOwner.dive,
+      ownerId: dive.id,
+      storedId: dive.coverMediaId,
+      field: diveCoverField,
+    );
+    Widget withCover(Widget body) => cover == null
+        ? body
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CoverBand(
+                item: cover,
+                onTap: () => openCoverPhoto(context, cover),
+              ),
+              body,
+            ],
+          );
+
     if (!hasLocation) {
-      return Card(clipBehavior: Clip.antiAlias, child: content);
+      return Card(clipBehavior: Clip.antiAlias, child: withCover(content));
     }
 
     final LatLng mapCenter = entryLoc != null
@@ -383,15 +411,17 @@ class DiveHeroHeader extends ConsumerWidget {
     final onTap = onSiteTap;
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? mapped
-          : Semantics(
-              button: true,
-              label:
-                  '${context.l10n.diveLog_detail_viewSite} '
-                  '${dive.site?.name ?? ''}',
-              child: InkWell(onTap: onTap, child: mapped),
-            ),
+      child: withCover(
+        onTap == null
+            ? mapped
+            : Semantics(
+                button: true,
+                label:
+                    '${context.l10n.diveLog_detail_viewSite} '
+                    '${dive.site?.name ?? ''}',
+                child: InkWell(onTap: onTap, child: mapped),
+              ),
+      ),
     );
   }
 

@@ -22,6 +22,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/record_number_row.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// The header block as a card of the dive page (issue #4527). It is never
 /// absent, and it is not a section the diver can hide or move, so the Add
@@ -98,6 +100,13 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The dive's cover photo (issue #2023), held until Save.
+          CoverEditor<Dive>(
+            session: session,
+            field: diveCoverField,
+            owner: CoverOwner.dive,
+            ownerId: session.stored.id,
+          ),
           ..._identity(l10n, units),
           ..._shownElsewhere(l10n, typesById),
           ..._numbers(l10n, units),

@@ -38,6 +38,8 @@ import 'package:submersion/features/media/presentation/helpers/photo_import_help
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_load_failed.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/features/media/presentation/editing/cover_sitting.dart';
 
 /// The height the dive card packs its media rows at, smaller than the
 /// library's so the card sits within a details page (issue #4739).
@@ -111,6 +113,34 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
   /// Whether this card can link, unlink or relink media here and now: only
   /// the open card can, holding what it changes until Save.
   bool get _canWrite => _canAttach && widget.editing != null;
+
+  /// In the open card, the one checked photo becomes the dive's cover, or
+  /// stops being it (issue #2023); held until Save. Null for anything but
+  /// one photo checked.
+  BulkAction? _coverAction(List<MediaItem> media) {
+    final editing = widget.editing;
+    if (editing == null) return null;
+    final checked = _selection.value.checkedIds;
+    if (checked.length != 1) return null;
+    final id = checked.single;
+    final isPhoto = media.any(
+      (m) => m.id == id && m.mediaType == MediaType.photo,
+    );
+    if (!isPhoto) return null;
+    final isCover = editing.valueOf(diveCoverField) == id;
+    return BulkAction(
+      id: 'setCover',
+      icon: isCover ? Icons.star : Icons.star_outline,
+      label: isCover
+          ? context.l10n.media_cover_remove
+          : context.l10n.media_cover_useAsCover,
+      maxCount: 1,
+      onInvoke: () async {
+        editing.set(diveCoverField, isCover ? null : id);
+        return BulkActionOutcome.completed;
+      },
+    );
+  }
 
   /// Owns the bulk-selection state machine for this section.
   ///
@@ -327,7 +357,8 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
     if (confirmed != true || editing == null) {
       return BulkActionOutcome.cancelled;
     }
-    unlinkMediaInSitting(editing, selectedIds.toSet());
+    // A cover among them is cleared with them (issue #2023).
+    unlinkMediaClearingCover(editing, selectedIds.toSet(), diveCoverField);
     return BulkActionOutcome.completed;
   }
 
@@ -505,6 +536,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                         ),
                     onInvoke: () => _unlinkSelected(context, selectionMedia),
                   ),
+                  ?_coverAction(selectionMedia),
                 ],
               )
             else
