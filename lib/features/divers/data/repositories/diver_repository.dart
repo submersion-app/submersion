@@ -45,6 +45,8 @@ import 'package:submersion/features/documents/domain/document_ids.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_center_links.dart';
 import 'package:submersion/features/trips/data/repositories/side_trip_links.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart'
+    show clearDyingTripLinks;
 import 'package:submersion/core/constants/enums.dart';
 
 /// Result returned by [DiverRepository.deleteDiverWithReassignment].
@@ -502,6 +504,10 @@ class DiverRepository {
           'SELECT id FROM equipment WHERE diver_id = ?',
           [id],
         )).toSet(),
+        // The photos on the diver's trips themselves (issue #1746).
+        tripIds: (await _idsOf('SELECT id FROM trips WHERE diver_id = ?', [
+          id,
+        ])).toSet(),
         diveCenterIds: (await _idsOf(
           'SELECT id FROM dive_centers WHERE diver_id = ?',
           [id],
@@ -917,6 +923,12 @@ class DiverRepository {
           await _idsOf('SELECT id FROM trips WHERE diver_id = ?', [id]),
           now: DateTime.now().millisecondsSinceEpoch,
         );
+        // An upgraded database has no foreign key on media.trip_id, so the
+        // deletes below would leave the photos on the profile's trips naming
+        // them; cleared here as SET NULL would (issue #1746). After the side
+        // trips above handed their photos to surviving parents; the
+        // survivors are stamped after the commit with the rest.
+        await clearDyingTripLinks(_db, mediaPlan.parents.tripIds);
         await clearDiveLinksToDiverRows(
           _db,
           _syncRepository,

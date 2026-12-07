@@ -10,6 +10,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_file_handle_factory.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/extracted_file.dart';
@@ -386,6 +387,12 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
         for (final file in state.files) {
           created.add(await _persistOne(file, unplaced: true));
         }
+      // Photos on a trip itself (issue #1746): owned outright, like a
+      // site's.
+      case TripAttachTarget(:final tripId):
+        for (final file in state.files) {
+          created.add(await _persistOne(file, tripId: tripId));
+        }
       case DiveAttachTarget(:final diveId):
         for (final entry in state.match.matched.entries) {
           for (final file in entry.value) {
@@ -412,6 +419,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
                 created.add(await _persistOne(file, unplaced: true));
               case DiveAttachTarget() ||
                   EquipmentAttachTarget() ||
+                  TripAttachTarget() ||
                   DiveCenterAttachTarget() ||
                   null:
                 break;
@@ -456,6 +464,18 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     final rows = <MediaItem>[
       for (final file in state.files)
         await _itemFor(file, id: const Uuid().v4(), siteId: siteId),
+    ];
+    clear();
+    return rows;
+  }
+
+  /// The rows [commit] would write for trip [tripId] itself (issue #1746):
+  /// every staged file, each under a fresh id, built and not written, for
+  /// the trip's sitting that holds them until Save. Clears the staged files.
+  Future<List<MediaItem>> heldTripRows(String tripId) async {
+    final rows = <MediaItem>[
+      for (final file in state.files)
+        await _itemFor(file, id: const Uuid().v4(), tripId: tripId),
     ];
     clear();
     return rows;
@@ -518,6 +538,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     String? siteId,
     String? equipmentId,
     String? observationId,
+    String? tripId,
     String? diveCenterId,
     bool unplaced = false,
   }) async {
@@ -530,26 +551,34 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
             diveId,
             siteId,
             equipmentId,
+            tripId,
             diveCenterId,
           ].where((id) => id != null).length ==
           (unplaced ? 0 : 1),
       'a Files-tab row belongs to exactly one owner, or none when kept with '
       'no place, got diveId=$diveId siteId=$siteId equipmentId=$equipmentId '
-      'diveCenterId=$diveCenterId unplaced=$unplaced',
+      'tripId=$tripId diveCenterId=$diveCenterId unplaced=$unplaced',
     );
+    // A pick the photo library holds is linked to its asset, as the Gallery
+    // tab links it (issue #5400): on Android the picked path is
+    // file_picker's cache copy, which the OS may clear.
+    final assetId = file.galleryAssetId;
     // [ExtractedFile.file] is a dart:io File, so its path is always a
     // filesystem path; the factory decides per platform whether that path
     // is kept as-is or backed by a security-scoped bookmark.
-    final handle = await _handles.create(file.file.path);
+    final handle = assetId != null
+        ? const LocalFileHandle()
+        : await _handles.create(file.file.path);
 
     final now = DateTime.now();
-    return MediaItem(
+    final item = MediaItem(
       // Empty id triggers UUID generation in MediaRepository.createMedia.
       id: id,
       diveId: diveId,
       siteId: siteId,
       equipmentId: equipmentId,
       observationId: observationId,
+      tripId: tripId,
       diveCenterId: diveCenterId,
       retainInLibrary: unplaced,
       mediaType: file.metadata.mimeType.startsWith('video/')
@@ -579,6 +608,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
       createdAt: now,
       updatedAt: now,
     );
+    return assetId == null ? item : asGalleryRow(item, assetId);
   }
 
   /// Writes one row. Exactly one of [diveId] / [siteId] / [equipmentId] is
@@ -589,6 +619,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     String? siteId,
     String? equipmentId,
     String? observationId,
+    String? tripId,
     String? diveCenterId,
     bool unplaced = false,
   }) async {
@@ -598,6 +629,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
       siteId: siteId,
       equipmentId: equipmentId,
       observationId: observationId,
+      tripId: tripId,
       diveCenterId: diveCenterId,
       unplaced: unplaced,
     );

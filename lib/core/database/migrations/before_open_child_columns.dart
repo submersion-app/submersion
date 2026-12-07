@@ -87,6 +87,12 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v382: dives.hand_set_fields (issue #4909), for the same reason.
     await _assertDiveHandSetFieldsColumn();
 
+    // v418: dive_tanks.hand_set_fields (issue #5057), for the same reason.
+    await _assertTankHandSetFieldsColumn();
+    // v421: media.trip_id (issue #1746). Every media read selects the whole
+    // row, for the same reason as the tank columns.
+    await _assertMediaTripIdColumn();
+
     // v384: trip_checklist_items.equipment_id (issue #4934).
     await _assertTripChecklistEquipmentColumn();
 
@@ -136,6 +142,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v388: a dive site's address, contact details and opening hours
     // (issue #5073). Every site read selects the whole row.
     await _assertSiteContactHoursColumns();
+
+    // v422: dive_sites.dive_type_ids, a site's own dive types (issue
+    // #2026). Every site read selects the whole row.
+    await _assertSiteDiveTypeIdsColumn();
 
     // v372: buddies.country and buddies.country_code (issue #4457). Every
     // buddy read selects the whole row.

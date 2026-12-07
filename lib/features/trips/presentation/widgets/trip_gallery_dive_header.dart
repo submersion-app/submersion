@@ -81,7 +81,6 @@ class TripGalleryDiveHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final siteName = dive.site?.name ?? l10n.trips_detail_dives_unknownSite;
@@ -93,13 +92,42 @@ class TripGalleryDiveHeader extends ConsumerWidget {
       l10n.trips_gallery_diveSection_photoCount(photoCount),
     );
 
+    return TripGalleryHeaderLayout(
+      title: title,
+      subtitle: subtitle,
+      expanded: expanded,
+      onToggle: onToggle,
+    );
+  }
+}
+
+/// The layout every trip gallery header shares (a dive's, and a day's of the
+/// trip's own photos, issue #1746): a one-line title and subtitle and a
+/// chevron, at [TripGalleryDiveHeader.extentOf]'s height.
+class TripGalleryHeaderLayout extends StatelessWidget {
+  const TripGalleryHeaderLayout({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Semantics(
       button: true,
       expanded: expanded,
       child: InkWell(
         onTap: onToggle,
         child: Padding(
-          padding: _padding,
+          padding: TripGalleryDiveHeader._padding,
           child: Row(
             children: [
               Expanded(
@@ -111,16 +139,20 @@ class TripGalleryDiveHeader extends ConsumerWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _titleStyle(theme),
-                      strutStyle: _strut(_titleStyle(theme)),
+                      style: TripGalleryDiveHeader._titleStyle(theme),
+                      strutStyle: TripGalleryDiveHeader._strut(
+                        TripGalleryDiveHeader._titleStyle(theme),
+                      ),
                     ),
-                    const SizedBox(height: _lineGap),
+                    const SizedBox(height: TripGalleryDiveHeader._lineGap),
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _subtitleStyle(theme),
-                      strutStyle: _strut(_subtitleStyle(theme)),
+                      style: TripGalleryDiveHeader._subtitleStyle(theme),
+                      strutStyle: TripGalleryDiveHeader._strut(
+                        TripGalleryDiveHeader._subtitleStyle(theme),
+                      ),
                     ),
                   ],
                 ),

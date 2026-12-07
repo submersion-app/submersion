@@ -11,6 +11,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/primary_source_promotion.dart';
 import 'package:submersion/features/dive_log/data/services/source_row_ownership.dart';
@@ -355,6 +356,11 @@ class DiveSplitService {
         }
         await ownership.stopSharingTank(_db, _sync, tank: tank, now: now);
       }
+      // The copies brought every hand-set mark; only those whose value a
+      // copy kept stay the diver's (issue #5057).
+      await carryCylinderHandSetMarks(_db, {
+        for (final tank in allTanks) ?tankIdMap[tank.id]: [tank],
+      }, issueRowClock: _sync.issueRowClock);
 
       // 5. Profile series. A primary source with a computer takes its whole
       // family: its computer's series AND the null-computer series (the

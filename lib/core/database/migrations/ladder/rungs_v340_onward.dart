@@ -535,5 +535,44 @@ extension RungsFromV340 on AppDatabase {
     // main holds 416.
     if (from < 417) await _assertMediaDiveCenterIdColumn();
     if (from < 417) await reportProgress();
+
+    // v418: dive_tanks.hand_set_fields (issue #5057), the cylinder values
+    // the diver set by hand, so a re-parse keeps them. Nullable, no
+    // backfill, re-asserted in beforeOpen; the floor does not move.
+    if (from < 418) await _assertTankHandSetFieldsColumn();
+    if (from < 418) await reportProgress();
+
+    // v419 (issue #5325): a source whose duration still holds the bottom
+    // time an importer stored before #2448 gets the runtime its own entry
+    // and exit say it recorded. The lone-download repair runs again after
+    // it, for a dive the short duration made look combined. Data only, so
+    // the floor does not move; the column is left out of
+    // changeLogRewrittenColumns (see repairSourceBottomTimeDurations), and
+    // both repairs run again after each inbound sync apply. Numbered 419:
+    // open work (#5403, #5417) claims 418.
+    if (from < 419) await repairSourceBottomTimeDurations(this);
+    if (from < 419) await repairLoneDownloadSources(this);
+    if (from < 419) await reportProgress();
+
+    // v420 (issue #5418): diver_settings.dive_type_order, each diver's own
+    // order of dive types. Nullable column, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 420) await _assertDiveTypeOrderColumn();
+    if (from < 420) await reportProgress();
+
+    // v421 (issue #1746): media.trip_id, a photo's home on a trip. Nullable,
+    // no backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 421: main holds 418 to 420.
+    if (from < 421) await _assertMediaTripIdColumn();
+    if (from < 421) await reportProgress();
+
+    // v422 (issue #2026): site_type_dive_types, the diver's edits to which
+    // dive types a site type adds, and dive_sites.dive_type_ids, a site's
+    // own list. A new synced table and a nullable column, no backfill, so
+    // the floor does not move. Both re-asserted in beforeOpen. Numbered
+    // 422: main holds 421.
+    if (from < 422) await _assertSiteTypeDiveTypesTable();
+    if (from < 422) await _assertSiteDiveTypeIdsColumn();
+    if (from < 422) await reportProgress();
   }
 }

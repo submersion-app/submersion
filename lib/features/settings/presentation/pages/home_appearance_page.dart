@@ -123,6 +123,7 @@ class HomeAppearancePage extends ConsumerWidget {
       HomeChipType.dataQuality => l10n.settings_homeChips_dataQuality,
       HomeChipType.flightWindow => l10n.settings_homeChips_flightWindow,
       HomeChipType.documents => l10n.settings_homeChips_documents,
+      HomeChipType.medical => l10n.settings_homeChips_medical,
     };
 
     final tilesShown = KeyNumbersPanel.enabledTiles(hiddenTiles).length;

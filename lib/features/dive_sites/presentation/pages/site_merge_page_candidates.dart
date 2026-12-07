@@ -45,6 +45,10 @@ mixin _SiteMergeCandidates on _SiteMergeFields {
   final Map<String, KnownCountryCode> _mergeCountryCodes = {};
   List<_MergeFieldCandidate<SiteDifficulty?>> _difficultyCandidates = [];
   List<_MergeFieldCandidate<OpeningHours?>> _openingHoursCandidates = [];
+
+  /// The first own dive type list among the merged sites (issue #2026),
+  /// for a survivor that has none.
+  List<String>? _otherDiveTypeIds;
   List<_MergeFieldCandidate<WaterType?>> _waterTypeCandidates = [];
   List<_MergeFieldCandidate<List<EntryMethod>>> _entryMethodCandidates = [];
   List<_MergeFieldCandidate<List<EntryMethod>>> _exitMethodCandidates = [];
@@ -160,6 +164,10 @@ mixin _SiteMergeCandidates on _SiteMergeFields {
       equals: (a, b) => a == b,
     );
     _waterType = _pick('waterType', _waterTypeCandidates, (v) => v != null);
+
+    _otherDiveTypeIds = data.sites
+        .map((site) => site.diveTypeIds)
+        .firstWhere((ids) => ids != null, orElse: () => null);
 
     _openingHoursCandidates = _buildDistinctCandidates<OpeningHours?>(
       data.sites,

@@ -6,6 +6,8 @@ import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/database/change_log/change_log_rewrites.dart';
 import 'package:submersion/core/database/change_log/change_log_trigger_sql.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/lone_download_source_repair.dart';
+import 'package:submersion/core/database/source_duration_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -189,16 +191,20 @@ class ChangeLogRevertService {
         releasing: ChangeLogRecordPlanner.releasedLinks(edits),
       ),
     );
+    final profiles = await planner.pairProfileActivations(
+      edits,
+      paired.removals,
+    );
     final held = await _holdWithRestores(
       paired.restores,
-      edits,
+      profiles.edits,
       dependencies: dependencies,
       restoring: restoring,
     );
     return blockSharedDocumentItems(_db, [
       ...held.restores,
       ...held.edits,
-      ...paired.removals,
+      ...profiles.removals,
     ]);
   }
 
@@ -447,6 +453,7 @@ class ChangeLogRevertService {
             for (final item in applying)
               if (item.removesRecord) item.event,
           ], dependencies);
+          await _repairRestoredSources(applying);
         });
         await _evictTrackGeometryOf(applying);
         await _documents.afterRevert(applying, removedDocuments);
@@ -553,6 +560,23 @@ class ChangeLogRevertService {
       recordId: parentId,
       localUpdatedAt: now,
     );
+  }
+
+  /// A source logged before v419 can hold a bottom time as its duration, and
+  /// `duration` is not a rewritten column (issue #5325), so a source put back
+  /// gets the same repairs the rung gave it: its duration first, then the
+  /// lone-download check that reads it.
+  Future<void> _repairRestoredSources(List<ChangeLogRevertItem> applied) async {
+    final diveIds = {
+      for (final item in applied)
+        if (!item.removesRecord &&
+            item.event.table == 'dive_data_sources' &&
+            item.event.root.table == 'dives')
+          item.event.root.id,
+    };
+    if (diveIds.isEmpty) return;
+    await repairSourceBottomTimeDurations(_db, diveIds: diveIds);
+    await repairLoneDownloadSources(_db, diveIds: diveIds);
   }
 
   /// What the delete queued may already have taken the media's blobs, so

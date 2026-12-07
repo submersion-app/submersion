@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/existing_row_ids.dart';
@@ -175,6 +176,8 @@ class MediaGearRepository {
           'LEFT JOIN dives d ON d.id = m.dive_id '
           'WHERE l.equipment_id = ?1 AND $linkableSql '
           'AND (?2 IS NULL OR m.dive_id IS NULL OR d.diver_id = ?2) '
+          // A photo on a trip itself shows where its trip does (#1746).
+          'AND (?2 IS NULL OR ${VisibilityFilter.tripMediaVisibleSql('m', '?2')}) '
           // The gear's own visibility: owned, or shared with the viewer.
           'AND (?2 IS NULL OR e.diver_id = ?2 OR e.id IN '
           '(SELECT equipment_id FROM equipment_shares WHERE diver_id = ?2)) '

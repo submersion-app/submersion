@@ -46,6 +46,20 @@ String _foldFullWidth(String text) => String.fromCharCodes(
   ),
 );
 
+/// Whether [text] contains a decimal separator: the active locale's own (such
+/// as U+066B under ar_EG), or a '.' or ',' in either width, which
+/// [smartParseUserDecimal] may read as one.
+///
+/// Tells a typed "23.0" from a typed "23" where both parse to the same value,
+/// for a field that treats a whole number differently from a decimal one.
+bool typedDecimalSeparator(String text) {
+  final folded = _foldFullWidth(text);
+  final decimalSep = localeNumberFormat().symbols.DECIMAL_SEP;
+  return folded.contains('.') ||
+      folded.contains(',') ||
+      folded.contains(decimalSep);
+}
+
 /// The number [text] represents in the active locale, or null when [text] is
 /// blank or cannot be read as a finite number.
 ///

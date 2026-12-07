@@ -25,6 +25,7 @@ import 'package:submersion/features/media/data/parsers/manifest_parse_result.dar
 import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
+import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_rekey.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
@@ -67,7 +68,13 @@ class SubscriptionPoller {
     required this.pipeline,
     required this.diveLinkMatcher,
     this.activeDiverId,
+    this.mergeDuplicates,
   });
+
+  /// Merges rows earlier polls duplicated (issue #5404): a missing row and
+  /// the one active row of the same Synology item. How many it merged.
+  /// Null merges nothing.
+  final Future<int> Function(List<ManifestDuplicate> pairs)? mergeDuplicates;
 
   final ManifestSubscriptionRepository subscriptions;
   final MediaRepository mediaRepo;
@@ -354,6 +361,8 @@ class SubscriptionPoller {
       }
     }
 
+    await _mergeDuplicates(sub.id);
+
     // Fresh entries are resolved first and inserted only against a
     // confident dive match: nobody is here to pick a dive, and a row with
     // no dive has no place in the library. Anything skipped is still absent
@@ -382,6 +391,31 @@ class SubscriptionPoller {
         'Polled ${sub.id} at ${now.toIso8601String()}: '
         '${ids.length} new entries inserted, ${decided.skipped} skipped '
         '(no confident dive)',
+      );
+    }
+  }
+
+  /// Merges the subscription's rows an earlier poll duplicated, read after
+  /// this poll's re-keys and missing marks. A merge that fails costs only
+  /// the merge: the poll goes on, and the next one tries again.
+  Future<void> _mergeDuplicates(String subscriptionId) async {
+    final merge = mergeDuplicates;
+    if (merge == null) return;
+    try {
+      final pairs = findManifestDuplicates(
+        await mediaRepo.getAllBySubscription(subscriptionId),
+      );
+      if (pairs.isEmpty) return;
+      final merged = await merge(pairs);
+      _log.info(
+        'Polled $subscriptionId: merged $merged of ${pairs.length} '
+        'duplicated rows',
+      );
+    } on Object catch (e, stack) {
+      _log.warning(
+        'Could not merge duplicated rows of $subscriptionId',
+        error: e,
+        stackTrace: stack,
       );
     }
   }

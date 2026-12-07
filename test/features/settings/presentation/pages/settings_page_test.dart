@@ -964,6 +964,14 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(clearEquipmentDetailSections: true);
 
   @override
+  Future<void> setDiveTypeOrder(List<String> ids) async =>
+      state = state.copyWith(diveTypeOrder: ids);
+
+  @override
+  Future<void> resetDiveTypeOrder() async =>
+      state = state.copyWith(clearDiveTypeOrder: true);
+
+  @override
   Future<void> setSiteDetailLayout(DiveDetailLayout layout) async =>
       state = state.copyWith(siteDetailLayout: layout);
 

@@ -31,6 +31,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_classifica
 import 'package:submersion/features/dive_sites/data/repositories/site_links.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_sea_search.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_classification.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
@@ -237,6 +238,7 @@ class SiteRepository {
                 altitude: Value(site.altitude),
                 entryMethod: Value(encodeEntryMethods(site.entryMethods)),
                 exitMethod: Value(encodeEntryMethods(site.exitMethods)),
+                diveTypeIds: Value(encodeSiteDiveTypeIds(site.diveTypeIds)),
                 isShared: Value(site.isShared),
                 sharedLibraryId: Value(site.sharedLibraryId),
                 catalogueId: Value(site.catalogueId),
@@ -417,6 +419,7 @@ class SiteRepository {
         altitude: Value(site.altitude),
         entryMethod: Value(encodeEntryMethods(site.entryMethods)),
         exitMethod: Value(encodeEntryMethods(site.exitMethods)),
+        diveTypeIds: Value(encodeSiteDiveTypeIds(site.diveTypeIds)),
         isShared: Value(site.isShared),
         // catalogueId and catalogueAnswers are deliberately not written
         // here, like sharedLibraryId: the site edit page saves an entity
@@ -1416,6 +1419,7 @@ class SiteRepository {
                   altitude: Value(site.altitude),
                   entryMethod: Value(encodeEntryMethods(site.entryMethods)),
                   exitMethod: Value(encodeEntryMethods(site.exitMethods)),
+                  diveTypeIds: Value(encodeSiteDiveTypeIds(site.diveTypeIds)),
                   isShared: Value(site.isShared),
                   catalogueId: Value(site.catalogueId),
                   catalogueAnswers: Value(
@@ -1882,6 +1886,7 @@ class SiteRepository {
         altitude: Value(site.altitude),
         entryMethod: Value(encodeEntryMethods(site.entryMethods)),
         exitMethod: Value(encodeEntryMethods(site.exitMethods)),
+        diveTypeIds: Value(encodeSiteDiveTypeIds(site.diveTypeIds)),
         isShared: Value(site.isShared),
         sharedLibraryId: Value(site.sharedLibraryId),
         catalogueId: Value(site.catalogueId),

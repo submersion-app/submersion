@@ -83,6 +83,9 @@ void main() {
     expect(plan.dives.map((d) => d.diveId), ['d1', 'd2', 'd3']);
     // A signature is neither: it is not looked at.
     expect(plan.dives.first.items, 2);
+    // Its videos, run after the photos of every dive (issue #5406).
+    expect(plan.dives.map((d) => d.videos), [1, 0, 0]);
+    expect(plan.recheckDives.map((d) => d.videos), [1, 0, 0]);
     expect(plan.toLookAt, 5);
     expect(plan.items, 5);
     expect(plan.divesAsked, 4);

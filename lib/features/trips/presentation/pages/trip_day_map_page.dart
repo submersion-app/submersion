@@ -91,6 +91,7 @@ class _TripDayMapPageState extends ConsumerState<TripDayMapPage> {
                           watchDiveTypeShortLabelResolver(ref, l10n),
                       diveTypeListVisibilityPredicate:
                           watchDiveTypeListVisibilityPredicate(ref),
+                      diveTypeIdOrder: watchDiveTypeIdOrder(ref),
                       fullDive: docked,
                       diveNumber: docked.diveNumber ?? dockedIndex + 1,
                       isHighlighted: true,

@@ -52,6 +52,7 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -168,6 +169,10 @@ class UddfExportBuilders {
           builder,
           siteTypeIds: siteTypeIds,
           tagIds: tagIds,
+        );
+        UddfSiteClassificationWriters.writeSiteDiveTypes(
+          builder,
+          site.diveTypeIds,
         );
         UddfSiteFeatureWriters.writeSiteFeatures(builder, siteFeatures);
       },
@@ -438,7 +443,7 @@ class UddfExportBuilders {
         }
 
         // Tank data (complete tank information)
-        writeTankData(builder, dive);
+        writeTankData(builder, dive, includeHandSetFields: true);
 
         // Rebreather configuration (CCR/SCR data)
         UddfRebreatherWriters.writeConfiguration(builder, dive);
@@ -772,6 +777,7 @@ class UddfExportBuilders {
     List<Tag>? tags,
     List<DiveTypeEntity>? customDiveTypes,
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     List<DiveRole>? customDiveRoles,
     List<DiveComputer>? diveComputers,
     List<EquipmentSet>? equipmentSets,
@@ -856,6 +862,7 @@ class UddfExportBuilders {
         (tags?.isNotEmpty ?? false) ||
         (customDiveTypes?.isNotEmpty ?? false) ||
         (customSiteTypes?.any((t) => !t.isBuiltIn) ?? false) ||
+        (siteTypeDiveTypeLinks?.isNotEmpty ?? false) ||
         (customDiveRoles?.isNotEmpty ?? false) ||
         (diveComputers?.isNotEmpty ?? false) ||
         (equipmentSets?.isNotEmpty ?? false) ||
@@ -1314,6 +1321,12 @@ class UddfExportBuilders {
             UddfSiteClassificationWriters.writeCustomSiteTypeDefinitions(
               builder,
               customSiteTypes ?? const [],
+            );
+
+            // The diver's site type to dive type mapping (issue #2026).
+            UddfSiteClassificationWriters.writeSiteTypeDiveTypeLinks(
+              builder,
+              siteTypeDiveTypeLinks ?? const [],
             );
 
             // Custom Dive Types (no UDDF equivalent - UDDF has fixed types)
@@ -2068,10 +2081,16 @@ class UddfExportBuilders {
   /// [includeIdentity] false leaves out what identifies the diver's own
   /// cylinder (its name and air-integration transmitter serial), for a
   /// dives-only share without gear; the dive data is written either way.
+  ///
+  /// [includeHandSetFields] writes the values the diver set by hand (issue
+  /// #5057), for the full backup only: they say who set the values, so a
+  /// file shared with other people leaves them out, as it leaves out the
+  /// dive's own.
   static void writeTankData(
     XmlBuilder builder,
     Dive dive, {
     bool includeIdentity = true,
+    bool includeHandSetFields = false,
   }) {
     for (final tank in dive.tanks) {
       builder.element(
@@ -2142,6 +2161,15 @@ class UddfExportBuilders {
           );
           if (includeIdentity && transmitterSerial != null) {
             builder.element('transmitterserial', nest: transmitterSerial);
+          }
+          // The values the diver set by hand (app-specific, issue #5057):
+          // without them a restored dive's next re-parse or resync would
+          // overwrite those values.
+          final handSetFields = tank.handSetFields;
+          if (includeHandSetFields &&
+              handSetFields != null &&
+              handSetFields.isNotEmpty) {
+            builder.element('handsetfields', nest: handSetFields);
           }
         },
       );

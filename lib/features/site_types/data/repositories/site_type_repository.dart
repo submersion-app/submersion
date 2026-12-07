@@ -10,6 +10,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/site_types/data/mappers/site_type_row_mapper.dart';
+import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 
 /// The site type vocabulary (issue #1765). The twin of DiveTypeRepository:
@@ -248,6 +249,8 @@ Future<void> deleteSiteTypesWithLinks(
   SyncRepository syncRepository,
   Iterable<String> typeIds,
 ) async {
+  // Their dive type mapping rows have no foreign key either (issue #2026).
+  await deleteMappingRowsFor(db, syncRepository, siteTypeIds: typeIds);
   for (final typeId in typeIds) {
     final links = await (db.select(
       db.siteSiteTypes,

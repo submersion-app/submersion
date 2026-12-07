@@ -3,16 +3,23 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/media_file_types.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/providers/files_tab_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/file_review_pane.dart';
 import 'package:submersion/features/media/presentation/helpers/files_tab_staging.dart';
+import 'package:submersion/features/media/presentation/helpers/picked_media_links.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/helpers/offer_site_review_after_import.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
+
+const _log = LoggerService('filesTab');
 
 /// Files tab in the photo picker.
 ///
@@ -76,6 +83,7 @@ class FilesTab extends ConsumerWidget {
   String? get _assignableDiveId => switch (target) {
     DiveAttachTarget(:final diveId) => diveId,
     SiteAttachTarget() ||
+    TripAttachTarget() ||
     EquipmentAttachTarget() ||
     DiveCenterAttachTarget() ||
     UnplacedAttachTarget() ||
@@ -93,19 +101,83 @@ class FilesTab extends ConsumerWidget {
       return;
     }
     final container = ProviderScope.containerOf(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     // FileType.media admits both images and videos at the OS picker layer.
     // Their capture time is recovered by ExifExtractor (JPEG EXIF or the
-    // MP4/MOV mvhd) so both match dives; see class doc.
-    final result = await FilePicker.pickFiles(type: FileType.media);
+    // MP4/MOV mvhd) so both match dives; see class doc. The Android options
+    // report where each pick came from, so a photo the library holds is
+    // linked there rather than to the cache copy file_picker makes, which
+    // the OS may clear (issue #5400).
+    final result = await FilePicker.pickFiles(
+      type: FileType.media,
+      androidOptions: pickedMediaAndroidOptions,
+    );
     if (result.isEmpty) return;
+    // Looking each pick up in the library takes platform calls: the tab
+    // shows progress from here, not only once the metadata reads start. The
+    // notifier is shared and outlives this page, so the progress is cleared
+    // on every way out that does not reach staging, while this page is
+    // still up: once it is gone a newer picker session may be staging, and
+    // opening one clears what this one left.
+    final notifier = container.read(filesTabNotifierProvider.notifier)
+      ..setExtractionProgress(done: 0, total: result.length);
+    void clearProgress() => notifier.setExtractionProgress(done: 0, total: 0);
 
-    final paths = [for (final pf in result) ?pf.path];
+    final PickedGalleryLinks picks;
+    try {
+      picks = await linkPicksToGallery(
+        result,
+        link: container.read(pickedMediaGalleryLinkProvider),
+        alreadyLinkedIds: () => _galleryIdsOnDive(container),
+        // Without photo access a library pick can only keep its cache copy.
+        ensureAccess: () =>
+            ensurePhotoAccess(container.read(photoPickerServiceProvider)),
+      );
+    } catch (_) {
+      if (context.mounted) clearProgress();
+      rethrow;
+    }
+    if (!context.mounted) return;
+    if (picks.paths.isEmpty) clearProgress();
+    if (picks.alreadyLinked > 0) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.media_import_allAlreadyLinked(picks.alreadyLinked),
+          ),
+        ),
+      );
+    }
+    if (picks.paths.isEmpty) return;
     await stageFilesForReview(
       container,
-      paths,
+      picks.paths,
       target: target,
       isActive: () => context.mounted,
+      galleryAssetIds: picks.assetIds,
     );
+  }
+
+  /// The library assets the dive this session is on already links, as
+  /// this device knows them: what the Gallery tab leaves out, the Files tab
+  /// leaves out too. Empty with no dive, or when they cannot be read, which
+  /// only lets a duplicate through.
+  Future<Set<String>> _galleryIdsOnDive(ProviderContainer container) async {
+    final diveId = _assignableDiveId;
+    if (diveId == null) return const {};
+    try {
+      return await container
+          .read(linkedGalleryAssetsProvider)
+          .idsOnThisDevice(
+            await container
+                .read(mediaRepositoryProvider)
+                .getGalleryLinksForDive(diveId),
+          );
+    } on Object catch (error) {
+      _log.warning('Could not read the dive\'s linked photos', error: error);
+      return const {};
+    }
   }
 
   Future<void> _pickFolder(BuildContext context) async {
@@ -308,6 +380,17 @@ class FilesTab extends ConsumerWidget {
     final site = target;
     if (hold != null && site is SiteAttachTarget) {
       final rows = await notifier.heldSiteRows(site.siteId);
+      hold([
+        for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
+      ]);
+      navigator.pop();
+      return;
+    }
+    // Opened from a trip's sitting (issue #1746): every file is the trip's
+    // own, held until Save.
+    final trip = target;
+    if (hold != null && trip is TripAttachTarget) {
+      final rows = await notifier.heldTripRows(trip.tripId);
       hold([
         for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
       ]);

@@ -36,6 +36,12 @@ class DivePlan extends Equatable {
   final String name;
   final String notes;
   final String? siteId;
+
+  /// The diver who first saved the plan, or null for one saved before plans
+  /// had an owner (issue #4074). The saved plans list shows a diver their
+  /// own plans and the unowned ones. A later save keeps the stored owner,
+  /// whatever this holds; see `DivePlanRepository.savePlan`.
+  final String? diverId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -293,6 +299,7 @@ class DivePlan extends Equatable {
     required this.name,
     this.notes = '',
     this.siteId,
+    this.diverId,
     required this.createdAt,
     required this.updatedAt,
     this.mode = PlanMode.oc,
@@ -415,6 +422,8 @@ class DivePlan extends Equatable {
     String? notes,
     String? siteId,
     bool clearSiteId = false,
+    String? diverId,
+    bool clearDiverId = false,
     DateTime? createdAt,
     DateTime? updatedAt,
     PlanMode? mode,
@@ -533,6 +542,7 @@ class DivePlan extends Equatable {
       name: name ?? this.name,
       notes: notes ?? this.notes,
       siteId: clearSiteId ? null : (siteId ?? this.siteId),
+      diverId: clearDiverId ? null : (diverId ?? this.diverId),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       mode: mode ?? this.mode,
@@ -668,6 +678,7 @@ class DivePlan extends Equatable {
     name,
     notes,
     siteId,
+    diverId,
     createdAt,
     updatedAt,
     mode,

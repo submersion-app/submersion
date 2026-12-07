@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart';
+
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
@@ -203,4 +205,112 @@ Map<int, DiveTank> pairUnorderedTanks({
               1)
         i: row,
   };
+}
+
+/// How [pairResyncTanks] paired the file's cylinders with the stored ones:
+/// [matched] holds, by file index, the stored row each file cylinder names.
+/// [serials] and [starts] are what told them apart, by file index.
+class ResyncTankPairing {
+  const ResyncTankPairing({
+    required this.matched,
+    required this.storedLeftUnplaced,
+    required this.serials,
+    required this.starts,
+    required Map<String, int> cylinderNumbers,
+  }) : _cylinderNumbers = cylinderNumbers;
+
+  final List<DiveTank?> matched;
+
+  /// Whether a stored cylinder is left that no file cylinder took: a file
+  /// cylinder that names none then adds nothing.
+  final bool storedLeftUnplaced;
+
+  final List<String?> serials;
+  final List<List<double?>> starts;
+
+  final Map<String, int> _cylinderNumbers;
+
+  /// [row]'s number as the dive page shows it, from 1: its place among the
+  /// dive's stored cylinders, never its `tank_order`, which a parser that
+  /// gives no order leaves at 0 for every cylinder.
+  int cylinderNumberOf(DiveTank row) =>
+      _cylinderNumbers[row.id] ?? row.tankOrder + 1;
+}
+
+/// Pairs the file's cylinders, [tanksData], with [diveId]'s stored ones, as
+/// a resync writes them: an explicit `order` claims the row with that
+/// `tank_order` first, unless the row's serial or start pressure says it is
+/// another cylinder, and whatever is left is paired by what tells the
+/// cylinders apart, never by position alone (see [pairUnorderedTanks],
+/// issue #4665). Writes nothing.
+Future<ResyncTankPairing> pairResyncTanks(
+  AppDatabase db, {
+  required String diveId,
+  required List<Map<String, dynamic>> tanksData,
+  required Map<String, dynamic> rawDiveData,
+}) async {
+  // tank_order ties are real: a parser that emits no `order` had every one
+  // of its tanks written at 0, so insertion order is the only thing left to
+  // tell them apart, and it is the order the import wrote them in.
+  final existing =
+      await (db.select(db.diveTanks)
+            ..where((t) => t.diveId.equals(diveId))
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.tankOrder),
+              (t) => OrderingTerm.asc(db.diveTanks.rowId),
+            ]))
+          .get();
+
+  final serials = [
+    for (final t in tanksData)
+      normalizeTransmitterSerial(t['transmitterSerial'] as String?),
+  ];
+  final starts = storedStartCandidates(
+    rawDiveData: rawDiveData,
+    tanksData: tanksData,
+  );
+
+  final matched = List<DiveTank?>.filled(tanksData.length, null);
+  final claimed = <String>{};
+
+  for (var i = 0; i < tanksData.length; i++) {
+    final order = tanksData[i]['order'];
+    if (order is! int) continue;
+    for (final row in existing) {
+      if (row.tankOrder != order || claimed.contains(row.id)) continue;
+      // Subsurface and MacDive number tanks by file position, and the
+      // editor renumbers cylinders when one is removed: an order is taken
+      // only where nothing says the row is another cylinder (#4665).
+      if (contradictsStoredCylinder(row, serials[i], starts[i])) break;
+      matched[i] = row;
+      claimed.add(row.id);
+      break;
+    }
+  }
+
+  final unclaimed = [
+    for (final row in existing)
+      if (!claimed.contains(row.id)) row,
+  ];
+  final placed = pairUnorderedTanks(
+    fileIndexes: [
+      for (var i = 0; i < tanksData.length; i++)
+        if (matched[i] == null) i,
+    ],
+    rows: unclaimed,
+    serials: serials,
+    starts: starts,
+  );
+  for (final MapEntry(key: i, value: row) in placed.entries) {
+    matched[i] = row;
+  }
+  return ResyncTankPairing(
+    matched: matched,
+    storedLeftUnplaced: unclaimed.length > placed.length,
+    serials: serials,
+    starts: starts,
+    cylinderNumbers: {
+      for (var i = 0; i < existing.length; i++) existing[i].id: i + 1,
+    },
+  );
 }

@@ -35,7 +35,7 @@ class TripPhotoViewerPage extends ConsumerWidget {
         mediaList: mediaList,
         initialMediaId: initialMediaId,
         showGoToDive: true,
-        unlinkScope: ViewerUnlinkScope.dive,
+        unlinkScope: ViewerUnlinkScope.trip,
       ),
       loading: () => const Scaffold(
         backgroundColor: Colors.black,

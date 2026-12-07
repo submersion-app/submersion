@@ -332,6 +332,7 @@ class _DiveRows extends ConsumerWidget {
     final label = watchDiveTypeLabelResolver(ref, context.l10n);
     final shortLabel = watchDiveTypeShortLabelResolver(ref, context.l10n);
     final listed = watchDiveTypeListVisibilityPredicate(ref);
+    final typeOrder = watchDiveTypeIdOrder(ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -345,6 +346,7 @@ class _DiveRows extends ConsumerWidget {
             diveTypeLabelResolver: label,
             diveTypeShortLabelResolver: shortLabel,
             diveTypeListVisibilityPredicate: listed,
+            diveTypeIdOrder: typeOrder,
             colorValue: getCardColorValue(dive, attribute),
             minValueInList: minValue,
             maxValueInList: maxValue,

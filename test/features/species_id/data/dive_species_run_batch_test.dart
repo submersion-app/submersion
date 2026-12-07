@@ -89,6 +89,9 @@ void main() {
     expect(s.total, 1);
     expect(s.done, 1);
     expect(s.summary.notOnDevice, 2);
+    // The video left out is told apart, for a batch taking only the
+    // photos' part of the run (issue #5406).
+    expect(s.summary.videosNotOnDevice, 1);
     expect(applied.single.items, ['p1']);
   });
 

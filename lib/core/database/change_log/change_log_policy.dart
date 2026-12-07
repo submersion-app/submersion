@@ -136,6 +136,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'site_species': ChangeLogClass.tracked,
   'site_tags': ChangeLogClass.tracked,
   'site_types': ChangeLogClass.tracked,
+  'site_type_dive_types': ChangeLogClass.tracked,
   'species': ChangeLogClass.tracked,
   'tags': ChangeLogClass.tracked,
   'tank_presets': ChangeLogClass.tracked,

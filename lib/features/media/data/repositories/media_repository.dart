@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/database/database.dart';
@@ -60,12 +61,20 @@ class MediaRepository {
   /// the depth chips, mini profile and dive computer stayed absent until the
   /// viewer was closed and reopened. Newly linked media hit that every time,
   /// since linking is precisely when the enrichment does not exist yet.
+  ///
+  /// It covers `trips`, `trip_shares` and `trip_hides` too: a photo on a trip
+  /// itself shows only where its trip does (issue #1746), so sharing or
+  /// hiding a trip changes what the site, trip, buddy and species reads
+  /// return with no media row written.
   Stream<void> watchMediaChanges() => _db
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
           _db.mediaEnrichment,
           _db.mediaSpecies,
+          _db.trips,
+          _db.tripShares,
+          _db.tripHides,
         ]),
       )
       .debounce(changeTickDebounce);
@@ -103,7 +112,15 @@ class MediaRepository {
 
   /// Get all media directly attached to a site, ordered by takenAt.
   /// Enrichment rides along for rows that are also dive-linked.
-  Future<List<domain.MediaItem>> getMediaForSite(String siteId) async {
+  Future<List<domain.MediaItem>> getMediaForSite(String siteId) =>
+      getMediaForSiteVisibleTo(siteId, diverId: null);
+
+  /// [getMediaForSite] as [diverId] sees it: a photo also on a trip itself
+  /// shows only where its trip does (issue #1746). Every row for null.
+  Future<List<domain.MediaItem>> getMediaForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async {
     try {
       final query =
           _db.select(_db.media).join([
@@ -112,7 +129,10 @@ class MediaRepository {
                 _db.mediaEnrichment.mediaId.equalsExp(_db.media.id),
               ),
             ])
-            ..where(_db.media.siteId.equals(siteId))
+            ..where(
+              _db.media.siteId.equals(siteId) &
+                  VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId),
+            )
             ..orderBy([OrderingTerm.asc(_db.media.takenAt)]);
 
       final rows = await query.get();
@@ -144,11 +164,22 @@ class MediaRepository {
   }
 
   /// Count of media directly attached to a site (badges/headers).
-  Future<int> getMediaCountForSite(String siteId) async {
+  Future<int> getMediaCountForSite(String siteId) =>
+      getMediaCountForSiteVisibleTo(siteId, diverId: null);
+
+  /// [getMediaCountForSite] as [diverId] sees it, as
+  /// [getMediaForSiteVisibleTo] reads.
+  Future<int> getMediaCountForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async {
     final count = _db.media.id.count();
     final query = _db.selectOnly(_db.media)
       ..addColumns([count])
-      ..where(_db.media.siteId.equals(siteId));
+      ..where(
+        _db.media.siteId.equals(siteId) &
+            VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId),
+      );
     final row = await query.getSingle();
     return row.read(count) ?? 0;
   }
@@ -352,6 +383,7 @@ class MediaRepository {
               equipmentId: Value(item.equipmentId),
               diveCenterId: Value(item.diveCenterId),
               observationId: Value(item.observationId),
+              tripId: Value(item.tripId),
               filePath: Value(item.filePath ?? ''),
               fileType: Value(mediaTypeToDbString(item.mediaType)),
               platformAssetId: Value(item.platformAssetId),
@@ -496,6 +528,7 @@ class MediaRepository {
             diveId: Value(item.diveId),
             siteId: Value(item.siteId),
             equipmentId: Value(item.equipmentId),
+            tripId: Value(item.tripId),
             diveCenterId: Value(item.diveCenterId),
             filePath: Value(item.filePath ?? ''),
             fileType: Value(mediaTypeToDbString(item.mediaType)),
@@ -1888,14 +1921,16 @@ class MediaRepository {
     }
   }
 
-  /// Local paths of the rows kept with no dive, site or gear (issue #5122).
+  /// Local paths of the rows kept with no dive, site, gear (issue #5122) or
+  /// trip (issue #1746).
   Future<Set<String>> getLinkedLocalPathsUnplaced() async {
     try {
       final result = await _db
           .customSelect(
             'SELECT local_path FROM media '
             'WHERE dive_id IS NULL AND site_id IS NULL '
-            'AND equipment_id IS NULL AND dive_center_id IS NULL '
+            'AND equipment_id IS NULL AND trip_id IS NULL '
+            'AND dive_center_id IS NULL '
             'AND retain_in_library = 1 '
             'AND local_path IS NOT NULL',
           )
@@ -2239,12 +2274,14 @@ class MediaRepository {
   /// sweep: it is linked to no dive and no site, so without it every gear
   /// document would be swept as unreferenced (issue #1517).
   ///
+  /// The trip arm keeps a photo on a trip itself (issue #1746).
   /// The dive center arm does the same for a center's own photos (issue
   /// #1744).
   static Expression<bool> isLinkedToLogbook($MediaTable m) =>
       m.diveId.isNotNull() |
       m.siteId.isNotNull() |
       m.equipmentId.isNotNull() |
+      m.tripId.isNotNull() |
       m.diveCenterId.isNotNull();
 
   /// Splits a dying dive's media (orphan-prevention spec 4.2): `doomed`
@@ -2279,6 +2316,7 @@ class MediaRepository {
           row.retainInLibrary ||
           row.siteId != null ||
           row.equipmentId != null ||
+          row.tripId != null ||
           row.diveCenterId != null;
       if (keep) {
         unlinkIds.add(row.id);
@@ -2365,6 +2403,7 @@ class MediaRepository {
           row.retainInLibrary ||
           row.diveId != null ||
           row.equipmentId != null ||
+          row.tripId != null ||
           row.diveCenterId != null;
       if (keep) {
         unlinkIds.add(row.id);
@@ -2424,6 +2463,7 @@ class MediaRepository {
           row.retainInLibrary ||
           row.diveId != null ||
           row.siteId != null ||
+          row.tripId != null ||
           row.diveCenterId != null;
       if (keep) {
         unlinkIds.add(row.id);
@@ -2519,6 +2559,90 @@ class MediaRepository {
       }
     });
     SyncEventBus.notifyLocalChange();
+  }
+
+  /// Moves local-file row [mediaId] onto photo library asset [assetId], the
+  /// row the Gallery tab would have written (issue #5400). For a row whose
+  /// file was file_picker's Android cache copy, cleared since, and whose
+  /// photo a library search found again. The row keeps its id, so its
+  /// caption, tags, enrichment and species findings stay with it; the orphan
+  /// flag lifts. A row that no longer points at [fromPath], the picker copy
+  /// the search was for, is left alone: relinked meanwhile, or repointed at
+  /// another file by the diver or a repair. [fromPath] is matched where the
+  /// resolver read it, `localPath`, else `filePath`. Sync-safe like
+  /// [convertToCloudBacked]: only the pointer columns are written. Returns
+  /// whether the row moved.
+  ///
+  /// A row whose dive, site, gear or dive center already links [assetId]
+  /// is not moved either: the diver added the photo again after the copy
+  /// went, and moving the dead row would show it twice.
+  Future<bool> relinkToGalleryAsset(
+    String mediaId, {
+    required String assetId,
+    required String fromPath,
+  }) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final moved = await _db.transaction(() async {
+      if (await _ownerAlreadyLinks(mediaId, assetId)) return false;
+      final written =
+          await (_db.update(_db.media)..where(
+                (t) =>
+                    t.id.equals(mediaId) &
+                    t.sourceType.equals(MediaSourceType.localFile.name) &
+                    (t.localPath.equals(fromPath) |
+                        (t.localPath.isNull() & t.filePath.equals(fromPath))),
+              ))
+              .write(
+                MediaCompanion(
+                  sourceType: Value(MediaSourceType.platformGallery.name),
+                  platformAssetId: Value(assetId),
+                  localPath: const Value(null),
+                  bookmarkRef: const Value(null),
+                  filePath: const Value(''),
+                  isOrphaned: const Value(false),
+                  lastVerifiedAt: Value(now),
+                  updatedAt: Value(now),
+                ),
+              );
+      if (written == 0) return false;
+      await _syncRepository.markRecordPending(
+        entityType: 'media',
+        recordId: mediaId,
+        localUpdatedAt: now,
+        // The pointer edit restates the verification facts too.
+        alsoStamp: const [SyncFactGroups.mediaVerification],
+      );
+      return true;
+    });
+    if (moved) SyncEventBus.notifyLocalChange();
+    return moved;
+  }
+
+  /// Whether another row on the same dive, site, gear or dive center as row
+  /// [mediaId] already links library asset [assetId].
+  Future<bool> _ownerAlreadyLinks(String mediaId, String assetId) async {
+    final row = await (_db.select(
+      _db.media,
+    )..where((t) => t.id.equals(mediaId))).getSingleOrNull();
+    if (row == null) return false;
+    final owners = [
+      if (row.diveId case final id?) _db.media.diveId.equals(id),
+      if (row.siteId case final id?) _db.media.siteId.equals(id),
+      if (row.equipmentId case final id?) _db.media.equipmentId.equals(id),
+      if (row.diveCenterId case final id?) _db.media.diveCenterId.equals(id),
+    ];
+    if (owners.isEmpty) return false;
+    final twin =
+        await (_db.select(_db.media)
+              ..where(
+                (t) =>
+                    t.id.equals(mediaId).not() &
+                    t.platformAssetId.equals(assetId) &
+                    owners.reduce((a, b) => a | b),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return twin != null;
   }
 
   /// Converts rows to cloud-backed [MediaSourceType.mediaStore] (Media
@@ -2662,6 +2786,7 @@ class MediaRepository {
     for (final row in rows) {
       if (row.siteId != null ||
           row.equipmentId != null ||
+          row.tripId != null ||
           row.diveCenterId != null) {
         keptIds.add(row.id);
       } else {
@@ -2687,6 +2812,7 @@ class MediaRepository {
     for (final row in rows) {
       if (row.diveId != null ||
           row.equipmentId != null ||
+          row.tripId != null ||
           row.diveCenterId != null) {
         keptIds.add(row.id);
       } else {
@@ -2711,6 +2837,7 @@ class MediaRepository {
     for (final row in rows) {
       if (row.diveId != null ||
           row.siteId != null ||
+          row.tripId != null ||
           row.diveCenterId != null) {
         keptIds.add(row.id);
       } else {
@@ -2776,7 +2903,8 @@ class MediaRepository {
     return out;
   }
 
-  /// Moves media to [newDiveId] (also the link path for unlinked rows).
+  /// Moves media to [newDiveId] (also the link path for unlinked rows, and
+  /// for photos on a trip itself, which leave the trip).
   /// Enrichment rows are join products of media x the OLD dive's profile:
   /// stale after the move, so they are deleted with tombstones (enrichment
   /// is an HLC-synced entity) and recomputed lazily by DiveMediaEnricher
@@ -2800,8 +2928,14 @@ class MediaRepository {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db.transaction(() async {
       await _dropEnrichmentRows(mediaIds);
+      // A photo on a trip itself leaves the trip for the dive: a row is on a
+      // dive or on a trip, never both (issue #1746).
       await (_db.update(_db.media)..where((t) => t.id.isIn(mediaIds))).write(
-        MediaCompanion(diveId: Value(newDiveId), updatedAt: Value(now)),
+        MediaCompanion(
+          diveId: Value(newDiveId),
+          tripId: const Value(null),
+          updatedAt: Value(now),
+        ),
       );
       for (final id in mediaIds) {
         await _syncRepository.markRecordPending(

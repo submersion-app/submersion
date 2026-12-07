@@ -31,6 +31,7 @@ import 'package:submersion/core/services/cloud_storage/s3/s3_credentials_store.d
 import 'package:submersion/core/services/cloud_storage/s3_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_credentials_store.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_credentials_store.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_sweep.dart';
 import 'package:submersion/core/services/sync/crypto/crypto_errors.dart';
 import 'package:submersion/core/services/sync/crypto/encryption_key_store.dart';
@@ -923,9 +924,46 @@ class SyncNotifier extends StateNotifier<SyncState> {
   String? _preCheckCloudError;
 
   SyncNotifier(this._syncRepository, this._ref) : super(const SyncState()) {
+    _held = HeldAutoSync(
+      holds: _ref.read(autoSyncHoldsProvider),
+      runHeld: _runHeldAutoSync,
+      resume: _scheduleAutoSync,
+      onHeld: _deferArmedAutoSync,
+    );
     _initialize();
     _listenForChanges();
   }
+
+  /// Auto sync deferred while bulk work holds it (issue #5406).
+  late final HeldAutoSync _held;
+
+  /// The sync a hold lets through once per interval; auto sync may have been
+  /// turned off since the change it stands for. One that fails is asked
+  /// again, as a failed auto sync re-arms its timer: held, that is the next
+  /// interval.
+  Future<void> _runHeldAutoSync() async {
+    if (!mounted || !_ref.read(syncBehaviorProvider).autoSyncEnabled) return;
+    await performSync(auto: true);
+    if (mounted && state.status == SyncStatus.error) _scheduleAutoSync();
+  }
+
+  /// A hold taken while a change's sync waited out its debounce, or while an
+  /// auto sync was queued behind the one in flight: that sync is deferred
+  /// with the rest, not run into the work that took the hold. A queued run
+  /// with a manual press among its requests is left to run.
+  void _deferArmedAutoSync() {
+    final armed = _autoSyncTimer?.isActive ?? false;
+    final queuedAuto = _queuedSyncAuto == true;
+    if (!armed && !queuedAuto) return;
+    _autoSyncTimer?.cancel();
+    if (queuedAuto) _queuedSyncAuto = null;
+    _held.defer();
+  }
+
+  /// An automatic sync asked for outside a change, such as the app coming
+  /// back to the foreground: deferred like a change's while auto sync is
+  /// held, else scheduled as one.
+  void requestAutoSync() => _scheduleAutoSync();
 
   /// Get the current sync service (reads dynamically to get latest cloudProvider)
   SyncService get _syncService => _ref.read(syncServiceProvider);
@@ -1064,6 +1102,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   void _scheduleAutoSync() {
     final settings = _ref.read(syncBehaviorProvider);
     if (!settings.autoSyncEnabled) return;
+    // Bulk work changing something every few seconds holds auto sync: one
+    // sync per change kept the device syncing for the whole run, next to
+    // the work (issue #5406). Checked before the in-flight queueing, so a
+    // held change never queues a run behind the current one either.
+    if (_held.defer()) return;
     if (state.status == SyncStatus.syncing) {
       // A change landing mid-sync may postdate the publish snapshot, so this
       // sync might not carry it. Queue a run for after the flight instead of
@@ -1525,6 +1568,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
         // devices whose post-sync work rewrites each other's rows would
         // otherwise keep triggering each other's follow-ups.
         if (succeeded && followUpAllowed && state.pendingChanges > 0) {
+          // While bulk work holds auto sync it keeps writing, so this would
+          // run after every held sync, next to the work (issue #5406): an
+          // automatic run leaves what is left to the hold, like a change.
+          if (runAuto && _held.defer()) return;
           _log.info(
             'Running a follow-up sync for ${state.pendingChanges} changes '
             'made after the publish',
@@ -2084,6 +2131,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
   @override
   void dispose() {
+    _held.dispose();
     _autoSyncTimer?.cancel();
     _pendingCountTimer?.cancel();
     _changeSubscription?.cancel();
@@ -2221,3 +2269,17 @@ final dropboxAuthDataProvider = FutureProvider<DropboxAuthData?>((ref) async {
 final dropboxConfiguredProvider = Provider<bool>(
   (ref) => dropboxAppKey.isNotEmpty,
 );
+
+/// The queue behind a sync in flight, for tests of what an auto sync hold
+/// does with it (issue #5406). An extension, so the notifier's stand-ins in
+/// tests need not implement it.
+@visibleForTesting
+extension SyncNotifierQueueForTesting on SyncNotifier {
+  /// Queues a run behind the one in flight, as a request landing mid-sync
+  /// does.
+  void debugQueueSync({required bool auto}) => _queueSync(auto: auto);
+
+  /// The run queued behind the one in flight, if any (see
+  /// [SyncNotifier._queuedSyncAuto]).
+  bool? get debugQueuedSyncAuto => _queuedSyncAuto;
+}

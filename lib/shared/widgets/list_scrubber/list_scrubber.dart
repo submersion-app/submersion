@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:submersion/shared/widgets/list_scrubber/list_scrubber_geometry.dart';
+import 'package:submersion/shared/widgets/list_scrubber/list_scrubber_mapping.dart';
 import 'package:submersion/shared/widgets/list_scrubber/list_scrubber_panel.dart';
 import 'package:submersion/shared/widgets/list_scrubber/list_scrubber_thumb_style.dart';
 import 'package:submersion/shared/widgets/list_scrubber/scrubber_marker.dart';
@@ -30,6 +31,7 @@ class ListScrubber extends StatefulWidget {
     this.segments = const [],
     this.contextTicks = const [],
     this.density = const [],
+    this.mapping,
   });
 
   final ScrollController controller;
@@ -69,6 +71,10 @@ class ListScrubber extends StatefulWidget {
   /// Item counts along the track, drawn as bars in their own column of the
   /// panel while active, in slot order.
   final List<ScrubberDensityBin> density;
+
+  /// Where the loaded slots sit in the scroll extent, for a list whose rows
+  /// are not spread evenly over it; null spreads them evenly.
+  final ListScrubberMapping? mapping;
   final Widget child;
 
   static const thumbKey = ValueKey('listScrubber.thumb');
@@ -341,11 +347,23 @@ class _ListScrubberState extends State<ListScrubber> {
             : math.min(_dragSlot!, _maxSlot);
         final busySlot = widget.busyLabel != null ? _lastSlot : null;
         // Between slots, so the thumb follows every pixel of scrolling.
-        final scrolled = slotPositionForScroll(
-          pixels: position.pixels,
-          maxScrollExtent: position.maxScrollExtent,
-          loadedSlotCount: widget.loadedSlotCount,
-        );
+        // A mapping may cover rows past the loaded slots the scrubber
+        // names; the thumb stays within those, as the even spread does.
+        final scrolled =
+            widget.mapping
+                ?.slotForScroll(
+                  position.pixels,
+                  maxScrollExtent: position.maxScrollExtent,
+                )
+                .clamp(
+                  0.0,
+                  math.max(0, widget.loadedSlotCount - 1).toDouble(),
+                ) ??
+            slotPositionForScroll(
+              pixels: position.pixels,
+              maxScrollExtent: position.maxScrollExtent,
+              loadedSlotCount: widget.loadedSlotCount,
+            );
         final slot = dragSlot ?? busySlot ?? scrolled.round();
         // A dragged thumb stays under the pointer.
         final thumbTop = dragSlot != null
@@ -602,11 +620,16 @@ class _ListScrubberState extends State<ListScrubber> {
     if (position.round() >= widget.loadedSlotCount || !controller.hasClients) {
       return null;
     }
-    return scrollForSlot(
-      slot: position,
-      maxScrollExtent: controller.position.maxScrollExtent,
-      loadedSlotCount: widget.loadedSlotCount,
-    );
+    final maxScrollExtent = controller.position.maxScrollExtent;
+    return widget.mapping?.scrollForSlot(
+          position,
+          maxScrollExtent: maxScrollExtent,
+        ) ??
+        scrollForSlot(
+          slot: position,
+          maxScrollExtent: maxScrollExtent,
+          loadedSlotCount: widget.loadedSlotCount,
+        );
   }
 
   /// Scrolls the list to [position] when it rounds to a loaded row.
