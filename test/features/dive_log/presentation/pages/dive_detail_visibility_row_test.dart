@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/dive_log/presentation/formatters/visibility_
 import 'package:submersion/features/dive_log/presentation/pages/dive_detail_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -36,7 +38,11 @@ void main() {
     };
   }
 
-  Future<void> pumpWith(WidgetTester tester, Dive dive) async {
+  Future<void> pumpWith(
+    WidgetTester tester,
+    Dive dive, {
+    AppSettings settings = settings,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -134,5 +140,62 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  // Issue #5212: each dive reads on the scale for its water type.
+  group('a scale per water type', () {
+    const perWater = AppSettings(
+      visibilityScaleFreshPreset: VisibilityScalePreset.coldWater,
+    );
+
+    String measured(WidgetTester tester, VisibilityScale scale) =>
+        formatMeasuredVisibility(
+          10,
+          scale,
+          l10nOf(tester),
+          const UnitFormatter(perWater),
+        );
+
+    testWidgets('a dive on a fresh water site reads on the fresh scale', (
+      tester,
+    ) async {
+      await pumpWith(
+        tester,
+        createTestDiveWithBottomTime().copyWith(
+          visibilityMeters: 10,
+          site: const DiveSite(
+            id: 'lake',
+            name: 'Lake',
+            waterType: WaterType.fresh,
+          ),
+        ),
+        settings: perWater,
+      );
+      // Cold water: 10 m is Good. Tropical would call it Moderate.
+      expect(
+        find.widgetWithText(
+          DiveDetailRow,
+          measured(tester, VisibilityScale.coldWater),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a dive with no water type reads on the salt scale', (
+      tester,
+    ) async {
+      await pumpWith(
+        tester,
+        createTestDiveWithBottomTime().copyWith(visibilityMeters: 10),
+        settings: perWater,
+      );
+      expect(
+        find.widgetWithText(
+          DiveDetailRow,
+          measured(tester, VisibilityScale.tropical),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }
