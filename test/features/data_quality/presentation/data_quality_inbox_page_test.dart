@@ -2807,7 +2807,7 @@ void main() {
 
     // The picker lists the dive's other tank; choosing it dispatches the
     // reassignment (reported via a SnackBar).
-    await tester.tap(find.text('Cylinder 2'));
+    await tester.tap(find.text('Cylinder 2 (Air)'));
     await tester.pumpAndSettle();
 
     expect(find.byType(SnackBar), findsWidgets);
