@@ -118,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(session.valueOf(siteCoverField), isIn(['m1', 'm2']));
-    expect(session.changedCardIds, contains(siteHeaderCardId));
+    expect(session.changedCardIds, contains(siteCoverCardId));
   });
 
   testWidgets('on the cover photo it removes the cover', (tester) async {

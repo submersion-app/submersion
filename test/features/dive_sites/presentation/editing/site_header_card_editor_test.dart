@@ -336,7 +336,7 @@ void main() {
 
       expect(h.session.valueOf(siteCoverField), isNull);
       expect(find.byType(CoverBand), findsNothing);
-      expect(h.session.changedCardIds, {siteHeaderCardId});
+      expect(h.session.changedCardIds, {siteCoverCardId});
     });
   });
 }
