@@ -40,6 +40,8 @@ void main() {
             deviceCapabilitiesProvider.overrideWithValue(capabilities),
         ],
         child: MaterialApp(
+          // The labels below are found in English.
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
