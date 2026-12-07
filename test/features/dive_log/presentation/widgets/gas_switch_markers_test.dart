@@ -45,6 +45,7 @@ List<LineChartBarData> _markers(
   List<GasSwitchWithTank>? switches, {
   List<DiveTank>? tanks,
   int diveStart = 0,
+  int axisStart = 0,
   bool onLoop = false,
   Map<String, bool> visible = const {},
 }) => buildGasSwitchMarkers(
@@ -55,6 +56,7 @@ List<LineChartBarData> _markers(
   ringColor: _backdrop,
   tanks: tanks,
   diveStart: diveStart,
+  axisStart: axisStart,
   onLoop: onLoop,
 );
 
@@ -116,6 +118,27 @@ void main() {
       );
 
       expect(bars.map((b) => b.spots.single.x), [0, 710]);
+    });
+
+    test('a starting row logged before the time axis shows at its start', () {
+      // A second computer switched on 27 s early logged the starting gas
+      // (#5500): on an axis from 0 the marker would sit off the left edge.
+      final bars = _markers(
+        [_switchTo(_left, -27), _switchTo(_right, 756)],
+        tanks: const [_right, _left],
+      );
+
+      expect(bars.map((b) => b.spots.single.x), [0, 756]);
+    });
+
+    test('a row before the first sample keeps its time on a wider axis', () {
+      final bars = _markers(
+        [_switchTo(_left, -27), _switchTo(_right, 756)],
+        tanks: const [_right, _left],
+        axisStart: -60,
+      );
+
+      expect(bars.map((b) => b.spots.single.x), [-27, 756]);
     });
 
     test('adds nothing when a row sits within the starting grace', () {

@@ -4253,6 +4253,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       identityHashCode(widget.tanks),
       widget.onLoop,
       widget.markStartingCylinder,
+      // A switch before the axis start is drawn at it, and an overlaid
+      // computer can move that start without touching the profile (#5500).
+      bounds.totalMinTime,
       identityHashCode(widget.tankPressures),
       identityHashCode(widget.tankSourceColors),
       widget.emphasizedTankId,
@@ -6977,6 +6980,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     ringColor: ringColor,
     tanks: widget.markStartingCylinder ? widget.tanks : null,
     diveStart: widget.profile.firstOrNull?.timestamp ?? 0,
+    axisStart: _timeDomain().min,
     onLoop: widget.onLoop,
   );
 

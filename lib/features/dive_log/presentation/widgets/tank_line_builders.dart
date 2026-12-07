@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:fl_chart/fl_chart.dart';
@@ -22,6 +24,11 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_metric
 /// cylinders breathed (issue #5500). It is the cylinder the switch editor
 /// names as the start ([startingTankOf]; [onLoop] as for it), and only a
 /// dive with a switch gets one: a single-gas dive shows no markers.
+///
+/// A switch logged before [axisStart], where the chart's time axis begins
+/// (one a computer switched on early logged before the first sample), is
+/// drawn at [axisStart]: off the left edge, the starting gas would show no
+/// marker at all.
 List<LineChartBarData> buildGasSwitchMarkers(
   UnitFormatter units,
   List<GasSwitchWithTank>? gasSwitches,
@@ -30,6 +37,7 @@ List<LineChartBarData> buildGasSwitchMarkers(
   required Color ringColor,
   List<DiveTank>? tanks,
   int diveStart = 0,
+  int axisStart = 0,
   bool onLoop = false,
 }) {
   if (gasSwitches == null || gasSwitches.isEmpty) {
@@ -57,7 +65,7 @@ List<LineChartBarData> buildGasSwitchMarkers(
         LineChartBarData(
           spots: [
             FlSpot(
-              m.t.toDouble(),
+              math.max(m.t, axisStart).toDouble(),
               -units.convertDepth(m.depth ?? findDepthAtTimestamp(m.t)),
             ),
           ],

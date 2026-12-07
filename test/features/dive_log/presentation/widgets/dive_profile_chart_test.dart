@@ -2415,6 +2415,22 @@ void main() {
         ]);
       });
 
+      testWidgets('draws a starting row logged before the axis at its start', (
+        tester,
+      ) async {
+        // A second computer switched on early logged the starting gas.
+        await tester.pumpWidget(
+          _buildChart(
+            profile: makeRichProfile(),
+            tanks: const [right, left],
+            gasSwitches: [switchTo(left, -27), switchTo(right, 210)],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(markerBars(tester).map((b) => b.spots.single.x), [0, 210]);
+      });
+
       testWidgets('leaves the start unmarked when told to', (tester) async {
         await tester.pumpWidget(
           _buildChart(
