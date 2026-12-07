@@ -453,12 +453,15 @@ class _Ctx {
         // bound, its exclusive high end for an upper one (every value below
         // a high end of X is below X, so `< X` needs high <= X). Only a row
         // with no value is read as a range, as every other reader does.
+        // The end is compared as shown, like a single value: a swell band
+        // shown "0.3-1.6 ft" is under 1.6 ft though 0.5 m is 1.64 ft
+        // (issue #5197).
         final (end, endSym) = switch (sym) {
           '>' || '>=' => (range.low, sym),
           _ => (range.high, '<='),
         };
         return '($exact OR (${col()} IS NULL '
-            'AND ${_cmp(f, () => _field(end, alias), endSym, value)}))';
+            'AND ${_shownCmp(f, () => _field(end, alias), endSym, value)}))';
     }
   }
 

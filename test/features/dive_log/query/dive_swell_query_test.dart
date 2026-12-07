@@ -88,6 +88,30 @@ void main() {
     expect(await ids('swell:none'), {'d5'});
   });
 
+  test('feet compare a band pick by its ends as shown', () async {
+    final parser = QueryParser(
+      appQueryRegistry,
+      dives,
+      ParseContext(
+        prefs: const UnitPrefs(
+          depth: DepthUnit.feet,
+          temperature: TemperatureUnit.fahrenheit,
+          pressure: PressureUnit.psi,
+          weight: WeightUnit.pounds,
+          volume: VolumeUnit.cubicFeet,
+        ),
+        now: DateTime(2026, 11, 9),
+        names: const MapNameResolver({}),
+      ),
+    );
+    Future<Set<String>> feet(String text) =>
+        run((parser.parse(text) as ParseOk).node);
+    // Small reads "0.3-1.6 ft" and Medium "1.6-4.1 ft", so a bound typed
+    // as the caption shows it takes each band (0.5 m is 1.64 ft).
+    expect(await feet('swell <= 1.6'), contains('d3'));
+    expect(await feet('swell >= 1.6'), containsAll(['d2', 'd5']));
+  });
+
   test('feet compare the height as shown', () async {
     final parser = QueryParser(
       appQueryRegistry,

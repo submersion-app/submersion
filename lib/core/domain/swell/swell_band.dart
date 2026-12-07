@@ -28,10 +28,15 @@ enum SwellBand {
   MetreRange get range => MetreRange(minM: _minM, maxM: _maxM);
 }
 
-/// Swell is shown at one decimal in the depth unit. Comparing whole tenths
-/// keeps the comparison free of float noise.
+/// Swell is shown at one decimal in the depth unit, rounded as
+/// [double.toStringAsFixed] rounds it for display. Reading the tenths from
+/// that same text keeps a binary tie (0.44999999999999996 shows "0.4") on
+/// the side the diver sees; comparing whole tenths keeps it free of float
+/// noise.
 int _tenthsShown(double meters, DepthUnit unit) =>
-    (DepthUnit.meters.convert(meters, unit) * 10).round();
+    (double.parse(DepthUnit.meters.convert(meters, unit).toStringAsFixed(1)) *
+            10)
+        .round();
 
 /// The band a typed height falls in, judged as the diver sees it: the value
 /// and each edge are rounded to the precision swell is shown at, in [unit].

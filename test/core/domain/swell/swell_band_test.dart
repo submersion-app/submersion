@@ -34,6 +34,14 @@ void main() {
     });
   });
 
+  test('a binary tie is banded as the display rounds it', () {
+    // Displayed "0.4 m" (toStringAsFixed), though x * 10 rounds to 5.
+    expect(
+      swellBandForShown(0.44999999999999996, DepthUnit.meters),
+      SwellBand.small,
+    );
+  });
+
   group('swellBandForShown in feet', () {
     const ft = DepthUnit.feet;
     test('4.1 ft is High, as the High chip reads "4.1 ft+"', () {
