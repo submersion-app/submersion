@@ -74,7 +74,9 @@ computer), but for each of them it is every dive.
 ## The rule
 
 A dive **qualifies** when, among the cylinders this computer reported, there
-are exactly two breathing open-circuit cylinders whose mixes are **close**:
+are exactly two breathing open-circuit cylinders with transmitter readings
+whose mixes are **close** (a gas the computer lists with no readings, such as
+an unused third gas, neither blocks the pair nor joins it; final review I1):
 O2 within 3 percentage points of each other, and helium within 3 points. This
 is the builder's call, settled here: it covers Air with EAN20, EAN22 or EAN23,
 and EAN32 with EAN30 or EAN34. It never covers Air with EAN50 or with any real
@@ -167,6 +169,12 @@ the dive does not qualify. It is called from four places.
    roles win over a role the registry stamped, because the computer setting is
    the more specific statement about this dive. A size, label or gear link the
    registry set is kept.
+   - **Final review (C1):** on a download onto a dive already in the log,
+     the stored cylinders are fixed after the switches are linked, with the
+     sweep's rule for that one dive inside the download's History entry. A
+     download attached to a planned dive is left as the computer logged it:
+     the plan's cylinders are merged by mix and carry no transmitter slot, so
+     a re-parse or the cylinders card fixes such a dive.
    - **Switch linking on an existing dive.** A new dive links each gas switch
      to its cylinder by parsed index. A download onto an existing dive links by
      gas mix (`tankIdByGas` in `DiveComputerRepositoryImpl.importProfile`),
@@ -196,7 +204,11 @@ the dive does not qualify. It is called from four places.
    qualifying dives. "Apply to past dives" under the setting offers the same
    later. The sweep:
    - reads the stored cylinders this computer reported, mapped to slots by
-     `sourceTankIndex` (null means the same as `tankOrder`, as today);
+     `sourceTankIndex` (null means the same as `tankOrder`, as today),
+     leaving out a row a reassignment left without a parsed tank, a cylinder
+     the diver added on a dive whose computer rows are attributed, and a
+     cylinder another computer owns (`sharedComputerIds`, whose source
+     index is that computer's) (final review I2);
    - never writes a field marked hand-set on that cylinder;
    - writes through the repository's tank update (the bulk tank writers'
      path), so every dive is restamped for sync and the change log records
