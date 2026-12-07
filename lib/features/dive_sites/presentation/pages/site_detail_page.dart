@@ -34,6 +34,8 @@ import 'package:submersion/features/site_scape/presentation/site_scape_view.dart
 import 'package:submersion/features/site_scape/presentation/site_seascape_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
+import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
@@ -1285,6 +1287,31 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     );
   }
 
+  /// The dive types the site adds to a dive, shown only when the site has
+  /// its own list (issue #2026): one that follows its types adds what the
+  /// Site Types row and the diver's mapping say.
+  Widget _buildSiteDiveTypesRow(
+    BuildContext context,
+    WidgetRef ref,
+    DiveSite site,
+  ) {
+    final l10n = context.l10n;
+    final diveTypes = ref.watch(diveTypesProvider).value;
+    // Until the dive types are read the list names nothing yet.
+    if (diveTypes == null) return const SizedBox.shrink();
+    final wanted = site.diveTypeIds?.toSet() ?? const <String>{};
+    final names = [
+      for (final type in diveTypes)
+        if (wanted.contains(type.id)) type.localizedName(l10n),
+    ];
+    return _buildDetailRow(
+      context,
+      Icons.scuba_diving_outlined,
+      l10n.diveSites_diveTypesHere,
+      names.isEmpty ? l10n.diveSites_diveTypesNoneFromSite : names.join(', '),
+    );
+  }
+
   Widget _buildLocationSection(
     BuildContext context,
     WidgetRef ref,
@@ -1359,6 +1386,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               // What kind of place this is (issue #1765), beside the body of
               // water it overlaps with: "Lake, Wreck".
               _buildSiteTypesRow(context, ref, site),
+              if (site.diveTypeIds != null)
+                _buildSiteDiveTypesRow(context, ref, site),
               // Directions from the pin when there is no address to take
               // the diver there instead (issue #5073).
               Row(

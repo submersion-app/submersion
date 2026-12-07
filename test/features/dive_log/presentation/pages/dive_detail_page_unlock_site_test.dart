@@ -8,11 +8,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_sitting_follow_up.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_altitude_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_hero_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_altitude_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_locations_map.dart';
@@ -24,6 +26,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_catal
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/weather/data/services/elevation_service.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
@@ -348,6 +351,71 @@ void main() {
     expect(session.isDirty, isFalse);
     expect(action(tester, 'Save').onPressed, isNull);
     expect(page.save.calls, isEmpty);
+  });
+
+  // Issue #2026: a site's own dive types replace what its types add.
+  testWidgets("a picked site's own dive types are added to the dive", (
+    tester,
+  ) async {
+    await pumpPage(tester, stored: dive);
+    await unlock(tester);
+    final session = controllerOf(tester).session!;
+    final assign = readDiveSiteAssigner(
+      tester.element(find.byType(DiveDetailHeroSection)),
+    );
+
+    assign(
+      session,
+      const DiveSite(id: 'ojos', name: 'Dos Ojos', diveTypeIds: ['night']),
+    );
+    await settle(tester);
+
+    expect(session.valueOf(diveTypeIdsField), contains('night'));
+  });
+
+  // Issue #2026: the diver's mapping decides what a site's types add.
+  testWidgets("a picked site's types add what the diver mapped them to", (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final db = DatabaseService.instance.database;
+      await db.customStatement(
+        "INSERT INTO divers (id, name, created_at, updated_at) "
+        "VALUES ('d1', 'D', 0, 0)",
+      );
+      await db.customStatement(
+        "INSERT INTO dive_sites (id, name, created_at, updated_at) "
+        "VALUES ('pit', 'Gravel Pit', 0, 0)",
+      );
+      await db.customStatement(
+        "INSERT INTO site_site_types (id, site_id, site_type_id, created_at) "
+        "VALUES ('l', 'pit', 'quarry', 0)",
+      );
+      await db.customStatement(
+        'INSERT INTO site_type_dive_types (id, diver_id, site_type_id, '
+        "dive_type_id, linked, created_at, updated_at) "
+        "VALUES ('m', ?, 'quarry', 'training', 1, 0, 0)",
+        ['d1'],
+      );
+    });
+    await pumpPage(
+      tester,
+      stored: dive,
+      extra: [
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+      ],
+    );
+    await unlock(tester);
+    final element = tester.element(find.byType(DiveDetailHeroSection));
+    final session = controllerOf(tester).session!;
+
+    readDiveSiteAssigner(element)(
+      session,
+      const DiveSite(id: 'pit', name: 'Gravel Pit'),
+    );
+    await settle(tester);
+
+    expect(session.valueOf(diveTypeIdsField), contains('training'));
   });
 
   // Issue #5040: an altitude looked up for a picked site is held for the

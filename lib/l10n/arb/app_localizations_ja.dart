@@ -8100,16 +8100,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => '最低水温';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return '平均 $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return '最高 $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -39380,11 +39370,61 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => '時間（分）';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => '設定した速度を使用';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return '$rateで潜降';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      '設定した速度で移動し、残りの時間を滞在時間とします';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return '$rateで浮上';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return '残り時間は$depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '潜降$from → $to（$rate、$travel分）、その後$toで$hold分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '浮上$from → $to（$rate、$travel分）、その後$toで$hold分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '潜降$from → $to（$rate）は$travel分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '浮上$from → $to（$rate）は$travel分';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'セグメントを編集';
@@ -54946,6 +54986,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoUpdate_banner_install => 'インストール';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'アップデートはまだダウンロード中です。準備ができるとウィンドウが開きます。';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return '更新コマンド：$command';
   }
@@ -65049,6 +65093,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_photos_clearCover => 'カバー写真を解除';
 
   @override
+  String get media_cover_choose => 'カバー写真を選択';
+
+  @override
+  String get media_cover_remove => 'カバー写真を解除';
+
+  @override
+  String get media_cover_useAsCover => 'カバー写真に設定';
+
+  @override
+  String get media_cover_chooserTitle => 'カバー写真を選択してください';
+
+  @override
+  String get media_cover_chooserEmpty => '写真を追加するとカバー写真を選べます';
+
+  @override
+  String get media_cover_semanticLabel => 'カバー写真';
+
+  @override
   String get equipment_photos_remove => '削除';
 
   @override
@@ -67871,6 +67933,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label（$shortcut）';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => '生命維持';
 
   @override
@@ -68283,4 +68350,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '$maxダイブ以下で入力してください';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'リンク';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'ここでのダイビングタイプ';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return '$names を追加';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'ダイビングタイプを追加しない';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return '$name のダイビングタイプ';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'このタイプのサイトをダイブに割り当てると、ここでチェックしたダイビングタイプが追加されます。独自のダイビングタイプを持つサイトでは、そちらが使われます。';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return '名前が一致：$names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name（非表示）';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'ここでのダイビングタイプ';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'サイトタイプから: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'サイトタイプからはなし';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'このサイト用に選ぶ';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'サイトタイプの既定を使う';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'このサイトからはダイビングタイプなし';
 }

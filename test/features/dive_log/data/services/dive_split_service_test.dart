@@ -911,6 +911,25 @@ void main() {
     expect(newDive.diveDateTime, bronzeEntry.millisecondsSinceEpoch);
   });
 
+  test('the new dive starts without the original dive\'s cover', () async {
+    await insertDive('dive-1', computerId: 'dc-a');
+    await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+      const DivesCompanion(coverMediaId: Value('photo-1')),
+    );
+    await insertSource('src-a', 'dive-1', 'dc-a', isPrimary: true);
+    await insertSource('src-b', 'dive-1', 'dc-b', isPrimary: false);
+    await insertProfileSeriesRow('dive-1', 'dc-a', isPrimary: true);
+    await insertProfileSeriesRow('dive-1', 'dc-b', isPrimary: false);
+
+    final newDiveId = await service.split(diveId: 'dive-1', sourceId: 'src-b');
+
+    Future<String?> coverOf(String id) async => (await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals(id))).getSingle()).coverMediaId;
+    expect(await coverOf(newDiveId), isNull);
+    expect(await coverOf('dive-1'), 'photo-1');
+  });
+
   test('split moves every series of the source onto the new dive', () async {
     await insertDive('dive-1', computerId: 'dc-a');
     await insertSource('src-a', 'dive-1', 'dc-a', isPrimary: true);

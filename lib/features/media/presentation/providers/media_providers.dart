@@ -6,6 +6,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/data/services/dive_media_enricher.dart';
 import 'package:submersion/features/media/data/services/media_unlink_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/media/presentation/helpers/media_time_pinner.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
@@ -72,6 +73,7 @@ final mediaUnlinkServiceProvider = Provider<MediaUnlinkService>((ref) {
     drainDeletes: () =>
         ref.read(mediaDeletionCoordinatorProvider).drainHeldDeletes(),
     gearPhotos: ref.watch(gearPhotoRepositoryProvider),
+    covers: ref.watch(coverPhotoRepositoryProvider),
   );
 });
 

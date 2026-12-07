@@ -8242,16 +8242,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'ממוצע $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'מרבית $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -40191,11 +40181,61 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'משך (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => 'השתמש בקצב המוגדר';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'ירידה בקצב $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'נסיעה בקצב המוגדר, שאר משך הזמן כזמן שהייה';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'עלייה בקצב $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'הזמן הנותר ב-$depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'ירידה $from → $to בקצב $rate ($travel דק\'), ואז $hold דק\' ב-$to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'עלייה $from → $to בקצב $rate ($travel דק\'), ואז $hold דק\' ב-$to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'ירידה $from → $to בקצב $rate נמשכת $travel דק\'';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'עלייה $from → $to בקצב $rate נמשכת $travel דק\'';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'עריכת קטע';
@@ -56095,6 +56135,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get autoUpdate_banner_install => 'התקנה';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'העדכון עדיין בהורדה. החלון שלו ייפתח כשהוא יהיה מוכן.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'עדכן עם: $command';
   }
@@ -66437,6 +66481,24 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_photos_clearCover => 'הסרת תמונת השער';
 
   @override
+  String get media_cover_choose => 'בחירת תמונת שער';
+
+  @override
+  String get media_cover_remove => 'הסרת תמונת השער';
+
+  @override
+  String get media_cover_useAsCover => 'שימוש כתמונת שער';
+
+  @override
+  String get media_cover_chooserTitle => 'בחרו תמונת שער';
+
+  @override
+  String get media_cover_chooserEmpty => 'הוסיפו תמונות כדי לבחור תמונת שער';
+
+  @override
+  String get media_cover_semanticLabel => 'תמונת שער';
+
+  @override
   String get equipment_photos_remove => 'הסרה';
 
   @override
@@ -69333,6 +69395,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_hero_search => 'חיפוש צלילות, אתרים, שותפים, ציוד';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'תמיכת חיים';
 
   @override
@@ -69774,4 +69841,58 @@ class AppLocalizationsHe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'יש להזין $max צלילות לכל היותר';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'מקושר';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'סוגי צלילה כאן';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'מוסיף $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'לא מוסיף סוגי צלילה';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'סוגי צלילה עבור $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'שיוך אתר מסוג זה לצלילה מוסיף את סוגי הצלילה המסומנים כאן. אתר עם סוגי צלילה משלו משתמש בהם במקום זאת.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'תואם לפי שם: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (מוסתר)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'סוגי צלילה כאן';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'מסוגי האתר: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'אין מסוגי האתר';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'בחירה לאתר זה';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'שימוש בברירות המחדל של סוגי האתר';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'אין סוגי צלילה מאתר זה';
 }

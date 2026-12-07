@@ -180,6 +180,37 @@ void main() {
     });
   });
 
+  group('chartPlotContains', () {
+    const box = Size(200, 100);
+    const insets = (left: 40.0, right: 10.0, top: 2.0, bottom: 24.0);
+    // Plot rect: x 40..190, y 2..76.
+
+    bool contains(Offset at) => chartPlotContains(
+      at,
+      box,
+      left: insets.left,
+      right: insets.right,
+      top: insets.top,
+      bottom: insets.bottom,
+    );
+
+    test('a point inside the plot rect is contained', () {
+      expect(contains(const Offset(115, 38)), isTrue);
+    });
+
+    test('the plot edges are contained', () {
+      expect(contains(const Offset(40, 2)), isTrue);
+      expect(contains(const Offset(190, 76)), isTrue);
+    });
+
+    test('the axis gutters are not contained', () {
+      expect(contains(const Offset(20, 38)), isFalse, reason: 'left axis');
+      expect(contains(const Offset(195, 38)), isFalse, reason: 'right axis');
+      expect(contains(const Offset(115, 90)), isFalse, reason: 'bottom axis');
+      expect(contains(const Offset(115, 1)), isFalse, reason: 'top border');
+    });
+  });
+
   group('chartDragIntent', () {
     test('two or more pointers always zoom+pan', () {
       for (final k in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {

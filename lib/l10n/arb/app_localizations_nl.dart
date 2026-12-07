@@ -8367,16 +8367,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => 'Min. watertemp.';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'gem. $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'max. $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -40918,12 +40908,61 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Duur (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate =>
-      'Geconfigureerde snelheid gebruiken';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Afdalen met $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Reizen met de geconfigureerde snelheid, de rest van de duur als hangtijd';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Opstijgen met $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Resterende tijd op $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Afdaling $from → $to met $rate ($travel min), daarna $hold min op $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Opstijging $from → $to met $rate ($travel min), daarna $hold min op $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Afdaling $from → $to met $rate duurt $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Opstijging $from → $to met $rate duurt $travel min';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Segment bewerken';
@@ -56936,6 +56975,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get autoUpdate_banner_install => 'Installeren';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'De update wordt nog gedownload. Het venster opent zodra hij klaar is.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Bijwerken met: $command';
   }
@@ -67436,6 +67479,25 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_photos_clearCover => 'Omslagfoto verwijderen';
 
   @override
+  String get media_cover_choose => 'Omslagfoto kiezen';
+
+  @override
+  String get media_cover_remove => 'Omslagfoto verwijderen';
+
+  @override
+  String get media_cover_useAsCover => 'Als omslagfoto gebruiken';
+
+  @override
+  String get media_cover_chooserTitle => 'Kies een omslagfoto';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Voeg foto\'s toe om een omslagfoto te kiezen';
+
+  @override
+  String get media_cover_semanticLabel => 'Omslagfoto';
+
+  @override
   String get equipment_photos_remove => 'Verwijderen';
 
   @override
@@ -70363,6 +70425,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zoek duiken, duikstekken, buddy\'s, uitrusting';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Ademhaling';
 
   @override
@@ -70808,4 +70875,58 @@ class AppLocalizationsNl extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Voer $max duiken of minder in';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Gekoppeld';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Duiktypen hier';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Voegt $names toe';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Voegt geen duiktypen toe';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Duiktypen voor $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Als je een duikstek van dit type aan een duik koppelt, worden de hier aangevinkte duiktypen toegevoegd. Een duikstek met eigen duiktypen gebruikt die in plaats daarvan.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Zelfde naam: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (verborgen)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Duiktypen hier';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Uit de stektypen: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'Geen uit de stektypen';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Kiezen voor deze stek';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Standaard van de stektypen gebruiken';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'Geen duiktypen van deze stek';
 }

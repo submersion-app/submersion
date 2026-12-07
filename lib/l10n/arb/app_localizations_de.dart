@@ -8414,16 +8414,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => 'Min. Wassertemp.';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'Ø $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'max. $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -41105,12 +41095,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Dauer (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate =>
-      'Konfigurierte Rate verwenden';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Abstieg mit $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Reise mit der konfigurierten Rate, der Rest der Dauer als Haltezeit';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Aufstieg mit $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Restliche Zeit auf $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Abstieg $from -> $to mit $rate ($travel min), danach $hold min auf $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Aufstieg $from -> $to mit $rate ($travel min), danach $hold min auf $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Abstieg $from -> $to mit $rate dauert $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Aufstieg $from -> $to mit $rate dauert $travel min';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Segment bearbeiten';
@@ -57159,6 +57198,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get autoUpdate_banner_install => 'Installieren';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'Das Update wird noch heruntergeladen. Sein Fenster öffnet sich, sobald es bereit ist.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Aktualisieren mit: $command';
   }
@@ -67709,6 +67752,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_photos_clearCover => 'Titelfoto entfernen';
 
   @override
+  String get media_cover_choose => 'Titelfoto wählen';
+
+  @override
+  String get media_cover_remove => 'Titelfoto entfernen';
+
+  @override
+  String get media_cover_useAsCover => 'Als Titelfoto verwenden';
+
+  @override
+  String get media_cover_chooserTitle => 'Ein Titelfoto wählen';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Füge Fotos hinzu, um ein Titelfoto zu wählen';
+
+  @override
+  String get media_cover_semanticLabel => 'Titelfoto';
+
+  @override
   String get equipment_photos_remove => 'Entfernen';
 
   @override
@@ -70639,6 +70701,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tauchgänge, Tauchplätze, Tauchpartner, Ausrüstung suchen';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Atemversorgung';
 
   @override
@@ -71085,4 +71152,60 @@ class AppLocalizationsDe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Höchstens $max Tauchgänge eingeben';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Verknüpft';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Tauchgangsarten hier';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Fügt $names hinzu';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Fügt keine Tauchgangsarten hinzu';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tauchgangsarten für $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Wird einem Tauchgang ein Tauchplatz dieses Typs zugewiesen, werden die hier markierten Tauchgangsarten hinzugefügt. Ein Tauchplatz mit eigenen Tauchgangsarten verwendet stattdessen diese.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Namensgleich: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (ausgeblendet)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tauchgangsarten hier';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Aus den Tauchplatztypen: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes =>
+      'Keine aus den Tauchplatztypen';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Für diesen Tauchplatz wählen';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Vorgaben der Tauchplatztypen verwenden';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Keine Tauchgangsarten von diesem Tauchplatz';
 }

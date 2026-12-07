@@ -194,6 +194,9 @@ const Map<String, String> consolidationUnfilledColumns = {
       'stands while the target owns media, which is placed by it; otherwise '
       'the first dive that owns media brings its own, since its media moves '
       'here',
+  'cover_media_id':
+      "the target's own choice stands; the diver picks again from the "
+      'merged photos',
 };
 
 /// Every dives column a consolidation can fill.

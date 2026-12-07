@@ -339,6 +339,12 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_lowTideTime,
     FieldKind.dateTime,
   ),
+  // A site type to dive type mapping row: on adds the pair, off switches a
+  // name match off (issue #2026).
+  'linked': ConflictField(
+    (l) => l.settings_conflict_field_linked,
+    FieldKind.boolean,
+  ),
   'material': ConflictField(
     (l) => l.settings_conflict_field_material,
     FieldKind.enumValue,
@@ -347,6 +353,12 @@ final Map<String, ConflictField> siteTripFields = {
   'maxSpeed': ConflictField(
     (l) => l.settings_conflict_field_maxSpeed,
     FieldKind.speed,
+  ),
+  // A dive site's own dive type list as stored JSON ids, chosen as a whole
+  // (issue #2026).
+  'diveTypeIds': ConflictField(
+    (l) => l.settings_conflict_field_siteDiveTypeIds,
+    FieldKind.opaque,
   ),
   'minDepth': ConflictField(
     (l) => SiteField.minDepth.localizedDisplayName(l),

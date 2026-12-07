@@ -8579,16 +8579,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => 'أدنى حرارة للماء';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'المتوسط $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'الأعلى $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -41812,11 +41802,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'المدة (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => 'استخدام المعدل المُهيأ';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'النزول بمعدل $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'الانتقال بالمعدل المُهيأ، وبقية المدة كوقت ثبات';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'الصعود بمعدل $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'الوقت المتبقي عند $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'نزول $from ← $to بمعدل $rate ($travel د)، ثم $hold د عند $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'صعود $from ← $to بمعدل $rate ($travel د)، ثم $hold د عند $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'نزول $from ← $to بمعدل $rate يستغرق $travel د';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'صعود $from ← $to بمعدل $rate يستغرق $travel د';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'تعديل المقطع';
@@ -58180,6 +58220,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoUpdate_banner_install => 'تثبيت';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'لا يزال التحديث قيد التنزيل. ستُفتح نافذته عندما يصبح جاهزًا.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'حدّث باستخدام: $command';
   }
@@ -68971,6 +69015,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_photos_clearCover => 'إزالة صورة الغلاف';
 
   @override
+  String get media_cover_choose => 'اختيار صورة الغلاف';
+
+  @override
+  String get media_cover_remove => 'إزالة صورة الغلاف';
+
+  @override
+  String get media_cover_useAsCover => 'استخدام كصورة غلاف';
+
+  @override
+  String get media_cover_chooserTitle => 'اختر صورة غلاف';
+
+  @override
+  String get media_cover_chooserEmpty => 'أضف صورًا لاختيار صورة غلاف';
+
+  @override
+  String get media_cover_semanticLabel => 'صورة الغلاف';
+
+  @override
   String get equipment_photos_remove => 'إزالة';
 
   @override
@@ -71927,6 +71989,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'ابحث في الغوصات والمواقع وزملاء الغوص والمعدات';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'دعم الحياة';
 
   @override
@@ -72402,4 +72469,57 @@ class AppLocalizationsAr extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'أدخل $max غطسة أو أقل';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'مرتبط';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'أنواع الغوص هنا';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'يضيف $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'لا يضيف أنواع غوص';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'أنواع الغوص لـ $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'عند تعيين موقع من هذا النوع لغطسة، تضاف أنواع الغوص المحددة هنا. الموقع الذي له أنواع غوص خاصة به يستخدمها بدلاً من ذلك.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'مطابق بالاسم: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (مخفي)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'أنواع الغوص هنا';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'من أنواع الموقع: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'لا شيء من أنواع الموقع';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'اختر لهذا الموقع';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'استخدم إعدادات أنواع الموقع';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'لا أنواع غوص من هذا الموقع';
 }

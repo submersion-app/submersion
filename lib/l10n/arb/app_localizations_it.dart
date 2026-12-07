@@ -8417,16 +8417,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => 'Temp. min. acqua';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return 'media $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return 'max $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -41196,12 +41186,61 @@ class AppLocalizationsIt extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Durata (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate =>
-      'Usa la velocità configurata';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Discesa a $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Viaggio alla velocità configurata, il resto della durata come tempo di sosta';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Risalita a $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Tempo restante a $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Discesa $from → $to a $rate ($travel min), poi $hold min a $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Risalita $from → $to a $rate ($travel min), poi $hold min a $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Discesa $from → $to a $rate: $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Risalita $from → $to a $rate: $travel min';
+  }
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Modifica segmento';
@@ -57288,6 +57327,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get autoUpdate_banner_install => 'Installa';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'L\'aggiornamento è ancora in download. La sua finestra si aprirà quando sarà pronto.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Aggiorna con: $command';
   }
@@ -67852,6 +67895,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_photos_clearCover => 'Rimuovi foto di copertina';
 
   @override
+  String get media_cover_choose => 'Scegli foto di copertina';
+
+  @override
+  String get media_cover_remove => 'Rimuovi foto di copertina';
+
+  @override
+  String get media_cover_useAsCover => 'Usa come foto di copertina';
+
+  @override
+  String get media_cover_chooserTitle => 'Scegli una foto di copertina';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Aggiungi foto per scegliere una foto di copertina';
+
+  @override
+  String get media_cover_semanticLabel => 'Foto di copertina';
+
+  @override
   String get equipment_photos_remove => 'Rimuovi';
 
   @override
@@ -70787,6 +70849,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cerca immersioni, siti, compagni, attrezzatura';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Respirazione';
 
   @override
@@ -71231,4 +71298,60 @@ class AppLocalizationsIt extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Inserisci al massimo $max immersioni';
   }
+
+  @override
+  String get settings_conflict_field_linked => 'Collegato';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds =>
+      'Tipi di immersione qui';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Aggiunge $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Non aggiunge tipi di immersione';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Tipi di immersione per $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Assegnare a un’immersione un sito di questo tipo aggiunge i tipi di immersione spuntati qui. Un sito con tipi di immersione propri usa invece quelli.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Stesso nome: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (nascosto)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Tipi di immersione qui';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'Dai tipi di sito: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'Nessuno dai tipi di sito';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Scegli per questo sito';
+
+  @override
+  String get diveSites_diveTypesUseDefaults =>
+      'Usa i predefiniti dei tipi di sito';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite =>
+      'Nessun tipo di immersione da questo sito';
 }

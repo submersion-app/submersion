@@ -38,6 +38,8 @@ import 'package:submersion/features/media/presentation/helpers/photo_import_help
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_load_failed.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/features/media/presentation/editing/cover_sitting.dart';
 
 /// The height the dive card packs its media rows at, smaller than the
 /// library's so the card sits within a details page (issue #4739).
@@ -327,7 +329,8 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
     if (confirmed != true || editing == null) {
       return BulkActionOutcome.cancelled;
     }
-    unlinkMediaInSitting(editing, selectedIds.toSet());
+    // A cover among them is cleared with them (issue #2023).
+    unlinkMediaClearingCover(editing, selectedIds.toSet(), diveCoverField);
     return BulkActionOutcome.completed;
   }
 
@@ -504,6 +507,14 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
                           _selection.value.count,
                         ),
                     onInvoke: () => _unlinkSelected(context, selectionMedia),
+                  ),
+                  // The checked photo as the dive's cover (issue #2023).
+                  ?coverSelectionAction(
+                    context,
+                    editing: widget.editing,
+                    field: diveCoverField,
+                    checkedIds: _selection.value.checkedIds,
+                    media: selectionMedia,
                   ),
                 ],
               )

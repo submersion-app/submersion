@@ -374,6 +374,13 @@ const List<DiverDeleteStep> diverLibrarySteps = [
   ),
   (table: 'dive_centers', entityType: 'diveCenters', where: 'diver_id = ?1'),
   (table: 'tags', entityType: 'tags', where: 'diver_id = ?1'),
+  // The diver's site type to dive type mapping (v422, issue #2026); it
+  // would cascade, which logs nothing.
+  (
+    table: 'site_type_dive_types',
+    entityType: 'siteTypeDiveTypes',
+    where: 'diver_id = ?1',
+  ),
   (
     table: 'dive_types',
     entityType: 'diveTypes',

@@ -29,6 +29,7 @@ const notASittingValue = <String, String>{
 /// from the id in snake case.
 const columnsOf = <String, List<String>>{
   'location': ['latitude', 'longitude'],
+  'cover': ['cover_media_id'],
   'entryMethods': ['entry_method'],
   'exitMethods': ['exit_method'],
 };
@@ -91,6 +92,7 @@ void main() {
       altitude: 3,
       entryMethods: const [EntryMethod.backRoll],
       exitMethods: const [EntryMethod.ladder],
+      diveTypeIds: const ['cave'],
     );
     await sites.createSite(first);
     // Every value changed underneath, as a sync would, after the sitting
@@ -122,6 +124,7 @@ void main() {
       altitude: 4,
       entryMethods: [EntryMethod.shore],
       exitMethods: [EntryMethod.shore],
+      diveTypeIds: ['cavern'],
     );
     await sites.updateSite(second);
 

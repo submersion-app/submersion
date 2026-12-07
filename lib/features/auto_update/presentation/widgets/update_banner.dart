@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/auto_update/presentation/update_status_text.dart';
+import 'package:submersion/features/auto_update/presentation/user_update_check.dart';
 import 'package:submersion/features/auto_update/presentation/widgets/update_banner_actions.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -47,10 +48,13 @@ class _UpdateBannerState extends ConsumerState<UpdateBanner> {
           downloadUrl: downloadUrl,
           onDownload: _openDownload,
           // Sparkle and WinSparkle install the update themselves: Install
-          // opens their window, which offers it (or shows its progress).
-          onInstall: () => ref
-              .read(updateStatusProvider.notifier)
-              .checkForUpdateInteractively(),
+          // opens their window, which offers it, or says the update is still
+          // downloading when Sparkle cannot show it yet (#5472).
+          onInstall: () => runUserUpdateCheck(
+            ref.read(updateStatusProvider.notifier),
+            messenger: () =>
+                mounted ? ScaffoldMessenger.maybeOf(context) : null,
+          ),
           onDismiss: () => setState(() => _dismissed = true),
         ),
       ],
