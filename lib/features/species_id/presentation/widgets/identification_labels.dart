@@ -193,7 +193,7 @@ class IdentificationLabels extends ConsumerWidget {
               label: name,
               onTap: session == null
                   ? null
-                  : () => _openPill(context, label, found, session),
+                  : () => _openPill(context, label, found, session, name),
               child: Padding(
                 padding: EdgeInsets.symmetric(
                   vertical:
@@ -259,6 +259,7 @@ class IdentificationLabels extends ConsumerWidget {
     TrackLabel label,
     MediaIdentification found,
     EditSession<PhotoRecord> session,
+    String name,
   ) {
     if (label.kind == TrackLabelKind.accepted) {
       showModalBottomSheet<void>(
@@ -268,7 +269,7 @@ class IdentificationLabels extends ConsumerWidget {
         builder: (_) => TaggedIdentificationSheet(
           item: item,
           found: found,
-          name: _taggedName(context, label.speciesId, found),
+          name: name,
           speciesId: label.speciesId,
           sitting: session,
         ),
