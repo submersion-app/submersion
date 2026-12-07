@@ -16072,6 +16072,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_logCategory_media => 'الوسائط';
 
   @override
+  String get enum_logCategory_backup => 'النسخ الاحتياطي';
+
+  @override
   String get enum_visibility_excellent => 'ممتازة (>30m / >100ft)';
 
   @override
@@ -58195,6 +58198,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'لا توجد إدخالات سجل تطابق عوامل التصفية الحالية';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'يتم الاحتفاظ بالتحذيرات والأخطاء ونشاط النسخ الاحتياطي والوسائط فقط. فعّل وضع التصحيح للاحتفاظ بكل شيء من الآن فصاعدًا.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'تفعيل';
 
   @override
   String settings_debugLog_loadError(Object error) {

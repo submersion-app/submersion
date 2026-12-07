@@ -15230,6 +15230,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_logCategory_media => 'メディア';
 
   @override
+  String get enum_logCategory_backup => 'バックアップ';
+
+  @override
   String get enum_visibility_excellent => '非常に良い（>30m / >100ft）';
 
   @override
@@ -54960,6 +54963,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_debugLog_empty => '現在のフィルターに一致するログはありません';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      '警告、エラー、バックアップとメディアのアクティビティのみが保存されます。デバッグモードをオンにすると、今後はすべて保存されます。';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'オンにする';
 
   @override
   String settings_debugLog_loadError(Object error) {

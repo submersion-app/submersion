@@ -66,7 +66,7 @@ void main() {
     testWidgets('cannot deselect last remaining chip', (tester) async {
       await tester.pumpWidget(buildTestWidget());
 
-      // Deselect 5 of the 6 chips
+      // Deselect every chip but Database
       await tester.tap(find.widgetWithText(FilterChip, 'App'));
       await tester.pump();
       await tester.tap(find.widgetWithText(FilterChip, 'Bluetooth'));
@@ -77,6 +77,9 @@ void main() {
       await tester.pump();
       await tester.ensureVisible(find.widgetWithText(FilterChip, 'Media'));
       await tester.tap(find.widgetWithText(FilterChip, 'Media'));
+      await tester.pump();
+      await tester.ensureVisible(find.widgetWithText(FilterChip, 'Backup'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Backup'));
       await tester.pump();
       await tester.ensureVisible(find.widgetWithText(FilterChip, 'Database'));
 

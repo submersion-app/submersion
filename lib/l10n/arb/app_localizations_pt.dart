@@ -15803,6 +15803,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_logCategory_media => 'Mídia';
 
   @override
+  String get enum_logCategory_backup => 'Backup';
+
+  @override
   String get enum_visibility_excellent => 'Excelente (>30m / >100ft)';
 
   @override
@@ -57283,6 +57286,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Nenhuma entrada de log corresponde aos filtros atuais';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Apenas avisos, erros e atividade de backup e mídia são mantidos. Ative o modo de depuração para manter tudo a partir de agora.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Ativar';
 
   @override
   String settings_debugLog_loadError(Object error) {

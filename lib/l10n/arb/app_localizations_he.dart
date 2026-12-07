@@ -15474,6 +15474,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_logCategory_media => 'מדיה';
 
   @override
+  String get enum_logCategory_backup => 'גיבוי';
+
+  @override
   String get enum_visibility_excellent => 'מצוינת (>30m / >100ft)';
 
   @override
@@ -56110,6 +56113,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'אין רשומות יומן התואמות למסננים הנוכחיים';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'נשמרים רק אזהרות, שגיאות ופעילות גיבוי ומדיה. הפעל מצב ניפוי באגים כדי לשמור הכול מעכשיו.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'הפעלה';
 
   @override
   String settings_debugLog_loadError(Object error) {

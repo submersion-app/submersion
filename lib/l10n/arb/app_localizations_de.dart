@@ -15797,6 +15797,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_logCategory_media => 'Medien';
 
   @override
+  String get enum_logCategory_backup => 'Sicherung';
+
+  @override
   String get enum_visibility_excellent => 'Ausgezeichnet (>30m / >100ft)';
 
   @override
@@ -57174,6 +57177,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Keine Protokolleinträge entsprechen den aktuellen Filtern';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Nur Warnungen, Fehler sowie Sicherungs- und Medienaktivität werden gespeichert. Aktiviere den Debug-Modus, um ab jetzt alles zu speichern.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Aktivieren';
 
   @override
   String settings_debugLog_loadError(Object error) {

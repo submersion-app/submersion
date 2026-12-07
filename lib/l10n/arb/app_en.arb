@@ -9607,6 +9607,7 @@
   "enum_logCategory_libdc": "libdc",
   "enum_logCategory_database": "Database",
   "enum_logCategory_media": "Media",
+  "enum_logCategory_backup": "Backup",
   "enum_visibility_excellent": "Excellent (>30m / >100ft)",
   "enum_visibility_good": "Good (15-30m / 50-100ft)",
   "enum_visibility_moderate": "Moderate (5-15m / 15-50ft)",
@@ -33704,6 +33705,8 @@
   "settings_debugLog_disableDebugMode": "Disable Debug Mode",
   "settings_debugLog_clearLogs": "Clear Logs",
   "settings_debugLog_empty": "No log entries match the current filters",
+  "settings_debugLog_detailOffNotice": "Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.",
+  "settings_debugLog_detailOffAction": "Turn on",
   "settings_debugLog_loadError": "Error loading logs: {error}",
   "settings_debugLog_copiedSnack": "Filtered logs copied to clipboard",
   "settings_debugLog_savedSnack": "Logs saved to {path}",
@@ -34082,6 +34085,15 @@
   },
   "@settings_debugLog_empty": {
     "description": "Shown when every log entry is filtered out."
+  },
+  "@settings_debugLog_detailOffNotice": {
+    "description": "Banner on the debug log viewer while debug mode is off: says which lines the log file keeps, so a diver filtering for info lines knows why none appear."
+  },
+  "@settings_debugLog_detailOffAction": {
+    "description": "Button on the debug log viewer banner that turns on debug mode."
+  },
+  "@enum_logCategory_backup": {
+    "description": "Debug log viewer filter chip for backup and restore activity."
   },
   "@settings_debugLog_loadError": {
     "description": "Shown when the log file cannot be read.",

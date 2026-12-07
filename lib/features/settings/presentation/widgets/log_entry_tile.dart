@@ -109,6 +109,7 @@ class LogEntryTile extends ConsumerWidget {
       LogCategory.libdc => Colors.deepPurple,
       LogCategory.database => Colors.green,
       LogCategory.media => Colors.cyan,
+      LogCategory.backup => Colors.brown,
     };
   }
 }
