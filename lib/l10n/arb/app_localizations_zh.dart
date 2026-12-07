@@ -66846,8 +66846,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_offline_limitReachedNone(String store) {
-    return '已达到存储上限：最新的项目超过上限。项目从 $store 播放。';
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个项目超过整个上限，将从 $store 播放。',
+    );
+    return '$_temp0';
   }
 
   @override

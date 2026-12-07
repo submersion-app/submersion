@@ -31,6 +31,7 @@ class OfflineCopiesStatus {
     this.limitReached = false,
     this.keptBackTo,
     this.outsideLimit = 0,
+    this.tooLarge = 0,
   });
 
   final KeeperHold hold;
@@ -56,6 +57,10 @@ class OfflineCopiesStatus {
   /// Wanted items left out by the storage limit: they play from the store.
   final int outsideLimit;
 
+  /// Items larger than the whole storage limit: skipped, they play from
+  /// the store.
+  final int tooLarge;
+
   OfflineCopiesStatus copyWith({
     KeeperHold? hold,
     int? freeBytes,
@@ -66,6 +71,7 @@ class OfflineCopiesStatus {
     bool? limitReached,
     DateTime? keptBackTo,
     int? outsideLimit,
+    int? tooLarge,
     bool clearCurrent = false,
     bool clearFree = false,
   }) => OfflineCopiesStatus(
@@ -78,5 +84,6 @@ class OfflineCopiesStatus {
     limitReached: limitReached ?? this.limitReached,
     keptBackTo: keptBackTo ?? this.keptBackTo,
     outsideLimit: outsideLimit ?? this.outsideLimit,
+    tooLarge: tooLarge ?? this.tooLarge,
   );
 }

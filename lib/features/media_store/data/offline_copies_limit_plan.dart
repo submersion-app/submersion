@@ -9,6 +9,7 @@ class OfflineCopiesLimitPlan {
     required this.reached,
     required this.keptBackTo,
     required this.outside,
+    this.tooLarge = 0,
   });
 
   /// Hashes within the limit: kept, or fetched when missing.
@@ -32,11 +33,17 @@ class OfflineCopiesLimitPlan {
 
   /// Wanted items outside the limit (or past an unknown size).
   final int outside;
+
+  /// Items larger than the whole limit on their own: skipped, since they can
+  /// never fit, and the walk goes on past them.
+  final int tooLarge;
 }
 
 /// Walks [ranked] (every hash a copy may stay for, newest first) adding each
 /// item's size, and stops at the first that does not fit within [limit]:
 /// strictly the newest, never an older item that happens to be smaller.
+/// An item larger than the whole limit on its own is skipped instead, as it
+/// could never fit: one gap, rather than nothing kept at all.
 ///
 /// An item counts by its kept copy's bytes ([keptSizes]), or, when it will
 /// be downloaded ([needsFetch]), by the size the rows record and else the
@@ -65,6 +72,7 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
   var total = 0;
   var complete = true;
   var reached = false;
+  var tooLarge = 0;
   DateTime? keptBackTo;
   for (final item in ranked) {
     final candidate = wantedByHash[item.hash];
@@ -97,6 +105,10 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
       complete = false;
       break;
     }
+    if (bytes > limit) {
+      tooLarge++;
+      continue;
+    }
     if (total + bytes > limit) {
       reached = true;
       break;
@@ -113,6 +125,7 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
     reached: reached,
     keptBackTo: reached ? keptBackTo : null,
     outside: wantedByHash.keys.where((hash) => !within.contains(hash)).length,
+    tooLarge: tooLarge,
   );
 }
 

@@ -68385,8 +68385,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String settings_offline_limitReachedNone(String store) {
-    return 'ストレージ上限に達しました: 最新の項目が上限を超えています。項目は $store から再生されます。';
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 件の項目が上限全体より大きいため、$store から再生されます。',
+    );
+    return '$_temp0';
   }
 
   @override

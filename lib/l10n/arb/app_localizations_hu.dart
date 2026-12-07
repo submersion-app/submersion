@@ -70893,8 +70893,20 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String settings_offline_limitReachedNone(String store) {
-    return 'Tárhelykorlát elérve: a legújabb elem nagyobb a korlátnál. Az elemek a(z) $store szolgáltatásból játszódnak le.';
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString elem nagyobb a teljes korlátnál, ezért a(z) $store szolgáltatásból játszódnak le.',
+      one:
+          '$countString elem nagyobb a teljes korlátnál, ezért a(z) $store szolgáltatásból játszódik le.',
+    );
+    return '$_temp0';
   }
 
   @override

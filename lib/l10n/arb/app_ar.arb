@@ -20531,7 +20531,7 @@
   "settings_offline_limitInvalid": "أدخل عددًا صحيحًا من 1 إلى {max}",
   "settings_offline_limitLowerTitle": "خفض حد التخزين؟",
   "settings_offline_limitReached": "تم بلوغ حد التخزين: نسخ منذ {date}. تُشغَّل الأقدم من {store}.",
-  "settings_offline_limitReachedNone": "تم بلوغ حد التخزين: أحدث عنصر أكبر من الحد. تُشغَّل العناصر من {store}.",
+  "settings_offline_limitTooLarge": "{count, plural, one{عنصر واحد أكبر من الحد بأكمله، ويُشغَّل من {store}.} two{عنصران أكبر من الحد بأكمله، ويُشغَّلان من {store}.} few{{count} عناصر أكبر من الحد بأكمله، وتُشغَّل من {store}.} many{{count} عنصرًا أكبر من الحد بأكمله، وتُشغَّل من {store}.} other{{count} عنصر أكبر من الحد بأكمله، وتُشغَّل من {store}.}}",
   "settings_offline_holdWaitingForWifi": "في انتظار Wi-Fi",
   "settings_offline_holdOffline": "لا يوجد اتصال",
   "settings_offline_holdLowStorage": "متوقف مؤقتًا: {free} متاحة على هذا الجهاز",

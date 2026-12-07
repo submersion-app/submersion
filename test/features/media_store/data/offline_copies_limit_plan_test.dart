@@ -105,6 +105,23 @@ void main() {
     );
 
     expect(plan.within, isEmpty);
-    expect(plan.reached, isTrue);
+    // 80 alone would fit; with the poster it is larger than the limit.
+    expect(plan.tooLarge, 1);
+  });
+
+  test('an item larger than the whole limit is skipped, not a stop', () async {
+    final plan = await planOfflineCopiesLimit(
+      limit: 100,
+      ranked: [_at('huge', 3), _at('a', 2), _at('b', 1)],
+      wanted: [_candidate('huge', 500), _candidate('a', 60)],
+      keptSizes: {'b': 30},
+      needsFetch: (c) => c.contentHash != 'b',
+      sizeOf: (_) async => null,
+    );
+
+    expect(plan.within, {'a', 'b'});
+    expect(plan.tooLarge, 1);
+    expect(plan.reached, isFalse);
+    expect(plan.outside, 1);
   });
 }

@@ -72506,8 +72506,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String settings_offline_limitReachedNone(String store) {
-    return 'تم بلوغ حد التخزين: أحدث عنصر أكبر من الحد. تُشغَّل العناصر من $store.';
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString عنصر أكبر من الحد بأكمله، وتُشغَّل من $store.',
+      many: '$countString عنصرًا أكبر من الحد بأكمله، وتُشغَّل من $store.',
+      few: '$countString عناصر أكبر من الحد بأكمله، وتُشغَّل من $store.',
+      two: 'عنصران أكبر من الحد بأكمله، ويُشغَّلان من $store.',
+      one: 'عنصر واحد أكبر من الحد بأكمله، ويُشغَّل من $store.',
+    );
+    return '$_temp0';
   }
 
   @override

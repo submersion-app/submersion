@@ -69876,8 +69876,18 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String settings_offline_limitReachedNone(String store) {
-    return 'הגעת למגבלת האחסון: הפריט החדש ביותר גדול מהמגבלה. הפריטים מופעלים מ-$store.';
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString פריטים גדולים מכל המגבלה. הם מופעלים מ-$store.',
+      one: 'פריט אחד גדול מכל המגבלה. הוא מופעל מ-$store.',
+    );
+    return '$_temp0';
   }
 
   @override

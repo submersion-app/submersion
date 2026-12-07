@@ -20530,7 +20530,7 @@
   "settings_offline_limitInvalid": "1 から {max} までの整数を入力してください",
   "settings_offline_limitLowerTitle": "ストレージ上限を下げますか？",
   "settings_offline_limitReached": "ストレージ上限に達しました: {date} 以降のコピーを保存しています。古いものは {store} から再生されます。",
-  "settings_offline_limitReachedNone": "ストレージ上限に達しました: 最新の項目が上限を超えています。項目は {store} から再生されます。",
+  "settings_offline_limitTooLarge": "{count, plural, other{{count} 件の項目が上限全体より大きいため、{store} から再生されます。}}",
   "settings_offline_holdWaitingForWifi": "Wi-Fi を待機中",
   "settings_offline_holdOffline": "接続なし",
   "settings_offline_holdLowStorage": "一時停止中: このデバイスの空き容量 {free}",

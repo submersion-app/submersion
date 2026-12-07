@@ -267,7 +267,11 @@ older ones play from the store as before.
   rendition, else the store's HEAD) and stops at the first item that does
   not fit. Everything before it is within the limit, everything from it on
   is outside. Decided: no filling the gap with smaller older items, so what
-  is kept always reads as "everything back to a date".
+  is kept always reads as "everything back to a date". One exception,
+  decided 2026-12-07: an item larger than the whole limit on its own is
+  skipped and the walk goes on, since it could never fit; stopping there
+  would keep nothing at all. The status line counts such items ("2 items
+  are larger than the whole limit. They play from <store>.").
 - **Outside the limit** is not downloaded, and a kept copy outside it is
   removed by the tail, so new dives push the oldest copies out by
   themselves. When a size cannot be found (no row size, HEAD failed) the

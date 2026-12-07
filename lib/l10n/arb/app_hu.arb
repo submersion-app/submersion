@@ -20531,7 +20531,7 @@
   "settings_offline_limitInvalid": "Adj meg egy egész számot 1 és {max} között",
   "settings_offline_limitLowerTitle": "Csökkented a tárhelykorlátot?",
   "settings_offline_limitReached": "Tárhelykorlát elérve: másolatok {date} óta. A régebbiek a(z) {store} szolgáltatásból játszódnak le.",
-  "settings_offline_limitReachedNone": "Tárhelykorlát elérve: a legújabb elem nagyobb a korlátnál. Az elemek a(z) {store} szolgáltatásból játszódnak le.",
+  "settings_offline_limitTooLarge": "{count, plural, =1{{count} elem nagyobb a teljes korlátnál, ezért a(z) {store} szolgáltatásból játszódik le.} other{{count} elem nagyobb a teljes korlátnál, ezért a(z) {store} szolgáltatásból játszódnak le.}}",
   "settings_offline_holdWaitingForWifi": "Várakozás Wi-Fire",
   "settings_offline_holdOffline": "Nincs kapcsolat",
   "settings_offline_holdLowStorage": "Szüneteltetve: {free} szabad ezen az eszközön",

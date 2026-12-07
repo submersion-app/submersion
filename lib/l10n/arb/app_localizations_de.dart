@@ -71187,8 +71187,20 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String settings_offline_limitReachedNone(String store) {
-    return 'Speicherlimit erreicht: Das neueste Element ist größer als das Limit. Elemente werden aus $store abgespielt.';
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Elemente sind größer als das gesamte Limit und werden aus $store abgespielt.',
+      one:
+          '$countString Element ist größer als das gesamte Limit und wird aus $store abgespielt.',
+    );
+    return '$_temp0';
   }
 
   @override

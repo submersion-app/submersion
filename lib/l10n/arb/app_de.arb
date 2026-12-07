@@ -20656,7 +20656,7 @@
   "settings_offline_limitInvalid": "Eine ganze Zahl von 1 bis {max} eingeben",
   "settings_offline_limitLowerTitle": "Speicherlimit senken?",
   "settings_offline_limitReached": "Speicherlimit erreicht: Kopien ab {date}. Ältere werden aus {store} abgespielt.",
-  "settings_offline_limitReachedNone": "Speicherlimit erreicht: Das neueste Element ist größer als das Limit. Elemente werden aus {store} abgespielt.",
+  "settings_offline_limitTooLarge": "{count, plural, =1{{count} Element ist größer als das gesamte Limit und wird aus {store} abgespielt.} other{{count} Elemente sind größer als das gesamte Limit und werden aus {store} abgespielt.}}",
   "settings_offline_holdWaitingForWifi": "Warten auf WLAN",
   "settings_offline_holdOffline": "Keine Verbindung",
   "settings_offline_holdLowStorage": "Pausiert: {free} frei auf diesem Gerät",

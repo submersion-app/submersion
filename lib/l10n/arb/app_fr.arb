@@ -20531,7 +20531,7 @@
   "settings_offline_limitInvalid": "Saisissez un nombre entier de 1 à {max}",
   "settings_offline_limitLowerTitle": "Réduire la limite de stockage ?",
   "settings_offline_limitReached": "Limite de stockage atteinte : copies depuis le {date}. Les plus anciennes sont lues depuis {store}.",
-  "settings_offline_limitReachedNone": "Limite de stockage atteinte : l'élément le plus récent dépasse la limite. Les éléments sont lus depuis {store}.",
+  "settings_offline_limitTooLarge": "{count, plural, =1{{count} élément dépasse la limite entière. Il est lu depuis {store}.} other{{count} éléments dépassent la limite entière. Ils sont lus depuis {store}.}}",
   "settings_offline_holdWaitingForWifi": "En attente du Wi-Fi",
   "settings_offline_holdOffline": "Aucune connexion",
   "settings_offline_holdLowStorage": "En pause : {free} libres sur cet appareil",

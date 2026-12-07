@@ -220,6 +220,7 @@ class OfflineCopiesKeeper {
           limitReached: plan.reached,
           keptBackTo: plan.keptBackTo,
           outsideLimit: plan.outside,
+          tooLarge: plan.tooLarge,
         ),
       );
     }
@@ -314,6 +315,7 @@ class OfflineCopiesKeeper {
         limitReached: plan?.reached ?? false,
         keptBackTo: plan?.keptBackTo,
         outsideLimit: plan?.outside ?? 0,
+        tooLarge: plan?.tooLarge ?? 0,
       ),
     );
   }
@@ -475,6 +477,7 @@ class OfflineCopiesKeeper {
         limitReached: _current.limitReached,
         keptBackTo: _current.keptBackTo,
         outsideLimit: _current.outsideLimit,
+        tooLarge: _current.tooLarge,
       ),
     );
     final partialName = _partialName(c);

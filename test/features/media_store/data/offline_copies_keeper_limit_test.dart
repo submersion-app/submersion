@@ -41,9 +41,12 @@ void main() {
   test('stops at the first item that does not fit, though an older one '
       'would', () async {
     final oldest = await f.video(takenAt: 1000);
-    await f.video(takenAt: 2000, size: 1 << 30);
+    const limit = 1000;
+    // Fits on its own, but not beside the newest.
+    await f.video(takenAt: 2000, size: limit - 1);
     final newest = await f.video(takenAt: 3000);
-    f.policies.limit = newest.bytes.length + oldest.bytes.length + 10;
+    f.policies.limit = limit;
+    expect(newest.bytes.length + oldest.bytes.length, lessThan(limit));
 
     await f.keeper.reconcile();
 
@@ -246,4 +249,20 @@ void main() {
 
     expect(removed.count, 1);
   });
+
+  test(
+    'an item larger than the whole limit is skipped, and older ones kept',
+    () async {
+      final older = await f.video(takenAt: 1000);
+      final huge = await f.video(takenAt: 2000, size: 1 << 30);
+      f.policies.limit = older.bytes.length;
+
+      await f.keeper.reconcile();
+
+      expect(await f.kept.keptHashes(), {older.hash});
+      expect(f.store.downloads, isNot(contains(contains(huge.hash))));
+      expect(f.keeper.current.tooLarge, 1);
+      expect(f.keeper.current.limitReached, isFalse);
+    },
+  );
 }

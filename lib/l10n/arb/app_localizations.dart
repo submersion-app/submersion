@@ -110882,11 +110882,11 @@ abstract class AppLocalizations {
   /// **'Storage limit reached: copies back to {date}. Older ones play from {store}.'**
   String settings_offline_limitReached(String date, String store);
 
-  /// Offline page status when even the newest item is larger than the storage limit
+  /// Offline page status: how many items are larger than the whole storage limit on their own, so are skipped and play from the store
   ///
   /// In en, this message translates to:
-  /// **'Storage limit reached: the newest item is larger than the limit. Items play from {store}.'**
-  String settings_offline_limitReachedNone(String store);
+  /// **'{count, plural, =1{{count} item is larger than the whole limit. It plays from {store}.} other{{count} items are larger than the whole limit. They play from {store}.}}'**
+  String settings_offline_limitTooLarge(int count, String store);
 
   /// Offline page status: on cellular data with the cellular switch off
   ///

@@ -200,15 +200,34 @@ void main() {
     expect(find.textContaining('Google Drive'), findsWidgets);
   });
 
-  testWidgets('a limit smaller than the newest item says so', (tester) async {
+  testWidgets('items larger than the whole limit are counted', (tester) async {
     await pump(
       tester,
       current: _gib,
-      status: const OfflineCopiesStatus(limitReached: true, outsideLimit: 30),
+      status: const OfflineCopiesStatus(tooLarge: 2, outsideLimit: 2),
     );
 
     expect(
-      find.textContaining('the newest item is larger than the limit'),
+      find.textContaining('2 items are larger than the whole limit'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a reached limit and a skipped item both show', (tester) async {
+    await pump(
+      tester,
+      current: _gib,
+      status: OfflineCopiesStatus(
+        limitReached: true,
+        keptBackTo: DateTime(2024, 3, 3),
+        tooLarge: 1,
+        outsideLimit: 20,
+      ),
+    );
+
+    expect(find.textContaining('copies back to'), findsOneWidget);
+    expect(
+      find.textContaining('1 item is larger than the whole limit'),
       findsOneWidget,
     );
   });

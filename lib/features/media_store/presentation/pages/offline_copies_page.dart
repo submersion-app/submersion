@@ -296,15 +296,16 @@ class _StatusTile extends StatelessWidget {
   /// The storage limit's line, when it stopped the keeper short of the
   /// library: how far back copies go, and that older ones stream.
   (IconData?, String?) _limitLine(BuildContext context) {
-    if (!status.limitReached) return (null, null);
     final l10n = context.l10n;
     final name = store ?? l10n.settings_offline_theCloud;
     final backTo = status.keptBackTo;
-    return (
-      Icons.data_usage,
-      backTo == null
-          ? l10n.settings_offline_limitReachedNone(name)
-          : l10n.settings_offline_limitReached(formatDate(backTo), name),
-    );
+    final parts = [
+      if (status.limitReached && backTo != null)
+        l10n.settings_offline_limitReached(formatDate(backTo), name),
+      if (status.tooLarge > 0)
+        l10n.settings_offline_limitTooLarge(status.tooLarge, name),
+    ];
+    if (parts.isEmpty) return (null, null);
+    return (Icons.data_usage, parts.join(' '));
   }
 }

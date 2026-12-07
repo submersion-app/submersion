@@ -70910,8 +70910,20 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String settings_offline_limitReachedNone(String store) {
-    return 'Opslaglimiet bereikt: het nieuwste item is groter dan de limiet. Items worden afgespeeld vanuit $store.';
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString items zijn groter dan de hele limiet. Ze worden afgespeeld vanuit $store.',
+      one:
+          '$countString item is groter dan de hele limiet. Het wordt afgespeeld vanuit $store.',
+    );
+    return '$_temp0';
   }
 
   @override

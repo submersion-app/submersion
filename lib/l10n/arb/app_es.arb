@@ -20531,7 +20531,7 @@
   "settings_offline_limitInvalid": "Introduce un número entero del 1 al {max}",
   "settings_offline_limitLowerTitle": "¿Reducir el límite de almacenamiento?",
   "settings_offline_limitReached": "Límite de almacenamiento alcanzado: copias desde el {date}. Los más antiguos se reproducen desde {store}.",
-  "settings_offline_limitReachedNone": "Límite de almacenamiento alcanzado: el elemento más reciente supera el límite. Los elementos se reproducen desde {store}.",
+  "settings_offline_limitTooLarge": "{count, plural, =1{{count} elemento supera el límite completo. Se reproduce desde {store}.} other{{count} elementos superan el límite completo. Se reproducen desde {store}.}}",
   "settings_offline_holdWaitingForWifi": "Esperando wifi",
   "settings_offline_holdOffline": "Sin conexión",
   "settings_offline_holdLowStorage": "En pausa: {free} libres en este dispositivo",

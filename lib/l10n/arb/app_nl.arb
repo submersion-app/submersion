@@ -20531,7 +20531,7 @@
   "settings_offline_limitInvalid": "Voer een heel getal van 1 tot {max} in",
   "settings_offline_limitLowerTitle": "Opslaglimiet verlagen?",
   "settings_offline_limitReached": "Opslaglimiet bereikt: kopieën vanaf {date}. Oudere worden afgespeeld vanuit {store}.",
-  "settings_offline_limitReachedNone": "Opslaglimiet bereikt: het nieuwste item is groter dan de limiet. Items worden afgespeeld vanuit {store}.",
+  "settings_offline_limitTooLarge": "{count, plural, =1{{count} item is groter dan de hele limiet. Het wordt afgespeeld vanuit {store}.} other{{count} items zijn groter dan de hele limiet. Ze worden afgespeeld vanuit {store}.}}",
   "settings_offline_holdWaitingForWifi": "Wachten op wifi",
   "settings_offline_holdOffline": "Geen verbinding",
   "settings_offline_holdLowStorage": "Gepauzeerd: {free} vrij op dit apparaat",

@@ -20531,7 +20531,7 @@
   "settings_offline_limitInvalid": "יש להזין מספר שלם מ-1 עד {max}",
   "settings_offline_limitLowerTitle": "להוריד את מגבלת האחסון?",
   "settings_offline_limitReached": "הגעת למגבלת האחסון: עותקים מ-{date}. ישנים יותר מופעלים מ-{store}.",
-  "settings_offline_limitReachedNone": "הגעת למגבלת האחסון: הפריט החדש ביותר גדול מהמגבלה. הפריטים מופעלים מ-{store}.",
+  "settings_offline_limitTooLarge": "{count, plural, =1{פריט אחד גדול מכל המגבלה. הוא מופעל מ-{store}.} other{{count} פריטים גדולים מכל המגבלה. הם מופעלים מ-{store}.}}",
   "settings_offline_holdWaitingForWifi": "ממתין ל-Wi-Fi",
   "settings_offline_holdOffline": "אין חיבור",
   "settings_offline_holdLowStorage": "מושהה: {free} פנויים במכשיר הזה",
