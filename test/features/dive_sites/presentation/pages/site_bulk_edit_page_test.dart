@@ -9,6 +9,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/services/bulk_site_edit_service.dart';
+import 'package:submersion/features/dive_sites/domain/entities/site_bulk_edit_request.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_bulk_edit_page.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -17,6 +18,17 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../helpers/test_database.dart';
 
 /// Library sites ('lib*') are read-only for the profile; the rest edit.
+/// A service whose write always fails, for the error path.
+class _FailingService extends BulkSiteEditService {
+  _FailingService() : super(stamper: _StubStamper());
+
+  @override
+  Future<SiteBulkEditSnapshot> apply(
+    SiteBulkEditRequest request, {
+    String? actingDiverId,
+  }) async => throw StateError('write failed');
+}
+
 class _StubStamper extends LibraryEditStamper {
   @override
   Future<bool> mayEdit(String siteId, {String? actingDiverId}) async =>
@@ -41,7 +53,12 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  Future<void> site(String id, {String? region, String? library}) => db
+  Future<void> site(
+    String id, {
+    String? region,
+    String? library,
+    String? entry,
+  }) => db
       .into(db.diveSites)
       .insert(
         DiveSitesCompanion.insert(
@@ -49,6 +66,7 @@ void main() {
           name: 'Site $id',
           region: Value(region),
           sharedLibraryId: Value(library),
+          entryMethod: Value(entry),
           createdAt: 1000,
           updatedAt: 1000,
         ),
@@ -62,6 +80,7 @@ void main() {
     WidgetTester tester,
     List<String> ids, {
     Size size = const Size(1200, 1000),
+    BulkSiteEditService? service,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = size;
@@ -91,7 +110,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
           bulkSiteEditServiceProvider.overrideWithValue(
-            BulkSiteEditService(stamper: _StubStamper()),
+            service ?? BulkSiteEditService(stamper: _StubStamper()),
           ),
         ],
         child: MaterialApp.router(
@@ -112,6 +131,20 @@ void main() {
     );
     await tester.ensureVisible(box);
     await tester.tap(box);
+    await tester.pumpAndSettle();
+  }
+
+  Future<String?> entry(String id) async => (await (db.select(
+    db.diveSites,
+  )..where((t) => t.id.equals(id))).getSingle()).entryMethod;
+
+  Future<void> tapIn(WidgetTester tester, String key, String text) async {
+    final target = find.descendant(
+      of: find.byKey(ValueKey(key)),
+      matching: find.text(text),
+    );
+    await tester.ensureVisible(target);
+    await tester.tap(target);
     await tester.pumpAndSettle();
   }
 
@@ -284,5 +317,105 @@ void main() {
     final types = await classification.getTypeIdsBySite(['a', 'b']);
     expect(types['a'], ['reef']);
     expect(types['b'], ['reef']);
+  });
+
+  testWidgets('removing a method names it and takes it off', (tester) async {
+    await site('a', entry: 'shore,boat');
+    await pump(tester, ['a']);
+    await switchOn(tester, 'entry');
+    await tapIn(tester, 'siteBulk_mode_entry', 'Remove');
+    await tapIn(tester, 'siteBulk_gate_entry', 'Boat');
+    await tester.tap(find.byKey(const ValueKey('siteBulk_save')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Remove Boat from'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.pumpAndSettle();
+    expect(await entry('a'), 'shore');
+  });
+
+  testWidgets('replacing with nothing clears, and Cancel writes nothing', (
+    tester,
+  ) async {
+    await site('a', entry: 'shore');
+    await pump(tester, ['a']);
+    await switchOn(tester, 'entry');
+    await tapIn(tester, 'siteBulk_mode_entry', 'Replace');
+    await tester.tap(find.byKey(const ValueKey('siteBulk_save')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Clear '), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    expect(await entry('a'), 'shore');
+    await saveAndConfirm(tester);
+    expect(await entry('a'), isNull);
+  });
+
+  testWidgets('a failed save says so and keeps the page', (tester) async {
+    await site('a', region: 'One');
+    await pump(tester, ['a'], service: _FailingService());
+    await switchOn(tester, 'region');
+    await tester.enterText(
+      find.byKey(const ValueKey('siteBulk_field_region')),
+      'Two',
+    );
+    await saveAndConfirm(tester);
+    expect(find.text('Could not save the changes. Try again.'), findsOneWidget);
+    expect(find.text('Edit 1 site'), findsOneWidget);
+    expect(await region('a'), 'One');
+  });
+
+  testWidgets('Cancel in the types picker adds no type', (tester) async {
+    await site('a');
+    await pump(tester, ['a']);
+    await tapIn(tester, 'siteBulk_types', 'Add');
+    final dialog = find.byType(AlertDialog);
+    await tester.tap(find.descendant(of: dialog, matching: find.text('Reef')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: dialog, matching: find.text('Cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('siteBulk_types')),
+        matching: find.text('Reef'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a typed tag goes on every site', (tester) async {
+    await site('a');
+    await site('b');
+    await pump(tester, ['a', 'b']);
+    await tapIn(tester, 'siteBulk_tags', 'Add');
+    final dialog = find.byType(AlertDialog);
+    await tester.enterText(
+      find.descendant(of: dialog, matching: find.byType(TextField)),
+      'Macro',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: dialog,
+        matching: find.widgetWithText(FilledButton, 'Add'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('siteBulk_tags')),
+        matching: find.text('Macro'),
+      ),
+      findsOneWidget,
+    );
+    await saveAndConfirm(tester);
+    final tags = await SiteClassificationRepository().getTagIdsBySite([
+      'a',
+      'b',
+    ]);
+    expect(tags['a'], hasLength(1));
+    expect(tags['b'], tags['a']);
   });
 }
