@@ -86,6 +86,11 @@ the service transaction.
 
 ### Task 2: Schema v422, the eight columns
 
+> Renumbered to v424 when main took v422 and v423 before this merged; the
+> test is `migration_v424_visibility_scale_water_type_test.dart`, and the
+> `DiverSettings` table moved to `diver_settings_tables.dart` to keep each
+> table library under 800 lines.
+
 **Files:**
 - Modify: `lib/core/database/tables/diver_tables.dart` (after `visibilityScaleModerateM`)
 - Create: `lib/core/database/migrations/helpers/visibility_scale_water_type_migrations.dart` (a `part of '../app_database_migrations.dart'` extension, same shape as `dive_type_order_migrations.dart`, using `_addColumnIfMissing`)

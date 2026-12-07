@@ -880,7 +880,8 @@ void main() {
 
     testWidgets('opens with the presets listed', (tester) async {
       await pumpPicker(tester, const AppSettings());
-      expect(find.text('Visibility scale'), findsOneWidget);
+      // Titled with the water type, as the row that opens it (#5212).
+      expect(find.text('Salt Water'), findsOneWidget);
       expect(find.text('Cold water / Inland'), findsOneWidget);
     });
 
@@ -912,7 +913,7 @@ void main() {
         saved.single.visibilityScalePreset,
         VisibilityScalePreset.coldWater,
       );
-      expect(find.text('Visibility scale'), findsNothing);
+      expect(find.text('Salt Water'), findsNothing);
     });
 
     // Issue #5212: fresh and brackish water have their own scale, and

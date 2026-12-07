@@ -53,12 +53,10 @@ VisibilityScalePreset? visibilityPresetFor(
   ),
 };
 
-/// The picker's title: the setting's own name for salt, which every dive
-/// of unknown water also reads on, else the water type (issue #5212).
+/// The picker's title: the water type whose scale it sets (issue #5212),
+/// matching the Visibility scales row that opened it.
 String _pickerTitle(AppLocalizations l10n, WaterType waterType) =>
-    waterType == WaterType.salt
-    ? l10n.settings_visibilityScale_title
-    : waterType.localizedName(l10n);
+    waterType.localizedName(l10n);
 
 /// Opens the calibration picker for [waterType] (issue #5212).
 ///
