@@ -32,11 +32,11 @@
 - Modify: `lib/features/dashboard/presentation/widgets/hero_search_button.dart`
 - Test: `test/features/dashboard/presentation/widgets/hero_search_button_test.dart`
 
-**Interfaces:** Produces `const HeroSearchButton({super.key})` (the `compact` parameter, `pillMinWidth`, `pillMaxWidth` go); keeps `pillFill`, `labelColor`, `shortcutLabel(TargetPlatform)`.
+**Interfaces:** Produces `const HeroSearchButton({super.key})` (the `compact` parameter, `pillMinWidth`, `pillMaxWidth` go); `pillFill` and `labelColor` become `fill` and `iconColor`; keeps `shortcutLabel(TargetPlatform)`.
 
-- [ ] Step 1: Replace the pill tests with: any slot width (100 and 800) shows one `IconButton` with `Icons.search`, 44 points square; tapping it opens search with the caret pending; the tooltip is `'<label> (⌘F)'` on macOS, `'<label> (Ctrl+F)'` on Windows, the label alone on iOS (via `debugDefaultTargetPlatformOverride`, reset in tearDown); one semantics button.
+- [ ] Step 1: Replace the pill tests with: any slot width (100 and 800) shows one `IconButton` with `Icons.search`, drawn 44 points square; tapping it opens search with the caret pending; the tooltip is `'<label> (Cmd+F)'` on macOS, `'<label> (Ctrl+F)'` on Windows and Linux, the label alone elsewhere (`TargetPlatformVariant.all()`); one semantics button carrying that tooltip on every platform.
 - [ ] Step 2: Run the file; the tooltip and wide-slot tests fail.
-- [ ] Step 3: Remove `_pill`, the `LayoutBuilder` and `compact`; build the tooltip from `shortcutLabel(defaultTargetPlatform)`.
+- [ ] Step 3: Remove `_pill`, the `LayoutBuilder` and `compact`; build the tooltip from `shortcutLabel(defaultTargetPlatform)` and `dashboard_hero_searchWithShortcut`.
 - [ ] Step 4: Run the file; all pass.
 
 ### Task 2: Banner rows

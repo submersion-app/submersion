@@ -69,6 +69,14 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+/// The tooltip on the platform under test: the label, with global search's
+/// key (Cmd/Ctrl+F, #5230) where there is a keyboard.
+String _expectedTooltip() => switch (defaultTargetPlatform) {
+  TargetPlatform.macOS => '$_label (Cmd+F)',
+  TargetPlatform.windows || TargetPlatform.linux => '$_label (Ctrl+F)',
+  _ => _label,
+};
+
 void main() {
   // Issue #5475: the banner shows the magnifying glass at every size; the
   // pill that named what search finds is gone.
@@ -112,32 +120,26 @@ void main() {
     tester,
   ) async {
     await _pump(tester, slotWidth: 420);
-    final expected = switch (debugDefaultTargetPlatformOverride) {
-      // Global search's key, Cmd/Ctrl+F (#5230).
-      TargetPlatform.macOS => '$_label (Cmd+F)',
-      TargetPlatform.windows || TargetPlatform.linux => '$_label (Ctrl+F)',
-      _ => _label,
-    };
-    expect(find.byTooltip(expected), findsOneWidget);
+    expect(find.byTooltip(_expectedTooltip()), findsOneWidget);
   }, variant: TargetPlatformVariant.all());
 
   testWidgets('a screen reader hears one search button', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester, slotWidth: 420);
+    final tooltip = _expectedTooltip();
     expect(
-      tester.getSemantics(find.byTooltip(_label)),
-      matchesSemantics(
-        tooltip: _label,
+      tester.getSemantics(find.byTooltip(tooltip)),
+      // Focus actions differ by platform (iOS has none), so only what every
+      // platform shares is asserted.
+      isSemantics(
+        tooltip: tooltip,
         isButton: true,
         hasTapAction: true,
-        isFocusable: true,
-        hasFocusAction: true,
-        hasEnabledState: true,
         isEnabled: true,
       ),
     );
     semantics.dispose();
-  });
+  }, variant: TargetPlatformVariant.all());
 
   // The icon is a graphic on the ocean, which asks for 3:1; on the dark
   // ocean's brightest stop it clears 4.5:1 all the same.
