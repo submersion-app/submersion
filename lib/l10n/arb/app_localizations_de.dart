@@ -48822,6 +48822,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => 'Wie Salzwasser';
 
   @override
+  String get settings_visibilityScale_perWaterType => 'Je nach Gewässertyp';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Verwendet die Salzwasser-Skala';
+
+  @override
+  String get settings_visibilityScales_title => 'Sichtweiten-Skalen';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Jeder Tauchgang wird nach der Skala seines Gewässertyps eingestuft. Tauchgänge ohne Gewässertyp verwenden die Salzwasser-Skala.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Gib für jede Stufe die kürzeste Entfernung ein, die noch dazu zählt.';
 

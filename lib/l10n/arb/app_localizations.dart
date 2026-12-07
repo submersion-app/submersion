@@ -75973,6 +75973,30 @@ abstract class AppLocalizations {
   /// **'Same as salt'**
   String get settings_visibilityScale_sameAsSalt;
 
+  /// No description provided for @settings_visibilityScale_perWaterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Per water type'**
+  String get settings_visibilityScale_perWaterType;
+
+  /// No description provided for @settings_visibilityScale_usesSalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the salt water scale'**
+  String get settings_visibilityScale_usesSalt;
+
+  /// No description provided for @settings_visibilityScales_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility scales'**
+  String get settings_visibilityScales_title;
+
+  /// No description provided for @settings_visibilityScales_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.'**
+  String get settings_visibilityScales_intro;
+
   /// No description provided for @settings_visibilityScale_customHelp.
   ///
   /// In en, this message translates to:

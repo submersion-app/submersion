@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/settings_value_tile.dart';
+import 'package:submersion/features/settings/presentation/widgets/visibility_scale_picker.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+const String kVisibilityScalesRoute = '/settings/visibility-scales';
+
+/// A visibility scale per water type (issue #5212): ten metres is excellent
+/// in a lake and middling in the sea, so salt, fresh and brackish water each
+/// have their own. Fresh and brackish follow salt until set.
+class VisibilityScalesPage extends ConsumerWidget {
+  const VisibilityScalesPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final settings = ref.watch(settingsProvider);
+    final units = UnitFormatter(settings);
+    final scales = settings.visibilityScales;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settings_visibilityScales_title)),
+      body: ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              Spacing.s16,
+              Spacing.s16,
+              Spacing.s8,
+            ),
+            child: Text(
+              l10n.settings_visibilityScales_intro,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          for (final water in WaterType.values)
+            Builder(
+              builder: (context) {
+                final preset = visibilityPresetFor(settings, water);
+                final scale = scales.forWaterType(water);
+                return SettingsValueTile(
+                  key: ValueKey('visibility_scale_${water.name}'),
+                  title: water.localizedName(l10n),
+                  subtitle: preset == null
+                      ? l10n.settings_visibilityScale_usesSalt
+                      : visibilityScaleBandLabels(
+                          scale,
+                          l10n,
+                          units,
+                          wholeUnits: preset != VisibilityScalePreset.custom,
+                        ).join(' · '),
+                  value: preset == null
+                      ? l10n.settings_visibilityScale_sameAsSalt
+                      : visibilityPresetLabel(l10n, preset),
+                  onTap: () => showVisibilityScalePicker(
+                    context,
+                    ref,
+                    settings,
+                    waterType: water,
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}

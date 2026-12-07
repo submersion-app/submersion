@@ -48134,6 +48134,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => 'Same as salt';
 
   @override
+  String get settings_visibilityScale_perWaterType => 'Per water type';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'Uses the salt water scale';
+
+  @override
+  String get settings_visibilityScales_title => 'Visibility scales';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Enter the shortest distance that still counts for each label.';
 

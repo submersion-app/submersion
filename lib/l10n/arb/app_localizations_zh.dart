@@ -46011,6 +46011,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => '与海水相同';
 
   @override
+  String get settings_visibilityScale_perWaterType => '按水域类型';
+
+  @override
+  String get settings_visibilityScale_usesSalt => '使用海水标准';
+
+  @override
+  String get settings_visibilityScales_title => '各水域能见度标准';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      '每次潜水按其水域类型的标准评级。未设置水域类型的潜水使用海水标准。';
+
+  @override
   String get settings_visibilityScale_customHelp => '为每个等级输入仍可计入该等级的最短距离。';
 
   @override

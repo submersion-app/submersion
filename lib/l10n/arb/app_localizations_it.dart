@@ -48921,6 +48921,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => 'Come l\'acqua salata';
 
   @override
+  String get settings_visibilityScale_perWaterType => 'Per tipo di acqua';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Usa la scala dell\'acqua salata';
+
+  @override
+  String get settings_visibilityScales_title => 'Scale di visibilità';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Ogni immersione è valutata sulla scala del suo tipo di acqua. Le immersioni senza tipo di acqua usano la scala dell\'acqua salata.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Inserisci la distanza più breve che conta ancora per ogni livello.';
 

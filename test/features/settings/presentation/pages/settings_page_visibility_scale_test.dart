@@ -105,4 +105,29 @@ void main() {
     expect(valueWidth, lessThanOrEqualTo(tileWidth * 0.4));
     expect(tester.takeException(), isNull);
   });
+
+  // Issue #5212: once fresh or brackish water has its own scale, the row no
+  // longer names one preset.
+  testWidgets('the row reads Per water type once fresh has its own scale', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 3000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      buildUnitsSection(
+        await getBaseOverrides(
+          settingsNotifier: MockSettingsNotifier(
+            const AppSettings(
+              visibilityScaleFreshPreset: VisibilityScalePreset.coldWater,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Per water type'), findsOneWidget);
+    expect(find.text('Tropical'), findsNothing);
+  });
 }

@@ -48609,6 +48609,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => 'Zelfde als zout water';
 
   @override
+  String get settings_visibilityScale_perWaterType => 'Per watertype';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Gebruikt de schaal voor zout water';
+
+  @override
+  String get settings_visibilityScales_title => 'Zichtschalen';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Elke duik wordt beoordeeld op de schaal van zijn watertype. Duiken zonder watertype gebruiken de schaal voor zout water.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Voer per niveau de kortste afstand in die nog meetelt.';
 

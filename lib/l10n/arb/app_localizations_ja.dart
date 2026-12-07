@@ -46819,6 +46819,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => '海水と同じ';
 
   @override
+  String get settings_visibilityScale_perWaterType => '水域別';
+
+  @override
+  String get settings_visibilityScale_usesSalt => '海水の基準を使用';
+
+  @override
+  String get settings_visibilityScales_title => '水域ごとの透明度の基準';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      '各ダイブは水域の種類に応じた基準で評価されます。水域が未設定のダイブは海水の基準を使います。';
+
+  @override
   String get settings_visibilityScale_customHelp => '各ラベルに該当する最短の距離を入力してください。';
 
   @override

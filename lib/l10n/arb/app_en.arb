@@ -30303,6 +30303,10 @@
   },
   "settings_visibilityScale_customUnset": "Set your own distances",
   "settings_visibilityScale_sameAsSalt": "Same as salt",
+  "settings_visibilityScale_perWaterType": "Per water type",
+  "settings_visibilityScale_usesSalt": "Uses the salt water scale",
+  "settings_visibilityScales_title": "Visibility scales",
+  "settings_visibilityScales_intro": "Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.",
   "settings_visibilityScale_customHelp": "Enter the shortest distance that still counts for each label.",
   "insights_conditions_visibility_legacySuffix": "{band} (logged before measurement)",
   "@insights_conditions_visibility_legacySuffix": {

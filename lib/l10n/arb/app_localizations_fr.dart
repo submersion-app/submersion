@@ -49031,6 +49031,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => 'Comme l\'eau salée';
 
   @override
+  String get settings_visibilityScale_perWaterType => 'Par type d\'eau';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Utilise l\'échelle de l\'eau salée';
+
+  @override
+  String get settings_visibilityScales_title => 'Échelles de visibilité';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Chaque plongée est qualifiée selon l\'échelle de son type d\'eau. Les plongées sans type d\'eau utilisent l\'échelle de l\'eau salée.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Saisissez la distance la plus courte qui compte encore pour chaque niveau.';
 

@@ -48636,6 +48636,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => 'Mint a sósvíz';
 
   @override
+  String get settings_visibilityScale_perWaterType => 'Víztípusonként';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'A sósvízi skálát használja';
+
+  @override
+  String get settings_visibilityScales_title => 'Látótávolság-skálák';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Minden merülés a víztípusának skáláján kap minősítést. A víztípus nélküli merülések a sósvízi skálát használják.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Add meg minden szinthez a legrövidebb távolságot, amely még oda számít.';
 

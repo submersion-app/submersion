@@ -49672,6 +49672,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => 'مثل المياه المالحة';
 
   @override
+  String get settings_visibilityScale_perWaterType => 'حسب نوع المياه';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'يستخدم مقياس المياه المالحة';
+
+  @override
+  String get settings_visibilityScales_title => 'مقاييس الرؤية';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'يُصنَّف كل غوص وفق مقياس نوع مياهه. تستخدم الغطسات التي لا نوع مياه لها مقياس المياه المالحة.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'أدخل لكل تصنيف أقصر مسافة لا تزال تُحتسب ضمنه.';
 

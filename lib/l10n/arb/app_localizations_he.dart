@@ -47748,6 +47748,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_visibilityScale_sameAsSalt => 'כמו מי ים';
 
   @override
+  String get settings_visibilityScale_perWaterType => 'לפי סוג מים';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'משתמש בסולם של מי ים';
+
+  @override
+  String get settings_visibilityScales_title => 'סולמות ראות';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'כל צלילה מדורגת לפי הסולם של סוג המים שלה. צלילות ללא סוג מים משתמשות בסולם של מי ים.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'הזן לכל דרגה את המרחק הקצר ביותר שעדיין נחשב לה.';
 
