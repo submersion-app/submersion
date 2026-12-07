@@ -56915,6 +56915,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_openSpeciesPage => '種のページ';
 
   @override
+  String get media_species_notThisOne => 'これではない';
+
+  @override
   String get media_species_cropSuggested => '候補、タグなし';
 
   @override

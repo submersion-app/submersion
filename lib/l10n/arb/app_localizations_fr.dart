@@ -59495,6 +59495,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Page de l\'espèce';
 
   @override
+  String get media_species_notThisOne => 'Pas celui-ci';
+
+  @override
   String get media_species_cropSuggested => 'Suggestion, non étiquetée';
 
   @override

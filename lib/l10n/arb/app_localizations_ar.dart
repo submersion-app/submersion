@@ -60304,6 +60304,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_openSpeciesPage => 'صفحة النوع';
 
   @override
+  String get media_species_notThisOne => 'ليس هذا';
+
+  @override
   String get media_species_cropSuggested => 'اقتراح، لم يُوسَم';
 
   @override

@@ -35538,6 +35538,8 @@
   "@media_species_nextSighting": {"description": "Button on a video's controls, in the viewer opened from a species on a dive, that jumps to the next time that species was seen in the video (issue #5084)."},
   "media_species_openSpeciesPage": "Species page",
   "@media_species_openSpeciesPage": {"description": "Button on a species' crop sheet that opens the species page (issue #5024)."},
+  "media_species_notThisOne": "Not this one",
+  "@media_species_notThisOne": {"description": "Button on the sheet a tagged animal's label opens on a photo or video: dismisses that one detection, for a box the app drew on the wrong thing or a second box on the same animal, and keeps the species tagged (issue #5165)."},
   "media_species_cropSuggested": "Suggested, not tagged",
   "@media_species_cropSuggested": {"description": "Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it."},
   "media_species_cropThumb": "Image {index} of {count}",

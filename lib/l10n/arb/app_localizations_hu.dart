@@ -59044,6 +59044,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Fajoldal';
 
   @override
+  String get media_species_notThisOne => 'Nem ez az';
+
+  @override
   String get media_species_cropSuggested => 'Javaslat, nincs címkézve';
 
   @override

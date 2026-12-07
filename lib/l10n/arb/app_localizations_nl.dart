@@ -59018,6 +59018,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Soortpagina';
 
   @override
+  String get media_species_notThisOne => 'Niet deze';
+
+  @override
   String get media_species_cropSuggested => 'Suggestie, niet getagd';
 
   @override

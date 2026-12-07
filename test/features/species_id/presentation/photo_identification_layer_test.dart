@@ -20,6 +20,7 @@ import 'package:submersion/features/species_id/presentation/providers/label_prov
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_labels.dart';
 import 'package:submersion/features/species_id/presentation/widgets/photo_identification_layer.dart';
+import 'package:submersion/features/species_id/presentation/widgets/tagged_identification_sheet.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -278,6 +279,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.claimed, [('m1', 'u', 'sp_rock_beauty')]);
     expect(session.working.species.map((c) => c.speciesId), ['sp_rock_beauty']);
+  });
+
+  testWidgets('unlocked, a tagged pill opens its sheet, and Not this one '
+      'dismisses that one animal and keeps the tag (issue #5165)', (
+    tester,
+  ) async {
+    final session = EditSession<PhotoRecord>(
+      PhotoRecord(
+        item: testMediaItem(id: 'm1'),
+        species: const [_parrotTag],
+        people: const [],
+      ),
+    );
+    addTearDown(session.dispose);
+    await pump(tester, sitting: session);
+    final context = tester.element(find.byType(IdentificationLabels));
+    expect(
+      identificationLabelTap(
+        View.of(context).viewId,
+        tester.getCenter(pill('t')),
+      ),
+      isTrue,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TaggedIdentificationSheet), findsOneWidget);
+    expect(find.text('Species page'), findsOneWidget);
+    expect(find.text('Tagged on this photo'), findsOneWidget);
+
+    await tester.tap(find.text('Not this one'));
+    await tester.pumpAndSettle();
+    expect(service.rejected.single.$1, 'm1');
+    expect(service.rejected.single.$2, ['t']);
+    expect(find.byType(TaggedIdentificationSheet), findsNothing);
+    expect(session.working.species.map((c) => c.speciesId), [
+      'sp_queen_parrotfish',
+    ]);
   });
 
   testWidgets('zoomed in, a tap still finds the label under it', (

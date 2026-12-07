@@ -58139,6 +58139,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_species_openSpeciesPage => 'דף המין';
 
   @override
+  String get media_species_notThisOne => 'לא זה';
+
+  @override
   String get media_species_cropSuggested => 'הצעה, לא תויג';
 
   @override

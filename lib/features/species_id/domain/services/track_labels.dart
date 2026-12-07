@@ -484,11 +484,21 @@ TrackLabel _label(
   opacity: opacity,
 );
 
+/// How much of a smaller box must lie inside a larger one, both named the
+/// same, for the two to be taken for one animal (issue #5165): the detector
+/// boxes a fish's head or front half as well as the whole fish, and the
+/// two overlap by far less than [sameAnimalOverlap] as IoU measures it.
+const double sameAnimalContainment = 0.8;
+
 /// [labels] with one label an animal, the largest first.
 ///
 /// Two detections of one animal (a decided row a rescan could not carry,
 /// or the tracker splitting a fish) draw one label: the diver's tag first,
-/// then the app's surest name, a dot last.
+/// then the app's surest name, a dot last; of two of a kind, the larger.
+/// They are one animal when they overlap by [sameAnimalOverlap], or when
+/// one lies mostly inside the other ([sameAnimalContainment]) and both
+/// carry the same name (issue #5165). A different name inside is another
+/// animal, such as a cleaner fish on a grouper, and so is a dot.
 ///
 /// On a video ([ms] given) the kept label fades over the animal's time in
 /// view, its labels' stretches taken together (issue #5375): handed from one
@@ -504,16 +514,17 @@ List<TrackLabel> _oneEach(
       final byKind = _precedence(
         labels[a].kind,
       ).compareTo(_precedence(labels[b].kind));
-      return byKind != 0 ? byKind : a.compareTo(b);
+      if (byKind != 0) return byKind;
+      // The whole animal before a part of it.
+      final byArea = labels[b].box.area.compareTo(labels[a].box.area);
+      return byArea != 0 ? byArea : a.compareTo(b);
     });
   final kept = <int>[];
   // The animal's time in view, by kept label: the earliest start and the
   // latest end of the stretches of the labels it stands for.
   final span = <int, ({int from, int to})>{};
   for (final k in rank) {
-    final j = kept.firstWhereOrNull(
-      (j) => labels[j].box.iou(labels[k].box) >= sameAnimalOverlap,
-    );
+    final j = kept.firstWhereOrNull((j) => _sameAnimal(labels[j], labels[k]));
     if (j == null) kept.add(k);
     final from = labels[k].fadeFromMs;
     final to = labels[k].fadeToMs;
@@ -534,6 +545,31 @@ List<TrackLabel> _oneEach(
       _fadedOver(labels[k], ms, pausedOnly.contains(k) ? null : span[k]),
   ];
 }
+
+/// Whether [a] and [b] are labels of one animal (see [_oneEach]).
+bool _sameAnimal(TrackLabel a, TrackLabel b) {
+  if (a.box.iou(b.box) >= sameAnimalOverlap) return true;
+  final name = _nameKey(a);
+  if (name == null || name != _nameKey(b)) return false;
+  final smaller = math.min(a.box.area, b.box.area);
+  return smaller > 0 &&
+      a.box.intersection(b.box) / smaller >= sameAnimalContainment;
+}
+
+/// What [label] calls its animal: the tagged species, or the app's name.
+/// Null for a dot, which names nothing.
+String? _nameKey(TrackLabel label) => switch (label.kind) {
+  TrackLabelKind.accepted => switch (label.speciesId) {
+    final id? => 'species:$id',
+    null => null,
+  },
+  TrackLabelKind.confident ||
+  TrackLabelKind.suggestion => switch (label.candidate) {
+    final c? => 'gbif:${c.candidate.gbifKey}',
+    null => null,
+  },
+  TrackLabelKind.dot => null,
+};
 
 /// [label] faded over the animal's time in view [over] at [ms]: as it is
 /// on a photo, or when it is a dot drawn in full only while paused.

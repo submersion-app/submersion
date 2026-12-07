@@ -17474,6 +17474,7 @@
   "media_species_playFrom": "Ab {time} abspielen",
   "media_species_nextSighting": "Nächste Sichtung",
   "media_species_openSpeciesPage": "Artenseite",
+  "media_species_notThisOne": "Nicht dieses Tier",
   "media_species_cropSuggested": "Vorschlag, nicht markiert",
   "media_species_cropThumb": "Bild {index} von {count}",
   "media_species_taggedOnPhoto": "Auf diesem Foto markiert",

@@ -59380,6 +59380,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Pagina della specie';
 
   @override
+  String get media_species_notThisOne => 'Non è questo';
+
+  @override
   String get media_species_cropSuggested => 'Suggerimento, non taggata';
 
   @override
