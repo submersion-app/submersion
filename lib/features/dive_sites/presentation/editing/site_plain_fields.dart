@@ -20,6 +20,17 @@ final siteNameField = EditField<DiveSite, String>(
   write: (site, name) => site.copyWith(name: name),
 );
 
+/// The photo chosen to stand for the site (issue #2023), held on the header
+/// block and written on Save by the cover writer.
+final siteCoverField = EditField<DiveSite, String?>(
+  id: 'cover',
+  cardId: siteHeaderCardId,
+  read: (site) => site.coverMediaId,
+  write: (site, id) => id == null
+      ? site.copyWith(clearCoverMediaId: true)
+      : site.copyWith(coverMediaId: id),
+);
+
 /// The site's water, edited on the header block.
 final siteWaterTypeField = EditField<DiveSite, WaterType?>(
   id: 'waterType',
@@ -241,6 +252,7 @@ bool _sameMethods(List<EntryMethod> a, List<EntryMethod> b) =>
 /// census checks against the table's columns.
 final List<EditField<DiveSite, Object?>> siteSittingFields = [
   siteNameField,
+  siteCoverField,
   siteWaterTypeField,
   siteDescriptionField,
   siteMinDepthField,

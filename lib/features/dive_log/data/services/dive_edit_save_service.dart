@@ -7,6 +7,9 @@ import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart'
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 import 'package:submersion/features/trips/domain/services/trip_date_stretch.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
+import 'package:submersion/features/media/data/services/cover_save.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
 
 /// Saves one editing sitting on a dive (issue #4527).
 ///
@@ -23,7 +26,13 @@ import 'package:submersion/features/trips/domain/services/trip_date_stretch.dart
 /// written with the sitting too, so the trip's dates move with the dive or
 /// not at all.
 class DiveEditSaveService {
-  DiveEditSaveService(this._diveRepo, this._tripRepo);
+  DiveEditSaveService(
+    this._diveRepo,
+    this._tripRepo, {
+    CoverPhotoRepository? covers,
+  }) : _covers = covers ?? CoverPhotoRepository();
+
+  final CoverPhotoRepository _covers;
 
   final DiveRepository _diveRepo;
   final TripRepository _tripRepo;
@@ -60,6 +69,7 @@ class DiveEditSaveService {
     bool alsoWriteIsAChange = false,
   }) {
     var stretches = const <TripDateStretch>[];
+    ({String? before, String? after})? cover;
     final written = writeRecordSitting<Dive>(
       table: 'dives',
       recordId: diveId,
@@ -67,6 +77,7 @@ class DiveEditSaveService {
       read: () => _diveRepo.getDiveById(diveId),
       apply: apply,
       write: (stored, merged) async {
+        cover = (before: stored.coverMediaId, after: merged.coverMediaId);
         final rowBefore = await (_db.select(
           _db.dives,
         )..where((t) => t.id.equals(diveId))).getSingle();
@@ -88,7 +99,19 @@ class DiveEditSaveService {
         }
       },
       writeFirst: writeFirst,
-      alsoWrite: alsoWrite,
+      alsoWrite: () async {
+        await alsoWrite?.call();
+        final c = cover;
+        if (c != null) {
+          await writeSittingCover(
+            _covers,
+            owner: CoverOwner.dive,
+            ownerId: diveId,
+            before: c.before,
+            after: c.after,
+          );
+        }
+      },
       alsoWriteIsAChange: alsoWriteIsAChange,
     );
     return written.then(

@@ -256,6 +256,30 @@ void main() {
       );
     });
 
+    test('does not take the original\'s cover (issue #2023)', () async {
+      final source = (await readSiteDuplicate(container.read, 'site-1'))!;
+      final SiteDuplicateSource covered = (
+        site: source.site.copyWith(coverMediaId: 'photo-1'),
+        types: source.types,
+        tags: source.tags,
+        species: source.species,
+        features: source.features,
+        sharing: source.sharing,
+      );
+      final session = await newSitting();
+
+      await applyNewSitePrefill(
+        session,
+        duplicate: covered,
+        duplicateName: 'Copy of Salt Pier',
+        lookUpPlace: place,
+        fetchElevation: (_) async => null,
+      );
+      await session.settled();
+
+      expect(session.valueOf(siteCoverField), isNull);
+    });
+
     // Review Focus 4.
     test('of another profile\'s or a library site is shared as a new site '
         'is', () async {

@@ -4,6 +4,9 @@ import 'package:submersion/core/services/shared_library/library_edit_stamper.dar
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
+import 'package:submersion/features/media/data/services/cover_save.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
 
 /// A sitting's Save refused because the profile may no longer edit the
 /// site (its library role was taken away since the sitting began): nothing
@@ -26,8 +29,14 @@ class SiteEditRefused implements Exception {
 /// transaction and one change log operation ([writeRecordSitting]), so the
 /// sitting is one History entry that reverts as a unit.
 class SiteEditSaveService {
-  SiteEditSaveService(this._sites, {LibraryEditStamper? stamper})
-    : _stamper = stamper ?? LibraryEditStamper();
+  SiteEditSaveService(
+    this._sites, {
+    LibraryEditStamper? stamper,
+    CoverPhotoRepository? covers,
+  }) : _stamper = stamper ?? LibraryEditStamper(),
+       _covers = covers ?? CoverPhotoRepository();
+
+  final CoverPhotoRepository _covers;
 
   final SiteRepository _sites;
   final LibraryEditStamper _stamper;
@@ -72,6 +81,7 @@ class SiteEditSaveService {
         // transaction: the stamp below must not take in a write that lands
         // between the commit and a later read (a sync), as this diver's edit.
         DiveSite? written;
+        ({String? before, String? after})? cover;
         final result = await writeRecordSitting<DiveSite>(
           table: 'dive_sites',
           recordId: siteId,
@@ -96,7 +106,8 @@ class SiteEditSaveService {
           apply: privateOnly ? (stored) => _privateOf(stored, apply) : apply,
           // A library site's stamp goes to the shared library store, which a
           // rollback would not undo: it waits for the commit, below.
-          write: (_, merged) async {
+          write: (stored, merged) async {
+            cover = (before: stored.coverMediaId, after: merged.coverMediaId);
             await _sites.updateSite(
               merged,
               actingDiverId: actingDiverId,
@@ -105,7 +116,19 @@ class SiteEditSaveService {
             written = await _sites.getSiteById(siteId);
           },
           writeFirst: writeFirst,
-          alsoWrite: alsoWrite,
+          alsoWrite: () async {
+            await alsoWrite?.call();
+            final c = cover;
+            if (c != null) {
+              await writeSittingCover(
+                _covers,
+                owner: CoverOwner.site,
+                ownerId: siteId,
+                before: c.before,
+                after: c.after,
+              );
+            }
+          },
           alsoWriteIsAChange: alsoWriteIsAChange,
         );
         if (result == null) return null;
@@ -173,6 +196,10 @@ class SiteEditSaveService {
       notes: merged.notes,
       rating: merged.rating,
       clearRating: merged.rating == null,
+      // A member's own cover on a library site, kept on this device only
+      // (issue #2023).
+      coverMediaId: merged.coverMediaId,
+      clearCoverMediaId: merged.coverMediaId == null,
     );
   }
 

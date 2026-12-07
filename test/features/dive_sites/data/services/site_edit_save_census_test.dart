@@ -29,6 +29,7 @@ const notASittingValue = <String, String>{
 /// from the id in snake case.
 const columnsOf = <String, List<String>>{
   'location': ['latitude', 'longitude'],
+  'cover': ['cover_media_id'],
   'entryMethods': ['entry_method'],
   'exitMethods': ['exit_method'],
 };
