@@ -87,10 +87,11 @@ void main() {
       // + 10 Conditions (surface conditions, #3229) + 6 Weather
       // + 6 Rebreather + 1 Buddies (my role, #1220) + 1 Notes
       // + 2 statistics-exclusion gates (#526, #1272)
-      // + cost and its currency (#5286) = 36.
+      // + cost and its currency (#5286)
+      // + exposure protection above the gear (#5144) = 37.
       // (dive type moved from a scalar gate to the collection lane, #414,
       // and so did course, #2515)
-      expect(find.byType(BulkFieldGate), findsNWidgets(36));
+      expect(find.byType(BulkFieldGate), findsNWidgets(37));
       // Courses moved to the membership editors (#2515).
       expect(find.text('Training Courses'), findsOneWidget);
       expect(find.text('Favorite'), findsOneWidget);
