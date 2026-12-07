@@ -331,4 +331,85 @@ void main() {
       expect(controller.isDirty, isFalse);
     });
   });
+
+  group('unreadable text', () {
+    testWidgets('marks the card and leaves the sitting alone', (tester) async {
+      final controller = await pumpRow(tester, bare.copyWith(swellHeight: 0.8));
+      await focus(tester);
+
+      await type(tester, '1.2.3');
+
+      expect(controller.invalidCardIds, {_cardId});
+      // '1' and '1.2' were values on the way; what cannot be read changes
+      // nothing further.
+      expect(value(controller), const StoredSwell(meters: 1.2));
+      expect(find.text(l.numberInput_invalidNumber('.')), findsOneWidget);
+    });
+
+    testWidgets('fixing it clears the mark', (tester) async {
+      final controller = await pumpRow(tester, bare);
+      await focus(tester);
+      await type(tester, '1.2.3');
+      expect(controller.invalidCardIds, {_cardId});
+
+      await tester.enterText(find.byType(TextFormField), '1.5');
+      await tester.pump();
+
+      expect(controller.invalidCardIds, isEmpty);
+      expect(value(controller), const StoredSwell(meters: 1.5));
+    });
+
+    testWidgets('a negative height is unreadable', (tester) async {
+      final controller = await pumpRow(tester, bare.copyWith(swellHeight: 0.8));
+      await focus(tester);
+
+      await tester.enterText(find.byType(TextFormField), '-1');
+      await tester.pump();
+
+      expect(controller.invalidCardIds, {_cardId});
+      expect(value(controller), const StoredSwell(meters: 0.8));
+      expect(controller.isDirty, isFalse);
+    });
+
+    testWidgets('switching to Range drops it and its mark', (tester) async {
+      final controller = await pumpRow(tester, bare.copyWith(swellHeight: 0.8));
+      await focus(tester);
+      await tester.enterText(find.byType(TextFormField), '1x');
+      await tester.pump();
+      expect(controller.invalidCardIds, {_cardId});
+
+      await switchTo(tester, l.diveLog_edit_visibility_modeRange);
+
+      expect(controller.invalidCardIds, isEmpty);
+      expect(value(controller), const StoredSwell(meters: 0.8));
+      expect(controller.isDirty, isFalse);
+
+      // Back in Precise the row rests on the sitting's height, not the
+      // text that was dropped.
+      await switchTo(tester, l.diveLog_edit_visibility_modePrecise);
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.text('0.8 m'), findsOneWidget);
+    });
+  });
+
+  testWidgets('handed another sitting, the row shows that sitting and drops '
+      'its old mark', (tester) async {
+    final controller = await pumpRow(tester, bare.copyWith(swellHeight: 0.8));
+    await focus(tester);
+    await tester.enterText(find.byType(TextFormField), 'x');
+    await tester.pump();
+    expect(controller.invalidCardIds, {_cardId});
+
+    // The same row, handed a sitting on a dive stored with a band.
+    final other = EditSession<Dive>(
+      bare.copyWith(swellMinMeters: medium.minM, swellMaxMeters: medium.maxM),
+    );
+    addTearDown(other.dispose);
+    rowSession.value = other;
+    await tester.pump();
+
+    expect(controller.invalidCardIds, isEmpty);
+    // It opens in the input the new sitting's value was entered in.
+    expect(selectedChip(tester), 'Medium');
+  });
 }
