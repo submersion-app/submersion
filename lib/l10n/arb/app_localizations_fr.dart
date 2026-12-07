@@ -67307,6 +67307,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Blocs en double supprimés';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'Paires sidemount créées à partir d\'un gaz de substitution';
+
+  @override
   String get changeLog_label_moveMedia => 'Déplacé vers une autre plongée';
 
   @override

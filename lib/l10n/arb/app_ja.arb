@@ -19483,6 +19483,7 @@
   "changeLog_label_splitDive": "ダイブを分割",
   "changeLog_label_removeSource": "データソースを削除",
   "changeLog_label_removeDuplicateCylinders": "重複したタンクを削除",
+  "changeLog_label_sidemountStandIn": "代用ガスからサイドマウントのペアを作成",
   "changeLog_label_moveMedia": "別のダイブに移動",
   "changeLog_label_unlinkMedia": "ライブラリからリンクを解除",
   "changeLog_label_removeGearPhotos": "器材の写真を削除",

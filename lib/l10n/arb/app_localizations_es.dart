@@ -67221,6 +67221,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Botellas duplicadas eliminadas';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'Pares sidemount creados desde un gas sustituto';
+
+  @override
   String get changeLog_label_moveMedia => 'Movido a otra inmersión';
 
   @override

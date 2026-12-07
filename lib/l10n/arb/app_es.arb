@@ -19393,6 +19393,7 @@
   "changeLog_label_splitDive": "Inmersión dividida",
   "changeLog_label_removeSource": "Fuente de datos eliminada",
   "changeLog_label_removeDuplicateCylinders": "Botellas duplicadas eliminadas",
+  "changeLog_label_sidemountStandIn": "Pares sidemount creados desde un gas sustituto",
   "changeLog_label_moveMedia": "Movido a otra inmersión",
   "changeLog_label_unlinkMedia": "Desvinculado de la biblioteca",
   "changeLog_label_removeGearPhotos": "Fotos del equipo quitadas",

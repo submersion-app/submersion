@@ -64401,6 +64401,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_removeDuplicateCylinders => '重複したタンクを削除';
 
   @override
+  String get changeLog_label_sidemountStandIn => '代用ガスからサイドマウントのペアを作成';
+
+  @override
   String get changeLog_label_moveMedia => '別のダイブに移動';
 
   @override

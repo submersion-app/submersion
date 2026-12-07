@@ -67147,6 +67147,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cilindros duplicados removidos';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'Pares de sidemount criados a partir de um gás substituto';
+
+  @override
   String get changeLog_label_moveMedia => 'Movido para outro mergulho';
 
   @override

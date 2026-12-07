@@ -67181,6 +67181,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Bombole duplicate rimosse';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'Coppie sidemount create da un gas sostitutivo';
+
+  @override
   String get changeLog_label_moveMedia => 'Spostato in un\'altra immersione';
 
   @override

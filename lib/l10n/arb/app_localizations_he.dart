@@ -65782,6 +65782,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_label_removeDuplicateCylinders => 'בלונים כפולים הוסרו';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'נוצרו זוגות סיידמאונט מגז חלופי';
+
+  @override
   String get changeLog_label_moveMedia => 'הועבר לצלילה אחרת';
 
   @override

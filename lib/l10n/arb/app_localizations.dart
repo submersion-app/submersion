@@ -104576,6 +104576,12 @@ abstract class AppLocalizations {
   /// **'Removed duplicate cylinders'**
   String get changeLog_label_removeDuplicateCylinders;
 
+  /// No description provided for @changeLog_label_sidemountStandIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Made sidemount pairs from a stand-in gas'**
+  String get changeLog_label_sidemountStandIn;
+
   /// Change log entry title for the media library's Move to dive, which moves the selected photos and videos onto another dive.
   ///
   /// In en, this message translates to:

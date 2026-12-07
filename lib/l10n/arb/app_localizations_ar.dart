@@ -68280,6 +68280,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'إزالة الأسطوانات المكررة';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'أُنشئت أزواج الحمل الجانبي من غاز بديل';
+
+  @override
   String get changeLog_label_moveMedia => 'نُقلت إلى غطسة أخرى';
 
   @override

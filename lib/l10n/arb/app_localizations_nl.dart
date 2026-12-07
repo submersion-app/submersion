@@ -66771,6 +66771,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dubbele flessen verwijderd';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'Sidemount-paren gemaakt van een vervangend gas';
+
+  @override
   String get changeLog_label_moveMedia => 'Naar een andere duik verplaatst';
 
   @override

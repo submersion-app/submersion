@@ -19393,6 +19393,7 @@
   "changeLog_label_splitDive": "Mergulho dividido",
   "changeLog_label_removeSource": "Fonte de dados removida",
   "changeLog_label_removeDuplicateCylinders": "Cilindros duplicados removidos",
+  "changeLog_label_sidemountStandIn": "Pares de sidemount criados a partir de um gás substituto",
   "changeLog_label_moveMedia": "Movido para outro mergulho",
   "changeLog_label_unlinkMedia": "Desvinculado da biblioteca",
   "changeLog_label_removeGearPhotos": "Fotos do equipamento removidas",

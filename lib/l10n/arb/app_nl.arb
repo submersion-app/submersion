@@ -19393,6 +19393,7 @@
   "changeLog_label_splitDive": "Duik gesplitst",
   "changeLog_label_removeSource": "Gegevensbron verwijderd",
   "changeLog_label_removeDuplicateCylinders": "Dubbele flessen verwijderd",
+  "changeLog_label_sidemountStandIn": "Sidemount-paren gemaakt van een vervangend gas",
   "changeLog_label_moveMedia": "Naar een andere duik verplaatst",
   "changeLog_label_unlinkMedia": "Uit de bibliotheek ontkoppeld",
   "changeLog_label_removeGearPhotos": "Uitrustingsfoto's verwijderd",

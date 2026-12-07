@@ -39706,6 +39706,7 @@
   "@changeLog_label_removeDuplicateCylinders": {
     "description": "Change log entry title for merging duplicate cylinders on dives."
   },
+  "changeLog_label_sidemountStandIn": "Made sidemount pairs from a stand-in gas",
   "changeLog_label_moveMedia": "Moved to another dive",
   "@changeLog_label_moveMedia": {
     "description": "Change log entry title for the media library's Move to dive, which moves the selected photos and videos onto another dive."

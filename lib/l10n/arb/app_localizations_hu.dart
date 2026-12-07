@@ -66787,6 +66787,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ismétlődő palackok eltávolítva';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'Oldalpalack-párok helyettesítő gázból';
+
+  @override
   String get changeLog_label_moveMedia => 'Áthelyezve másik merüléshez';
 
   @override

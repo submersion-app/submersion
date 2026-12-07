@@ -66146,6 +66146,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Removed duplicate cylinders';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'Made sidemount pairs from a stand-in gas';
+
+  @override
   String get changeLog_label_moveMedia => 'Moved to another dive';
 
   @override

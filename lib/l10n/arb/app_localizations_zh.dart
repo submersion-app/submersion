@@ -63041,6 +63041,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_removeDuplicateCylinders => '已移除重复气瓶';
 
   @override
+  String get changeLog_label_sidemountStandIn => '已由替代气体生成侧挂气瓶组';
+
+  @override
   String get changeLog_label_moveMedia => '已移至另一次潜水';
 
   @override

@@ -67036,6 +67036,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Doppelte Flaschen entfernt';
 
   @override
+  String get changeLog_label_sidemountStandIn =>
+      'Sidemount-Paare aus einem Platzhaltergas gebildet';
+
+  @override
   String get changeLog_label_moveMedia =>
       'Zu einem anderen Tauchgang verschoben';
 

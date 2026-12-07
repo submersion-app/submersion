@@ -64,6 +64,10 @@ abstract final class ChangeLogLabels {
   static const removeDuplicateCylinders = 'remove_duplicate_cylinders';
   static const updatePlannedDives = 'update_planned_dives';
 
+  /// A computer's dives made sidemount pairs by its stand-in setting (issue
+  /// #5484).
+  static const sidemountStandIn = 'sidemount_stand_in';
+
   /// The media library's bulk actions (issue #4527).
   static const moveMedia = 'move_media';
   static const unlinkMedia = 'unlink_media';

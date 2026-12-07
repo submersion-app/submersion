@@ -19393,6 +19393,7 @@
   "changeLog_label_splitDive": "تم تقسيم غطسة",
   "changeLog_label_removeSource": "إزالة مصدر بيانات",
   "changeLog_label_removeDuplicateCylinders": "إزالة الأسطوانات المكررة",
+  "changeLog_label_sidemountStandIn": "أُنشئت أزواج الحمل الجانبي من غاز بديل",
   "changeLog_label_moveMedia": "نُقلت إلى غطسة أخرى",
   "changeLog_label_unlinkMedia": "أُلغي الربط من المكتبة",
   "changeLog_label_removeGearPhotos": "أُزيلت صور المعدات",
