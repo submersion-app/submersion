@@ -2095,10 +2095,13 @@ class DiveComputerRepository {
       // first of them: a switch to that gas is to the primary cylinder, not
       // to whichever of its partners happened to be listed last.
       final tankIdByGas = <(double, double), String>{};
-      // Mixes held by more than one of this computer's stored cylinders
-      // matched by source index: a sidemount pair on one gas (issue #5484),
-      // whose switches the mix alone cannot tell apart.
-      final sharedMixes = <(double, double)>{};
+      // Parsed indices whose cylinder this computer's own reading was
+      // matched to by source index, or that this import inserted: a switch
+      // to one of them goes to that cylinder, whatever its mix, since the
+      // computer named the transmitter. A sidemount pair on one gas, or a
+      // stand-in mix the stored row no longer holds, cannot be told apart
+      // by mix (issue #5484).
+      final slotMatched = <int>{};
       // Parsed indices of the tanks this import inserted, whose start and end
       // pressures may still need deriving from their own series.
       final insertedTankIndices = <int>{};
@@ -2182,6 +2185,7 @@ class DiveComputerRepository {
           final serialNow = DateTime.now().millisecondsSinceEpoch;
           for (final MapEntry(key: index, value: row) in matches.entries) {
             tankIdsByIndex[index] = row.id;
+            slotMatched.add(index);
             // A cylinder a file import left without its transmitter takes
             // this reading's, once the start pressures agree (#4388).
             final reading = tanks.firstWhere((t) => t.index == index);
@@ -2206,9 +2210,10 @@ class DiveComputerRepository {
           final claimed = {for (final row in matches.values) row.id};
           for (final tank in existingTanks) {
             if (!claimed.contains(tank.id)) continue;
-            final mix = (tank.o2Percent, tank.hePercent);
-            if (tankIdByGas.containsKey(mix)) sharedMixes.add(mix);
-            tankIdByGas.putIfAbsent(mix, () => tank.id);
+            tankIdByGas.putIfAbsent((
+              tank.o2Percent,
+              tank.hePercent,
+            ), () => tank.id);
           }
           final missing = [
             for (final tank in tanks)
@@ -2223,6 +2228,7 @@ class DiveComputerRepository {
                 .map((t) => t.tankOrder)
                 .fold(-1, math.max);
             await insertTanks(missing, firstOrder: lastOrder + 1);
+            slotMatched.addAll(missing.map((t) => t.index));
           }
         } else {
           for (final tank in existingTanks) {
@@ -2367,8 +2373,10 @@ class DiveComputerRepository {
       // where several cylinders share the mix (a sidemount pair, #2517). An
       // existing dive's stored tank order can differ from the parsed index
       // (replace-source re-downloads keep pre-existing, possibly user-edited,
-      // tanks), so it matches by gas mix instead. Switches that match no
-      // cylinder are dropped rather than risk a wrong-tank link.
+      // tanks), so it goes by the row this reading was matched to by source
+      // index, and by gas mix only where there is none (issue #5484).
+      // Switches that match no cylinder are dropped rather than risk a
+      // wrong-tank link.
       if (gasSwitches != null && gasSwitches.isNotEmpty) {
         final gasByIndex = {
           if (tanks != null)
@@ -2394,9 +2402,9 @@ class DiveComputerRepository {
         await _db.batch((batch) {
           for (final sw in gasSwitches) {
             final gas = gasByIndex[sw.toTankIndex];
-            // An existing dive links by mix, except where this computer's
-            // cylinders share it: then the cylinder its slot was matched to.
-            final bySlot = gas != null && sharedMixes.contains(gas)
+            // An existing dive links by the slot this reading was matched
+            // to, else by mix.
+            final bySlot = slotMatched.contains(sw.toTankIndex)
                 ? tankIdsByIndex[sw.toTankIndex]
                 : null;
             final tankId = isNewDive

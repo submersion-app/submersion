@@ -93,6 +93,28 @@ void main() {
     ]);
   });
 
+  // Review C1: the dive was downloaded before the setting was on (Air and
+  // the EAN22 stand-in stored); the re-download parses Air and Air. Linking
+  // by the parsed mix would put the switch to Transmitter 2 on cylinder 1.
+  test('a re-download parsed as one gas keeps switches on the stored slot '
+      'cylinders', () async {
+    final diveId = await download(const [
+      TankData(index: 0, o2Percent: 21, startPressure: 200, endPressure: 95),
+      TankData(index: 1, o2Percent: 22, startPressure: 200, endPressure: 100),
+    ]);
+    await redownload(diveId, const [
+      TankData(index: 0, o2Percent: 21, startPressure: 200, endPressure: 95),
+      TankData(index: 1, o2Percent: 21, startPressure: 200, endPressure: 100),
+    ]);
+
+    final slots = await tankIdsBySlot(diveId);
+    expect(await storedSwitches(diveId), [
+      (0, slots[0]),
+      (600, slots[1]),
+      (1200, slots[0]),
+    ]);
+  });
+
   test('distinct gases still link by mix', () async {
     const deco = [
       TankData(index: 0, o2Percent: 21, startPressure: 200, endPressure: 95),
