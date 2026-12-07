@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_classification_sitting.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_plain_f
 import 'package:submersion/features/dive_sites/presentation/editing/site_reader_sitting.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -181,6 +183,26 @@ void main() {
         .where((c) => c.selected);
     expect(selected, hasLength(1));
     expect(chip(tester, 'Cave').selected, isTrue);
+  });
+
+  testWidgets('a hidden dive type shows, marked, only while it is chosen', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      own: const ['cave'],
+      overrides: [
+        hiddenBuiltInIdsProvider(
+          BuiltInCatalog.diveTypes,
+        ).overrideWithValue(const {'cave', 'night'}),
+      ],
+    );
+    expect(chip(tester, 'Cave (hidden)').selected, isTrue);
+    expect(inField(find.widgetWithText(FilterChip, 'Night')), findsNothing);
+    expect(
+      inField(find.widgetWithText(FilterChip, 'Night (hidden)')),
+      findsNothing,
+    );
   });
 
   testWidgets('a library reader sees the list but cannot change it', (

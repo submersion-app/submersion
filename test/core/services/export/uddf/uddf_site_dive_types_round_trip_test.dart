@@ -128,4 +128,30 @@ void main() {
       },
     );
   });
+
+  test('a backup holding only a mapping edit still carries it', () async {
+    // A diver who only switched off a built-in name match has nothing else
+    // in <applicationdata>; the edit alone must still be written.
+    final diverId = await createTestDiver();
+    final now = DateTime(2026);
+    final xml = await UddfFullExportService().generateAllDataXmlForTest(
+      dives: const [],
+      sites: const [],
+      siteTypeDiveTypeLinks: [
+        SiteTypeDiveTypeLink(
+          id: 'm1',
+          diverId: diverId,
+          siteTypeId: 'wreck',
+          diveTypeId: 'wreck',
+          linked: false,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ],
+    );
+    final data = await parseLikeTheWizard(xml);
+    expect(data.siteTypeDiveTypes, [
+      {'siteTypeId': 'wreck', 'diveTypeId': 'wreck', 'linked': false},
+    ]);
+  });
 }

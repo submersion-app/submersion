@@ -152,4 +152,48 @@ void main() {
       ('quarry', 'training'),
     ]);
   });
+
+  test(
+    'an import onto existing rows updates only the choices that differ',
+    () async {
+      await repository.setMapping(
+        diverId: 'd1',
+        siteType: quarry,
+        diveTypes: diveTypes,
+        selectedDiveTypeIds: {'training'},
+      );
+      await repository.setMapping(
+        diverId: 'd1',
+        siteType: wreck,
+        diveTypes: diveTypes,
+        selectedDiveTypeIds: const {},
+      );
+      final before = {for (final r in await rows()) r.diveTypeId: r};
+      await repository.importLinks('d1', [
+        // Agrees with the stored row: left as it is.
+        (siteTypeId: 'quarry', diveTypeId: 'training', linked: true),
+        // Differs: the stored row takes the imported choice.
+        (siteTypeId: 'wreck', diveTypeId: 'wreck', linked: true),
+      ]);
+      final after = {for (final r in await rows()) r.diveTypeId: r};
+      expect(after, hasLength(2));
+      expect(after['training'], before['training']);
+      expect(after['wreck']!.id, before['wreck']!.id);
+      expect(after['wreck']!.linked, isTrue);
+    },
+  );
+
+  test('a mapping write that fails is reported to the caller', () async {
+    // No diver 'missing': the row's foreign key refuses the insert.
+    await expectLater(
+      repository.setMapping(
+        diverId: 'missing',
+        siteType: quarry,
+        diveTypes: diveTypes,
+        selectedDiveTypeIds: {'training'},
+      ),
+      throwsA(anything),
+    );
+    expect(await rows(), isEmpty);
+  });
 }

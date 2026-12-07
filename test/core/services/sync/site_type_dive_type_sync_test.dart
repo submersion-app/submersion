@@ -5,7 +5,7 @@ import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 
 import '../../../helpers/test_database.dart';
 
-/// The site type to dive type mapping syncs as `siteTypeDiveTypes` (v420,
+/// The site type to dive type mapping syncs as `siteTypeDiveTypes` (v422,
 /// issue #2026).
 void main() {
   late AppDatabase db;
@@ -52,6 +52,12 @@ void main() {
     expect(merged!['linked'], isFalse);
 
     expect(await serializer.recordIdsFor('siteTypeDiveTypes'), contains('m-5'));
+    final batch = await serializer.fetchRecords('siteTypeDiveTypes', [
+      'm-5',
+      'absent',
+    ]);
+    expect(batch.keys, ['m-5']);
+    expect(batch['m-5']!['linked'], isFalse);
 
     await serializer.deleteRecord('siteTypeDiveTypes', 'm-5');
     expect(await serializer.fetchRecord('siteTypeDiveTypes', 'm-5'), isNull);
@@ -83,6 +89,7 @@ void main() {
       String id, {
       required bool linked,
       required int updatedAt,
+      String? hlc,
     }) => {
       'id': id,
       'diverId': 'd1',
@@ -91,7 +98,7 @@ void main() {
       'linked': linked,
       'createdAt': 2,
       'updatedAt': updatedAt,
-      'hlc': null,
+      'hlc': hlc,
     };
 
     test(
@@ -116,6 +123,32 @@ void main() {
       expect(all.map((r) => r.id), ['m-5']);
       expect(all.single.linked, isTrue);
     });
+
+    test(
+      'settle by clock when both copies carry one, not by updatedAt',
+      () async {
+        await (db.update(
+          db.siteTypeDiveTypes,
+        )..where((t) => t.id.equals('m-5'))).write(
+          const SiteTypeDiveTypesCompanion(
+            hlc: Value('2026-12-02T00:00:00.000-0000'),
+          ),
+        );
+        // The peer's copy has the later updatedAt but the earlier clock.
+        await serializer.upsertRecord(
+          'siteTypeDiveTypes',
+          peerCopy(
+            'm-0',
+            linked: false,
+            updatedAt: 9,
+            hlc: '2026-12-01T00:00:00.000-0000',
+          ),
+        );
+        final all = await rows();
+        expect(all.map((r) => r.id), ['m-0']);
+        expect(all.single.linked, isTrue);
+      },
+    );
 
     test('a batch carrying both copies lands as one row', () async {
       await serializer.upsertRecords('siteTypeDiveTypes', [
