@@ -82,9 +82,20 @@ class _FakeKeeper implements OfflineCopiesKeeper {
   @override
   void cancelCurrent() => calls.add('cancel');
 
+  /// When set, a removal waits on it.
+  Completer<void>? removing;
+
   @override
-  Future<void> removeType(MediaType type) async =>
-      calls.add('remove ${type.name}');
+  Future<void> removeType(MediaType type) async {
+    calls.add('remove ${type.name}');
+    await removing?.future;
+  }
+
+  @override
+  Future<void> removeAll() async {
+    calls.add('removeAll');
+    await removing?.future;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -330,6 +341,57 @@ void main() {
       expect(policies.writes, ['videos', 'photos']);
       expect(c.read(offlineCopiesSettingsProvider), (
         videos: true,
+        photos: true,
+        cellular: false,
+      ));
+    });
+
+    test(
+      'a switch turned back on waits for the removal of its copies',
+      () async {
+        await prefs.setBool('media_keep_videos', true);
+        keeper.removing = Completer<void>();
+        final c = container();
+        await loaded(c);
+        final notifier = c.read(offlineCopiesSettingsProvider.notifier);
+
+        final off = notifier.switchOffAndRemove(MediaType.video);
+        final on = notifier.setVideos(true);
+        await pumpEventQueue();
+
+        expect(keeper.calls, ['remove video']);
+        expect(prefs.getBool('media_keep_videos'), isFalse);
+
+        keeper.removing!.complete();
+        await Future.wait([off, on]);
+
+        expect(prefs.getBool('media_keep_videos'), isTrue);
+        expect(c.read(offlineCopiesSettingsProvider)!.videos, isTrue);
+        expect(keeper.calls.last, 'reconcile');
+      },
+    );
+
+    test('removing everything turns both switches off in one turn', () async {
+      await prefs.setBool('media_keep_videos', true);
+      await prefs.setBool('media_keep_photos', true);
+      keeper.removing = Completer<void>();
+      final c = container();
+      await loaded(c);
+      final notifier = c.read(offlineCopiesSettingsProvider.notifier);
+
+      final off = notifier.switchOffAndRemoveAll();
+      final on = notifier.setPhotos(true);
+      await pumpEventQueue();
+
+      expect(keeper.calls, ['removeAll']);
+      expect(prefs.getBool('media_keep_videos'), isFalse);
+      expect(prefs.getBool('media_keep_photos'), isFalse);
+
+      keeper.removing!.complete();
+      await Future.wait([off, on]);
+
+      expect(c.read(offlineCopiesSettingsProvider), (
+        videos: false,
         photos: true,
         cellular: false,
       ));

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -319,5 +320,53 @@ void main() {
     await f.keeper.reconcile();
 
     expect(await kept.partialHashes(), {'${item.hash}.o'});
+  });
+
+  test('a removal waits for the pass under way, so nothing it keeps '
+      'outlives the removal', () async {
+    await f.video();
+    final release = Completer<void>();
+    final started = Completer<void>();
+    f.store.beforePiece = (key, piece) async {
+      if (piece != 1) return;
+      if (!started.isCompleted) started.complete();
+      await release.future;
+    };
+    final pass = f.keeper.reconcile();
+    await started.future;
+    f.policies.videos = false;
+    var removed = false;
+    final removal = f.keeper.removeAll().then((_) => removed = true);
+    await pumpEventQueue();
+
+    expect(removed, isFalse);
+
+    release.complete();
+    await Future.wait([pass, removal]);
+
+    expect(await kept.keptHashes(), isEmpty);
+    expect(await kept.partialHashes(), isEmpty);
+  });
+
+  test('a pass asked for during a removal runs after it', () async {
+    final item = await f.video();
+    final release = Completer<void>();
+    final started = Completer<void>();
+    var held = false;
+    f.store.beforePiece = (key, piece) async {
+      if (piece != 1 || held) return;
+      held = true;
+      started.complete();
+      await release.future;
+    };
+    final pass = f.keeper.reconcile();
+    await started.future;
+    final removal = f.keeper.removeType(MediaType.photo);
+    unawaited(f.keeper.reconcile());
+    release.complete();
+    await Future.wait([pass, removal]);
+    await f.keeper.reconcile();
+
+    expect(await kept.keptHashes(), {item.hash});
   });
 }

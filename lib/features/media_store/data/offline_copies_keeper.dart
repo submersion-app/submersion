@@ -21,6 +21,7 @@ import 'package:submersion/features/media_store/data/offline_copies_limit_plan.d
 import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
 import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
 
+part 'offline_copies_keeper_removal.dart';
 part 'offline_copies_keeper_rules.dart';
 
 /// The store this device reads, when it has a usable one.
@@ -123,6 +124,11 @@ class OfflineCopiesKeeper {
   Timer? _retryTimer;
   DateTime? _scheduledRetryAt;
 
+  /// Removals under way: while one runs no pass starts, and one asked for
+  /// meanwhile ([_afterRemoval]) runs once it ends.
+  int _removals = 0;
+  bool _afterRemoval = false;
+
   /// When a failed download is next tried, if one waits on a time. Nothing
   /// else wakes the keeper when a backoff ends, so it sets its own timer.
   DateTime? get scheduledRetryAt => _scheduledRetryAt;
@@ -138,6 +144,10 @@ class OfflineCopiesKeeper {
   /// Runs a pass, or, while one runs, asks for exactly one more after it.
   Future<void> reconcile() {
     if (_disposed) return Future.value();
+    if (_removals > 0) {
+      _afterRemoval = true;
+      return Future.value();
+    }
     final running = _running;
     if (running != null) {
       _again = true;
@@ -155,7 +165,8 @@ class OfflineCopiesKeeper {
         _log.warning('Offline copies pass failed', error: e, stackTrace: stack);
         _emit(_current.copyWith(running: false, clearCurrent: true));
       }
-    } while (_again && !_disposed);
+    } while (_again && !_disposed && _removals == 0);
+    if (_again && _removals > 0) _afterRemoval = true;
   }
 
   /// Stops the download under way at its next chunk.
@@ -248,7 +259,7 @@ class OfflineCopiesKeeper {
     var hold = KeeperHold.none;
     int? freeBytes;
     for (final candidate in toFetch) {
-      if (_disposed || _again) break;
+      if (_disposed || _again || _removals > 0) break;
       if (!await _wants(candidate.type)) continue;
       if (!await _failures.isDue(candidate)) continue;
       // A copy already in the media cache needs no network and no room.
@@ -299,7 +310,7 @@ class OfflineCopiesKeeper {
       // the store only when the network allows.
       final fromStore = hold == KeeperHold.none && await _networkAllows();
       for (final candidate in wanted) {
-        if (_disposed || _again) break;
+        if (_disposed || _again || _removals > 0) break;
         final hash = candidate.contentHash;
         if (!candidate.hasThumb ||
             !inLimit(candidate) ||
@@ -627,11 +638,13 @@ class OfflineCopiesKeeper {
         key,
         partial,
         onProgress: progress,
-        isCancelled: () => _cancel || _disposed,
+        isCancelled: () => _cancel || _disposed || _removals > 0,
       );
     }
     // A store that cannot resume (iCloud) starts over.
-    if (_cancel || _disposed) throw const DownloadCancelled();
+    if (_cancel || _disposed || _removals > 0) {
+      throw const DownloadCancelled();
+    }
     return store.getFile(key, partial, onProgress: progress);
   }
 
@@ -747,37 +760,13 @@ class OfflineCopiesKeeper {
   /// Removes every kept copy of [type], its partial downloads and its
   /// failures: the diver turned its switch off. A copy no row names any more
   /// (its item was deleted) goes too, as it belongs to no switch; with no
-  /// store attached no pass would ever remove it.
-  Future<void> removeType(MediaType type) async {
-    final types = await _candidates.typesOfHashes();
-    bool goes(String hash) => (types[hash] ?? type) == type;
-    for (final hash in await _everyKeptHash()) {
-      if (goes(hash)) await _kept.remove(hash);
-    }
-    for (final name in await _kept.partialHashes()) {
-      if (goes(_hashOfPartial(name))) await _kept.discardPartial(name);
-    }
-    // The last switch turned off ends passes at the all-off guard, before
-    // the tail that drops failures no longer wanted, so drop them here.
-    await _failures.keepOnly({
-      for (final MapEntry(key: hash, value: t) in types.entries)
-        if (t != type) hash,
-    });
-  }
+  /// store attached no pass would ever remove it. Waits for a pass under
+  /// way, so nothing it writes outlives the removal.
+  Future<void> removeType(MediaType type) =>
+      _exclusively(() => _removeType(type));
 
-  /// Hashes with a kept copy or a kept thumbnail: a thumbnail can outlive
-  /// its copy (a file that went missing, a removal that raced a pass).
-  Future<Set<String>> _everyKeptHash() async => {
-    ...await _kept.keptHashes(),
-    ...await _kept.keptThumbHashes(),
-  };
-
-  /// Removes every kept copy, partial and failure.
-  Future<void> removeAll() async {
-    cancelCurrent();
-    await _kept.clearAll();
-    await _failures.keepOnly(const {});
-  }
+  /// Removes every kept copy, partial and failure, after any pass under way.
+  Future<void> removeAll() => _exclusively(_removeAll);
 
   void dispose() {
     _disposed = true;

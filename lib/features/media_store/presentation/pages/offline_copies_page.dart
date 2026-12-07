@@ -158,7 +158,6 @@ class OfflineCopiesPage extends ConsumerWidget {
     // Read before any await: the page may be left while a dialog or a
     // write is pending, and a disposed widget's ref cannot be read.
     final notifier = ref.read(offlineCopiesSettingsProvider.notifier);
-    final keeperFuture = ref.read(offlineCopiesKeeperProvider.future);
     final summaryFuture = ref.read(offlineCopiesSummaryProvider.future);
     final isVideo = type == MediaType.video;
     if (on) {
@@ -192,9 +191,7 @@ class OfflineCopiesPage extends ConsumerWidget {
       );
       if (!confirmed) return;
     }
-    await (isVideo ? notifier.setVideos(false) : notifier.setPhotos(false));
-    final keeper = await keeperFuture;
-    await keeper?.removeType(type);
+    await notifier.switchOffAndRemove(type);
   }
 
   static Future<void> _removeAll(
@@ -204,7 +201,6 @@ class OfflineCopiesPage extends ConsumerWidget {
     String store,
   ) async {
     final notifier = ref.read(offlineCopiesSettingsProvider.notifier);
-    final keeperFuture = ref.read(offlineCopiesKeeperProvider.future);
     final confirmed = await confirmRemoveOfflineCopies(
       context,
       title: context.l10n.settings_offline_removeConfirmTitle,
@@ -213,10 +209,7 @@ class OfflineCopiesPage extends ConsumerWidget {
       store: store,
     );
     if (!confirmed) return;
-    await notifier.setVideos(false);
-    await notifier.setPhotos(false);
-    final keeper = await keeperFuture;
-    await keeper?.removeAll();
+    await notifier.switchOffAndRemoveAll();
   }
 }
 

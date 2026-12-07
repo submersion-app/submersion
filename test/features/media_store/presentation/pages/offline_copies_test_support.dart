@@ -32,6 +32,21 @@ class FakeOfflineSettings extends OfflineCopiesSettingsNotifier {
   }
 
   @override
+  Future<void> switchOffAndRemove(MediaType type) async {
+    await (type == MediaType.video ? setVideos(false) : setPhotos(false));
+    await (await ref.read(
+      offlineCopiesKeeperProvider.future,
+    ))?.removeType(type);
+  }
+
+  @override
+  Future<void> switchOffAndRemoveAll() async {
+    await setVideos(false);
+    await setPhotos(false);
+    await (await ref.read(offlineCopiesKeeperProvider.future))?.removeAll();
+  }
+
+  @override
   Future<void> setCellular(bool on) async {
     calls.add('cellular $on');
     state = (videos: state!.videos, photos: state!.photos, cellular: on);
