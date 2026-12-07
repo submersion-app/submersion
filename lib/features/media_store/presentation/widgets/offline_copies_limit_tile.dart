@@ -26,13 +26,19 @@ class OfflineCopiesLimitTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final limit = ref.watch(offlineCopiesLimitProvider).value;
+    final state = ref.watch(offlineCopiesLimitProvider);
+    final limit = state.value;
     return ListTile(
       leading: const Icon(Icons.data_usage),
       title: Text(l10n.settings_offline_limit),
-      subtitle: Text(
-        limit == null ? l10n.settings_offline_limitNone : formatBytes(limit),
-      ),
+      // Nothing until read: a set limit must not flash as "No limit".
+      subtitle: !state.hasValue
+          ? null
+          : Text(
+              limit == null
+                  ? l10n.settings_offline_limitNone
+                  : formatBytes(limit),
+            ),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => _edit(context, ref, limit),
     );

@@ -191,7 +191,9 @@ class OfflineCopyCandidates {
   };
 
   /// [keepable]'s hashes newest first, each with its newest row's date
-  /// (`taken_at`, else when the row was added).
+  /// (`taken_at`, else when the row was added). `taken_at` is stored as
+  /// wall-clock-as-UTC, as the row mapper reads it, so it comes back as a
+  /// UTC [DateTime] whose fields are the time the camera showed.
   Future<List<({String hash, DateTime at})>> keepableNewestFirst({
     required bool videos,
     required bool photos,
@@ -203,7 +205,8 @@ class OfflineCopyCandidates {
         .customSelect(
           '''
       SELECT m.content_hash AS hash,
-        MAX(COALESCE(m.taken_at, m.created_at)) AS at
+        MAX(COALESCE(m.taken_at, m.created_at)) AS at,
+        MAX(m.taken_at) AS taken
       FROM media m
       WHERE m.content_hash IS NOT NULL
         AND ($types)
@@ -218,10 +221,16 @@ class OfflineCopyCandidates {
         .get();
     return [
       for (final row in rows)
-        (
-          hash: row.read<String>('hash'),
-          at: DateTime.fromMillisecondsSinceEpoch(row.read<int>('at')),
-        ),
+        () {
+          final at = row.read<int>('at');
+          // The newest row's own taken time is wall clock; a created time
+          // (no row of the hash has a taken time) is a true instant.
+          final fromTaken = row.readNullable<int>('taken') == at;
+          return (
+            hash: row.read<String>('hash'),
+            at: DateTime.fromMillisecondsSinceEpoch(at, isUtc: fromTaken),
+          );
+        }(),
     ];
   }
 

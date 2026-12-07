@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/media_store/data/offline_copies_keeper.dart';
 import 'package:submersion/core/services/media_store/store_keys.dart';
 
 import 'offline_copies_keeper_support.dart';
@@ -15,7 +19,8 @@ void main() {
 
   tearDown(() => f.tearDown());
 
-  DateTime at(int ms) => DateTime.fromMillisecondsSinceEpoch(ms);
+  // taken_at is wall-clock-as-UTC, so a taken time reads back as UTC.
+  DateTime at(int ms) => DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
 
   test('keeps only the newest items that fit', () async {
     final oldest = await f.video(takenAt: 1000);
@@ -134,4 +139,111 @@ void main() {
       expect(removed.bytes, older.bytes.length);
     },
   );
+
+  group('review', () {
+    test(
+      'on mobile data without permission the store is not asked sizes',
+      () async {
+        final older = await f.video(takenAt: 1000);
+        await f.kept.put(older.hash, await f.source(older.bytes), thumb: false);
+        await f.video(takenAt: 2000, sized: false);
+        f.network.kind = NetworkKind.cellular;
+        f.policies.limit = 1 << 20;
+
+        await f.keeper.reconcile();
+
+        expect(f.store.heads, 0);
+        expect(await f.kept.keptHashes(), {older.hash});
+      },
+    );
+
+    test(
+      'a download whose row records its size asks the store nothing',
+      () async {
+        await f.video();
+
+        await f.keeper.reconcile();
+
+        expect(f.store.heads, 0);
+      },
+    );
+
+    test(
+      'previewLimit with no store counts the kept copies it would remove',
+      () async {
+        final oldest = await f.video(takenAt: 1000);
+        await f.video(takenAt: 2000);
+        final newest = await f.video(takenAt: 3000);
+        await f.keeper.reconcile();
+        f.hasStore = false;
+
+        final removed = await f.keeper.previewLimit(newest.bytes.length);
+
+        expect(removed.count, 2);
+        expect(removed.bytes, isNot(lessThan(oldest.bytes.length)));
+      },
+    );
+
+    test('previewLimit counts past a size it cannot find', () async {
+      final older = await f.video(takenAt: 1000);
+      await f.keeper.reconcile();
+      await f.video(takenAt: 2000, sized: false);
+      f.network.kind = NetworkKind.offline;
+
+      final removed = await f.keeper.previewLimit(older.bytes.length - 1);
+
+      expect(removed.count, 1);
+      expect(removed.bytes, older.bytes.length);
+    });
+
+    test('previewLimit counts copies, not posters left without one', () async {
+      final kept = await f.video(takenAt: 1000);
+      await f.keeper.reconcile();
+      await f.video(takenAt: 2000, sized: false);
+      f.network.kind = NetworkKind.offline;
+      await f.kept.put('deleted-item', await f.source([1, 2, 3]), thumb: true);
+      await f.kept.put(kept.hash, await f.source([4, 5]), thumb: true);
+
+      final removed = await f.keeper.previewLimit(1);
+
+      expect(removed.count, 1);
+      expect(removed.bytes, kept.bytes.length + 2);
+    });
+
+    test(
+      'an item that cannot be downloaded leaves its room to older ones',
+      () async {
+        final older = await f.video(takenAt: 1000);
+        final missing = await f.video(takenAt: 2000);
+        f.store.objects.remove(
+          StoreKeys.objectKey(missing.hash, extension: 'mov'),
+        );
+        f.policies.limit = older.bytes.length;
+        await f.keeper.reconcile();
+
+        await f.keeper.reconcile();
+
+        expect(await f.kept.keptHashes(), {older.hash});
+      },
+    );
+  });
+
+  test('previewLimit gives up on a store that does not answer', () async {
+    final stuck = KeeperFixture();
+    await stuck.setUp(
+      runtime: () => Completer<KeeperRuntime?>().future,
+      previewTimeout: const Duration(milliseconds: 50),
+    );
+    addTearDown(stuck.tearDown);
+    final older = await stuck.video(takenAt: 1000);
+    await stuck.kept.put(
+      older.hash,
+      await stuck.source(older.bytes),
+      thumb: false,
+    );
+
+    final removed = await stuck.keeper.previewLimit(1);
+
+    expect(removed.count, 1);
+  });
 }

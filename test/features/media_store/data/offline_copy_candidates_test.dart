@@ -381,6 +381,20 @@ void main() {
       expect(wanted.single.sizeBytes, 700);
     });
 
+    test('a taken time reads as the wall clock it was stored as', () async {
+      final taken = DateTime.utc(2025, 3, 3, 23, 30);
+      await row(hash: 'h', takenAt: taken.millisecondsSinceEpoch);
+
+      final ranked = await candidates.keepableNewestFirst(
+        videos: true,
+        photos: false,
+        deviceId: _me,
+      );
+
+      expect(ranked.single.at, taken);
+      expect(ranked.single.at.isUtc, isTrue);
+    });
+
     test('keepable hashes iterate newest first', () async {
       await row(hash: 'old', takenAt: 1);
       await row(hash: 'new', takenAt: 3);

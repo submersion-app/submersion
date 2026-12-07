@@ -37,6 +37,15 @@ class ResumableTestStore extends InMemoryMediaObjectStore
   /// Runs before each piece; may throw, or cancel.
   FutureOr<void> Function(String key, int piece)? beforePiece;
 
+  /// How many times the store was asked an object's size.
+  int heads = 0;
+
+  @override
+  Future<StoreObjectInfo?> head(String key) {
+    heads++;
+    return super.head(key);
+  }
+
   @override
   Future<void> getFileFrom(
     String key,
@@ -130,9 +139,14 @@ class KeeperFixture {
   late SharedPreferences prefs;
   var _serial = 0;
 
+  /// The store is attached and reachable.
+  bool hasStore = true;
+
   /// [keptStore] builds the pool, for a test that hooks its writes.
   Future<void> setUp({
     KeptCopyStore Function(LocalCacheDatabase db, Directory root)? keptStore,
+    Future<KeeperRuntime?> Function()? runtime,
+    Duration previewTimeout = const Duration(seconds: 5),
   }) async {
     temp = await Directory.systemTemp.createTemp('keeper_fixture');
     db = createTestDatabase();
@@ -162,8 +176,16 @@ class KeeperFixture {
         ffiSpace: (_) =>
             (free: 100 * keeperTestGib, total: 200 * keeperTestGib),
       ),
-      runtime: () async =>
-          (store: store as MediaObjectStore, storeId: 'store-1', cache: cache),
+      runtime:
+          runtime ??
+          () async => hasStore
+              ? (
+                  store: store as MediaObjectStore,
+                  storeId: 'store-1',
+                  cache: cache,
+                )
+              : null,
+      previewTimeout: previewTimeout,
       deviceId: () async => 'me',
       prefs: prefs,
     );

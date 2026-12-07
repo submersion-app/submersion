@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
@@ -6,6 +8,14 @@ import 'package:submersion/features/media_store/presentation/pages/offline_copie
 import 'offline_copies_test_support.dart';
 
 const _gib = 1024 * 1024 * 1024;
+
+/// A limit still being read from the device.
+class _LoadingLimit extends FakeOfflineLimit {
+  _LoadingLimit() : super(null);
+
+  @override
+  Future<int?> build() => Completer<int?>().future;
+}
 
 /// The storage limit on the Offline page (issue #5443, the diver's
 /// follow-up).
@@ -56,6 +66,29 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('Storage limit'), 100);
     expect(find.text('No limit'), findsOneWidget);
+  });
+
+  testWidgets('the row says nothing of the limit until it has loaded', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      offlineApp(
+        offlineOverrides(
+          settings: FakeOfflineSettings((
+            videos: true,
+            photos: false,
+            cellular: false,
+          )),
+          limit: _LoadingLimit(),
+        ),
+        const OfflineCopiesPage(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Storage limit'), findsOneWidget);
+    expect(find.text('No limit'), findsNothing);
   });
 
   testWidgets('a set limit shows its size', (tester) async {

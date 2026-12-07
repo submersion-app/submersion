@@ -21,6 +21,8 @@ import 'package:submersion/features/media_store/data/offline_copies_limit_plan.d
 import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
 import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
 
+part 'offline_copies_keeper_rules.dart';
+
 /// The store this device reads, when it has a usable one.
 typedef KeeperRuntime = ({
   MediaObjectStore store,
@@ -52,6 +54,7 @@ class OfflineCopiesKeeper {
     SharedPreferences? prefs,
     Clock clock = const Clock(),
     Duration runtimeTimeout = const Duration(seconds: 60),
+    Duration previewTimeout = const Duration(seconds: 5),
   }) : _candidates = candidates,
        _kept = kept,
        _failures = failures,
@@ -62,7 +65,8 @@ class OfflineCopiesKeeper {
        _deviceId = deviceId,
        _prefs = prefs,
        _clock = clock,
-       _runtimeTimeout = runtimeTimeout;
+       _runtimeTimeout = runtimeTimeout,
+       _previewTimeout = previewTimeout;
 
   final OfflineCopyCandidates _candidates;
   final KeptCopyStore _kept;
@@ -79,6 +83,10 @@ class OfflineCopiesKeeper {
   /// store. A runtime stuck loading would otherwise hold the single pass,
   /// and every later one, for the rest of the session.
   final Duration _runtimeTimeout;
+
+  /// How long the page's limit preview waits for the store runtime before
+  /// it walks the kept copies alone: the diver is waiting on Save.
+  final Duration _previewTimeout;
 
   /// Thumbnails the store did not have this session, so a missing poster is
   /// asked for once, not on every pass.
@@ -196,7 +204,13 @@ class OfflineCopiesKeeper {
           );
     final plan = limit == null
         ? null
-        : await _planLimit(limit, ranked!, wanted, versions, runtime.store);
+        : await _planLimit(
+            limit,
+            ranked!,
+            wanted,
+            versions,
+            store: runtime.store,
+          );
     if (plan != null) {
       _emit(
         OfflineCopiesStatus(
@@ -211,7 +225,10 @@ class OfflineCopiesKeeper {
         plan == null || plan.within.contains(c.contentHash);
     final toFetch = [
       for (final c in wanted)
-        if (inLimit(c) && _needsFetch(c, versions)) c,
+        if (inLimit(c) &&
+            !(plan?.keepAsIs.contains(c.contentHash) ?? false) &&
+            _needsFetch(c, versions))
+          c,
     ];
     var hold = KeeperHold.none;
     int? freeBytes;
@@ -299,94 +316,77 @@ class OfflineCopiesKeeper {
     );
   }
 
+  /// The storage limit's walk. The store is asked a size only when the
+  /// network lets the keeper download, never over mobile data the diver has
+  /// not allowed; [store] null asks nothing.
   Future<OfflineCopiesLimitPlan> _planLimit(
     int limit,
     List<({String hash, DateTime at})> ranked,
     List<KeepCandidate> wanted,
-    Map<String, int?> versions,
-    MediaObjectStore store,
-  ) async => planOfflineCopiesLimit(
-    limit: limit,
-    ranked: ranked,
-    wanted: wanted,
-    keptSizes: await _kept.sizes(),
-    needsFetch: (c) => _needsFetch(c, versions),
-    sizeOf: (c) => _sizeOf(store, c),
-  );
+    Map<String, int?> versions, {
+    required MediaObjectStore? store,
+    bool unknownAsNone = false,
+  }) async {
+    final mayAsk = store != null && await _networkAllows();
+    return planOfflineCopiesLimit(
+      limit: limit,
+      ranked: ranked,
+      wanted: wanted,
+      keptSizes: await _kept.sizes(),
+      keptCopies: versions.keys.toSet(),
+      needsFetch: (c) => _needsFetch(c, versions),
+      sizeOf: (c) async => mayAsk ? _sizeOf(store, c) : null,
+      takesNoRoom: await _failures.waitingForRetry(wanted),
+      unknownAsNone: unknownAsNone,
+    );
+  }
 
   /// The kept copies, and their bytes, that a storage limit of [limit]
-  /// would remove now, for the page to ask before lowering it. Newer items
-  /// not downloaded yet count against it, as they will in the pass. With no
-  /// store, or a size it cannot find, the pass removes nothing, so neither
-  /// does this.
+  /// would remove, for the page to ask before lowering it. Newer items not
+  /// downloaded yet count against it, as they will in the pass. An unknown
+  /// size counts as none and a store that does not answer is left out, so
+  /// this is a lower bound: whatever the pass removes later, the diver was
+  /// asked first whenever a kept copy goes.
   Future<({int count, int bytes})> previewLimit(int limit) async {
-    const nothing = (count: 0, bytes: 0);
     final videos = await _policies.keepVideos();
     final photos = await _policies.keepPhotos();
-    if (!videos && !photos) return nothing;
-    final KeeperRuntime? runtime;
+    if (!videos && !photos) return (count: 0, bytes: 0);
+    KeeperRuntime? runtime;
     try {
       runtime = await _runtime()
           .then<KeeperRuntime?>((runtime) => runtime)
-          .timeout(_runtimeTimeout, onTimeout: () => null);
+          .timeout(_previewTimeout, onTimeout: () => null);
     } on Object {
-      return nothing;
+      runtime = null;
     }
-    if (runtime == null) return nothing;
     final deviceId = await _deviceId();
     final ranked = await _candidates.keepableNewestFirst(
       videos: videos,
       photos: photos,
       deviceId: deviceId,
     );
+    final versions = await _kept.keptVersions();
     final plan = await _planLimit(
       limit,
       ranked,
-      await _candidates.wanted(
-        videos: videos,
-        photos: photos,
-        storeId: runtime.storeId,
-        deviceId: deviceId,
-      ),
-      await _kept.keptVersions(),
-      runtime.store,
+      runtime == null
+          ? const []
+          : await _candidates.wanted(
+              videos: videos,
+              photos: photos,
+              storeId: runtime.storeId,
+              deviceId: deviceId,
+            ),
+      versions,
+      store: runtime?.store,
+      unknownAsNone: true,
     );
-    if (!plan.complete) return nothing;
-    final sizes = await _kept.sizes();
-    var count = 0;
-    var bytes = 0;
-    for (final item in ranked) {
-      final size = sizes[item.hash];
-      if (size == null || plan.within.contains(item.hash)) continue;
-      count++;
-      bytes += size;
-    }
-    return (count: count, bytes: bytes);
-  }
-
-  /// The partial download's name: the hash and which object it holds (the
-  /// original, or the rendition by its upload stamp), so a resume never
-  /// appends one object's bytes to another's.
-  static String _partialName(KeepCandidate c) => c.rendition
-      ? '${c.contentHash}.r${c.storeStamp?.millisecondsSinceEpoch ?? 0}'
-      : '${c.contentHash}.o';
-
-  /// The hash a partial download belongs to.
-  static String _hashOfPartial(String name) {
-    final dot = name.indexOf('.');
-    return dot < 0 ? name : name.substring(0, dot);
-  }
-
-  /// Whether [c] needs downloading: nothing kept, a kept rendition where the
-  /// store now has the original, or a kept rendition older than the store's.
-  /// A kept original (no source version) is never fetched again.
-  bool _needsFetch(KeepCandidate c, Map<String, int?> versions) {
-    if (!versions.containsKey(c.contentHash)) return true;
-    final version = versions[c.contentHash];
-    if (version == null) return false;
-    if (!c.rendition) return true;
-    final stamp = c.storeStamp?.millisecondsSinceEpoch;
-    return stamp != null && version < stamp;
+    return copiesOutsideLimit(
+      plan,
+      ranked: ranked,
+      keptCopies: versions.keys.toSet(),
+      keptSizes: await _kept.sizes(),
+    );
   }
 
   /// Whether the network lets the keeper download now.
@@ -414,7 +414,8 @@ class OfflineCopiesKeeper {
     final space = await _storage.space(_kept.root.path);
     if (space == null) return null;
     final floor = max(2 * _gib, space.total ~/ 20);
-    final size = await _sizeOf(store, candidate);
+    // The row's record first: a HEAD per item only when it has none.
+    final size = candidate.sizeBytes ?? await _sizeOf(store, candidate);
     final partial = await _kept.partialFile(_partialName(candidate));
     final held = await partial.exists() ? await partial.length() : 0;
     final needed = max(0, (size ?? 0) - held);
@@ -432,35 +433,6 @@ class OfflineCopiesKeeper {
     } on Object {
       return null;
     }
-  }
-
-  String _objectKey(KeepCandidate c) => c.rendition
-      ? StoreKeys.renditionKey(
-          c.contentHash,
-          ext: StoreKeys.renditionExtension(isVideo: c.type == MediaType.video),
-        )
-      : StoreKeys.objectKey(
-          c.contentHash,
-          extension: StoreKeys.extensionFor(c.originalFilename),
-        );
-
-  static final _extPattern = RegExp(r'^[a-z0-9]{1,8}$');
-
-  /// The kept file's extension: AVFoundation opens a video by its name, so
-  /// an unknown store extension falls back to the uploader's path, then to
-  /// mp4, as the cached original's does.
-  String _keptExtension(KeepCandidate c) {
-    final isVideo = c.type == MediaType.video;
-    if (c.rendition) return StoreKeys.renditionExtension(isVideo: isVideo);
-    final ext = StoreKeys.extensionFor(c.originalFilename);
-    if (ext != StoreKeys.unknownExtension || !isVideo) return ext;
-    final path = c.localPath ?? '';
-    final dot = path.lastIndexOf('.');
-    if (dot >= 0 && dot < path.length - 1) {
-      final fromPath = path.substring(dot + 1).toLowerCase();
-      if (_extPattern.hasMatch(fromPath)) return fromPath;
-    }
-    return 'mp4';
   }
 
   /// Moves [c]'s copy in the media cache into the pool. True when it did.
@@ -758,18 +730,6 @@ class OfflineCopiesKeeper {
     _cancel = true;
     _retryTimer?.cancel();
     _status.close();
-  }
-
-  static bool _isNoSpace(Object e) {
-    Object? error = e;
-    for (var depth = 0; depth < 3 && error != null; depth++) {
-      if (error is FileSystemException) {
-        final code = error.osError?.errorCode;
-        return code == 28 || code == 112;
-      }
-      error = error is MediaStoreException ? error.cause : null;
-    }
-    return false;
   }
 }
 

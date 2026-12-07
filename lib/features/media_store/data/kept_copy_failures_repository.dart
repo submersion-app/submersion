@@ -152,6 +152,23 @@ class KeptCopyFailuresRepository {
     await (_db.delete(_table)..where((t) => t.contentHash.isIn(stale))).go();
   }
 
+  /// The hashes among [candidates] whose download failed for good on the
+  /// upload they now name: they wait for the diver's retry or a new upload,
+  /// so the storage limit keeps no room for them.
+  Future<Set<String>> waitingForRetry(
+    Iterable<KeepCandidate> candidates,
+  ) async {
+    final rows = await (_db.select(
+      _table,
+    )..where((t) => t.nextAttemptAt.isNull())).get();
+    if (rows.isEmpty) return const {};
+    final stamps = {for (final c in candidates) c.contentHash: c.stamps};
+    return {
+      for (final row in rows)
+        if (stamps[row.contentHash] == row.stampsAtFailure) row.contentHash,
+    };
+  }
+
   /// The earliest scheduled retry among [among], or null when none of them
   /// waits on a time (no failure, or every one waits for the diver).
   Future<DateTime?> nextAttempt({required Set<String> among}) async {

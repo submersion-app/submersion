@@ -282,6 +282,13 @@ older ones play from the store as before.
   line says "Storage limit reached: copies back to <date>. Older ones play
   from <store>." The keep-open hint counts only what is within the limit.
 - The free-space floor still applies within the limit.
+- Refinements from review: a kept copy whose newer version (an original
+  for a kept rendition, a newer rendition) does not fit stays as it is
+  rather than being evicted; an item whose download failed for good takes
+  no room; the store is asked a size only when the network lets the keeper
+  download; and the lower-limit question counts kept copies even with no
+  store or an unknown size, as a lower bound, so the diver is always asked
+  before a kept copy goes.
 
 ### Playback and every other reader
 

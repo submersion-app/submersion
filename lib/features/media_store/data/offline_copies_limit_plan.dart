@@ -4,6 +4,7 @@ import 'package:submersion/features/media_store/data/offline_copy_candidates.dar
 class OfflineCopiesLimitPlan {
   const OfflineCopiesLimitPlan({
     required this.within,
+    required this.keepAsIs,
     required this.complete,
     required this.reached,
     required this.keptBackTo,
@@ -12,6 +13,11 @@ class OfflineCopiesLimitPlan {
 
   /// Hashes within the limit: kept, or fetched when missing.
   final Set<String> within;
+
+  /// Hashes within the limit only as the copy already kept: the newer object
+  /// the store holds (an original for a kept rendition, a newer rendition)
+  /// does not fit, or its size is unknown, so it is not fetched.
+  final Set<String> keepAsIs;
 
   /// Every size the walk needed was known. When false the walk stopped at an
   /// unknown size, and nothing past it may be removed this pass.
@@ -34,7 +40,11 @@ class OfflineCopiesLimitPlan {
 ///
 /// An item counts by its kept copy's bytes ([keptSizes]), or, when it will
 /// be downloaded ([needsFetch]), by the size the rows record and else the
-/// store's answer ([sizeOf]). A hash neither kept nor wanted takes no room.
+/// store's answer ([sizeOf]). A kept copy whose newer version does not fit
+/// stays as it is. A hash neither kept nor wanted takes no room, and nor
+/// does one in [takesNoRoom] (a download that failed for good) unless it is
+/// kept. With [unknownAsNone] an unknown size counts as nothing and the walk
+/// goes on: a lower bound of what the limit removes, for asking first.
 Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
   required int limit,
   required List<({String hash, DateTime at})> ranked,
@@ -42,9 +52,14 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
   required Map<String, int> keptSizes,
   required bool Function(KeepCandidate candidate) needsFetch,
   required Future<int?> Function(KeepCandidate candidate) sizeOf,
+  Set<String>? keptCopies,
+  Set<String> takesNoRoom = const {},
+  bool unknownAsNone = false,
 }) async {
+  final copies = keptCopies ?? keptSizes.keys.toSet();
   final wantedByHash = {for (final c in wanted) c.contentHash: c};
   final within = <String>{};
+  final keepAsIs = <String>{};
   var total = 0;
   var complete = true;
   var reached = false;
@@ -53,9 +68,24 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
     final candidate = wantedByHash[item.hash];
     final kept = keptSizes[item.hash];
     if (candidate == null && kept == null) continue;
-    final int? bytes;
-    if (candidate != null && needsFetch(candidate)) {
-      bytes = candidate.sizeBytes ?? await sizeOf(candidate);
+    final hasCopy = kept != null && copies.contains(item.hash);
+    int? bytes;
+    var asIs = false;
+    if (candidate != null && takesNoRoom.contains(item.hash)) {
+      if (!hasCopy) continue;
+      bytes = kept;
+      asIs = true;
+    } else if (candidate != null && needsFetch(candidate)) {
+      var fetch = candidate.sizeBytes ?? await sizeOf(candidate);
+      if (fetch == null && unknownAsNone) fetch = 0;
+      if (hasCopy &&
+          (fetch == null || total + fetch > limit) &&
+          total + kept <= limit) {
+        bytes = kept;
+        asIs = true;
+      } else {
+        bytes = fetch;
+      }
     } else {
       bytes = kept;
     }
@@ -69,13 +99,35 @@ Future<OfflineCopiesLimitPlan> planOfflineCopiesLimit({
     }
     total += bytes;
     within.add(item.hash);
+    if (asIs) keepAsIs.add(item.hash);
     keptBackTo = item.at;
   }
   return OfflineCopiesLimitPlan(
     within: within,
+    keepAsIs: keepAsIs,
     complete: complete,
     reached: reached,
     keptBackTo: reached ? keptBackTo : null,
     outside: wantedByHash.keys.where((hash) => !within.contains(hash)).length,
   );
+}
+
+/// The kept copies outside [plan], and their bytes (posters included): what
+/// the tail would remove. A poster left without its copy is not counted.
+({int count, int bytes}) copiesOutsideLimit(
+  OfflineCopiesLimitPlan plan, {
+  required List<({String hash, DateTime at})> ranked,
+  required Set<String> keptCopies,
+  required Map<String, int> keptSizes,
+}) {
+  var count = 0;
+  var bytes = 0;
+  for (final item in ranked) {
+    if (!keptCopies.contains(item.hash) || plan.within.contains(item.hash)) {
+      continue;
+    }
+    count++;
+    bytes += keptSizes[item.hash] ?? 0;
+  }
+  return (count: count, bytes: bytes);
 }
