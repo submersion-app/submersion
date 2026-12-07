@@ -18818,6 +18818,7 @@
   "query_tanks_he": "ヘリウム",
   "query_tanks_name": "名前",
   "query_tanks_o2": "酸素",
+  "query_tanks_role": "役割",
   "query_tanks_startPressure": "開始圧",
   "query_tanks_volume": "容量",
   "query_trips_diveCount": "ダイブ本数",

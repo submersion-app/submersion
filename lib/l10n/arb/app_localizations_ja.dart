@@ -61741,6 +61741,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_tanks_o2 => '酸素';
 
   @override
+  String get query_tanks_role => '役割';
+
+  @override
   String get query_tanks_startPressure => '開始圧';
 
   @override

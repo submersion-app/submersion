@@ -18663,6 +18663,7 @@
   "query_tanks_he": "Hélium",
   "query_tanks_name": "Név",
   "query_tanks_o2": "Oxigén",
+  "query_tanks_role": "Szerep",
   "query_tanks_startPressure": "Kezdő nyomás",
   "query_tanks_volume": "Térfogat",
   "query_trips_diveCount": "Merülések száma",

@@ -55,6 +55,18 @@ final tankQueryEntity = QueryEntity(
       dimension: FieldDimension.percent,
       emptySql: '{r}.he_percent IS NULL',
     ),
+    // What the cylinder was for (issue #5495), so `tanks[role = backGas and
+    // o2 > 21]` finds a nitrox dive and not an air dive with a nitrox deco
+    // bottle. Read raw: a suit inflation bottle's role is a fact about the
+    // dive even though its gas is not breathed.
+    QueryField(
+      key: 'role',
+      type: FieldType.enumName,
+      sql: '{r}.tank_role',
+      emptySql: "({r}.tank_role IS NULL OR TRIM({r}.tank_role) = '')",
+      labelKey: 'query_tanks_role',
+      enumValues: [for (final role in TankRole.values) role.name],
+    ),
     _num(
       'tanks',
       'startPressure',

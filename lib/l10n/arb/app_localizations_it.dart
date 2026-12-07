@@ -64415,6 +64415,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_tanks_o2 => 'Ossigeno';
 
   @override
+  String get query_tanks_role => 'Ruolo';
+
+  @override
   String get query_tanks_startPressure => 'Pressione iniziale';
 
   @override

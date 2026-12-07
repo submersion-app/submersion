@@ -18663,6 +18663,7 @@
   "query_tanks_he": "الهيليوم",
   "query_tanks_name": "الاسم",
   "query_tanks_o2": "الأكسجين",
+  "query_tanks_role": "الدور",
   "query_tanks_startPressure": "ضغط البداية",
   "query_tanks_volume": "الحجم",
   "query_trips_diveCount": "عدد الغطسات",

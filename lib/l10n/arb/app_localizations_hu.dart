@@ -64046,6 +64046,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_tanks_o2 => 'Oxigén';
 
   @override
+  String get query_tanks_role => 'Szerep';
+
+  @override
   String get query_tanks_startPressure => 'Kezdő nyomás';
 
   @override

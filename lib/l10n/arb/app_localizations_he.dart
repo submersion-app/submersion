@@ -63063,6 +63063,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_tanks_o2 => 'חמצן';
 
   @override
+  String get query_tanks_role => 'תפקיד';
+
+  @override
   String get query_tanks_startPressure => 'לחץ התחלתי';
 
   @override

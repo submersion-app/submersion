@@ -18663,6 +18663,7 @@
   "query_tanks_he": "Helium",
   "query_tanks_name": "Naam",
   "query_tanks_o2": "Zuurstof",
+  "query_tanks_role": "Rol",
   "query_tanks_startPressure": "Begindruk",
   "query_tanks_volume": "Volume",
   "query_trips_diveCount": "Aantal duiken",

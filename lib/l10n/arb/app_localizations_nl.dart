@@ -64011,6 +64011,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_tanks_o2 => 'Zuurstof';
 
   @override
+  String get query_tanks_role => 'Rol';
+
+  @override
   String get query_tanks_startPressure => 'Begindruk';
 
   @override

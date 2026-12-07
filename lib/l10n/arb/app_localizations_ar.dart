@@ -65392,6 +65392,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_tanks_o2 => 'الأكسجين';
 
   @override
+  String get query_tanks_role => 'الدور';
+
+  @override
   String get query_tanks_startPressure => 'ضغط البداية';
 
   @override

@@ -18663,6 +18663,7 @@
   "query_tanks_he": "氦气",
   "query_tanks_name": "名称",
   "query_tanks_o2": "氧气",
+  "query_tanks_role": "角色",
   "query_tanks_startPressure": "起始压力",
   "query_tanks_volume": "容量",
   "query_trips_diveCount": "潜水次数",
