@@ -106,12 +106,15 @@ const List<_IdChild> _idChildren = [
     unique: [],
   ),
   // The transmitter a configuration's cylinder names (issue #5323): SET
-  // NULL on delete, so without the move the configuration would lose it.
+  // NULL on delete, so without the move the configuration would lose it. A
+  // configuration names a transmitter once: where it already names the
+  // surviving item, the folded one's cylinder drops its link instead (see
+  // [EquipmentItemFold._moveIdChild]), and keeps the cylinder.
   (
     table: 'cylinder_config_items',
     column: 'transmitter_equipment_id',
     entity: 'cylinderConfigItems',
-    unique: [],
+    unique: ['config_id'],
   ),
 ];
 
@@ -351,6 +354,23 @@ class EquipmentItemFold {
         );
         await _syncRepository.markRecordPending(
           entityType: 'equipment',
+          recordId: id,
+          localUpdatedAt: now,
+        );
+        continue;
+      }
+      // A configuration cylinder is the diver's, not a link: one whose
+      // configuration already names the survivor keeps the cylinder and
+      // drops the transmitter, staged, so it is never named twice.
+      if (child.table == 'cylinder_config_items' &&
+          await _survivorHas(child, row, intoId)) {
+        await _db.customStatement(
+          'UPDATE cylinder_config_items SET transmitter_equipment_id = NULL, '
+          'updated_at = ? WHERE id = ?',
+          [now, id],
+        );
+        await _syncRepository.markRecordPending(
+          entityType: child.entity,
           recordId: id,
           localUpdatedAt: now,
         );

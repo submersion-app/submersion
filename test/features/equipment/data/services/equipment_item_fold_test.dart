@@ -625,6 +625,49 @@ void main() {
     expect(await pending('cylinderConfigItems'), contains('cyl'));
   });
 
+  test('a configuration that already names the surviving transmitter drops '
+      'the folded one rather than naming it twice', () async {
+    await db
+        .into(db.cylinderConfigs)
+        .insert(
+          CylinderConfigsCompanion.insert(
+            id: 'cfg',
+            diverId: const Value('d1'),
+            name: 'Sidemount',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    for (final (id, item, order) in [
+      ('left', 'from', 0),
+      ('right', 'into', 1),
+    ]) {
+      await db
+          .into(db.cylinderConfigItems)
+          .insert(
+            CylinderConfigItemsCompanion.insert(
+              id: id,
+              configId: 'cfg',
+              sortOrder: Value(order),
+              tankRole: 'sidemountLeft',
+              transmitterEquipmentId: Value(item),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+    }
+
+    expect(await fold(), isTrue);
+
+    final cylinders = {
+      for (final row in await db.select(db.cylinderConfigItems).get())
+        row.id: row.transmitterEquipmentId,
+    };
+    expect(cylinders, {'left': null, 'right': 'into'});
+    expect(await pending('cylinderConfigItems'), contains('left'));
+    expect(await tombstones('cylinderConfigItems'), isEmpty);
+  });
+
   test("another diver's item is never folded", () async {
     await (db.update(db.equipment)..where((t) => t.id.equals('from'))).write(
       const EquipmentCompanion(diverId: Value('d2')),
