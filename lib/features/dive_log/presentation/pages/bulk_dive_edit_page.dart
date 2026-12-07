@@ -16,9 +16,11 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/core/domain/swell/swell_band.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
@@ -37,6 +39,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set.dart
 import 'package:submersion/features/equipment/presentation/widgets/assembly_chips.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_equipment_sets.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_input.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_input.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
@@ -63,6 +67,7 @@ import 'package:submersion/features/trips/presentation/widgets/trip_picker.dart'
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/swell_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
@@ -213,7 +218,11 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   EntryMethod? _exitMethod;
   WaterType? _waterType;
 
+  /// Precise swell, in the diver's depth unit. The Range pick lives in
+  /// [_swellBand] (issue #5197).
   final _swellHeightController = TextEditingController();
+  late SwellInputMode _swellMode = ref.read(swellInputModeProvider);
+  SwellBand? _swellBand;
 
   /// Precise visibility, entered in the diver's depth unit and converted to
   /// meters on save. The Range mode's pick lives in [_visibilityBand].
