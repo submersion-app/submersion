@@ -774,6 +774,29 @@ void main() {
       },
     );
 
+    test(
+      'a poster left without its copy counts towards removing its type',
+      () async {
+        await row('v1', 'video');
+        final poster = File(p.join(temp.path, 'poster'))
+          ..writeAsStringSync('12');
+        await kept.put('v1', poster, thumb: true);
+
+        final summary = await loadOfflineCopiesSummary(
+          candidates: OfflineCopyCandidates(db: db),
+          kept: kept,
+          failures: const [],
+          storeId: 'store',
+          deviceId: 'me',
+        );
+
+        expect(summary.videosKept, 0);
+        expect(summary.videoCopies, 1);
+        expect(summary.videoBytes, 2);
+        expect(summary.keptCount, 1);
+      },
+    );
+
     test('copies of another store count towards removing their type', () async {
       await db
           .into(db.media)

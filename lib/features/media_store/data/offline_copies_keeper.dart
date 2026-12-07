@@ -119,6 +119,12 @@ class OfflineCopiesKeeper {
   Future<void>? _running;
   bool _again = false;
   bool _cancel = false;
+
+  /// Bytes the next download may add before the kept volume reaches its
+  /// floor, when its size is unknown so [_gate] could not check it; and
+  /// whether the download under way went past them.
+  int? _budget;
+  bool _overBudget = false;
   bool _disposed = false;
   DateTime? _lastProgressAt;
   Timer? _retryTimer;
@@ -452,11 +458,14 @@ class OfflineCopiesKeeper {
       case NetworkKind.unmetered:
         break;
     }
+    _budget = null;
     final space = await _storage.space(_kept.root.path);
     if (space == null) return null;
     final floor = _floorOf(space.total);
     // The row's record first: a HEAD per item only when it has none.
     final size = candidate.sizeBytes ?? await _sizeOf(store, candidate);
+    // An unknown size is checked as it downloads instead.
+    if (size == null) _budget = space.free - floor;
     final partial = await _kept.partialFile(_partialName(candidate));
     final held = await partial.exists() ? await partial.length() : 0;
     final needed = max(0, (size ?? 0) - held);
@@ -508,6 +517,7 @@ class OfflineCopiesKeeper {
     final version = c.rendition ? c.storeStamp?.millisecondsSinceEpoch : null;
     final extension = _keptExtension(c);
     _cancel = false;
+    _overBudget = false;
     final name = c.originalFilename ?? hash;
     _lastProgressAt = null;
     _emit(
@@ -526,7 +536,7 @@ class OfflineCopiesKeeper {
     if (c.rendition) await _dropReplacedPartial(runtime.store, c, partial);
     final held = await _lengthOf(partial);
     try {
-      await _download(runtime.store, _objectKey(c), partial);
+      await _download(runtime.store, _objectKey(c), partial, held: held);
       if (!c.rendition &&
           (await sha256OfFile(partial)).hash.toLowerCase() !=
               hash.toLowerCase()) {
@@ -563,6 +573,8 @@ class OfflineCopiesKeeper {
       await _failures.clear(hash);
       return _Outcome.kept;
     } on DownloadCancelled {
+      // Past the floor: the partial stays to resume once there is room.
+      if (_overBudget) return _Outcome.lowStorage;
       if (!await _wants(c.type)) await _kept.discardPartial(partialName);
       return _Outcome.cancelled;
     } on Object catch (e) {
@@ -590,14 +602,6 @@ class OfflineCopiesKeeper {
     }
   }
 
-  static Future<int> _lengthOf(File file) async {
-    try {
-      return await file.exists() ? await file.length() : 0;
-    } on FileSystemException {
-      return 0;
-    }
-  }
-
   /// Discards [c]'s partial rendition when the store has replaced the object
   /// since the partial was last written. Every version of a rendition shares
   /// one key, and renditions carry no hash to check, so resuming would
@@ -620,8 +624,15 @@ class OfflineCopiesKeeper {
     }
   }
 
-  Future<void> _download(MediaObjectStore store, String key, File partial) {
+  Future<void> _download(
+    MediaObjectStore store,
+    String key,
+    File partial, {
+    required int held,
+  }) {
+    final budget = _budget;
     void progress(int done, int? total) {
+      if (budget != null && done - held > budget) _overBudget = true;
       final now = _clock.now();
       final last = _lastProgressAt;
       if (last != null &&
@@ -638,7 +649,7 @@ class OfflineCopiesKeeper {
         key,
         partial,
         onProgress: progress,
-        isCancelled: () => _cancel || _disposed || _removals > 0,
+        isCancelled: () => _cancel || _overBudget || _disposed || _removals > 0,
       );
     }
     // A store that cannot resume (iCloud) starts over.
@@ -723,7 +734,7 @@ class OfflineCopiesKeeper {
         if (limitKeeps == null || limitKeeps.contains(c.contentHash)) ...[
           if (!keepAsIs.contains(c.contentHash) && _needsFetch(c, kept))
             _partialName(c),
-          '${c.contentHash}$_thumbSuffix',
+          if (c.hasThumb) '${c.contentHash}$_thumbSuffix',
         ],
     };
     for (final name in await _kept.partialHashes()) {

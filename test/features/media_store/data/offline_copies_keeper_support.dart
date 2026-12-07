@@ -40,10 +40,15 @@ class ResumableTestStore extends InMemoryMediaObjectStore
   /// How many times the store was asked an object's size.
   int heads = 0;
 
+  /// The store answers a HEAD with no size, as some servers do.
+  bool unsized = false;
+
   @override
-  Future<StoreObjectInfo?> head(String key) {
+  Future<StoreObjectInfo?> head(String key) async {
     heads++;
-    return super.head(key);
+    final info = await super.head(key);
+    if (!unsized || info == null) return info;
+    return StoreObjectInfo(key: info.key, lastModified: info.lastModified);
   }
 
   @override

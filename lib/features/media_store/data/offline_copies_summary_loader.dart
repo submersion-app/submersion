@@ -67,13 +67,26 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
   final sizes = await kept.sizes();
   var videosKept = 0;
   var photosKept = 0;
-  var strayCopies = 0;
   for (final hash in keptHashes) {
     switch (types[hash]) {
       case MediaType.video:
         videosKept++;
       case MediaType.photo:
         photosKept++;
+      default:
+    }
+  }
+  // What a removal takes counts a poster left without its copy too, so the
+  // page still offers to remove it.
+  var videoCopies = 0;
+  var photoCopies = 0;
+  var strayCopies = 0;
+  for (final hash in {...keptHashes, ...await kept.keptThumbHashes()}) {
+    switch (types[hash]) {
+      case MediaType.video:
+        videoCopies++;
+      case MediaType.photo:
+        photoCopies++;
       default:
         strayCopies++;
     }
@@ -111,8 +124,8 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
     videoBytes: videoBytes,
     photoBytes: photoBytes,
     failures: failures,
-    videoCopies: videosKept,
-    photoCopies: photosKept,
+    videoCopies: videoCopies,
+    photoCopies: photoCopies,
     strayCopies: strayCopies,
     strayBytes: strayBytes,
   );

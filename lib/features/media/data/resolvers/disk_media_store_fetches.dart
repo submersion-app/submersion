@@ -55,7 +55,12 @@ class DiskMediaStoreFetches implements MediaStoreFetches {
     required bool isPoster,
   }) async {
     final kept = await _keptEntry(hash, thumb: true);
-    if (kept != null) {
+    final keptVersion = kept?.sourceVersion;
+    // A poster older than the version asked for is the store's to replace.
+    if (kept != null &&
+        (freshAfter == null ||
+            (keptVersion != null &&
+                keptVersion >= freshAfter.millisecondsSinceEpoch))) {
       return FileData(
         file: kept.file,
         isPoster: isPoster,

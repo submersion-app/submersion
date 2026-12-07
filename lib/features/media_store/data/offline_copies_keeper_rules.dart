@@ -79,6 +79,15 @@ bool _isNoSpace(Object e) {
   return false;
 }
 
+/// [file]'s length, or 0 when it is missing or cannot be read.
+Future<int> _lengthOf(File file) async {
+  try {
+    return await file.exists() ? await file.length() : 0;
+  } on FileSystemException {
+    return 0;
+  }
+}
+
 /// The free space the kept volume keeps: max(2 GiB, 5% of the volume).
 int _floorOf(int total) => max(2 * _gib, total ~/ 20);
 

@@ -396,4 +396,25 @@ void main() {
       expect(await kept.keptHashes(), {cached.hash, later.hash});
     },
   );
+
+  test('a download of unknown size stops at the free-space floor', () async {
+    await f.video(sized: false);
+    f.store.unsized = true;
+    // Room for 8 bytes above the 2 GiB floor; the object is larger.
+    f.space = (free: 2 * keeperTestGib + 8, total: 10 * keeperTestGib);
+
+    await f.keeper.reconcile();
+
+    expect(await kept.keptHashes(), isEmpty);
+    expect(f.keeper.current.hold, KeeperHold.lowStorage);
+  });
+
+  test('the poster partial of an item with no poster any more goes', () async {
+    final item = await f.video();
+    await (await kept.partialFile('${item.hash}.thumb')).writeAsBytes([1]);
+
+    await f.keeper.reconcile();
+
+    expect(await kept.partialHashes(), isEmpty);
+  });
 }

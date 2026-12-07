@@ -110,4 +110,33 @@ void main() {
     expect(await data!.file.readAsString(), 'poster');
     expect(data.isPoster, isTrue);
   });
+
+  test('thumb skips a kept poster older than the version asked for', () async {
+    await keep('poster', thumb: true, version: 1000);
+
+    await fetches.thumb(
+      _item(),
+      _hash,
+      freshAfter: DateTime.fromMillisecondsSinceEpoch(2000),
+      isPoster: true,
+    );
+
+    expect(store.getFileKeys, hasLength(1));
+  });
+
+  test('thumb serves a kept poster as new as the version asked for', () async {
+    await keep('poster', thumb: true, version: 2000);
+
+    final data =
+        await fetches.thumb(
+              _item(),
+              _hash,
+              freshAfter: DateTime.fromMillisecondsSinceEpoch(2000),
+              isPoster: true,
+            )
+            as FileData?;
+
+    expect(await data!.file.readAsString(), 'poster');
+    expect(store.getFileKeys, isEmpty);
+  });
 }
