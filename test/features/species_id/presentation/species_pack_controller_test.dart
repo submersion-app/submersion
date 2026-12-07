@@ -856,6 +856,79 @@ void main() {
       expect(state(), isA<PackNotInstalled>());
     });
 
+    // Review of #5448: a remove and a download asked for during one check
+    // never run at once; the download waits for the removal.
+    test(
+      'a remove and a download asked for during a check never overlap',
+      () async {
+        await controller().refresh();
+        await controller().download();
+        client.manifest = _manifest(version: '2026.12.1');
+        await controller().refresh(); // the page offers the update
+        client.gate = Completer<void>();
+        final check = controller().refresh();
+        await pumpEventQueue();
+        store.removeGate = Completer<void>();
+        downloader.calls = 0;
+
+        final removed = controller().remove();
+        final download = controller().download();
+        await pumpEventQueue();
+        client.gate!.complete();
+        client.gate = null;
+        await pumpEventQueue();
+        expect(downloader.calls, 0);
+
+        store.removeGate!.complete();
+        store.removeGate = null;
+        await Future.wait([check, removed, download]);
+        expect(store.removals, 1);
+        expect(downloader.calls, greaterThan(0));
+        expect((state() as PackInstalled).version, '2026.12.1');
+      },
+    );
+
+    test('two removes asked for during a check remove once', () async {
+      await controller().refresh();
+      await controller().download();
+      client.gate = Completer<void>();
+      final check = controller().refresh();
+      await pumpEventQueue();
+
+      final first = controller().remove();
+      final second = controller().remove();
+      client.gate!.complete();
+      client.gate = null;
+      await Future.wait([check, first, second]);
+
+      expect(store.removals, 1);
+    });
+
+    // Review of #5448: an update withdrawn while the page offered it leaves
+    // the installed pack as it is, with nothing downloaded.
+    test('a download of the version installed downloads nothing', () async {
+      await controller().refresh();
+      await controller().download();
+      final installs = store.installs;
+      client.manifest = _manifest(version: '2026.12.1');
+      await controller().refresh(); // the page offers the update
+      client.manifest = _manifest();
+      client.gate = Completer<void>();
+      final check = controller().refresh(); // finds it withdrawn
+      await pumpEventQueue();
+      downloader.downloaded.clear();
+
+      final download = controller().download();
+      await pumpEventQueue();
+      client.gate!.complete();
+      client.gate = null;
+      await Future.wait([check, download]);
+
+      expect(downloader.downloaded, isEmpty);
+      expect(store.installs, installs);
+      expect((state() as PackInstalled).version, '2026.11.1');
+    });
+
     test('a check asked for during another waits for it', () async {
       var fetches = 0;
       client.onFetch = () => fetches++;

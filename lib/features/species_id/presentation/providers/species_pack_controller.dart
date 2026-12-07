@@ -361,6 +361,18 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     final client = ref.read(speciesPackManifestClientProvider);
     final downloader = ref.read(speciesPackDownloaderProvider);
     try {
+      // An update withdrawn while the page offered it: the version
+      // installed is the latest, and there is nothing to download.
+      final current = await store.installed();
+      if (current != null &&
+          current.manifest.packVersion == manifest.packVersion) {
+        state = PackInstalled(
+          version: current.manifest.packVersion,
+          bytes: await store.sizeBytes(),
+          credits: current.manifest.credits,
+        );
+        return;
+      }
       final staging = await store.staging(manifest.packVersion);
       var done = 0;
       for (final file in files) {
@@ -478,15 +490,13 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
     // Never beside a download or install, whose files it would delete.
     if (_busy) return;
     if (_removing case final removal?) return removal;
-    // A check under way could download the names back into the pack this
-    // removes, so it is waited out first; checks and downloads asked for
-    // meanwhile wait for the removal.
-    await _refreshing;
+    // Claimed before anything is awaited, so a download or remove asked
+    // for from here on waits for this one; checks wait for it too.
     final removal = _removing = _removePack();
     try {
       await removal;
     } finally {
-      _removing = null;
+      if (identical(_removing, removal)) _removing = null;
     }
     await _refreshAfterChange();
   }
@@ -495,6 +505,9 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
   Future<void>? _removing;
 
   Future<void> _removePack() async {
+    // A check under way could download the names back into the pack this
+    // removes, so it is waited out first.
+    await _refreshing;
     final store = ref.read(speciesPackStoreProvider);
     await ref.read(mediaIdentificationServiceProvider).changePack(store.remove);
     ref.invalidate(installedSpeciesPackProvider);
