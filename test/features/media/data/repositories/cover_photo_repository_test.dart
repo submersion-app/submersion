@@ -69,6 +69,7 @@ void main() {
   Future<String> addMedia({
     String? diveId,
     String? siteId,
+    String? tripId,
     MediaType type = MediaType.photo,
     DateTime? takenAt,
   }) async {
@@ -79,6 +80,7 @@ void main() {
         id: '',
         diveId: diveId,
         siteId: siteId,
+        tripId: tripId,
         filePath: '/photos/cover-$counter.jpg',
         mediaType: type,
         takenAt: at,
@@ -145,6 +147,22 @@ void main() {
       ofTripDive,
     );
     expect(await covers.coverFor(CoverOwner.trip, tripId, ofOtherDive), isNull);
+  });
+
+  test('a photo on the trip itself may stand for the trip', () async {
+    final onTrip = await addMedia(tripId: tripId);
+    final onTripVideo = await addMedia(tripId: tripId, type: MediaType.video);
+    expect(
+      (await covers.coverFor(CoverOwner.trip, tripId, onTrip))?.id,
+      onTrip,
+    );
+    expect(await covers.coverFor(CoverOwner.trip, tripId, onTripVideo), isNull);
+    expect(
+      [for (final m in await covers.candidates(CoverOwner.trip, tripId)) m.id],
+      [onTrip],
+    );
+    await covers.setCover(CoverOwner.trip, tripId, onTrip);
+    expect(await covers.validCovers(CoverOwner.trip), {tripId: onTrip});
   });
 
   test('a video or document never qualifies', () async {

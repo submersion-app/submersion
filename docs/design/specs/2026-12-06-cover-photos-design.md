@@ -105,7 +105,9 @@ so what is saved is what is shown (the `_coverCandidate` pattern in
 - **Site:** a photo (`MediaType.photo`) whose `siteId` is the site, or whose
   dive's `siteId` is the site.
 - **Dive:** a photo whose `diveId` is the dive.
-- **Trip:** a photo whose dive's `tripId` is the trip.
+- **Trip:** a photo whose `tripId` is the trip (a photo on the trip itself,
+  added in #5417), or whose dive's `tripId` is the trip. Decided after the
+  merge of #5417 brought the media row's trip link.
 
 A cover id that fails the rule (row gone, not on this device, became a
 video, its dive moved to another site or trip) reads as **no cover**. No

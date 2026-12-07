@@ -215,6 +215,7 @@ class MediaUnlinkService {
       await unlinkMediaFromTrip(db, SyncRepository(), split.keptIds);
     }
     if (split.deletable.isNotEmpty) await deleteMedia(split.deletable);
+    await _clearCovers(mediaIds);
   }
 
   /// The trip viewer's and the trip sitting's Unlink (issue #1746): each of

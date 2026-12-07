@@ -20,7 +20,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 ///
 /// - a site: a photo attached to the site, or a photo of a dive at it;
 /// - a dive: one of its own photos;
-/// - a trip: a photo of one of its dives.
+/// - a trip: a photo on the trip itself, or a photo of one of its dives.
 ///
 /// Only photos qualify, never a video or a document. A cover that no longer
 /// passes (its row gone, its dive moved to another site or trip) reads as
@@ -42,8 +42,8 @@ class CoverPhotoRepository {
         CoverOwner.site => '(m.site_id = $ownerId OR m.dive_id IN '
             '(SELECT d.id FROM dives d WHERE d.site_id = $ownerId))',
         CoverOwner.dive => 'm.dive_id = $ownerId',
-        CoverOwner.trip => 'm.dive_id IN '
-            '(SELECT d.id FROM dives d WHERE d.trip_id = $ownerId)',
+        CoverOwner.trip => '(m.trip_id = $ownerId OR m.dive_id IN '
+            '(SELECT d.id FROM dives d WHERE d.trip_id = $ownerId))',
       }}";
 
   /// Ticks when a cover can have changed: a media row, or a site, dive or
@@ -208,7 +208,9 @@ class CoverPhotoRepository {
     return row?.read<String?>('cover_media_id');
   }
 
-  int _placeholders(CoverOwner owner) => owner == CoverOwner.site ? 2 : 1;
+  /// How many times the rule names the owner: twice for a site or a trip
+  /// (its own photos and its dives' photos), once for a dive.
+  int _placeholders(CoverOwner owner) => owner == CoverOwner.dive ? 1 : 2;
 
   TableInfo<Table, Object?> _tableOf(CoverOwner owner) => switch (owner) {
     CoverOwner.site => _db.diveSites,

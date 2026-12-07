@@ -64,7 +64,11 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   var counter = 0;
-  Future<String> addPhoto({String? diveId, String? siteId}) async {
+  Future<String> addPhoto({
+    String? diveId,
+    String? siteId,
+    String? tripId,
+  }) async {
     final at = DateTime.utc(2027, 3, 7, 9, 30);
     counter++;
     return (await media.createMedia(
@@ -72,6 +76,7 @@ void main() {
         id: '',
         diveId: diveId,
         siteId: siteId,
+        tripId: tripId,
         filePath: '/photos/unlink-cover-$counter.jpg',
         mediaType: MediaType.photo,
         takenAt: at,
@@ -129,6 +134,18 @@ void main() {
       await service.unlinkFromSite([photo]);
 
       expect(await rawCover('dive_sites', siteId), isNull);
+    },
+  );
+
+  test(
+    'unlinking a photo on the trip itself that is the trip cover clears it',
+    () async {
+      final photo = await addPhoto(tripId: tripId);
+      await covers.setCover(CoverOwner.trip, tripId, photo);
+
+      await service.unlinkFromTripPhotos([photo]);
+
+      expect(await rawCover('trips', tripId), isNull);
     },
   );
 
