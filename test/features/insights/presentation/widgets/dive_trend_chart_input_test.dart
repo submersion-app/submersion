@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/insights/domain/trend_aggregation.dart';
 import 'package:submersion/features/insights/presentation/widgets/dive_trend_chart.dart';
+import 'package:submersion/features/insights/presentation/widgets/dive_trend_chart_input.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 List<TrendDataPoint> series(int n) => List.generate(
@@ -101,6 +102,135 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pump();
     expect(minX(tester), lessThan(afterRight));
+  });
+
+  group('scroll-to-zoom stays inside the plot (issue #5478)', () {
+    double span(WidgetTester tester) {
+      final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+      return data.maxX - data.minX;
+    }
+
+    Rect layer(WidgetTester tester) =>
+        tester.getRect(find.byType(TrendChartInputLayer));
+
+    /// The centre of a value tick label, left of the plot: the middle one,
+    /// since only a painted label is hit-testable in that gutter and the
+    /// lowest one is clipped by the date axis.
+    Offset valueAxisLabel(WidgetTester tester, {double nameGutter = 0}) {
+      final gutterRight =
+          layer(tester).left + trendChartPlotInsets.left + nameGutter;
+      final texts = find.descendant(
+        of: find.byType(LineChart),
+        matching: find.byType(Text),
+      );
+      final labels = [
+        for (var i = 0; i < texts.evaluate().length; i++)
+          tester.getCenter(texts.at(i)),
+      ].where((at) => at.dx < gutterRight && at.dx > gutterRight - 50).toList();
+      expect(labels, isNotEmpty, reason: 'no value tick label found');
+      return labels[labels.length ~/ 2];
+    }
+
+    Future<void> wheelIn(WidgetTester tester, Offset at) async {
+      final pointer = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(pointer.hover(at));
+      for (var i = 0; i < 3; i++) {
+        await tester.sendEventToBinding(pointer.scroll(const Offset(0, -120)));
+        await tester.pump();
+      }
+    }
+
+    Future<void> trackpadScroll(WidgetTester tester, Offset at) async {
+      final pointer = TestPointer(2, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(pointer.panZoomStart(at));
+      for (var i = 1; i <= 3; i++) {
+        await tester.sendEventToBinding(
+          pointer.panZoomUpdate(at, pan: Offset(0, 40.0 * i)),
+        );
+        await tester.pump();
+      }
+      await tester.sendEventToBinding(pointer.panZoomEnd());
+      await tester.pump();
+    }
+
+    testWidgets('the wheel zooms over the plot', (tester) async {
+      await tester.pumpWidget(chart());
+      final full = span(tester);
+
+      await wheelIn(tester, tester.getCenter(find.byType(LineChart)));
+
+      expect(span(tester), lessThan(full));
+    });
+
+    testWidgets('the wheel does not zoom over the value axis', (tester) async {
+      await tester.pumpWidget(chart());
+      final full = span(tester);
+      await wheelIn(tester, valueAxisLabel(tester));
+
+      expect(span(tester), full);
+    });
+
+    testWidgets('the wheel does not zoom over the date axis', (tester) async {
+      await tester.pumpWidget(chart());
+      final full = span(tester);
+      final r = layer(tester);
+
+      await wheelIn(tester, Offset(r.center.dx, r.bottom - 10));
+
+      expect(span(tester), full);
+    });
+
+    testWidgets('the wheel does not zoom over a value axis name', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          DiveTrendChart(chartId: 'c', points: series(60), yAxisLabel: 'min'),
+        ),
+      );
+      final full = span(tester);
+      // The axis name sits in its own 20 px gutter left of the tick labels.
+      await wheelIn(tester, tester.getCenter(find.text('min')));
+
+      expect(span(tester), full);
+    });
+
+    testWidgets('the wheel does not zoom over tick labels moved right by '
+        'a value axis name', (tester) async {
+      await tester.pumpWidget(
+        host(
+          DiveTrendChart(chartId: 'c', points: series(60), yAxisLabel: 'min'),
+        ),
+      );
+      final full = span(tester);
+
+      // Just inside the tick gutter's right edge, past where it would end
+      // without the name gutter.
+      final label = valueAxisLabel(tester, nameGutter: 20);
+      final gutterRight = layer(tester).left + trendChartPlotInsets.left + 20;
+      await wheelIn(tester, Offset(gutterRight - 3, label.dy));
+
+      expect(span(tester), full);
+    });
+
+    testWidgets('a trackpad scroll does not zoom over the value axis', (
+      tester,
+    ) async {
+      await tester.pumpWidget(chart());
+      final full = span(tester);
+      await trackpadScroll(tester, valueAxisLabel(tester));
+
+      expect(span(tester), full);
+    });
+
+    testWidgets('a trackpad scroll zooms over the plot', (tester) async {
+      await tester.pumpWidget(chart());
+      final full = span(tester);
+
+      await trackpadScroll(tester, tester.getCenter(find.byType(LineChart)));
+
+      expect(span(tester), lessThan(full));
+    });
   });
 
   testWidgets('arrow keys do nothing on an unzoomed chart', (tester) async {

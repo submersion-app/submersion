@@ -9,7 +9,9 @@ import 'package:submersion/core/ui/trackpad_zoom_recognizer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/chart_touch_recognizer.dart';
 
 /// Axis gutters `DiveTrendChart` reserves around its plot. A gesture's focal
-/// point is taken against the inner plot rect, not the whole widget.
+/// point is taken against the inner plot rect, not the whole widget. A value
+/// axis name adds its own gutter left of these (see
+/// [TrendChartInputLayer.plotInsets]).
 const trendChartPlotInsets = (left: 50.0, right: 0.0, top: 0.0, bottom: 30.0);
 
 /// Every pointer input a `DiveTrendChart` understands: mouse drag and wheel,
@@ -27,9 +29,15 @@ class TrendChartInputLayer extends StatefulWidget {
     required this.onViewportChanged,
     required this.child,
     this.onNavigationEnd,
+    this.plotInsets = trendChartPlotInsets,
   });
 
   final Size box;
+
+  /// The gutters the chart reserves around its plot this frame: zoom is
+  /// anchored on the plot rect inside them, and scroll-to-zoom acts only
+  /// there (issue #5478).
+  final ({double left, double right, double top, double bottom}) plotInsets;
   final ChartViewport viewport;
   final ValueChanged<ChartViewport> onViewportChanged;
   final Widget child;
@@ -96,16 +104,25 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
   double _focalX(Offset localPos) => chartFocalFraction(
     localPos,
     widget.box,
-    left: trendChartPlotInsets.left,
-    right: trendChartPlotInsets.right,
-    top: trendChartPlotInsets.top,
-    bottom: trendChartPlotInsets.bottom,
+    left: widget.plotInsets.left,
+    right: widget.plotInsets.right,
+    top: widget.plotInsets.top,
+    bottom: widget.plotInsets.bottom,
   ).fx;
 
+  /// Whether [localPos] is over the plot rather than an axis. Wheel and
+  /// trackpad scrolls act only here; over an axis they belong to the page.
+  bool _inPlot(Offset localPos) => chartPlotContains(
+    localPos,
+    widget.box,
+    left: widget.plotInsets.left,
+    right: widget.plotInsets.right,
+    top: widget.plotInsets.top,
+    bottom: widget.plotInsets.bottom,
+  );
+
   double _plotWidth() =>
-      (widget.box.width -
-              trendChartPlotInsets.left -
-              trendChartPlotInsets.right)
+      (widget.box.width - widget.plotInsets.left - widget.plotInsets.right)
           .clamp(1.0, double.infinity);
 
   void _zoomAt(Offset localPosition, double zoomDelta) {
@@ -184,6 +201,7 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
               () => TrackpadZoomGestureRecognizer(debugOwner: this),
               (recognizer) => recognizer
                 ..onZoom = _zoomAt
+                ..claimsGestureAt = _inPlot
                 ..onPan = (_, dx) => _panByPixels(dx),
             ),
       },
@@ -247,7 +265,9 @@ class _TrendChartInputLayerState extends State<TrendChartInputLayer> {
         // Trackpad pan-zoom is claimed by the recognizer above so it does
         // not also scroll the enclosing page.
         onPointerSignal: (event) {
-          if (event is! PointerScrollEvent) return;
+          if (event is! PointerScrollEvent || !_inPlot(event.localPosition)) {
+            return;
+          }
           _activePointerKind = PointerDeviceKind.mouse;
           // A horizontal wheel, or shift with a vertical one, scrolls through
           // time; a plain vertical wheel keeps zooming at the pointer.

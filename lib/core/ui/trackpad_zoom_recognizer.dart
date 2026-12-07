@@ -35,6 +35,13 @@ class TrackpadZoomGestureRecognizer extends OneSequenceGestureRecognizer {
   /// inert, which is what the maps and the dive profile chart want.
   void Function(Offset localPosition, double dx)? onPan;
 
+  /// Whether a gesture starting at [localPosition] is this recognizer's to
+  /// take. One it declines never enters the arena, so an enclosing scrollable
+  /// gets it instead: a chart passes its plot rect here so a scroll over an
+  /// axis scrolls the page rather than zooming (issue #5478). Asked once, at
+  /// the gesture's start. Null takes every gesture.
+  bool Function(Offset localPosition)? claimsGestureAt;
+
   double _lastScale = 1.0;
 
   /// Whether this gesture has turned out to be a pinch. Once it has, its pan
@@ -47,6 +54,11 @@ class TrackpadZoomGestureRecognizer extends OneSequenceGestureRecognizer {
     // Do not claim ordinary pointers (e.g. trackpad click-drag) — those should
     // pan via the host widget.
   }
+
+  @override
+  bool isPointerPanZoomAllowed(PointerPanZoomStartEvent event) =>
+      super.isPointerPanZoomAllowed(event) &&
+      (claimsGestureAt?.call(event.localPosition) ?? true);
 
   @override
   void addAllowedPointerPanZoom(PointerPanZoomStartEvent event) {

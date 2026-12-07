@@ -3638,6 +3638,20 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
           );
         }
 
+        // Scroll-to-zoom acts only over the plot; over an axis the scroll
+        // belongs to the page (issue #5478).
+        bool inPlot(Offset localPosition) {
+          final insets = _plotInsets(constraints.maxWidth, units);
+          return chartPlotContains(
+            localPosition,
+            constraints.biggest,
+            left: insets.left,
+            right: insets.right,
+            top: insets.top,
+            bottom: insets.bottom,
+          );
+        }
+
         return Semantics(
           label: context.l10n.diveLog_profile_semantics_chart,
           child: RawGestureDetector(
@@ -3651,7 +3665,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                       TrackpadZoomGestureRecognizer
                     >(
                       () => TrackpadZoomGestureRecognizer(debugOwner: this),
-                      (recognizer) => recognizer.onZoom = zoomAt,
+                      (recognizer) => recognizer
+                        ..onZoom = zoomAt
+                        ..claimsGestureAt = inPlot,
                     ),
             },
             child: Listener(
@@ -3834,7 +3850,8 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
               // TrackpadZoomGestureRecognizer above (it wins the gesture arena so
               // it cannot also scroll the enclosing page).
               onPointerSignal: (event) {
-                if (event is PointerScrollEvent) {
+                if (event is PointerScrollEvent &&
+                    inPlot(event.localPosition)) {
                   final box = constraints.biggest;
                   final insets = _plotInsets(constraints.maxWidth, units);
                   final focal = chartFocalFraction(
