@@ -2,9 +2,9 @@ part of '../app_database_migrations.dart';
 
 /// The cover photo columns on sites, dives and trips (issue #2023).
 extension CoverPhotoMigrations on AppDatabase {
-  /// v421: `cover_media_id` on `dive_sites`, `dives` and `trips`, the photo
+  /// v423: `cover_media_id` on `dive_sites`, `dives` and `trips`, the photo
   /// the diver chose to stand for the record. Nullable, no backfill, no
-  /// foreign key. Called from the v421 rung and from the beforeOpen
+  /// foreign key. Called from the v423 rung and from the beforeOpen
   /// backstop; a table absent from a minimal test fixture is skipped.
   Future<void> _assertCoverMediaColumns() async {
     for (final table in const ['dive_sites', 'dives', 'trips']) {

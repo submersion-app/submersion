@@ -99,7 +99,7 @@ extension _ViewerChrome on _MediaViewerPageState {
               ? () => unawaited(unlinkPhotoHeld(currentItem))
               : null,
           unlinkLabel: switch (unlinkScope) {
-            final scope? => _unlinkLabelFor(context, scope),
+            final scope? => _unlinkLabelFor(context, scope, currentItem),
             null => null,
           },
           // A file not kept offers its species, and nothing else. Off while

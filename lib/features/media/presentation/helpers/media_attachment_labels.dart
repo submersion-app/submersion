@@ -11,6 +11,7 @@ String mediaAttachmentKindLabel(
   MediaAttachmentKind kind,
 ) => switch (kind) {
   MediaAttachmentKind.dive => l10n.media_library_filter_attachedDive,
+  MediaAttachmentKind.trip => l10n.media_library_filter_attachedTrip,
   MediaAttachmentKind.site => l10n.media_library_filter_attachedSite,
   MediaAttachmentKind.equipment => l10n.media_library_filter_attachedEquipment,
   MediaAttachmentKind.diveCenter =>

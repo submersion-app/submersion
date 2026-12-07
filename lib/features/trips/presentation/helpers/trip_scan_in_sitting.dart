@@ -54,7 +54,9 @@ Future<List<Dive>> _sittingDives(
 
 /// The Photos card's Scan photos (issue #4527, phase 3): the gallery is
 /// scanned for the trip's dives as the menu's scan does, and the photos
-/// chosen are held in [session], each for its dive, written at its Save.
+/// chosen are held in [session], each for its dive or for the trip itself
+/// (issue #1746), written at its Save, with the moves of stored trip photos
+/// to the dives they now fall in.
 Future<void> scanTripPhotosInSitting(
   BuildContext context,
   WidgetRef ref,
@@ -75,17 +77,29 @@ Future<void> scanTripPhotosInSitting(
   if (chosen == null) return;
   try {
     final rows = <HeldMediaAdd>[
-      for (final entry in chosen.entries)
+      for (final entry in chosen.toDives.entries)
         if (entry.value.isNotEmpty)
           for (final p in await importService.prepareForDive(
             selectedAssets: entry.value,
             dive: entry.key,
           ))
             HeldMediaRow(p),
+      if (chosen.toTrip.isNotEmpty)
+        for (final p in await importService.prepareForTrip(
+          selectedAssets: chosen.toTrip,
+          tripId: session.stored.id,
+          linked: chosen.linked,
+        ))
+          HeldMediaRow(p),
     ];
     // A sitting that ended while the photos were read takes nothing.
-    if (session.isDisposed || session.isFrozen || rows.isEmpty) return;
-    addMediaToSitting(session, rows);
+    if (session.isDisposed || session.isFrozen) return;
+    if (rows.isNotEmpty) addMediaToSitting(session, rows);
+    if (chosen.moves.isNotEmpty) {
+      moveMediaToDiveInSitting(session, {
+        for (final e in chosen.moves.entries) e.key: e.value.id,
+      });
+    }
   } catch (e, stackTrace) {
     _log.error(
       'Failed to prepare trip photos for a sitting',

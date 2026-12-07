@@ -266,6 +266,10 @@ void main() {
       expect(right.loopRate, closeTo(36 * 7 / 50, 1e-9));
       expect(right.bailoutBar, 17);
       expect(right.bailoutWindows, [(start: 3000, end: 3600)]);
+      // The loop share and the bailout share make up the whole drop.
+      expect(right.loopBar, 36);
+      expect(right.loopBar + right.bailoutBar, 216 - 163);
+      expect(right.loopBarRate, closeTo(36 / 50, 1e-9));
     });
 
     test('an O2 supply ignores its drop during a bailout', () {
@@ -554,6 +558,44 @@ void main() {
         closeTo(volumeAt(300) - volumeAt(200), 1e-9),
       );
       expect(_of(use, 'd').loopLiters, isNot(closeTo(700, 1)));
+    });
+  });
+
+  group('the loop pressure rate (issue #1908)', () {
+    DiveTank o2({double? volume}) => _tank(
+      'o2',
+      TankRole.oxygenSupply,
+      volume: volume,
+      o2: 100,
+      start: 174,
+      end: 102,
+    );
+
+    test('a cylinder with no size still gives a pressure rate', () {
+      final cylinder = _of(_use([o2()]), 'o2');
+      expect(cylinder.loopBar, 72);
+      expect(cylinder.loopBarRate, closeTo(1.2, 1e-9));
+      expect(cylinder.loopRate, isNull);
+    });
+
+    test('a sized cylinder gives both rates', () {
+      final cylinder = _of(_use([o2(volume: 1.5)]), 'o2');
+      expect(cylinder.loopBarRate, closeTo(1.2, 1e-9));
+      expect(cylinder.loopRate, isNotNull);
+    });
+
+    test('gas under the minimum drop gives no pressure rate', () {
+      final cylinder = _of(
+        _use([_tank('b', TankRole.bailout, start: 200, end: 187)]),
+        'b',
+      );
+      expect(cylinder.loopBar, 0);
+      expect(cylinder.loopBarRate, isNull);
+    });
+
+    test('no loop time gives no pressure rate', () {
+      final cylinder = _of(_use([o2()], diveEnd: 0), 'o2');
+      expect(cylinder.loopBarRate, isNull);
     });
   });
 }

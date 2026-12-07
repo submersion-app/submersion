@@ -7,6 +7,7 @@ import 'package:submersion/features/change_log/data/services/change_log_revert_s
 import 'package:submersion/features/change_log/domain/entities/change_log_filter.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/dive_edit_save_service.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 
 import '../../../../core/database/change_log/change_log_support.dart';
@@ -94,5 +95,84 @@ void main() {
 
     expect(await marks(), isNull);
     expect((await dives.getDiveById('dive'))!.waterTemp, 24);
+  });
+
+  group('cylinders (issue #5057)', () {
+    Future<String?> tankMarks() async =>
+        (await db
+                .customSelect(
+                  "SELECT hand_set_fields FROM dive_tanks WHERE id = 'tank'",
+                )
+                .getSingle())
+            .readNullable<String>('hand_set_fields');
+
+    setUp(() async {
+      await db.customStatement(
+        'INSERT INTO dive_tanks (id, dive_id, o2_percent, he_percent, '
+        'start_pressure, end_pressure, volume, tank_order) '
+        "VALUES ('tank', 'dive', 32, 0, 200, 60, 12, 0)",
+      );
+    });
+
+    test('a changed mix and start pressure are marked', () async {
+      await service.save(
+        diveId: 'dive',
+        apply: (dive) => dive.copyWith(
+          tanks: [
+            dive.tanks.single.copyWith(
+              gasMix: const GasMix(o2: 30),
+              startPressure: 210,
+            ),
+          ],
+        ),
+        changedCardIds: ['tanks'],
+      );
+      expect(await tankMarks(), '["gasMix","startPressure"]');
+    });
+
+    test('a sitting that leaves the cylinders alone marks none', () async {
+      await service.save(
+        diveId: 'dive',
+        apply: (dive) => dive.copyWith(notes: 'Cold'),
+        changedCardIds: ['notes'],
+      );
+      expect(await tankMarks(), isNull);
+    });
+
+    test('a later sitting adds to a cylinder\'s marks', () async {
+      await service.save(
+        diveId: 'dive',
+        apply: (dive) =>
+            dive.copyWith(tanks: [dive.tanks.single.copyWith(endPressure: 50)]),
+        changedCardIds: ['tanks'],
+      );
+      await service.save(
+        diveId: 'dive',
+        apply: (dive) =>
+            dive.copyWith(tanks: [dive.tanks.single.copyWith(volume: 15)]),
+        changedCardIds: ['tanks'],
+      );
+      expect(await tankMarks(), '["endPressure","volume"]');
+    });
+
+    test('reverting the sitting from History takes its mark back', () async {
+      await service.save(
+        diveId: 'dive',
+        apply: (dive) => dive.copyWith(
+          tanks: [dive.tanks.single.copyWith(startPressure: 210)],
+        ),
+        changedCardIds: ['tanks'],
+      );
+      await changeLog.settleAll();
+      final entry = (await changeLog.getFeed(
+        diverId: 'me',
+        filter: const ChangeLogFilter(rootTable: 'dives', rootId: 'dive'),
+      )).first;
+      final revert = ChangeLogRevertService(afterDiveWrites: (_) {});
+
+      await revert.execute(await revert.planOperation(entry.id));
+
+      expect(await tankMarks(), isNull);
+    });
   });
 }

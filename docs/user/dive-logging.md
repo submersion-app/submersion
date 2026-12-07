@@ -453,7 +453,9 @@ dive mode on the **Cylinders** card reveals a settings panel.
 On a CCR dive the **Cylinders** card shows **Loop use** for gas that left a
 cylinder while you were on the loop: plain litres per minute of loop time, with
 no depth correction, since oxygen and diluent use do not scale with depth the
-way open-circuit breathing does. Gas used after a recorded bailout shows as
+way open-circuit breathing does. A cylinder logged without a size shows the
+pressure it lost per minute of loop time (bar/min or psi/min) in place of
+litres per minute, since litres need the size. Gas used after a recorded bailout shows as
 SAC and RMV over the bailout instead, and a transmitter lets one cylinder show
 both. A cylinder not marked **Diluent** or **O₂ Supply** needs to lose more than
 20 bar on the loop to count, because an untouched bailout can lose nearly that

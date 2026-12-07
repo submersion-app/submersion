@@ -1325,6 +1325,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     // Every row keeps the chevron's gutter once anything folds, so cards
     // line up and parts indent from their assembly's card.
     final framed = layout.assemblyIds.isNotEmpty;
+    // Under the hose length sort each hose names its length (issue #2149),
+    // so the order reads without opening every hose.
+    final showHoseLength =
+        ref.watch(equipmentSortProvider).field == EquipmentSortField.hoseLength;
 
     // A folded type group says how much in it needs service. The urgency
     // map evaluates every clock, so it is only watched while one is folded.
@@ -1494,6 +1498,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                 hideParentId: row.parentId,
                 rollupInstalledParts: framed,
                 margin: framed ? kFramedEquipmentTileMargin : null,
+                showHoseLength: showHoseLength,
               ),
               ListViewMode.dense ||
               ListViewMode.table => DenseEquipmentListTile(
@@ -1507,6 +1512,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                     ? null
                     : row.partCount,
                 rollupInstalledParts: framed,
+                showHoseLength: showHoseLength,
               ),
             };
             return KeyboardListItem(

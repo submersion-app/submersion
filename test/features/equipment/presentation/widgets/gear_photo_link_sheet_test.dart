@@ -42,6 +42,10 @@ class _Pages extends MediaLibraryRepository {
             attachedSiteName: i.diveId == null && i.siteId != null
                 ? 'Reef ${i.siteId}'
                 : null,
+            // And the trip it is on itself (issue #1746).
+            attachedTripName: i.diveId == null && i.tripId != null
+                ? 'Isle ${i.tripId}'
+                : null,
           ),
       ],
       nextCursor: index + 1 < pages.length
@@ -242,6 +246,38 @@ void main() {
     }
     expect(find.text('Site: Reef s1'), findsOneWidget);
     expect(find.text('Site: Reef s2'), findsOneWidget);
+    expect(find.text('Unlinked'), findsOneWidget);
+  });
+
+  testWidgets('a photo on a trip groups under its trip, not Unlinked', (
+    tester,
+  ) async {
+    final day = DateTime.utc(2026, 3, 3, 12);
+    await open(
+      tester,
+      diveIds: const [],
+      // The library's order: the trip's group before the site's, Unlinked
+      // last (issue #1746). A trip photo placed at a site is the trip's.
+      library: [
+        testMediaItem(id: 'x', takenAt: day).copyWith(tripId: 't1'),
+        testMediaItem(
+          id: 'v',
+          siteId: 's1',
+          takenAt: day,
+        ).copyWith(tripId: 't1'),
+        testMediaItem(id: 'y', siteId: 's1', takenAt: day),
+        testMediaItem(id: 'z', takenAt: day),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    for (final key in ['trip:t1', 'site:s1', 'unlinked']) {
+      expect(
+        find.byKey(ValueKey('gear_photo_link_group_$key')),
+        findsOneWidget,
+        reason: key,
+      );
+    }
+    expect(find.text('Trip: Isle t1'), findsOneWidget);
     expect(find.text('Unlinked'), findsOneWidget);
   });
 

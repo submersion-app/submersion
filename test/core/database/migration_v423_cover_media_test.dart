@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v421: `cover_media_id` on `dive_sites`, `dives` and `trips`, the
+/// Schema v423: `cover_media_id` on `dive_sites`, `dives` and `trips`, the
 /// photo a diver chose to stand for the record (issue #2023). Nullable, no
 /// backfill, so the sync floor holds.
 void main() {
@@ -34,16 +34,16 @@ void main() {
               .getSingle())
           .data['cover_media_id'];
 
-  test('v421 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(421));
-    expect(AppDatabase.migrationVersions, contains(421));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(421));
+  test('v423 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(423));
+    expect(AppDatabase.migrationVersions, contains(423));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(423));
   });
 
   test(
-    'upgrading from v420 adds cover_media_id to dive_sites, dives and trips',
+    'upgrading from v422 adds cover_media_id to dive_sites, dives and trips',
     () async {
-      final db = AppDatabase(dbAt(420));
+      final db = AppDatabase(dbAt(422));
       addTearDown(db.close);
       for (final table in tables) {
         expect(await coverOf(db, table), isNull, reason: table);
@@ -52,7 +52,7 @@ void main() {
   );
 
   test('a database already carrying the columns keeps its values', () async {
-    final db = AppDatabase(dbAt(420, withColumn: true));
+    final db = AppDatabase(dbAt(422, withColumn: true));
     addTearDown(db.close);
     for (final table in tables) {
       expect(await coverOf(db, table), 'm1', reason: table);

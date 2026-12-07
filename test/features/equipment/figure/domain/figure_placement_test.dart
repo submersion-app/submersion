@@ -205,4 +205,17 @@ void main() {
       ['weights_ankle_front', 'weights_ankle_back'],
     );
   });
+
+  test('a naked instrument hangs where a console does (issue #1808)', () {
+    final spec = FigurePlacement.forType(
+      EquipmentType.instrument,
+      attributes: {'mount': 'naked'},
+    );
+    expect(spec.zones.first, FigureZone.console);
+    expect(spec.piecesFor(FigureZone.console), ['computer_console_front']);
+    expect(
+      FigurePlacement.variantAttributeSets,
+      anyElement(equals({'mount': 'naked'})),
+    );
+  });
 }

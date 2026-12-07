@@ -18062,7 +18062,7 @@ abstract class AppLocalizations {
   /// **'Transmitter readings cover {covered} of {total} min, so gas used and rates read the start and end pressures'**
   String diveLog_cylinders_partialSeries(String covered, String total);
 
-  /// Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction, e.g. "Loop use 1.8 L/min"
+  /// Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction: litres per minute, or the pressure lost per minute when the cylinder's size is unknown, e.g. "Loop use 1.8 L/min" or "Loop use 0.62 bar/min"
   ///
   /// In en, this message translates to:
   /// **'Loop use {rate}'**
@@ -22402,23 +22402,11 @@ abstract class AppLocalizations {
   /// **'Built-in'**
   String get diveTypes_builtIn;
 
-  /// No description provided for @diveTypes_builtInHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Built-in Dive Types'**
-  String get diveTypes_builtInHeader;
-
   /// No description provided for @diveTypes_custom.
   ///
   /// In en, this message translates to:
   /// **'Custom'**
   String get diveTypes_custom;
-
-  /// No description provided for @diveTypes_customHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Dive Types'**
-  String get diveTypes_customHeader;
 
   /// No description provided for @diveTypes_deleteDialog_content.
   ///
@@ -22539,6 +22527,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updated \"{name}\"'**
   String diveTypes_snackbar_updated(Object name);
+
+  /// Dive Types page: screen reader label of a row's drag handle
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {name}'**
+  String diveTypes_order_dragHandle(String name);
+
+  /// Dive Types page: app bar button that returns the dive types to alphabetical order
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to alphabetical'**
+  String get diveTypes_order_reset;
+
+  /// Dive Types page: snack bar shown after the dive types return to alphabetical order
+  ///
+  /// In en, this message translates to:
+  /// **'Dive types sorted alphabetically'**
+  String get diveTypes_order_resetDone;
+
+  /// Dive Types page: snack bar action that restores the order a reset replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get diveTypes_order_undo;
 
   /// No description provided for @divelogsImport_fetch_button.
   ///
@@ -35025,6 +35037,24 @@ abstract class AppLocalizations {
   /// **'Link {count} photos'**
   String media_scanResults_linkCountButton(Object count);
 
+  /// No description provided for @media_scanResults_offDiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not during a dive'**
+  String get media_scanResults_offDiveTitle;
+
+  /// No description provided for @media_scanResults_offDiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on the trip itself'**
+  String get media_scanResults_offDiveSubtitle;
+
+  /// No description provided for @media_scanResults_moveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move {count} trip photo to this dive} other{Move {count} trip photos to this dive}}'**
+  String media_scanResults_moveSubtitle(int count);
+
   /// No description provided for @media_scanResults_noPhotosFound.
   ///
   /// In en, this message translates to:
@@ -35042,12 +35072,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown site'**
   String get media_scanResults_unknownSite;
-
-  /// No description provided for @media_scanResults_unmatchedWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} photos could not be matched to any dive (taken outside dive times)'**
-  String media_scanResults_unmatchedWarning(Object count);
 
   /// No description provided for @media_unavailablePlaceholder_fileNotFound.
   ///
@@ -36033,6 +36057,12 @@ abstract class AppLocalizations {
   /// **'Site pictures'**
   String get media_library_sectionSitePictures;
 
+  /// No description provided for @media_library_sectionTripPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip pictures'**
+  String get media_library_sectionTripPictures;
+
   /// By-dive view section heading above the groups of media attached to an equipment item but to no dive or site
   ///
   /// In en, this message translates to:
@@ -36080,6 +36110,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open this site'**
   String get media_library_siteHeaderHint;
+
+  /// By-dive view header for media on a trip itself, with no dive
+  ///
+  /// In en, this message translates to:
+  /// **'Trip: {name}'**
+  String media_library_tripHeader(String name);
+
+  /// No description provided for @media_library_tripHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this trip'**
+  String get media_library_tripHeaderHint;
 
   /// Accessibility hint for the by-dive view's equipment group header, which opens the equipment item
   ///
@@ -36243,6 +36285,12 @@ abstract class AppLocalizations {
   /// **'Unlink from site'**
   String get media_viewer_unlinkFromSite;
 
+  /// No description provided for @media_viewer_unlinkFromTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from trip'**
+  String get media_viewer_unlinkFromTrip;
+
   /// No description provided for @media_viewer_unlinkConfirmDiveCenterBody.
   ///
   /// In en, this message translates to:
@@ -36284,6 +36332,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will be unlinked from this site when you save'**
   String get media_viewer_unlinkHeldSite;
+
+  /// No description provided for @media_viewer_unlinkHeldTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this trip when you save'**
+  String get media_viewer_unlinkHeldTrip;
 
   /// Strip over an item whose unlink from its gear item is held until the diver saves.
   ///
@@ -49836,6 +49890,12 @@ abstract class AppLocalizations {
   /// **'Synced {when}'**
   String settings_data_sync_status_synced(String when);
 
+  /// No description provided for @settings_data_sync_lastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {when}'**
+  String settings_data_sync_lastSynced(String when);
+
   /// No description provided for @settings_data_sync_status_folder.
   ///
   /// In en, this message translates to:
@@ -59397,6 +59457,12 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to delete \"{name}\"? This will remove the trip but keep the dives.'**
   String trips_detail_dialog_deleteContent(Object name);
 
+  /// No description provided for @trips_delete_photosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Also removes {count} photo kept on the trip itself. The original file is not touched.} other{Also removes {count} photos kept on the trip itself. The original files are not touched.}}'**
+  String trips_delete_photosNote(int count);
+
   /// Delete confirmation line for a trip with side trips
   ///
   /// In en, this message translates to:
@@ -59984,6 +60050,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan device gallery'**
   String get trips_photos_tooltip_scan;
+
+  /// No description provided for @trips_photos_addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get trips_photos_addPhotos;
+
+  /// No description provided for @trips_photos_dropUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this trip to add photos.'**
+  String get trips_photos_dropUnlockHint;
 
   /// No description provided for @trips_photos_viewAll.
   ///
@@ -66856,6 +66934,30 @@ abstract class AppLocalizations {
   /// **'Resync'**
   String get handSetReview_resyncAction;
 
+  /// A cylinder's gas mix the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: Gas mix'**
+  String handSetReview_cylinderGasMix(int number);
+
+  /// A cylinder's start pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: Start pressure'**
+  String handSetReview_cylinderStartPressure(int number);
+
+  /// A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: End pressure'**
+  String handSetReview_cylinderEndPressure(int number);
+
+  /// A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {number}: Volume'**
+  String handSetReview_cylinderVolume(int number);
+
   /// Snackbar shown after a successful resync
   ///
   /// In en, this message translates to:
@@ -70706,6 +70808,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HUD'**
   String get attrChoice_mount_hud;
+
+  /// Mount choice for a gauge run bare on its high-pressure hose, with no boot or console
+  ///
+  /// In en, this message translates to:
+  /// **'Naked'**
+  String get attrChoice_mount_naked;
 
   /// No description provided for @attrChoice_connectivity_ble.
   ///
@@ -87765,6 +87873,12 @@ abstract class AppLocalizations {
   /// **'Service Due'**
   String get enum_sortField_serviceDue;
 
+  /// Equipment page sort option (issue #2149): hoses shortest first by their stored length; gear with no hose length sorts last.
+  ///
+  /// In en, this message translates to:
+  /// **'Hose Length'**
+  String get enum_sortField_hoseLength;
+
   /// No description provided for @listViewMode_tooltip.
   ///
   /// In en, this message translates to:
@@ -89108,6 +89222,12 @@ abstract class AppLocalizations {
     int count,
     Object photoLabel,
   );
+
+  /// No description provided for @trips_gallery_daySection_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not during a dive ({count} {photoLabel})'**
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel);
 
   /// No description provided for @trips_gallery_thumbnail_photo.
   ///
@@ -102053,6 +102173,12 @@ abstract class AppLocalizations {
   /// **'Favorite dive types'**
   String get settings_conflict_field_favouriteDiveTypeIds;
 
+  /// Sync conflict dialog label for the diver's own order of dive types
+  ///
+  /// In en, this message translates to:
+  /// **'Dive type order'**
+  String get settings_conflict_field_diveTypeOrder;
+
   /// Restore failed because the backup's only copy is in a cloud account the backup copy no longer goes to
   ///
   /// In en, this message translates to:
@@ -102784,6 +102910,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Site'**
   String get media_library_filter_attachedSite;
+
+  /// No description provided for @media_library_filter_attachedTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get media_library_filter_attachedTrip;
 
   /// Attached to filter choice: media attached to an equipment item and to no dive or site
   ///

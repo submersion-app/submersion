@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_badg
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/header_map_backdrop.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/ink_centered_text_style.dart';
@@ -120,9 +121,12 @@ class DiveHeroHeader extends ConsumerWidget {
     // A type absent from diveTypesById (not yet loaded, or deleted out from
     // under a still-referencing dive) stays shown -- unknown is not the same
     // as explicitly hidden.
-    final visibleHeaderTypeIds = dive.diveTypeIds
-        .where((id) => diveTypesById[id]?.showInDetailHeader ?? true)
-        .toList();
+    // In the diver's own order of dive types (issue #5418), display only.
+    final visibleHeaderTypeIds = watchDiveTypeIdOrder(ref)(
+      dive.diveTypeIds.where(
+        (id) => diveTypesById[id]?.showInDetailHeader ?? true,
+      ),
+    );
 
     final content = Padding(
       padding: const EdgeInsets.all(16),

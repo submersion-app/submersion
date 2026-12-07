@@ -128,6 +128,10 @@ Future<List<MediaData>> restoreMediaRows(
   final gear = await existingRowIds(db, db.equipment, {
     for (final r in rows) ?r.equipmentId,
   });
+  // The trip a photo was on itself (issue #1746).
+  final trips = await existingRowIds(db, db.trips, {
+    for (final r in rows) ?r.tripId,
+  });
   final centers = await existingRowIds(db, db.diveCenters, {
     for (final r in rows) ?r.diveCenterId,
   });
@@ -144,6 +148,7 @@ Future<List<MediaData>> restoreMediaRows(
             siteId: Value(kept(row.siteId, sites)),
             signerId: Value(kept(row.signerId, buddies)),
             equipmentId: Value(kept(row.equipmentId, gear)),
+            tripId: Value(kept(row.tripId, trips)),
             diveCenterId: Value(kept(row.diveCenterId, centers)),
           ),
           onConflict: DoNothing<$MediaTable, MediaData>(target: const []),

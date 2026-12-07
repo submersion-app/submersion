@@ -15,6 +15,8 @@ import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trips/presentation/helpers/side_trip_delete_lines.dart';
+import 'package:submersion/features/trips/presentation/helpers/trip_photos_delete_line.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -452,6 +454,13 @@ class _TripListContentState extends ConsumerState<TripListContent> {
       diverId: sharing.activeDiverId,
     );
     if (!mounted) return BulkActionOutcome.cancelled;
+    // The photos on those trips themselves that go with them (issue #1746).
+    final photosLine = await tripPhotosDeleteLine(
+      context.l10n,
+      ref.read(tripMediaRepositoryProvider),
+      [for (final t in split.destroy) t.id],
+    );
+    if (!mounted) return BulkActionOutcome.cancelled;
     final sharedDeleteCount = sharing.diverCount >= 2
         ? split.destroy
               .where(
@@ -484,6 +493,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
               sharedDeleteCount: sharedDeleteCount,
             ),
             ...sideTripLines,
+            ?photosLine,
             if (deleteCount > 0) ctx.l10n.common_bulkDelete_body,
           ].join('\n\n'),
         ),

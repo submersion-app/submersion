@@ -212,4 +212,15 @@ void main() {
       [1],
     );
   });
+
+  test('a seed survives the route extra', () {
+    final seed = NewBuddySeed.fromRouteExtra(
+      const NewBuddySeed(name: 'Kai', phone: '123').toRouteExtra(),
+    );
+
+    expect(seed?.name, 'Kai');
+    expect(seed?.phone, '123');
+    expect(seed?.email, isNull);
+    expect(seed?.photo, isNull);
+  });
 }

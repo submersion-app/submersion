@@ -4,7 +4,6 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/pages/trip_photo_viewer_page.dart';
@@ -15,24 +14,31 @@ import 'package:submersion/features/media/presentation/widgets/justified_media_s
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_thumbnail_row_height_builder.dart';
 import 'package:submersion/features/media/presentation/widgets/media_thumbnail_wheel_zoom.dart';
+import 'package:submersion/features/trips/domain/entities/trip_gallery_group.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_gallery_day_header.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_gallery_dive_header.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Every photo of a trip in justified rows under a header per dive (issue
+/// Every photo of a trip in justified rows under a header per group (issue
 /// #5331), the media library's By dive engine: each photo at its own shape,
 /// only the cells near the viewport built, at the library's thumbnail size.
+/// A group is a dive, or a run of the photos on the trip itself (issue
+/// #1746).
 ///
-/// A header's tap collapses its dive to the header alone. Every dive opens
+/// A header's tap collapses its group to the header alone. Every group opens
 /// expanded, and the choice lasts only while the page is open.
 class TripGalleryJustifiedView extends ConsumerStatefulWidget {
   const TripGalleryJustifiedView({
     super.key,
     required this.tripId,
-    required this.mediaByDive,
+    required this.groups,
   });
 
   final String tripId;
-  final Map<Dive, List<MediaItem>> mediaByDive;
+
+  /// In display order, as [mediaForTripProvider] builds them.
+  final List<TripGalleryGroup> groups;
 
   @override
   ConsumerState<TripGalleryJustifiedView> createState() =>
@@ -43,9 +49,9 @@ class _TripGalleryJustifiedViewState
     extends ConsumerState<TripGalleryJustifiedView> {
   final Set<String> _collapsed = {};
 
-  void _toggle(String diveId) {
+  void _toggle(String key) {
     setState(() {
-      if (!_collapsed.remove(diveId)) _collapsed.add(diveId);
+      if (!_collapsed.remove(key)) _collapsed.add(key);
     });
   }
 
@@ -67,26 +73,19 @@ class _TripGalleryJustifiedViewState
     final learned = ref.watch(mediaLearnedAspectsProvider).value;
     if (learned == null) return const SizedBox.shrink();
     final settings = ref.watch(unitFormatterProvider).settings;
-    final dives = widget.mediaByDive.keys.toList()
-      // The id breaks a tie, so two dives logged at one time keep their
-      // order from build to build.
-      ..sort((a, b) {
-        final byTime = a.dateTime.compareTo(b.dateTime);
-        return byTime != 0 ? byTime : a.id.compareTo(b.id);
-      });
-    final media = [for (final dive in dives) widget.mediaByDive[dive]!];
+    final groups = widget.groups;
     final headerExtent = TripGalleryDiveHeader.extentOf(context);
 
     return MediaThumbnailWheelZoom(
       child: MediaThumbnailRowHeightBuilder(
         builder: (context, rowHeight) => JustifiedMediaScrollView(
           sectionsFor: (paneWidth) => [
-            for (var d = 0; d < dives.length; d++)
+            for (final group in groups)
               JustifiedSection(
                 headerExtents: [headerExtent],
-                ratios: _collapsed.contains(dives[d].id)
+                ratios: _collapsed.contains(group.key)
                     ? const []
-                    : mediaLayoutRatios(media[d], learned),
+                    : mediaLayoutRatios(group.items, learned),
               ),
           ],
           rowHeight: rowHeight,
@@ -94,16 +93,26 @@ class _TripGalleryJustifiedViewState
           onLoadMore: () {},
           padding: const EdgeInsets.only(bottom: Spacing.s16),
           cellBuilder: (context, cell) {
-            final dive = dives[cell.section];
+            final group = groups[cell.section];
             if (cell.isHeader) {
-              return TripGalleryDiveHeader(
-                dive: dive,
-                photoCount: media[cell.section].length,
-                expanded: !_collapsed.contains(dive.id),
-                onToggle: () => _toggle(dive.id),
-              );
+              final expanded = !_collapsed.contains(group.key);
+              void onToggle() => _toggle(group.key);
+              return switch (group) {
+                DiveGalleryGroup(:final dive) => TripGalleryDiveHeader(
+                  dive: dive,
+                  photoCount: group.items.length,
+                  expanded: expanded,
+                  onToggle: onToggle,
+                ),
+                TripDayGalleryGroup(:final day) => TripGalleryDayHeader(
+                  day: day,
+                  photoCount: group.items.length,
+                  expanded: expanded,
+                  onToggle: onToggle,
+                ),
+              };
             }
-            final item = media[cell.section][cell.tile];
+            final item = group.items[cell.tile];
             return _GalleryTile(
               key: ValueKey(item.id),
               item: item,

@@ -49,7 +49,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v404: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
 
-    // v421: cover_media_id on dive_sites, dives and trips (issue #2023).
+    // v423: cover_media_id on dive_sites, dives and trips (issue #2023).
     // Every read of those rows selects the whole row, for the same reason
     // as the tank columns.
     await _assertCoverMediaColumns();
@@ -91,6 +91,12 @@ extension BeforeOpenChildColumns on AppDatabase {
 
     // v382: dives.hand_set_fields (issue #4909), for the same reason.
     await _assertDiveHandSetFieldsColumn();
+
+    // v418: dive_tanks.hand_set_fields (issue #5057), for the same reason.
+    await _assertTankHandSetFieldsColumn();
+    // v421: media.trip_id (issue #1746). Every media read selects the whole
+    // row, for the same reason as the tank columns.
+    await _assertMediaTripIdColumn();
 
     // v384: trip_checklist_items.equipment_id (issue #4934).
     await _assertTripChecklistEquipmentColumn();

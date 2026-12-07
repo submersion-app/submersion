@@ -44,7 +44,7 @@ class _FakeReparseService extends ReparseService {
   final Completer<void>? previewGate;
 
   /// What the preview reports the re-parse would replace (issue #4909).
-  final List<HandSetChange> handSetChanges;
+  final List<HandSetReviewChange> handSetChanges;
 
   /// The fields each re-parse was told to replace.
   final replacedFields = <Set<HandSetField>>[];
@@ -57,7 +57,7 @@ class _FakeReparseService extends ReparseService {
   final reparsedDiveIds = <String>[];
 
   @override
-  Future<List<HandSetChange>> previewReparse(
+  Future<List<HandSetReviewChange>> previewReparse(
     String diveId, {
     required RawDiveParseFn parseFn,
   }) async {
@@ -69,10 +69,12 @@ class _FakeReparseService extends ReparseService {
   Future<({List<String> errors, int profilesPreserved})> reparseDive(
     String diveId, {
     required RawDiveParseFn parseFn,
-    Iterable<HandSetChange> replaceHandSet = const [],
+    Iterable<HandSetReviewChange> replaceHandSet = const [],
   }) async {
     reparsedDiveIds.add(diveId);
-    replacedFields.add({for (final c in replaceHandSet) c.field});
+    replacedFields.add({
+      for (final c in replaceHandSet.whereType<HandSetChange>()) c.field,
+    });
     await gate?.future;
     final failure = this.failure;
     if (failure != null) throw failure;
@@ -98,7 +100,7 @@ void main() {
     Locale locale = const Locale('en'),
     Completer<void>? gate,
     Object? failure,
-    List<HandSetChange> handSetChanges = const [],
+    List<HandSetReviewChange> handSetChanges = const [],
     Completer<void>? previewGate,
   }) async {
     final dive = createTestDiveWithBottomTime();
