@@ -24,6 +24,30 @@ of Sparkle's teardown paths `canCheckForUpdates` turns YES while
 `sessionInProgress` is still YES, and `checkForUpdates` ignores a call made in
 between. Background checks (`checkForUpdatesInBackground`) are unchanged.
 
+`checkForUpdates` reports whether Sparkle took the request now: the
+`checkForUpdates` method call answers `false` when the gate holds it. Sparkle
+shows nothing until its session ends, so the app then says the update is
+still downloading (issue #5472).
+
+## Sparkle keeps the install on quit
+
+`updater(_:willInstallUpdateOnQuit:immediateInstallationBlock:)` answered
+`true`, which tells Sparkle the delegate will install the update. The plugin
+never calls the installation block, and Sparkle's automatic driver only ends
+its session when the delegate declines, so after every automatic download the
+session stayed open until the app quit. `canCheckForUpdates` stayed NO, and the
+gate above held every later Check for Updates for good (issue #5472). The
+plugin now answers `AutoUpdater.claimsInstallOnQuit` (`false`): it still sends
+the `before-quit-for-update` event, Sparkle installs the update on quit as
+before, and a user check shows Sparkle's window for it.
+
+With the session ended, Sparkle's scheduled checks run again. When one finds
+the downloaded update still waiting (the app was left open), it shows
+Sparkle's ready-to-install window by itself. This is Sparkle's documented
+reminder for an updater "given responsibility" for the install, and what any
+Sparkle app with automatic downloads does; the stuck session had only hidden
+it.
+
 ## Routine aborts are not reported as errors
 
 Sparkle ends every check that finds nothing with `updater:didAbortWithError:`

@@ -296,4 +296,8 @@ const Map<String, String> keptEnglishValues = {
   'settings_dataSources_appleHealth_title@ja': _brand,
   'settings_decompression_cnsMethodSourceShearwater@ja': _citation,
   'settings_decompression_cnsMethodSourceTheoreticalDiver@ja': _citation,
+  'divePlanner_maxDuration_found@de': _units,
+  'divePlanner_maxDuration_found@fr': _units,
+  'divePlanner_maxDuration_found@it': _units,
+  'divePlanner_maxDuration_found@nl': _units,
 };

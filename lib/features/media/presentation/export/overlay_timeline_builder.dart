@@ -23,6 +23,7 @@ import 'package:submersion/features/species_id/domain/services/track_labels.dart
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 
 /// What one item's export can draw (issue #5143), gathered from its dive
 /// and its identifications. A layer with nothing behind it is null or
@@ -35,6 +36,7 @@ class OverlaySources {
     this.species = const [],
     this.unconfirmedSpeciesIds = const {},
     this.speciesNames = const {},
+    this.packNames = PackNames.empty,
     required this.units,
     this.diveReason,
     this.speciesReason,
@@ -58,6 +60,9 @@ class OverlaySources {
 
   /// The diver's tagged species' names, by id, as the viewer shows them.
   final Map<String, String> speciesNames;
+
+  /// The pack's names for suggestions, in the app's language (issue #5448).
+  final PackNames packNames;
 
   final UnitFormatterSettings units;
 
@@ -227,7 +232,12 @@ Future<OverlayBuild> buildOverlayTimeline(
     );
     for (final run in labelRuns) {
       final label = run.label;
-      final name = exportPillName(l10n, label, sources.speciesNames);
+      final name = exportPillName(
+        l10n,
+        label,
+        sources.speciesNames,
+        sources.packNames,
+      );
       final key = 'pill:${label.kind.name}:$name';
       Future<(OverlaySprite, Size)> pill(int level) =>
           drawAt(key, level, TrackPill(name: name, kind: label.kind), room);
@@ -379,6 +389,7 @@ String exportPillName(
   AppLocalizations l10n,
   TrackLabel label,
   Map<String, String> speciesNames,
+  PackNames packNames,
 ) {
   final tagged = label.kind == TrackLabelKind.accepted
       ? speciesNames[label.speciesId]
@@ -387,7 +398,7 @@ String exportPillName(
   final candidate = label.candidate;
   return candidate == null
       ? ''
-      : candidateDisplayName(l10n, candidate.candidate);
+      : candidateDisplayName(l10n, candidate.candidate, packNames);
 }
 
 /// [r] moved in, as the viewer's pill layout does, to stay inside [frame].

@@ -211,6 +211,9 @@ void _copy(
   for (final field in siteSittingFields) {
     field.copyFrom(session, duplicate.site);
   }
+  // The cover is one of the original's photos, which the copy does not
+  // take (issue #2023).
+  session.set(siteCoverField, null);
   if (name != null) session.set(siteNameField, name);
   // Nothing is stored for the copy: each list starts empty, so its copy
   // is always taken and never waits on a read that might fail.

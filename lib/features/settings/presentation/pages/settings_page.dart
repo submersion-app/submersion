@@ -27,6 +27,7 @@ import 'package:submersion/features/dive_sites/domain/services/site_location_bac
 import 'package:submersion/features/dive_sites/presentation/widgets/site_location_backfill_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/place_name_language_picker.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_value_tile.dart';
+import 'package:submersion/features/settings/presentation/pages/visibility_scales_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/visibility_scale_picker.dart';
 import 'package:submersion/features/settings/presentation/pages/home_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
@@ -67,6 +68,7 @@ import 'package:submersion/features/auto_update/domain/entities/update_channel.d
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/auto_update/presentation/update_status_text.dart';
+import 'package:submersion/features/auto_update/presentation/user_update_check.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/settings/presentation/pages/network_settings_page.dart';
@@ -614,12 +616,22 @@ class _UnitsSectionContent extends ConsumerWidget {
                   context,
                   title: context.l10n.settings_visibilityScale_title,
                   subtitle: context.l10n.settings_visibilityScale_subtitle,
-                  value: visibilityPresetLabel(
-                    context.l10n,
-                    settings.visibilityScalePreset,
-                  ),
-                  onTap: () =>
-                      showVisibilityScalePicker(context, ref, settings),
+                  // One preset name while fresh and brackish follow salt, as
+                  // before the split (issue #5212).
+                  value:
+                      appliedVisibilityPreset(settings, WaterType.fresh) ==
+                              null &&
+                          appliedVisibilityPreset(
+                                settings,
+                                WaterType.brackish,
+                              ) ==
+                              null
+                      ? visibilityPresetLabel(
+                          context.l10n,
+                          settings.visibilityScalePreset,
+                        )
+                      : context.l10n.settings_visibilityScale_perWaterType,
+                  onTap: () => context.push(kVisibilityScalesRoute),
                 ),
                 const Divider(height: 1),
                 _buildUnitTile(
@@ -2259,9 +2271,12 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
             subtitle: Text(statusText),
             onTap: updateStatus is Checking
                 ? null
-                : () => ref
-                      .read(updateStatusProvider.notifier)
-                      .checkForUpdateInteractively(),
+                : () => runUserUpdateCheck(
+                    ref.read(updateStatusProvider.notifier),
+                    messenger: () => context.mounted
+                        ? ScaffoldMessenger.maybeOf(context)
+                        : null,
+                  ),
           ),
           const Divider(height: 1),
           SwitchListTile(

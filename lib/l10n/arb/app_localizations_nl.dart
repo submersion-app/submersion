@@ -15700,6 +15700,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_logCategory_media => 'Media';
 
   @override
+  String get enum_logCategory_backup => 'Back-up';
+
+  @override
   String get enum_visibility_excellent => 'Uitstekend (>30m / >100ft)';
 
   @override
@@ -18852,6 +18855,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_export_progress_inventory => 'Inventaris maken...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Foto\'s toevoegen ($done van $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Inventaris geëxporteerd';
 
   @override
@@ -18892,6 +18900,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get equipmentReport_sheet_showPricesHelp =>
       'Uitzetten voor een douanelijst';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Foto\'s opnemen';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'De omslagfoto van elk item in de lijst en daarna de foto\'s';
 
   @override
   String get equipmentReport_sheet_gear => 'Uitrusting';
@@ -18970,6 +18985,30 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: '$count items hebben geen prijs.',
       one: '$count item heeft geen prijs.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'Foto\'s';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'Niet op dit apparaat';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count meer';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count foto\'s staan niet op dit apparaat en worden als lege kaders afgedrukt.',
+      one:
+          '$count foto staat niet op dit apparaat en wordt als leeg kader afgedrukt.',
     );
     return '$_temp0';
   }
@@ -23312,11 +23351,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get nav_search => 'Zoeken';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'Beschikbaar $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'Bailoutgas onvoldoende voor het slechtste geval';
 
@@ -23327,6 +23361,49 @@ class AppLocalizationsNl extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return 'Nodig $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'Bailoutfles in het slechtste geval onder de reserve van $threshold';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'Bailoutfles raakt in het slechtste geval leeg';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'Bruikbaar $usable (totaal $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Bailoutgas';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'Of het bailoutgas volstaat, wordt per fles gecontroleerd: ook als de som volstaat, kan één fles onder de reserve zakken. Die wordt dan rood gemarkeerd en bij de waarschuwingen vermeld.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Nodig';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'Het gas dat de noodopstijging in het slechtste geval nodig heeft: de loop valt op het slechtste moment uit, daarna volgen de hypercapniefase (indien actief) en de opstijging op open circuit met het verbruik onder stress, decostops inbegrepen.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Bruikbaar';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'De inhoud van alle bailoutflessen min de reserve van $reserve per fles (Instellingen, Gas, Reserve).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Totaal';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'De volledige inhoud van alle bailoutflessen, tot ze leeg zijn.';
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (open circuit)';
@@ -29941,6 +30018,38 @@ class AppLocalizationsNl extends AppLocalizations {
       'Matig zicht vanaf';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Zichtschaal zoet water';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Zichtschaal brak water';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Zoet water: Uitstekend zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Zoet water: Goed zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Zoet water: Matig zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brak water: Uitstekend zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brak water: Goed zicht vanaf';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brak water: Matig zicht vanaf';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
@@ -31369,6 +31478,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'Hiermee wordt $size gedownload en op dit apparaat bewaard. Windows kan ook een engine voor je videokaart of NPU van Microsoft downloaden. Je kunt het model op elk moment verwijderen.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'De downloadserver is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -40904,12 +41017,136 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Duur (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate =>
-      'Geconfigureerde snelheid gebruiken';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Afdalen met $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Reizen met de geconfigureerde snelheid, de rest van de duur als hangtijd';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Opstijgen met $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Resterende tijd op $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Afdaling $from → $to met $rate ($travel min), daarna $hold min op $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Opstijging $from → $to met $rate ($travel min), daarna $hold min op $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Afdaling $from → $to met $rate duurt $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Opstijging $from → $to met $rate duurt $travel min';
+  }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Max. $minutes min ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'Te lang: max. $minutes min ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Toepassen';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'Maximale duur wordt berekend…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'Gaslimiet al overschreden ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'Geen gaslimiet binnen $minutes min';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'Voor de maximale duur hebben de flessen een vuldruk en een volume nodig';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'De maximale duur kon niet worden berekend';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'fles leeg';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'minimumgas';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'keerdruk';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'reserve';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'bailoutreserve';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'Bij deze duur: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS boven 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS hoog';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU hoog';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT hoog';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'decompressieplicht';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Segment bewerken';
@@ -48562,6 +48799,23 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_visibilityScale_customUnset =>
       'Stel je eigen afstanden in';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'Zelfde als zout water';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Per watertype';
+
+  @override
+  String get settings_visibilityScale_usesSalt =>
+      'Gebruikt de schaal voor zout water';
+
+  @override
+  String get settings_visibilityScales_title => 'Zichtschalen';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Elke duik wordt beoordeeld op de schaal van zijn watertype. Duiken zonder watertype gebruiken de schaal voor zout water.';
 
   @override
   String get settings_visibilityScale_customHelp =>
@@ -56922,6 +57176,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get autoUpdate_banner_install => 'Installeren';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'De update wordt nog gedownload. Het venster opent zodra hij klaar is.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Bijwerken met: $command';
   }
@@ -56941,6 +57199,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'Geen logregels komen overeen met de huidige filters';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Alleen waarschuwingen, fouten en back-up- en media-activiteit worden bewaard. Zet de debugmodus aan om vanaf nu alles te bewaren.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Aanzetten';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -67422,6 +67687,25 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_photos_clearCover => 'Omslagfoto verwijderen';
 
   @override
+  String get media_cover_choose => 'Omslagfoto kiezen';
+
+  @override
+  String get media_cover_remove => 'Omslagfoto verwijderen';
+
+  @override
+  String get media_cover_useAsCover => 'Als omslagfoto gebruiken';
+
+  @override
+  String get media_cover_chooserTitle => 'Kies een omslagfoto';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Voeg foto\'s toe om een omslagfoto te kiezen';
+
+  @override
+  String get media_cover_semanticLabel => 'Omslagfoto';
+
+  @override
   String get equipment_photos_remove => 'Verwijderen';
 
   @override
@@ -70349,6 +70633,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zoek duiken, duikstekken, buddy\'s, uitrusting';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'Ademhaling';
 
   @override
@@ -71033,6 +71322,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineCopies => 'Offline kopieën';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Weer voor de nieuwe duikstek?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'Deze duik heeft al weergegevens. Vervangen door het weer bij $site? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Behouden';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Vervangen';
 
   @override
   String get settings_conflict_field_linked => 'Gekoppeld';

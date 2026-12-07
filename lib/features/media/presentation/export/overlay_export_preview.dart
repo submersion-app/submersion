@@ -271,7 +271,12 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
               Transform.scale(
                 scale: scale,
                 child: TrackPill(
-                  name: exportPillName(l10n, label, sources.speciesNames),
+                  name: exportPillName(
+                    l10n,
+                    label,
+                    sources.speciesNames,
+                    sources.packNames,
+                  ),
                   kind: label.kind,
                 ),
               ),

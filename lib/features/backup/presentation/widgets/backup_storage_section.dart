@@ -8,6 +8,7 @@ import 'package:submersion/features/backup/domain/entities/backup_type.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/cross_device_retention_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_actions.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_operation_feedback.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_retention_dialog.dart';
 import 'package:submersion/features/backup/presentation/widgets/cross_device_retention_actions.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
@@ -101,16 +102,40 @@ class BackupStorageSection extends ConsumerWidget {
           ),
           isThreeLine: true,
         ),
-        // Builder so the iPad share popover anchors to this tile.
-        Builder(
-          builder: (tileContext) => ListTile(
-            leading: const Icon(Icons.save_alt),
-            title: Text(l10n.settings_backups_saveFile),
-            enabled: !busy,
-            onTap: () => saveBackupFile(tileContext, ref),
-          ),
-        ),
+        _SaveBackupFileTile(busy: busy),
       ],
+    );
+  }
+}
+
+/// "Save a backup file", spinning while the file it started is written; the
+/// result arrives as a snack bar (issue #5463). Its own context anchors the
+/// iPad share popover to this tile.
+class _SaveBackupFileTile extends ConsumerStatefulWidget {
+  const _SaveBackupFileTile({required this.busy});
+
+  final bool busy;
+
+  @override
+  ConsumerState<_SaveBackupFileTile> createState() =>
+      _SaveBackupFileTileState();
+}
+
+class _SaveBackupFileTileState extends ConsumerState<_SaveBackupFileTile> {
+  bool _running = false;
+
+  void _setRunning(bool running) {
+    if (mounted) setState(() => _running = running);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(Icons.save_alt),
+      title: Text(context.l10n.settings_backups_saveFile),
+      trailing: BackupRowSpinner(running: _running),
+      enabled: !widget.busy,
+      onTap: () => saveBackupFile(context, ref, onRunning: _setRunning),
     );
   }
 }

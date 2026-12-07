@@ -330,6 +330,54 @@ void main() {
       expect(find.text('Clear Logs'), findsOneWidget);
     });
 
+    group('detail-off notice (#5462)', () {
+      const notice =
+          'Only warnings, errors, and backup and media activity are kept. '
+          'Turn on debug mode to keep everything from now on.';
+
+      testWidgets('says what the log keeps while debug mode is off', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({});
+        prefs = await SharedPreferences.getInstance();
+
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
+
+        expect(find.text(notice), findsOneWidget);
+        expect(find.text('Turn on'), findsOneWidget);
+      });
+
+      testWidgets('Turn on enables debug mode and hides the notice', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({});
+        prefs = await SharedPreferences.getInstance();
+        // enable() attaches this test's file to the static logger; detach it
+        // so later tests do not write into a deleted directory.
+        addTearDown(() {
+          LoggerService.setFileService(null);
+          LoggerService.setMinimumFileLevel(LogLevel.debug);
+        });
+
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Turn on'));
+        await tester.pumpAndSettle();
+
+        expect(prefs.getBool('debug_mode_enabled'), isTrue);
+        expect(LoggerService.minimumFileLevel, LogLevel.debug);
+        expect(find.text(notice), findsNothing);
+      });
+
+      testWidgets('is absent while debug mode is on', (tester) async {
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
+
+        expect(find.text(notice), findsNothing);
+      });
+    });
+
     testWidgets('shows error message when loading fails', (tester) async {
       await tester.pumpWidget(
         ProviderScope(

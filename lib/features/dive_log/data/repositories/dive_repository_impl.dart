@@ -141,6 +141,34 @@ part 'dive_repository_conditions.dart';
 part 'dive_repository_gear_sets.dart';
 part 'dive_repository_surface_intervals.dart';
 
+/// The site and entry time a weather fetch was made for: a write of its
+/// result checks the dive is still there (#5427).
+typedef WeatherFetchedFor = ({String? siteId, DateTime entryTime});
+
+/// The weather columns a replace overwrites, as the dive held them when the
+/// fetch started, in their stored form. A replace writes nothing once any of
+/// them changed, so a weather edit saved while the fetch was in flight is
+/// kept (#5427).
+typedef ReplacedWeather = ({
+  double? windSpeed,
+  String? windDirection,
+  String? cloudCover,
+  String? precipitation,
+  double? humidity,
+  int? weatherCode,
+});
+
+/// The weather of [dive] a replace would overwrite, for
+/// [DiveRepository.replaceDiveConditions].
+ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
+  windSpeed: dive.windSpeed,
+  windDirection: dive.windDirection?.name,
+  cloudCover: dive.cloudCover?.name,
+  precipitation: dive.precipitation?.name,
+  humidity: dive.humidity,
+  weatherCode: dive.weatherCode,
+);
+
 /// A dive that a conditions fetch can still do something for: it has a
 /// location and at least one weather column is empty.
 ///
@@ -1510,9 +1538,12 @@ class DiveRepository {
   ///
   /// The provenance stamp is only applied when the dive carries no
   /// [WeatherSource] yet, so hand-entered weather is never relabelled as
-  /// provider data. Returns whether anything was written.
+  /// provider data. With [fetchedFor], nothing is written when the dive is no
+  /// longer at that site and entry time. Returns whether anything was
+  /// written.
   Future<bool> fillDiveConditions(
     String diveId, {
+    WeatherFetchedFor? fetchedFor,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1530,6 +1561,9 @@ class DiveRepository {
           _db.dives,
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
+        if (fetchedFor != null && !_stillFetchedFor(row, fetchedFor)) {
+          return false;
+        }
 
         Value<T> fill<T extends Object>(T? current, T? incoming) =>
             current == null && incoming != null
@@ -1594,6 +1628,105 @@ class DiveRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to fill conditions on dive: $diveId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Whether [row] is still at the site and entry time a weather fetch was
+  /// made for. A dive saved again since, at another site or time, would be
+  /// given weather for a place it is no longer at (#5427).
+  bool _stillFetchedFor(Dive row, WeatherFetchedFor fetchedFor) =>
+      row.siteId == fetchedFor.siteId &&
+      (row.entryTime ?? row.diveDateTime) ==
+          fetchedFor.entryTime.millisecondsSinceEpoch;
+
+  ReplacedWeather _storedReplacedWeather(Dive row) => (
+    windSpeed: row.windSpeed,
+    windDirection: row.windDirection,
+    cloudCover: row.cloudCover,
+    precipitation: row.precipitation,
+    humidity: row.humidity,
+    weatherCode: row.weatherCode,
+  );
+
+  /// Replaces a dive's weather with fetched conditions, for a dive the diver
+  /// moved to another site and asked to have the weather there (#5427).
+  ///
+  /// The fetched columns (wind, direction, cloud, precipitation, humidity,
+  /// code) are set to what the fetch returned, a missing value clearing the
+  /// stored one. Air temperature and surface pressure are only filled when
+  /// empty, as the manual fetch does: they are often the dive computer's own
+  /// readings. The description is never touched. The source and fetch time
+  /// are stamped with the write. Writes nothing when the dive is gone, when
+  /// it is no longer where [fetchedFor] says (saved again meanwhile), or when
+  /// its weather is no longer [replacing], the weather it held when the fetch
+  /// started: a weather edit saved meanwhile is the diver's newer word.
+  /// Returns whether it wrote.
+  Future<bool> replaceDiveConditions(
+    String diveId, {
+    required WeatherFetchedFor fetchedFor,
+    required ReplacedWeather replacing,
+    double? windSpeed,
+    CurrentDirection? windDirection,
+    CloudCover? cloudCover,
+    Precipitation? precipitation,
+    double? humidity,
+    int? weatherCode,
+    double? airTemp,
+    double? surfacePressure,
+    required WeatherSource source,
+    required DateTime fetchedAt,
+  }) async {
+    try {
+      final wrote = await _db.transaction(() async {
+        final row = await (_db.select(
+          _db.dives,
+        )..where((t) => t.id.equals(diveId))).getSingleOrNull();
+        if (row == null) return false;
+        if (!_stillFetchedFor(row, fetchedFor)) return false;
+        if (_storedReplacedWeather(row) != replacing) return false;
+
+        Value<T> fill<T extends Object>(T? current, T? incoming) =>
+            current == null && incoming != null
+            ? Value(incoming)
+            : const Value.absent();
+
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
+          DivesCompanion(
+            // The new site's weather whole: a column the archive had
+            // nothing for is cleared, not left with the old site's value.
+            windSpeed: Value(windSpeed),
+            windDirection: Value(windDirection?.name),
+            cloudCover: Value(cloudCover?.name),
+            precipitation: Value(precipitation?.name),
+            humidity: Value(humidity),
+            weatherCode: Value(weatherCode),
+            airTemp: fill(row.airTemp, airTemp),
+            surfacePressure: fill(row.surfacePressure, surfacePressure),
+            weatherSource: Value(source.name),
+            weatherFetchedAt: Value(_weatherStamp(fetchedAt)),
+            updatedAt: Value(now),
+          ),
+        );
+        // Inside the transaction so the row and its pending marker either both
+        // land or neither does.
+        await _syncRepository.markRecordPending(
+          entityType: 'dives',
+          recordId: diveId,
+          localUpdatedAt: now,
+        );
+        return true;
+      });
+
+      if (wrote) SyncEventBus.notifyLocalChange();
+      return wrote;
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to replace conditions on dive: $diveId',
         error: e,
         stackTrace: stackTrace,
       );
@@ -5469,6 +5602,7 @@ class DiveRepository {
       gasSwitchesEdited: row.gasSwitchesEdited,
       handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
+      coverMediaId: row.coverMediaId,
       tags: tags,
       // CCR/SCR rebreather fields (v1.5)
       diveMode: DiveMode.fromCode(row.diveMode),
@@ -5928,6 +6062,7 @@ class DiveRepository {
       gasSwitchesEdited: row.gasSwitchesEdited,
       handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
+      coverMediaId: row.coverMediaId,
       tags: tags,
       // CCR/SCR rebreather fields (v1.5)
       diveMode: DiveMode.fromCode(row.diveMode),

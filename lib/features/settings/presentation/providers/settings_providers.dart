@@ -16,6 +16,7 @@ import 'package:submersion/core/constants/o2_cell_unit.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/place_name_language.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/log_failure.dart';
@@ -133,6 +134,11 @@ class SettingsKeys {
   /// identification model (issue #4773). Off by default.
   static const String speciesIdDownloadPromptDismissed =
       'species_id_download_prompt_dismissed';
+
+  /// Device-local: when this device last read the published model pack's
+  /// manifest in the background, in milliseconds since the epoch (issue
+  /// #5448). Read at most once a day.
+  static const String speciesPackLastCheck = 'species_pack_last_check';
 
   /// Device-local: when such a tag logs its dive's sighting, by
   /// `SightingTiming` name (issue #4727).
@@ -257,6 +263,21 @@ class SettingsKeys {
 }
 
 /// App settings state
+/// The salt scale is what the others fall back to, so it has no "Same as
+/// salt" (issue #5212).
+void _checkVisibilityScalePreset(
+  WaterType waterType,
+  VisibilityScalePreset? preset,
+) {
+  if (waterType == WaterType.salt && preset == null) {
+    throw ArgumentError.value(
+      preset,
+      'preset',
+      'the salt scale has no "Same as salt"',
+    );
+  }
+}
+
 class AppSettings implements UnitFormatterSettings {
   @override
   final DepthUnit depthUnit;
@@ -314,6 +335,24 @@ class AppSettings implements UnitFormatterSettings {
   final double? visibilityScaleGoodM;
   final double? visibilityScaleModerateM;
 
+  /// The fresh water visibility scale (v424, issue #5212). Null is "Same as
+  /// salt": fresh dives read on the salt scale above.
+  final VisibilityScalePreset? visibilityScaleFreshPreset;
+
+  /// Custom fresh water thresholds in meters, used only when
+  /// [visibilityScaleFreshPreset] is [VisibilityScalePreset.custom]; kept
+  /// while another preset is active so Custom restores them.
+  final double? visibilityScaleFreshExcellentM;
+  final double? visibilityScaleFreshGoodM;
+  final double? visibilityScaleFreshModerateM;
+
+  /// The brackish water visibility scale (v424, issue #5212). Null is "Same
+  /// as salt".
+  final VisibilityScalePreset? visibilityScaleBrackishPreset;
+  final double? visibilityScaleBrackishExcellentM;
+  final double? visibilityScaleBrackishGoodM;
+  final double? visibilityScaleBrackishModerateM;
+
   /// How GPS coordinates are rendered and entered.
   ///
   /// Presentational only: coordinates are always stored as decimal degrees,
@@ -321,17 +360,81 @@ class AppSettings implements UnitFormatterSettings {
   @override
   final CoordinateFormat coordinateFormat;
 
-  /// The resolved scale for the current preference.
+  /// The resolved salt scale, which also labels dives of unknown water
+  /// type. Private so every reader goes through [visibilityScales] and says
+  /// which water it means (issue #5212).
   ///
   /// Custom values that are absent or invalid degrade to tropical rather than
   /// producing an unreachable band, so a corrupt preference falls back to the
   /// pre-v144 behaviour instead of rendering nonsense.
-  VisibilityScale get visibilityScale => VisibilityScale.forPreset(
+  VisibilityScale get _saltVisibilityScale => VisibilityScale.forPreset(
     visibilityScalePreset,
     excellentM: visibilityScaleExcellentM,
     goodM: visibilityScaleGoodM,
     moderateM: visibilityScaleModerateM,
   );
+
+  /// These settings with [waterType]'s visibility scale set (issue #5212).
+  ///
+  /// A null [preset] is "Same as salt", which only fresh and brackish water
+  /// have. Thresholds left null keep their stored values, so a custom scale
+  /// survives a trip through a named preset.
+  AppSettings withVisibilityScale({
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
+    double? excellentM,
+    double? goodM,
+    double? moderateM,
+  }) {
+    _checkVisibilityScalePreset(waterType, preset);
+    return switch (waterType) {
+      WaterType.salt => copyWith(
+        visibilityScalePreset: preset,
+        visibilityScaleExcellentM: excellentM,
+        visibilityScaleGoodM: goodM,
+        visibilityScaleModerateM: moderateM,
+      ),
+      WaterType.fresh => copyWith(
+        visibilityScaleFreshPreset: preset,
+        clearVisibilityScaleFreshPreset: preset == null,
+        visibilityScaleFreshExcellentM: excellentM,
+        visibilityScaleFreshGoodM: goodM,
+        visibilityScaleFreshModerateM: moderateM,
+      ),
+      WaterType.brackish => copyWith(
+        visibilityScaleBrackishPreset: preset,
+        clearVisibilityScaleBrackishPreset: preset == null,
+        visibilityScaleBrackishExcellentM: excellentM,
+        visibilityScaleBrackishGoodM: goodM,
+        visibilityScaleBrackishModerateM: moderateM,
+      ),
+    };
+  }
+
+  /// The scale for each water type (issue #5212). The salt scale also
+  /// labels dives of unknown water type; fresh and brackish follow it until
+  /// the diver sets their own.
+  VisibilityScales get visibilityScales {
+    final salt = _saltVisibilityScale;
+    return VisibilityScales(
+      salt: salt,
+      fresh: VisibilityScales.resolveOverride(
+        salt: salt,
+        preset: visibilityScaleFreshPreset,
+        excellentM: visibilityScaleFreshExcellentM,
+        goodM: visibilityScaleFreshGoodM,
+        moderateM: visibilityScaleFreshModerateM,
+      ),
+      brackish: VisibilityScales.resolveOverride(
+        salt: salt,
+        preset: visibilityScaleBrackishPreset,
+        excellentM: visibilityScaleBrackishExcellentM,
+        goodM: visibilityScaleBrackishGoodM,
+        moderateM: visibilityScaleBrackishModerateM,
+      ),
+    );
+  }
+
   @override
   final TimeFormat timeFormat;
   @override
@@ -982,6 +1085,14 @@ class AppSettings implements UnitFormatterSettings {
     this.visibilityScaleExcellentM,
     this.visibilityScaleGoodM,
     this.visibilityScaleModerateM,
+    this.visibilityScaleFreshPreset,
+    this.visibilityScaleFreshExcellentM,
+    this.visibilityScaleFreshGoodM,
+    this.visibilityScaleFreshModerateM,
+    this.visibilityScaleBrackishPreset,
+    this.visibilityScaleBrackishExcellentM,
+    this.visibilityScaleBrackishGoodM,
+    this.visibilityScaleBrackishModerateM,
     this.coordinateFormat = CoordinateFormat.decimalDegrees,
     this.timeFormat = TimeFormat.twelveHour,
     this.dateFormat = DateFormatPreference.mmmDYYYY,
@@ -1243,6 +1354,16 @@ class AppSettings implements UnitFormatterSettings {
     double? visibilityScaleExcellentM,
     double? visibilityScaleGoodM,
     double? visibilityScaleModerateM,
+    VisibilityScalePreset? visibilityScaleFreshPreset,
+    bool clearVisibilityScaleFreshPreset = false,
+    double? visibilityScaleFreshExcellentM,
+    double? visibilityScaleFreshGoodM,
+    double? visibilityScaleFreshModerateM,
+    VisibilityScalePreset? visibilityScaleBrackishPreset,
+    bool clearVisibilityScaleBrackishPreset = false,
+    double? visibilityScaleBrackishExcellentM,
+    double? visibilityScaleBrackishGoodM,
+    double? visibilityScaleBrackishModerateM,
     CoordinateFormat? coordinateFormat,
     TimeFormat? timeFormat,
     DateFormatPreference? dateFormat,
@@ -1480,6 +1601,26 @@ class AppSettings implements UnitFormatterSettings {
       visibilityScaleGoodM: visibilityScaleGoodM ?? this.visibilityScaleGoodM,
       visibilityScaleModerateM:
           visibilityScaleModerateM ?? this.visibilityScaleModerateM,
+      visibilityScaleFreshPreset: clearVisibilityScaleFreshPreset
+          ? null
+          : visibilityScaleFreshPreset ?? this.visibilityScaleFreshPreset,
+      visibilityScaleFreshExcellentM:
+          visibilityScaleFreshExcellentM ?? this.visibilityScaleFreshExcellentM,
+      visibilityScaleFreshGoodM:
+          visibilityScaleFreshGoodM ?? this.visibilityScaleFreshGoodM,
+      visibilityScaleFreshModerateM:
+          visibilityScaleFreshModerateM ?? this.visibilityScaleFreshModerateM,
+      visibilityScaleBrackishPreset: clearVisibilityScaleBrackishPreset
+          ? null
+          : visibilityScaleBrackishPreset ?? this.visibilityScaleBrackishPreset,
+      visibilityScaleBrackishExcellentM:
+          visibilityScaleBrackishExcellentM ??
+          this.visibilityScaleBrackishExcellentM,
+      visibilityScaleBrackishGoodM:
+          visibilityScaleBrackishGoodM ?? this.visibilityScaleBrackishGoodM,
+      visibilityScaleBrackishModerateM:
+          visibilityScaleBrackishModerateM ??
+          this.visibilityScaleBrackishModerateM,
       coordinateFormat: coordinateFormat ?? this.coordinateFormat,
       timeFormat: timeFormat ?? this.timeFormat,
       dateFormat: dateFormat ?? this.dateFormat,
@@ -2643,24 +2784,33 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     ),
   );
 
-  /// Sets the visibility calibration.
+  /// Sets the visibility calibration for [waterType] (issue #5212).
   ///
   /// Custom thresholds are retained even while a named preset is active, so
   /// switching away and back restores them; [VisibilityScale.forPreset]
   /// ignores them unless the preset is custom.
+  ///
+  /// A null [preset] is "Same as salt", which only fresh and brackish
+  /// water have: the salt scale is what the others fall back to.
   Future<void> setVisibilityScale({
-    required VisibilityScalePreset preset,
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
     double? excellentM,
     double? goodM,
     double? moderateM,
-  }) => _update(
-    (s) => s.copyWith(
-      visibilityScalePreset: preset,
-      visibilityScaleExcellentM: excellentM,
-      visibilityScaleGoodM: goodM,
-      visibilityScaleModerateM: moderateM,
-    ),
-  );
+  }) {
+    // Checked here, before the save is queued, so a bad call fails at once.
+    _checkVisibilityScalePreset(waterType, preset);
+    return _update(
+      (s) => s.withVisibilityScale(
+        waterType: waterType,
+        preset: preset,
+        excellentM: excellentM,
+        goodM: goodM,
+        moderateM: moderateM,
+      ),
+    );
+  }
 
   Future<void> setCoordinateFormat(CoordinateFormat format) =>
       _update((s) => s.copyWith(coordinateFormat: format));

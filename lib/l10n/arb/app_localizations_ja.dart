@@ -15220,6 +15220,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_logCategory_media => 'メディア';
 
   @override
+  String get enum_logCategory_backup => 'バックアップ';
+
+  @override
   String get enum_visibility_excellent => '非常に良い（>30m / >100ft）';
 
   @override
@@ -18282,6 +18285,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_export_progress_inventory => '器材一覧を作成中…';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return '写真を追加中（$done/$total）…';
+  }
+
+  @override
   String get settings_export_success_inventory => '器材一覧をエクスポートしました';
 
   @override
@@ -18319,6 +18327,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => '税関用のリストではオフにしてください';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => '写真を含める';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp => '一覧に各アイテムのカバー写真、その後に写真';
 
   @override
   String get equipmentReport_sheet_gear => '器材';
@@ -18396,6 +18410,28 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$count点のアイテムに価格がありません。',
       one: '$count点のアイテムに価格がありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => '写真';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'このデバイスにありません';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '他$count枚';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の写真はこのデバイスになく、空の枠として印刷されます。',
+      one: '$count枚の写真はこのデバイスになく、空の枠として印刷されます。',
     );
     return '$_temp0';
   }
@@ -22571,11 +22607,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nav_search => '検索';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return '利用可能$liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient => '最悪の場合に対してベイルアウトガスが不足しています';
 
   @override
@@ -22585,6 +22616,47 @@ class AppLocalizationsJa extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return '必要量$liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return '最悪の場合、ベイルアウトシリンダーが$thresholdのリザーブを下回ります';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut => '最悪の場合、ベイルアウトシリンダーが空になります';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return '使用可能 $usable(合計 $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'ベイルアウトガス';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'ベイルアウトガスが足りるかはシリンダーごとに確認します。合計が足りていても、1本がリザーブを下回ることがあります。その場合は赤で表示され、警告に表示されます。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => '必要量';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      '最悪の場合に緊急浮上に必要なガス:最悪のタイミングでループが故障し、その後の高炭酸ガス血症フェーズ(有効な場合)とストレス時の呼吸量でのオープンサーキット浮上、減圧停止を含みます。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => '使用可能';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'すべてのベイルアウトシリンダーの内容量から、各シリンダーの$reserveのリザーブを差し引いた量(設定、ガス、リザーブ)。';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => '合計';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total => 'すべてのベイルアウトシリンダーの空になるまでの全内容量。';
 
   @override
   String get plannerCanvas_bailout_title => 'ベイルアウト（オープンサーキット）';
@@ -28785,6 +28857,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_visibilityScaleModerateM => '透明度「普通」の基準';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset => '淡水の透明度の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      '汽水の透明度の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      '淡水：透明度「非常に良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      '淡水：透明度「良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      '淡水：透明度「普通」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      '汽水：透明度「非常に良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      '汽水：透明度「良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      '汽水：透明度「普通」の基準';
+
+  @override
   String get settings_conflict_field_volume => '容量';
 
   @override
@@ -30179,6 +30282,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return '$sizeをダウンロードしてこのデバイスに保存します。Windowsでは、グラフィックカードまたはNPU用のエンジンがMicrosoftから追加でダウンロードされる場合があります。モデルはいつでも削除できます。';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'ダウンロードサーバーに接続できませんでした。接続を確認してもう一度お試しください。';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -39366,11 +39473,133 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => '時間（分）';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => '設定した速度を使用';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return '$rateで潜降';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      '設定した速度で移動し、残りの時間を滞在時間とします';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return '$rateで浮上';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return '残り時間は$depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '潜降$from → $to（$rate、$travel分）、その後$toで$hold分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '浮上$from → $to（$rate、$travel分）、その後$toで$hold分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '潜降$from → $to（$rate）は$travel分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '浮上$from → $to（$rate）は$travel分';
+  }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return '最大 $minutes 分($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return '長すぎます: 最大 $minutes 分($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => '適用';
+
+  @override
+  String get divePlanner_maxDuration_computing => '最大時間を計算中…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'ガスの限界をすでに超えています($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return '$minutes 分以内にガスの限界はありません';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown => '最大時間にはシリンダーの充填圧と容量が必要です';
+
+  @override
+  String get divePlanner_maxDuration_failed => '最大時間を計算できませんでした';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit、$cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'シリンダー空';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'ミニマムガス';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'ターンプレッシャー';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'リザーブ';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'ベイルアウトリザーブ';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'この時間では: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS 100%超';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS 高';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU 高';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT 高';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => '減圧が必要';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'セグメントを編集';
@@ -46773,6 +47002,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => '距離を自分で設定';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => '海水と同じ';
+
+  @override
+  String get settings_visibilityScale_perWaterType => '水域別';
+
+  @override
+  String get settings_visibilityScale_usesSalt => '海水の基準を使用';
+
+  @override
+  String get settings_visibilityScales_title => '水域ごとの透明度の基準';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      '各ダイブは水域の種類に応じた基準で評価されます。水域が未設定のダイブは海水の基準を使います。';
 
   @override
   String get settings_visibilityScale_customHelp => '各ラベルに該当する最短の距離を入力してください。';
@@ -54932,6 +55177,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoUpdate_banner_install => 'インストール';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'アップデートはまだダウンロード中です。準備ができるとウィンドウが開きます。';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return '更新コマンド：$command';
   }
@@ -54950,6 +55199,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_debugLog_empty => '現在のフィルターに一致するログはありません';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      '警告、エラー、バックアップとメディアのアクティビティのみが保存されます。デバッグモードをオンにすると、今後はすべて保存されます。';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'オンにする';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -65035,6 +65291,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_photos_clearCover => 'カバー写真を解除';
 
   @override
+  String get media_cover_choose => 'カバー写真を選択';
+
+  @override
+  String get media_cover_remove => 'カバー写真を解除';
+
+  @override
+  String get media_cover_useAsCover => 'カバー写真に設定';
+
+  @override
+  String get media_cover_chooserTitle => 'カバー写真を選択してください';
+
+  @override
+  String get media_cover_chooserEmpty => '写真を追加するとカバー写真を選べます';
+
+  @override
+  String get media_cover_semanticLabel => 'カバー写真';
+
+  @override
   String get equipment_photos_remove => '削除';
 
   @override
@@ -67857,6 +68131,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label（$shortcut）';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => '生命維持';
 
   @override
@@ -68500,6 +68779,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineCopies => 'オフラインのコピー';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'このダイブにはすでに天気データがあります。$siteの天気に置き換えますか？気温と地表気圧はそのまま残ります。';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => '保持';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => '置き換え';
 
   @override
   String get settings_conflict_field_linked => 'リンク';

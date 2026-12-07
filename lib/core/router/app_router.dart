@@ -148,6 +148,7 @@ import 'package:submersion/features/settings/presentation/pages/default_visible_
 import 'package:submersion/features/settings/presentation/pages/equipment_default_view_page.dart';
 import 'package:submersion/features/settings/presentation/pages/profile_metric_colors_page.dart';
 import 'package:submersion/features/settings/presentation/pages/currencies_page.dart';
+import 'package:submersion/features/settings/presentation/pages/visibility_scales_page.dart';
 import 'package:submersion/features/settings/presentation/pages/dive_detail_sections_page.dart';
 import 'package:submersion/features/settings/presentation/pages/site_detail_sections_page.dart';
 import 'package:submersion/features/settings/presentation/pages/equipment_detail_sections_page.dart';
@@ -1791,6 +1792,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         const EquipmentConditionSettingsPage(),
                   ),
                 ],
+              ),
+              GoRoute(
+                path: 'visibility-scales',
+                name: 'visibilityScales',
+                builder: (context, state) => const VisibilityScalesPage(),
               ),
               GoRoute(
                 path: 'equipment-default-view',

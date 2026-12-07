@@ -574,5 +574,19 @@ extension RungsFromV340 on AppDatabase {
     if (from < 422) await _assertSiteTypeDiveTypesTable();
     if (from < 422) await _assertSiteDiveTypeIdsColumn();
     if (from < 422) await reportProgress();
+
+    // v423 (issue #2023): cover_media_id on dive_sites, dives and trips, the
+    // photo a diver chose to stand for the record. Nullable, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 423: main
+    // holds 422.
+    if (from < 423) await _assertCoverMediaColumns();
+    if (from < 423) await reportProgress();
+
+    // v424 (issue #5212): diver_settings gains a fresh and a brackish
+    // visibility scale. Nullable columns, no backfill (null is "Same as
+    // salt"); re-asserted in beforeOpen. The floor does not move. Numbered
+    // 424: main holds 423.
+    if (from < 424) await _assertVisibilityScaleWaterTypeColumns();
+    if (from < 424) await reportProgress();
   }
 }

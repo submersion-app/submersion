@@ -25042,6 +25042,12 @@ abstract class AppLocalizations {
   /// **'Media'**
   String get enum_logCategory_media;
 
+  /// Debug log viewer filter chip for backup and restore activity.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get enum_logCategory_backup;
+
   /// No description provided for @enum_visibility_excellent.
   ///
   /// In en, this message translates to:
@@ -29812,6 +29818,12 @@ abstract class AppLocalizations {
   /// **'Building inventory...'**
   String get settings_export_progress_inventory;
 
+  /// No description provided for @settings_export_progress_inventoryPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding photos ({done} of {total})...'**
+  String settings_export_progress_inventoryPhotos(int done, int total);
+
   /// No description provided for @settings_export_success_inventory.
   ///
   /// In en, this message translates to:
@@ -29889,6 +29901,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off for a customs list'**
   String get equipmentReport_sheet_showPricesHelp;
+
+  /// No description provided for @equipmentReport_sheet_includePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Include photos'**
+  String get equipmentReport_sheet_includePhotos;
+
+  /// No description provided for @equipmentReport_sheet_includePhotosHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers in the list, then each item\'s photos'**
+  String get equipmentReport_sheet_includePhotosHelp;
 
   /// No description provided for @equipmentReport_sheet_gear.
   ///
@@ -30009,6 +30033,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} item has no price.} other{{count} items have no price.}}'**
   String equipmentReport_pdf_noPrice(int count);
+
+  /// No description provided for @equipmentReport_pdf_photosHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get equipmentReport_pdf_photosHeading;
+
+  /// No description provided for @equipmentReport_pdf_photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this device'**
+  String get equipmentReport_pdf_photoUnavailable;
+
+  /// No description provided for @equipmentReport_pdf_morePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String equipmentReport_pdf_morePhotos(int count);
+
+  /// No description provided for @equipmentReport_pdf_photosUnavailableNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} photo is not on this device and prints as an empty frame.} other{{count} photos are not on this device and print as empty frames.}}'**
+  String equipmentReport_pdf_photosUnavailableNote(int count);
 
   /// No description provided for @equipmentReport_pdf_overdue.
   ///
@@ -36663,12 +36711,6 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get nav_search;
 
-  /// No description provided for @plannerCanvas_bailout_available.
-  ///
-  /// In en, this message translates to:
-  /// **'Available {liters}'**
-  String plannerCanvas_bailout_available(String liters);
-
   /// No description provided for @plannerCanvas_bailout_insufficient.
   ///
   /// In en, this message translates to:
@@ -36686,6 +36728,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required {liters}'**
   String plannerCanvas_bailout_required(String liters);
+
+  /// No description provided for @plannerCanvas_issue_bailoutReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout cylinder below {threshold} reserve in the worst case'**
+  String plannerCanvas_issue_bailoutReserve(String threshold);
+
+  /// No description provided for @plannerCanvas_issue_bailoutGasOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout cylinder runs empty in the worst case'**
+  String get plannerCanvas_issue_bailoutGasOut;
+
+  /// No description provided for @plannerCanvas_bailout_usableOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable {usable} (total {total})'**
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total);
+
+  /// No description provided for @plannerCanvas_bailoutInfo_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout gas'**
+  String get plannerCanvas_bailoutInfo_title;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the bailout gas suffices is checked for each cylinder: even when the sum fits, one cylinder can fall below the reserve. It is then marked red and listed under warnings.'**
+  String get plannerCanvas_bailoutInfo_summary;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_requiredTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get plannerCanvas_bailoutInfo_requiredTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_required.
+  ///
+  /// In en, this message translates to:
+  /// **'The gas the emergency ascent needs in the worst case: the loop fails at the worst moment, then the hypercapnia phase (if enabled) and the open-circuit ascent at the stressed breathing rate, decompression stops included.'**
+  String get plannerCanvas_bailoutInfo_required;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_usableTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable'**
+  String get plannerCanvas_bailoutInfo_usableTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_usable.
+  ///
+  /// In en, this message translates to:
+  /// **'The content of all bailout cylinders less the {reserve} reserve in each (Setup, Gas, Reserve).'**
+  String plannerCanvas_bailoutInfo_usable(String reserve);
+
+  /// No description provided for @plannerCanvas_bailoutInfo_totalTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get plannerCanvas_bailoutInfo_totalTerm;
+
+  /// No description provided for @plannerCanvas_bailoutInfo_total.
+  ///
+  /// In en, this message translates to:
+  /// **'The full content of all bailout cylinders, down to empty.'**
+  String get plannerCanvas_bailoutInfo_total;
 
   /// No description provided for @plannerCanvas_bailout_title.
   ///
@@ -47370,6 +47478,54 @@ abstract class AppLocalizations {
   /// **'Moderate visibility from'**
   String get settings_conflict_field_visibilityScaleModerateM;
 
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water visibility scale'**
+  String get settings_conflict_field_visibilityScaleFreshPreset;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water visibility scale'**
+  String get settings_conflict_field_visibilityScaleBrackishPreset;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshExcellentM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Excellent visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshExcellentM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshGoodM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Good visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshGoodM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleFreshModerateM.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh water: Moderate visibility from'**
+  String get settings_conflict_field_visibilityScaleFreshModerateM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishExcellentM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Excellent visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishGoodM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Good visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishGoodM;
+
+  /// No description provided for @settings_conflict_field_visibilityScaleBrackishModerateM.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackish water: Moderate visibility from'**
+  String get settings_conflict_field_visibilityScaleBrackishModerateM;
+
   /// No description provided for @settings_conflict_field_volume.
   ///
   /// In en, this message translates to:
@@ -49787,6 +49943,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This downloads {size} and keeps it on this device. Windows may also download an engine for your graphics card or NPU from Microsoft. You can remove the model at any time.'**
   String settings_speciesId_downloadConfirmBodyHardware(String size);
+
+  /// No description provided for @settings_speciesId_checkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the download server. Check your connection and try again.'**
+  String get settings_speciesId_checkFailed;
 
   /// No description provided for @settings_speciesId_downloadFailed.
   ///
@@ -64072,17 +64234,189 @@ abstract class AppLocalizations {
   /// **'Duration (min)'**
   String get divePlanner_segmentEditor_duration;
 
-  /// Checkbox in the segment editor: split this leg into travel at the configured descent/ascent rate plus a hold at the target depth for the remainder of the entered duration
+  /// Checkbox title in the segment editor for a descending leg: fly the depth change at the plan's descent rate and spend the rest of the duration at the target depth. {rate} is the rate with its unit, e.g. 18m/min.
   ///
   /// In en, this message translates to:
-  /// **'Use configured rate'**
-  String get divePlanner_segmentEditor_splitAtRate;
+  /// **'Descend at {rate}'**
+  String divePlanner_segmentEditor_splitDescendAt(Object rate);
 
-  /// No description provided for @divePlanner_segmentEditor_splitAtRateHint.
+  /// Checkbox title in the segment editor for an ascending leg, as splitDescendAt. {rate} is the ascent rate with its unit.
   ///
   /// In en, this message translates to:
-  /// **'Travel at the configured rate, the rest of the duration as hold time'**
-  String get divePlanner_segmentEditor_splitAtRateHint;
+  /// **'Ascend at {rate}'**
+  String divePlanner_segmentEditor_splitAscendAt(Object rate);
+
+  /// Subtitle under splitDescendAt/splitAscendAt: the time the travel leaves over is spent at the target depth {depth}.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining time at {depth}'**
+  String divePlanner_segmentEditor_splitRemainder(Object depth);
+
+  /// Summary line of a descending segment flown at the configured rate: {travel} and {hold} are m:ss times.
+  ///
+  /// In en, this message translates to:
+  /// **'Descent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}'**
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  );
+
+  /// Summary line of an ascending segment flown at the configured rate: {travel} and {hold} are m:ss times.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}'**
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  );
+
+  /// Summary line of a descending segment whose duration is too short for travel at the configured rate; the leg takes {travel} (m:ss) instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Descent {from} → {to} at {rate} takes {travel} min'**
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  );
+
+  /// As derivedDescentTravelOnly, for an ascent.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent {from} → {to} at {rate} takes {travel} min'**
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  );
+
+  /// No description provided for @divePlanner_maxDuration_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Max. {minutes} min ({limit})'**
+  String divePlanner_maxDuration_found(String minutes, String limit);
+
+  /// No description provided for @divePlanner_maxDuration_tooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long: max. {minutes} min ({limit})'**
+  String divePlanner_maxDuration_tooLong(String minutes, String limit);
+
+  /// No description provided for @divePlanner_maxDuration_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get divePlanner_maxDuration_apply;
+
+  /// No description provided for @divePlanner_maxDuration_computing.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out the maximum duration…'**
+  String get divePlanner_maxDuration_computing;
+
+  /// No description provided for @divePlanner_maxDuration_exceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas limit already exceeded ({limit})'**
+  String divePlanner_maxDuration_exceeded(String limit);
+
+  /// No description provided for @divePlanner_maxDuration_noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No gas limit within {minutes} min'**
+  String divePlanner_maxDuration_noLimit(String minutes);
+
+  /// No description provided for @divePlanner_maxDuration_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum duration needs a start pressure and a size on the cylinders'**
+  String get divePlanner_maxDuration_unknown;
+
+  /// No description provided for @divePlanner_maxDuration_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The maximum duration could not be worked out'**
+  String get divePlanner_maxDuration_failed;
+
+  /// No description provided for @divePlanner_maxDuration_limitOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{limit}, {cylinder}'**
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder);
+
+  /// No description provided for @divePlanner_maxDuration_limitGasOut.
+  ///
+  /// In en, this message translates to:
+  /// **'cylinder empty'**
+  String get divePlanner_maxDuration_limitGasOut;
+
+  /// No description provided for @divePlanner_maxDuration_limitMinGas.
+  ///
+  /// In en, this message translates to:
+  /// **'minimum gas'**
+  String get divePlanner_maxDuration_limitMinGas;
+
+  /// No description provided for @divePlanner_maxDuration_limitTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'turn pressure'**
+  String get divePlanner_maxDuration_limitTurn;
+
+  /// No description provided for @divePlanner_maxDuration_limitReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'reserve'**
+  String get divePlanner_maxDuration_limitReserve;
+
+  /// No description provided for @divePlanner_maxDuration_limitBailoutReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'bailout reserve'**
+  String get divePlanner_maxDuration_limitBailoutReserve;
+
+  /// No description provided for @divePlanner_maxDuration_notes.
+  ///
+  /// In en, this message translates to:
+  /// **'At this duration: {notes}'**
+  String divePlanner_maxDuration_notes(String notes);
+
+  /// No description provided for @divePlanner_maxDuration_noteCnsCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'CNS over 100%'**
+  String get divePlanner_maxDuration_noteCnsCritical;
+
+  /// No description provided for @divePlanner_maxDuration_noteCnsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'CNS high'**
+  String get divePlanner_maxDuration_noteCnsWarning;
+
+  /// No description provided for @divePlanner_maxDuration_noteOtu.
+  ///
+  /// In en, this message translates to:
+  /// **'OTU high'**
+  String get divePlanner_maxDuration_noteOtu;
+
+  /// No description provided for @divePlanner_maxDuration_noteEsot.
+  ///
+  /// In en, this message translates to:
+  /// **'ESOT high'**
+  String get divePlanner_maxDuration_noteEsot;
+
+  /// No description provided for @divePlanner_maxDuration_noteDeco.
+  ///
+  /// In en, this message translates to:
+  /// **'decompression required'**
+  String get divePlanner_maxDuration_noteDeco;
 
   /// No description provided for @divePlanner_segmentEditor_editTitle.
   ///
@@ -75906,6 +76240,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set your own distances'**
   String get settings_visibilityScale_customUnset;
+
+  /// No description provided for @settings_visibilityScale_sameAsSalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as salt'**
+  String get settings_visibilityScale_sameAsSalt;
+
+  /// No description provided for @settings_visibilityScale_perWaterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Per water type'**
+  String get settings_visibilityScale_perWaterType;
+
+  /// No description provided for @settings_visibilityScale_usesSalt.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the salt water scale'**
+  String get settings_visibilityScale_usesSalt;
+
+  /// No description provided for @settings_visibilityScales_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility scales'**
+  String get settings_visibilityScales_title;
+
+  /// No description provided for @settings_visibilityScales_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.'**
+  String get settings_visibilityScales_intro;
 
   /// No description provided for @settings_visibilityScale_customHelp.
   ///
@@ -89547,6 +89911,12 @@ abstract class AppLocalizations {
   /// **'Install'**
   String get autoUpdate_banner_install;
 
+  /// Snack bar when the user clicks Install or Check for Updates on macOS while Sparkle is still downloading the update in the background. Sparkle shows its window once the download ends.
+  ///
+  /// In en, this message translates to:
+  /// **'The update is still downloading. Its window opens when it\'s ready.'**
+  String get autoUpdate_userCheckHeld;
+
   /// Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.
   ///
   /// In en, this message translates to:
@@ -89582,6 +89952,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No log entries match the current filters'**
   String get settings_debugLog_empty;
+
+  /// Banner on the debug log viewer while debug mode is off: says which lines the log file keeps, so a diver filtering for info lines knows why none appear.
+  ///
+  /// In en, this message translates to:
+  /// **'Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.'**
+  String get settings_debugLog_detailOffNotice;
+
+  /// Button on the debug log viewer banner that turns on debug mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get settings_debugLog_detailOffAction;
 
   /// Shown when the log file cannot be read.
   ///
@@ -105538,6 +105920,42 @@ abstract class AppLocalizations {
   /// **'Remove cover photo'**
   String get equipment_photos_clearCover;
 
+  /// No description provided for @media_cover_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose cover photo'**
+  String get media_cover_choose;
+
+  /// No description provided for @media_cover_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove cover photo'**
+  String get media_cover_remove;
+
+  /// No description provided for @media_cover_useAsCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as cover photo'**
+  String get media_cover_useAsCover;
+
+  /// No description provided for @media_cover_chooserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cover photo'**
+  String get media_cover_chooserTitle;
+
+  /// No description provided for @media_cover_chooserEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos to choose a cover photo'**
+  String get media_cover_chooserEmpty;
+
+  /// No description provided for @media_cover_semanticLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get media_cover_semanticLabel;
+
   /// No description provided for @equipment_photos_remove.
   ///
   /// In en, this message translates to:
@@ -110090,11 +110508,17 @@ abstract class AppLocalizations {
   /// **'Dashboard greeting banner'**
   String get dashboard_semantics_greetingBanner;
 
-  /// Home welcome banner on desktop: the search field that opens global search; names what it finds, short
+  /// Home welcome banner on desktop: the search button that opens global search; its tooltip and spoken name, naming what it finds, short
   ///
   /// In en, this message translates to:
   /// **'Search dives, sites, buddies, gear'**
   String get dashboard_hero_search;
+
+  /// Tooltip of the Home banner search button where there is a keyboard: the search label followed by its keyboard shortcut, e.g. Cmd+F
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({shortcut})'**
+  String dashboard_hero_searchWithShortcut(String label, String shortcut);
 
   /// Heading of a group of equipment types in the equipment type picker
   ///
@@ -111025,6 +111449,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline copies'**
   String get settings_storageUsage_category_offlineCopies;
+
+  /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new site?'**
+  String get diveLog_edit_siteWeatherReplace_title;
+
+  /// Dive editor: body of the site weather question; site is the new dive site's name
+  ///
+  /// In en, this message translates to:
+  /// **'This dive already has weather data. Replace it with the weather at {site}? Air temperature and surface pressure are kept.'**
+  String diveLog_edit_siteWeatherReplace_body(String site);
+
+  /// Dive editor: site weather question, keep the stored weather
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get diveLog_edit_siteWeatherReplace_keep;
+
+  /// Dive editor: site weather question, replace the weather with the new site's
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get diveLog_edit_siteWeatherReplace_replace;
 
   /// No description provided for @settings_conflict_field_linked.
   ///

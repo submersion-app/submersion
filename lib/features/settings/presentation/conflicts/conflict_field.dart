@@ -96,11 +96,16 @@ typedef ConflictEnumLabeler =
 /// What the conflict dialog knows about one column.
 @immutable
 class ConflictField {
-  const ConflictField(this.label, this.kind, {this.enumLabel});
+  const ConflictField(this.label, this.kind, {this.enumLabel, this.nullLabel});
 
   final String Function(AppLocalizations l10n) label;
   final FieldKind kind;
 
   /// Required for [FieldKind.enumValue], ignored otherwise.
   final ConflictEnumLabeler? enumLabel;
+
+  /// What a null value means, for a column whose null is a choice rather
+  /// than nothing set, such as a fresh water visibility scale that follows
+  /// the salt one (issue #5212). Null shows "Not set".
+  final String Function(AppLocalizations l10n)? nullLabel;
 }

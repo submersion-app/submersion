@@ -16062,6 +16062,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_logCategory_media => 'الوسائط';
 
   @override
+  String get enum_logCategory_backup => 'النسخ الاحتياطي';
+
+  @override
   String get enum_visibility_excellent => 'ممتازة (>30m / >100ft)';
 
   @override
@@ -19327,6 +19330,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_export_progress_inventory => 'جارٍ إنشاء الجرد...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'جارٍ إضافة الصور ($done من $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'تم تصدير الجرد';
 
   @override
@@ -19365,6 +19373,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => 'أوقفه لقائمة الجمارك';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'تضمين الصور';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'غلاف كل عنصر في القائمة ثم صوره';
 
   @override
   String get equipmentReport_sheet_gear => 'المعدات';
@@ -19449,6 +19464,31 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$count عناصر بلا سعر.',
       two: '$count عنصران بلا سعر.',
       one: '$count عنصر بلا سعر.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => 'الصور';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'ليست على هذا الجهاز';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count أخرى';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صورة ليست على هذا الجهاز وتُطبع كإطارات فارغة.',
+      many: '$count صورة ليست على هذا الجهاز وتُطبع كإطارات فارغة.',
+      few: '$count صور ليست على هذا الجهاز وتُطبع كإطارات فارغة.',
+      two: '$count صورتان ليستا على هذا الجهاز وتُطبعان كإطارين فارغين.',
+      one: '$count صورة ليست على هذا الجهاز وتُطبع كإطار فارغ.',
     );
     return '$_temp0';
   }
@@ -23901,11 +23941,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nav_search => 'بحث';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'المتاح $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'غاز الإنقاذ غير كافٍ لأسوأ حالة';
 
@@ -23916,6 +23951,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return 'المطلوب $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'أسطوانة الإنقاذ أقل من احتياطي $threshold في أسوأ الحالات';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'تفرغ أسطوانة الإنقاذ في أسوأ الحالات';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'القابل للاستخدام $usable (الإجمالي $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'غاز الإنقاذ';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'يُفحص كفاية غاز الإنقاذ لكل أسطوانة على حدة: حتى لو كفى المجموع، قد تنخفض أسطوانة واحدة تحت الاحتياطي. تُعلَّم عندئذ باللون الأحمر وتظهر في التحذيرات.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'المطلوب';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'الغاز الذي يحتاجه الصعود الطارئ في أسوأ الحالات: يتعطل النظام المغلق في أسوأ لحظة، ثم مرحلة فرط ثاني أكسيد الكربون (إن كانت مفعّلة) والصعود بالدائرة المفتوحة بمعدل التنفس تحت الضغط، بما في ذلك توقفات تخفيف الضغط.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'القابل للاستخدام';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'محتوى جميع أسطوانات الإنقاذ مطروحًا منه احتياطي $reserve في كل منها (الإعداد، الغاز، الاحتياطي).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'الإجمالي';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'المحتوى الكامل لجميع أسطوانات الإنقاذ حتى تفرغ.';
 
   @override
   String get plannerCanvas_bailout_title => 'إنقاذ (دائرة مفتوحة)';
@@ -30507,6 +30585,38 @@ class AppLocalizationsAr extends AppLocalizations {
       'رؤية متوسطة بدءًا من';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'مقياس الرؤية للمياه العذبة';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'مقياس الرؤية للمياه المالحة قليلاً';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'مياه عذبة: رؤية ممتازة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'مياه عذبة: رؤية جيدة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'مياه عذبة: رؤية متوسطة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'مياه مالحة قليلاً: رؤية ممتازة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'مياه مالحة قليلاً: رؤية جيدة بدءًا من';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'مياه مالحة قليلاً: رؤية متوسطة بدءًا من';
+
+  @override
   String get settings_conflict_field_volume => 'الحجم';
 
   @override
@@ -31956,6 +32066,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return 'سيؤدي هذا إلى تنزيل $size والاحتفاظ به على هذا الجهاز. قد يقوم Windows أيضًا بتنزيل محرك لبطاقة الرسومات أو وحدة NPU من Microsoft. يمكنك إزالة النموذج في أي وقت.';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'تعذّر الوصول إلى خادم التنزيل. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -41798,11 +41912,134 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'المدة (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => 'استخدام المعدل المُهيأ';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'النزول بمعدل $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'الانتقال بالمعدل المُهيأ، وبقية المدة كوقت ثبات';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'الصعود بمعدل $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'الوقت المتبقي عند $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'نزول $from ← $to بمعدل $rate ($travel د)، ثم $hold د عند $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'صعود $from ← $to بمعدل $rate ($travel د)، ثم $hold د عند $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'نزول $from ← $to بمعدل $rate يستغرق $travel د';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'صعود $from ← $to بمعدل $rate يستغرق $travel د';
+  }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'الحد الأقصى $minutes د ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'طويل جدًا: الحد الأقصى $minutes د ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'تطبيق';
+
+  @override
+  String get divePlanner_maxDuration_computing => 'جارٍ حساب المدة القصوى…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'تم تجاوز حد الغاز بالفعل ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'لا يوجد حد للغاز خلال $minutes د';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'تحتاج المدة القصوى إلى ضغط بداية وحجم للأسطوانات';
+
+  @override
+  String get divePlanner_maxDuration_failed => 'تعذّر حساب المدة القصوى';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit، $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'الأسطوانة فارغة';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'الحد الأدنى للغاز';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'ضغط العودة';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'الاحتياطي';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'احتياطي الإنقاذ';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'عند هذه المدة: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS فوق 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS مرتفع';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU مرتفع';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT مرتفع';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'تخفيف الضغط مطلوب';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'تعديل المقطع';
@@ -49625,6 +49862,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => 'حدّد مسافاتك الخاصة';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => 'مثل المياه المالحة';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'حسب نوع المياه';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'يستخدم مقياس المياه المالحة';
+
+  @override
+  String get settings_visibilityScales_title => 'مقاييس الرؤية';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'يُصنَّف كل غوص وفق مقياس نوع مياهه. تستخدم الغطسات التي لا نوع مياه لها مقياس المياه المالحة.';
 
   @override
   String get settings_visibilityScale_customHelp =>
@@ -58166,6 +58419,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoUpdate_banner_install => 'تثبيت';
 
   @override
+  String get autoUpdate_userCheckHeld =>
+      'لا يزال التحديث قيد التنزيل. ستُفتح نافذته عندما يصبح جاهزًا.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'حدّث باستخدام: $command';
   }
@@ -58185,6 +58442,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'لا توجد إدخالات سجل تطابق عوامل التصفية الحالية';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'يتم الاحتفاظ بالتحذيرات والأخطاء ونشاط النسخ الاحتياطي والوسائط فقط. فعّل وضع التصحيح للاحتفاظ بكل شيء من الآن فصاعدًا.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'تفعيل';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -68957,6 +69221,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_photos_clearCover => 'إزالة صورة الغلاف';
 
   @override
+  String get media_cover_choose => 'اختيار صورة الغلاف';
+
+  @override
+  String get media_cover_remove => 'إزالة صورة الغلاف';
+
+  @override
+  String get media_cover_useAsCover => 'استخدام كصورة غلاف';
+
+  @override
+  String get media_cover_chooserTitle => 'اختر صورة غلاف';
+
+  @override
+  String get media_cover_chooserEmpty => 'أضف صورًا لاختيار صورة غلاف';
+
+  @override
+  String get media_cover_semanticLabel => 'صورة الغلاف';
+
+  @override
   String get equipment_photos_remove => 'إزالة';
 
   @override
@@ -71913,6 +72195,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'ابحث في الغوصات والمواقع وزملاء الغوص والمعدات';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => 'دعم الحياة';
 
   @override
@@ -72632,6 +72919,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineCopies => 'نسخ بلا اتصال';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'الطقس في موقع الغوص الجديد؟';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'تحتوي هذه الغطسة على بيانات طقس بالفعل. هل تريد استبدالها بالطقس في $site؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'الاحتفاظ';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'استبدال';
 
   @override
   String get settings_conflict_field_linked => 'مرتبط';

@@ -284,6 +284,28 @@ class DiverSettingsRepository {
                 visibilityScaleExcellentM: Value(s.visibilityScaleExcellentM),
                 visibilityScaleGoodM: Value(s.visibilityScaleGoodM),
                 visibilityScaleModerateM: Value(s.visibilityScaleModerateM),
+                visibilityScaleFreshPreset: Value(
+                  s.visibilityScaleFreshPreset?.name,
+                ),
+                visibilityScaleFreshExcellentM: Value(
+                  s.visibilityScaleFreshExcellentM,
+                ),
+                visibilityScaleFreshGoodM: Value(s.visibilityScaleFreshGoodM),
+                visibilityScaleFreshModerateM: Value(
+                  s.visibilityScaleFreshModerateM,
+                ),
+                visibilityScaleBrackishPreset: Value(
+                  s.visibilityScaleBrackishPreset?.name,
+                ),
+                visibilityScaleBrackishExcellentM: Value(
+                  s.visibilityScaleBrackishExcellentM,
+                ),
+                visibilityScaleBrackishGoodM: Value(
+                  s.visibilityScaleBrackishGoodM,
+                ),
+                visibilityScaleBrackishModerateM: Value(
+                  s.visibilityScaleBrackishModerateM,
+                ),
                 coordinateFormat: Value(s.coordinateFormat.name),
                 seascapeAppearance: Value(s.seascapeAppearance.encode()),
                 seascapeVerticalExaggerationOverrides: Value(
@@ -719,6 +741,28 @@ class DiverSettingsRepository {
       visibilityScaleExcellentM: Value(settings.visibilityScaleExcellentM),
       visibilityScaleGoodM: Value(settings.visibilityScaleGoodM),
       visibilityScaleModerateM: Value(settings.visibilityScaleModerateM),
+      visibilityScaleFreshPreset: Value(
+        settings.visibilityScaleFreshPreset?.name,
+      ),
+      visibilityScaleFreshExcellentM: Value(
+        settings.visibilityScaleFreshExcellentM,
+      ),
+      visibilityScaleFreshGoodM: Value(settings.visibilityScaleFreshGoodM),
+      visibilityScaleFreshModerateM: Value(
+        settings.visibilityScaleFreshModerateM,
+      ),
+      visibilityScaleBrackishPreset: Value(
+        settings.visibilityScaleBrackishPreset?.name,
+      ),
+      visibilityScaleBrackishExcellentM: Value(
+        settings.visibilityScaleBrackishExcellentM,
+      ),
+      visibilityScaleBrackishGoodM: Value(
+        settings.visibilityScaleBrackishGoodM,
+      ),
+      visibilityScaleBrackishModerateM: Value(
+        settings.visibilityScaleBrackishModerateM,
+      ),
       coordinateFormat: Value(settings.coordinateFormat.name),
       seascapeAppearance: Value(settings.seascapeAppearance.encode()),
       seascapeVerticalExaggerationOverrides: Value(
@@ -1036,6 +1080,18 @@ class DiverSettingsRepository {
       visibilityScaleExcellentM: row.visibilityScaleExcellentM,
       visibilityScaleGoodM: row.visibilityScaleGoodM,
       visibilityScaleModerateM: row.visibilityScaleModerateM,
+      visibilityScaleFreshPreset: _parseVisibilityScaleOverride(
+        row.visibilityScaleFreshPreset,
+      ),
+      visibilityScaleFreshExcellentM: row.visibilityScaleFreshExcellentM,
+      visibilityScaleFreshGoodM: row.visibilityScaleFreshGoodM,
+      visibilityScaleFreshModerateM: row.visibilityScaleFreshModerateM,
+      visibilityScaleBrackishPreset: _parseVisibilityScaleOverride(
+        row.visibilityScaleBrackishPreset,
+      ),
+      visibilityScaleBrackishExcellentM: row.visibilityScaleBrackishExcellentM,
+      visibilityScaleBrackishGoodM: row.visibilityScaleBrackishGoodM,
+      visibilityScaleBrackishModerateM: row.visibilityScaleBrackishModerateM,
       coordinateFormat: _parseCoordinateFormat(row.coordinateFormat),
       seascapeAppearance: SeascapeAppearance.decode(row.seascapeAppearance),
       seascapeVerticalExaggerationOverrides: _decodeExaggerationOverrides(
@@ -1326,6 +1382,12 @@ class DiverSettingsRepository {
       orElse: () => VisibilityScalePreset.tropical,
     );
   }
+
+  /// A fresh or brackish preset (issue #5212). Null, and a value this build
+  /// does not know, read as "Same as salt", so a corrupt or newer value
+  /// degrades to the salt scale rather than throwing.
+  VisibilityScalePreset? _parseVisibilityScaleOverride(String? value) =>
+      value == null ? null : VisibilityScalePreset.values.asNameMap()[value];
 
   /// Falls back to decimal degrees, which is what the app rendered before
   /// v150, so an unrecognized stored value degrades to the previous

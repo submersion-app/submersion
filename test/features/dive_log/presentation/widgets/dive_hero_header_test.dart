@@ -13,9 +13,13 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 
 import '../../../../helpers/l10n_test_helpers.dart';
+import '../../../media/presentation/support/media_widget_harness.dart';
 
 void main() {
   const units = UnitFormatter(AppSettings());
@@ -34,6 +38,7 @@ void main() {
     bool flags = true,
     TextDirection textDirection = TextDirection.ltr,
     Locale locale = const Locale('en'),
+    MediaItem? cover,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -42,6 +47,8 @@ void main() {
             (ref) async => const <DiveTypeEntity>[],
           ),
           showDiveCountryFlagsProvider.overrideWithValue(flags),
+          mediaResolverOverride(),
+          coverMediaProvider.overrideWith((ref, key) async => cover),
         ],
         child: localizedMaterialApp(
           locale: locale,
@@ -486,5 +493,38 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('cover photo (issue #2023)', () {
+    final covered = dive.copyWith(coverMediaId: 'm1');
+
+    testWidgets('no cover renders the hero as before', (tester) async {
+      await pump(tester, DiveHeroHeader(dive: dive, units: units));
+      expect(find.byType(CoverBand), findsNothing);
+    });
+
+    testWidgets('a cover band sits above the stats', (tester) async {
+      await pump(
+        tester,
+        DiveHeroHeader(dive: covered, units: units),
+        cover: testMediaItem(id: 'm1', diveId: 'd1'),
+      );
+      await tester.pump();
+      expect(find.byType(CoverBand), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(CoverBand)).dy,
+        lessThan(tester.getTopLeft(find.text('Shark Point')).dy),
+      );
+      // The title row keeps the dive's name: shown once.
+      expect(find.text('Shark Point'), findsOneWidget);
+    });
+
+    testWidgets('a cover that no longer qualifies shows no band', (
+      tester,
+    ) async {
+      await pump(tester, DiveHeroHeader(dive: covered, units: units));
+      await tester.pump();
+      expect(find.byType(CoverBand), findsNothing);
+    });
   });
 }

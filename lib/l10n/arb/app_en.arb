@@ -9603,6 +9603,7 @@
   "enum_logCategory_libdc": "libdc",
   "enum_logCategory_database": "Database",
   "enum_logCategory_media": "Media",
+  "enum_logCategory_backup": "Backup",
   "enum_visibility_excellent": "Excellent (>30m / >100ft)",
   "enum_visibility_good": "Good (15-30m / 50-100ft)",
   "enum_visibility_moderate": "Moderate (5-15m / 15-50ft)",
@@ -11434,6 +11435,10 @@
   "transfer_export_serviceReportTitle": "Service Report",
   "transfer_export_serviceReportSubtitle": "PDF of what is due, with service history",
   "settings_export_progress_inventory": "Building inventory...",
+  "settings_export_progress_inventoryPhotos": "Adding photos ({done} of {total})...",
+  "@settings_export_progress_inventoryPhotos": {
+    "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}
+  },
   "settings_export_success_inventory": "Inventory exported",
   "settings_export_saved_inventory": "Inventory saved",
   "settings_export_progress_serviceReport": "Building service report...",
@@ -11447,6 +11452,8 @@
   "equipmentReport_sheet_allLocations": "All locations",
   "equipmentReport_sheet_showPrices": "Show prices",
   "equipmentReport_sheet_showPricesHelp": "Turn off for a customs list",
+  "equipmentReport_sheet_includePhotos": "Include photos",
+  "equipmentReport_sheet_includePhotosHelp": "Covers in the list, then each item's photos",
   "equipmentReport_sheet_gear": "Gear",
   "equipmentReport_sheet_gearAll": "All gear",
   "equipmentReport_sheet_gearTrip": "Packed for a trip",
@@ -11477,6 +11484,16 @@
   "equipmentReport_pdf_pricesNote": "Prices are what was paid, not current value.",
   "equipmentReport_pdf_noPrice": "{count, plural, one{{count} item has no price.} other{{count} items have no price.}}",
   "@equipmentReport_pdf_noPrice": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "equipmentReport_pdf_photosHeading": "Photos",
+  "equipmentReport_pdf_photoUnavailable": "Not on this device",
+  "equipmentReport_pdf_morePhotos": "+{count} more",
+  "@equipmentReport_pdf_morePhotos": {
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "equipmentReport_pdf_photosUnavailableNote": "{count, plural, one{{count} photo is not on this device and prints as an empty frame.} other{{count} photos are not on this device and print as empty frames.}}",
+  "@equipmentReport_pdf_photosUnavailableNote": {
     "placeholders": {"count": {"type": "int"}}
   },
   "equipmentReport_pdf_overdue": "overdue",
@@ -14935,14 +14952,6 @@
   "@nav_trips": {
     "description": "Navigation label for trips section"
   },
-  "plannerCanvas_bailout_available": "Available {liters}",
-  "@plannerCanvas_bailout_available": {
-    "placeholders": {
-      "liters": {
-        "type": "String"
-      }
-    }
-  },
   "plannerCanvas_bailout_insufficient": "Bailout gas insufficient for the worst case",
   "plannerCanvas_bailout_schedule": "Schedule from the worst case",
   "plannerCanvas_bailout_required": "Required {liters}",
@@ -14953,6 +14962,20 @@
       }
     }
   },
+  "plannerCanvas_issue_bailoutReserve": "Bailout cylinder below {threshold} reserve in the worst case",
+  "@plannerCanvas_issue_bailoutReserve": {"placeholders": {"threshold": {"type": "String"}}},
+  "plannerCanvas_issue_bailoutGasOut": "Bailout cylinder runs empty in the worst case",
+  "plannerCanvas_bailout_usableOfTotal": "Usable {usable} (total {total})",
+  "@plannerCanvas_bailout_usableOfTotal": {"placeholders": {"usable": {"type": "String"}, "total": {"type": "String"}}},
+  "plannerCanvas_bailoutInfo_title": "Bailout gas",
+  "plannerCanvas_bailoutInfo_summary": "Whether the bailout gas suffices is checked for each cylinder: even when the sum fits, one cylinder can fall below the reserve. It is then marked red and listed under warnings.",
+  "plannerCanvas_bailoutInfo_requiredTerm": "Required",
+  "plannerCanvas_bailoutInfo_required": "The gas the emergency ascent needs in the worst case: the loop fails at the worst moment, then the hypercapnia phase (if enabled) and the open-circuit ascent at the stressed breathing rate, decompression stops included.",
+  "plannerCanvas_bailoutInfo_usableTerm": "Usable",
+  "plannerCanvas_bailoutInfo_usable": "The content of all bailout cylinders less the {reserve} reserve in each (Setup, Gas, Reserve).",
+  "@plannerCanvas_bailoutInfo_usable": {"placeholders": {"reserve": {"type": "String"}}},
+  "plannerCanvas_bailoutInfo_totalTerm": "Total",
+  "plannerCanvas_bailoutInfo_total": "The full content of all bailout cylinders, down to empty.",
   "plannerCanvas_bailout_title": "Bailout (open circuit)",
   "plannerCanvas_bailout_tts": "Bailout TTS {minutes}′",
   "@plannerCanvas_bailout_tts": {
@@ -17951,6 +17974,14 @@
   "settings_conflict_field_visibilityScaleExcellentM": "Excellent visibility from",
   "settings_conflict_field_visibilityScaleGoodM": "Good visibility from",
   "settings_conflict_field_visibilityScaleModerateM": "Moderate visibility from",
+  "settings_conflict_field_visibilityScaleFreshPreset": "Fresh water visibility scale",
+  "settings_conflict_field_visibilityScaleBrackishPreset": "Brackish water visibility scale",
+  "settings_conflict_field_visibilityScaleFreshExcellentM": "Fresh water: Excellent visibility from",
+  "settings_conflict_field_visibilityScaleFreshGoodM": "Fresh water: Good visibility from",
+  "settings_conflict_field_visibilityScaleFreshModerateM": "Fresh water: Moderate visibility from",
+  "settings_conflict_field_visibilityScaleBrackishExcellentM": "Brackish water: Excellent visibility from",
+  "settings_conflict_field_visibilityScaleBrackishGoodM": "Brackish water: Good visibility from",
+  "settings_conflict_field_visibilityScaleBrackishModerateM": "Brackish water: Moderate visibility from",
   "settings_conflict_field_volume": "Volume",
   "settings_conflict_field_volumeL": "Volume",
   "settings_conflict_field_ratedCapacityCuft": "Rated capacity",
@@ -18541,6 +18572,7 @@
   "@settings_speciesId_downloadConfirmBody": {"placeholders": {"size": {"type": "String"}}},
   "settings_speciesId_downloadConfirmBodyHardware": "This downloads {size} and keeps it on this device. Windows may also download an engine for your graphics card or NPU from Microsoft. You can remove the model at any time.",
   "@settings_speciesId_downloadConfirmBodyHardware": {"placeholders": {"size": {"type": "String"}}},
+  "settings_speciesId_checkFailed": "Could not reach the download server. Check your connection and try again.",
   "settings_speciesId_downloadFailed": "The download did not finish. Try again to continue where it stopped.",
   "settings_speciesId_downloadNoSpace": "There is not enough free space on this device.",
   "settings_speciesId_needsAppUpdate": "This model needs a newer version of Submersion.",
@@ -24818,11 +24850,137 @@
     }
   },
   "divePlanner_segmentEditor_duration": "Duration (min)",
-  "divePlanner_segmentEditor_splitAtRate": "Use configured rate",
-  "@divePlanner_segmentEditor_splitAtRate": {
-    "description": "Checkbox in the segment editor: split this leg into travel at the configured descent/ascent rate plus a hold at the target depth for the remainder of the entered duration"
+  "divePlanner_segmentEditor_splitDescendAt": "Descend at {rate}",
+  "@divePlanner_segmentEditor_splitDescendAt": {
+    "description": "Checkbox title in the segment editor for a descending leg: fly the depth change at the plan's descent rate and spend the rest of the duration at the target depth. {rate} is the rate with its unit, e.g. 18m/min.",
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
   },
-  "divePlanner_segmentEditor_splitAtRateHint": "Travel at the configured rate, the rest of the duration as hold time",
+  "divePlanner_segmentEditor_splitAscendAt": "Ascend at {rate}",
+  "@divePlanner_segmentEditor_splitAscendAt": {
+    "description": "Checkbox title in the segment editor for an ascending leg, as splitDescendAt. {rate} is the ascent rate with its unit.",
+    "placeholders": {
+      "rate": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_splitRemainder": "Remaining time at {depth}",
+  "@divePlanner_segmentEditor_splitRemainder": {
+    "description": "Subtitle under splitDescendAt/splitAscendAt: the time the travel leaves over is spent at the target depth {depth}.",
+    "placeholders": {
+      "depth": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedDescentSplit": "Descent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}",
+  "@divePlanner_segmentEditor_derivedDescentSplit": {
+    "description": "Summary line of a descending segment flown at the configured rate: {travel} and {hold} are m:ss times.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      },
+      "hold": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedAscentSplit": "Ascent {from} → {to} at {rate} ({travel} min), then {hold} min at {to}",
+  "@divePlanner_segmentEditor_derivedAscentSplit": {
+    "description": "Summary line of an ascending segment flown at the configured rate: {travel} and {hold} are m:ss times.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      },
+      "hold": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedDescentTravelOnly": "Descent {from} → {to} at {rate} takes {travel} min",
+  "@divePlanner_segmentEditor_derivedDescentTravelOnly": {
+    "description": "Summary line of a descending segment whose duration is too short for travel at the configured rate; the leg takes {travel} (m:ss) instead.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentEditor_derivedAscentTravelOnly": "Ascent {from} → {to} at {rate} takes {travel} min",
+  "@divePlanner_segmentEditor_derivedAscentTravelOnly": {
+    "description": "As derivedDescentTravelOnly, for an ascent.",
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      },
+      "rate": {
+        "type": "Object"
+      },
+      "travel": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_maxDuration_found": "Max. {minutes} min ({limit})",
+  "@divePlanner_maxDuration_found": {"placeholders": {"minutes": {"type": "String"}, "limit": {"type": "String"}}},
+  "divePlanner_maxDuration_tooLong": "Too long: max. {minutes} min ({limit})",
+  "@divePlanner_maxDuration_tooLong": {"placeholders": {"minutes": {"type": "String"}, "limit": {"type": "String"}}},
+  "divePlanner_maxDuration_apply": "Apply",
+  "divePlanner_maxDuration_computing": "Working out the maximum duration…",
+  "divePlanner_maxDuration_exceeded": "Gas limit already exceeded ({limit})",
+  "@divePlanner_maxDuration_exceeded": {"placeholders": {"limit": {"type": "String"}}},
+  "divePlanner_maxDuration_noLimit": "No gas limit within {minutes} min",
+  "@divePlanner_maxDuration_noLimit": {"placeholders": {"minutes": {"type": "String"}}},
+  "divePlanner_maxDuration_unknown": "The maximum duration needs a start pressure and a size on the cylinders",
+  "divePlanner_maxDuration_failed": "The maximum duration could not be worked out",
+  "divePlanner_maxDuration_limitOn": "{limit}, {cylinder}",
+  "@divePlanner_maxDuration_limitOn": {"placeholders": {"limit": {"type": "String"}, "cylinder": {"type": "String"}}},
+  "divePlanner_maxDuration_limitGasOut": "cylinder empty",
+  "divePlanner_maxDuration_limitMinGas": "minimum gas",
+  "divePlanner_maxDuration_limitTurn": "turn pressure",
+  "divePlanner_maxDuration_limitReserve": "reserve",
+  "divePlanner_maxDuration_limitBailoutReserve": "bailout reserve",
+  "divePlanner_maxDuration_notes": "At this duration: {notes}",
+  "@divePlanner_maxDuration_notes": {"placeholders": {"notes": {"type": "String"}}},
+  "divePlanner_maxDuration_noteCnsCritical": "CNS over 100%",
+  "divePlanner_maxDuration_noteCnsWarning": "CNS high",
+  "divePlanner_maxDuration_noteOtu": "OTU high",
+  "divePlanner_maxDuration_noteEsot": "ESOT high",
+  "divePlanner_maxDuration_noteDeco": "decompression required",
   "divePlanner_segmentEditor_editTitle": "Edit Segment",
   "divePlanner_segmentEditor_tankGas": "Cylinder / Gas",
   "divePlanner_segmentList_addSegment": "Add Segment",
@@ -30290,6 +30448,11 @@
     }
   },
   "settings_visibilityScale_customUnset": "Set your own distances",
+  "settings_visibilityScale_sameAsSalt": "Same as salt",
+  "settings_visibilityScale_perWaterType": "Per water type",
+  "settings_visibilityScale_usesSalt": "Uses the salt water scale",
+  "settings_visibilityScales_title": "Visibility scales",
+  "settings_visibilityScales_intro": "Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.",
   "settings_visibilityScale_customHelp": "Enter the shortest distance that still counts for each label.",
   "insights_conditions_visibility_legacySuffix": "{band} (logged before measurement)",
   "@insights_conditions_visibility_legacySuffix": {
@@ -33685,6 +33848,10 @@
   "diveSites_import_detail_maxDepth": "Max {depth}",
   "autoUpdate_banner_download": "Download",
   "autoUpdate_banner_install": "Install",
+  "autoUpdate_userCheckHeld": "The update is still downloading. Its window opens when it's ready.",
+  "@autoUpdate_userCheckHeld": {
+    "description": "Snack bar when the user clicks Install or Check for Updates on macOS while Sparkle is still downloading the update in the background. Sparkle shows its window once the download ends."
+  },
   "autoUpdate_banner_packageManagerHint": "Update with: {command}",
   "@autoUpdate_banner_packageManagerHint": {
     "description": "Shown instead of a Download button when Submersion was installed from a .deb or .rpm, since the system package manager owns the upgrade.",
@@ -33700,6 +33867,8 @@
   "settings_debugLog_disableDebugMode": "Disable Debug Mode",
   "settings_debugLog_clearLogs": "Clear Logs",
   "settings_debugLog_empty": "No log entries match the current filters",
+  "settings_debugLog_detailOffNotice": "Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.",
+  "settings_debugLog_detailOffAction": "Turn on",
   "settings_debugLog_loadError": "Error loading logs: {error}",
   "settings_debugLog_copiedSnack": "Filtered logs copied to clipboard",
   "settings_debugLog_savedSnack": "Logs saved to {path}",
@@ -34078,6 +34247,15 @@
   },
   "@settings_debugLog_empty": {
     "description": "Shown when every log entry is filtered out."
+  },
+  "@settings_debugLog_detailOffNotice": {
+    "description": "Banner on the debug log viewer while debug mode is off: says which lines the log file keeps, so a diver filtering for info lines knows why none appear."
+  },
+  "@settings_debugLog_detailOffAction": {
+    "description": "Button on the debug log viewer banner that turns on debug mode."
+  },
+  "@enum_logCategory_backup": {
+    "description": "Debug log viewer filter chip for backup and restore activity."
   },
   "@settings_debugLog_loadError": {
     "description": "Shown when the log file cannot be read.",
@@ -39951,6 +40129,12 @@
   "equipment_photos_empty": "Add photos of this item, its serial number label or markings, for reference.",
   "equipment_photos_setCover": "Use as cover photo",
   "equipment_photos_clearCover": "Remove cover photo",
+  "media_cover_choose": "Choose cover photo",
+  "media_cover_remove": "Remove cover photo",
+  "media_cover_useAsCover": "Use as cover photo",
+  "media_cover_chooserTitle": "Choose a cover photo",
+  "media_cover_chooserEmpty": "Add photos to choose a cover photo",
+  "media_cover_semanticLabel": "Cover photo",
   "equipment_photos_remove": "Remove",
   "equipment_photos_removeConfirmTitle": "Remove {count, plural, =1{{count} photo} other{{count} photos}}?",
   "@equipment_photos_removeConfirmTitle": {"placeholders": {"count": {"type": "int"}}},
@@ -40891,7 +41075,9 @@
   "@dashboard_hero_minutesUnderwater": {"placeholders": {"minutes": {"type": "Object"}}},
   "dashboard_semantics_greetingBanner": "Dashboard greeting banner",
   "dashboard_hero_search": "Search dives, sites, buddies, gear",
-  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search field that opens global search; names what it finds, short"},
+  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search button that opens global search; its tooltip and spoken name, naming what it finds, short"},
+  "dashboard_hero_searchWithShortcut": "{label} ({shortcut})",
+  "@dashboard_hero_searchWithShortcut": {"description": "Tooltip of the Home banner search button where there is a keyboard: the search label followed by its keyboard shortcut, e.g. Cmd+F", "placeholders": {"label": {"type": "String"}, "shortcut": {"type": "String", "example": "Cmd+F"}}},
   "equipment_typeGroup_lifeSupport": "Life support",
   "@equipment_typeGroup_lifeSupport": {"description": "Heading of a group of equipment types in the equipment type picker"},
   "equipment_typeGroup_buoyancyTrim": "Buoyancy & trim",
@@ -41202,6 +41388,14 @@
   "@settings_offline_theCloud": {"description": "Stand-in for the store's name when it is unknown, as in: They stay in the cloud"},
   "settings_storageUsage_category_offlineCopies": "Offline copies",
   "@settings_storageUsage_category_offlineCopies": {"description": "Storage usage category: offline copies of photos and videos"},
+  "diveLog_edit_siteWeatherReplace_title": "Weather for the new site?",
+  "@diveLog_edit_siteWeatherReplace_title": {"description": "Dive editor: title of the question asked on save when a dive with weather data moved to another located site"},
+  "diveLog_edit_siteWeatherReplace_body": "This dive already has weather data. Replace it with the weather at {site}? Air temperature and surface pressure are kept.",
+  "@diveLog_edit_siteWeatherReplace_body": {"description": "Dive editor: body of the site weather question; site is the new dive site's name", "placeholders": {"site": {"type": "String"}}},
+  "diveLog_edit_siteWeatherReplace_keep": "Keep",
+  "@diveLog_edit_siteWeatherReplace_keep": {"description": "Dive editor: site weather question, keep the stored weather"},
+  "diveLog_edit_siteWeatherReplace_replace": "Replace",
+  "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
   "settings_conflict_field_linked": "Linked",
   "settings_conflict_field_siteDiveTypeIds": "Dive types here",
   "siteTypes_addsDiveTypes": "Adds {names}",
