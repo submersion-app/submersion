@@ -3193,6 +3193,14 @@ class UddfEntityImporter {
         asDoubleOrNull(diveData['visibilityMinMeters']),
         asDoubleOrNull(diveData['visibilityMaxMeters']),
       );
+      // Swell likewise (issue #5197); a height wins over a range.
+      final swellHeight = asDoubleOrNull(diveData['swellHeight']);
+      final swellRange = swellHeight != null
+          ? null
+          : MetreRange.tryParse(
+              asDoubleOrNull(diveData['swellMinMeters']),
+              asDoubleOrNull(diveData['swellMaxMeters']),
+            );
       var dive = Dive(
         id: diveId,
         diverId: diverId,
@@ -3247,7 +3255,9 @@ class UddfEntityImporter {
           diveData['currentStrength'],
           CurrentStrength.values,
         ),
-        swellHeight: asDoubleOrNull(diveData['swellHeight']),
+        swellHeight: swellHeight,
+        swellMinMeters: swellRange?.minM,
+        swellMaxMeters: swellRange?.maxM,
         entryMethod: _parseEnum(diveData['entryMethod'], EntryMethod.values),
         exitMethod: _parseEnum(diveData['exitMethod'], EntryMethod.values),
         waterType: importedWaterType == linkedSite?.waterType

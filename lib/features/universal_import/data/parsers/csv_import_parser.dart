@@ -306,6 +306,14 @@ class CsvImportParser implements ImportParser {
     if (header.contains('visibility')) {
       return _metresUnit.hasMatch(header) ? 'visibilityMeters' : 'visibility';
     }
+    // Swell (issue #5197): a height, or a band pick's two ends, taken only
+    // in metres for the same reason as a visibility range.
+    if (header.contains('swell')) {
+      if (!_metresUnit.hasMatch(header)) return null;
+      if (header.contains('min')) return 'swellMinMeters';
+      if (header.contains('max')) return 'swellMaxMeters';
+      return 'swellHeight';
+    }
     // Rating.
     if (header.contains('rating')) return 'rating';
     // Notes.

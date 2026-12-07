@@ -127,6 +127,35 @@ void main() {
       expect(cell('Visibility (m)'), anyOf(isNull, ''));
     });
 
+    test('swell fills a height or a range in the depth unit (#5197)', () async {
+      final bytes = await service.generateExcelBytes(
+        dives: [
+          makeDive(id: 'd1', diveNumber: 1).copyWith(swellHeight: 0.8),
+          makeDive(
+            id: 'd2',
+            diveNumber: 2,
+          ).copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25),
+        ],
+        sites: const [],
+        equipment: const [],
+        depthUnit: DepthUnit.meters,
+        temperatureUnit: TemperatureUnit.celsius,
+        pressureUnit: PressureUnit.bar,
+        volumeUnit: VolumeUnit.liters,
+        dateFormat: DateFormatPreference.yyyymmdd,
+      );
+
+      final sheet = xl.Excel.decodeBytes(bytes).tables['Dives']!;
+      final header = [for (final c in sheet.rows.first) c?.value?.toString()];
+      String? cell(int row, String name) =>
+          sheet.rows[row][header.indexOf(name)]?.value?.toString();
+      expect(cell(1, 'Swell Height (m)'), '0.8');
+      expect(cell(1, 'Swell Min (m)'), anyOf(isNull, ''));
+      expect(cell(2, 'Swell Height (m)'), anyOf(isNull, ''));
+      expect(cell(2, 'Swell Min (m)'), '0.5');
+      expect(cell(2, 'Swell Max (m)'), '1.25');
+    });
+
     test('a measured dive leaves the range columns empty', () async {
       // A measurement beside a stale range, as an old device's sync leaves.
       final bytes = await service.generateExcelBytes(
