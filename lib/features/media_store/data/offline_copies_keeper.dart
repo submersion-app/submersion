@@ -17,6 +17,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media_store/data/kept_copy_failures_repository.dart';
 import 'package:submersion/features/media_store/data/kept_copy_store.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/media_store/data/offline_copies_limit_plan.dart';
 import 'package:submersion/features/media_store/data/offline_copy_candidates.dart';
 import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
 
@@ -175,17 +176,42 @@ class OfflineCopiesKeeper {
       return;
     }
     _emit(const OfflineCopiesStatus(running: true));
+    final deviceId = await _deviceId();
     final wanted = await _candidates.wanted(
       videos: videos,
       photos: photos,
       storeId: runtime.storeId,
-      deviceId: await _deviceId(),
+      deviceId: deviceId,
     );
     final versions = await _kept.keptVersions();
     final thumbs = await _kept.keptThumbHashes();
+    // The storage limit, when one is set: only the newest that fit stay.
+    final limit = await _policies.limitBytes();
+    final ranked = limit == null
+        ? null
+        : await _candidates.keepableNewestFirst(
+            videos: videos,
+            photos: photos,
+            deviceId: deviceId,
+          );
+    final plan = limit == null
+        ? null
+        : await _planLimit(limit, ranked!, wanted, versions, runtime.store);
+    if (plan != null) {
+      _emit(
+        OfflineCopiesStatus(
+          running: true,
+          limitReached: plan.reached,
+          keptBackTo: plan.keptBackTo,
+          outsideLimit: plan.outside,
+        ),
+      );
+    }
+    bool inLimit(KeepCandidate c) =>
+        plan == null || plan.within.contains(c.contentHash);
     final toFetch = [
       for (final c in wanted)
-        if (_needsFetch(c, versions)) c,
+        if (inLimit(c) && _needsFetch(c, versions)) c,
     ];
     var hold = KeeperHold.none;
     int? freeBytes;
@@ -238,6 +264,7 @@ class OfflineCopiesKeeper {
         if (_disposed || _again) break;
         final hash = candidate.contentHash;
         if (!candidate.hasThumb ||
+            !inLimit(candidate) ||
             thumbs.contains(hash) ||
             _thumbMisses.contains(hash) ||
             !versions.containsKey(hash)) {
@@ -248,16 +275,93 @@ class OfflineCopiesKeeper {
     }
     await _tail(
       wanted,
-      keepable: await _candidates.keepable(
-        videos: videos,
-        photos: photos,
-        deviceId: await _deviceId(),
-      ),
+      keepable: ranked != null
+          ? {for (final item in ranked) item.hash}
+          : await _candidates.keepable(
+              videos: videos,
+              photos: photos,
+              deviceId: deviceId,
+            ),
+      // Past an unknown size nothing is removed: a wrong size must never
+      // cost a copy.
+      limitKeeps: plan != null && plan.complete ? plan.within : null,
     );
     await _scheduleRetry({for (final c in wanted) c.contentHash});
     _emit(
-      OfflineCopiesStatus(hold: hold, freeBytes: freeBytes, running: false),
+      OfflineCopiesStatus(
+        hold: hold,
+        freeBytes: freeBytes,
+        running: false,
+        limitReached: plan?.reached ?? false,
+        keptBackTo: plan?.keptBackTo,
+        outsideLimit: plan?.outside ?? 0,
+      ),
     );
+  }
+
+  Future<OfflineCopiesLimitPlan> _planLimit(
+    int limit,
+    List<({String hash, DateTime at})> ranked,
+    List<KeepCandidate> wanted,
+    Map<String, int?> versions,
+    MediaObjectStore store,
+  ) async => planOfflineCopiesLimit(
+    limit: limit,
+    ranked: ranked,
+    wanted: wanted,
+    keptSizes: await _kept.sizes(),
+    needsFetch: (c) => _needsFetch(c, versions),
+    sizeOf: (c) => _sizeOf(store, c),
+  );
+
+  /// The kept copies, and their bytes, that a storage limit of [limit]
+  /// would remove now, for the page to ask before lowering it. Newer items
+  /// not downloaded yet count against it, as they will in the pass. With no
+  /// store, or a size it cannot find, the pass removes nothing, so neither
+  /// does this.
+  Future<({int count, int bytes})> previewLimit(int limit) async {
+    const nothing = (count: 0, bytes: 0);
+    final videos = await _policies.keepVideos();
+    final photos = await _policies.keepPhotos();
+    if (!videos && !photos) return nothing;
+    final KeeperRuntime? runtime;
+    try {
+      runtime = await _runtime()
+          .then<KeeperRuntime?>((runtime) => runtime)
+          .timeout(_runtimeTimeout, onTimeout: () => null);
+    } on Object {
+      return nothing;
+    }
+    if (runtime == null) return nothing;
+    final deviceId = await _deviceId();
+    final ranked = await _candidates.keepableNewestFirst(
+      videos: videos,
+      photos: photos,
+      deviceId: deviceId,
+    );
+    final plan = await _planLimit(
+      limit,
+      ranked,
+      await _candidates.wanted(
+        videos: videos,
+        photos: photos,
+        storeId: runtime.storeId,
+        deviceId: deviceId,
+      ),
+      await _kept.keptVersions(),
+      runtime.store,
+    );
+    if (!plan.complete) return nothing;
+    final sizes = await _kept.sizes();
+    var count = 0;
+    var bytes = 0;
+    for (final item in ranked) {
+      final size = sizes[item.hash];
+      if (size == null || plan.within.contains(item.hash)) continue;
+      count++;
+      bytes += size;
+    }
+    return (count: count, bytes: bytes);
   }
 
   /// The partial download's name: the hash and which object it holds (the
@@ -382,7 +486,14 @@ class OfflineCopiesKeeper {
     final name = c.originalFilename ?? hash;
     _lastProgressAt = null;
     _emit(
-      OfflineCopiesStatus(running: true, currentName: name, currentBytes: 0),
+      OfflineCopiesStatus(
+        running: true,
+        currentName: name,
+        currentBytes: 0,
+        limitReached: _current.limitReached,
+        keptBackTo: _current.keptBackTo,
+        outsideLimit: _current.outsideLimit,
+      ),
     );
     final partialName = _partialName(c);
     final partial = await _kept.partialFile(partialName);
@@ -550,23 +661,31 @@ class OfflineCopiesKeeper {
   /// Removes what is no longer wanted: kept copies no row of a kept type
   /// names any more (or that became local), failures and partials of items
   /// no longer wanted. A copy whose row another store stamped stays.
+  ///
+  /// With [limitKeeps] (a storage limit whose walk knew every size), copies
+  /// and partials outside it go too: the oldest make room for the newest.
   Future<void> _tail(
     List<KeepCandidate> wanted, {
     required Set<String> keepable,
+    Set<String>? limitKeeps,
   }) async {
+    bool stays(String hash) =>
+        keepable.contains(hash) &&
+        (limitKeeps == null || limitKeeps.contains(hash));
     final hashes = {for (final c in wanted) c.contentHash};
     for (final hash in await _everyKeptHash()) {
-      if (!keepable.contains(hash)) await _kept.remove(hash);
+      if (!stays(hash)) await _kept.remove(hash);
     }
     await _failures.keepOnly(hashes);
     // A partial of an object no longer wanted, or of another variant of a
     // wanted one (a rendition since replaced, or upgraded to the original),
-    // can never be resumed.
+    // can never be resumed. One outside the limit only takes room.
     final live = {
-      for (final c in wanted) ...[
-        _partialName(c),
-        '${c.contentHash}$_thumbSuffix',
-      ],
+      for (final c in wanted)
+        if (limitKeeps == null || limitKeeps.contains(c.contentHash)) ...[
+          _partialName(c),
+          '${c.contentHash}$_thumbSuffix',
+        ],
     };
     for (final name in await _kept.partialHashes()) {
       if (!live.contains(name)) await _kept.discardPartial(name);

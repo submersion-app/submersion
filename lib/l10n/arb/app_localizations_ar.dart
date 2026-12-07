@@ -72323,6 +72323,43 @@ class AppLocalizationsAr extends AppLocalizations {
       'إيقاف: تنتظر التنزيلات شبكة Wi-Fi';
 
   @override
+  String get settings_offline_limit => 'حد التخزين';
+
+  @override
+  String get settings_offline_limitNone => 'بلا حد';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'يحتفظ بأحدث الصور ومقاطع الفيديو التي تتسع. تُشغَّل الأقدم من $store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'الحد بالغيغابايت';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'أدخل عددًا صحيحًا من 1 إلى $maxString';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'خفض حد التخزين؟';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'تم بلوغ حد التخزين: نسخ منذ $date. تُشغَّل الأقدم من $store.';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return 'تم بلوغ حد التخزين: أحدث عنصر أكبر من الحد. تُشغَّل العناصر من $store.';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => 'في انتظار Wi-Fi';
 
   @override

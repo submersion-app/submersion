@@ -28,6 +28,9 @@ class OfflineCopiesStatus {
     this.currentBytes,
     this.currentTotal,
     this.running = false,
+    this.limitReached = false,
+    this.keptBackTo,
+    this.outsideLimit = 0,
   });
 
   final KeeperHold hold;
@@ -43,6 +46,16 @@ class OfflineCopiesStatus {
   /// A pass is under way.
   final bool running;
 
+  /// The storage limit stopped the keeper short of the whole library.
+  final bool limitReached;
+
+  /// When [limitReached], the date of the oldest item kept within the limit,
+  /// or null when not even the newest fits.
+  final DateTime? keptBackTo;
+
+  /// Wanted items left out by the storage limit: they play from the store.
+  final int outsideLimit;
+
   OfflineCopiesStatus copyWith({
     KeeperHold? hold,
     int? freeBytes,
@@ -50,6 +63,9 @@ class OfflineCopiesStatus {
     int? currentBytes,
     int? currentTotal,
     bool? running,
+    bool? limitReached,
+    DateTime? keptBackTo,
+    int? outsideLimit,
     bool clearCurrent = false,
     bool clearFree = false,
   }) => OfflineCopiesStatus(
@@ -59,5 +75,8 @@ class OfflineCopiesStatus {
     currentBytes: clearCurrent ? null : currentBytes ?? this.currentBytes,
     currentTotal: clearCurrent ? null : currentTotal ?? this.currentTotal,
     running: running ?? this.running,
+    limitReached: limitReached ?? this.limitReached,
+    keptBackTo: keptBackTo ?? this.keptBackTo,
+    outsideLimit: outsideLimit ?? this.outsideLimit,
   );
 }

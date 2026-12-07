@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/byte_format.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media_store/data/offline_copies_summary_loader.dart';
 import 'package:submersion/features/media_store/domain/offline_copies_status.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/media_store/presentation/providers/offline_c
 import 'package:submersion/features/media_store/presentation/providers/photos_copies_provider.dart';
 import 'package:submersion/features/media_store/presentation/widgets/offline_copies_dialogs.dart';
 import 'package:submersion/features/media_store/presentation/widgets/offline_copies_failures_sheet.dart';
+import 'package:submersion/features/media_store/presentation/widgets/offline_copies_limit_tile.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Offline on this device (issue #5443): keep every store-backed video, and
@@ -75,9 +77,14 @@ class OfflineCopiesPage extends ConsumerWidget {
                       .read(offlineCopiesSettingsProvider.notifier)
                       .setCellular(on),
                 ),
+                OfflineCopiesLimitTile(store: store),
                 if (settings.videos || settings.photos) ...[
-                  _StatusTile(status: status, store: storeLabel),
-                  if (_remaining(settings, summary) > _backlogHint)
+                  _StatusTile(
+                    status: status,
+                    store: storeLabel,
+                    formatDate: ref.watch(unitFormatterProvider).formatDate,
+                  ),
+                  if (_remaining(settings, summary, status) > _backlogHint)
                     ListTile(
                       leading: const Icon(Icons.info_outline),
                       title: Text(
@@ -106,15 +113,18 @@ class OfflineCopiesPage extends ConsumerWidget {
     );
   }
 
+  /// Items still to download: what is wanted and not kept, less what the
+  /// storage limit leaves to the store.
   static int _remaining(
     OfflineCopiesSettings settings,
     OfflineCopiesSummary? summary,
+    OfflineCopiesStatus status,
   ) {
     if (summary == null) return 0;
     var left = 0;
     if (settings.videos) left += summary.videosWanted - summary.videosKept;
     if (settings.photos) left += summary.photosWanted - summary.photosKept;
-    return left;
+    return left - status.outsideLimit;
   }
 
   static Widget? _keptLine(
@@ -213,12 +223,19 @@ class OfflineCopiesPage extends ConsumerWidget {
 /// What the keeper is doing, or what holds it back: always an icon and a
 /// sentence, never colour alone.
 class _StatusTile extends StatelessWidget {
-  const _StatusTile({required this.status, required this.store});
+  const _StatusTile({
+    required this.status,
+    required this.store,
+    required this.formatDate,
+  });
 
   final OfflineCopiesStatus status;
 
   /// The store's name, or null when it is not known here.
   final String? store;
+
+  /// The diver's date format, for how far back the storage limit keeps.
+  final String Function(DateTime) formatDate;
 
   @override
   Widget build(BuildContext context) {
@@ -270,9 +287,24 @@ class _StatusTile extends StatelessWidget {
           null => l10n.settings_offline_holdNoStoreGeneric,
         },
       ),
-      KeeperHold.off || KeeperHold.none => (null, null),
+      KeeperHold.off || KeeperHold.none => _limitLine(context),
     };
     if (icon == null || text == null) return const SizedBox.shrink();
     return ListTile(leading: Icon(icon), title: Text(text));
+  }
+
+  /// The storage limit's line, when it stopped the keeper short of the
+  /// library: how far back copies go, and that older ones stream.
+  (IconData?, String?) _limitLine(BuildContext context) {
+    if (!status.limitReached) return (null, null);
+    final l10n = context.l10n;
+    final name = store ?? l10n.settings_offline_theCloud;
+    final backTo = status.keptBackTo;
+    return (
+      Icons.data_usage,
+      backTo == null
+          ? l10n.settings_offline_limitReachedNone(name)
+          : l10n.settings_offline_limitReached(formatDate(backTo), name),
+    );
   }
 }

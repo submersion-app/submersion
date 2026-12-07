@@ -112,6 +112,8 @@ database restore.
 - `media_keep_photos` (bool, default false)
 - `media_keep_on_cellular` (bool, default false). Separate from the upload
   cellular switches: spending download data is a different choice.
+- `media_keep_limit_bytes` (int, absent for no limit, the default). See
+  Storage limit.
 
 ### Where copies live
 
@@ -248,6 +250,38 @@ free-space call today: add one to the core platform layer (iOS and macOS
 `volumeAvailableCapacityForImportantUsage`, Android `StatFs`, Linux
 `statvfs` and Windows `GetDiskFreeSpaceExW` through `dart:ffi`). A write that
 fails for lack of space anyway stops the pass the same way.
+
+### Storage limit
+
+Added after the diver's follow-up (2026-12-07), for phones with less room: an
+optional cap on what the kept copies may take, so the newest stay offline and
+older ones play from the store as before.
+
+- **One limit over videos and photos together**, typed by the diver in whole
+  GB (1 to 100,000), or no limit (the default). Decided: typed, not presets.
+- **Strictly the newest.** Every hash a kept copy may stay for (the
+  keepable set, wanted or not) is ranked newest first by its newest row's
+  `COALESCE(taken_at, created_at)`, then `created_at`, then hash. The keeper
+  walks that order adding each item's size (its kept copy's, else the row's
+  `content_size_bytes` for an original or `compressed_size_bytes` for a
+  rendition, else the store's HEAD) and stops at the first item that does
+  not fit. Everything before it is within the limit, everything from it on
+  is outside. Decided: no filling the gap with smaller older items, so what
+  is kept always reads as "everything back to a date".
+- **Outside the limit** is not downloaded, and a kept copy outside it is
+  removed by the tail, so new dives push the oldest copies out by
+  themselves. When a size cannot be found (no row size, HEAD failed) the
+  walk stops there and the tail removes nothing outside the limit that
+  pass: a wrong size must never cost a copy.
+- **Lowering the limit** asks first when it would remove copies ("Removes
+  N copies, X GB, to fit the limit. They stay in <store>."), then removes the
+  oldest. Raising it, or removing it, asks nothing.
+- **Screens:** a "Storage limit" row on the Offline page under Use mobile
+  data, subtitle "No limit" or the size, opening a dialog with a GB field and
+  No limit, Cancel and Save. When the walk stopped at the limit, the status
+  line says "Storage limit reached: copies back to <date>. Older ones play
+  from <store>." The keep-open hint counts only what is within the limit.
+- The free-space floor still applies within the limit.
 
 ### Playback and every other reader
 

@@ -70745,6 +70745,43 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_offline_waitsForWifi => 'Uit: downloads wachten op wifi';
 
   @override
+  String get settings_offline_limit => 'Opslaglimiet';
+
+  @override
+  String get settings_offline_limitNone => 'Geen limiet';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Bewaart de nieuwste foto\'s en video\'s die passen. Oudere worden afgespeeld vanuit $store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Limiet in GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Voer een heel getal van 1 tot $maxString in';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'Opslaglimiet verlagen?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Opslaglimiet bereikt: kopieën vanaf $date. Oudere worden afgespeeld vanuit $store.';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return 'Opslaglimiet bereikt: het nieuwste item is groter dan de limiet. Items worden afgespeeld vanuit $store.';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => 'Wachten op wifi';
 
   @override

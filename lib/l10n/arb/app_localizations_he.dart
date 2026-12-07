@@ -69714,6 +69714,43 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_offline_waitsForWifi => 'כבוי: ההורדות ממתינות ל-Wi-Fi';
 
   @override
+  String get settings_offline_limit => 'מגבלת אחסון';
+
+  @override
+  String get settings_offline_limitNone => 'ללא מגבלה';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'שומר את התמונות והסרטונים החדשים ביותר שנכנסים. ישנים יותר מופעלים מ-$store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'מגבלה ב-GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'יש להזין מספר שלם מ-1 עד $maxString';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'להוריד את מגבלת האחסון?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'הגעת למגבלת האחסון: עותקים מ-$date. ישנים יותר מופעלים מ-$store.';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return 'הגעת למגבלת האחסון: הפריט החדש ביותר גדול מהמגבלה. הפריטים מופעלים מ-$store.';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => 'ממתין ל-Wi-Fi';
 
   @override

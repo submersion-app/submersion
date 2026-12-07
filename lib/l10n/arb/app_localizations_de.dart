@@ -71021,6 +71021,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_offline_waitsForWifi => 'Aus: Downloads warten auf WLAN';
 
   @override
+  String get settings_offline_limit => 'Speicherlimit';
+
+  @override
+  String get settings_offline_limitNone => 'Kein Limit';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Behält die neuesten Fotos und Videos, die hineinpassen. Ältere werden aus $store abgespielt.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Limit in GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Eine ganze Zahl von 1 bis $maxString eingeben';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'Speicherlimit senken?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Speicherlimit erreicht: Kopien ab $date. Ältere werden aus $store abgespielt.';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return 'Speicherlimit erreicht: Das neueste Element ist größer als das Limit. Elemente werden aus $store abgespielt.';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => 'Warten auf WLAN';
 
   @override

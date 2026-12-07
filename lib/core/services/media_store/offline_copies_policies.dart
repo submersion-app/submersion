@@ -18,6 +18,9 @@ class OfflineCopiesPolicies {
   /// different choice.
   static const String useCellularKey = 'media_keep_on_cellular';
 
+  /// The most the kept copies may take, in bytes; absent for no limit.
+  static const String limitBytesKey = 'media_keep_limit_bytes';
+
   Future<SharedPreferences> get _resolved async =>
       _prefs ?? await SharedPreferences.getInstance();
 
@@ -38,6 +41,23 @@ class OfflineCopiesPolicies {
 
   Future<void> setUseCellular(bool value) async =>
       (await _resolved).setBool(useCellularKey, value);
+
+  /// The storage limit on kept copies, or null for none. A stored value that
+  /// is not positive reads as none, so it can never remove every copy.
+  Future<int?> limitBytes() async {
+    final bytes = (await _resolved).getInt(limitBytesKey);
+    return bytes != null && bytes > 0 ? bytes : null;
+  }
+
+  /// Sets the storage limit; null removes it.
+  Future<void> setLimitBytes(int? bytes) async {
+    final prefs = await _resolved;
+    if (bytes == null || bytes <= 0) {
+      await prefs.remove(limitBytesKey);
+    } else {
+      await prefs.setInt(limitBytesKey, bytes);
+    }
+  }
 }
 
 final offlineCopiesPoliciesProvider = Provider<OfflineCopiesPolicies>(

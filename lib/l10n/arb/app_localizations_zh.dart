@@ -66693,6 +66693,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_offline_waitsForWifi => '关闭：下载将等待 Wi-Fi';
 
   @override
+  String get settings_offline_limit => '存储上限';
+
+  @override
+  String get settings_offline_limitNone => '无上限';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return '保留能放下的最新照片和视频。较早的从 $store 播放。';
+  }
+
+  @override
+  String get settings_offline_limitField => '上限（GB）';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '请输入 1 到 $maxString 之间的整数';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => '降低存储上限？';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return '已达到存储上限：保留 $date 及之后的副本。较早的从 $store 播放。';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return '已达到存储上限：最新的项目超过上限。项目从 $store 播放。';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => '正在等待 Wi-Fi';
 
   @override

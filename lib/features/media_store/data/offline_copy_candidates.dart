@@ -16,6 +16,7 @@ class KeepCandidate {
     required this.hasThumb,
     this.originalFilename,
     this.localPath,
+    this.sizeBytes,
   });
 
   /// The newest row with this hash, which names the item in the failures list.
@@ -38,6 +39,11 @@ class KeepCandidate {
   /// The path the uploading device had, which names a video's container
   /// when [originalFilename] does not.
   final String? localPath;
+
+  /// The size of the object the store holds (the original's, or the
+  /// rendition's for a [rendition]) as some row of the hash records it, or
+  /// null when none does. The storage limit plans with it.
+  final int? sizeBytes;
 
   /// `remoteUploadedAt|remoteCompressedUploadedAt` as the failures table keys
   /// a failure, so a new upload re-arms a permanent one.
@@ -126,7 +132,9 @@ class OfflineCopyCandidates {
           MAX(remote_uploaded_at) OVER (PARTITION BY content_hash) AS up,
           MAX(remote_compressed_uploaded_at)
             OVER (PARTITION BY content_hash) AS cup,
-          MAX(remote_thumb_uploaded_at) OVER (PARTITION BY content_hash) AS tup
+          MAX(remote_thumb_uploaded_at) OVER (PARTITION BY content_hash) AS tup,
+          MAX(content_size_bytes) OVER (PARTITION BY content_hash) AS osize,
+          MAX(compressed_size_bytes) OVER (PARTITION BY content_hash) AS csize
         FROM eligible
       )
       SELECT * FROM ranked WHERE rn = 1
@@ -154,6 +162,7 @@ class OfflineCopyCandidates {
             hasThumb: row.readNullable<int>('tup') != null,
             originalFilename: row.readNullable<String>('fname'),
             localPath: row.readNullable<String>('lpath'),
+            sizeBytes: row.readNullable<int>(up == null ? 'csize' : 'osize'),
           );
         }(),
     ];
@@ -165,27 +174,55 @@ class OfflineCopyCandidates {
   /// gone, became local, or its type was switched off, never because the
   /// attached store changed (a diver moving to another account keeps every
   /// copy that still plays).
+  ///
+  /// Iterates newest first (by the hash's newest row, as [wanted] orders),
+  /// which is the order the storage limit keeps them in.
   Future<Set<String>> keepable({
+    required bool videos,
+    required bool photos,
+    required String deviceId,
+  }) async => {
+    for (final item in await keepableNewestFirst(
+      videos: videos,
+      photos: photos,
+      deviceId: deviceId,
+    ))
+      item.hash,
+  };
+
+  /// [keepable]'s hashes newest first, each with its newest row's date
+  /// (`taken_at`, else when the row was added).
+  Future<List<({String hash, DateTime at})>> keepableNewestFirst({
     required bool videos,
     required bool photos,
     required String deviceId,
   }) async {
     final types = _typeFilter(videos: videos, photos: photos);
-    if (types == null) return const {};
+    if (types == null) return const [];
     final rows = await _db
         .customSelect(
           '''
-      SELECT DISTINCT m.content_hash AS hash FROM media m
+      SELECT m.content_hash AS hash,
+        MAX(COALESCE(m.taken_at, m.created_at)) AS at
+      FROM media m
       WHERE m.content_hash IS NOT NULL
         AND ($types)
         AND m.content_hash NOT IN (
           SELECT content_hash FROM media
-          WHERE content_hash IS NOT NULL AND ${_localToMeAt(1)})''',
+          WHERE content_hash IS NOT NULL AND ${_localToMeAt(1)})
+      GROUP BY m.content_hash
+      ORDER BY at DESC, MAX(m.created_at) DESC, m.content_hash''',
           variables: [Variable.withString(deviceId)],
           readsFrom: {_db.media},
         )
         .get();
-    return {for (final row in rows) row.read<String>('hash')};
+    return [
+      for (final row in rows)
+        (
+          hash: row.read<String>('hash'),
+          at: DateTime.fromMillisecondsSinceEpoch(row.read<int>('at')),
+        ),
+    ];
   }
 
   /// Each hash's media type, for every photo and video with a hash: the

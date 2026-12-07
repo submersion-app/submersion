@@ -68231,6 +68231,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_offline_waitsForWifi => 'オフ: ダウンロードは Wi-Fi を待ちます';
 
   @override
+  String get settings_offline_limit => 'ストレージ上限';
+
+  @override
+  String get settings_offline_limitNone => '上限なし';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return '収まる範囲で最新の写真と動画を保存します。古いものは $store から再生されます。';
+  }
+
+  @override
+  String get settings_offline_limitField => '上限 (GB)';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '1 から $maxString までの整数を入力してください';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'ストレージ上限を下げますか？';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'ストレージ上限に達しました: $date 以降のコピーを保存しています。古いものは $store から再生されます。';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return 'ストレージ上限に達しました: 最新の項目が上限を超えています。項目は $store から再生されます。';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => 'Wi-Fi を待機中';
 
   @override

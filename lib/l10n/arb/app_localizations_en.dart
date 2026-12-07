@@ -70093,6 +70093,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_offline_waitsForWifi => 'Off: downloads wait for Wi-Fi';
 
   @override
+  String get settings_offline_limit => 'Storage limit';
+
+  @override
+  String get settings_offline_limitNone => 'No limit';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Keeps the newest photos and videos that fit. Older ones play from $store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Limit in GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Enter a whole number from 1 to $maxString';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'Lower the storage limit?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Storage limit reached: copies back to $date. Older ones play from $store.';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return 'Storage limit reached: the newest item is larger than the limit. Items play from $store.';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => 'Waiting for Wi-Fi';
 
   @override

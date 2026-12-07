@@ -57,6 +57,8 @@ void main() {
     int? takenAt,
     int createdAt = 0,
     String? filename = 'clip.mov',
+    int? size,
+    int? compressedSize,
   }) {
     final n = serial++;
     return db
@@ -76,6 +78,8 @@ void main() {
             isOrphaned: Value(orphaned),
             takenAt: Value(takenAt),
             originalFilename: Value(filename),
+            contentSizeBytes: Value(size),
+            compressedSizeBytes: Value(compressedSize),
             createdAt: createdAt,
             updatedAt: 0,
           ),
@@ -337,4 +341,59 @@ void main() {
       expect(found.originalFilename, 'clip.mov');
     },
   );
+
+  group('storage limit (review follow-up)', () {
+    test('a candidate carries the size of what the store holds', () async {
+      await row(hash: 'orig', size: 500, compressedSize: 90);
+      await row(
+        hash: 'rend',
+        uploaded: null,
+        compressed: 2000,
+        size: 800,
+        compressedSize: 120,
+      );
+      await row(hash: 'unsized');
+
+      final wanted = {
+        for (final c in await candidates.wanted(
+          videos: true,
+          photos: false,
+          storeId: _store,
+          deviceId: _me,
+        ))
+          c.contentHash: c.sizeBytes,
+      };
+
+      expect(wanted, {'orig': 500, 'rend': 120, 'unsized': null});
+    });
+
+    test('a hash takes a size another of its rows knows', () async {
+      await row(hash: 'h', takenAt: 2);
+      await row(hash: 'h', takenAt: 1, size: 700);
+
+      final wanted = await candidates.wanted(
+        videos: true,
+        photos: false,
+        storeId: _store,
+        deviceId: _me,
+      );
+
+      expect(wanted.single.sizeBytes, 700);
+    });
+
+    test('keepable hashes iterate newest first', () async {
+      await row(hash: 'old', takenAt: 1);
+      await row(hash: 'new', takenAt: 3);
+      await row(hash: 'mid', takenAt: 2, storeId: 'another-store');
+      await row(hash: 'undated', createdAt: 0);
+
+      final keepable = await candidates.keepable(
+        videos: true,
+        photos: false,
+        deviceId: _me,
+      );
+
+      expect(keepable.toList(), ['new', 'mid', 'old', 'undated']);
+    });
+  });
 }

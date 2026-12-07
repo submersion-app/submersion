@@ -156,6 +156,32 @@ class OfflineCopiesSettingsNotifier extends Notifier<OfflineCopiesSettings?> {
   }
 }
 
+/// The storage limit on kept copies, in bytes, or null for none (issue
+/// #5443, the diver's follow-up): the newest items that fit stay offline.
+final offlineCopiesLimitProvider =
+    AsyncNotifierProvider<OfflineCopiesLimitNotifier, int?>(
+      OfflineCopiesLimitNotifier.new,
+    );
+
+class OfflineCopiesLimitNotifier extends AsyncNotifier<int?> {
+  @override
+  Future<int?> build() => ref.read(offlineCopiesPoliciesProvider).limitBytes();
+
+  /// Saves [bytes] (null for no limit), then asks the keeper to look again:
+  /// a lower limit removes the oldest copies, a higher one fetches more.
+  Future<void> set(int? bytes) async {
+    await ref.read(offlineCopiesPoliciesProvider).setLimitBytes(bytes);
+    if (!ref.mounted) return;
+    state = AsyncData(bytes);
+    try {
+      final keeper = await ref.read(offlineCopiesKeeperProvider.future);
+      if (keeper != null) unawaited(keeper.reconcile());
+    } on Object {
+      // No keeper: nothing to reconcile.
+    }
+  }
+}
+
 /// What makes the keeper look again: the library's change signal and the
 /// network's changes.
 typedef OfflineCopiesTriggerSources = ({

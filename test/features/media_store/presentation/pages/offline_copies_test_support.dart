@@ -55,8 +55,34 @@ class FakeOfflineKeeper implements OfflineCopiesKeeper {
   @override
   Future<void> removeAll() async => calls.add('removeAll');
 
+  /// What [previewLimit] answers.
+  ({int count, int bytes}) preview = (count: 0, bytes: 0);
+
+  @override
+  Future<({int count, int bytes})> previewLimit(int limit) async {
+    calls.add('preview $limit');
+    return preview;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A storage limit that answers at once and records what the page sets.
+class FakeOfflineLimit extends OfflineCopiesLimitNotifier {
+  FakeOfflineLimit(this.initial);
+
+  final int? initial;
+  final calls = <int?>[];
+
+  @override
+  Future<int?> build() async => initial;
+
+  @override
+  Future<void> set(int? bytes) async {
+    calls.add(bytes);
+    state = AsyncData(bytes);
+  }
 }
 
 /// Records retries.
@@ -117,8 +143,12 @@ List<dynamic> offlineOverrides({
   FakeFailures? failures,
   Map<String, MediaItem> items = const {},
   String? store = 'Google Drive',
+  FakeOfflineLimit? limit,
 }) => [
   offlineCopiesSettingsProvider.overrideWith(() => settings),
+  offlineCopiesLimitProvider.overrideWith(
+    () => limit ?? FakeOfflineLimit(null),
+  ),
   offlineCopiesSummaryProvider.overrideWith(
     (ref) => Stream.value(summary ?? summaryOf()),
   ),

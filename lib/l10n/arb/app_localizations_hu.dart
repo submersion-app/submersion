@@ -70726,6 +70726,44 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_offline_waitsForWifi => 'Ki: a letöltések Wi-Fire várnak';
 
   @override
+  String get settings_offline_limit => 'Tárhelykorlát';
+
+  @override
+  String get settings_offline_limitNone => 'Nincs korlát';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Megtartja a legújabb fotókat és videókat, amelyek beleférnek. A régebbiek a(z) $store szolgáltatásból játszódnak le.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Korlát GB-ban';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Adj meg egy egész számot 1 és $maxString között';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle =>
+      'Csökkented a tárhelykorlátot?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Tárhelykorlát elérve: másolatok $date óta. A régebbiek a(z) $store szolgáltatásból játszódnak le.';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return 'Tárhelykorlát elérve: a legújabb elem nagyobb a korlátnál. Az elemek a(z) $store szolgáltatásból játszódnak le.';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => 'Várakozás Wi-Fire';
 
   @override

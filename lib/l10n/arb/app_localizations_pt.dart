@@ -71134,6 +71134,44 @@ class AppLocalizationsPt extends AppLocalizations {
       'Desativado: as transferências aguardam o Wi-Fi';
 
   @override
+  String get settings_offline_limit => 'Limite de armazenamento';
+
+  @override
+  String get settings_offline_limitNone => 'Sem limite';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Guarda as fotos e os vídeos mais recentes que couberem. Os mais antigos são reproduzidos a partir de $store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Limite em GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Insira um número inteiro de 1 a $maxString';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle =>
+      'Reduzir o limite de armazenamento?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Limite de armazenamento atingido: cópias desde $date. Os mais antigos são reproduzidos a partir de $store.';
+  }
+
+  @override
+  String settings_offline_limitReachedNone(String store) {
+    return 'Limite de armazenamento atingido: o item mais recente é maior que o limite. Os itens são reproduzidos a partir de $store.';
+  }
+
+  @override
   String get settings_offline_holdWaitingForWifi => 'Aguardando Wi-Fi';
 
   @override

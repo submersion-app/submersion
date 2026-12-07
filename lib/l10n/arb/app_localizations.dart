@@ -110684,6 +110684,54 @@ abstract class AppLocalizations {
   /// **'Off: downloads wait for Wi-Fi'**
   String get settings_offline_waitsForWifi;
 
+  /// Offline page row for the storage limit on kept copies
+  ///
+  /// In en, this message translates to:
+  /// **'Storage limit'**
+  String get settings_offline_limit;
+
+  /// Storage limit row subtitle, and dialog button, for no limit
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get settings_offline_limitNone;
+
+  /// Storage limit dialog text
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the newest photos and videos that fit. Older ones play from {store}.'**
+  String settings_offline_limitBody(String store);
+
+  /// Label of the storage limit field, in gigabytes; use the language's own GB symbol
+  ///
+  /// In en, this message translates to:
+  /// **'Limit in GB'**
+  String get settings_offline_limitField;
+
+  /// Error under the storage limit field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to {max}'**
+  String settings_offline_limitInvalid(int max);
+
+  /// Confirmation title when a lower storage limit removes kept copies
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the storage limit?'**
+  String get settings_offline_limitLowerTitle;
+
+  /// Offline page status when the storage limit stops the newest-first keeping; date is the oldest kept item's date
+  ///
+  /// In en, this message translates to:
+  /// **'Storage limit reached: copies back to {date}. Older ones play from {store}.'**
+  String settings_offline_limitReached(String date, String store);
+
+  /// Offline page status when even the newest item is larger than the storage limit
+  ///
+  /// In en, this message translates to:
+  /// **'Storage limit reached: the newest item is larger than the limit. Items play from {store}.'**
+  String settings_offline_limitReachedNone(String store);
+
   /// Offline page status: on cellular data with the cellular switch off
   ///
   /// In en, this message translates to:

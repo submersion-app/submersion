@@ -92,6 +92,12 @@ class SwitchPolicies extends OfflineCopiesPolicies {
   bool videos;
   bool photos;
 
+  /// The storage limit in bytes, or null for none.
+  int? limit;
+
+  @override
+  Future<int?> limitBytes() async => limit;
+
   @override
   Future<bool> keepVideos() async => videos;
 
@@ -172,10 +178,14 @@ class KeeperFixture {
 
   /// A video (or [type]) from another device, uploaded to the store as an
   /// original, or as a rendition only when [rendition] is set.
+  /// [sized] records the object's size on the row, as an upload does.
   Future<KeeperTestItem> video({
     bool thumb = false,
     String type = 'video',
     bool rendition = false,
+    int? takenAt,
+    bool sized = true,
+    int? size,
   }) async {
     final n = _serial++;
     final item = KeeperTestItem(utf8.encode('$type $n with some bytes'));
@@ -201,7 +211,13 @@ class KeeperFixture {
             remoteThumbUploadedAt: Value(thumb ? 1000 : null),
             originDeviceId: const Value('peer'),
             originalFilename: Value('clip$n.$ext'),
-            takenAt: Value(n),
+            contentSizeBytes: Value(
+              !rendition && sized ? size ?? item.bytes.length : null,
+            ),
+            compressedSizeBytes: Value(
+              rendition && sized ? size ?? item.bytes.length : null,
+            ),
+            takenAt: Value(takenAt ?? n),
             createdAt: 0,
             updatedAt: 0,
           ),
