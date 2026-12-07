@@ -46088,6 +46088,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_visibilityBand_poor => '较差';
 
   @override
+  String get enum_swellBand_none => '无';
+
+  @override
+  String get enum_swellBand_small => '小';
+
+  @override
+  String get enum_swellBand_medium => '中';
+
+  @override
+  String get enum_swellBand_high => '大';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -60061,6 +60073,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_dives_visibility => '能见度';
+
+  @override
+  String get query_dives_swell => '涌浪高度';
 
   @override
   String get query_dives_waterTemp => '水温';

@@ -101,6 +101,12 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
     'visibility',
     DiveColumnFilterKind.number,
   ),
+  // A band pick matches by its whole range (issue #5197).
+  DiveField.swellHeight: DiveColumnFilter(
+    'swell',
+    DiveColumnFilterKind.number,
+    decimals: 1,
+  ),
   // Header only: list loads used to leave the weight rows out, so the cell
   // could miss what the `weight` field reads. They now load them and the cell
   // and field read one total (#4442); cell rules were not enabled with that.
@@ -173,7 +179,6 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
 /// Columns with no registry field: their header menu offers only Hide.
 const Set<DiveField> kUnfilterableDiveColumns = {
   DiveField.currentDirection,
-  DiveField.swellHeight,
   DiveField.altitude,
   DiveField.surfacePressure,
   DiveField.windSpeed,

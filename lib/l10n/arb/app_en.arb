@@ -30342,6 +30342,22 @@
   "enum_visibilityBand_good": "Good",
   "enum_visibilityBand_moderate": "Moderate",
   "enum_visibilityBand_poor": "Poor",
+  "enum_swellBand_none": "None",
+  "@enum_swellBand_none": {
+    "description": "Swell band: flat calm, under 0.1 m (issue #5197)"
+  },
+  "enum_swellBand_small": "Small",
+  "@enum_swellBand_small": {
+    "description": "Swell band: 0.1 to 0.5 m"
+  },
+  "enum_swellBand_medium": "Medium",
+  "@enum_swellBand_medium": {
+    "description": "Swell band: 0.5 to 1.25 m"
+  },
+  "enum_swellBand_high": "High",
+  "@enum_swellBand_high": {
+    "description": "Swell band: 1.25 m and up"
+  },
   "visibility_range_between": "{min}-{max} {unit}",
   "@visibility_range_between": {
     "placeholders": {
@@ -38277,6 +38293,8 @@
   "@query_dives_types": {"description": "Field label in the query builder"},
   "query_dives_visibility": "Visibility",
   "@query_dives_visibility": {"description": "Field label in the query builder"},
+  "query_dives_swell": "Swell height",
+  "@query_dives_swell": {"description": "Field label in the query builder"},
   "query_dives_waterTemp": "Water temperature",
   "@query_dives_waterTemp": {"description": "Field label in the query builder"},
   "query_dives_waterType": "Water type",

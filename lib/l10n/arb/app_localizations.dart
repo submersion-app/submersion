@@ -76067,6 +76067,30 @@ abstract class AppLocalizations {
   /// **'Poor'**
   String get enum_visibilityBand_poor;
 
+  /// Swell band: flat calm, under 0.1 m (issue #5197)
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get enum_swellBand_none;
+
+  /// Swell band: 0.1 to 0.5 m
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get enum_swellBand_small;
+
+  /// Swell band: 0.5 to 1.25 m
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get enum_swellBand_medium;
+
+  /// Swell band: 1.25 m and up
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get enum_swellBand_high;
+
   /// No description provided for @visibility_range_between.
   ///
   /// In en, this message translates to:
@@ -99858,6 +99882,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visibility'**
   String get query_dives_visibility;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Swell height'**
+  String get query_dives_swell;
 
   /// Field label in the query builder
   ///

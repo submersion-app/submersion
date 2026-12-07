@@ -588,5 +588,11 @@ extension RungsFromV340 on AppDatabase {
     // 424: main holds 423.
     if (from < 424) await _assertVisibilityScaleWaterTypeColumns();
     if (from < 424) await reportProgress();
+
+    // v425 (issue #5197): dives.swell_min_meters / swell_max_meters, a swell
+    // band picked instead of a height. Nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 425: main holds 424.
+    if (from < 425) await _assertSwellRangeColumns();
+    if (from < 425) await reportProgress();
   }
 }

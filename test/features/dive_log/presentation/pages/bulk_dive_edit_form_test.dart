@@ -1210,6 +1210,14 @@ void main() {
           find.descendant(of: gate, matching: find.byType(Checkbox)),
         );
         await tester.pumpAndSettle();
+        // Swell opens on its band chips; the number is under Precise
+        // (issue #5197).
+        if (field.$1 == 'Swell Height') {
+          await tester.tap(
+            find.descendant(of: gate, matching: find.text('Precise')),
+          );
+          await tester.pumpAndSettle();
+        }
         await tester.enterText(
           find.descendant(of: gate, matching: find.byType(TextField)),
           field.$2,
@@ -1269,6 +1277,12 @@ void main() {
           find.descendant(of: gate, matching: find.byType(Checkbox)),
         );
         await tester.pumpAndSettle();
+        if (field.$1 == 'Swell Height') {
+          await tester.tap(
+            find.descendant(of: gate, matching: find.text('Precise')),
+          );
+          await tester.pumpAndSettle();
+        }
         final input = find.descendant(
           of: gate,
           matching: find.byType(TextField),

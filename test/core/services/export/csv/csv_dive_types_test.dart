@@ -98,10 +98,14 @@ void main() {
       ]);
     });
 
-    test('appends the visibility range columns last (issue #3226)', () {
-      expect(DiveCsvColumns.fixed.sublist(DiveCsvColumns.fixed.length - 2), [
+    test('appends the visibility range, then the swell columns, last '
+        '(issues #3226, #5197)', () {
+      expect(DiveCsvColumns.fixed.sublist(DiveCsvColumns.fixed.length - 5), [
         DiveCsvColumns.visibilityMin,
         DiveCsvColumns.visibilityMax,
+        DiveCsvColumns.swellHeight,
+        DiveCsvColumns.swellMin,
+        DiveCsvColumns.swellMax,
       ]);
     });
   });

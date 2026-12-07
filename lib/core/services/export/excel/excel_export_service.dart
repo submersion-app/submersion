@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/services/export/excel/excel_dive_range_cells.dart';
 import 'package:submersion/core/services/export/excel/maintenance_excel_export_service.dart';
 import 'package:submersion/core/services/export/excel/observations_excel_export_service.dart';
 import 'package:submersion/core/services/export/excel/pre_dive_excel_export_service.dart';
@@ -274,6 +275,7 @@ class ExcelExportService {
       'Boat Name',
       'Boat Captain',
       'Surface Conditions',
+      ...swellHeaders(depthUnit),
     ];
 
     for (var col = 0; col < headers.length; col++) {
@@ -303,14 +305,7 @@ class ExcelExportService {
         convertTemperature(dive.airTemp, temperatureUnit),
         dive.visibilityMeters?.toStringAsFixed(1) ?? '',
         dive.visibility?.displayName ?? '',
-        // Empty beside a measurement, which every reader prefers.
-        if (dive.visibilityMeters == null) ...[
-          dive.visibilityMinMeters?.toStringAsFixed(1) ?? '',
-          dive.visibilityMaxMeters?.toStringAsFixed(1) ?? '',
-        ] else ...[
-          '',
-          '',
-        ],
+        ...visibilityRangeCells(dive),
         dive.diveTypeNamesFrom(diveTypesById).join('; '),
         dive.diveMode.displayName,
         dive.resolvedBuddyNames,
@@ -332,6 +327,7 @@ class ExcelExportService {
         dive.boatName ?? '',
         dive.boatCaptain ?? '',
         dive.surfaceConditions ?? '',
+        ...swellCells(dive, depthUnit),
       ];
 
       for (var col = 0; col < rowData.length; col++) {

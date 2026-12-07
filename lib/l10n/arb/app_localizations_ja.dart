@@ -46895,6 +46895,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_visibilityBand_poor => '悪い';
 
   @override
+  String get enum_swellBand_none => 'なし';
+
+  @override
+  String get enum_swellBand_small => '小';
+
+  @override
+  String get enum_swellBand_medium => '中';
+
+  @override
+  String get enum_swellBand_high => '大';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -61376,6 +61388,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_dives_visibility => '透明度';
+
+  @override
+  String get query_dives_swell => 'うねりの高さ';
 
   @override
   String get query_dives_waterTemp => '水温';

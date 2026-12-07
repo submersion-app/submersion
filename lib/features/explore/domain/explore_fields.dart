@@ -144,6 +144,8 @@ const List<ExploreField> kExploreFields = [
     ExploreValueKind.number,
     bounds: (min: 0, max: 200),
   ),
+  // A height or a band's range (#5197); the registry's sanity bounds it.
+  ExploreField('swell', ['swell'], ExploreValueKind.number),
   ExploreField(
     'rating',
     ['rating'],

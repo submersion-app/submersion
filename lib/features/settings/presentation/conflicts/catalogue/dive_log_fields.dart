@@ -669,6 +669,15 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => DiveField.swellHeight.localizedDisplayName(l),
     FieldKind.depth,
   ),
+  // The two ends of a swell band pick (v425, issue #5197).
+  'swellMaxMeters': ConflictField(
+    (l) => DiveField.swellHeight.localizedDisplayName(l),
+    FieldKind.swellEdge,
+  ),
+  'swellMinMeters': ConflictField(
+    (l) => DiveField.swellHeight.localizedDisplayName(l),
+    FieldKind.swellEdge,
+  ),
   'tankMaterial': ConflictField(
     (l) => l.settings_conflict_field_tankMaterial,
     FieldKind.enumValue,

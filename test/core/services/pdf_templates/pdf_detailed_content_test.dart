@@ -302,6 +302,14 @@ void main() {
       expect(text, contains('Swell'));
     });
 
+    test('renders a swell band pick as its range (#5197)', () async {
+      final banded = dive.copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25);
+
+      final text = pdfVisibleText(await render(banded));
+      expect(text, contains('Swell'));
+      expect(text, contains('0.5-1.25 m'));
+    });
+
     test('renders custom fields, which the legacy layout carried', () async {
       final tagged = dive.copyWith(
         customFields: const [

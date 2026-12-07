@@ -384,6 +384,10 @@ class DiveMergeBuilder {
         sorted.where((d) => d.visibilityMeters != null).firstOrNull ??
         sorted.where((d) => d.visibilityRange != null).firstOrNull ??
         sorted.where((d) => d.visibility != null).firstOrNull;
+    // Swell likewise (issue #5197): a height, else a range, from one source.
+    final swellSource =
+        sorted.where((d) => d.swellHeight != null).firstOrNull ??
+        sorted.where((d) => d.swellRange != null).firstOrNull;
     final costSource = sorted.where((d) => d.cost != null).firstOrNull;
     final mergedDive = Dive(
       id: mergedId,
@@ -437,7 +441,9 @@ class DiveMergeBuilder {
       airTemp: _firstNonNull(sorted, (d) => d.airTemp),
       currentDirection: _firstNonNull(sorted, (d) => d.currentDirection),
       currentStrength: _firstNonNull(sorted, (d) => d.currentStrength),
-      swellHeight: _firstNonNull(sorted, (d) => d.swellHeight),
+      swellHeight: swellSource?.swellHeight,
+      swellMinMeters: swellSource?.swellMinMeters,
+      swellMaxMeters: swellSource?.swellMaxMeters,
       entryMethod: _firstNonNull(sorted, (d) => d.entryMethod),
       exitMethod: _firstNonNull(sorted, (d) => d.exitMethod),
       waterType: _firstNonNull(sorted, (d) => d.waterType),

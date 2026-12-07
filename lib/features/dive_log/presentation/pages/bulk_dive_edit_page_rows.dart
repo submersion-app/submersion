@@ -258,6 +258,68 @@ extension _BulkDiveEditRows on _BulkDiveEditPageState {
     );
   }
 
+  /// The bulk swell (issue #5197): the active mode's value, a typed height
+  /// or a picked band's range.
+  StoredSwell _bulkSwell(UnitFormatter units) => switch (_swellMode) {
+    SwellInputMode.precise => StoredSwell(
+      meters: _savedNumber(_swellHeightController).map(units.depthToMeters),
+    ),
+    SwellInputMode.range => StoredSwell(range: _swellBand?.range),
+  };
+
+  /// As [_rememberVisibilityMode], for swell.
+  void _rememberSwellMode(StoredSwell saved) {
+    final mode = saved.modeToRemember;
+    if (mode == null) return;
+    unawaited(
+      ref
+          .read(swellInputModeProvider.notifier)
+          .remember(mode)
+          .catchError(
+            (Object e) => _BulkDiveEditPageState._log.warning(
+              'Could not remember the swell mode: $e',
+            ),
+          ),
+    );
+  }
+
+  /// The Range | Precise swell input (issue #5197).
+  Widget _swellInput(
+    UnitFormatter units, {
+    String? Function(String?)? validator,
+  }) {
+    final bulk = _bulkSwell(units);
+    return SwellInput(
+      mode: _swellMode,
+      onModeChanged: (m) {
+        _update(() => _swellMode = m);
+        _markDirty();
+      },
+      controller: _swellHeightController,
+      depthSymbol: units.depthSymbol,
+      inputValidator: validator ?? numberValidator(context),
+      onPreciseChanged: (_) => _update(() {}),
+      band: _swellBand,
+      onBandChanged: (b) {
+        _update(() => _swellBand = b);
+        _markDirty();
+      },
+      caption: switch (bulk) {
+        StoredSwell(:final meters?) => swellBandName(
+          swellBandForShown(meters, units.settings.depthUnit),
+          context.l10n,
+        ),
+        StoredSwell(:final range?) => formatSwellRange(
+          range,
+          context.l10n,
+          units,
+        ),
+        _ => null,
+      },
+      alwaysEditing: true,
+    );
+  }
+
   Widget _weightChild(UnitFormatter units) {
     // The selected dives' gear differs from dive to dive, so the total is
     // the weight rows alone.

@@ -10,6 +10,7 @@ import 'package:submersion/core/services/export/uddf/uddf_buddy_roles.dart';
 import 'package:submersion/core/services/export/uddf/uddf_cns_unit.dart';
 import 'package:submersion/core/services/export/uddf/uddf_avelo_samples.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
+import 'package:submersion/core/services/export/uddf/uddf_swell_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
@@ -688,6 +689,18 @@ class UddfFullImportService {
           for (final dive in dives) {
             final range = byDive[dive['sourceUuid']];
             if (range != null) UddfVisibilityRange.apply(dive, range);
+          }
+        }
+
+        // Each dive's swell band pick (issue #5197), matched the same way.
+        final swellRangeSection = submersionElement
+            .findElements(UddfSwellRange.sectionName)
+            .firstOrNull;
+        if (swellRangeSection != null) {
+          final byDive = UddfSwellRange.parse(swellRangeSection);
+          for (final dive in dives) {
+            final range = byDive[dive['sourceUuid']];
+            if (range != null) UddfSwellRange.apply(dive, range);
           }
         }
 

@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/altitude_calculator.dart';
 import 'package:submersion/features/insights/domain/conditions/condition_bands.dart';
 import 'package:submersion/features/insights/domain/conditions/conditions_row.dart';
+import 'package:submersion/features/insights/domain/conditions/swell_insight_band.dart';
 import 'package:submersion/features/insights/domain/trend_aggregation.dart';
 
 /// Dives per value of a categorical condition, in the enum's natural order
@@ -170,13 +171,7 @@ class ConditionsStats {
         CurrentDirection.values,
         (r) => r.currentDirection,
       ),
-      swellHeight: band(
-        (r) => r.swellHeight == null
-            ? null
-            : DepthUnit.meters.convert(r.swellHeight!, units.depth),
-        swellHeightBandEdges(units.depth),
-        1,
-      ),
+      swellHeight: swellInsightStat(rows, units.depth),
       altitude: category(
         AltitudeGroup.values,
         (r) =>
@@ -199,7 +194,9 @@ class ConditionsStats {
   final BandStat surfacePressure;
   final CategoryStat<CurrentStrength> currentStrength;
   final CategoryStat<CurrentDirection> currentDirection;
-  final BandStat swellHeight;
+
+  /// Dives per swell band (issue #5197).
+  final CategoryStat<SwellInsightBand> swellHeight;
   final CategoryStat<AltitudeGroup> altitude;
   final CategoryStat<EntryMethod> exitMethod;
 }

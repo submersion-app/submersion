@@ -47826,6 +47826,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_visibilityBand_poor => 'ירודה';
 
   @override
+  String get enum_swellBand_none => 'אין';
+
+  @override
+  String get enum_swellBand_small => 'קטן';
+
+  @override
+  String get enum_swellBand_medium => 'בינוני';
+
+  @override
+  String get enum_swellBand_high => 'גבוה';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -62698,6 +62710,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_dives_visibility => 'ראות';
+
+  @override
+  String get query_dives_swell => 'גובה גלים';
 
   @override
   String get query_dives_waterTemp => 'טמפרטורת המים';

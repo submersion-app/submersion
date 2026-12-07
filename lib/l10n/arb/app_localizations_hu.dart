@@ -48715,6 +48715,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_visibilityBand_poor => 'Gyenge';
 
   @override
+  String get enum_swellBand_none => 'Nincs';
+
+  @override
+  String get enum_swellBand_small => 'Kicsi';
+
+  @override
+  String get enum_swellBand_medium => 'Közepes';
+
+  @override
+  String get enum_swellBand_high => 'Nagy';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -63680,6 +63692,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_dives_visibility => 'Látótávolság';
+
+  @override
+  String get query_dives_swell => 'Hullámmagasság';
 
   @override
   String get query_dives_waterTemp => 'Vízhőmérséklet';

@@ -25,6 +25,7 @@ extension InsightsRepositoryConditions on InsightsRepository {
           id, dive_date_time, air_temp, cloud_cover, precipitation,
           wind_speed, wind_direction, humidity, surface_pressure,
           current_strength, current_direction, swell_height,
+          swell_min_meters, swell_max_meters,
           ${diveEffectiveAltitudeSql('dives')} AS altitude, exit_method
         FROM dives
         WHERE 1 = 1 $diverFilter ${df.clause}
@@ -61,6 +62,8 @@ extension InsightsRepositoryConditions on InsightsRepository {
               row.read<String?>('current_direction'),
             ),
             swellHeight: row.read<double?>('swell_height'),
+            swellMinMeters: row.read<double?>('swell_min_meters'),
+            swellMaxMeters: row.read<double?>('swell_max_meters'),
             altitude: row.read<double?>('altitude'),
             exitMethod: parseStoredEnum(
               EntryMethod.values,
