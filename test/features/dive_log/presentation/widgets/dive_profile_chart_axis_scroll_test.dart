@@ -25,38 +25,46 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A 50-minute dive, 5 s samples, down to 30 m.
-List<DiveProfilePoint> _profile() => List.generate(600, (i) {
-  final phase = i / 600.0;
-  return DiveProfilePoint(
-    timestamp: i * 5,
-    depth: 30 * (phase < 0.5 ? phase * 2 : (1 - phase) * 2),
-  );
-});
+/// A 50-minute dive, 5 s samples, down to 30 m. With [temperature] the
+/// chart shows its right-hand temperature axis (the default right metric).
+List<DiveProfilePoint> _profile({bool temperature = false}) =>
+    List.generate(600, (i) {
+      final phase = i / 600.0;
+      return DiveProfilePoint(
+        timestamp: i * 5,
+        depth: 30 * (phase < 0.5 ? phase * 2 : (1 - phase) * 2),
+        temperature: temperature ? 24 - 4 * phase : null,
+      );
+    });
 
 /// The chart at the top of a scrolling page, as on dive details.
-Widget _page(ScrollController page) => ProviderScope(
-  overrides: [settingsProvider.overrideWith((ref) => _TestSettingsNotifier())],
-  child: MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: SingleChildScrollView(
-        controller: page,
-        child: Column(
-          children: [
-            SizedBox(
-              width: 800,
-              height: 500,
-              child: DiveProfileChart(profile: _profile()),
+Widget _page(ScrollController page, {bool temperature = false}) =>
+    ProviderScope(
+      overrides: [
+        settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            controller: page,
+            child: Column(
+              children: [
+                SizedBox(
+                  width: 800,
+                  height: 500,
+                  child: DiveProfileChart(
+                    profile: _profile(temperature: temperature),
+                  ),
+                ),
+                const SizedBox(height: 2000),
+              ],
             ),
-            const SizedBox(height: 2000),
-          ],
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 LineChartData _data(WidgetTester tester) =>
     tester.widget<LineChart>(find.byType(LineChart).first).data;
@@ -73,10 +81,24 @@ Offset _leftAxis(WidgetTester tester) {
   return Offset(r.left + 12, r.center.dy);
 }
 
+/// Over the right-hand metric axis labels, right of the plot.
+Offset _rightAxis(WidgetTester tester) {
+  final r = _chartRect(tester);
+  return Offset(r.right - 12, r.center.dy);
+}
+
 /// Over the time axis labels, below the plot.
 Offset _bottomAxis(WidgetTester tester) {
   final r = _chartRect(tester);
   return Offset(r.center.dx, r.bottom - 8);
+}
+
+/// A wheel scroll down, which scrolls the page when the chart leaves it.
+Future<void> _wheelDown(WidgetTester tester, Offset at) async {
+  await tester.sendEventToBinding(
+    PointerScrollEvent(position: at, scrollDelta: const Offset(0, 100)),
+  );
+  await tester.pump();
 }
 
 Future<void> _wheelIn(WidgetTester tester, Offset at, {int clicks = 4}) async {
@@ -121,9 +143,12 @@ void main() {
   setUp(() => page = ScrollController());
   tearDown(() => page.dispose());
 
-  Future<double> pumpChart(WidgetTester tester) async {
+  Future<double> pumpChart(
+    WidgetTester tester, {
+    bool temperature = false,
+  }) async {
     _ignoreOverflowErrors();
-    await tester.pumpWidget(_page(page));
+    await tester.pumpWidget(_page(page, temperature: temperature));
     await tester.pumpAndSettle();
     return _timeSpan(tester);
   }
@@ -137,20 +162,60 @@ void main() {
       expect(_timeSpan(tester), lessThan(fullSpan));
     });
 
-    testWidgets('does not zoom over the depth axis', (tester) async {
+    testWidgets('does not zoom over the depth axis, and scrolls the page', (
+      tester,
+    ) async {
       final fullSpan = await pumpChart(tester);
 
       await _wheelIn(tester, _leftAxis(tester));
+      expect(_timeSpan(tester), fullSpan);
+
+      await _wheelDown(tester, _leftAxis(tester));
+      expect(page.offset, greaterThan(0));
+    });
+
+    testWidgets('does not zoom over the time axis, and scrolls the page', (
+      tester,
+    ) async {
+      final fullSpan = await pumpChart(tester);
+
+      await _wheelIn(tester, _bottomAxis(tester));
+      expect(_timeSpan(tester), fullSpan);
+
+      await _wheelDown(tester, _bottomAxis(tester));
+      expect(page.offset, greaterThan(0));
+    });
+  });
+
+  group('right-hand metric axis', () {
+    testWidgets('the wheel does not zoom over it', (tester) async {
+      final fullSpan = await pumpChart(tester, temperature: true);
+
+      await _wheelIn(tester, _rightAxis(tester));
 
       expect(_timeSpan(tester), fullSpan);
     });
 
-    testWidgets('does not zoom over the time axis', (tester) async {
-      final fullSpan = await pumpChart(tester);
+    testWidgets('a trackpad scroll over it scrolls the page, not the zoom', (
+      tester,
+    ) async {
+      final fullSpan = await pumpChart(tester, temperature: true);
 
-      await _wheelIn(tester, _bottomAxis(tester));
-
+      await _trackpadScroll(tester, _rightAxis(tester), down: true);
       expect(_timeSpan(tester), fullSpan);
+
+      await _trackpadScroll(tester, _rightAxis(tester), down: false);
+      expect(page.offset, greaterThan(0));
+    });
+
+    testWidgets('the plot still zooms with the right axis shown', (
+      tester,
+    ) async {
+      final fullSpan = await pumpChart(tester, temperature: true);
+
+      await _wheelIn(tester, _chartRect(tester).center);
+
+      expect(_timeSpan(tester), lessThan(fullSpan));
     });
   });
 

@@ -189,8 +189,14 @@ void main() {
   });
 
   group('claimsGestureAt', () {
-    // The zoomable area sits at the top of a scrolling page, so a gesture the
-    // recognizer leaves alone scrolls the page instead.
+    const double top = 120;
+    const double left = 30;
+    // (200, 150) in the detector.
+    const inDetector = Offset(200 + left, 150 + top);
+
+    // The zoomable area sits in a scrolling page, so a gesture the recognizer
+    // leaves alone scrolls the page instead. It is inset from the window
+    // origin so a window position and a detector-local one differ.
     Future<({List<double> zooms, ScrollController page})> pumpInPage(
       WidgetTester tester, {
       required bool Function(Offset localPosition) claimsGestureAt,
@@ -204,18 +210,22 @@ void main() {
           child: ListView(
             controller: page,
             children: [
-              RawGestureDetector(
-                behavior: HitTestBehavior.opaque,
-                gestures: {
-                  TrackpadZoomGestureRecognizer:
-                      GestureRecognizerFactoryWithHandlers<
-                        TrackpadZoomGestureRecognizer
-                      >(TrackpadZoomGestureRecognizer.new, (r) {
-                        r.onZoom = (_, delta) => zooms.add(delta);
-                        r.claimsGestureAt = claimsGestureAt;
-                      }),
-                },
-                child: const SizedBox(width: 400, height: 300),
+              const SizedBox(height: top),
+              Padding(
+                padding: const EdgeInsets.only(left: left),
+                child: RawGestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  gestures: {
+                    TrackpadZoomGestureRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          TrackpadZoomGestureRecognizer
+                        >(TrackpadZoomGestureRecognizer.new, (r) {
+                          r.onZoom = (_, delta) => zooms.add(delta);
+                          r.claimsGestureAt = claimsGestureAt;
+                        }),
+                  },
+                  child: const SizedBox(width: 400, height: 300),
+                ),
               ),
               const SizedBox(height: 2000),
             ],
@@ -245,7 +255,7 @@ void main() {
         tester,
         claimsGestureAt: (_) => true,
       );
-      await scrollAt(tester, const Offset(200, 150));
+      await scrollAt(tester, inDetector);
 
       expect(zooms.where((z) => z != 0), isNotEmpty);
       expect(page.offset, 0);
@@ -261,7 +271,7 @@ void main() {
           return false;
         },
       );
-      await scrollAt(tester, const Offset(200, 150));
+      await scrollAt(tester, inDetector);
 
       // Asked once, with the start position local to the detector.
       expect(starts, [const Offset(200, 150)]);
