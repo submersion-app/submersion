@@ -102,6 +102,70 @@ void main() {
     expect(p.extension(path), '.mp4');
   });
 
+  group('a linked file on a share that dropped (issue #5492)', () {
+    /// An item whose original is in the store, and a local copy that exists
+    /// on this device but sits on a volume the probe reports as gone.
+    Future<(MediaItem, List<int>, String)> linkedOnShare() async {
+      final bytes = List<int>.generate(4096, (i) => (i * 7) % 251);
+      final local = File(p.join(root.path, 'share.mp4'))
+        ..writeAsBytesSync(bytes);
+      final digest = await sha256OfFile(local);
+      store.objects[StoreKeys.objectKey(digest.hash, extension: 'mp4')] = bytes;
+      return (
+        videoItem(hash: digest.hash, localPath: local.path),
+        bytes,
+        local.path,
+      );
+    }
+
+    ProviderContainer containerWith(List overrides) {
+      final runtime = container.read(mediaStoreRuntimeProvider.future);
+      final c = ProviderContainer(
+        overrides: [
+          mediaStoreRuntimeProvider.overrideWith((ref) => runtime),
+          ...overrides,
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('an offline volume plays the store copy', () async {
+      final (item, bytes, local) = await linkedOnShare();
+      final c = containerWith([
+        linkedVolumeOnlineProvider.overrideWithValue((_) async => false),
+      ]);
+      final path = await c.read(resolvedFilePathProvider(item).future);
+      expect(path, isNot(local));
+      expect(await File(path!).readAsBytes(), bytes);
+    });
+
+    test('a volume that never answers plays the store copy', () async {
+      final (item, bytes, local) = await linkedOnShare();
+      final c = containerWith([
+        linkedVolumeOnlineProvider.overrideWithValue(
+          (_) => Completer<bool>().future,
+        ),
+        linkedFileStatTimeoutProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
+      ]);
+      final path = await c.read(resolvedFilePathProvider(item).future);
+      expect(path, isNot(local));
+      expect(await File(path!).readAsBytes(), bytes);
+    });
+
+    test('a volume probe that throws is taken as online', () async {
+      final (item, _, local) = await linkedOnShare();
+      final c = containerWith([
+        linkedVolumeOnlineProvider.overrideWithValue(
+          (_) async => throw const FileSystemException('stale handle'),
+        ),
+      ]);
+      expect(await c.read(resolvedFilePathProvider(item).future), local);
+    });
+  });
+
   /// An item whose original is only in the store, plus that original's bytes.
   Future<(MediaItem, List<int>)> videoOnlyInStore() async {
     final bytes = List<int>.generate(4096, (i) => (i * 5) % 251);

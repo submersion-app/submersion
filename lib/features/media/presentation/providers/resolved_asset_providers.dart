@@ -1,17 +1,39 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/resolvers/local_file_resolver.dart'
+    show kVolumeProbeTtl;
 import 'package:submersion/features/media/data/repositories/local_asset_cache_repository.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
+import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_byte_retention.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+
+const _log = LoggerService('ResolvedAssets', category: LogCategory.media);
+
+/// Whether a linked file's volume (a network share, an external disk) is
+/// mounted now, asked before its file is touched (#1182). Memoized per
+/// mount root for [kVolumeProbeTtl], as `LocalFileResolver` does.
+final linkedVolumeOnlineProvider = Provider<Future<bool> Function(String)>(
+  (ref) => VolumeStatus().newExpiringProbe(ttl: kVolumeProbeTtl),
+);
+
+/// How long [resolvedFilePathProvider] waits on a linked file's volume and
+/// stat before it takes the file as out of reach (issue #5492): a share
+/// that dropped without unmounting can leave both waiting for good.
+final linkedFileStatTimeoutProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 30),
+);
 
 /// Provider for the local asset resolution cache (singleton).
 final localAssetCacheRepositoryProvider = Provider<LocalAssetCacheRepository>(
@@ -160,7 +182,7 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
 
   // Device-local file (localFile source rows).
   final localPath = item.localPath;
-  if (localPath != null && await File(localPath).exists()) {
+  if (localPath != null && await _linkedFileStands(ref, localPath)) {
     return localPath;
   }
 
@@ -184,4 +206,30 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
   final data = await runtime?.resolver.tryResolveRemote(item, thumbnail: false);
   if (data is FileData) return data.file.path;
   return null;
+}
+
+/// Whether the linked file at [path] is there to play: its volume is
+/// mounted and the file exists, asked within [linkedFileStatTimeoutProvider]'s
+/// time. Out of reach otherwise, so the row plays from the store instead of
+/// waiting on a share that dropped. A volume probe that throws is taken as
+/// online, leaving the answer to the file itself, as `LocalFileResolver`
+/// does.
+Future<bool> _linkedFileStands(Ref ref, String path) async {
+  final volumeOnline = ref.read(linkedVolumeOnlineProvider);
+  Future<bool> stands() async {
+    var online = true;
+    try {
+      online = await volumeOnline(path);
+    } on FileSystemException catch (e) {
+      _log.debug('Volume probe failed for $path; assuming online', error: e);
+    }
+    return online && await File(path).exists();
+  }
+
+  try {
+    return await stands().timeout(ref.read(linkedFileStatTimeoutProvider));
+  } on TimeoutException {
+    _log.warning('A linked file did not answer in time: $path');
+    return false;
+  }
 }
