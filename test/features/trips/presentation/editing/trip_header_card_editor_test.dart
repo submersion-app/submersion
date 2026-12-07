@@ -74,6 +74,15 @@ void main() {
     return RecordEditScope.maybeOf<Trip>(element)!.session!;
   }
 
+  testWidgets('the header editor offers the cover controls (issue #2023)', (
+    tester,
+  ) async {
+    await pumpTripPage(tester, trip: redSea);
+    await openHeader(tester);
+    expect(find.text(l.media_cover_choose), findsOneWidget);
+    expect(find.text(l.media_cover_remove), findsNothing);
+  });
+
   group('values', () {
     testWidgets('the header editor shows every header value', (tester) async {
       await pumpTripPage(
