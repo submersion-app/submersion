@@ -92,17 +92,22 @@ Future<OfflineCopiesSummary> loadOfflineCopiesSummary({
     }
   }
   final wanted = storeId == null
-      ? (videos: videosKept, photos: photosKept)
-      : await candidates.eligibleCounts(storeId: storeId, deviceId: deviceId);
-  // A copy no longer wanted stays until the keeper's next pass removes it;
-  // it never counts past what is wanted.
-  final shownVideos = videosKept < wanted.videos ? videosKept : wanted.videos;
-  final shownPhotos = photosKept < wanted.photos ? photosKept : wanted.photos;
+      ? null
+      : await candidates.eligibleHashes(storeId: storeId, deviceId: deviceId);
+  // Only a copy of a wanted item counts as kept: one the store does not want
+  // (a row another store stamped, or one awaiting the keeper's removal) must
+  // not stand in for an item still to download.
+  final shownVideos = wanted == null
+      ? videosKept
+      : keptHashes.where(wanted.videos.contains).length;
+  final shownPhotos = wanted == null
+      ? photosKept
+      : keptHashes.where(wanted.photos.contains).length;
   return OfflineCopiesSummary(
     videosKept: shownVideos,
-    videosWanted: wanted.videos,
+    videosWanted: wanted?.videos.length ?? videosKept,
     photosKept: shownPhotos,
-    photosWanted: wanted.photos,
+    photosWanted: wanted?.photos.length ?? photosKept,
     videoBytes: videoBytes,
     photoBytes: photoBytes,
     failures: failures,

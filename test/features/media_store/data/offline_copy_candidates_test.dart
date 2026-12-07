@@ -224,17 +224,20 @@ void main() {
     });
   });
 
-  test('eligibleCounts counts distinct wanted hashes per type', () async {
+  test('eligibleHashes lists distinct wanted hashes per type', () async {
     await row(hash: 'v1');
     await row(hash: 'v1');
     await row(hash: 'v2');
     await row(hash: 'p1', type: 'photo');
     await row(hash: 'v3', storeId: 'other');
 
-    expect(await candidates.eligibleCounts(storeId: _store, deviceId: _me), (
-      videos: 2,
-      photos: 1,
-    ));
+    final hashes = await candidates.eligibleHashes(
+      storeId: _store,
+      deviceId: _me,
+    );
+
+    expect(hashes.videos, {'v1', 'v2'});
+    expect(hashes.photos, {'p1'});
   });
 
   test('15,000 items cost one statement', () async {

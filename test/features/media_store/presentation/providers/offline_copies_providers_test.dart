@@ -648,6 +648,43 @@ void main() {
       expect(summary.videosKept, 1);
     });
 
+    test(
+      'a copy the store does not want never stands in for one still to come',
+      () async {
+        await row('v1', 'video');
+        await row('v2', 'video');
+        await keep('v1', '1');
+        await keep('elsewhere', '1');
+        await db
+            .into(db.media)
+            .insert(
+              MediaCompanion.insert(
+                id: 'other',
+                filePath: '/other',
+                fileType: const Value('video'),
+                contentHash: const Value('elsewhere'),
+                remoteUploadedAt: const Value(1),
+                remoteStoreId: const Value('another-store'),
+                originDeviceId: const Value('peer'),
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+
+        final summary = await loadOfflineCopiesSummary(
+          candidates: OfflineCopyCandidates(db: db),
+          kept: kept,
+          failures: const [],
+          storeId: 'store',
+          deviceId: 'me',
+        );
+
+        expect(summary.videosWanted, 2);
+        expect(summary.videosKept, 1);
+        expect(summary.videoCopies, 2);
+      },
+    );
+
     test('copies of another store count towards removing their type', () async {
       await db
           .into(db.media)

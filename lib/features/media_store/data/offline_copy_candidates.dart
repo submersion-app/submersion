@@ -260,20 +260,17 @@ class OfflineCopyCandidates {
     };
   }
 
-  /// How many distinct videos and photos are wanted with both switches on.
-  Future<({int videos, int photos})> eligibleCounts({
+  /// The distinct videos and photos wanted with both switches on, by hash:
+  /// the page counts how many of them are kept.
+  Future<({Set<String> videos, Set<String> photos})> eligibleHashes({
     required String storeId,
     required String deviceId,
   }) async {
-    final row = await _db
+    final rows = await _db
         .customSelect(
           '''
       WITH eligible AS (${_eligible('$_video OR $_photo')})
-      SELECT
-        COUNT(DISTINCT CASE WHEN file_type = 'video' THEN content_hash END)
-          AS videos,
-        COUNT(DISTINCT CASE WHEN file_type <> 'video' THEN content_hash END)
-          AS photos
+      SELECT DISTINCT content_hash AS hash, file_type = 'video' AS is_video
       FROM eligible''',
           variables: [
             Variable.withString(storeId),
@@ -281,8 +278,15 @@ class OfflineCopyCandidates {
           ],
           readsFrom: {_db.media},
         )
-        .getSingle();
-    return (videos: row.read<int>('videos'), photos: row.read<int>('photos'));
+        .get();
+    final videos = <String>{};
+    final photos = <String>{};
+    for (final row in rows) {
+      (row.read<int>('is_video') == 1 ? videos : photos).add(
+        row.read<String>('hash'),
+      );
+    }
+    return (videos: videos, photos: photos);
   }
 
   /// Emits when the eligible set may have changed: a cheap signature of the

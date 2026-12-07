@@ -297,4 +297,27 @@ void main() {
     final poster = await kept.entry(item.hash, thumb: true);
     expect(await poster!.file.readAsBytes(), [9, 9, 9]);
   });
+
+  test('the partial of an upgrade to the original stays for the next pass, '
+      'beside the rendition kept', () async {
+    final item = await f.video();
+    await kept.put(
+      item.hash,
+      await f.source([1, 2, 3]),
+      thumb: false,
+      extension: 'mp4',
+      sourceVersion: 500,
+    );
+    await (await kept.partialFile(
+      '${item.hash}.o',
+    )).writeAsBytes(item.bytes.sublist(0, 4));
+    f.store.beforePiece = (key, piece) => throw const MediaStoreException(
+      'connection reset',
+      kind: MediaStoreErrorKind.transient,
+    );
+
+    await f.keeper.reconcile();
+
+    expect(await kept.partialHashes(), {'${item.hash}.o'});
+  });
 }
