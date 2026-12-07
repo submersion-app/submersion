@@ -319,13 +319,13 @@ void main() {
       await dive('planned', visibility: 40, planned: true);
 
       final rows = await repository.getVisibilityDistribution(
-        scales: VisibilityScales.uniform(scale),
+        scales: const VisibilityScales.uniform(scale),
       );
 
       expect(rows, hasLength(3));
       for (final row in rows) {
         final ids = await repository.getVisibilityDiveIds(
-          scales: VisibilityScales.uniform(scale),
+          scales: const VisibilityScales.uniform(scale),
           bucket: row.label,
         );
         expect(ids, hasLength(row.count), reason: row.label);

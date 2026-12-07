@@ -98,7 +98,7 @@ void main() {
     await dive('out', excluded: true);
     await dive('plan', planned: true);
     final result = await repository.getFocusFactorRows(
-      visibilityScales: VisibilityScales.uniform(scale),
+      visibilityScales: const VisibilityScales.uniform(scale),
     );
     expect(result.map((r) => r.diveId), ['in']);
   });
@@ -108,7 +108,7 @@ void main() {
     await dive('bt', day: 2, runtime: null, bottomTime: 1800);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(scale),
+        visibilityScales: const VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -127,7 +127,7 @@ void main() {
     await dive('none', day: 4);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(scale),
+        visibilityScales: const VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -145,7 +145,7 @@ void main() {
     await dive('unknown', day: 3);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(scale),
+        visibilityScales: const VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -159,7 +159,7 @@ void main() {
     await dive('none', day: 2);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(scale),
+        visibilityScales: const VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -172,7 +172,9 @@ void main() {
     await dive('spans', day: 2, visibilityMinMeters: 1, visibilityMaxMeters: 8);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(VisibilityScale.coldWater),
+        visibilityScales: const VisibilityScales.uniform(
+          VisibilityScale.coldWater,
+        ),
       ))
         r.diveId: r,
     };
@@ -235,7 +237,7 @@ void main() {
     await dive('styleOnly', 7, [styleOnly, bare]);
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(scale),
+        visibilityScales: const VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -252,7 +254,7 @@ void main() {
     await dive('shallow', maxDepth: 8);
     await dive('deep', day: 2, maxDepth: 30);
     final result = await repository.getFocusFactorRows(
-      visibilityScales: VisibilityScales.uniform(scale),
+      visibilityScales: const VisibilityScales.uniform(scale),
       filter: const DiveFilterState(minDepth: 15),
     );
     expect(result.map((r) => r.diveId), ['deep']);
@@ -278,7 +280,7 @@ void main() {
       await dive('legacy', day: 2);
       final byId = {
         for (final r in await repository.getFocusFactorRows(
-          visibilityScales: VisibilityScales.uniform(scale),
+          visibilityScales: const VisibilityScales.uniform(scale),
         ))
           r.diveId: r,
       };
@@ -291,7 +293,7 @@ void main() {
   test('a zero legacy weight is no recorded weight (issue #3914)', () async {
     await dive('zero', legacyWeight: 0);
     final rows = await repository.getFocusFactorRows(
-      visibilityScales: VisibilityScales.uniform(scale),
+      visibilityScales: const VisibilityScales.uniform(scale),
     );
     expect(rows.single.weight, isNull);
   });
@@ -315,7 +317,7 @@ void main() {
           );
       final byId = {
         for (final r in await repository.getFocusFactorRows(
-          visibilityScales: VisibilityScales.uniform(scale),
+          visibilityScales: const VisibilityScales.uniform(scale),
         ))
           r.diveId: r,
       };
@@ -340,7 +342,7 @@ void main() {
     }
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(scale),
+        visibilityScales: const VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -392,7 +394,7 @@ void main() {
 
     final byId = {
       for (final r in await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(scale),
+        visibilityScales: const VisibilityScales.uniform(scale),
       ))
         r.diveId: r,
     };
@@ -427,7 +429,7 @@ void main() {
       );
 
       final rows = await repository.getFocusFactorRows(
-        visibilityScales: VisibilityScales.uniform(scale),
+        visibilityScales: const VisibilityScales.uniform(scale),
       );
       final byId = {for (final r in rows) r.diveId: r};
       expect(byId['at-both']!.entryMethod, isNull);

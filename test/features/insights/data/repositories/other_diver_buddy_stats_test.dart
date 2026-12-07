@@ -102,7 +102,9 @@ void main() {
   test('focus factor rows read no Other Diver as a buddy', () async {
     final rows = await repository.getFocusFactorRows(
       diverId: 'A',
-      visibilityScales: VisibilityScales.uniform(VisibilityScale.tropical),
+      visibilityScales: const VisibilityScales.uniform(
+        VisibilityScale.tropical,
+      ),
     );
     expect(
       {for (final r in rows) r.diveId: r.buddyKey},

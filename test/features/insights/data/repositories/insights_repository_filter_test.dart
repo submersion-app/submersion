@@ -82,12 +82,12 @@ void main() {
     await link('a', 'dry');
 
     final all = await repo.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.tropical),
+      scales: const VisibilityScales.uniform(VisibilityScale.tropical),
     );
     expect(all.length, 2);
 
     final filtered = await repo.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.tropical),
+      scales: const VisibilityScales.uniform(VisibilityScale.tropical),
       filter: const DiveFilterState(tagIds: ['dry']),
     );
     expect(filtered.length, 1);

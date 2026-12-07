@@ -63,7 +63,7 @@ void main() {
     await seedDive(meters: 13);
 
     final segments = await repository.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.coldWater),
+      scales: const VisibilityScales.uniform(VisibilityScale.coldWater),
     );
 
     expect(countsByLabel(segments), {'good': 1, 'excellent': 1});
@@ -74,7 +74,7 @@ void main() {
     await seedDive(meters: 13);
 
     final segments = await repository.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.tropical),
+      scales: const VisibilityScales.uniform(VisibilityScale.tropical),
     );
 
     // Under tropical both fall in moderate: same dives, different reading.
@@ -88,7 +88,7 @@ void main() {
       await seedDive(bucket: 'moderate');
 
       final segments = await repository.getVisibilityDistribution(
-        scales: VisibilityScales.uniform(VisibilityScale.coldWater),
+        scales: const VisibilityScales.uniform(VisibilityScale.coldWater),
       );
 
       final counts = countsByLabel(segments);
@@ -109,7 +109,7 @@ void main() {
       await seedDive(meters: 6, bucket: 'moderate');
 
       final segments = await repository.getVisibilityDistribution(
-        scales: VisibilityScales.uniform(VisibilityScale.coldWater),
+        scales: const VisibilityScales.uniform(VisibilityScale.coldWater),
       );
 
       expect(countsByLabel(segments), {'good': 1});
@@ -121,7 +121,7 @@ void main() {
     await seedDive();
 
     final segments = await repository.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.coldWater),
+      scales: const VisibilityScales.uniform(VisibilityScale.coldWater),
     );
 
     expect(segments.fold<int>(0, (sum, s) => sum + s.count), 1);
@@ -133,7 +133,7 @@ void main() {
     await seedDive(bucket: 'good');
 
     final segments = await repository.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.coldWater),
+      scales: const VisibilityScales.uniform(VisibilityScale.coldWater),
     );
 
     final total = segments.fold<double>(0, (sum, s) => sum + s.percentage);
@@ -143,7 +143,7 @@ void main() {
   test('returns nothing when no dive has visibility', () async {
     await seedDive();
     final segments = await repository.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.tropical),
+      scales: const VisibilityScales.uniform(VisibilityScale.tropical),
     );
     expect(segments, isEmpty);
   });
@@ -153,7 +153,7 @@ void main() {
     await seedDive(meters: 7);
 
     final segments = await repository.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.coldWater),
+      scales: const VisibilityScales.uniform(VisibilityScale.coldWater),
     );
 
     expect(countsByLabel(segments), {'good': 2});
@@ -164,7 +164,7 @@ void main() {
     await seedDive(max: 2);
 
     final segments = await repository.getVisibilityDistribution(
-      scales: VisibilityScales.uniform(VisibilityScale.tropical),
+      scales: const VisibilityScales.uniform(VisibilityScale.tropical),
     );
 
     expect(countsByLabel(segments), {'poor': 1, 'range_spanning': 1});
@@ -178,7 +178,7 @@ void main() {
       await seedDive(meters: 31, min: 2, max: 6);
 
       final segments = await repository.getVisibilityDistribution(
-        scales: VisibilityScales.uniform(VisibilityScale.tropical),
+        scales: const VisibilityScales.uniform(VisibilityScale.tropical),
       );
 
       expect(countsByLabel(segments), {'excellent': 1});
