@@ -37,10 +37,11 @@ bool mixesAreClose(double o2a, double hea, double o2b, double heb) =>
 /// A dive qualifies when it is open circuit and the breathing cylinders the
 /// computer read a transmitter for are exactly slots 0 and 1, with close
 /// mixes ([mixesAreClose]). A gas the computer lists with no readings is not
-/// a cylinder it reported: it neither blocks the pair nor joins it. Then the cylinder not on [StandInSetting.realSlot]
-/// takes the real one's mix, the one on [StandInSetting.leftSlot] becomes
-/// Sidemount Left and the other Sidemount Right. The result lists slot 0,
-/// then slot 1.
+/// a cylinder it reported: it neither blocks the pair nor joins it.
+///
+/// Then the cylinder not on [StandInSetting.realSlot] takes the real one's
+/// mix, the one on [StandInSetting.leftSlot] becomes Sidemount Left and the
+/// other Sidemount Right. The result lists slot 0, then slot 1.
 List<StandInChange>? sidemountStandInChanges(
   List<StandInCylinder> cylinders,
   StandInSetting setting, {

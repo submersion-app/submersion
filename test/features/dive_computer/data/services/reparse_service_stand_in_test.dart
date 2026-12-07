@@ -207,4 +207,39 @@ void main() {
     expect(t2.$1, 25.0);
     expect(t2.$2, 'sidemountRight');
   });
+
+  // Review round 1: the review dialog reads the parse as the re-parse
+  // writes it, so a hand-set Air on the stand-in cylinder is not reported
+  // as about to become EAN22.
+  test('setting on: the preview reads the stand-in as the real gas', () async {
+    await setStandIn(true);
+    await store('t1', 0, 21, 'backGas');
+    await store('t2', 1, 21, 'backGas', handSet: '["gasMix"]');
+
+    final changes = await ReparseService(db: db).previewHandSetChanges(
+      diveId: 'dive-1',
+      sourceRowId: 'src-1',
+      parsed: parse(),
+      descriptorVendor: 'Uwatec',
+    );
+
+    expect(changes, isEmpty);
+  });
+
+  test(
+    'setting off: the preview still reports the computer\'s EAN22',
+    () async {
+      await store('t1', 0, 21, 'backGas');
+      await store('t2', 1, 21, 'backGas', handSet: '["gasMix"]');
+
+      final changes = await ReparseService(db: db).previewHandSetChanges(
+        diveId: 'dive-1',
+        sourceRowId: 'src-1',
+        parsed: parse(),
+        descriptorVendor: 'Uwatec',
+      );
+
+      expect(changes, hasLength(1));
+    },
+  );
 }

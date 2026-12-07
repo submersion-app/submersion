@@ -490,9 +490,23 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
     final l10n = context.l10n;
     final tanks = _session.valueOf(diveTanksField);
     final computerId = _session.stored.computerId;
-    final setting = computerId == null
-        ? null
-        : ref.read(diveComputerByIdProvider(computerId)).value?.standInSetting;
+    StandInSetting? setting;
+    if (computerId != null) {
+      // Read before the sheet opens: nothing on this page watches the
+      // computer, so its provider may not have loaded yet.
+      try {
+        setting = (await ref.read(
+          diveComputerByIdProvider(computerId).future,
+        ))?.standInSetting;
+      } catch (error, stackTrace) {
+        _log.warning(
+          'Reading the dive computer for its sidemount setting failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      if (!mounted) return;
+    }
     String? idOfSlot(int slot) {
       for (final t in [pair.first, pair.second]) {
         final ownSlot = t.sourceTankIndex ?? t.order;
