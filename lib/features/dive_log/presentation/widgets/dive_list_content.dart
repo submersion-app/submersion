@@ -48,6 +48,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_ba
 import 'package:submersion/features/species_id/presentation/widgets/find_species_batch_flow.dart';
 import 'package:submersion/features/trips/presentation/helpers/new_trip_from_selection.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_bulk_action.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -1667,6 +1668,12 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
               showDiveNumberingDialog(context);
             } else if (value == 'match_sites') {
               context.push('/dives/match-sites');
+            } else if (value == fetchConditionsMenuValue) {
+              logFailure(
+                fetchConditionsForLogbook(context, ref),
+                _DiveListContentState,
+                'fetch conditions for all dives',
+              );
             } else if (value == 'data_quality') {
               context.push('/dives/quality');
             } else if (value == 'find_species') {
@@ -1766,6 +1773,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                   ],
                 ),
               ),
+              fetchConditionsMenuItem(context),
               PopupMenuItem(
                 value: 'data_quality',
                 child: Row(
@@ -1869,6 +1877,12 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                     showDiveNumberingDialog(context);
                   } else if (value == 'match_sites') {
                     context.push('/dives/match-sites');
+                  } else if (value == fetchConditionsMenuValue) {
+                    logFailure(
+                      fetchConditionsForLogbook(context, ref),
+                      _DiveListContentState,
+                      'fetch conditions for all dives',
+                    );
                   } else if (value == 'data_quality') {
                     context.push('/dives/quality');
                   } else if (value == 'find_species') {
@@ -1978,6 +1992,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                         ],
                       ),
                     ),
+                    fetchConditionsMenuItem(context, iconSize: 20),
                     PopupMenuItem(
                       value: 'data_quality',
                       child: Row(
@@ -2339,6 +2354,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     );
     final diveTypeListVisibilityPredicate =
         watchDiveTypeListVisibilityPredicate(ref);
+    final diveTypeIdOrder = watchDiveTypeIdOrder(ref);
 
     // Load full Dive objects when the active card shows a field DiveSummary
     // does not carry. A compact slot can name any field too (#3229).
@@ -2406,6 +2422,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         diveTypeLabelResolver: diveTypeLabelResolver,
         diveTypeShortLabelResolver: diveTypeShortLabelResolver,
         diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
+        diveTypeIdOrder: diveTypeIdOrder,
         fullDive: fullDiveLookup[dive.id],
         // The flat index, not a position within the section: the badge
         // numbers dives by their place in the whole list.

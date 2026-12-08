@@ -1,3 +1,4 @@
+import 'package:submersion/core/deco/entities/esot_dose.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -124,6 +125,7 @@ domain.DivePlan divePlanFromState(
     o2Narcotic: state.o2Narcotic,
     clearO2Narcotic: state.o2Narcotic == null,
     stopMinimums: state.stopMinimums,
+    annotations: state.annotations,
     surfaceInterval: state.surfaceInterval,
     clearSurfaceInterval: state.surfaceInterval == null,
     startCns: _startCns(state),
@@ -131,6 +133,9 @@ domain.DivePlan divePlanFromState(
     startOtuRunDays: state.initialOtuRunDays ?? 1,
     startOtuRunPrior: state.initialOtuRunPrior ?? 0,
     startOtuEarlierDays: state.initialOtuEarlierDays ?? 0,
+    startEsot: state.initialEsot ?? EsotDose.zero,
+    startEsotRun: state.initialEsotRun,
+    clearStartEsotRun: state.initialEsotRun == null,
     segments: state.segments,
     tanks: state.tanks,
     equipmentIds: state.equipmentIds,
@@ -156,13 +161,18 @@ double _startCns(DivePlanState state) {
   return CnsTable.cnsAfterSurfaceInterval(carried, interval.inMinutes);
 }
 
-/// What the engine reads from [state]: the plan without its name, notes and
-/// timestamps, which change on a rename or a save and never change an
-/// outcome. Compare these to tell whether anything computed from the plan is
-/// out of date.
-domain.DivePlan planForEngine(DivePlanState state) => divePlanFromState(
-  state,
-).copyWith(name: '', notes: '', createdAt: _epoch, updatedAt: _epoch);
+/// What the engine reads from [state]: the plan without its name, notes,
+/// profile notes (issue #3533) and timestamps, which change on a rename, an
+/// annotation or a save and never change an outcome. Compare these to tell
+/// whether anything computed from the plan is out of date.
+domain.DivePlan planForEngine(DivePlanState state) =>
+    divePlanFromState(state).copyWith(
+      name: '',
+      notes: '',
+      annotations: const [],
+      createdAt: _epoch,
+      updatedAt: _epoch,
+    );
 
 final _epoch = DateTime.utc(2000);
 
@@ -240,6 +250,7 @@ DivePlanState stateFromDivePlan(domain.DivePlan plan) {
     bestMixEndMeters: plan.bestMixEndMeters,
     o2Narcotic: plan.o2Narcotic,
     stopMinimums: plan.stopMinimums,
+    annotations: plan.annotations,
     surfaceInterval: plan.surfaceInterval,
     segments: gas.segments,
     tanks: gas.tanks,

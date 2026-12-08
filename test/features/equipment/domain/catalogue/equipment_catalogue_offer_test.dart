@@ -132,6 +132,16 @@ void main() {
       expect(_row(offer, 'brand'), isNull);
     });
 
+    test('a picked record ticks the brand and model rows (issue #5301)', () {
+      final offer = offerFor(
+        _item(brand: 'Other', model: 'Thing'),
+        _perdix,
+        namesTicked: true,
+      );
+      expect(_row(offer, 'brand')!.startTicked, isTrue);
+      expect(_row(offer, 'model')!.startTicked, isTrue);
+    });
+
     test('an unlinked item adds the link', () {
       expect(offerFor(_item(), _perdix).addsLink, isTrue);
       expect(

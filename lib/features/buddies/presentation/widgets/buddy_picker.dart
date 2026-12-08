@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/features/dive_roles/presentation/providers/dive_role_
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart'
     show BuddyWithDiveCount;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -353,6 +355,7 @@ class _MeChip extends ConsumerWidget {
           ),
           keepRoleIds: keepRoleIds,
           allowEmpty: true,
+          omitRoleIds: DiveRole.othersOnlyIds,
           selectedRoleIds: diverRoleIds,
         );
         if (selection != null) {
@@ -362,6 +365,8 @@ class _MeChip extends ConsumerWidget {
     );
   }
 }
+
+final _log = LoggerService.forClass(BuddyPicker);
 
 class _BuddySelectionSheet extends ConsumerStatefulWidget {
   final List<BuddyWithRole> selectedBuddies;
@@ -456,15 +461,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                       ? IconButton(
                           icon: const Icon(Icons.clear),
                           tooltip: context.l10n.buddies_action_clearSearch,
-                          onPressed: () {
-                            _searchController.clear();
-                            _debounceTimer?.cancel();
-                            setState(() {
-                              _searchQuery = '';
-                              _debouncedQuery = '';
-                              _lastSearchResults = null;
-                            });
-                          },
+                          onPressed: _clearSearch,
                         )
                       : null,
                   border: OutlineInputBorder(
@@ -498,15 +495,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: OutlinedButton.icon(
-                onPressed: () async {
-                  // Push to create new buddy and wait for result
-                  final result = await context.push<Buddy>('/buddies/new');
-                  if (result != null) {
-                    // New buddy was created, refresh the list so they can select it
-                    ref.invalidate(allBuddiesProvider);
-                    ref.invalidate(allBuddiesWithDiveCountProvider);
-                  }
-                },
+                onPressed: _addNewBuddy,
                 icon: const Icon(Icons.person_add),
                 label: Text(context.l10n.buddies_picker_addNew),
                 style: OutlinedButton.styleFrom(
@@ -754,6 +743,53 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
         );
       },
     );
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    _debounceTimer?.cancel();
+    setState(() {
+      _searchQuery = '';
+      _debouncedQuery = '';
+      _lastSearchResults = null;
+    });
+  }
+
+  /// Opens a new buddy named from the search (issue #1987), read from the
+  /// field so a name typed just before the tap is whole, then puts the
+  /// buddy created on the dive through the role sheet, as tapping a row
+  /// does. The search is cleared so the full list shows the buddy checked.
+  Future<void> _addNewBuddy() async {
+    final name = _searchController.text.trim();
+    final created = await context.push<Buddy>(
+      '/buddies/new',
+      extra: name.isEmpty ? null : NewBuddySeed(name: name).toRouteExtra(),
+    );
+    if (created == null || !mounted) return;
+    ref.invalidate(allBuddiesProvider);
+    ref.invalidate(allBuddiesWithDiveCountProvider);
+    _clearSearch();
+    // The page can save certifications with the buddy; read them so the
+    // role sheet floats their professional roles, as a row tap does.
+    final certs = await _certificationsOf(created.id);
+    if (!mounted) return;
+    _showRoleSelectorForBuddy(context, created, certs);
+  }
+
+  /// [buddyId]'s certifications, read fresh (the list just changed), or
+  /// none when they cannot be read: the role sheet then keeps its order.
+  Future<List<Certification>> _certificationsOf(String buddyId) async {
+    try {
+      final all = await ref.read(allBuddyCertificationsProvider.future);
+      return all[buddyId] ?? const [];
+    } catch (error, stackTrace) {
+      _log.warning(
+        'No certifications for a new buddy\'s role sheet',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
   }
 
   void _removeBuddy(String buddyId) {

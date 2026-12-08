@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/text_sort.dart';
-import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_preview.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/forms/discard_dialog.dart';
-import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// Species to review (issue #4727): what the app tagged on its own and what
 /// it only suggests, for one dive or the whole log. Every decision is held
@@ -31,11 +33,48 @@ class SpeciesReviewPage extends ConsumerStatefulWidget {
 
 class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
   static final _log = LoggerService.forClass(SpeciesReviewPage);
-  var _edits = SpeciesReviewEdits.none;
-  final _expanded = <String>{};
+
+  /// Every decision held until Save, shared with the preview so looking
+  /// at a photo never loses one (issue #5340).
+  final _edits = ValueNotifier(SpeciesReviewEdits.none);
   var _saving = false;
 
-  bool get _dirty => !_edits.isEmpty;
+  bool get _dirty => !_edits.value.isEmpty;
+
+  // Kept here, since dispose cannot read a provider.
+  late final AppExitGuard _exitGuard = ref.read(appExitGuardProvider);
+
+  /// Back is asked about by the PopScope; a section switch or a quit, which
+  /// no PopScope sees, asks here.
+  late final AppExitBlocker _exitBlocker = AppExitBlocker(
+    hasUnsavedWork: () => _dirty && !_saving,
+    confirmLeaving: _confirmLeaving,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _edits.addListener(_changed);
+    _exitGuard.hold(_exitBlocker);
+  }
+
+  @override
+  void dispose() {
+    _exitGuard.release(_exitBlocker);
+    _edits.dispose();
+    super.dispose();
+  }
+
+  Future<bool> _confirmLeaving() async {
+    if (!mounted) return true;
+    final leave = await showDiscardDialog(context);
+    if (leave && mounted) _edits.value = SpeciesReviewEdits.none;
+    return leave;
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +85,8 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     ref.listen(speciesReviewProvider(widget.scope), (_, next) {
       final groups = next.value;
       if (groups == null) return;
-      final pruned = _edits.prunedTo(groups);
-      if (!identical(pruned, _edits)) setState(() => _edits = pruned);
+      final pruned = _edits.value.prunedTo(groups);
+      if (!identical(pruned, _edits.value)) _edits.value = pruned;
     });
     final groupsAsync = ref.watch(speciesReviewProvider(widget.scope));
     final groups = groupsAsync.value ?? const <ReviewGroup>[];
@@ -60,7 +99,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop || _saving) return;
         if (await showDiscardDialog(context) && context.mounted) {
-          setState(() => _edits = SpeciesReviewEdits.none);
+          _edits.value = SpeciesReviewEdits.none;
           Navigator.of(context).pop();
         }
       },
@@ -100,7 +139,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
             : groups.isEmpty
             ? Center(child: Text(l10n.speciesReview_nothing))
             : ListView(
-                padding: const EdgeInsets.only(bottom: 24),
+                padding: const EdgeInsets.only(bottom: Spacing.s24),
                 children: [
                   ?_confirmEveryDive(context, groups),
                   for (final group in groups) ..._group(context, group),
@@ -114,23 +153,35 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     Widget section(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.s16,
+        Spacing.s16,
+        Spacing.s16,
+        Spacing.s4,
+      ),
       child: Text(text, style: theme.textTheme.titleSmall),
     );
     return [
       if (widget.scope is LogReviewScope)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.s16,
+            Spacing.s20,
+            Spacing.s16,
+            0,
+          ),
           child: Text(
             _heading(l10n, group),
             style: theme.textTheme.titleMedium,
           ),
         ),
       if (group.tagged.isNotEmpty) ...[
-        // Confirm all belongs to its section, so it sits in the section's
+        // Yes to all belongs to its section, so it sits in the section's
         // heading rather than after a list of any length (issue #5127).
         Padding(
-          key: ValueKey('species_review_tagged_heading_${_groupId(group)}'),
+          key: ValueKey(
+            'species_review_tagged_heading_${reviewGroupId(group)}',
+          ),
           padding: const EdgeInsetsDirectional.fromSTEB(
             Spacing.s16,
             Spacing.s8,
@@ -146,11 +197,13 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
                 ),
               ),
               TextButton(
-                key: ValueKey('species_review_confirm_all_${_groupId(group)}'),
-                onPressed: group.tagged.every(_edits.isRowSettled)
+                key: ValueKey(
+                  'species_review_confirm_all_${reviewGroupId(group)}',
+                ),
+                onPressed: group.tagged.every(_edits.value.isRowSettled)
                     ? null
-                    : () => setState(() => _confirm(group.tagged)),
-                child: Text(l10n.speciesReview_confirmAll),
+                    : () => _confirm(group.tagged),
+                child: Text(l10n.speciesReview_yesToAll),
               ),
             ],
           ),
@@ -159,27 +212,27 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
         // by the names shown (issue #656).
         for (final row in sortedByText(
           group.tagged,
-          (row) => reviewRowName(l10n, row),
+          (row) => reviewRowName(l10n, row, packNamesNow(ref)),
         ))
-          _row(row),
+          _row(group, row),
       ],
       if (group.suggested.isNotEmpty) ...[
         section(l10n.speciesReview_suggested),
-        for (final row in group.suggested) _row(row),
+        for (final row in group.suggested) _row(group, row),
       ],
     ];
   }
 
-  static String _groupId(ReviewGroup group) => group.diveId ?? group.kind.name;
-
-  /// Confirms every row in [rows], held until Save like any decision.
+  /// Says Yes to every row in [rows], held until Save like any decision.
   void _confirm(Iterable<ReviewRow> rows) {
+    var edits = _edits.value;
     for (final row in rows) {
-      _edits = _edits.decideRow(row, keep: true);
+      edits = edits.decideRow(row, keep: true);
     }
+    _edits.value = edits;
   }
 
-  /// One Confirm all over every dive, on top, where the app tagged species
+  /// One Yes to all over every dive, on top, where the app tagged species
   /// in more than one dive. Each dive keeps its own in its section.
   Widget? _confirmEveryDive(BuildContext context, List<ReviewGroup> groups) {
     final withTags = [
@@ -211,61 +264,39 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
           ),
           TextButton(
             key: const ValueKey('species_review_confirm_all_dives'),
-            onPressed: rows.every(_edits.isRowSettled)
+            onPressed: rows.every(_edits.value.isRowSettled)
                 ? null
-                : () => setState(() => _confirm(rows)),
-            child: Text(l10n.speciesReview_confirmAllDives),
+                : () => _confirm(rows),
+            child: Text(l10n.speciesReview_yesToAllDives),
           ),
         ],
       ),
     );
   }
 
-  Widget _row(ReviewRow row) {
-    final expandKey = '${row.key}|${row.items.first.media.id}';
-    return SpeciesReviewRowTile(
-      row: row,
+  Widget _row(ReviewGroup group, ReviewRow row) => SpeciesReviewRowTile(
+    row: row,
+    edits: _edits.value,
+    onRow: (keep) => _edits.value = keep == null
+        ? _edits.value.undoRow(row)
+        : _edits.value.decideRow(row, keep: keep),
+    // Looking closer keeps every decision: the preview holds the same ones.
+    onOpen: (index) => openSpeciesReviewPreview(
+      context,
+      scope: widget.scope,
+      groupId: reviewGroupId(group),
+      rowKey: row.key,
+      initialMediaId: reviewOrder(row)[index].media.id,
+      where: _heading(context.l10n, group),
       edits: _edits,
-      expanded: _expanded.contains(expandKey),
-      onToggle: () => setState(() {
-        if (!_expanded.remove(expandKey)) _expanded.add(expandKey);
-      }),
-      onRow: (keep) => setState(() {
-        _edits = keep == null
-            ? _edits.undoRow(row)
-            : _edits.decideRow(row, keep: keep);
-      }),
-      onItem: (item, keep) => setState(() {
-        _edits = keep == null
-            ? _edits.undoItem(row, item)
-            : _edits.decideItem(row, item, keep: keep);
-      }),
-      onOpen: (item) => _open(row, item),
-    );
-  }
-
-  Future<void> _open(ReviewRow row, ReviewItem item) async {
-    if (_dirty && !await showDiscardDialog(context)) return;
-    if (!mounted) return;
-    setState(() => _edits = SpeciesReviewEdits.none);
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => MediaViewerPage(
-          mediaList: [for (final i in row.items) i.media],
-          initialMediaId: item.media.id,
-          showGoToDive: true,
-          unlinkScope: ViewerUnlinkScope.dive,
-        ),
-      ),
-    );
-  }
+    ),
+  );
 
   Future<void> _save(List<ReviewGroup> groups) async {
     setState(() => _saving = true);
     try {
-      await ref.read(speciesReviewSaverProvider).save(_edits, groups);
-      if (mounted) setState(() => _edits = SpeciesReviewEdits.none);
+      await ref.read(speciesReviewSaverProvider).save(_edits.value, groups);
+      if (mounted) _edits.value = SpeciesReviewEdits.none;
     } on Object catch (e, stack) {
       // The decisions stay, so Save can be tried again.
       _log.error('Species review save failed', error: e, stackTrace: stack);

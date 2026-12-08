@@ -53,7 +53,7 @@ Chosen by the maintainer on 2026-11-27.
 - **Delivery: bundled plus fetched.** Each app release bundles a copy, and
   the app also fetches newer catalogue releases (at most daily, no diver
   data sent), behind a per-device setting of its own.
-- **Order:** phases 1, 2, 3, 4 below. Each phase gets its own spec, plan and
+- **Order:** phases 1, 2, 3, 4 below; phase 5 was added on 2026-12-05. Each phase gets its own spec, plan and
   PR.
 
 ## The phases
@@ -64,6 +64,7 @@ Chosen by the maintainer on 2026-11-27.
 | 2 | Coverage | Regulators, BCDs, lights, rebreathers, suits and other types, researched from manufacturer pages with citation checks | Not designed |
 | 3 | Existing gear | A review list pairing items already in the inventory with catalogue records, for divers moving a large inventory in | Not designed |
 | 4 | Updates to linked records, gear and sites | When a linked record's value changes where the diver already holds one, offer the new value beside theirs; never replaced silently | Not designed |
+| 5 | Browse, compare and suggest (#5301) | A catalogue browser by type with sorting, a page per model with similar models, side-by-side compare, picking a model from the gear editor, Add to my gear or wanted, and suggesting corrections or missing models as issues in the catalogue repository | Design: `2026-12-05-equipment-catalogue-browser-design.md` |
 
 ## Out of the program
 

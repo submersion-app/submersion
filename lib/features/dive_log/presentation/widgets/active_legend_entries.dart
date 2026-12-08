@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
@@ -230,7 +231,7 @@ List<ActiveLegendEntry> activeLegendEntries(
     config.hasGasSwitches,
     state.showGasSwitchMarkers,
     l10n.diveLog_legend_label_gasSwitches,
-    GasColors.nitrox,
+    GasColors.switchMarker,
   );
   add(
     config.hasLateGasSwitches,
@@ -261,7 +262,11 @@ List<ActiveLegendEntry> activeLegendEntries(
       final tankId = sortedTankIds[i];
       final tank = _tankById(config.tanks, tankId);
       final baseLabel = tank != null
-          ? tankLegendLabel(context, tank, fallbackIndex: i + 1)
+          ? tankLegendLabel(
+              context,
+              tank,
+              fallbackIndex: tankListIndex(config.tanks, tankId, orElse: i) + 1,
+            )
           : l10n.diveLog_tank_title(i + 1);
       add(
         true,
@@ -304,28 +309,32 @@ List<ActiveLegendEntry> activeLegendEntries(
   );
   addPerSource(
     LegendMetric.ndl,
-    config.hasNdlData,
+    config.hasNdlData &&
+        !config.hiddenActiveComputerMetrics.contains(ComputerMetric.ndl),
     state.showNdl,
     l10n.diveLog_legend_label_ndl,
     palette.colorOf(ProfileMetric.ndl),
   );
   addPerSource(
     LegendMetric.tts,
-    config.hasTtsData,
+    config.hasTtsData &&
+        !config.hiddenActiveComputerMetrics.contains(ComputerMetric.tts),
     state.showTts,
     l10n.diveLog_legend_label_tts,
     palette.colorOf(ProfileMetric.tts),
   );
   addPerSource(
     LegendMetric.gtr,
-    config.hasGtrData,
+    config.hasGtrData &&
+        !config.hiddenActiveComputerMetrics.contains(ComputerMetric.gtr),
     state.showGtr,
     l10n.diveLog_legend_label_gtr,
     palette.colorOf(ProfileMetric.gtr),
   );
   addPerSource(
     LegendMetric.cns,
-    config.hasCnsData,
+    config.hasCnsData &&
+        !config.hiddenActiveComputerMetrics.contains(ComputerMetric.cns),
     state.showCns,
     l10n.diveLog_legend_label_cns,
     palette.colorOf(ProfileMetric.cns),

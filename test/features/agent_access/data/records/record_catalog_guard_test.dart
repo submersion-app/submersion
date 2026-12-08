@@ -18,6 +18,7 @@ const _linkTables = {
   'course_requirement_dives',
   'dive_buddies',
   'dive_buddy_roles',
+  'dive_center_tags',
   'dive_courses',
   'dive_dive_types',
   'dive_diver_roles',
@@ -87,6 +88,9 @@ const _unexposedTables = {
   // What a profile hid from itself; visibility already honours it.
   'site_hides',
   'trip_hides',
+  // A diver's defaults for which dive types a site type adds (issue #2026),
+  // a preference like their settings; dive writes apply it.
+  'site_type_dive_types',
 };
 
 void main() {

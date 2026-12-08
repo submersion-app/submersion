@@ -140,6 +140,14 @@ class Dive extends Equatable {
   final CurrentStrength? currentStrength;
   final double? swellHeight; // meters
 
+  /// Low end of a swell range in meters, inclusive (v425, issue #5197).
+  /// Set when the diver picked a band instead of a height; never together
+  /// with [swellHeight].
+  final double? swellMinMeters;
+
+  /// High end of a swell range in meters, exclusive.
+  final double? swellMaxMeters;
+
   /// The sea state at the surface in the diver's words, such as "Calm" or
   /// "Choppy" (#3229).
   final String? surfaceConditions;
@@ -186,6 +194,10 @@ class Dive extends Equatable {
   // Post-dive weighting feedback (v104); magnitude in kg, direction implied.
   final WeightingFeedback? weightingFeedback;
   final double? weightingFeedbackKg;
+  // What the diver paid for this dive on its own (v414, issue #5286), in
+  // [costCurrency] (null: the diver's default currency).
+  final double? cost;
+  final String? costCurrency;
   // Favorites and tags (v1.1/v1.5)
   final bool isFavorite;
 
@@ -218,6 +230,11 @@ class Dive extends Equatable {
   /// dialog or an agent; saving a dive never rewrites it. Carried by the UDDF
   /// backup so a restored dive keeps its media where the diver put it.
   final int mediaTimeOffsetSeconds;
+
+  /// The photo chosen to stand for this dive (issue #2023), or null. A soft
+  /// reference: `CoverPhotoRepository` decides whether it still qualifies.
+  /// Written only by the cover writer, never by a general save.
+  final String? coverMediaId;
   final List<Tag> tags;
 
   // Dive mode (v1.5) - OC, CCR, or SCR
@@ -332,6 +349,8 @@ class Dive extends Equatable {
     this.currentDirection,
     this.currentStrength,
     this.swellHeight,
+    this.swellMinMeters,
+    this.swellMaxMeters,
     this.surfaceConditions,
     this.entryMethod,
     this.exitMethod,
@@ -353,12 +372,15 @@ class Dive extends Equatable {
     this.weights = const [],
     this.weightingFeedback,
     this.weightingFeedbackKg,
+    this.cost,
+    this.costCurrency,
     this.isFavorite = false,
     this.excludedFromStats = false,
     this.excludedFromGasStats = false,
     this.gasSwitchesEdited = false,
     this.handSetFields,
     this.mediaTimeOffsetSeconds = 0,
+    this.coverMediaId,
     this.tags = const [],
     // CCR/SCR fields (v1.5)
     this.diveMode = DiveMode.oc,
@@ -454,6 +476,10 @@ class Dive extends Equatable {
   /// Requires [site] to be hydrated; a dive loaded without its site reports
   /// only its own value.
   EntryMethod? get effectiveEntryMethod => entryMethod ?? site?.soleEntryMethod;
+
+  /// The stored swell range, or null when the dive has none.
+  MetreRange? get swellRange =>
+      MetreRange.fromColumns(swellMinMeters, swellMaxMeters);
 
   /// The stored visibility range, or null when the dive has none.
   VisibilityRange? get visibilityRange =>
@@ -947,6 +973,10 @@ class Dive extends Equatable {
     bool clearCurrentStrength = false,
     double? swellHeight,
     bool clearSwellHeight = false,
+    double? swellMinMeters,
+    bool clearSwellMinMeters = false,
+    double? swellMaxMeters,
+    bool clearSwellMaxMeters = false,
     String? surfaceConditions,
     bool clearSurfaceConditions = false,
     EntryMethod? entryMethod,
@@ -980,12 +1010,16 @@ class Dive extends Equatable {
     List<DiveWeight>? weights,
     WeightingFeedback? weightingFeedback,
     double? weightingFeedbackKg,
+    double? cost,
+    String? costCurrency,
     bool? isFavorite,
     bool? excludedFromStats,
     bool? excludedFromGasStats,
     bool? gasSwitchesEdited,
     String? handSetFields,
     int? mediaTimeOffsetSeconds,
+    String? coverMediaId,
+    bool clearCoverMediaId = false,
     List<Tag>? tags,
     // CCR/SCR fields
     DiveMode? diveMode,
@@ -1027,6 +1061,8 @@ class Dive extends Equatable {
     bool clearScrubber = false,
     bool clearWeightingFeedback = false,
     bool clearWeightingFeedbackKg = false,
+    bool clearCost = false,
+    bool clearCostCurrency = false,
     bool clearWeightAmount = false,
     bool clearWeightType = false,
     // Training courses
@@ -1114,6 +1150,12 @@ class Dive extends Equatable {
           ? null
           : (currentStrength ?? this.currentStrength),
       swellHeight: clearSwellHeight ? null : (swellHeight ?? this.swellHeight),
+      swellMinMeters: clearSwellMinMeters
+          ? null
+          : (swellMinMeters ?? this.swellMinMeters),
+      swellMaxMeters: clearSwellMaxMeters
+          ? null
+          : (swellMaxMeters ?? this.swellMaxMeters),
       surfaceConditions: clearSurfaceConditions
           ? null
           : (surfaceConditions ?? this.surfaceConditions),
@@ -1145,6 +1187,10 @@ class Dive extends Equatable {
       weightingFeedbackKg: clearWeightingFeedbackKg
           ? null
           : (weightingFeedbackKg ?? this.weightingFeedbackKg),
+      cost: clearCost ? null : (cost ?? this.cost),
+      costCurrency: clearCostCurrency
+          ? null
+          : (costCurrency ?? this.costCurrency),
       isFavorite: isFavorite ?? this.isFavorite,
       excludedFromStats: excludedFromStats ?? this.excludedFromStats,
       excludedFromGasStats: excludedFromGasStats ?? this.excludedFromGasStats,
@@ -1152,6 +1198,9 @@ class Dive extends Equatable {
       handSetFields: handSetFields ?? this.handSetFields,
       mediaTimeOffsetSeconds:
           mediaTimeOffsetSeconds ?? this.mediaTimeOffsetSeconds,
+      coverMediaId: clearCoverMediaId
+          ? null
+          : (coverMediaId ?? this.coverMediaId),
       tags: tags ?? this.tags,
       // CCR/SCR fields
       diveMode: diveMode ?? this.diveMode,
@@ -1262,6 +1311,8 @@ class Dive extends Equatable {
     currentDirection,
     currentStrength,
     swellHeight,
+    swellMinMeters,
+    swellMaxMeters,
     surfaceConditions,
     entryMethod,
     exitMethod,
@@ -1283,12 +1334,15 @@ class Dive extends Equatable {
     weights,
     weightingFeedback,
     weightingFeedbackKg,
+    cost,
+    costCurrency,
     isFavorite,
     excludedFromStats,
     excludedFromGasStats,
     gasSwitchesEdited,
     handSetFields,
     mediaTimeOffsetSeconds,
+    coverMediaId,
     tags,
     // CCR/SCR fields
     diveMode,

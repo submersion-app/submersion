@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_centers/domain/entities/dive_center.dar
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
+import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Single-row flat tile for the dive center list (maximum density).
@@ -96,13 +97,25 @@ class DenseDiveCenterListTile extends StatelessWidget {
                 if (locationString != null)
                   SizedBox(
                     width: 100,
-                    child: Text(
-                      locationString,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: secondaryTextColor,
+                    // The flag sits just before the text rather than at the
+                    // column's far edge (issue #5333).
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: LocationWithFlag(
+                        section: FlagSection.diveCenters,
+                        country: center.country,
+                        text: Text(
+                          locationString,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: secondaryTextColor),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.right,
+                          // A truncated location is as wide as its glyphs, so
+                          // it keeps the flag's gap and the column's edge.
+                          textWidthBasis: TextWidthBasis.longestLine,
+                        ),
                       ),
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
                     ),
                   ),
                 const SizedBox(width: 8),

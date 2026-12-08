@@ -36,6 +36,11 @@ class ImportPayload extends Equatable {
   /// site maps reference them by id in `siteTypeRefs`.
   static const customSiteTypesKey = 'customSiteTypes';
 
+  /// Metadata key for the diver's site type to dive type mapping (issue
+  /// #2026): maps with `siteTypeId`, `diveTypeId` and `linked`. Restored
+  /// after the custom site and dive types whose file ids it uses.
+  static const siteTypeDiveTypesKey = 'siteTypeDiveTypes';
+
   /// Metadata key for custom service kind definitions (issue #2651): maps
   /// from `UddfServiceClockWriters.parseKinds`. Like site types they have
   /// no review step; clocks and service records reference them by id.

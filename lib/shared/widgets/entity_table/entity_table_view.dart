@@ -177,6 +177,14 @@ class EntityTableView<T, F extends EntityField> extends StatefulWidget {
   /// pending edit; null paints nothing (#3422).
   final Color? Function(T entity, F field)? cellBackground;
 
+  /// Wraps the start of each row, so a table can mark some rows: the trip
+  /// list draws its upcoming-trip stripe here (#5384). It gets the pinned
+  /// part, which stays put when the table scrolls sideways, or the scrolling
+  /// part when nothing is pinned. `filled` is true while the row wears the
+  /// selected or highlighted fill, so a mark can keep its contrast on it.
+  /// Null leaves every row as it was.
+  final Widget Function(T entity, Widget row, bool filled)? rowStartDecorator;
+
   const EntityTableView({
     super.key,
     required this.entities,
@@ -205,6 +213,7 @@ class EntityTableView<T, F extends EntityField> extends StatefulWidget {
     this.headerSuffix,
     this.cellBuilder,
     this.cellBackground,
+    this.rowStartDecorator,
   });
 
   @override
@@ -587,6 +596,16 @@ class _EntityTableViewState<T, F extends EntityField>
     return Colors.transparent;
   }
 
+  Widget _decorateRowStartIf(
+    bool isStart,
+    T entity,
+    Widget row, {
+    required bool filled,
+  }) {
+    final decorate = widget.rowStartDecorator;
+    return isStart && decorate != null ? decorate(entity, row, filled) : row;
+  }
+
   // ---------------------------------------------------------------------------
   // Build
   // ---------------------------------------------------------------------------
@@ -601,6 +620,12 @@ class _EntityTableViewState<T, F extends EntityField>
     final sorted = _sortedEntities();
     final pinnedWidth = _pinnedWidth();
     final scrollableWidth = _scrollableWidth();
+    // With no checkbox, photo or pinned column the pinned part has no width,
+    // so the row's start is the scrolling part.
+    final startIsPinned =
+        widget.isSelectionMode ||
+        widget.leadingBuilder != null ||
+        pinned.isNotEmpty;
 
     // One explicit scrollbar per axis on the body (#2984), never one per
     // inner scrollable (pinned list, header, body) as the desktop default
@@ -680,61 +705,66 @@ class _EntityTableViewState<T, F extends EntityField>
                             onDoubleTap: widget.onEntityDoubleTap != null
                                 ? () => widget.onEntityDoubleTap!(entityId)
                                 : null,
-                            child: ColoredBox(
-                              color: _rowBackground(
-                                index: index,
-                                isSelected: isSelected,
-                                isHighlighted: isHighlighted,
-                                isHovered: isHovered,
-                                colorScheme: colorScheme,
-                              ),
-                              child: Row(
-                                children: [
-                                  if (widget.isSelectionMode)
-                                    SizedBox(
-                                      width: _kCheckboxWidth,
-                                      height: kEntityTableRowHeight,
-                                      child: Checkbox(
-                                        value: isSelected,
-                                        onChanged: (_) =>
-                                            widget.onEntityTap(entityId),
-                                        materialTapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
-                                        visualDensity: VisualDensity.compact,
+                            child: _decorateRowStartIf(
+                              startIsPinned,
+                              entity,
+                              filled: isSelected || isHighlighted,
+                              ColoredBox(
+                                color: _rowBackground(
+                                  index: index,
+                                  isSelected: isSelected,
+                                  isHighlighted: isHighlighted,
+                                  isHovered: isHovered,
+                                  colorScheme: colorScheme,
+                                ),
+                                child: Row(
+                                  children: [
+                                    if (widget.isSelectionMode)
+                                      SizedBox(
+                                        width: _kCheckboxWidth,
+                                        height: kEntityTableRowHeight,
+                                        child: Checkbox(
+                                          value: isSelected,
+                                          onChanged: (_) =>
+                                              widget.onEntityTap(entityId),
+                                          materialTapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                          visualDensity: VisualDensity.compact,
+                                        ),
                                       ),
-                                    ),
-                                  if (widget.leadingBuilder != null)
-                                    SizedBox(
-                                      width: _kLeadingWidth,
-                                      height: kEntityTableRowHeight,
-                                      child: Center(
-                                        child:
-                                            (widget.isEntityMuted?.call(
-                                                  entity,
-                                                ) ??
-                                                false)
-                                            ? Opacity(
-                                                opacity:
-                                                    kEntityTableMutedOpacity,
-                                                child: widget.leadingBuilder!(
-                                                  entity,
-                                                ),
-                                              )
-                                            : widget.leadingBuilder!(entity),
+                                    if (widget.leadingBuilder != null)
+                                      SizedBox(
+                                        width: _kLeadingWidth,
+                                        height: kEntityTableRowHeight,
+                                        child: Center(
+                                          child:
+                                              (widget.isEntityMuted?.call(
+                                                    entity,
+                                                  ) ??
+                                                  false)
+                                              ? Opacity(
+                                                  opacity:
+                                                      kEntityTableMutedOpacity,
+                                                  child: widget.leadingBuilder!(
+                                                    entity,
+                                                  ),
+                                                )
+                                              : widget.leadingBuilder!(entity),
+                                        ),
                                       ),
-                                    ),
-                                  ...pinned.asMap().entries.map((entry) {
-                                    return _buildCell(
-                                      entity: entity,
-                                      column: entry.value,
-                                      theme: theme,
-                                      rowIndex: index,
-                                      isSelected: isSelected,
-                                      isLastPinned:
-                                          entry.key == pinned.length - 1,
-                                    );
-                                  }),
-                                ],
+                                    ...pinned.asMap().entries.map((entry) {
+                                      return _buildCell(
+                                        entity: entity,
+                                        column: entry.value,
+                                        theme: theme,
+                                        rowIndex: index,
+                                        isSelected: isSelected,
+                                        isLastPinned:
+                                            entry.key == pinned.length - 1,
+                                      );
+                                    }),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -801,24 +831,29 @@ class _EntityTableViewState<T, F extends EntityField>
                                             entityId,
                                           )
                                         : null,
-                                    child: ColoredBox(
-                                      color: _rowBackground(
-                                        index: index,
-                                        isSelected: isSelected,
-                                        isHighlighted: isHighlighted,
-                                        isHovered: isHovered,
-                                        colorScheme: colorScheme,
-                                      ),
-                                      child: Row(
-                                        children: scrollable.map((col) {
-                                          return _buildCell(
-                                            entity: entity,
-                                            column: col,
-                                            theme: theme,
-                                            rowIndex: index,
-                                            isSelected: isSelected,
-                                          );
-                                        }).toList(),
+                                    child: _decorateRowStartIf(
+                                      !startIsPinned,
+                                      entity,
+                                      filled: isSelected || isHighlighted,
+                                      ColoredBox(
+                                        color: _rowBackground(
+                                          index: index,
+                                          isSelected: isSelected,
+                                          isHighlighted: isHighlighted,
+                                          isHovered: isHovered,
+                                          colorScheme: colorScheme,
+                                        ),
+                                        child: Row(
+                                          children: scrollable.map((col) {
+                                            return _buildCell(
+                                              entity: entity,
+                                              column: col,
+                                              theme: theme,
+                                              rowIndex: index,
+                                              isSelected: isSelected,
+                                            );
+                                          }).toList(),
+                                        ),
                                       ),
                                     ),
                                   ),

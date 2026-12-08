@@ -75,8 +75,8 @@ void main() {
     });
   });
 
-  /// The Dives, Buddies and Trips switches (issue #5001) go through the same
-  /// write and read as the Sites one.
+  /// The Dives, Buddies and Trips switches (issue #5001) and the Dive Centers
+  /// one (issue #5333) go through the same write and read as the Sites one.
   group('DiverSettingsRepository section flag switches persistence', () {
     late DiverSettingsRepository repository;
 
@@ -104,10 +104,12 @@ void main() {
       'dives': (s) => s.showDiveCountryFlags,
       'buddies': (s) => s.showBuddyCountryFlags,
       'trips': (s) => s.showTripCountryFlags,
+      'diveCenters': (s) => s.showDiveCenterCountryFlags,
     };
     AppSettings withOnly(String name, bool value) => switch (name) {
       'dives' => AppSettings(showDiveCountryFlags: value),
       'buddies' => AppSettings(showBuddyCountryFlags: value),
+      'diveCenters' => AppSettings(showDiveCenterCountryFlags: value),
       _ => AppSettings(showTripCountryFlags: value),
     };
 

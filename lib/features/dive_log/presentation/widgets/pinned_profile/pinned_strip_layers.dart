@@ -39,17 +39,19 @@ final Expando<List<List<StripSeriesPoint>>> _steppedRuns = Expando(
 /// ends, as on the full chart, so a run never bridges a deco phase. Worked
 /// out once per curve: the strip repaints on every scroll frame while it
 /// shows.
-List<List<StripSeriesPoint>> pinnedNdlRuns(List<int> ndlCurve) =>
+List<List<StripSeriesPoint>> pinnedNdlRuns(List<int?> ndlCurve) =>
     _ndlRuns[ndlCurve] ??= _ndlRunsOf(ndlCurve);
 
-List<List<StripSeriesPoint>> _ndlRunsOf(List<int> curve) {
+List<List<StripSeriesPoint>> _ndlRunsOf(List<int?> curve) {
   final top = ProfileMetricBands.ndl.fixedMax;
-  final held = [for (final s in curve) math.min(s.toDouble(), top)];
-  bool atTop(int i) => i >= 0 && i < curve.length && curve[i] >= top;
+  // A gap (null) is in no run, so its placeholder is never drawn.
+  final held = [for (final s in curve) math.min((s ?? 0).toDouble(), top)];
+  bool atTop(int i) => i >= 0 && i < curve.length && (curve[i] ?? 0) >= top;
   final runs = <List<StripSeriesPoint>>[];
   var start = -1;
   for (var i = 0; i <= curve.length; i++) {
-    final below = i < curve.length && curve[i] > 0 && curve[i] < top;
+    final value = i < curve.length ? curve[i] : null;
+    final below = value != null && value > 0 && value < top;
     if (below && start < 0) start = i;
     if (!below && start >= 0) {
       final from = atTop(start - 1) ? start - 1 : start;

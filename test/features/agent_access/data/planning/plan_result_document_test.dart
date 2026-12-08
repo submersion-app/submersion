@@ -49,6 +49,16 @@ void main() {
     ],
   };
 
+  test('a dive reports its ESOT, the day cap and the run (#5254)', () {
+    final doc = compute(deco).single;
+    expect(doc['esot_total'], isA<double>());
+    expect(doc['esot_total'], greaterThan(0));
+    expect(doc['esot_start'], 0.0);
+    // An undated first dive is day one of a run.
+    expect(doc['esot_day_cap'], 660.0);
+    expect(doc['esot_run'], {'days': 1, 'allowed': 7});
+  });
+
   test('a deco dive returns its schedule, stops and gas', () {
     final doc = compute(deco).single;
     final schedule = (doc['schedule']! as List).cast<Map>();

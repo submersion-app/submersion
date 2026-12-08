@@ -48,7 +48,7 @@ void main() {
         const {
           SiteDetailSectionId.diveStatistics: 'Dives at this Site',
           SiteDetailSectionId.description: 'Description',
-          SiteDetailSectionId.divePhotos: 'Photos from dives',
+          SiteDetailSectionId.divePhotos: 'Media from dives',
           SiteDetailSectionId.location: 'Location',
           SiteDetailSectionId.contact: 'Contact',
           SiteDetailSectionId.openingHours: 'Opening Hours',

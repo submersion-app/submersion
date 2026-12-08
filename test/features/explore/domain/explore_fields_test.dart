@@ -25,8 +25,10 @@ void main() {
       'waterTemp',
       'airTemp',
       'visibility',
+      'swell',
       'rating',
       'o2',
+      'gas',
       'diveNumber',
       'waterType',
       'diveMode',
@@ -65,6 +67,8 @@ void main() {
       diveQueryEntity.field('waterType')!.enumValues,
     );
     expect(exploreField('weekday')!.enumValues, kWeekdayTokens);
+    // The dive's gas class from its bottom gas (issue #5510).
+    expect(exploreField('gas')!.enumValues, ['air', 'nitrox', 'trimix']);
   });
 
   test(
@@ -72,6 +76,7 @@ void main() {
     () {
       expect(exploreField('depth')!.accepts(401), isFalse);
       expect(exploreField('visibility')!.accepts(201), isFalse);
+      expect(exploreField('swell')!.accepts(31), isFalse);
       expect(exploreField('o2')!.accepts(0.5), isFalse);
       expect(exploreField('bottomTime')!.accepts(1441), isFalse);
       expect(exploreField('diveNumber')!.accepts(-1), isFalse);

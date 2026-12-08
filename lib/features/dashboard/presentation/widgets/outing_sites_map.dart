@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/domain/home_outings.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 
 /// A still map of an outing's dive sites, a pin for each, for the cover of
 /// an outing card with no photo. Built like the dive details header's map:
@@ -46,9 +46,9 @@ class OutingSitesMap extends ConsumerWidget {
       children: [
         // The camera never moves, so tiles may show at once (see the dive
         // details header's map for why a moving camera must fade them in).
-        submersionTileLayer(
-          ref,
-          tileDisplay: const TileDisplay.instantaneous(),
+        const SubmersionMapLayers(
+          overlays: MapOverlayScope.none,
+          tileDisplay: TileDisplay.instantaneous(),
         ),
         MarkerLayer(
           markers: [
@@ -61,7 +61,7 @@ class OutingSitesMap extends ConsumerWidget {
               ),
           ],
         ),
-        const MapAttribution(),
+        const MapAttribution(overlays: MapOverlayScope.none),
       ],
     );
   }

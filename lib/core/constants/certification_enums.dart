@@ -1,4 +1,6 @@
-import 'dart:ui' show Color;
+import 'dart:ui' show Color, Size;
+
+import 'package:submersion/core/constants/certification_agency_directory.dart';
 
 // The certification enums, split out of enums.dart (which re-exports them)
 // to keep that file under the 800-line limit (issue #690).
@@ -23,6 +25,73 @@ enum CertificationAgency {
   dan('DAN'),
   // IART, International Association of Rebreather Trainers (issue #3357).
   iart('IART'),
+  // Issue #1648: the expanded list. Full names and groups live in
+  // certification_agency_directory.dart. Recreational:
+  idea('IDEA'),
+  sei('SEI'),
+  snsi('SNSI'),
+  pss('PSS'),
+  nase('NASE'),
+  // Technical and cave:
+  andi('ANDI'),
+  ise('ISE'),
+  protec('ProTec'),
+  utd('UTD'),
+  itda('ITDA'),
+  diwa('DIWA'),
+  tsa('TSA'),
+  nacd('NACD'),
+  nssCds('NSS-CDS'),
+  cdaa('CDAA'),
+  cdg('CDG'),
+  scd('SCD'),
+  vdht('VDHT'),
+  // CMAS member federations:
+  auf('AUF'),
+  befosFebras('BEFOS-FEBRAS'),
+  bnaua('BNAUA'),
+  cbpds('CBPDS'),
+  cdp('CDP'),
+  dsf('DSF'),
+  faas('FAAS'),
+  fadas('FADAS'),
+  fassas('FASSAS'),
+  fcas('FCAS'),
+  fedas('FEDAS'),
+  fedasub('FEDASUB'),
+  fedecas('FEDECAS'),
+  fedepasa('FEDEPASA'),
+  fvas('FVAS'),
+  fipsas('FIPSAS'),
+  fmas('FMAS'),
+  frmpas('FRMPAS'),
+  fpas('FPAS'),
+  fshzh('FSHZH'),
+  kdpCmas('KDP/CMAS'),
+  nob('NOB'),
+  saa('SAA'),
+  susv('SUSV'),
+  tssf('TSSF'),
+  tsvo('TSVÖ'),
+  vdst('VDST'),
+  // Other agencies, adaptive diving included:
+  acdci('ACDCI'),
+  adip('ADIP'),
+  anmp('ANMP'),
+  ausi('AUSI'),
+  ddi('DDI'),
+  esa('ESA'),
+  fias('FIAS'),
+  hsa('HSA'),
+  iac('IAC'),
+  iahd('IAHD'),
+  idda('IDDA'),
+  ssac('SSAC'),
+  // Legacy:
+  nasds('NASDS'),
+  ymcaScuba('YMCA SCUBA'),
+  dsat('DSAT'),
+  pdic('PDIC'),
   other('Other');
 
   final String displayName;
@@ -37,6 +106,77 @@ enum CertificationAgency {
     }
     return null;
   }
+
+  /// The bundled logo for this agency (issues #5349 and #1648), or null for
+  /// [other] and the agencies that publish no usable logo. Every file is a
+  /// full-colour mark made to sit on white.
+  String? get logoAsset =>
+      hasLogo ? 'assets/certification_agencies/$name.png' : null;
+
+  /// True when a logo file ships for this agency.
+  bool get hasLogo => logoSize != null;
+
+  /// The pixel size of [logoAsset], or null when there is none. Known before the
+  /// image decodes, so a logo's slot can hold its final shape and nothing
+  /// beside it shifts when it arrives. A test checks each against its file.
+  Size? get logoSize => switch (this) {
+    CertificationAgency.padi => const Size(512, 170),
+    CertificationAgency.ssi => const Size(320, 171),
+    CertificationAgency.naui => const Size(320, 73),
+    CertificationAgency.sdi => const Size(512, 213),
+    CertificationAgency.tdi => const Size(512, 219),
+    CertificationAgency.gue => const Size(512, 162),
+    CertificationAgency.raid => const Size(243, 65),
+    CertificationAgency.bsac => const Size(512, 313),
+    CertificationAgency.cmas => const Size(512, 197),
+    CertificationAgency.iantd => const Size(512, 479),
+    CertificationAgency.psai => const Size(360, 337),
+    CertificationAgency.ffessm => const Size(512, 445),
+    CertificationAgency.acuc => const Size(397, 171),
+    CertificationAgency.dan => const Size(512, 107),
+    CertificationAgency.iart => const Size(302, 216),
+    // Issue #1648; see docs/design/findings/2026-12-05-agency-logo-sources.md.
+    CertificationAgency.idea => const Size(312, 512),
+    CertificationAgency.sei => const Size(512, 200),
+    CertificationAgency.snsi => const Size(210, 62),
+    CertificationAgency.pss => const Size(200, 200),
+    CertificationAgency.nase => const Size(198, 198),
+    CertificationAgency.andi => const Size(456, 112),
+    CertificationAgency.ise => const Size(445, 436),
+    CertificationAgency.utd => const Size(512, 204),
+    CertificationAgency.nacd => const Size(512, 338),
+    CertificationAgency.nssCds => const Size(421, 79),
+    CertificationAgency.cdg => const Size(417, 512),
+    CertificationAgency.scd => const Size(512, 512),
+    CertificationAgency.vdht => const Size(512, 317),
+    CertificationAgency.auf => const Size(512, 485),
+    CertificationAgency.befosFebras => const Size(352, 512),
+    CertificationAgency.bnaua => const Size(442, 261),
+    CertificationAgency.cbpds => const Size(511, 512),
+    CertificationAgency.dsf => const Size(512, 492),
+    CertificationAgency.faas => const Size(512, 197),
+    CertificationAgency.fedas => const Size(512, 468),
+    CertificationAgency.fedepasa => const Size(512, 161),
+    CertificationAgency.fipsas => const Size(512, 511),
+    CertificationAgency.fmas => const Size(452, 344),
+    CertificationAgency.frmpas => const Size(420, 512),
+    CertificationAgency.fpas => const Size(512, 497),
+    CertificationAgency.kdpCmas => const Size(301, 512),
+    CertificationAgency.nob => const Size(355, 512),
+    CertificationAgency.saa => const Size(510, 512),
+    CertificationAgency.susv => const Size(173, 246),
+    CertificationAgency.tssf => const Size(512, 512),
+    CertificationAgency.tsvo => const Size(512, 122),
+    CertificationAgency.vdst => const Size(392, 512),
+    CertificationAgency.anmp => const Size(278, 130),
+    CertificationAgency.esa => const Size(512, 168),
+    CertificationAgency.fias => const Size(512, 173),
+    CertificationAgency.iac => const Size(512, 297),
+    CertificationAgency.iahd => const Size(283, 69),
+    CertificationAgency.idda => const Size(211, 64),
+    CertificationAgency.ssac => const Size(291, 86),
+    _ => null,
+  };
 
   /// Primary brand color for this agency
   Color get primaryColor => switch (this) {
@@ -56,6 +196,7 @@ enum CertificationAgency {
     CertificationAgency.dan => const Color(0xFF9E1B32),
     CertificationAgency.iart => const Color(0xFF006064),
     CertificationAgency.other => const Color(0xFF00838f),
+    _ => agencyGroupColors(groups).primary,
   };
 
   /// Secondary brand color for gradient effects
@@ -76,6 +217,7 @@ enum CertificationAgency {
     CertificationAgency.dan => const Color(0xFFD23C52),
     CertificationAgency.iart => const Color(0xFF00ACC1),
     CertificationAgency.other => const Color(0xFF26c6da),
+    _ => agencyGroupColors(groups).secondary,
   };
 }
 

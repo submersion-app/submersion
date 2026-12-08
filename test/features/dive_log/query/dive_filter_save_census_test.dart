@@ -21,6 +21,7 @@ import 'package:submersion/features/equipment/domain/models/equipment_attr_condi
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
 import 'package:submersion/features/query/domain/saved_query_load.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 /// Spec 5.4: Save writes toQuery() of the whole search and loading shows it
 /// as text. Every axis must survive the saved JSON, relabelling from the
@@ -78,8 +79,7 @@ void main() {
       diveIds: ['d1'],
       diveIdsLabel: 'Water type: Salt',
     ),
-    'minO2Percent': const DiveFilterState(minO2Percent: 28),
-    'maxO2Percent': const DiveFilterState(maxO2Percent: 36),
+    'gasClass': const DiveFilterState(gasClass: DiveGasClass.trimix),
     'minRating': const DiveFilterState(minRating: 4),
     'minBottomTimeMinutes': const DiveFilterState(minBottomTimeMinutes: 30),
     'maxBottomTimeMinutes': const DiveFilterState(maxBottomTimeMinutes: 60),

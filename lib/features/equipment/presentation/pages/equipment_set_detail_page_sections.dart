@@ -360,23 +360,39 @@ mixin _EquipmentSetDetailPageSections
     );
   }
 
+  /// The set's geofences: one map with every circle to scale, then a row
+  /// per fence with its radius (issue #5380).
   Widget _buildGeofenceRows(
     BuildContext context,
     List<EquipmentSetGeofence> fences,
-  ) => fences.isEmpty
-      ? Text(context.l10n.equipment_setDetail_noGeofences)
-      : Column(
-          children: [
-            for (final g in fences)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.place_outlined),
-                title: Text(
-                  g.label ?? context.l10n.equipment_geofenceEditor_title,
-                ),
+  ) {
+    if (fences.isEmpty) {
+      return Text(context.l10n.equipment_setDetail_noGeofences);
+    }
+    final formatter = ref.watch(unitFormatterProvider);
+    return Column(
+      children: [
+        SizedBox(
+          height: _geofenceMapHeight,
+          child: GeofencesOverviewMap(fences: fences),
+        ),
+        for (final g in fences)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.place_outlined),
+            title: Text(g.label ?? context.l10n.equipment_geofenceEditor_title),
+            subtitle: Text(
+              context.l10n.equipment_setEdit_geofenceRadius(
+                formatter.formatGeoDistance(g.radiusMeters),
               ),
-          ],
-        );
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// The geofence map's height on the detail page.
+  static const double _geofenceMapHeight = 200;
 
   /// A section's title, with the card's pencil.
   Widget _titleRow(BuildContext context, String title, EquipmentSetCardId id) =>

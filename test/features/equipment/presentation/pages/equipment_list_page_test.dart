@@ -423,6 +423,31 @@ void main() {
       expect(find.text('Table'), findsOneWidget);
     });
 
+    testWidgets('the menu opens the catalogue browser (issue #5301)', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(1200, 800);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final overrides = await _buildOverrides(viewMode: ListViewMode.table);
+      await tester.pumpWidget(
+        _buildTestWidget(
+          child: const EquipmentListPage(),
+          overrides: overrides,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Browse catalogue'));
+      await tester.pumpAndSettle();
+      final state = GoRouterState.of(tester.element(find.text('detail')));
+      expect(state.uri.path, '/equipment/catalogue');
+    });
+
     testWidgets('table mode popup menu changes view mode', (tester) async {
       tester.view.devicePixelRatio = 1.0;
       tester.view.physicalSize = const Size(1200, 800);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -85,6 +86,7 @@ void main() {
     NearbySpecies? nearby,
     Completer<NearbySpecies?>? pending,
     Locale locale = const Locale('en'),
+    bool viaRoute = false,
   }) async {
     saver = _Saver();
     nearbyAsked = [];
@@ -112,10 +114,25 @@ void main() {
             return pending?.future ?? Future.value(nearby);
           }),
         ],
-        home: const SpeciesReviewPage(scope: scope),
+        home: viaRoute
+            ? Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SpeciesReviewPage(scope: scope),
+                    ),
+                  ),
+                  child: const Text('launch'),
+                ),
+              )
+            : const SpeciesReviewPage(scope: scope),
       ),
     );
     await tester.pumpAndSettle();
+    if (viaRoute) {
+      await tester.tap(find.text('launch'));
+      await tester.pumpAndSettle();
+    }
   }
 
   Finder save() => find.byKey(const ValueKey('species_review_save'));
@@ -334,9 +351,7 @@ void main() {
       expect(find.text('Recorded nearby'), findsNothing);
     });
 
-    testWidgets('an expanded row says it once, not on each photo', (
-      tester,
-    ) async {
+    testWidgets('a row says it once, not on each photo', (tester) async {
       final twoPhotos = ReviewRow(
         key: 'g:1',
         candidate: suggestedRow.candidate,
@@ -355,8 +370,6 @@ void main() {
         suggestedRows: [twoPhotos],
         nearby: keyOnly,
       );
-      await tester.tap(find.text('Queen Parrotfish'));
-      await tester.pumpAndSettle();
       expect(find.text('Recorded nearby'), findsOneWidget);
     });
 
@@ -448,20 +461,20 @@ void main() {
     await pump(tester, taggedRows: [tagRow], suggestedRows: [suggestedRow]);
 
     expect(find.text('Dive 42, Punta Sur'), findsOneWidget);
-    expect(find.text('Tagged by the app, not yet confirmed'), findsOneWidget);
-    expect(find.text('Suggested'), findsOneWidget);
+    expect(find.text('The app tagged these'), findsOneWidget);
+    expect(find.text('The app thinks these might be'), findsOneWidget);
     expect(find.text('Rock Beauty'), findsOneWidget);
     expect(find.textContaining('on 1 photo'), findsWidgets);
   });
 
-  testWidgets('Confirm is held until Save', (tester) async {
+  testWidgets('Yes is held until Save', (tester) async {
     await pump(tester, taggedRows: [tagRow]);
     expect(tester.widget<AppBarTextAction>(save()).onPressed, isNull);
 
     await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Confirmed'), findsOneWidget);
+    expect(find.text('Tagged'), findsOneWidget);
     expect(saver.saved, isEmpty);
 
     await tester.tap(save());
@@ -483,10 +496,56 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
   });
 
+  testWidgets('Cancel, then Discard, leaves the page and saves nothing', (
+    tester,
+  ) async {
+    await pump(tester, taggedRows: [tagRow], viaRoute: true);
+    await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('species_review_cancel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpeciesReviewPage), findsNothing);
+    expect(find.text('launch'), findsOne);
+    expect(saver.saved, isEmpty);
+  });
+
+  testWidgets('switching section or quitting asks first while answers are '
+      'held', (tester) async {
+    await pump(tester, taggedRows: [tagRow]);
+    final guard = ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesReviewPage)),
+    ).read(appExitGuardProvider);
+    // Nothing held: nothing to ask.
+    expect(await guard.mayLeave(), isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+    await tester.pumpAndSettle();
+    var left = false;
+    unawaited(guard.mayLeave().then((ok) => left = ok));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard'), findsOne);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(left, isTrue);
+    expect(saver.saved, isEmpty);
+  });
+
+  testWidgets('a row\'s Undo takes back its answer', (tester) async {
+    await pump(tester, taggedRows: [tagRow]);
+    await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('species_review_undo_s:sp1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('species_review_keep_s:sp1')), findsOne);
+    expect(tester.widget<AppBarTextAction>(save()).onPressed, isNull);
+  });
+
   testWidgets('tags only, with no Suggested section, where identification '
       'does not run', (tester) async {
     await pump(tester, taggedRows: [tagRow]);
-    expect(find.text('Suggested'), findsNothing);
+    expect(find.text('The app thinks these might be'), findsNothing);
     expect(find.text('Rock Beauty'), findsOneWidget);
   });
 
@@ -495,7 +554,18 @@ void main() {
     expect(find.text('Nothing to review'), findsOneWidget);
   });
 
-  testWidgets('a row decided differently per photo reads Decided', (
+  Finder crop(String row, String media) =>
+      find.byKey(ValueKey('species_review_crop_${row}_$media'));
+  Finder preview(String name) =>
+      find.byKey(ValueKey('species_review_preview_$name'));
+
+  /// Leaves the preview as Back does, whichever way it opened.
+  Future<void> closePreview(WidgetTester tester) async {
+    Navigator.of(tester.element(preview('position'))).pop();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a row answered differently per photo says on how many', (
     tester,
   ) async {
     final mixed = ReviewRow(
@@ -504,16 +574,46 @@ void main() {
       items: [tagged, ...suggestedRow.items],
     );
     await pump(tester, taggedRows: [mixed]);
-    await tester.tap(find.text('Rock Beauty'));
+    await tester.tap(crop('s:sp1', 'a'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey('species_review_item_keep_s:sp1_a')),
-    );
-    await tester.tap(
-      find.byKey(const ValueKey('species_review_item_drop_s:sp1_b')),
-    );
+    await tester.tap(preview('yes'));
+    await closePreview(tester);
+    await tester.tap(crop('s:sp1', 'b'));
     await tester.pumpAndSettle();
-    expect(find.text('Decided'), findsOneWidget);
+    await tester.tap(preview('no'));
+    await closePreview(tester);
+    expect(find.text('Tagged on 1 of 2'), findsOneWidget);
+  });
+
+  testWidgets('opening a photo with a decision held asks nothing and keeps '
+      'it', (tester) async {
+    await pump(tester, taggedRows: [tagRow]);
+    await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+    await tester.pumpAndSettle();
+    await tester.tap(crop('s:sp1', 'a'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Tagged'), findsWidgets);
+    await closePreview(tester);
+    await tester.tap(save());
+    await tester.pumpAndSettle();
+    expect(
+      saver.saved.single.decisionFor('s:sp1', 'a'),
+      ReviewDecision.confirm,
+    );
+  });
+
+  testWidgets('a decision made in the preview reaches Save', (tester) async {
+    await pump(tester, taggedRows: [tagRow], suggestedRows: [suggestedRow]);
+    await tester.tap(crop('g:1', 'b'));
+    await tester.pumpAndSettle();
+    await tester.tap(preview('yes'));
+    await closePreview(tester);
+    expect(tester.widget<AppBarTextAction>(save()).onPressed, isNotNull);
+    await tester.tap(save());
+    await tester.pumpAndSettle();
+    expect(saver.saved.single.decisionFor('g:1', 'b'), ReviewDecision.add);
+    expect(saver.saved.single.decisionFor('s:sp1', 'a'), isNull);
   });
 
   testWidgets('a save that fails says so and keeps the decisions', (
@@ -526,7 +626,7 @@ void main() {
     await tester.tap(save());
     await tester.pumpAndSettle();
     expect(find.text("Couldn't save. Try again."), findsOneWidget);
-    expect(find.text('Confirmed'), findsOneWidget);
+    expect(find.text('Tagged'), findsOneWidget);
   });
 
   testWidgets('a decision whose row a reload replaced is dropped: nothing '
@@ -642,7 +742,7 @@ void main() {
     expect(find.text('Nothing to review'), findsNothing);
   });
 
-  group('Confirm all, one place per section (issue #5127)', () {
+  group('Yes to all, one place per section (issue #5127)', () {
     ReviewRow tagRowOf(String diveId, String speciesId, String mediaId) =>
         ReviewRow(
           key: 's:$speciesId',
@@ -699,7 +799,7 @@ void main() {
       suggested: const [],
     );
 
-    testWidgets('a dive\'s Confirm all sits in its section heading', (
+    testWidgets('a dive\'s Yes to all sits in its section heading', (
       tester,
     ) async {
       await pump(tester, taggedRows: [tagRow]);
@@ -718,7 +818,7 @@ void main() {
       );
     });
 
-    testWidgets('a dive\'s Confirm all confirms that dive\'s tags only', (
+    testWidgets('a dive\'s Yes to all answers that dive\'s tags only', (
       tester,
     ) async {
       await pumpLog(tester, [d1, d2]);

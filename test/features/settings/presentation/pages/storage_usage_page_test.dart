@@ -91,10 +91,12 @@ void main() {
     );
     final expected = container.read(storageCategoriesProvider).length;
 
-    // 15, plus the identification model and identification crops rows:
-    // marine life identification is on for Android, the test platform.
-    expect(expected, 17);
+    // 16, plus the identification model and identification crops rows:
+    // marine life identification is on for Android, the test platform. The
+    // 16 include offline copies (issue #5443).
+    expect(expected, 18);
     expect(find.byType(StorageUsageRow), findsNWidgets(expected));
+    expect(find.text('Offline copies'), findsOneWidget);
   });
 
   testWidgets('the database row shows the change log under it', (tester) async {

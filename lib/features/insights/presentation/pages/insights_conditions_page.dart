@@ -139,7 +139,7 @@ class InsightsConditionsPage extends ConsumerWidget {
                 row: data[index].label,
                 load: (repository, diverId, scope) =>
                     repository.getVisibilityDiveIds(
-                      scale: ref.read(settingsProvider).visibilityScale,
+                      scales: ref.read(settingsProvider).visibilityScales,
                       bucket: raw[index].label,
                       diverId: diverId,
                       filter: scope,

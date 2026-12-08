@@ -39,6 +39,9 @@ mixin _DiveDetailPageCreating
   /// sitting may still write them; removed when it ends without a create.
   final List<String> _photoCopies = [];
 
+  static const int _photoDeleteAttempts = 3;
+  static const Duration _photoDeleteRetryDelay = Duration(milliseconds: 40);
+
   /// A new dive's page, for its whole life: once created, it only moves on.
   @override
   bool get isCreating => widget.newDiveRequest != null;
@@ -53,7 +56,7 @@ mixin _DiveDetailPageCreating
   void dispose() {
     // Left without a create. A save still running owns its copies.
     if (_created == null && !(maybeEditController?.isSaving ?? false)) {
-      _dropPhotoCopies();
+      _dropPhotoCopies().ignore();
     }
     super.dispose();
   }
@@ -98,7 +101,7 @@ mixin _DiveDetailPageCreating
             // stopped waiting for it: the sitting does not take it, so
             // nothing holds it. Only this copy: a fresh sitting may hold
             // one of its own.
-            File(copy).delete().ignore();
+            _deletePhotoCopy(copy).ignore();
           } else {
             _photoCopies.add(copy);
           }
@@ -112,11 +115,41 @@ mixin _DiveDetailPageCreating
 
   /// Removes the scanned pages copied for a sitting that ended without a
   /// create, best effort.
-  void _dropPhotoCopies() {
+  Future<void> _dropPhotoCopies() async {
     final copies = [..._photoCopies];
     _photoCopies.clear();
     for (final path in copies) {
-      File(path).delete().ignore();
+      await _deletePhotoCopy(path);
+    }
+  }
+
+  /// Deletes one copied scan with a short retry window for transient locks.
+  Future<void> _deletePhotoCopy(String path) async {
+    for (var attempt = 1; attempt <= _photoDeleteAttempts; attempt++) {
+      try {
+        await File(path).delete();
+        return;
+      } on PathNotFoundException {
+        // Already gone, which is what this was for.
+        return;
+      } on FileSystemException catch (error, stackTrace) {
+        if (attempt == _photoDeleteAttempts) {
+          _log.warning(
+            'Could not remove copied scan $path after $_photoDeleteAttempts attempts',
+            error: error,
+            stackTrace: stackTrace,
+          );
+          return;
+        }
+        await Future<void>.delayed(_photoDeleteRetryDelay);
+      } catch (error, stackTrace) {
+        _log.warning(
+          'Unexpected error while removing copied scan $path',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return;
+      }
     }
   }
 
@@ -155,7 +188,7 @@ mixin _DiveDetailPageCreating
       if (!mounted || _leaving || _created != null) return;
       if (maybeEditController?.isUnlocked ?? false) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-      _dropPhotoCopies();
+      _dropPhotoCopies().ignore();
       setState(() => _seed = null);
       _openNewDive();
     });
@@ -167,7 +200,7 @@ mixin _DiveDetailPageCreating
   Future<void> _cancelNewDive() async {
     if (_created != null) return;
     if (!await cancelSitting(context, editController)) return;
-    _dropPhotoCopies();
+    _dropPhotoCopies().ignore();
     if (!mounted) return;
     _leaveNewDive();
   }
@@ -283,6 +316,9 @@ mixin _DiveDetailPageCreating
         // A new dive's quality scan, sensor summary and derived metrics have
         // never run: the gear refresh runs them whatever the sitting changed.
         changedCardIds: {...changedCardIds, DiveDetailSectionId.tanks.name},
+        // A new dive's weather is fetched once it is created, and only when
+        // the diver gave it none ([NewDiveAfterCreate]).
+        fetchSiteWeather: false,
         mediaAfterCommit: mediaAfterCommit(session),
         buddyIds: buddyIds,
         skippedRouteIds:

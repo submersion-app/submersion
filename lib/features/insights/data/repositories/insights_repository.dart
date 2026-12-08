@@ -11,6 +11,7 @@ import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/core/performance/perf_timer.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -28,6 +29,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_pressure_rep
 import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
@@ -36,6 +38,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
 import 'package:submersion/features/dive_log/domain/services/ccr_cylinder_use.dart';
 import 'package:submersion/features/dive_log/data/sql/analysis_inputs_stamp_sql.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
+import 'package:submersion/features/dive_roles/data/buddy_link_counts_sql.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
@@ -611,11 +614,10 @@ class InsightsRepository with InsightsChartDives {
 
   /// Get gas mix distribution (Air, Nitrox, Trimix).
   ///
-  /// A dive breathing more than one mix (air back gas with a nitrox deco
-  /// tank, say) counts once under each, so the counts can sum to more than
-  /// the number of dives. `percentage` is each mix's share of those summed
-  /// counts, not of dives, which is why the Gas page draws bars rather than
-  /// a pie (issue #3048).
+  /// Each dive counts once, under the gas class of its bottom gas
+  /// (`diveGasClassSql`, issue #5510): an air dive with a nitrox deco bottle
+  /// is Air, as a rule's `gas = air` finds it. A dive no cylinder can name
+  /// is left out. `percentage` is each class's share of the dives counted.
   Future<List<DistributionSegment>> getGasMixDistribution({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -626,12 +628,14 @@ class InsightsRepository with InsightsChartDives {
       final params = diverId != null ? [diverId, ...df.params] : [...df.params];
 
       final results = await _db.customSelect('''
-        SELECT
-          $_gasTypeSql AS gas_type,
-          COUNT(DISTINCT d.id) AS dive_count
-        FROM dives d
-        JOIN dive_tanks t ON t.dive_id = d.id AND ${breathingTankSql('t')}
-        WHERE 1=1 $diverFilter ${df.clause}
+        SELECT gas_type, COUNT(*) AS dive_count
+        FROM (
+          -- Each dive classed once, then counted (issue #5510).
+          SELECT ${_gasTypeSql('d')} AS gas_type
+          FROM dives d
+          WHERE 1=1 $diverFilter ${df.clause}
+        )
+        WHERE gas_type IS NOT NULL
         GROUP BY gas_type
         ORDER BY dive_count DESC
         ''', variables: params.map((p) => Variable(p)).toList()).get();
@@ -1180,13 +1184,13 @@ class InsightsRepository with InsightsChartDives {
   /// dive fell, so it cannot be assigned a calibrated adjective. The page
   /// turns these keys into localized text.
   Future<List<DistributionSegment>> getVisibilityDistribution({
-    required VisibilityScale scale,
+    required VisibilityScales scales,
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
   }) async {
     try {
       final perDive = _visibilityBucketQuery(
-        scale: scale,
+        scales: scales,
         diverId: diverId,
         filter: filter,
       );
@@ -1787,7 +1791,8 @@ class InsightsRepository with InsightsChartDives {
   ///
   /// A buddy excluded from the rankings is left out here rather than dropped
   /// by the caller, so the [limit] is filled by buddies who rank (issue
-  /// #3624).
+  /// #3624). A dive where the person was an Other Diver is not a buddy dive
+  /// (issue #5361).
   ///
   /// A null [limit] returns every row.
   Future<List<RankingItem>> getTopBuddies({
@@ -1809,7 +1814,8 @@ class InsightsRepository with InsightsChartDives {
         FROM buddies b
         JOIN dive_buddies db ON db.buddy_id = b.id
         JOIN dives d ON d.id = db.dive_id
-        WHERE b.excluded_from_rankings = 0 $diverFilter ${df.clause}
+        WHERE b.excluded_from_rankings = 0
+          AND ${buddyLinkCountsSql('db')} $diverFilter ${df.clause}
         GROUP BY b.id
         ORDER BY dive_count DESC
         ${limit == null ? '' : 'LIMIT ?'}

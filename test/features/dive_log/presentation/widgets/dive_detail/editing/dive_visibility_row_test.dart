@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/presentation/providers/visibility_i
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_visibility_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -162,6 +163,23 @@ void main() {
       await tester.pump();
 
       expect(controller.isDirty, isFalse);
+    });
+
+    // Issue #5214: a stored 0.5 m reopened as "1".
+    testWidgets('a distance under 2 m shows its decimal, and opening it is '
+        'no change', (tester) async {
+      final controller = await pumpRow(
+        tester,
+        bare.copyWith(visibilityMeters: 0.5),
+      );
+
+      expect(find.text('0.5 m'), findsOneWidget);
+      await focus(tester);
+      await tester.tap(find.byKey(const ValueKey('elsewhere')));
+      await tester.pump();
+
+      expect(controller.isDirty, isFalse);
+      expect(value(controller), const StoredVisibility(meters: 0.5));
     });
 
     testWidgets('metric: the number shown, typed back, is no change', (
@@ -806,6 +824,68 @@ void main() {
       await switchTo(tester, l.diveLog_edit_visibility_modePrecise);
 
       expect(find.byType(TextFormField), findsNothing);
+    });
+  });
+
+  // Issue #5212: the chips stand for bands on the scale of the water type
+  // the sitting holds, falling back to the sitting's site's.
+  group('a scale per water type', () {
+    const perWater = AppSettings(
+      visibilityScaleFreshPreset: VisibilityScalePreset.coldWater,
+    );
+    final freshGood = VisibilityScale.coldWater.rangeFor(VisibilityBand.good);
+
+    testWidgets('Good on a fresh water dive saves the fresh Good range', (
+      tester,
+    ) async {
+      final controller = await pumpRow(
+        tester,
+        bare.copyWith(waterType: WaterType.fresh),
+        settings: perWater,
+      );
+      await switchTo(tester, l.diveLog_edit_visibility_modeRange);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await tester.pump();
+      expect(value(controller), StoredVisibility(range: freshGood));
+    });
+
+    testWidgets('a dive whose site is fresh water uses the fresh scale', (
+      tester,
+    ) async {
+      final controller = await pumpRow(
+        tester,
+        bare.copyWith(
+          site: const DiveSite(
+            id: 'lake',
+            name: 'Lake',
+            waterType: WaterType.fresh,
+          ),
+        ),
+        settings: perWater,
+      );
+      await switchTo(tester, l.diveLog_edit_visibility_modeRange);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await tester.pump();
+      expect(value(controller), StoredVisibility(range: freshGood));
+    });
+
+    testWidgets('changing the water type in the sitting keeps the saved '
+        'metres and re-reads them', (tester) async {
+      final controller = await pumpRow(
+        tester,
+        bare.copyWith(waterType: WaterType.fresh),
+        settings: perWater,
+      );
+      await switchTo(tester, l.diveLog_edit_visibility_modeRange);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await tester.pump();
+
+      controller.session!.set(diveWaterTypeField, WaterType.salt);
+      await tester.pump();
+
+      expect(value(controller), StoredVisibility(range: freshGood));
+      // 6-12 m is no single band on the tropical scale.
+      expect(selectedChip(tester), isNull);
     });
   });
 }

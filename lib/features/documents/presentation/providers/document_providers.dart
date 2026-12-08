@@ -11,6 +11,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
+import 'package:submersion/features/documents/domain/clearance_supersession.dart';
 import 'package:submersion/features/documents/domain/document_expiry.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/domain/entities/document_page.dart';
@@ -202,6 +203,16 @@ final attentionDocumentsProvider =
       out.sort((a, b) => a.$2.daysLeft!.compareTo(b.$2.daysLeft!));
       return out;
     });
+
+/// The active diver's own current medical clearance (issue #4994), the
+/// one the home Medical light names and opens; null when they have none.
+final currentMedicalClearanceProvider = FutureProvider<Document?>((ref) async {
+  final repo = ref.watch(documentRepositoryProvider);
+  ref.invalidateSelfWhen(repo.watchChanges());
+  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+  if (diverId == null) return null;
+  return ownCurrentClearance(await repo.getMedicalClearancesForDiver(diverId));
+});
 
 /// Writes from the documents UI, with the side effects every write needs.
 class DocumentMutations {

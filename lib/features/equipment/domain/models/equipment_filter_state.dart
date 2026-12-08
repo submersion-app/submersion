@@ -19,6 +19,11 @@ enum ServiceDueFilter {
 
   /// Items due for service soon, excluding anything already overdue.
   dueSoon,
+
+  /// Overdue items, plus items whose soonest dated clock falls due within
+  /// [EquipmentFilterState.serviceDueWithinDays] days (issue #1713). A
+  /// window the diver picks, so it is a query rather than a severity.
+  withinDays,
 }
 
 /// Filter state for the equipment list, shared by the phone, master-detail and
@@ -58,6 +63,10 @@ class EquipmentFilterState {
   /// with both.
   final ServiceDueFilter? serviceDue;
 
+  /// The window in days for [ServiceDueFilter.withinDays] (issue #1713).
+  /// Set exactly when [serviceDue] is that choice, null otherwise.
+  final int? serviceDueWithinDays;
+
   /// Narrow to a single gear category, or null for every category.
   final EquipmentType? type;
 
@@ -87,6 +96,7 @@ class EquipmentFilterState {
     this.status,
     this.allStatuses = false,
     this.serviceDue,
+    this.serviceDueWithinDays,
     this.type,
     this.attrConditions = const [],
     this.tagIds = const {},
@@ -103,6 +113,12 @@ class EquipmentFilterState {
          !(allStatuses && (status != null || serviceDue != null)),
          'The status axis is a single choice: every status, service due or '
          'one status, never two of them.',
+       ),
+       assert(
+         (serviceDue == ServiceDueFilter.withinDays) ==
+             (serviceDueWithinDays != null),
+         'A window is set exactly when the choice is service due within '
+         'N days.',
        );
 
   /// Whether the panel is narrowing anything, i.e. whether the top-bar icon
@@ -121,6 +137,16 @@ class EquipmentFilterState {
   bool get hasStatusFilter =>
       allStatuses || status != null || serviceDue != null;
 
+  /// This filter's status axis alone: the base list before category,
+  /// attribute, tag, owner and advanced narrowing. Carries the
+  /// [serviceDueWithinDays] window with its choice.
+  EquipmentFilterState get statusAxisOnly => EquipmentFilterState(
+    status: status,
+    allStatuses: allStatuses,
+    serviceDue: serviceDue,
+    serviceDueWithinDays: serviceDueWithinDays,
+  );
+
   /// Copy with per-axis clearing. Clearing the status axis resets all of its
   /// values, since they are one choice to the diver; for the same reason a
   /// status or severity turns [allStatuses] off, and [allStatuses] turns
@@ -131,6 +157,7 @@ class EquipmentFilterState {
     EquipmentStatus? status,
     bool? allStatuses,
     ServiceDueFilter? serviceDue,
+    int? serviceDueWithinDays,
     EquipmentType? type,
     List<EquipmentAttrCondition>? attrConditions,
     Set<String>? tagIds,
@@ -151,12 +178,18 @@ class EquipmentFilterState {
         !clearStatus &&
         (allStatuses ??
             (status == null && serviceDue == null && this.allStatuses));
+    final nextServiceDue = clearStatus || nextAll
+        ? null
+        : (serviceDue ?? this.serviceDue);
     return EquipmentFilterState(
       status: clearStatus || nextAll ? null : (status ?? this.status),
       allStatuses: nextAll,
-      serviceDue: clearStatus || nextAll
-          ? null
-          : (serviceDue ?? this.serviceDue),
+      serviceDue: nextServiceDue,
+      // The window belongs to the withinDays choice: any other choice
+      // drops it.
+      serviceDueWithinDays: nextServiceDue == ServiceDueFilter.withinDays
+          ? (serviceDueWithinDays ?? this.serviceDueWithinDays)
+          : null,
       type: nextType,
       attrConditions: clearAttrConditions
           ? const []
@@ -180,6 +213,7 @@ class EquipmentFilterState {
           other.status == status &&
           other.allStatuses == allStatuses &&
           other.serviceDue == serviceDue &&
+          other.serviceDueWithinDays == serviceDueWithinDays &&
           other.type == type &&
           listEquals(other.attrConditions, attrConditions) &&
           setEquals(other.tagIds, tagIds) &&
@@ -193,6 +227,7 @@ class EquipmentFilterState {
     status,
     allStatuses,
     serviceDue,
+    serviceDueWithinDays,
     type,
     Object.hashAll(attrConditions),
     Object.hashAllUnordered(tagIds),
@@ -205,7 +240,7 @@ class EquipmentFilterState {
   @override
   String toString() =>
       'EquipmentFilterState(status: $status, allStatuses: $allStatuses, '
-      'serviceDue: $serviceDue, '
+      'serviceDue: $serviceDue, serviceDueWithinDays: $serviceDueWithinDays, '
       'type: $type, attrConditions: $attrConditions, tagIds: $tagIds, '
       'locationNames: $locationNames, noLocation: $noLocation, '
       'owner: $owner, query: $query)';

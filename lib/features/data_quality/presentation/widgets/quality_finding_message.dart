@@ -183,7 +183,12 @@ QualityFindingMessage buildFindingMessage(
         }
       }
     case 'pressure_anomaly':
-      if (p.containsKey('startBar') && p.containsKey('endBar')) {
+      if (p.containsKey('crossedTankIdB')) {
+        detail = l10n.dataQuality_msg_pressureCrossed(
+          i('tankPositionA') + 1,
+          i('tankPositionB') + 1,
+        );
+      } else if (p.containsKey('startBar') && p.containsKey('endBar')) {
         detail = l10n.dataQuality_msg_pressureSwap(
           fmt.pressure(d('endBar')),
           fmt.pressure(d('startBar')),

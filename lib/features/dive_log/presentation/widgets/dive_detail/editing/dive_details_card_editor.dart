@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_text_suggestion_field.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_details_derived_rows.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_cost_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_trip_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_visibility_row.dart';
@@ -127,6 +128,7 @@ class _DiveDetailsCardEditorState extends ConsumerState<DiveDetailsCardEditor> {
             ),
             DiveTripRow(session: session),
             DiveCenterRow(session: session),
+            DiveCostRows(session: session),
             ..._logisticsRows(l10n),
             Padding(
               padding: _pickerPadding,

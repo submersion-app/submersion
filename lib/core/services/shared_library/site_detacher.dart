@@ -7,6 +7,8 @@ import 'package:submersion/core/services/shared_library/library_document_stamper
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
 
 /// The id of the personal copy a detached library site [siteId] survives as.
 ///
@@ -33,13 +35,16 @@ class SiteDetacher {
     SharedLibraryStore? store,
     SiteRepository? sites,
     LibraryDocumentStamper? documents,
+    CoverPhotoRepository? covers,
   }) : _store = store ?? SharedLibraryStore(),
        _sites = sites ?? SiteRepository(),
-       _documents = documents ?? LibraryDocumentStamper(store: store);
+       _documents = documents ?? LibraryDocumentStamper(store: store),
+       _covers = covers ?? CoverPhotoRepository();
 
   final SharedLibraryStore _store;
   final SiteRepository _sites;
   final LibraryDocumentStamper _documents;
+  final CoverPhotoRepository _covers;
   AppDatabase get _db => DatabaseService.instance.database;
 
   /// Returns the id of the personal copy, or null when the site was removed
@@ -77,6 +82,19 @@ class SiteDetacher {
             clearSharedLibraryId: true,
           ),
         );
+        // The cover goes with it (issue #2023): createSite writes no cover,
+        // and the photo it names follows the relink below. Written before
+        // sync reads the new row, so it reaches the diver's other devices.
+        if (site.coverMediaId != null) {
+          await _db.customUpdate(
+            'UPDATE dive_sites SET cover_media_id = ? WHERE id = ?',
+            variables: [
+              Variable.withString(site.coverMediaId!),
+              Variable.withString(newId),
+            ],
+            updates: {_db.diveSites},
+          );
+        }
       }
       // Shared documents stay as the diver's own, filed on the site until
       // the relink below moves them with the rest.
@@ -84,6 +102,12 @@ class SiteDetacher {
         await _documents.keepAsPrivate(documentId, ownerDiverId);
       }
       await _sites.relinkSiteReferences(from: siteId, to: newId);
+      // A copy another device made never saw this device's cover, which a
+      // library site keeps on this device only. It takes the cover when it
+      // has none of its own, once the relink has brought the photo over.
+      if (arrived && site.coverMediaId != null) {
+        await _adoptCover(newId, site.coverMediaId!);
+      }
       await _sites.deleteSite(
         siteId,
         logTombstones: false,
@@ -93,6 +117,16 @@ class SiteDetacher {
     });
     SyncEventBus.notifyLocalChange();
     return newId;
+  }
+
+  /// Gives the arrived copy [siteId] the cover [mediaId] unless the diver
+  /// already chose one for it, or the photo does not stand for it.
+  Future<void> _adoptCover(String siteId, String mediaId) async {
+    if ((await _sites.getSiteById(siteId))?.coverMediaId != null) return;
+    if (await _covers.coverFor(CoverOwner.site, siteId, mediaId) == null) {
+      return;
+    }
+    await _covers.setCover(CoverOwner.site, siteId, mediaId);
   }
 
   /// Whether a profile here has a private document filed on [siteId]:

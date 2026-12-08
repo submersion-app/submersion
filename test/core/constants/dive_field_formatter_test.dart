@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/domain/ranges/metre_range.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -16,6 +17,37 @@ void main() {
           reason: '${field.name}.formatValue(null) should return "--"',
         );
       }
+    });
+  });
+
+  group('DiveFieldFormatter - swell range (#5197)', () {
+    test('a band range is compact, metres exact at the edges', () {
+      expect(
+        DiveField.swellHeight.formatValue(
+          const MetreRange(minM: 0.5, maxM: 1.25),
+          units,
+        ),
+        '0.5-1.25m',
+      );
+      expect(
+        DiveField.swellHeight.formatValue(const MetreRange(maxM: 0.1), units),
+        '<0.1m',
+      );
+      expect(
+        DiveField.swellHeight.formatValue(const MetreRange(minM: 1.25), units),
+        '1.25m+',
+      );
+    });
+
+    test('feet keep one decimal', () {
+      const feet = UnitFormatter(AppSettings(depthUnit: DepthUnit.feet));
+      expect(
+        DiveField.swellHeight.formatValue(
+          const MetreRange(minM: 0.5, maxM: 1.25),
+          feet,
+        ),
+        '1.6-4.1ft',
+      );
     });
   });
 

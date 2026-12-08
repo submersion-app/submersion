@@ -59,6 +59,45 @@ void main() {
     expect((defs.single as Map<String, dynamic>)['name'], 'Mine');
   });
 
+  test('site type to dive type links merge by pair, first file wins '
+      '(issue #2026)', () {
+    FilePayload file(String id, List<Object?> links) => FilePayload(
+      fileId: id,
+      fileName: '$id.uddf',
+      payload: ImportPayload(
+        entities: const {},
+        metadata: {ImportPayload.siteTypeDiveTypesKey: links},
+      ),
+    );
+    final result = merger.merge([
+      file('a', [
+        {'siteTypeId': 'quarry', 'diveTypeId': 'training', 'linked': true},
+        {'siteTypeId': 'wreck', 'diveTypeId': 'wreck', 'linked': false},
+        // Malformed entries are dropped.
+        {'siteTypeId': 'cave'},
+        'not a link',
+      ]),
+      file('b', [
+        {'siteTypeId': 'quarry', 'diveTypeId': 'training', 'linked': false},
+        {'siteTypeId': 'cenote', 'diveTypeId': 'cavern', 'linked': true},
+      ]),
+    ]);
+    final links =
+        result.metadata[ImportPayload.siteTypeDiveTypesKey] as List<dynamic>;
+    expect(links, [
+      {'siteTypeId': 'quarry', 'diveTypeId': 'training', 'linked': true},
+      {'siteTypeId': 'wreck', 'diveTypeId': 'wreck', 'linked': false},
+      {'siteTypeId': 'cenote', 'diveTypeId': 'cavern', 'linked': true},
+    ]);
+  });
+
+  test('no links in any file adds no links key', () {
+    expect(
+      merged.metadata.containsKey(ImportPayload.siteTypeDiveTypesKey),
+      isFalse,
+    );
+  });
+
   group('a site two files share', () {
     /// One file's copy of the same site, tagged with [tags] (id -> name).
     ImportPayload sharedSite({

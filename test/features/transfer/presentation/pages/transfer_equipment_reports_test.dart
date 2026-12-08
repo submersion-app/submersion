@@ -6,6 +6,9 @@ import 'package:submersion/core/services/export/export_service.dart'
     hide ServiceRecord;
 import 'package:submersion/core/services/export/pdf/equipment_report_pdf_parts.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/data/services/inventory_photo_loader.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/reports/inventory_photos.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
 import 'package:submersion/features/equipment/domain/reports/service_report.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
@@ -36,6 +39,19 @@ const _service = ServiceReport(
   due: [],
   history: [],
 );
+
+/// No photos: the real loader reads the database and the media sources,
+/// whose I/O never completes inside a widget test's fake zone.
+class _NoPhotos implements InventoryPhotoLoader {
+  @override
+  Future<Map<String, InventoryItemPhotos>> load(
+    List<EquipmentItem> items, {
+    void Function(int done, int total)? onProgress,
+  }) async => const {};
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class _FakeExport implements ExportService {
   final calls = <String>[];
@@ -96,6 +112,7 @@ void main() {
             (ref, options) async => _inventory,
           ),
           serviceReportProvider.overrideWith((ref, options) async => _service),
+          inventoryPhotoLoaderProvider.overrideWithValue(_NoPhotos()),
         ].cast(),
         child: MaterialApp.router(
           locale: const Locale('en'),

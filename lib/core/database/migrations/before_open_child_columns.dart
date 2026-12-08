@@ -23,6 +23,11 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v287: dive_tanks.passport_id (issue #2650).
     await _assertTankPassportIdColumn();
 
+    // v417: media.dive_center_id and its index (issue #1744). Every media
+    // read selects the whole row, so a database without the rung would
+    // throw on the first read.
+    await _assertMediaDiveCenterIdColumn();
+
     // v400: service_records.firmware_version (issue #5104). Every service
     // record read selects the whole row, for the same reason.
     await _assertFirmwareRecordColumn();
@@ -44,6 +49,11 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v404: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
 
+    // v423: cover_media_id on dive_sites, dives and trips (issue #2023).
+    // Every read of those rows selects the whole row, for the same reason
+    // as the tank columns.
+    await _assertCoverMediaColumns();
+
     // v325: trips.parent_trip_id (issue #3658). Every trip read selects the
     // whole row, for the same reason as the tank columns.
     await _assertTripParentColumn();
@@ -63,6 +73,14 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v334: equipment_locations.buddy_id (issue #3790), for the same reason.
     await _assertEquipmentLocationBuddyColumn();
 
+    // v427: dive_plan_tanks.diluent_also_bailout (issue #5499). Every plan
+    // read selects the whole tank row, for the same reason.
+    await _assertDiluentAlsoBailoutColumn();
+
+    // v428: dive_plans.annotations_json (issue #3533). Every plan read
+    // selects the whole row, for the same reason.
+    await _assertPlanAnnotationsColumn();
+
     // v338: incidents.observation_id (issue #3062), for the same reason.
     await _assertIncidentObservationColumn();
 
@@ -70,6 +88,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // computer read selects the whole row, for the same reason as the tank
     // columns.
     await _assertDiveComputerAutoDownloadDisabledColumn();
+
+    // v426: dive_computers' sidemount stand-in setting (issue #5484), for the
+    // same reason.
+    await _assertDiveComputerStandInColumns();
 
     // v354: dives.is_draft (issue #637). Every dive read selects the whole
     // row, for the same reason as the tank columns.
@@ -81,6 +103,16 @@ extension BeforeOpenChildColumns on AppDatabase {
 
     // v382: dives.hand_set_fields (issue #4909), for the same reason.
     await _assertDiveHandSetFieldsColumn();
+
+    // v418: dive_tanks.hand_set_fields (issue #5057), for the same reason.
+    await _assertTankHandSetFieldsColumn();
+    // v421: media.trip_id (issue #1746). Every media read selects the whole
+    // row, for the same reason as the tank columns.
+    await _assertMediaTripIdColumn();
+    // v425: dives.swell_min_meters / swell_max_meters (issue #5197). Every
+    // dive read selects the whole row, for the same reason as the tank
+    // columns.
+    await _assertSwellRangeColumns();
 
     // v384: trip_checklist_items.equipment_id (issue #4934).
     await _assertTripChecklistEquipmentColumn();
@@ -131,6 +163,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v388: a dive site's address, contact details and opening hours
     // (issue #5073). Every site read selects the whole row.
     await _assertSiteContactHoursColumns();
+
+    // v422: dive_sites.dive_type_ids, a site's own dive types (issue
+    // #2026). Every site read selects the whole row.
+    await _assertSiteDiveTypeIdsColumn();
 
     // v372: buddies.country and buddies.country_code (issue #4457). Every
     // buddy read selects the whole row.

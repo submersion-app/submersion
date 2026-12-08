@@ -76,6 +76,50 @@ void main() {
     },
   );
 
+  // Issue #5484: the three columns are written as one setting, a value not
+  // given keeping the stored one.
+  test('the sidemount stand-in setting is written as one', () async {
+    await computer('c1');
+
+    await h.apply(
+      await h.preview([
+        updateOp('dive_computers', 'c1', {
+          'sidemount_stand_in': true,
+          'stand_in_real_slot': 1,
+        }),
+      ]),
+    );
+    var c1 = (await h.one('dive_computers', 'c1'))!;
+    expect(
+      [
+        c1['sidemount_stand_in'],
+        c1['stand_in_real_slot'],
+        c1['stand_in_left_slot'],
+      ],
+      [true, 1, 0],
+    );
+
+    await h.apply(
+      await h.preview([
+        updateOp('dive_computers', 'c1', {'stand_in_left_slot': 1}),
+      ]),
+    );
+    c1 = (await h.one('dive_computers', 'c1'))!;
+    expect(
+      [
+        c1['sidemount_stand_in'],
+        c1['stand_in_real_slot'],
+        c1['stand_in_left_slot'],
+      ],
+      [true, 1, 1],
+    );
+
+    final bad = await h.preview([
+      updateOp('dive_computers', 'c1', {'stand_in_left_slot': 2}),
+    ]);
+    expect(bad.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
   test('renaming a computer points to its gear item', () async {
     await computer('c1');
 

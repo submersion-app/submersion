@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
@@ -155,9 +156,10 @@ class DivePlanRepository {
         // millisecond round-trip matches what getPlan reads back.
         // The tanks and segments too: an id another plan's row holds is
         // re-minted (see _withOwnChildIds), and the caller must see the id it
-        // can save again.
-        stored = (await _withOwnChildIds(
-          await _withResolvedReferences(plan),
+        // can save again. And the owner, which only a first save sets (see
+        // _withOwner).
+        stored = (await _withOwner(
+          await _withOwnChildIds(await _withResolvedReferences(plan)),
         )).copyWith(updatedAt: DateTime.fromMillisecondsSinceEpoch(now));
 
         await _db
@@ -394,6 +396,31 @@ class DivePlanRepository {
     );
   }
 
+  /// Returns [plan] carrying the diver it is stored for (issue #4074).
+  ///
+  /// The plan belongs to the diver who first saved it: a plan already stored
+  /// keeps its row's owner whatever [plan] holds, and one stored with none (a
+  /// plan saved before plans had owners) stays shared by every diver, so no
+  /// plan disappears from a profile on upgrade. A first save takes
+  /// [domain.DivePlan.diverId], dropped like the other references when that
+  /// diver is gone, since `diver_id` references `divers` with no ON DELETE
+  /// action and a dead id would fail the save.
+  Future<domain.DivePlan> _withOwner(domain.DivePlan plan) async {
+    final existing =
+        await (_db.selectOnly(_db.divePlans)
+              ..addColumns([_db.divePlans.diverId])
+              ..where(_db.divePlans.id.equals(plan.id)))
+            .getSingleOrNull();
+    final owner = existing != null
+        ? existing.read(_db.divePlans.diverId)
+        : await _isDangling(plan.diverId, _diverExists, 'diver', plan.id)
+        ? null
+        : plan.diverId;
+    return owner == plan.diverId
+        ? plan
+        : plan.copyWith(diverId: owner, clearDiverId: owner == null);
+  }
+
   /// Returns [plan] with each of its outbound references that no longer names
   /// a row cleared, and [plan] itself when they all still resolve.
   ///
@@ -453,6 +480,12 @@ class DivePlanRepository {
     );
     return true;
   }
+
+  Future<bool> _diverExists(String id) async =>
+      await (_db.select(
+        _db.divers,
+      )..where((t) => t.id.equals(id))).getSingleOrNull() !=
+      null;
 
   Future<bool> _siteExists(String id) async =>
       await (_db.select(
@@ -665,8 +698,13 @@ class DivePlanRepository {
   /// Every saved plan's summary, newest first, or only those of [ids] and
   /// the rest of each one's saved series when named (Global Search's few
   /// rows, issue #4247): a series shows as one row holding all its dives.
+  ///
+  /// With [diverId], only the plans that diver may see: their own and the
+  /// ones no diver owns (issue #4074), as `NavTrackRepository` lists routes.
+  /// A series' plans share its owner, so a series is kept or left out whole.
   Future<List<domain.DivePlanSummary>> getAllPlanSummaries({
     List<String>? ids,
+    String? diverId,
   }) async {
     if (ids != null && ids.isEmpty) return const [];
     final dives = _db.dives;
@@ -699,6 +737,11 @@ class DivePlanRepository {
       query.where(
         _db.divePlans.id.isIn(ids) |
             _db.divePlans.seriesId.isInQuery(shownSeries),
+      );
+    }
+    if (diverId != null) {
+      query.where(
+        _db.divePlans.diverId.isNull() | _db.divePlans.diverId.equals(diverId),
       );
     }
     final rows = await query.get();
@@ -776,7 +819,10 @@ class DivePlanRepository {
   /// Copies a plan (new ids everywhere, segments' tank references remapped to
   /// the new tank ids, name suffixed). Returns the new plan, or null when the
   /// source does not exist.
-  Future<domain.DivePlan?> duplicatePlan(String id) async {
+  ///
+  /// The copy is a first save, so it belongs to [diverId], the diver making
+  /// it, or to the source's owner when none is named (issue #4074).
+  Future<domain.DivePlan?> duplicatePlan(String id, {String? diverId}) async {
     final source = await getPlan(id);
     if (source == null) return null;
 
@@ -797,6 +843,7 @@ class DivePlanRepository {
     final copy = source.copyWith(
       id: _uuid.v4(),
       name: '${source.name} (copy)',
+      diverId: diverId,
       createdAt: now,
       updatedAt: now,
       tanks: newTanks,
@@ -836,6 +883,7 @@ class DivePlanRepository {
       id: Value(plan.id),
       name: Value(plan.name),
       notes: Value(plan.notes),
+      diverId: Value(plan.diverId),
       mode: Value(plan.mode.name),
       siteId: Value(plan.siteId),
       sourceDiveId: Value(plan.sourceDiveId),
@@ -891,6 +939,7 @@ class DivePlanRepository {
               )
             : null,
       ),
+      annotationsJson: Value(encodePlanAnnotations(plan.annotations)),
       sacFactor: Value(plan.sacFactor),
       problemSolvingMinutes: Value(plan.problemSolvingMinutes),
       ppO2Bottom: Value(plan.ppO2Bottom),
@@ -944,6 +993,7 @@ class DivePlanRepository {
       presetName: Value(tank.presetName),
       decoSwitchDepth: Value(tank.decoSwitchDepth),
       isTravelGas: Value(tank.isTravelGas),
+      diluentAlsoBailout: Value(tank.diluentAlsoBailout),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt ?? now),
       updatedAt: Value(now),
@@ -1011,6 +1061,7 @@ class DivePlanRepository {
       name: row.name,
       notes: row.notes,
       siteId: row.siteId,
+      diverId: row.diverId,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
       mode: domain.PlanMode.values.byName(row.mode),
@@ -1089,6 +1140,8 @@ class DivePlanRepository {
               (k, v) => MapEntry(int.parse(k), (v as num).toInt()),
             )
           : const {},
+      // Tolerant: a synced row may come from a newer build (issue #3533).
+      annotations: decodePlanAnnotations(row.annotationsJson),
       tanks: tankRows
           .map(
             (t) => DiveTank(
@@ -1108,6 +1161,7 @@ class DivePlanRepository {
               presetName: t.presetName,
               decoSwitchDepth: t.decoSwitchDepth,
               isTravelGas: t.isTravelGas,
+              diluentAlsoBailout: t.diluentAlsoBailout,
             ),
           )
           .toList(),

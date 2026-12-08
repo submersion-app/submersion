@@ -34,6 +34,17 @@ void main() {
     });
   });
 
+  group('loop pressure rate (issue #1908)', () {
+    test('one decimal finer than SAC, in the pressure unit', () {
+      // A small O2 bottle at 1 L/min drops about 0.33 bar/min, which SAC's
+      // one decimal would round to 0.3.
+      expect(metric.loopPressureRateDecimals, 2);
+      expect(imperial.loopPressureRateDecimals, 1);
+      expect(metric.formatLoopPressureRate(1.2), '1.20 bar/min');
+      expect(imperial.formatLoopPressureRate(1.2), '17.4 psi/min');
+    });
+  });
+
   group('RMV lane', () {
     test('rmvSymbol follows the volume unit', () {
       expect(metric.rmvSymbol, 'L/min');

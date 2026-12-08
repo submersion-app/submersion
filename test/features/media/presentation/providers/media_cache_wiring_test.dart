@@ -24,6 +24,7 @@ import 'package:submersion/features/media_store/presentation/providers/media_sto
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/fake_path_provider.dart';
+import '../../../../helpers/temp_dir.dart';
 import '../../../../helpers/in_memory_media_object_store.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -67,12 +68,12 @@ void main() {
   });
 
   tearDown(() async {
-    await cacheDb.close();
+    await LocalCacheDatabaseService.instance.close();
     LocalCacheDatabaseService.instance.resetForTesting();
     resetCacheLocationForTesting();
     await tearDownTestDatabase();
-    if (support.existsSync()) await support.delete(recursive: true);
-    if (photos.existsSync()) await photos.delete(recursive: true);
+    await deleteTempDir(support);
+    await deleteTempDir(photos);
   });
 
   ProviderContainer container({bool withPrefs = true}) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -13,13 +15,16 @@ import 'package:submersion/features/media/data/resolvers/signature_resolver.dart
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/exif_extractor.dart';
 import 'package:submersion/features/media/data/services/library_search_outcome.dart';
+import 'package:submersion/features/media/data/services/picker_copy_relinker.dart';
 import 'package:submersion/features/media/data/services/media_item_verifier.dart';
 import 'package:submersion/features/media/data/services/media_verification_sweep.dart';
+import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
 import 'package:submersion/features/media/data/services/gallery_thumbnail_cache.dart';
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_files_diagnostics_service.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
 import 'package:submersion/features/media/data/services/local_thumbnail_cache.dart';
+import 'package:submersion/features/media/data/services/manifest_duplicate_merger.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/data/services/network_credentials_service.dart';
@@ -28,6 +33,9 @@ import 'package:submersion/features/media/data/services/subscription_poller.dart
 import 'package:submersion/features/media/data/services/subscription_poller_scheduler.dart';
 import 'package:submersion/features/media/data/services/video_thumbnail_service.dart';
 import 'package:submersion/features/media/data/synology/synology_album_source.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
+import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_orphan_reconciler.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
@@ -40,6 +48,13 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart'
+    show speciesCoverRepositoryProvider;
+import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart'
+    show identificationCropStoreProvider;
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// Singleton [PlatformGalleryResolver].
@@ -64,8 +79,63 @@ final platformGalleryResolverProvider = Provider<PlatformGalleryResolver>(
     // Fetched lazily, only when a search fails, and memoized by the
     // resolver; the provider itself never touches the database.
     localDeviceId: () => SyncRepository().getDeviceId(),
+    // Grid tiles' thumbnails, kept on disk (issue #5332).
+    diskThumbnails: ref.watch(galleryDiskThumbnailsProvider),
+    // A copy is served without asking the library, so the resolver asks
+    // behind it, once per row, and this writes down what it found, by the
+    // same rule a tile resolution is held to.
+    onOriginChecked: (item, verdict) =>
+        _writeOrphanVerdict(ref, item, verdict, whileLinked: true),
+    // The next copy can land at the same path, which is the image cache's
+    // key, so the dropped one's decode has to go with it.
+    onThumbnailDropped: (item) =>
+        ref.read(mediaTileImageMemoProvider).evictItems([item.id]),
   ),
 );
+
+/// Grid tiles' Photos thumbnails, kept in the media cache's thumbnail pool so
+/// the diver's disk cache size governs them (issue #5332).
+// no-tick: a service rather than a cached query result.
+final Provider<GalleryDiskThumbnails> galleryDiskThumbnailsProvider =
+    Provider<GalleryDiskThumbnails>((ref) {
+      final prefs = mediaCachePrefsOrNull(ref);
+      return GalleryDiskThumbnails(store: () => openMediaCacheStore(prefs));
+    });
+
+/// Writes the orphan flag [verdict] calls for on [item], if any: what a
+/// resolver found behind a thumbnail it served from its own cache.
+///
+/// [whileLinked] writes it only while the row still points at the photo
+/// library asset [item] did: a Photos check runs after its copy was served,
+/// and the row may have been relinked since (issue #5332).
+Future<void> _writeOrphanVerdict(
+  Ref ref,
+  MediaItem item,
+  VerifyResult verdict, {
+  bool whileLinked = false,
+}) async {
+  final desired = orphanFlagForVerdict(
+    currentlyOrphaned: item.isOrphaned,
+    verdict: verdict,
+  );
+  if (desired == null) return;
+  final repository = ref.read(mediaRepositoryProvider);
+  final assetId = item.platformAssetId;
+  if (whileLinked && assetId != null) {
+    await repository.markVerifiedWhileLinkedTo(
+      item.id,
+      platformAssetId: assetId,
+      isOrphaned: desired,
+      verifiedAt: DateTime.now(),
+    );
+    return;
+  }
+  await repository.markVerified(
+    item.id,
+    isOrphaned: desired,
+    verifiedAt: DateTime.now(),
+  );
+}
 
 /// Process-wide thumbnail memo + PhotoKit concurrency gate.
 ///
@@ -73,9 +143,30 @@ final platformGalleryResolverProvider = Provider<PlatformGalleryResolver>(
 /// [platformGalleryResolverProvider]: the cache is only worth having if it
 /// outlives resolver rebuilds, and keeping it separate also lets diagnostics
 /// and gallery-change handlers reach it to [GalleryThumbnailCache.clear] it.
-final galleryThumbnailCacheProvider = Provider<GalleryThumbnailCache>(
-  (ref) => GalleryThumbnailCache(),
-);
+///
+/// Holds a quarter of the diver's in-memory cache size, and never less than
+/// the 32 MB it always had (issue #5332). A share, not the whole: the
+/// decoded images already fill that size, and with grid tiles drawn from
+/// their copies on disk these bytes only bridge a first fetch. Read rather
+/// than watched: a change of the setting resizes this cache instead of
+/// replacing it and everything it holds.
+// no-tick: a cache service, not a query result.
+final galleryThumbnailCacheProvider = Provider<GalleryThumbnailCache>((ref) {
+  final cache = GalleryThumbnailCache(
+    maxBytes: galleryThumbnailBudget(
+      ref.read(mediaCacheSettingsProvider).memoryCacheBytes,
+    ),
+  );
+  ref.listen<int>(
+    mediaCacheSettingsProvider.select((s) => s.memoryCacheBytes),
+    (_, bytes) => cache.maxBytes = galleryThumbnailBudget(bytes),
+  );
+  return cache;
+});
+
+/// The Photos byte cache's share of an in-memory cache of [memoryBytes].
+int galleryThumbnailBudget(int memoryBytes) =>
+    math.max(32 * 1024 * 1024, memoryBytes ~/ 4);
 
 /// Singleton [SignatureResolver].
 final signatureResolverProvider = Provider<SignatureResolver>(
@@ -120,6 +211,31 @@ final Provider<LocalThumbnailCache> localThumbnailCacheProvider =
       return LocalThumbnailCache(store: () => openMediaCacheStore(prefs));
     });
 
+/// Moves rows whose Android picker cache copy the OS cleared onto the
+/// library photo they came from (issue #5400). One for the app, so a row
+/// the library does not hold is searched for once a session.
+// no-tick: a service rather than a cached query result.
+final pickerCopyRelinkerProvider = Provider<PickerCopyRelinker>(
+  (ref) => PickerCopyRelinker(
+    search: const MediaStoreNameSearch(),
+    permission: ref.watch(photoPickerServiceProvider).currentPermission,
+    reader: const PhotoManagerAssetReader(),
+    relink: (item, assetId) => relinkPickerRow(
+      ref.read(mediaRepositoryProvider),
+      item,
+      assetId,
+      // Rows linked on another device carry that device's asset id (#885).
+      linkedOnDive: (diveId) async => ref
+          .read(linkedGalleryAssetsProvider)
+          .idsOnThisDevice(
+            await ref
+                .read(mediaRepositoryProvider)
+                .getGalleryLinksForDive(diveId),
+          ),
+    ),
+  ),
+);
+
 /// Singleton [LocalFileResolver] (Phase 2 — multi-platform).
 // no-tick: builds a resolver SERVICE, not a cached query result. Its one
 // repository call is a write, made inside a callback when a check completes.
@@ -133,20 +249,7 @@ final localFileResolverProvider = Provider<LocalFileResolver>((ref) {
     // longer learns whether the file is still there. The resolver looks,
     // once per row and off the tile's path, and this writes down what it
     // found, by the same rule a tile resolution is held to.
-    onOriginChecked: (item, verdict) async {
-      final desired = orphanFlagForVerdict(
-        currentlyOrphaned: item.isOrphaned,
-        verdict: verdict,
-      );
-      if (desired == null) return;
-      await ref
-          .read(mediaRepositoryProvider)
-          .markVerified(
-            item.id,
-            isOrphaned: desired,
-            verifiedAt: DateTime.now(),
-          );
-    },
+    onOriginChecked: (item, verdict) => _writeOrphanVerdict(ref, item, verdict),
     // The replacement thumbnail lands at the same path, which is the image
     // cache's key, so the stale decode has to go with the file.
     onThumbnailDropped: (item) =>
@@ -163,6 +266,10 @@ final localFileResolverProvider = Provider<LocalFileResolver>((ref) {
       await ref.read(assetResolutionServiceProvider).findInLibrary(item),
       const PhotoManagerAssetReader(),
     ),
+    // A row linked to an Android picker cache copy the OS has cleared is
+    // moved onto the library photo it came from (issue #5400).
+    relinkPickerCopy: (item) =>
+        ref.read(pickerCopyRelinkerProvider).relink(item),
   );
   // The resolver's fetch gate holds timers that outlive the fetch they bound,
   // so a rebuild or a container teardown with a tile still resolving would
@@ -230,6 +337,7 @@ final mediaSourceResolverRegistryProvider =
           // The runtime the remote fetch above comes from, so the stamp is
           // judged against the same store the bytes would be fetched from.
           storeId: () => ref.read(mediaStoreRuntimeProvider).value?.storeId,
+          kept: ref.read(keptCopiesLookupProvider).find,
         ),
       });
     });
@@ -328,6 +436,34 @@ final subscriptionPollerProvider = Provider<SubscriptionPoller>((ref) {
     // cycles, and matching against another diver's dives would hand the
     // photo to the wrong logbook.
     activeDiverId: () => ref.read(currentDiverIdProvider),
+    // Rows earlier polls duplicated are merged by the device that polls,
+    // removed as Unlink removes them (issue #5404).
+    mergeDuplicates: (pairs) => ManifestDuplicateMerger(
+      // Inside each pair's transaction: a held delete, as a dive's sitting
+      // uses, since a final one waits for a running species analysis that
+      // writes outside the transaction. Drained once the merges commit.
+      unlink: (ids) async {
+        final unlink = ref.read(mediaUnlinkServiceProvider);
+        await (unlink.deleteMediaHeld ?? unlink.deleteMedia)(ids);
+        await ref.read(gearPhotoRepositoryProvider).clearCoversNaming(ids);
+      },
+      afterCommit: () async =>
+          ref.read(mediaUnlinkServiceProvider).drainDeletes?.call(),
+      // A dismissal carried over takes the app's tag as Species to review
+      // does, and the twin's crops named now sync (issue #4876).
+      rejectAppTag: (mediaId, speciesId) => ref
+          .read(speciesTaggingServiceProvider)
+          .rejectTag(mediaId: mediaId, speciesId: speciesId),
+      // A confirmed tag on the twin's dive links its sighting, as tagging
+      // by hand does.
+      sightingFor: (diveId, speciesId, newId) => ref
+          .read(speciesTaggingServiceProvider)
+          .sightingIdFor(diveId, speciesId, newId: newId),
+      speciesCovers: ref.read(speciesCoverRepositoryProvider),
+      gearPhotos: ref.read(gearPhotoRepositoryProvider),
+      promoteCrops: (mediaId, ids) =>
+          ref.read(identificationCropStoreProvider).promote(mediaId, ids),
+    ).merge(pairs),
   );
 });
 

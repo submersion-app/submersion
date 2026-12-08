@@ -1,3 +1,4 @@
+import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/agent_access/data/query_roots.dart';
@@ -23,6 +24,7 @@ primary    := '(' or ')' | condition | text
 condition  := path op value
             | path ':' ( 'none' | 'any' | value )
             | path 'in' '[' value ( ',' value )* ']'
+            | path '[' or ']'          one related row meets all of it
             | path 'in' daterange                     date in 2025
             | path 'between' value 'and' value
 path       := ident ( '.' ident )*
@@ -40,7 +42,8 @@ for that dimension (see `list_divers` or the `submersion://units` resource);
 an explicit unit suffix (`m`, `ft`, `c`, `f`, `bar`, `psi`, `kg`, `lb`,
 `min`) converts to the storage unit. A unit on a unitless field is an error.
 A number typed at the precision the app displays (one decimal for depth,
-temperature, weight and percent, whole numbers for pressure and visibility)
+temperature, weight and percent, whole numbers for pressure, and for
+visibility whole numbers from 2 up with one decimal below 2)
 compares with the value as displayed: `depth = 27.1` matches every value
 shown as 27.1, `depth < 27.1` none of them. A number with more decimals
 compares exactly.
@@ -51,6 +54,9 @@ Dates: `2025` (a year), `2025-03` (a month), `2025-03-14`, and the phrases
 
 References (a site, a buddy, a trip) are matched by name: `site:"Blue Hole"`.
 Paths follow relations: `site.country = Mexico`, `buddies.name ~ Ann`.
+A scoped group tests one related row: `tanks[role = backGas AND o2 > 21]`
+finds dives whose back gas cylinder holds more than 21% oxygen, where
+`tanks.role = backGas AND tanks.o2 > 21` may match two different cylinders.
 
 Examples:
 
@@ -67,7 +73,8 @@ below. An empty query matches every record.
 
 $kDocumentDateRule
 
-serviceDue and nextServiceDue are evaluated for the named diver when a query
+serviceDue, nextServiceDue and serviceDueInDays (whole days until the
+soonest dated service clock) are evaluated for the named diver when a query
 runs, so they work for every profile on the device.
 ''';
 
@@ -89,14 +96,49 @@ class QueryLanguageResource implements AgentResource {
     out.writeln();
     out.writeln('# Roots and fields');
     for (final subject in kQueryRoots) {
-      _writeEntity(out, appQueryRegistry.entityFor(subject));
+      _writeEntity(
+        out,
+        '## ${subject.name}',
+        appQueryRegistry.entityFor(subject),
+      );
+    }
+    out.writeln();
+    out.writeln('# Reached through relations');
+    out.writeln();
+    out.writeln(
+      'These are not roots: reach their fields through a relation path or '
+      'a scoped group, e.g. tanks.o2 or tanks[role = backGas AND o2 > 21].',
+    );
+    for (final subject in _reachedOnlyThroughRelations()) {
+      _writeEntity(
+        out,
+        '### Through a relation: ${subject.name}',
+        appQueryRegistry.entityFor(subject),
+      );
     }
     return out.toString();
   }
 
-  void _writeEntity(StringBuffer out, QueryEntity entity) {
+  /// The subjects a relation reaches that are not roots (a dive's tanks,
+  /// weights, custom fields), in the order the roots' relations reach them,
+  /// so their fields are documented as well.
+  List<QuerySubject> _reachedOnlyThroughRelations() {
+    final roots = kQueryRoots.toSet();
+    final found = <QuerySubject>[];
+    final queue = [...kQueryRoots];
+    for (var i = 0; i < queue.length; i++) {
+      for (final r in appQueryRegistry.entityFor(queue[i]).relations) {
+        if (roots.contains(r.target) || found.contains(r.target)) continue;
+        found.add(r.target);
+        queue.add(r.target);
+      }
+    }
+    return found;
+  }
+
+  void _writeEntity(StringBuffer out, String heading, QueryEntity entity) {
     out.writeln();
-    out.writeln('## ${entity.subject.name}');
+    out.writeln(heading);
     out.writeln();
     out.writeln('Fields:');
     for (final f in entity.fields) {

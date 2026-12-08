@@ -65,8 +65,8 @@ void main() {
       );
 
       // What the dialog must NOT seed from:
-      expect(settings.visibilityScale, VisibilityScale.coldWater);
-      expect(settings.visibilityScale.excellentAtOrAboveM, 12);
+      expect(settings.visibilityScales.salt, VisibilityScale.coldWater);
+      expect(settings.visibilityScales.salt.excellentAtOrAboveM, 12);
 
       // What it must seed from:
       expect(settings.visibilityScaleExcellentM, 18);
@@ -84,8 +84,8 @@ void main() {
       final restored = active.copyWith(
         visibilityScalePreset: VisibilityScalePreset.custom,
       );
-      expect(restored.visibilityScale.excellentAtOrAboveM, 18);
-      expect(restored.visibilityScale.bandFor(9), VisibilityBand.good);
+      expect(restored.visibilityScales.salt.excellentAtOrAboveM, 18);
+      expect(restored.visibilityScales.salt.bandFor(9), VisibilityBand.good);
     });
   });
 
@@ -95,8 +95,8 @@ void main() {
       final after = before.copyWith(
         visibilityScalePreset: VisibilityScalePreset.coldWater,
       );
-      expect(before.visibilityScale, VisibilityScale.tropical);
-      expect(after.visibilityScale, VisibilityScale.coldWater);
+      expect(before.visibilityScales.salt, VisibilityScale.tropical);
+      expect(after.visibilityScales.salt, VisibilityScale.coldWater);
       // Nothing else moved.
       expect(after.depthUnit, before.depthUnit);
       expect(after.defaultCurrency, before.defaultCurrency);
@@ -111,7 +111,7 @@ void main() {
           visibilityScaleGoodM: 6,
           visibilityScaleModerateM: 12,
         );
-        expect(settings.visibilityScale, VisibilityScale.tropical);
+        expect(settings.visibilityScales.salt, VisibilityScale.tropical);
       },
     );
   });

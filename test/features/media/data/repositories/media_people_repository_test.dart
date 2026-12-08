@@ -218,6 +218,27 @@ void main() {
     },
   );
 
+  test("getMediaForBuddy leaves out another profile's private trip photo "
+      '(issue #1746)', () async {
+    await db().customStatement(
+      'INSERT INTO trips (id, name, start_date, end_date, diver_id, '
+      "created_at, updated_at) VALUES ('tb', 'Ben trip', 0, 1, 'B', 0, 0)",
+    );
+    await db().customStatement(
+      'INSERT INTO media (id, file_path, file_type, created_at, updated_at, '
+      "trip_id) VALUES ('boat', 'x', 'photo', 1, 1, 'tb')",
+    );
+    await repository.addTag(mediaId: 'boat', buddyId: 'alex');
+    await repository.addTag(mediaId: 'shared', buddyId: 'alex');
+
+    final ids = {
+      for (final m in await repository.getMediaForBuddy('alex', diverId: 'A'))
+        m.id,
+    };
+    expect(ids, contains('shared'));
+    expect(ids, isNot(contains('boat')));
+  });
+
   test(
     'getTaggedBuddyIds lists the diver\'s tagged buddies once each',
     () async {

@@ -4,6 +4,8 @@ import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 
+part 'species_pack_manifest_adoption.dart';
+
 /// Why a model pack's manifest or one of its data files could not be used.
 enum PackManifestFailure {
   /// Not the shape this build expects.
@@ -412,6 +414,10 @@ class SpeciesPackManifest extends Equatable {
   static const String candidatesFile = 'candidates.json';
   static const String textEmbeddingsFile = 'text_embeddings.f16';
   static const String regionsFile = 'regions.bin';
+
+  /// Common names in the app's other languages (issue #5448). Optional: a
+  /// pack without it names every candidate in English.
+  static const String namesFile = 'names.json';
   static const String classifierStem = 'classifier';
   static String modelFile(String stem, String engine) => '$stem.$engine.zip';
   static String classifierFile(String engine) =>
@@ -527,6 +533,14 @@ class SpeciesPackManifest extends Equatable {
       if (file.engine == sharedEngine || file.engine == engine) file,
   ];
 
+  /// The names file every engine shares, when the pack has one.
+  PackFile? get namesEntry {
+    for (final file in files) {
+      if (file.name == namesFile && file.engine == sharedEngine) return file;
+    }
+    return null;
+  }
+
   int downloadBytesFor(String engine) =>
       filesFor(engine).fold(0, (sum, file) => sum + file.size);
 
@@ -549,26 +563,6 @@ class SpeciesPackManifest extends Equatable {
     }
     return null;
   }
-
-  /// Whether [published] may replace this installed manifest in place,
-  /// with nothing downloaded (issue #4721): the same pack version, and
-  /// nothing changed but the naming levels, the precision measured at the
-  /// suggest bars, the credits and the files of engines other than
-  /// [engine], which this device never downloads. Anything else needs a
-  /// new version.
-  bool adoptableFrom(SpeciesPackManifest published, {required String engine}) =>
-      published.packVersion == packVersion &&
-      published != this &&
-      _withoutAdoptable(engine) == published._withoutAdoptable(engine);
-
-  /// This manifest without what a republish may change, so a manifest
-  /// that adds levels and one that withdraws them compare alike, and one
-  /// that adds another engine's models compares alike too.
-  SpeciesPackManifest _withoutAdoptable(String engine) => copyWith(
-    naming: naming.withoutLevels,
-    credits: const [],
-    files: filesFor(engine),
-  );
 
   SpeciesPackManifest copyWith({
     int? formatVersion,

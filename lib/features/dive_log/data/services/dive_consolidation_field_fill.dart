@@ -75,7 +75,7 @@ const List<_FillGroup> _groups = [
   ),
   _FillGroup(['current_direction']),
   _FillGroup(['current_strength']),
-  _FillGroup(['swell_height']),
+  _FillGroup(['swell_height', 'swell_min_meters', 'swell_max_meters']),
   _FillGroup(['surface_conditions']),
   _FillGroup(['water_type']),
   _FillGroup(['altitude']),
@@ -106,6 +106,8 @@ const List<_FillGroup> _groups = [
   _FillGroup(['weight_amount']),
   _FillGroup(['weight_type']),
   _FillGroup(['weighting_feedback', 'weighting_feedback_kg']),
+  // A dive's own cost and its currency (issue #5286) move together.
+  _FillGroup(['cost', 'cost_currency']),
   // Rebreather rig. Set on the rig rather than on one computer, so a backup
   // computer's record of it describes the same loop.
   _FillGroup([
@@ -186,11 +188,15 @@ const Map<String, String> consolidationUnfilledColumns = {
       "the diver's answer to the target's own "
       'site suggestion',
   'hand_set_fields':
-      "marks the target's own hand-set values, which are the ones that stand",
+      'set after the fill from the values that landed, so a filled value '
+      'keeps the mark its own dive gave it (carryHandSetMarks)',
   'media_time_offset_seconds':
       'stands while the target owns media, which is placed by it; otherwise '
       'the first dive that owns media brings its own, since its media moves '
       'here',
+  'cover_media_id':
+      "the target's own choice stands; the diver picks again from the "
+      'merged photos',
 };
 
 /// Every dives column a consolidation can fill.

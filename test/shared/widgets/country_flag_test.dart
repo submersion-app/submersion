@@ -262,6 +262,9 @@ void main() {
               showTripCountryFlagsProvider.overrideWithValue(
                 off != FlagSection.trips,
               ),
+              showDiveCenterCountryFlagsProvider.overrideWithValue(
+                off != FlagSection.diveCenters,
+              ),
             ],
             child: MaterialApp(
               home: Scaffold(

@@ -157,7 +157,12 @@ class SpeciesBatchPlanner {
       final canTag = items.any((m) => open.contains(m.id) && isNew(m));
       if (toLookAt == 0 && !canTag) continue;
       dives.add(
-        PlannedDive(diveId: id, items: items.length, toLookAt: toLookAt),
+        PlannedDive(
+          diveId: id,
+          items: items.length,
+          toLookAt: toLookAt,
+          videos: _videosOf(items),
+        ),
       );
     }
     // One pass over every item: what a run opens and what looking at
@@ -188,9 +193,13 @@ class SpeciesBatchPlanner {
             diveId: id,
             items: looked[id]!.length,
             toLookAt: looked[id]!.length,
+            videos: _videosOf(looked[id]!),
           ),
       ],
       recheckNotOnDevice: missing.length,
     );
   }
 }
+
+int _videosOf(List<MediaItem> items) =>
+    items.where((m) => m.mediaType == MediaType.video).length;

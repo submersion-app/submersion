@@ -156,6 +156,101 @@ void main() {
     expect(() => store.fileFor('..', 'i1'), throwsArgumentError);
     expect(() => store.fileFor('m1', p.join('a', 'b')), throwsArgumentError);
   });
+
+  test('non-portable ids are encoded on disk and decoded on reads', () async {
+    const mediaId = 'scratch:abc';
+    const identificationId = 'species:1';
+
+    final file = await store.fileFor(mediaId, identificationId);
+    expect(file.path, isNot(contains('scratch:abc')));
+    expect(file.path, isNot(contains('species:1.jpg')));
+
+    await store.write(mediaId, identificationId, jpeg);
+
+    expect(await store.presentAmong(mediaId, [identificationId]), {
+      identificationId,
+    });
+    expect(await store.fileIds(), {
+      mediaId: [identificationId],
+    });
+    expect(await store.mediaWithFiles(), [mediaId]);
+  });
+
+  test('encoded names stay apart on a file system that ignores case', () async {
+    // Windows and macOS: names that differ only in case are one file.
+    final upper = await store.fileFor('scratch:Ab', 'i1');
+    final lower = await store.fileFor('scratch:aB', 'i1');
+
+    expect(upper.path.toLowerCase(), isNot(lower.path.toLowerCase()));
+  });
+
+  test('an id shaped like an encoded name never shares its file', () async {
+    // ':' is stored as `~3a`; the id `~3a` itself must land elsewhere.
+    final colon = await store.fileFor(':', 'i1');
+    final lookalike = await store.fileFor('~3a', 'i1');
+    expect(colon.path, isNot(lookalike.path));
+
+    await store.write('~3a', 'i1', jpeg);
+
+    expect(await store.presentAmong('~3a', ['i1']), {'i1'});
+    expect(await store.presentAmong(':', ['i1']), isEmpty);
+    expect(await store.mediaWithFiles(), ['~3a']);
+  });
+
+  test('a Windows device name is never a file or folder name', () async {
+    for (final id in ['NUL', 'con', 'COM1', 'lpt9', 'AUX.x']) {
+      final file = await store.fileFor(id, id);
+      final parts = p.split(file.path).reversed.take(2).toList();
+      expect(parts.first, startsWith('~'), reason: id);
+      expect(parts.last, startsWith('~'), reason: id);
+    }
+
+    await store.write('NUL', 'COM1', jpeg);
+
+    expect(await store.fileIds(), {
+      'NUL': ['COM1'],
+    });
+  });
+
+  test('a hex name the store would not write keeps its own name', () async {
+    // `a` is stored as `a`, so a folder `~61` is not media `a`.
+    final stray = Directory(p.join((await store.root()).path, '~61'));
+    await stray.create(recursive: true);
+    await File(p.join(stray.path, 'i1.jpg')).writeAsBytes(jpeg);
+
+    expect(await store.mediaWithFiles(), ['~61']);
+    // The listed id leads back to the same folder, so its crops are found
+    // and cleaned up rather than skipped.
+    expect(await store.fileIds(), {
+      '~61': ['i1'],
+    });
+    expect(await store.presentAmong('~61', ['i1']), {'i1'});
+    await store.deleteFiles('~61', ['i1']);
+    expect(File(p.join(stray.path, 'i1.jpg')).existsSync(), isFalse);
+    await store.deleteMedia(['~61'], publish: false);
+    expect(stray.existsSync(), isFalse);
+  });
+
+  test('a kept name never meets an encoding in another case', () async {
+    // ':' is stored as `~3a`, so `~3A` cannot keep its own name on a file
+    // system that ignores case.
+    final colon = await store.fileFor(':', 'i1');
+    final upper = await store.fileFor('~3A', 'i1');
+    expect(upper.path.toLowerCase(), isNot(colon.path.toLowerCase()));
+  });
+
+  test('a malformed encoded file name is passed through unchanged', () async {
+    final mediaDir = Directory(p.join((await store.root()).path, 'm1'));
+    await mediaDir.create(recursive: true);
+    await File(p.join(mediaDir.path, '~not-hex.jpg')).writeAsBytes(jpeg);
+
+    expect(await IdentificationCropStore.cropIdsIn(mediaDir), ['~not-hex']);
+    expect(await store.presentAmong('m1', ['~not-hex']), {'~not-hex'});
+    expect(
+      (await store.fileFor('m1', '~not-hex')).path,
+      p.join(mediaDir.path, '~not-hex.jpg'),
+    );
+  });
 }
 
 /// A store whose crop `gone` is removed by another cleanup between the

@@ -46,6 +46,21 @@ class ResponsiveBreakpoints {
     return MediaQuery.of(context).size.width >= masterDetail;
   }
 
+  /// [isMasterDetail] read once, without making [context] depend on
+  /// MediaQuery: for code that decides once rather than builds, such as a
+  /// route redirect.
+  ///
+  /// A redirect runs in the Router's context, and the Router parses its
+  /// route again whenever something that context depends on changes. Read
+  /// with [isMasterDetail], every change to the window parsed it again, the
+  /// on-screen keyboard opening or closing included, and go_router took the
+  /// page pushed on top for one being left: an editor asked to discard its
+  /// changes, or closed (#5497).
+  static bool isMasterDetailOnce(BuildContext context) {
+    final media = context.getInheritedWidgetOfExactType<MediaQuery>();
+    return (media?.data.size.width ?? 0) >= masterDetail;
+  }
+
   /// Check if the current screen is extended desktop width (>=1200px)
   static bool isDesktopExtended(BuildContext context) {
     return MediaQuery.of(context).size.width >= desktopExtended;

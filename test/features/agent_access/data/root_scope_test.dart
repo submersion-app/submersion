@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart';
 import 'package:submersion/features/equipment/query/equipment_query_entity.dart';
 import 'package:submersion/features/marine_life/query/species_query_entity.dart';
+import 'package:submersion/features/planner/query/dive_plan_query_entity.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
 import 'package:submersion/features/trips/query/trip_query_entity.dart';
@@ -31,6 +32,12 @@ void main() {
 
     test('species has no scope', () {
       expect(rootScopeFor(speciesQueryEntity, 'me'), isNull);
+    });
+
+    test('dive plans are the diver\'s own plus the unowned (#4074)', () {
+      final scope = rootScopeFor(divePlanQueryEntity, 'me')!;
+      expect(scope.sql, '(r0.diver_id = ? OR r0.diver_id IS NULL)');
+      expect(scope.params, ['me']);
     });
 
     test(

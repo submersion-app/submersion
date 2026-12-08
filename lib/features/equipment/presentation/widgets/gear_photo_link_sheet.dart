@@ -300,19 +300,27 @@ class _GearPhotoLinkSheetState extends ConsumerState<GearPhotoLinkSheet> {
   }
 
   /// The group a row goes under, as the Library's By dive grouping: its
-  /// dive, else the site it is attached to, else Unlinked. Gear photos are
-  /// never offered, so there is no equipment group.
+  /// dive, else the trip it is on itself (issue #1746), else the site it is
+  /// attached to, else Unlinked. Gear photos are never offered, so there is
+  /// no equipment group.
   static String _groupKey(MediaItem item) => switch (item) {
     MediaItem(diveId: final id?) => id,
+    MediaItem(tripId: final id?) => 'trip:$id',
     MediaItem(siteId: final id?) => 'site:$id',
     _ => 'unlinked',
   };
 
-  /// A group's title, as the Library's: a dive's number, site and date; an
-  /// attached site's name; or Unlinked.
+  /// A group's title, as the Library's: a dive's number, site and date; a
+  /// trip's name; an attached site's name; or Unlinked.
   String _groupTitle(BuildContext context, MediaLibraryEntry e) {
     final l10n = context.l10n;
     if (e.item.diveId == null) {
+      if (e.item.tripId != null) {
+        final trip = e.attachedTripName?.trim();
+        return trip == null || trip.isEmpty
+            ? l10n.media_library_filter_trip
+            : l10n.media_library_tripHeader(trip);
+      }
       if (e.item.siteId == null) return l10n.media_library_unlinkedHeader;
       final name = e.attachedSiteName?.trim();
       return name == null || name.isEmpty

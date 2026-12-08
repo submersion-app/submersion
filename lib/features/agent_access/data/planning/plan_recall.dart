@@ -95,7 +95,7 @@ class PlanRecall {
         : await _plan(planId!);
     final diverId = await _diverFor(
       optionalIdArg(args, 'diver_id'),
-      owner: seriesId == null ? null : stored.diverId,
+      owner: stored.diverId,
     );
     final config = planEngineConfigFromSettings(
       await _settings.getSettingsForDiver(diverId) ?? const AppSettings(),
@@ -180,7 +180,7 @@ class PlanRecall {
   }
 
   /// A plan in no series, as a series of one, which is how the planner
-  /// opens it.
+  /// opens it, carrying the plan's own diver (issue #4074).
   Future<StoredSeries> _plan(String id) async {
     final plan = await _r.divePlans.getPlan(id);
     if (plan == null) {
@@ -203,13 +203,15 @@ class PlanRecall {
     return StoredSeries(
       id: id,
       name: plan.name,
+      diverId: plan.diverId,
       dives: [StoredSeriesDive(plan: plan)],
     );
   }
 
-  /// Whose Settings compute it: [requested], else [owner], a series' own
-  /// diver while that profile is still on the device, else the active one,
-  /// as the planned dives action does.
+  /// Whose Settings compute it: [requested], else [owner], the plan's or
+  /// series' own diver while that profile is still on the device, else the
+  /// active one (a plan saved before plans had owners has none), as the
+  /// planned dives action does.
   Future<String> _diverFor(String? requested, {required String? owner}) async {
     if (requested != null || owner == null) {
       return _loader.resolveDiverId(requested);

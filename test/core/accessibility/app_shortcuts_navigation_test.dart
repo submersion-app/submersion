@@ -197,7 +197,7 @@ void main() {
 
     testWidgets('on a dive list pushed over another page the search '
         'shortcut stays on it', (tester) async {
-      // A site's "View all dives" pushes the list over the site (#3292). The
+      // A site's "Open in Dives" pushes the list over the site (#3292). The
       // router's reported location is still the site's, but the list is on
       // top; a go('/dives') would erase it and the way back.
       final router = await pumpShortcutHost(tester, initialLocation: '/sites');

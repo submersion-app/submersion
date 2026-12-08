@@ -320,7 +320,7 @@ class ChartOptionsDialog extends StatelessWidget {
         buildToggleItem(
           context,
           label: context.l10n.diveLog_legend_label_gasSwitches,
-          color: GasColors.nitrox,
+          color: GasColors.switchMarker,
           isEnabled: legendState.showGasSwitchMarkers,
           onTap: legendNotifier.toggleGasSwitchMarkers,
         ),
@@ -377,7 +377,11 @@ class ChartOptionsDialog extends StatelessWidget {
       for (var i = 0; i < sortedTanks.length; i++) {
         final tank = sortedTanks[i];
         final color = GasColors.forGasMix(tank.gasMix);
-        final label = tankLegendLabel(context, tank, fallbackIndex: i + 1);
+        final label = tankLegendLabel(
+          context,
+          tank,
+          fallbackIndex: tankListIndex(config.tanks, tank.id, orElse: i) + 1,
+        );
 
         tankItems.add(
           buildToggleItem(
@@ -421,7 +425,12 @@ class ChartOptionsDialog extends StatelessWidget {
                 ? GasColors.forGasMix(tank.gasMix)
                 : tankFallbackColor(i));
         final baseLabel = tank != null
-            ? tankLegendLabel(context, tank, fallbackIndex: i + 1)
+            ? tankLegendLabel(
+                context,
+                tank,
+                fallbackIndex:
+                    tankListIndex(config.tanks, tankId, orElse: i) + 1,
+              )
             : context.l10n.diveLog_tank_title(i + 1);
         final label = config.estimatedTankIds.contains(tankId)
             ? '$baseLabel ${context.l10n.diveLog_pressure_estimatedSuffix}'
@@ -508,9 +517,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.ndl),
           isEnabled: legendState.showNdl,
           onTap: legendNotifier.toggleNdl,
-          currentSource: legendState.ndlSource,
+          currentSource: config.canUseComputer(ComputerMetric.ndl)
+              ? legendState.ndlSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setNdlSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.ndl),
         ),
       if (config.hasTtsData)
         buildToggleWithSource(
@@ -519,9 +533,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.tts),
           isEnabled: legendState.showTts,
           onTap: legendNotifier.toggleTts,
-          currentSource: legendState.ttsSource,
+          currentSource: config.canUseComputer(ComputerMetric.tts)
+              ? legendState.ttsSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setTtsSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.tts),
         ),
       if (config.hasGtrData)
         buildToggleWithSource(
@@ -530,9 +549,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.gtr),
           isEnabled: legendState.showGtr,
           onTap: legendNotifier.toggleGtr,
-          currentSource: legendState.gtrSource,
+          currentSource: config.canUseComputer(ComputerMetric.gtr)
+              ? legendState.gtrSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setGtrSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.gtr),
         ),
       if (config.hasCnsData)
         buildToggleWithSource(
@@ -541,9 +565,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.cns),
           isEnabled: legendState.showCns,
           onTap: legendNotifier.toggleCns,
-          currentSource: legendState.cnsSource,
+          currentSource: config.canUseComputer(ComputerMetric.cns)
+              ? legendState.cnsSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setCnsSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.cns),
         ),
       if (config.hasOtuData)
         buildToggleItem(

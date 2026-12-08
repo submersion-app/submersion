@@ -84,4 +84,30 @@ void main() {
       isNot(const CylinderConfigDraft(name: 'n', rows: [])),
     );
   });
+
+  test('a transmitter picked in the form is merged onto the stored cylinder, '
+      'and one left alone is kept (#5323)', () {
+    final stored = item().copyWith(transmitterEquipmentId: 'gps');
+    final start = cylinderRowDraft(stored, imperial);
+
+    final cleared = stored.copyWith(clearTransmitterEquipmentId: true);
+    final merged = mergeCylinderEdits(
+      stored: stored,
+      edited: cleared,
+      start: start,
+      draft: cylinderRowDraft(cleared, imperial),
+      inCuft: true,
+    );
+    expect(merged.transmitterEquipmentId, isNull);
+
+    final synced = stored.copyWith(transmitterEquipmentId: 'swift');
+    final untouched = mergeCylinderEdits(
+      stored: synced,
+      edited: stored,
+      start: start,
+      draft: start,
+      inCuft: true,
+    );
+    expect(untouched.transmitterEquipmentId, 'swift');
+  });
 }

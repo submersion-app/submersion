@@ -57,6 +57,8 @@ class SyncRepository {
     'itineraryDays': (table: 'trip_itinerary_days', pk: 'id'),
     'tripDayWeather': (table: 'trip_day_weather', pk: 'id'),
     'tripSiteWishes': (table: 'trip_site_wishes', pk: 'id'),
+    'siteTypeDiveTypes': (table: 'site_type_dive_types', pk: 'id'),
+    'tripCosts': (table: 'trip_costs', pk: 'id'),
     'tripCylinders': (table: 'trip_cylinders', pk: 'id'),
     'tripCylinderEvents': (table: 'trip_cylinder_events', pk: 'id'),
     'importedFiles': (table: 'imported_files', pk: 'id'),
@@ -227,6 +229,7 @@ class SyncRepository {
       pk: 'id',
     ),
     'diveCenterGearNotes': (table: 'dive_center_gear_notes', pk: 'id'),
+    'diveCenterPrices': (table: 'dive_center_prices', pk: 'id'),
     'tideRecords': (table: 'tide_records', pk: 'id'),
     'diveHealthRecords': (table: 'dive_health_records', pk: 'id'),
     'sightings': (table: 'sightings', pk: 'id'),
@@ -241,6 +244,7 @@ class SyncRepository {
     'mediaTags': (table: 'media_tags', pk: 'id'),
     'mediaEquipment': (table: 'media_equipment', pk: 'id'),
     'documentTags': (table: 'document_tags', pk: 'id'),
+    'diveCenterTags': (table: 'dive_center_tags', pk: 'id'),
     'equipmentShares': (table: 'equipment_shares', pk: 'id'),
     'tripEquipment': (table: 'trip_equipment', pk: 'id'),
     'diveComputerConnections': (table: 'dive_computer_connections', pk: 'id'),
@@ -913,6 +917,15 @@ class SyncRepository {
     (
       entityType: 'diveComputers',
       table: 'dive_computers',
+      timestamp: 'updated_at',
+      filter: null,
+    ),
+    // v429 clears the stamp of each saved search it rewrites from the old
+    // gas chips' O2 range to the dive's gas class (issue #5510), so the next
+    // sync publishes the rewrite.
+    (
+      entityType: 'savedQueries',
+      table: 'saved_queries',
       timestamp: 'updated_at',
       filter: null,
     ),

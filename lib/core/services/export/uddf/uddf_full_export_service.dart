@@ -31,6 +31,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_event.dart'
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
@@ -95,6 +96,7 @@ class UddfFullExportService {
     // Site types and site tags (issue #1765): the custom type definitions,
     // and each exported site's type slugs and tag ids.
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     Map<String, List<String>> siteTypeIdsBySite = const {},
     Map<String, List<String>> siteTagIdsBySite = const {},
     // Each exported site's own features (issue #2200).
@@ -371,6 +373,7 @@ class UddfFullExportService {
           tags: tags,
           customDiveTypes: customDiveTypes,
           customSiteTypes: customSiteTypes,
+          siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
           customDiveRoles: customDiveRoles,
           diveComputers: diveComputers,
           equipmentSets: equipmentSets,
@@ -379,7 +382,7 @@ class UddfFullExportService {
           components: components,
           gearLinkDives: dives,
           diveBuddies: diveBuddies,
-          visibilityRangeDives: dives,
+          bandPickDives: dives,
           streamed: sections,
         );
 
@@ -408,6 +411,7 @@ class UddfFullExportService {
     List<DiveSite>? sites,
     List<Tag>? tags,
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     Map<String, List<String>> siteTypeIdsBySite = const {},
     Map<String, List<String>> siteTagIdsBySite = const {},
     // Each exported site's own features (issue #2200).
@@ -462,6 +466,7 @@ class UddfFullExportService {
       sites: sites,
       tags: tags,
       customSiteTypes: customSiteTypes,
+      siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
       siteTypeIdsBySite: siteTypeIdsBySite,
       siteTagIdsBySite: siteTagIdsBySite,
       siteFeaturesBySite: siteFeaturesBySite,
@@ -515,6 +520,7 @@ class UddfFullExportService {
     // Site types and site tags (issue #1765): the custom type definitions,
     // and each exported site's type slugs and tag ids.
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     Map<String, List<String>> siteTypeIdsBySite = const {},
     Map<String, List<String>> siteTagIdsBySite = const {},
     // Each exported site's own features (issue #2200).
@@ -568,6 +574,7 @@ class UddfFullExportService {
           diveTags: diveTags,
           customDiveTypes: customDiveTypes,
           customSiteTypes: customSiteTypes,
+          siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
           siteTypeIdsBySite: siteTypeIdsBySite,
           siteTagIdsBySite: siteTagIdsBySite,
           siteFeaturesBySite: siteFeaturesBySite,
@@ -619,6 +626,7 @@ class UddfFullExportService {
     // Site types and site tags (issue #1765): the custom type definitions,
     // and each exported site's type slugs and tag ids.
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     Map<String, List<String>> siteTypeIdsBySite = const {},
     Map<String, List<String>> siteTagIdsBySite = const {},
     // Each exported site's own features (issue #2200).
@@ -672,6 +680,7 @@ class UddfFullExportService {
           diveTags: diveTags,
           customDiveTypes: customDiveTypes,
           customSiteTypes: customSiteTypes,
+          siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
           siteTypeIdsBySite: siteTypeIdsBySite,
           siteTagIdsBySite: siteTagIdsBySite,
           siteFeaturesBySite: siteFeaturesBySite,

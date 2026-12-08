@@ -5,12 +5,14 @@ import 'package:submersion/features/equipment/data/repositories/service_kind_rep
 import 'package:submersion/features/equipment/data/repositories/service_record_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/equipment/data/services/loaded_service_clocks.dart';
+import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/query/equipment_query_entity.dart'
     show serviceStatusTable;
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
-/// The verdicts `serviceDue` and `nextServiceDue` read, for any diver.
+/// The verdicts `serviceDue`, `nextServiceDue` and `serviceDueInDays` read,
+/// for any diver.
 ///
 /// The cache table those fields compile against holds the active diver's
 /// verdicts only. This evaluates the named diver's clocks under [settings]
@@ -50,13 +52,16 @@ Future<QueryCte> serviceStatusOverlay({
           id,
           statuses.first.severity.name,
           statuses.first.dueDate?.millisecondsSinceEpoch,
+          soonestDueDateMs(statuses),
         ],
   ];
   return (
     sql:
-        'WITH $serviceStatusTable(equipment_id, severity, due_date) AS ('
+        'WITH $serviceStatusTable(equipment_id, severity, due_date, '
+        'soonest_due_date) AS ('
         "SELECT json_extract(value, '\$[0]'), json_extract(value, '\$[1]'), "
-        "json_extract(value, '\$[2]') FROM json_each(?))",
+        "json_extract(value, '\$[2]'), json_extract(value, '\$[3]') "
+        'FROM json_each(?))',
     params: [jsonEncode(rows)],
   );
 }

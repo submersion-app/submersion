@@ -216,11 +216,9 @@ void main() {
     test('toggleCategory cannot deselect the last remaining category', () {
       final notifier = container.read(logFilterNotifierProvider.notifier);
       // Remove all categories except one.
-      notifier.toggleCategory(LogCategory.app);
-      notifier.toggleCategory(LogCategory.bluetooth);
-      notifier.toggleCategory(LogCategory.serial);
-      notifier.toggleCategory(LogCategory.libdc);
-      notifier.toggleCategory(LogCategory.media);
+      for (final category in LogCategory.values) {
+        if (category != LogCategory.database) notifier.toggleCategory(category);
+      }
       // Only database remains; attempt to remove it.
       notifier.toggleCategory(LogCategory.database);
       final state = container.read(logFilterNotifierProvider);

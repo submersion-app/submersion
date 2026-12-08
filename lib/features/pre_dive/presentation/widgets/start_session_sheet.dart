@@ -27,11 +27,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// Bottom sheet that starts a pre-dive checklist session: pick a template,
 /// optionally pick an equipment set (only offered when the template has an
 /// equipmentSet item), then compose the snapshot and open the runner.
-Future<void> showStartSessionSheet(
-  BuildContext context, {
-  String? diveId,
-  String? tripId,
-}) {
+Future<void> showStartSessionSheet(BuildContext context, {String? diveId}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -40,7 +36,7 @@ Future<void> showStartSessionSheet(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
       ),
-      child: _StartSessionSheet(diveId: diveId, tripId: tripId),
+      child: _StartSessionSheet(diveId: diveId),
     ),
   );
 }
@@ -63,9 +59,8 @@ List<EquipmentItem> sessionSetGear(
 
 class _StartSessionSheet extends ConsumerStatefulWidget {
   final String? diveId;
-  final String? tripId;
 
-  const _StartSessionSheet({this.diveId, this.tripId});
+  const _StartSessionSheet({this.diveId});
 
   @override
   ConsumerState<_StartSessionSheet> createState() => _StartSessionSheetState();
@@ -167,7 +162,6 @@ class _StartSessionSheetState extends ConsumerState<_StartSessionSheet> {
             sections: composed.sections,
             diverId: diverId,
             diveId: widget.diveId,
-            tripId: widget.tripId,
             equipmentSetId: chosenSet?.id,
             equipmentSetName: chosenSet?.name,
           );

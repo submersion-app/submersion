@@ -1,7 +1,10 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/deco/schedule_policy.dart' show AirBreakPolicy;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -571,6 +574,14 @@ class DivePlanState extends Equatable {
   /// Null = none.
   final double? initialOtuEarlierDays;
 
+  /// ESOT (DMAC 35) carried in from the chain of earlier dives, already
+  /// recovered over the surface interval (#5254). Null = none carried.
+  final EsotDose? initialEsot;
+
+  /// The run of diving days this dive joins, read for its day (#5254).
+  /// Null = day one of a run.
+  final EsotRun? initialEsotRun;
+
   /// Logged dive this plan follows (tissue seeding source).
   final String? sourceDiveId;
 
@@ -696,6 +707,10 @@ class DivePlanState extends Equatable {
   /// into [segments].
   final Map<int, int> stopMinimums;
 
+  /// Notes pinned to points of the profile (issue #3533), in runtime
+  /// order. Never read by the engine.
+  final List<PlanAnnotation> annotations;
+
   /// Equipment attached to the plan (Gear & Weights, v104).
   final List<String> equipmentIds;
 
@@ -764,6 +779,8 @@ class DivePlanState extends Equatable {
     this.initialOtuRunDays,
     this.initialOtuRunPrior,
     this.initialOtuEarlierDays,
+    this.initialEsot,
+    this.initialEsotRun,
     this.sourceDiveId,
     this.linkedDiveId,
     this.siteId,
@@ -801,6 +818,7 @@ class DivePlanState extends Equatable {
     this.bestMixEndMeters,
     this.o2Narcotic,
     this.stopMinimums = const {},
+    this.annotations = const [],
     this.equipmentIds = const [],
     this.gearProvenance = const [],
     this.plannedWeightKg,
@@ -879,6 +897,9 @@ class DivePlanState extends Equatable {
     int? initialOtuRunDays,
     double? initialOtuRunPrior,
     double? initialOtuEarlierDays,
+    EsotDose? initialEsot,
+    EsotRun? initialEsotRun,
+    bool clearInitialEsotRun = false,
     String? sourceDiveId,
     String? linkedDiveId,
     String? siteId,
@@ -940,6 +961,7 @@ class DivePlanState extends Equatable {
     bool? o2Narcotic,
     bool clearO2Narcotic = false,
     Map<int, int>? stopMinimums,
+    List<PlanAnnotation>? annotations,
     List<String>? equipmentIds,
     List<GearProvenance>? gearProvenance,
     double? plannedWeightKg,
@@ -1009,6 +1031,12 @@ class DivePlanState extends Equatable {
       initialOtuEarlierDays: clearInitialExposure
           ? null
           : (initialOtuEarlierDays ?? this.initialOtuEarlierDays),
+      initialEsot: clearInitialExposure
+          ? null
+          : (initialEsot ?? this.initialEsot),
+      initialEsotRun: clearInitialExposure || clearInitialEsotRun
+          ? null
+          : (initialEsotRun ?? this.initialEsotRun),
       sourceDiveId: clearSourceDiveId
           ? null
           : (sourceDiveId ?? this.sourceDiveId),
@@ -1089,6 +1117,7 @@ class DivePlanState extends Equatable {
           : (bestMixEndMeters ?? this.bestMixEndMeters),
       o2Narcotic: clearO2Narcotic ? null : (o2Narcotic ?? this.o2Narcotic),
       stopMinimums: stopMinimums ?? this.stopMinimums,
+      annotations: annotations ?? this.annotations,
       equipmentIds: equipmentIds ?? this.equipmentIds,
       gearProvenance: gearProvenance ?? this.gearProvenance,
       plannedWeightKg: clearPlannedWeight
@@ -1133,6 +1162,8 @@ class DivePlanState extends Equatable {
     initialOtuRunDays,
     initialOtuRunPrior,
     initialOtuEarlierDays,
+    initialEsot,
+    initialEsotRun,
     sourceDiveId,
     linkedDiveId,
     siteId,
@@ -1170,6 +1201,7 @@ class DivePlanState extends Equatable {
     bestMixEndMeters,
     o2Narcotic,
     stopMinimums,
+    annotations,
     equipmentIds,
     gearProvenance,
     plannedWeightKg,

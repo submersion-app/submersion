@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/core/constants/enums.dart' as en;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -10,10 +11,13 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_water_types.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_tank_undo_writer.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_regulator_gear.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart'
     as dw;
@@ -45,6 +49,57 @@ class BulkDiveEditService {
   final _childRows = DiveChildRowRepository();
 
   AppDatabase get _db => DatabaseService.instance.database;
+
+  /// Cylinder rows per [markCylinderHandSetChanges] call, well under
+  /// SQLite's bound-variable ceiling.
+  static const _markChunk = 900;
+
+  /// Marks the cylinder values this edit changed on [before], the rows as
+  /// they were (issue #5057). A chunk at a time: each call binds one
+  /// variable per cylinder, and a whole large log's cylinders pass SQLite's
+  /// 32,766 ceiling.
+  Future<void> _markCylinderChanges(List<DiveTank> before) async {
+    for (var i = 0; i < before.length; i += _markChunk) {
+      final end = i + _markChunk < before.length
+          ? i + _markChunk
+          : before.length;
+      await markCylinderHandSetChanges(
+        _db,
+        before.sublist(i, end),
+        issueRowClock: _sync.issueRowClock,
+      );
+    }
+  }
+
+  /// Writes [pick]'s band to each of [ids] as the range it covers on that
+  /// dive's own scale (issue #5212), one write per distinct range so a
+  /// selection of one water type is a single update, as a range picked
+  /// before this split was.
+  Future<void> _applyVisibilityBand(
+    List<String> ids,
+    VisibilityBandPick pick,
+  ) async {
+    final waterTypes = await readDiveWaterTypes(_db, ids);
+    final byRange = <VisibilityRange, List<String>>{};
+    for (final id in ids) {
+      final range = pick.scales
+          .forWaterType(waterTypes[id]?.effective)
+          .rangeFor(pick.band);
+      (byRange[range] ??= []).add(id);
+    }
+    for (final MapEntry(key: range, value: group) in byRange.entries) {
+      await _diveRepo.bulkUpdateFields(
+        group,
+        DivesCompanion(
+          visibilityMeters: const Value(null),
+          visibilityMinMeters: Value(range.minM),
+          visibilityMaxMeters: Value(range.maxM),
+          // A legacy bucket would sit beside the range otherwise.
+          visibility: const Value(null),
+        ),
+      );
+    }
+  }
 
   /// The sets an edit puts on its dives, in the order the ops name them: a
   /// whole set, or gear added through one, as the bulk form sends it.
@@ -120,29 +175,19 @@ class BulkDiveEditService {
             for (final id in ids) id: current[id] ?? const <String>[],
           };
         case EquipmentOp() || EquipmentSetsOp():
-          if (priorGear != null) continue;
-          final rows = await (_db.select(
-            _db.diveEquipment,
-          )..where((t) => t.diveId.isIn(ids))).get();
-          priorGear = {for (final id in ids) id: <GearProvenance>[]};
-          for (final r in rows) {
-            priorGear[r.diveId]!.add(
-              GearProvenance(
-                equipmentId: r.equipmentId,
-                viaEquipmentId: r.viaEquipmentId,
-                viaSetId: r.viaSetId,
-              ),
-            );
-          }
+          priorGear ??= await _priorGearOf(ids);
         // Undo needs only who was on each dive and their roles, so the lean
         // reader is enough.
         case BuddiesOp():
           priorBuddies ??= await _buddyRepo.getBuddiesForDivesInChunks(ids);
         case DiverRolesOp():
           priorDiverRoleIds = await _roleLinks.diverRoleIdsForDives(ids);
-        // Captured inside the transaction, below.
-        case TanksOp():
-          break;
+        // The tanks are captured inside the transaction, below. Their
+        // regulators join the gear (issue #5508), so undo needs it too.
+        case TanksOp(:final tanks):
+          if (regulatorsNewlyOnTanks(const [], tanks).isNotEmpty) {
+            priorGear ??= await _priorGearOf(ids);
+          }
         case TankSpecsOp():
           // Flat list, not keyed by dive: the restore matches on row id.
           priorTankSpecRows = await (_db.select(
@@ -198,14 +243,20 @@ class BulkDiveEditService {
       for (final op in req.ops.whereType<SiteOp>()) {
         await _diveRepo.bulkSetSite(ids, op.siteId);
       }
-      if (req.hasScalarChanges) {
+      final band = req.visibilityBand;
+      if (req.hasScalarChanges || band != null) {
         // Read here, after the site's snap, so only what the diver set is
         // compared: the computer-written values this edit changes are theirs
         // from now on, kept by a re-parse or resync (issue #4909).
         final rowsBefore = await (_db.select(
           _db.dives,
         )..where((t) => t.id.isIn(ids))).get();
-        await _diveRepo.bulkUpdateFields(ids, req.scalars);
+        if (req.hasScalarChanges) {
+          await _diveRepo.bulkUpdateFields(ids, req.scalars);
+        }
+        // After the site and the scalars, so a water type either one set
+        // decides the scale (issue #5212).
+        if (band != null) await _applyVisibilityBand(ids, band);
         await markHandSetChanges(_db, rowsBefore);
       }
       // Only the dives this edit moves: one already on the trip stays where
@@ -220,13 +271,29 @@ class BulkDiveEditService {
       if (req.notesAppend != null && req.notesAppend!.isNotEmpty) {
         await _diveRepo.bulkAppendNotes(ids, req.notesAppend!);
       }
+      // Gear the diver takes off in this edit stays off, even when a
+      // cylinder it puts on names it as a regulator (issue #5508).
+      final gearRemoved = {
+        for (final op in req.ops)
+          if (op case EquipmentOp(
+            mode: BulkCollectionMode.remove,
+            :final equipmentIds,
+          ))
+            ...equipmentIds,
+      };
       for (final op in req.ops) {
-        await _applyOp(ids, op);
+        await _applyOp(ids, op, gearRemoved: gearRemoved);
       }
       // The weights and cylinders of the sets just put on, once their gear
       // is: only where a dive has none of its own (issue #4525).
       if (setsAdded.isNotEmpty) {
         final filledTankDiveIds = <String>{};
+        // Read after the ops above, so only what the sets fill in is
+        // compared: a cylinder value a set fills is the diver's, as the dive
+        // page's Save marks it (issue #5057).
+        final cylindersBeforeFill = await (_db.select(
+          _db.diveTanks,
+        )..where((t) => t.diveId.isIn(ids))).get();
         final applied = await _bundles.applyToDives(
           diveIds: ids,
           setIds: setsAdded,
@@ -252,6 +319,10 @@ class BulkDiveEditService {
             if (filledTankDiveIds.contains(row.diveId)) row,
         ];
         if (touched.isNotEmpty) priorTankSpecRows = touched;
+        await _markCylinderChanges([
+          for (final row in cylindersBeforeFill)
+            if (filledTankDiveIds.contains(row.diveId)) row,
+        ]);
       }
       if (tanksBefore != null) {
         final tanksAfter = await _tankUndo.tankIdsOf(ids);
@@ -385,7 +456,68 @@ class BulkDiveEditService {
     SyncEventBus.notifyLocalChange();
   }
 
-  Future<void> _applyOp(List<String> ids, BulkCollectionOp op) async {
+  /// Each of [ids]' gear rows with their provenance, for undo to restore.
+  Future<Map<String, List<GearProvenance>>> _priorGearOf(
+    List<String> ids,
+  ) async {
+    final rows = await (_db.select(
+      _db.diveEquipment,
+    )..where((t) => t.diveId.isIn(ids))).get();
+    final gear = {for (final id in ids) id: <GearProvenance>[]};
+    for (final r in rows) {
+      gear[r.diveId]!.add(
+        GearProvenance(
+          equipmentId: r.equipmentId,
+          viaEquipmentId: r.viaEquipmentId,
+          viaSetId: r.viaSetId,
+        ),
+      );
+    }
+    return gear;
+  }
+
+  /// [ids] that still name an equipment row, in order. An extra regulator
+  /// is kept as JSON on its cylinder with no foreign key, so one deleted
+  /// since the form loaded must not fail the gear row it would write.
+  Future<List<String>> _existingEquipmentIds(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    final found = {
+      for (final row
+          in await (_db.selectOnly(_db.equipment)
+                ..addColumns([_db.equipment.id])
+                ..where(_db.equipment.id.isIn(ids)))
+              .get())
+        row.read(_db.equipment.id),
+    };
+    return [
+      for (final id in ids)
+        if (found.contains(id)) id,
+    ];
+  }
+
+  /// The dives of [ids] with no cylinder.
+  Future<List<String>> _divesWithoutTanks(List<String> ids) async {
+    final withTanks = {
+      for (final row
+          in await (_db.selectOnly(_db.diveTanks, distinct: true)
+                ..addColumns([_db.diveTanks.diveId])
+                ..where(_db.diveTanks.diveId.isIn(ids)))
+              .get())
+        row.read(_db.diveTanks.diveId),
+    };
+    return [
+      for (final id in ids)
+        if (!withTanks.contains(id)) id,
+    ];
+  }
+
+  /// [gearRemoved] is the gear an equipment op of the same edit takes off,
+  /// which a cylinder's regulators do not put back.
+  Future<void> _applyOp(
+    List<String> ids,
+    BulkCollectionOp op, {
+    Set<String> gearRemoved = const {},
+  }) async {
     switch (op) {
       case TagsOp(:final mode, :final tagIds):
         switch (mode) {
@@ -479,6 +611,19 @@ class BulkDiveEditService {
       // misconstructed op fails fast instead of silently doing an add. Tanks
       // additionally support an in-place update, carried by TankSpecsOp.
       case TanksOp(:final mode, :final tanks, :final onlyIfEmpty):
+        // A regulator chosen on a cylinder joins the gear of each dive that
+        // takes the cylinder, as on the dive page (issue #5508). Read before
+        // the add: only a dive with no cylinders takes an only-if-empty add.
+        final regulatorIds = [
+          for (final id in regulatorsNewlyOnTanks(const [], tanks))
+            if (!gearRemoved.contains(id)) id,
+        ];
+        final receiving =
+            regulatorIds.isEmpty ||
+                mode != BulkCollectionMode.add ||
+                !onlyIfEmpty
+            ? ids
+            : await _divesWithoutTanks(ids);
         switch (mode) {
           case BulkCollectionMode.replace:
             await _diveRepo.bulkReplaceTanks(ids, tanks);
@@ -493,13 +638,26 @@ class BulkDiveEditService {
             // field mask a plain tank list cannot express.
             throw UnsupportedError('Use TankSpecsOp to update tanks in place');
         }
+        await _diveRepo.bulkAddEquipment(
+          receiving,
+          await _existingEquipmentIds(regulatorIds),
+        );
       case TankSpecsOp(:final specs, :final fields, :final slotRoles):
+        // Read here, inside the transaction, so only what this edit set is
+        // compared: a cylinder value it changes is the diver's from now on,
+        // kept by a re-parse or resync, as the dive page's Save marks it
+        // (issue #5057). Undo restores the rows, marks included. Cylinders
+        // an add or replace inserts are new, so nothing is marked there.
+        final rowsBefore = await (_db.select(
+          _db.diveTanks,
+        )..where((t) => t.diveId.isIn(ids))).get();
         await _diveRepo.bulkUpdateTankSpecs(
           ids,
           specs,
           fields,
           slotRoles: slotRoles,
         );
+        await _markCylinderChanges(rowsBefore);
       case WeightsOp(:final mode, :final weights):
         switch (mode) {
           case BulkCollectionMode.replace:

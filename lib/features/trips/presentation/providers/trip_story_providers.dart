@@ -94,6 +94,7 @@ final tripStoryProvider = FutureProvider.family<TripStory, String>((
     dives: dives,
     itineraryDays: itineraryDays,
     mediaByDiveId: mediaPreview.byDiveId,
+    tripMediaByDay: mediaPreview.byDay,
     sightingsByDiveId: sightingsByDiveId,
     checklistItems: checklistItems,
     today: clock.now(),

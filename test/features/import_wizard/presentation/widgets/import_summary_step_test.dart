@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/features/import_wizard/presentation/providers/import_
 import 'package:submersion/features/import_wizard/presentation/widgets/import_summary_step.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_match_review_notifier.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
 // ---------------------------------------------------------------------------
 // Fake adapter
@@ -1460,6 +1462,38 @@ void main() {
       expect(find.text('Assign transmitters'), findsNothing);
     });
 
+    // Issue #5323: dives whose transmitters fit no cylinder configuration,
+    // or several, are left for the diver to pick one on.
+    testWidgets('explains dives no cylinder configuration fits', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        importResult: const UnifiedImportResult(
+          importedCounts: {ImportEntityType.dives: 3},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          notices: [
+            ImportNotice(kind: ImportNoticeKind.noConfigurationFits, count: 2),
+          ],
+        ),
+      );
+      await tester.pumpWidget(_buildWidget(notifier));
+      await tester.pump();
+
+      final l10n = AppLocalizationsEn();
+      expect(
+        find.text(l10n.universalImport_summary_noticeNoConfigurationFitsTitle),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.universalImport_summary_noticeNoConfigurationFitsBody),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('explains unassigned transmitters with an action', (
       tester,
     ) async {
@@ -2443,5 +2477,53 @@ void main() {
 
       expect(find.text('inbox d1,d2'), findsOneWidget);
     });
+  });
+
+  // A download filed under another profile reports its dives through
+  // diverOutcomes alone, and those dives lack weather as much as any (#5336).
+  testWidgets('offers conditions for dives saved to another profile', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final notifier = _makeNotifier();
+    notifier.state = notifier.state.copyWith(
+      importResult: const UnifiedImportResult(
+        importedCounts: {ImportEntityType.dives: 2},
+        consolidatedCount: 0,
+        skippedCount: 0,
+        diverOutcomes: [
+          DiverImportOutcome(
+            diverId: 'mitchell',
+            name: 'Mitchell',
+            isNew: false,
+            isActive: false,
+            diveIds: ['m1', 'm2'],
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          importWizardNotifierProvider.overrideWith((_) => notifier),
+          importedDivesMissingConditionsCountProvider(
+            importedDivesFindingsKey(['m1', 'm2']),
+          ).overrideWith((ref) => Stream.value(2)),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ImportSummaryStep(onDone: () {}, onViewDives: () {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 dives are missing conditions'), findsOneWidget);
   });
 }

@@ -3,13 +3,16 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
+import 'package:submersion/features/dashboard/presentation/panels/latest_profile_chart_scope.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart_host.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The newest dive's depth profile as a static chart, with its site and
-/// numbers above. One tap opens the dive and its full, interactive chart.
+/// The newest dive drawn with the dive page's own chart, compact and
+/// read-only, with its numbers and site above. Home fixes the curves it shows
+/// ([latestProfileChartOverrides]); one tap anywhere opens the dive and its
+/// full, interactive chart.
 class LatestProfilePanel extends ConsumerWidget {
   const LatestProfilePanel({super.key});
 
@@ -17,8 +20,8 @@ class LatestProfilePanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
-    final latest = ref.watch(homeLatestProfileProvider);
-    final dive = latest.value?.dive;
+    final latest = ref.watch(homeLatestDiveProvider);
+    final dive = latest.value;
     final runtime = dive?.measuredRuntime;
     final summary = dive == null
         ? null
@@ -39,16 +42,16 @@ class LatestProfilePanel extends ConsumerWidget {
       onTap: dive == null ? null : () => context.push('/dives/${dive.id}'),
       child: HomePanelAsync(
         value: latest,
-        isEmpty: (v) => v == null || v.points.length < 2,
+        isEmpty: (d) => d == null || d.profile.length < 2,
         emptyText: l10n.dashboard_recentDives_noProfileData,
         emptyIcon: Icons.show_chart,
-        // Against the sample times: a profile whose samples are unevenly
-        // spaced keeps its true shape.
-        builder: (v) => HomeSparkline(
-          [for (final p in v!.points) p.$2],
-          xs: [for (final p in v.points) p.$1],
-          invert: true,
-          fill: true,
+        // The panel takes every tap and opens the dive: the chart has no
+        // zoom, scrub or tooltip here.
+        builder: (d) => ProviderScope(
+          overrides: latestProfileChartOverrides,
+          child: IgnorePointer(
+            child: DiveProfileChartHost(dive: d!, compact: true),
+          ),
         ),
       ),
     );

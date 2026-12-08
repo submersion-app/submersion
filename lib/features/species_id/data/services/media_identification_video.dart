@@ -128,6 +128,11 @@ extension _VideoScanning on MediaIdentificationService {
   /// what was found for the new place, rather than stopping the scan.
   bool _otherWaiting(_Job job) => _waiting.keys.any((id) => id != job.item.id);
 
+  /// Whether [job]'s scan should give way, to be put back: a pack change, a
+  /// request for other media, or a carried-on scan held back (issue #5334).
+  bool _yields(_Job job) =>
+      _paused > 0 || _otherWaiting(job) || (job.carryOn && _carryOnBlocked);
+
   /// Whether the diver asked for this same video again from the start
   /// (issue #4825): the scan under way gives way to it.
   bool _freshWaiting(_Job job) =>
@@ -195,8 +200,7 @@ extension _VideoScanning on MediaIdentificationService {
       keepGoing: () =>
           !job.stopForLeaving() &&
           !_disposed &&
-          _paused == 0 &&
-          !_otherWaiting(job) &&
+          !_yields(job) &&
           !_freshWaiting(job) &&
           _databaseGeneration() == generation,
     );
@@ -211,7 +215,7 @@ extension _VideoScanning on MediaIdentificationService {
           await scan.finish();
           return false;
         }
-        if (_paused > 0 || _otherWaiting(job)) {
+        if (_yields(job)) {
           await scan.finish();
           return true;
         }
@@ -230,7 +234,7 @@ extension _VideoScanning on MediaIdentificationService {
           return !job.cancelled &&
               !_disposed &&
               _databaseGeneration() == generation &&
-              (_paused > 0 || _otherWaiting(job));
+              _yields(job);
         }
         // The chip row and sheet agree with the labels, which reconcile in
         // memory, while the scan is still running (issue #4709).
@@ -241,6 +245,8 @@ extension _VideoScanning on MediaIdentificationService {
         }
         _videoProgress = scan.progress;
         _changed();
+        // It got further: a later background stop gets its own retry.
+        job.foregroundRetried = false;
         if (!more) {
           // The end, another logbook, or a file that cannot be opened any
           // more: in the last, the tracks open where it stopped are kept.

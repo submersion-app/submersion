@@ -61,6 +61,7 @@ extension EquipmentSortFieldDisplay on EquipmentSortField {
     EquipmentSortField.purchaseDate => l10n.enum_sortField_purchaseDate,
     EquipmentSortField.lastServiceDate => l10n.enum_sortField_lastServiceDate,
     EquipmentSortField.serviceDue => l10n.enum_sortField_serviceDue,
+    EquipmentSortField.hoseLength => l10n.enum_sortField_hoseLength,
   };
 }
 
@@ -76,6 +77,7 @@ extension DiveCenterSortFieldDisplay on DiveCenterSortField {
   String localizedName(AppLocalizations l10n) => switch (this) {
     DiveCenterSortField.name => l10n.enum_sortField_name,
     DiveCenterSortField.diveCount => l10n.enum_sortField_diveCount,
+    DiveCenterSortField.singleDivePrice => l10n.enum_sortField_singleDivePrice,
   };
 }
 

@@ -237,6 +237,22 @@ class SwapPressureSeriesRepair extends QualityRepairAction {
   final String tankIdB;
 }
 
+/// Move each of two cylinders' pressure series to the other and leave their
+/// recorded start and end where they are (issue #5500): an import put the
+/// series on each other's cylinder while setting each record right, so
+/// [SwapPressureSeriesRepair], which moves the records with the series,
+/// would keep them crossed.
+class UncrossPressureSeriesRepair extends QualityRepairAction {
+  const UncrossPressureSeriesRepair({
+    required this.diveId,
+    required this.tankIdA,
+    required this.tankIdB,
+  });
+  final String diveId;
+  final String tankIdA;
+  final String tankIdB;
+}
+
 class ReassignPressureSeriesRepair extends QualityRepairAction {
   const ReassignPressureSeriesRepair({
     required this.diveId,
@@ -496,6 +512,17 @@ List<QualityRepairAction> repairOptionsFor(QualityFinding f) {
 
     case 'pressure_anomaly':
       final tankId = p['tankId'] as String?;
+      final crossedWith = p['crossedTankIdB'] as String?;
+      if (tankId != null && crossedWith != null) {
+        return [
+          UncrossPressureSeriesRepair(
+            diveId: diveId,
+            tankIdA: tankId,
+            tankIdB: crossedWith,
+          ),
+          GoToDiveRepair(diveId),
+        ];
+      }
       if (tankId != null &&
           p.containsKey('startBar') &&
           p.containsKey('endBar')) {

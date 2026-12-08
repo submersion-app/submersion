@@ -42,7 +42,8 @@ class AppShortcuts {
 
   /// Global search's key, with Cmd on macOS and Ctrl elsewhere: the
   /// customary find key (#5230). Anything that names the shortcut, such as
-  /// Home's search pill, reads it here so the hint and the binding agree.
+  /// the tooltip on Home's search button, reads it here so the hint and the
+  /// binding agree.
   static const globalSearchKey = LogicalKeyboardKey.keyF;
 
   /// Forget that the shortcuts were registered, so the next

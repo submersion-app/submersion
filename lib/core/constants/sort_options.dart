@@ -72,7 +72,11 @@ enum EquipmentSortField {
   name('Name', Icons.sort_by_alpha),
   purchaseDate('Purchase Date', Icons.shopping_bag),
   lastServiceDate('Last Service', Icons.build),
-  serviceDue('Service Due', Icons.av_timer);
+  serviceDue('Service Due', Icons.av_timer),
+
+  /// Shortest hose first (issue #2149). Gear with no hose length sorts last
+  /// in both directions.
+  hoseLength('Hose Length', Icons.straighten);
 
   final String displayName;
   final IconData icon;
@@ -110,7 +114,8 @@ enum BuddySortField {
 /// Sort fields for Dive Centers
 enum DiveCenterSortField {
   name('Name', Icons.sort_by_alpha),
-  diveCount('Dive Count', Icons.scuba_diving);
+  diveCount('Dive Count', Icons.scuba_diving),
+  singleDivePrice('Single-dive Price', Icons.payments_outlined);
 
   final String displayName;
   final IconData icon;

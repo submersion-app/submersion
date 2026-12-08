@@ -96,6 +96,10 @@ class PhotoEditSaveService {
   /// [equipmentAtStart] is the gear item a gear photo's sitting began on,
   /// where the viewer's Unlink unlinks from it (issue #5126). One moved to
   /// another item since is no longer this one's: refused the same way.
+  ///
+  /// [diveCenterAtStart] is the dive center a center photo's sitting began
+  /// on, where the viewer's Unlink unlinks from it (issue #1744): refused
+  /// the same way once the photo is another center's, or no center's.
   Future<({PhotoRecord before, PhotoRecord after})?> save({
     required String mediaId,
     required String? diverId,
@@ -106,6 +110,7 @@ class PhotoEditSaveService {
     ({String? id})? diveAtStart,
     String? siteAtStart,
     String? equipmentAtStart,
+    String? diveCenterAtStart,
   }) {
     // The scope goes outside the transaction it covers, as its own contract
     // requires. An operation that ends with no events is removed when the
@@ -128,7 +133,9 @@ class PhotoEditSaveService {
         if (stored == null ||
             (siteAtStart != null && stored.item.siteId != siteAtStart) ||
             (equipmentAtStart != null &&
-                stored.item.equipmentId != equipmentAtStart)) {
+                stored.item.equipmentId != equipmentAtStart) ||
+            (diveCenterAtStart != null &&
+                stored.item.diveCenterId != diveCenterAtStart)) {
           throw PhotoGoneError(mediaId);
         }
         if (diveAtStart != null && stored.item.diveId != diveAtStart.id) {

@@ -9,9 +9,11 @@ import 'package:submersion/features/dive_sites/data/repositories/site_feature_re
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_classification.dart';
+import 'package:submersion/features/dive_types/data/repositories/dive_type_repository.dart';
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
 import 'package:submersion/features/site_types/data/repositories/site_type_repository.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
@@ -28,13 +30,17 @@ class PlacesSeeder implements DemoSeeder {
   String get name => 'tags, species, sites and centres';
 
   static const _tags = <String, (String, Set<TagScope>)>{
-    'Favourite': ('#E53935', {TagScope.dives, TagScope.sites, TagScope.media}),
+    'Favourite': (
+      '#E53935',
+      {TagScope.dives, TagScope.sites, TagScope.media, TagScope.centers},
+    ),
     'Photo': ('#1E88E5', {TagScope.dives, TagScope.media}),
     'Training': ('#43A047', {TagScope.dives, TagScope.documents}),
     'Wreck': ('#6D4C41', {TagScope.dives, TagScope.sites}),
     'Current': ('#00897B', {TagScope.dives, TagScope.sites}),
     'Travel kit': ('#8E24AA', {TagScope.equipment}),
     'Needs service': ('#FB8C00', {TagScope.equipment}),
+    'Go back': ('#3949AB', {TagScope.centers}),
   };
 
   static const _tankNotes = [
@@ -86,7 +92,7 @@ class PlacesSeeder implements DemoSeeder {
       ctx.species[s.commonName] = s.id;
     }
 
-    await SiteTypeRepository().createSiteType(
+    final platform = await SiteTypeRepository().createSiteType(
       SiteTypeEntity(
         id: 'demo-site-type-lake-platform',
         name: 'Training platform',
@@ -95,6 +101,15 @@ class PlacesSeeder implements DemoSeeder {
         updatedAt: created,
       ),
     );
+    // A dive at a training platform is a training dive (issue #2026).
+    await SiteTypeDiveTypeRepository().setMapping(
+      diverId: DemoSeedContext.diverId,
+      siteType: platform,
+      diveTypes: await DiveTypeRepository().getAllDiveTypes(
+        diverId: DemoSeedContext.diverId,
+      ),
+      selectedDiveTypeIds: const {'training'},
+    );
 
     final destOfSite = <String, Destination>{
       for (final d in ctx.plan.dives) d.siteId: d.destination,
@@ -102,6 +117,8 @@ class PlacesSeeder implements DemoSeeder {
     final sites = SiteRepository();
     final features = SiteFeatureRepository();
     var i = 0;
+    // The first freshwater site is the training platform.
+    var platformPlaced = false;
     for (final s in ctx.plan.sites) {
       final dest = destOfSite[s.id]!;
       final types = destinationSiteTypes[dest.key]!;
@@ -128,11 +145,16 @@ class PlacesSeeder implements DemoSeeder {
           entryMethods: dest.freshwater
               ? const [EntryMethod.shore]
               : const [EntryMethod.boat, EntryMethod.backRoll],
+          // Some walls are always deep drift dives (issue #2026).
+          diveTypeIds: type == 'wall' && i % 4 == 0
+              ? const ['deep', 'drift']
+              : null,
         ),
         classification: SiteClassification(
           typeIds: [
             type,
-            if (dest.freshwater && i == 0) 'demo-site-type-lake-platform',
+            // The created id: createSiteType appends a suffix to the slug.
+            if (dest.freshwater && !platformPlaced) platform.id,
           ],
           tagIds: [
             if (type == 'wreck') ctx.tags['Wreck']!,
@@ -160,6 +182,7 @@ class PlacesSeeder implements DemoSeeder {
           );
         }
       }
+      if (dest.freshwater) platformPlaced = true;
       i++;
     }
 

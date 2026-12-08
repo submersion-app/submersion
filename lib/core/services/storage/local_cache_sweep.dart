@@ -4,6 +4,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_cache_budget.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/reef/data/repositories/reef_cache_dao.dart';
@@ -193,8 +194,14 @@ class LocalCacheSweep {
     final keys = await (_local.selectOnly(
       table,
     )..addColumns([table.cacheKey])).map((r) => r.read(table.cacheKey)!).get();
+    // A downloaded region's grids stay whatever their generation: the region
+    // was downloaded to work offline (issue #5356).
+    final pinned = await BathymetryRegionPinStore(_local).pinnedKeys();
     final dead = keys
-        .where((key) => !BathymetryRepository.isCurrentKey(key))
+        .where(
+          (key) =>
+              !BathymetryRepository.isCurrentKey(key) && !pinned.contains(key),
+        )
         .toList();
     final stale = await _deleteWhereIn(table, table.cacheKey, dead);
     // Grids used within the last hour are kept: a load may have just

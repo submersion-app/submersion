@@ -252,6 +252,16 @@ void main() {
       expect(await ids(GlobalSearchKind.documents, 'insurance'), {'tag'});
     });
 
+    test('a plan: own or unowned, never another diver\'s (#4074)', () async {
+      await db.customStatement(
+        "INSERT INTO dive_plans (id, diver_id, name, created_at, updated_at) "
+        "VALUES ('mine', 'me', 'Reef a', 1, 1), "
+        "('free', NULL, 'Reef b', 1, 1), "
+        "('theirs', 'other', 'Reef c', 1, 1)",
+      );
+      expect(await ids(GlobalSearchKind.divePlans, 'reef'), {'mine', 'free'});
+    });
+
     test('a route with no owner shows to every diver', () async {
       await db.customStatement(
         "INSERT INTO nav_tracks (id, diver_id, source, name, start_time, "

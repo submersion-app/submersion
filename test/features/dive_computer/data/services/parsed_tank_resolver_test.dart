@@ -534,6 +534,17 @@ void main() {
         expect(tanks.firstWhere((t) => t.o2Percent == 21.0).role, 'backGas');
       });
 
+      // The ranking needs a known diluent (issue #1801); a tagged 21/0
+      // diluent keeps it on without taking part in it.
+      pigeon.GasMix diluent(int index) => pigeon.GasMix(
+        index: index,
+        o2Percent: 21.0,
+        hePercent: 0.0,
+        usage: 2,
+      );
+      Iterable<DownloadedTank> bailoutSide(List<DownloadedTank> tanks) =>
+          tanks.where((t) => t.role != 'diluent');
+
       test(
         'sensorless CCR: bailout gases with no reported usage are ranked '
         'against each other (lowest O2 -> bailout, >=41% -> deco, rest -> stage)',
@@ -544,6 +555,7 @@ void main() {
               pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
               pigeon.GasMix(index: 1, o2Percent: 50.0, hePercent: 0.0),
               pigeon.GasMix(index: 2, o2Percent: 32.0, hePercent: 0.0),
+              diluent(3),
             ],
           );
           final tanks = resolveParsedTanks(parsed);
@@ -561,6 +573,7 @@ void main() {
             pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
             pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 50.0),
             pigeon.GasMix(index: 2, o2Percent: 32.0, hePercent: 0.0),
+            diluent(3),
           ],
         );
         final tanks = resolveParsedTanks(parsed);
@@ -576,10 +589,11 @@ void main() {
           gasMixes: [
             pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
             pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 45.0),
+            diluent(2),
           ],
         );
         final tanks = resolveParsedTanks(parsed);
-        expect(tanks.every((t) => t.role == 'bailout'), isTrue);
+        expect(bailoutSide(tanks).every((t) => t.role == 'bailout'), isTrue);
       });
 
       test('sensorless CCR bailout tie: floating-point noise from the native '
@@ -597,10 +611,11 @@ void main() {
               o2Percent: 18.0 + 4e-14,
               hePercent: 45.0 - 4e-14,
             ),
+            diluent(2),
           ],
         );
         final tanks = resolveParsedTanks(parsed);
-        expect(tanks.every((t) => t.role == 'bailout'), isTrue);
+        expect(bailoutSide(tanks).every((t) => t.role == 'bailout'), isTrue);
       });
 
       test('sensorless SCR keeps the original single-threshold heuristic, '

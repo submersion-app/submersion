@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -58,6 +60,23 @@ Future<List<ActiveLegendEntry>> _entries(
 
 void main() {
   group('activeLegendEntries', () {
+    testWidgets('leaves out hidden computer lines of the active source '
+        '(#5299)', (tester) async {
+      final entries = await _entries(
+        tester,
+        config: const ProfileLegendConfig(
+          hasNdlData: true,
+          hasTtsData: true,
+          hiddenActiveComputerMetrics: {ComputerMetric.tts},
+        ),
+        state: const ProfileLegendState(showNdl: true, showTts: true),
+      );
+      final labels = entries.map((e) => e.label);
+
+      expect(labels, contains('NDL'));
+      expect(labels, isNot(contains('TTS')));
+    });
+
     testWidgets('leaves out hidden deco stops of the active source (#5288)', (
       tester,
     ) async {
@@ -142,6 +161,38 @@ void main() {
       expect(
         several.map((e) => e.color),
         isNot(contains(const Color(0xFF00E676))),
+      );
+    });
+
+    testWidgets('numbers each cylinder as the cylinder card does (#5500)', (
+      tester,
+    ) async {
+      // A stage without a transmitter listed first: the two sidemount
+      // cylinders are 2 and 3 on the card, so they are 2 and 3 here too.
+      final entries = await _entries(
+        tester,
+        config: const ProfileLegendConfig(
+          hasMultiTankPressure: true,
+          tanks: [
+            DiveTank(id: 'stage', role: TankRole.stage),
+            DiveTank(id: 'right', role: TankRole.sidemountRight, order: 1),
+            DiveTank(id: 'left', role: TankRole.sidemountLeft, order: 2),
+          ],
+          tankPressures: {
+            'left': [
+              TankPressurePoint(tankId: 'left', timestamp: 0, pressure: 200),
+            ],
+            'right': [
+              TankPressurePoint(tankId: 'right', timestamp: 0, pressure: 210),
+            ],
+          },
+        ),
+        state: const ProfileLegendState(showPressure: true),
+      );
+
+      expect(
+        entries.map((e) => e.label),
+        containsAllInOrder(['Cylinder 2 (Air)', 'Cylinder 3 (Air)']),
       );
     });
 

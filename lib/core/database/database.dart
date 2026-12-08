@@ -15,6 +15,7 @@ import 'package:submersion/core/database/tables/dive_plan_mission_tables.dart';
 import 'package:submersion/core/database/tables/dive_profile_tables.dart';
 import 'package:submersion/core/database/tables/dive_health_tables.dart';
 import 'package:submersion/core/database/tables/dive_tables.dart';
+import 'package:submersion/core/database/tables/diver_settings_tables.dart';
 import 'package:submersion/core/database/tables/diver_tables.dart';
 import 'package:submersion/core/database/tables/equipment_condition_tables.dart';
 import 'package:submersion/core/database/tables/document_tables.dart';
@@ -43,6 +44,9 @@ import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
 import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
+import 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
+import 'package:submersion/core/database/tables/dive_center_price_tables.dart';
+import 'package:submersion/core/database/tables/trip_cost_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 import 'package:submersion/core/database/tables/weight_tables.dart';
 import 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -88,6 +92,9 @@ export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
 export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
+export 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
+export 'package:submersion/core/database/tables/dive_center_price_tables.dart';
+export 'package:submersion/core/database/tables/trip_cost_tables.dart';
 export 'package:submersion/core/database/tables/trip_tables.dart';
 export 'package:submersion/core/database/tables/weight_tables.dart';
 export 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -246,6 +253,10 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
+    // The diver's site type to dive type mapping (v422, issue #2026)
+    SiteTypeDiveTypes,
+    // Trip cost lines (v414, issue #5286)
+    TripCosts,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -295,6 +306,9 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     CylinderConfigItems,
     // Rental gear memory (v221, issue #2075)
     DiveCenterGearNotes,
+    // Dive centre prices and tags (v414, issue #5286)
+    DiveCenterPrices,
+    DiveCenterTags,
     // Cylinder fill history (v228, issue #2334)
     CylinderFills,
     // Twin set pairings (v345, issue #4242)
@@ -351,7 +365,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 411;
+  static const int currentSchemaVersion = 429;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1955,6 +1969,80 @@ class AppDatabase extends _$AppDatabase {
     // no backfill; the floor rises to 411. Numbered 411: main holds up to
     // 409 and open work (#5291) claims 410.
     411,
+    // v412: cylinder_config_items.transmitter_equipment_id, the Transmitter
+    // gear item on a saved cylinder (issue #5323). Nullable, no backfill; the
+    // floor does not move.
+    412,
+    // v413: diver_settings.show_dive_center_country_flags, seeded from
+    // show_country_flags (issue #5333). The floor does not move. Numbered
+    // 413 because open work (#5326) claims 412.
+    413,
+    // v414: dive centre prices, trip cost lines, dives.cost and
+    // cost_currency, dive_centers.prices_as_of, and centre tags (issue
+    // #5286). New tables and nullable or defaulted columns; the floor does
+    // not move. Numbered 414: open work claims 412 (#5326) and 413 (#5342).
+    414,
+    // v415: diver_settings.map_seamarks and map_noaa_charts, the chart
+    // overlay switches (issue #5356). Defaulted off, no backfill; the floor
+    // does not move. Numbered 415: main holds 413 and 414, and open work
+    // (#5326) claims 412.
+    415,
+    // v416: equipment_service_status.soonest_due_date, each item's earliest
+    // dated service clock, for the "due within N days" filter (issue #1713).
+    // A local cache column, nullable, no backfill; the floor does not move.
+    416,
+    // v417: media.dive_center_id and its index, a dive center's own photos
+    // (issue #1744). Nullable, no backfill; the floor does not move.
+    // Numbered 417: main holds 416.
+    417,
+    // v418: dive_tanks.hand_set_fields (issue #5057), cylinder values the
+    // diver set by hand. Nullable, no backfill; the floor does not move.
+    418,
+    // v419: a source's duration that still holds a bottom time becomes the
+    // runtime its entry and exit span (issue #5325). Data only; the floor
+    // does not move. Numbered 419: open work (#5403, #5417) claims 418.
+    419,
+    // v420: diver_settings.dive_type_order, each diver's own order of dive
+    // types (issue #5418). Additive nullable column, no backfill; the floor
+    // does not move. Numbered 420: main holds 419 and open work claims 418.
+    420,
+    // v421: media.trip_id, a photo's home on a trip when it belongs to no
+    // dive (issue #1746). Nullable, no backfill; the floor does not move.
+    // Numbered 421: main holds 418 to 420.
+    421,
+    // v422 (issue #2026): site_type_dive_types, the diver's edits to which
+    // dive types a site type adds, and dive_sites.dive_type_ids, a site's
+    // own list. A new synced table and a nullable column, no backfill; the
+    // floor does not move. Numbered 422: main holds 421.
+    422,
+    // v423: cover_media_id on dive_sites, dives and trips, the photo a diver
+    // chose to stand for the record (issue #2023). Nullable, no backfill;
+    // the floor does not move. Numbered 423: main holds 422.
+    423,
+    // v424: diver_settings gains a fresh and a brackish visibility scale
+    // (issue #5212). Nullable columns, no backfill; the floor does not move.
+    // Numbered 424: main holds 423.
+    424,
+    // v425: dives.swell_min_meters / swell_max_meters, a swell band picked
+    // instead of a height (issue #5197). Nullable, no backfill; the floor
+    // does not move. Numbered 425: main holds 424.
+    425,
+    // v426: dive_computers' sidemount stand-in setting (issue #5484).
+    // Additive columns defaulting to off, no backfill; the floor does not
+    // move. Numbered 426: main holds 422 to 425.
+    426,
+    // v427: dive_plan_tanks.diluent_also_bailout, a plan's diluent cylinder
+    // that is also the bailout (issue #5499). Additive, defaulting to off, no
+    // backfill; the floor does not move. Numbered 427: main holds 426.
+    427,
+    // v428: dive_plans.annotations_json, notes pinned to points of a plan's
+    // profile (issue #3533). Additive and nullable, no backfill; the floor
+    // does not move. Numbered 428: main holds 426.
+    428,
+    // v429: saved searches the old Refine gas chips made become the dive's
+    // gas class (issue #5510). Data only; the floor does not move. Numbered
+    // 429: open work claims 427 and 428.
+    429,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

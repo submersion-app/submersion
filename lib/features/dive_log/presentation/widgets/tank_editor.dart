@@ -217,6 +217,17 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   late LiveNumber _startPressure;
   late LiveNumber _endPressure;
 
+  /// Each number field as it was first filled from the tank: the text it
+  /// showed and the stored value behind it. A field that still reads so
+  /// keeps that value exactly. Its text is rounded (a transmitter's 206.84
+  /// bar shows as 207), and writing the rounding back would change a value
+  /// the diver never touched, which the dive page's Save then marks as set
+  /// by hand (issue #5057).
+  late ({String text, double? value}) _shownVolume;
+  late ({String text, double? value}) _shownWorkingPressure;
+  late ({String text, double? value}) _shownStartPressure;
+  late ({String text, double? value}) _shownEndPressure;
+
   @override
   void initState() {
     super.initState();
@@ -295,6 +306,19 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       ..resolve(_workingPressureController.text);
     _startPressure = LiveNumber(null)..resolve(_startPressureController.text);
     _endPressure = LiveNumber(null)..resolve(_endPressureController.text);
+    _shownVolume = (text: _volumeController.text, value: widget.tank.volume);
+    _shownWorkingPressure = (
+      text: _workingPressureController.text,
+      value: widget.tank.workingPressure,
+    );
+    _shownStartPressure = (
+      text: _startPressureController.text,
+      value: widget.tank.startPressure,
+    );
+    _shownEndPressure = (
+      text: _endPressureController.text,
+      value: widget.tank.endPressure,
+    );
     _role = widget.tank.role;
     _material = widget.tank.material;
     _regulatorIds = widget.tank.regulatorIds;
@@ -385,7 +409,11 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       _workingPressureController.text,
     );
     // Convert working pressure to bar first (needed for cuft->liters).
-    final workingPressureBar = workingPressureDisplay != null
+    final workingPressureUnchanged =
+        _workingPressureController.text == _shownWorkingPressure.text;
+    final workingPressureBar = workingPressureUnchanged
+        ? _shownWorkingPressure.value
+        : workingPressureDisplay != null
         ? units.pressureToBar(workingPressureDisplay)
         : null;
     // Tank volume: convert cuft (gas capacity) back to liters (water volume).
@@ -408,6 +436,13 @@ class _TankEditorState extends ConsumerState<TankEditor> {
         // Metric: value is already in liters.
         volumeLiters = volumeDisplay;
       }
+    }
+    // A size still reading as it was shown is the stored one: in cubic feet
+    // only while its working pressure is too, since the litres follow it.
+    if (_volumeController.text == _shownVolume.text &&
+        (settings.volumeUnit != VolumeUnit.cubicFeet ||
+            workingPressureUnchanged)) {
+      volumeLiters = _shownVolume.value;
     }
     return (volumeLiters: volumeLiters, workingPressureBar: workingPressureBar);
   }
@@ -534,10 +569,14 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       name: widget.tank.name,
       volume: specs.volumeLiters,
       workingPressure: specs.workingPressureBar,
-      startPressure: startPressureDisplay != null
+      startPressure: _startPressureController.text == _shownStartPressure.text
+          ? _shownStartPressure.value
+          : startPressureDisplay != null
           ? units.pressureToBar(startPressureDisplay)
           : null,
-      endPressure: endPressureDisplay != null
+      endPressure: _endPressureController.text == _shownEndPressure.text
+          ? _shownEndPressure.value
+          : endPressureDisplay != null
           ? units.pressureToBar(endPressureDisplay)
           : null,
       gasMix: _currentGasMix(),
@@ -1361,11 +1400,12 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   }
 
   /// The diver's own cylinder, scanned or picked, fills the tank with its
-  /// spec, newest of [fills] and [passportId] (issue #2650), then goes to
-  /// the host to join the dive's gear: a copy, never a link
-  /// (`DiveTank.equipmentId` belongs to the transmitter registry). Throws
-  /// what the host's gear add throws. Like its callers, it stops when a
-  /// newer spec choice than [choice] comes in while it reads the pairing.
+  /// spec, the mix of the newest of [fills] while the tank is still on air
+  /// (issue #5509), and [passportId] (issue #2650), then goes to the host to
+  /// join the dive's gear: a copy, never a link (`DiveTank.equipmentId`
+  /// belongs to the transmitter registry). Throws what the host's gear add
+  /// throws. Like its callers, it stops when a newer spec choice than
+  /// [choice] comes in while it reads the pairing.
   Future<void> _useOwnCylinder(
     EquipmentItem item,
     List<CylinderFill> fills,
@@ -1495,11 +1535,12 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     );
   }
 
-  /// Fills the spec fields (and the mix, when given) the way choosing a
-  /// preset does, in the diver's units, and records [passportId], the
-  /// cylinder they came from (issue #2650), then reports the tank. Returns
-  /// false, changing only the passport id, when there is nothing to fill: a
-  /// tag that carries only its identity must not clear the tank's preset.
+  /// Fills the spec fields (and the mix, when given and the tank is still on
+  /// air) the way choosing a preset does, in the diver's units, and records
+  /// [passportId], the cylinder they came from (issue #2650), then reports
+  /// the tank. Returns false, changing only the passport id, when the source
+  /// carries nothing to fill: a tag that carries only its identity must not
+  /// clear the tank's preset.
   bool _applyScannedSpec({
     required String? passportId,
     String? twinPassportId,
@@ -1511,13 +1552,20 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     final idChanged =
         passportId != _passportId || twinPassportId != _twinPassportId;
     setState(() => _nameCylinders(passportId, twin: twinPassportId));
-    // A computer logged what this tank breathed; the cylinder's last fill
-    // does not replace it (issue #3021).
-    final fillMix = isComputerRecordedTank(widget.tank) ? null : mix;
+    // The fill's mix only goes into a tank still on air, the new-tank
+    // default. A computer logged what this tank breathed (issue #3021), and
+    // a nitrox or trimix typed or imported is the diver's: the cylinder adds
+    // its size, not an older or later fill (issue #5509).
+    final fillMix =
+        isComputerRecordedTank(widget.tank) || !_currentGasMix().isAir
+        ? null
+        : mix;
+    // What the source carries, not what the tank takes: a fill kept out of
+    // a nitrox tank is still more than the tag's identity.
     if (volumeL == null &&
         workingPressureBar == null &&
         material == null &&
-        fillMix == null) {
+        mix == null) {
       // Nothing to fill, but the tag still says which cylinder this is.
       if (idChanged) _notifyChange();
       return false;
@@ -1553,21 +1601,27 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           final value =
               match?.volumeCuft ??
               (hasPressure ? liters * pressureBar / 28.3168 : liters);
-          _volumeController.text = formatRoundedForInput(
-            value,
-            hasPressure ? 1 : UnitFormatter.tankVolumeLiterDecimals(liters),
+          _showVolume(
+            formatRoundedForInput(
+              value,
+              hasPressure ? 1 : UnitFormatter.tankVolumeLiterDecimals(liters),
+            ),
+            liters,
           );
         } else {
-          _volumeController.text = formatRoundedForInput(
+          _showVolume(
+            formatRoundedForInput(
+              liters,
+              UnitFormatter.tankVolumeLiterDecimals(liters),
+            ),
             liters,
-            UnitFormatter.tankVolumeLiterDecimals(liters),
           );
         }
       }
       if (workingPressureBar != null) {
-        _workingPressureController.text = formatRoundedForInput(
-          units.convertPressure(workingPressureBar),
-          0,
+        _showWorkingPressure(
+          formatRoundedForInput(units.convertPressure(workingPressureBar), 0),
+          workingPressureBar,
         );
       }
       if (material != null) _material = material;
@@ -1609,17 +1663,21 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       // For volume: use cuft (gas capacity) for imperial, liters (water volume) for metric
       // This is because "tank size" in imperial is rated by gas capacity (e.g., AL80 = 80 cuft),
       // while metric uses physical water volume (e.g., 11.1L)
-      if (settings.volumeUnit == VolumeUnit.cubicFeet) {
-        _volumeController.text = formatRoundedForInput(preset.volumeCuft, 1);
-      } else {
-        _volumeController.text = formatRoundedForInput(
-          preset.volumeLiters,
-          UnitFormatter.tankVolumeLiterDecimals(preset.volumeLiters),
-        );
-      }
-      _workingPressureController.text = formatRoundedForInput(
-        units.convertPressure(preset.workingPressureBar),
-        0,
+      _showVolume(
+        settings.volumeUnit == VolumeUnit.cubicFeet
+            ? formatRoundedForInput(preset.volumeCuft, 1)
+            : formatRoundedForInput(
+                preset.volumeLiters,
+                UnitFormatter.tankVolumeLiterDecimals(preset.volumeLiters),
+              ),
+        preset.volumeLiters,
+      );
+      _showWorkingPressure(
+        formatRoundedForInput(
+          units.convertPressure(preset.workingPressureBar),
+          0,
+        ),
+        preset.workingPressureBar,
       );
       // Don't overwrite startPressure with workingPressure — a tank's rated
       // pressure is its physical spec, not the actual fill pressure for a dive.
@@ -1627,6 +1685,21 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       _material = preset.material;
     });
     _notifyChange();
+  }
+
+  /// Puts [text] in the size field with [liters] behind it. A preset, a
+  /// cylinder or a tag writes the size rounded, and the text may read as the
+  /// stored size did; the exact value it came from must then stand behind
+  /// it, not the stored one. Call inside setState.
+  void _showVolume(String text, double liters) {
+    _volumeController.text = text;
+    _shownVolume = (text: text, value: liters);
+  }
+
+  /// [_showVolume] for the working pressure, [bar] behind [text].
+  void _showWorkingPressure(String text, double bar) {
+    _workingPressureController.text = text;
+    _shownWorkingPressure = (text: text, value: bar);
   }
 
   /// Clears the selected preset when tank specs are manually modified

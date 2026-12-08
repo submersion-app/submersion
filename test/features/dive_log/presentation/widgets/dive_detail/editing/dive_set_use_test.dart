@@ -19,6 +19,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set.dart
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/equipment/domain/entities/set_bundle.dart';
 import 'package:submersion/features/equipment/presentation/providers/set_bundle_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -111,6 +113,8 @@ void main() {
     Map<String, SetBundle> loaded = const {},
     ValueListenable<bool>? shown,
     Future<String?>? diverId,
+    SetBundle? warmBundle,
+    Future<List<Transmitter>> Function()? transmitters,
   }) async {
     final host = Consumer(
       builder: (c, r, _) {
@@ -126,7 +130,11 @@ void main() {
           validatedCurrentDiverIdProvider.overrideWith(
             (ref) => diverId ?? Future<String?>.value(),
           ),
-          setBundleProvider('warm').overrideWith((ref) async => bundle),
+          setBundleProvider(
+            'warm',
+          ).overrideWith((ref) async => warmBundle ?? bundle),
+          if (transmitters != null)
+            transmittersProvider.overrideWith((ref) => transmitters()),
           setBundleLoaderProvider.overrideWithValue(_Loader(loaded)),
         ],
         child: MaterialApp(
@@ -269,6 +277,76 @@ void main() {
     expect(s.working.tanks, const [ownTank]);
     expect(s.working.weights, const [belt]);
     expect(s.working.gear, hasLength(1));
+  });
+
+  // Issue #5323: a set cylinder that names a transmitter takes the tank
+  // that transmitter reported, not the first tank on the dive.
+  group('a cylinder naming a transmitter', () {
+    final onGps = SetBundle(
+      setId: 'warm',
+      cylinders: [
+        CylinderConfigItem(
+          id: 'c1',
+          configId: 'cfg',
+          tankRole: TankRole.backGas,
+          volumeL: 11.1,
+          transmitterEquipmentId: 'gps',
+          createdAt: t0,
+          updatedAt: t0,
+        ),
+      ],
+    );
+    final reported = bare.copyWith(
+      tanks: const [
+        DiveTank(id: 'first', role: TankRole.backGas),
+        DiveTank(
+          id: 'gps-tank',
+          role: TankRole.backGas,
+          transmitterSerial: '111111',
+        ),
+      ],
+    );
+
+    testWidgets('fills the tank its transmitter reported', (tester) async {
+      await pumpHost(
+        tester,
+        warmBundle: onGps,
+        transmitters: () async => [
+          Transmitter(
+            id: 'k1',
+            transmitterSerial: '111111',
+            transmitterEquipmentId: 'gps',
+            label: 'GPS',
+            role: TankRole.backGas,
+            createdAt: t0,
+            updatedAt: t0,
+          ),
+        ],
+      );
+      final s = EditSession(reported);
+
+      await use(tester, s, auto: true);
+
+      expect(
+        [for (final t in s.working.tanks) (t.id, t.volume)],
+        [('first', null), ('gps-tank', 11.1)],
+      );
+    });
+
+    testWidgets('still applies when the transmitters cannot be read', (
+      tester,
+    ) async {
+      await pumpHost(
+        tester,
+        warmBundle: onGps,
+        transmitters: () => Future.error(StateError('no registry')),
+      );
+      final s = EditSession(reported);
+
+      await use(tester, s, auto: true);
+
+      expect(s.working.tanks.first.volume, 11.1);
+    });
   });
 
   testWidgets('a set included in one on the dive is absorbed', (tester) async {

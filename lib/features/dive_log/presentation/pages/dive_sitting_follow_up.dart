@@ -13,10 +13,14 @@ import 'package:submersion/features/courses/presentation/providers/course_provid
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/pages/dive_site_weather.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_annotations_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/swell_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -165,10 +169,11 @@ bool _tideInputsMoved(Dive before, Dive after) =>
 
 /// What a saved editing sitting on a dive still owes once its write has
 /// gone through: a word about a trip whose dates it moved, a fresh read of
-/// the courses it changed, the visibility input to offer next time, a
-/// fresh read of what the sites it moved the dive between have seen, the
-/// dive's tide when its site, time or water type moved, and the altitude of
-/// a site it gave a location.
+/// the courses it changed, the visibility and swell inputs to offer next
+/// time, a fresh read of what the sites it moved the dive between have
+/// seen, the dive's tide when its site, time or water type moved, the
+/// altitude of a site it gave a location, and the weather at a located site
+/// it moved the dive to (#5427).
 ///
 /// Made before the write, because everything it needs comes from the page
 /// and the write can finish after the page has gone.
@@ -183,10 +188,12 @@ class DiveSittingFollowUp {
       _l10n = context.l10n,
       _units = ref.read(unitFormatterProvider),
       _mode = _modeOrNull(ref),
+      _swellMode = _swellModeOrNull(ref),
       _gearRefresh = ref.read(diveGearRefreshProvider),
       _recordTide = ref.read(diveTideRecordProvider),
       _fillSiteAltitude = ref.read(diveSiteAltitudeFillProvider),
       _adoptPlanLink = ref.read(divePlanLinkAdoptProvider),
+      _fetchWeather = ref.read(diveWeatherFetchProvider),
       _container = ProviderScope.containerOf(context, listen: false);
 
   final ScaffoldMessengerState _messenger;
@@ -210,18 +217,39 @@ class DiveSittingFollowUp {
     }
   }
 
+  /// As [_mode], for the swell input (issue #5197).
+  final SwellInputModeNotifier? _swellMode;
+
+  static SwellInputModeNotifier? _swellModeOrNull(WidgetRef ref) {
+    try {
+      return ref.read(swellInputModeProvider.notifier);
+    } catch (error, stackTrace) {
+      _log.warning(
+        'The swell input mode cannot be remembered on this device',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return null;
+    }
+  }
+
   final ProviderContainer _container;
   final void Function(String diveId) _gearRefresh;
   final Future<void> Function(Dive dive) _recordTide;
   final Future<void> Function(String siteId, GeoPoint point) _fillSiteAltitude;
   final void Function(String planId, String? diveId) _adoptPlanLink;
+  final DiveWeatherFetch _fetchWeather;
 
   /// [before] and [after] are the dive as the save found it and as it left
   /// it; [tripDateStretches] the trips whose dates it moved;
   /// [changedCardIds] the cards the sitting changed. The rest come from the
   /// sitting's own writes: [mediaAfterCommit] the uploads its media queue,
   /// [buddyIds] the buddies it had before and after, [skippedRouteIds] the
-  /// routes it could not link, [planLinksAdopted] the plan links it moved.
+  /// routes it could not link, [planLinksAdopted] the plan links it moved,
+  /// [sitesLocated] the locations it gave sites. [replaceWeather] is the
+  /// diver's answer to [askToReplaceWeather], asked before the write;
+  /// [fetchSiteWeather] false leaves the weather alone (a new dive, whose
+  /// weather the create path fetches).
   Future<void> run({
     required Dive before,
     required Dive after,
@@ -232,6 +260,8 @@ class DiveSittingFollowUp {
     List<String> skippedRouteIds = const [],
     List<(String, String?)> planLinksAdopted = const [],
     Map<String, GeoPoint> sitesLocated = const {},
+    bool replaceWeather = false,
+    bool fetchSiteWeather = true,
   }) async {
     await _guarded(
       'name the stretched trip',
@@ -247,6 +277,11 @@ class DiveSittingFollowUp {
       'remember the visibility input',
       after,
       () => _rememberVisibilityInput(before, after),
+    );
+    await _guarded(
+      'remember the swell input',
+      after,
+      () => _rememberSwellInput(before, after),
     );
     await _guarded(
       'refresh the species of its sites',
@@ -291,6 +326,9 @@ class DiveSittingFollowUp {
         ),
       );
     }
+    if (fetchSiteWeather) {
+      _fetchSiteWeather(before, after, sitesLocated, replace: replaceWeather);
+    }
     await _refreshCards(
       before,
       after,
@@ -299,6 +337,48 @@ class DiveSittingFollowUp {
       buddyIds: buddyIds,
       skippedRouteIds: skippedRouteIds,
       planLinksAdopted: planLinksAdopted,
+    );
+  }
+
+  /// A dive moved to a located site, or whose site the save located, has
+  /// the weather there fetched (#5427): its empty columns filled, or its
+  /// weather replaced when the diver asked for it. Not waited for: the
+  /// archive can take a while, and the save has already gone through. Only
+  /// a replace the diver asked for says when the archive had nothing.
+  void _fetchSiteWeather(
+    Dive before,
+    Dive after,
+    Map<String, GeoPoint> sitesLocated, {
+    required bool replace,
+  }) {
+    final action = siteWeatherAction(
+      before: before,
+      after: after,
+      sitesLocated: sitesLocated,
+      replace: replace,
+    );
+    final location = siteWeatherLocation(after, sitesLocated);
+    if (action == SiteWeatherAction.none || location == null) return;
+    final replacing = action == SiteWeatherAction.replace;
+    unawaited(
+      _guarded('fetch the weather at its site', after, () async {
+        var answered = false;
+        try {
+          answered = await _fetchWeather(after, location, replace: replacing);
+        } finally {
+          if (replacing && !answered) _sayWeatherUnavailable();
+        }
+        // The write lands after the page has shown the saved dive, and
+        // nothing else reads it again: without this the weather appears
+        // only once the dive is opened anew.
+        if (answered) _container.invalidate(diveProvider(after.id));
+      }),
+    );
+  }
+
+  void _sayWeatherUnavailable() {
+    _messenger.showSnackBar(
+      SnackBar(content: Text(_l10n.diveLog_edit_fetchWeatherUnavailable)),
     );
   }
 
@@ -455,6 +535,18 @@ class DiveSittingFollowUp {
     if (remembering == null) return;
     final saved = StoredVisibility.of(after);
     if (saved == StoredVisibility.of(before)) return;
+    final mode = saved.modeToRemember;
+    if (mode == null) return;
+    await remembering.remember(mode);
+  }
+
+  /// The next dive with no swell opens with the input this swell was
+  /// entered in (#5197). Only a new value counts.
+  Future<void> _rememberSwellInput(Dive before, Dive after) async {
+    final remembering = _swellMode;
+    if (remembering == null) return;
+    final saved = StoredSwell.of(after);
+    if (saved == StoredSwell.of(before)) return;
     final mode = saved.modeToRemember;
     if (mode == null) return;
     await remembering.remember(mode);

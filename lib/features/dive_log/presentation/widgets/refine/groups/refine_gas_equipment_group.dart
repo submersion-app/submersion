@@ -20,8 +20,14 @@ import 'package:submersion/features/insights/domain/tank_configuration/tank_conf
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
+
+const kRefineTankConfigAllChipKey = ValueKey('refine-tank-config-all');
+const kRefineTankExtrasAllChipKey = ValueKey('refine-tank-extras-all');
+const kRefineEquipmentAllChipKey = ValueKey('refine-equipment-all');
 
 /// The base tank configurations in the order a diver reads them, commonest
 /// first, rather than the order the classifier checks them.
@@ -34,16 +40,18 @@ const _tankConfigurationOptions = [
   TankBaseConfiguration.noTanks,
 ];
 
-/// A row of chips over one tank axis, always showing every option. Several
-/// chips match any of them.
+/// A row of chips over one tank axis, always showing every option, led by
+/// an All chip that clears the axis. Several chips match any of them.
 class _TankChips<T> extends StatelessWidget {
   const _TankChips({
+    required this.allChipKey,
     required this.options,
     required this.selected,
     required this.label,
     required this.onChanged,
   });
 
+  final Key allChipKey;
   final List<T> options;
   final List<T> selected;
   final String Function(T) label;
@@ -54,6 +62,11 @@ class _TankChips<T> extends StatelessWidget {
     spacing: 8,
     runSpacing: 8,
     children: [
+      AllFilterChip(
+        key: allChipKey,
+        selected: selected.isEmpty,
+        onClear: () => onChanged(<T>[]),
+      ),
       for (final option in options)
         FilterChip(
           label: Text(label(option)),
@@ -87,8 +100,7 @@ class RefineGasEquipmentGroup extends ConsumerStatefulWidget {
   /// The DiveFilterState fields this group edits (read by the axis guard).
   static const fields = {
     'diveTypeId',
-    'minO2Percent',
-    'maxO2Percent',
+    'gasClass',
     'tankConfigurations',
     'tankExtras',
     'equipmentIds',
@@ -98,7 +110,7 @@ class RefineGasEquipmentGroup extends ConsumerStatefulWidget {
 
   static int activeCount(DiveFilterState f) => [
     f.diveTypeId != null,
-    f.minO2Percent != null || f.maxO2Percent != null,
+    f.gasClass != null,
     f.tankConfigurations.isNotEmpty,
     f.tankExtras.isNotEmpty,
     f.equipmentIds.isNotEmpty,
@@ -190,14 +202,8 @@ class _RefineGasEquipmentGroupState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final d = widget.draft;
-    void setGas(double? min, double? max) => widget.onChanged(
-      d.copyWith(
-        minO2Percent: min,
-        clearMinO2Percent: min == null,
-        maxO2Percent: max,
-        clearMaxO2Percent: max == null,
-      ),
-    );
+    void setGas(DiveGasClass? gas) =>
+        widget.onChanged(d.copyWith(gasClass: gas, clearGasClass: gas == null));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -237,23 +243,26 @@ class _RefineGasEquipmentGroupState
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final (label, min, max) in <(String, double?, double?)>[
-              (l10n.diveLog_filter_gasAll, null, null),
-              (l10n.diveLog_filter_gasAir, 20, 22),
-              (l10n.diveLog_filter_gasNitrox, 22, null),
-              (l10n.diveLog_search_gasTrimix, null, 21),
+            // A dive's gas class from its bottom gas (issue #5510), as
+            // Insights counts it.
+            for (final (label, gas) in <(String, DiveGasClass?)>[
+              (l10n.diveLog_filter_gasAll, null),
+              (l10n.insights_focus_gas_air, DiveGasClass.air),
+              (l10n.insights_focus_gas_nitrox, DiveGasClass.nitrox),
+              (l10n.insights_focus_gas_trimix, DiveGasClass.trimix),
             ])
               ChoiceChip(
                 label: Text(label),
-                selected: d.minO2Percent == min && d.maxO2Percent == max,
+                selected: d.gasClass == gas,
                 onSelected: (selected) {
-                  if (selected) setGas(min, max);
+                  if (selected) setGas(gas);
                 },
               ),
           ],
         ),
         RefineSubLabel(l10n.diveLog_filter_sectionTankConfiguration),
         _TankChips(
+          allChipKey: kRefineTankConfigAllChipKey,
           options: _tankConfigurationOptions,
           selected: d.tankConfigurations,
           label: (c) => tankBaseConfigurationLabel(l10n, c),
@@ -261,6 +270,7 @@ class _RefineGasEquipmentGroupState
         ),
         RefineSubLabel(l10n.diveLog_filter_sectionTankExtras),
         _TankChips(
+          allChipKey: kRefineTankExtrasAllChipKey,
           options: TankConfigurationExtra.values,
           selected: d.tankExtras,
           label: (e) => tankConfigurationExtraLabel(l10n, e),
@@ -281,7 +291,9 @@ class _RefineGasEquipmentGroupState
                     if (!item.isWanted || d.equipmentIds.contains(item.id))
                       item,
                 ];
-                return items.isEmpty
+                // A held item that has since gone still needs the row, so
+                // All can clear it.
+                return items.isEmpty && d.equipmentIds.isEmpty
                     ? Text(
                         l10n.diveLog_equipmentPicker_noEquipment,
                         style: const TextStyle(fontStyle: FontStyle.italic),
@@ -290,6 +302,13 @@ class _RefineGasEquipmentGroupState
                         spacing: 8,
                         runSpacing: 8,
                         children: [
+                          AllFilterChip(
+                            key: kRefineEquipmentAllChipKey,
+                            selected: d.equipmentIds.isEmpty,
+                            onClear: () => widget.onChanged(
+                              d.copyWith(equipmentIds: const []),
+                            ),
+                          ),
                           for (final item in items)
                             FilterChip(
                               avatar: Icon(equipmentItemIcon(item), size: 18),

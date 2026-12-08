@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/species_id/domain/entities/scanned_ranges.da
 import 'package:submersion/features/species_id/domain/entities/track_sample.dart';
 import 'package:submersion/features/species_id/domain/services/scanned_ranges_codec.dart';
 import 'package:submersion/features/species_id/domain/services/track_path_codec.dart';
+import 'package:submersion/features/species_id/domain/services/video_tracker.dart';
 
 part 'media_identification_rows.dart';
 part 'media_identification_tombstones.dart';
@@ -584,7 +586,11 @@ class MediaIdentificationRepository {
     if (!anyUndecided) where.add('i.suggestable = 1');
     if (diverId != null) {
       where.add('(m.dive_id IS NULL OR d.diver_id = ?)');
-      variables.add(Variable.withString(diverId));
+      // A photo on a trip itself shows where its trip does (issue #1746).
+      where.add(VisibilityFilter.tripMediaVisibleSql('m', '?'));
+      variables
+        ..add(Variable.withString(diverId))
+        ..add(Variable.withString(diverId));
     }
     final found = <String>{};
     Future<void> read(List<String>? chunk) async {
@@ -684,6 +690,40 @@ class MediaIdentificationRepository {
       }
     }
     return result;
+  }
+
+  /// The media whose video scan this device started and has not finished,
+  /// last worked on at or after [since], oldest first (issue #5334): what
+  /// carries on after a restart. A run with no maker recorded counts as
+  /// this device's ([MediaIdentificationRun.madeOn]); with [deviceId] null,
+  /// only those do.
+  Future<List<String>> unfinishedVideoMediaIds({
+    required String? deviceId,
+    required DateTime since,
+  }) async {
+    final db = _db;
+    final rows =
+        await (db.select(db.mediaIdentificationRuns)
+              ..where(
+                (r) =>
+                    r.detectorId.like('%$videoTrackerMark%') &
+                    r.analysedAt.isBiggerOrEqualValue(
+                      since.millisecondsSinceEpoch,
+                    ) &
+                    (deviceId == null
+                        ? r.analysedBy.isNull()
+                        : r.analysedBy.isNull() |
+                              r.analysedBy.equals(deviceId)),
+              )
+              ..orderBy([
+                (r) => OrderingTerm.asc(r.analysedAt),
+                (r) => OrderingTerm.asc(r.mediaId),
+              ]))
+            .get();
+    return [
+      for (final row in rows)
+        if (!_runFromRow(row).scanComplete) row.mediaId,
+    ];
   }
 
   /// [taggedSpecies] for many media, by media id; untagged media are

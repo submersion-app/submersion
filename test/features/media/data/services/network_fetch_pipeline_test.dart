@@ -338,6 +338,37 @@ void main() {
       expect(row.retainInLibrary, isTrue);
     });
 
+    test(
+      'a URL resolved for a dive center target is inserted on the center',
+      () async {
+        await db
+            .into(db.diveCenters)
+            .insert(
+              DiveCentersCompanion.insert(
+                id: 'c1',
+                name: 'Reef Divers',
+                createdAt: 0,
+                updatedAt: 0,
+              ),
+            );
+        const url = 'https://example.com/shop.jpg';
+        final pipeline = NetworkFetchPipeline(
+          db: db,
+          extractor: _StubExtractor(results: {url: _ok(url)}),
+        );
+        final resolved = await pipeline.resolve([Uri.parse(url)]);
+
+        final ids = await pipeline.insertResolved([
+          NetworkInsertRequest(media: resolved.single, diveCenterId: 'c1'),
+        ], subscriptionId: null);
+
+        final row = await rowOf(ids.single);
+        expect(row.diveCenterId, 'c1');
+        expect(row.diveId, isNull);
+        expect(row.url, url);
+      },
+    );
+
     test('a manifest entry stores its original file name', () async {
       await insertDiveRow('d1');
       final pipeline = NetworkFetchPipeline(

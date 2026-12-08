@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_ser
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/service_clock_snapshot_provider.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_severity_colors.dart';
+import 'package:submersion/features/equipment/presentation/widgets/service_record_dialog.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_trigger_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -32,11 +33,13 @@ typedef _HeldClocks = ({
 });
 
 /// The Service clocks card on the equipment detail page: one row per
-/// schedule with severity dot and binding trigger text. It offers no action:
-/// the clocks are edited in the open card's editor (issue #4527, phase 3).
+/// schedule with severity dot and binding trigger text. The clocks are
+/// edited in the open card's editor (issue #4527, phase 3).
 ///
 /// A closed card shows the clocks and service records a sitting ([shown])
-/// holds, evaluated over the item's usage (issue #5042).
+/// holds, evaluated over the item's usage (issue #5042). While the page is
+/// unlocked each row also offers Log, which holds a service of that clock's
+/// kind in the sitting, so logging needs no card opened (issue #5381).
 class ServiceClocksCard extends ConsumerWidget {
   final String equipmentId;
 
@@ -91,6 +94,31 @@ class ServiceClocksCard extends ConsumerWidget {
         : null;
     if (clocks == null && records == null) return null;
     return (clocks: clocks, records: records);
+  }
+
+  /// Log for [schedule]'s row, while [shown] may take a service record: an
+  /// icon at the row's end, within the height its lines already take, so
+  /// unlocking resizes nothing (issue #4527) and a long kind name keeps
+  /// most of the row's width.
+  Widget? _logButton(
+    BuildContext context,
+    WidgetRef ref,
+    ServiceSchedule schedule,
+  ) {
+    final sitting = shown;
+    if (sitting == null || !canHoldServiceRecord(sitting)) return null;
+    return IconButton(
+      key: ValueKey('service-clock-log-${schedule.id}'),
+      tooltip: context.l10n.equipment_serviceClocks_logService,
+      icon: const Icon(Icons.build_outlined),
+      onPressed: () => showLogServiceDialog(
+        context,
+        ref,
+        equipmentId: equipmentId,
+        serviceKindId: schedule.serviceKindId,
+        onHold: (record) => holdServiceRecord(sitting, record),
+      ),
+    );
   }
 
   Widget _build(BuildContext context, WidgetRef ref, _HeldClocks? held) {
@@ -215,6 +243,7 @@ class ServiceClocksCard extends ConsumerWidget {
                           ),
                         ),
                         title: Text(status.kind.name),
+                        trailing: _logButton(context, ref, status.schedule),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
@@ -277,6 +306,7 @@ class ServiceClocksCard extends ConsumerWidget {
                         subtitle: rows.evaluated
                             ? Text(l10n.equipment_serviceClocks_unconfigured)
                             : null,
+                        trailing: _logButton(context, ref, schedule),
                       ),
                     for (final schedule in paused)
                       ListTile(
@@ -294,6 +324,7 @@ class ServiceClocksCard extends ConsumerWidget {
                           ),
                         ),
                         subtitle: Text(l10n.equipment_serviceClocks_paused),
+                        trailing: _logButton(context, ref, schedule),
                       ),
                   ],
                 );

@@ -332,6 +332,7 @@ class _DiveRows extends ConsumerWidget {
     final label = watchDiveTypeLabelResolver(ref, context.l10n);
     final shortLabel = watchDiveTypeShortLabelResolver(ref, context.l10n);
     final listed = watchDiveTypeListVisibilityPredicate(ref);
+    final typeOrder = watchDiveTypeIdOrder(ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -345,6 +346,7 @@ class _DiveRows extends ConsumerWidget {
             diveTypeLabelResolver: label,
             diveTypeShortLabelResolver: shortLabel,
             diveTypeListVisibilityPredicate: listed,
+            diveTypeIdOrder: typeOrder,
             colorValue: getCardColorValue(dive, attribute),
             minValueInList: minValue,
             maxValueInList: maxValue,
@@ -484,7 +486,16 @@ class _SpeciesRow extends ConsumerWidget {
         .watch(globalSearchSeenSpeciesProvider(idsKey))
         .value?[species.id];
     if (seen == null) {
-      return SpeciesCatalogTile(species: species, onTap: onTap);
+      // As wide as a logged species' thumbnail, so the names of both kinds
+      // of row start at the same place.
+      return SpeciesCatalogTile(
+        species: species,
+        onTap: onTap,
+        leading: SizedBox.square(
+          dimension: kSeenSpeciesThumbSize,
+          child: Center(child: SpeciesCatalogIcon(species.category)),
+        ),
+      );
     }
     return SeenSpeciesTile(
       entry: seen,

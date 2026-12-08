@@ -22,8 +22,10 @@ Future<void> _pump(
   bool grid = true,
   ValueChanged<SpeciesCategory>? onSeeAll,
   Map<String, SpeciesPicture> pictures = const {},
+  String? selectedId,
+  double width = 390,
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = Size(width, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await pumpPictures(
@@ -36,6 +38,7 @@ Future<void> _pump(
       rarityOf: (_) => null,
       onOpen: (_) {},
       onSeeAllCategory: onSeeAll ?? (_) {},
+      selectedId: selectedId,
     ),
   );
 }
@@ -150,5 +153,64 @@ void main() {
       pictures: {'Grouper': CropPicture(testCrop('cover_crop'))},
     );
     expect(find.byType(IdentificationCrop), findsOneWidget);
+  });
+
+  for (final width in [360.0, 440.0]) {
+    testWidgets('grid cells are 4:5 at $width', (tester) async {
+      await _pump(
+        tester,
+        [
+          SpeciesGroup(key: 'all', entries: [_grouper, _snapper]),
+        ],
+        by: SpeciesGroupBy.none,
+        width: width,
+      );
+      final size = tester.getSize(find.byType(SpeciesCard).first);
+      expect(size.height, closeTo(size.width / kSpeciesPlateAspect, 0.01));
+    });
+  }
+
+  testWidgets('the selected plate is marked', (tester) async {
+    await _pump(
+      tester,
+      [
+        SpeciesGroup(key: 'all', entries: [_grouper, _snapper]),
+      ],
+      by: SpeciesGroupBy.none,
+      selectedId: 'Snapper',
+    );
+    final cards = tester.widgetList<SpeciesCard>(find.byType(SpeciesCard));
+    expect(
+      {for (final c in cards) c.entry.species.id: c.selected},
+      {'Grouper': false, 'Snapper': true},
+    );
+  });
+
+  testWidgets('the selected row is marked', (tester) async {
+    await _pump(
+      tester,
+      [
+        SpeciesGroup(key: 'all', entries: [_grouper, _snapper]),
+      ],
+      by: SpeciesGroupBy.none,
+      grid: false,
+      selectedId: 'Grouper',
+    );
+    final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+    expect(tiles.map((t) => t.selected), [true, false]);
+  });
+
+  testWidgets('shelf cards are plates', (tester) async {
+    await _pump(
+      tester,
+      groupSeenSpecies([_grouper, _manta], by: SpeciesGroupBy.category),
+      by: SpeciesGroupBy.category,
+    );
+    final size = tester.getSize(find.byType(SpeciesCard).first);
+    expect(size.width, kSpeciesShelfCardWidth);
+    expect(
+      size.height,
+      closeTo(kSpeciesShelfCardWidth / kSpeciesPlateAspect, 0.01),
+    );
   });
 }

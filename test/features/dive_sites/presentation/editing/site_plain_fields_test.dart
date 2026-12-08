@@ -143,6 +143,9 @@ void main() {
     final cards = {
       for (final id in SiteDetailSectionId.values) id.name,
       siteHeaderCardId,
+      // The cover sits in the header block but is its own card, so a
+      // library reader's cover saves as a private change (issue #2023).
+      siteCoverCardId,
     };
     for (final field in siteSittingFields) {
       expect(cards, contains(field.cardId), reason: field.id);

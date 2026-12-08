@@ -1,9 +1,11 @@
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 /// One active-filter chip: its label and how to clear just that axis.
 class ActiveFilterChip {
@@ -26,7 +28,6 @@ List<ActiveFilterChip> activeFilterChipLabels(
 }) {
   final units = UnitFormatter(settings);
   final chips = <ActiveFilterChip>[];
-  String depth(double m) => units.convertDepth(m).round().toString();
   String temp(double c) => units.convertTemperature(c).round().toString();
 
   if (f.minWaterTemp != null && f.maxWaterTemp != null) {
@@ -65,8 +66,8 @@ List<ActiveFilterChip> activeFilterChipLabels(
     chips.add(
       ActiveFilterChip(
         l10n.diveLog_filterChip_visibilityRange(
-          depth(f.minVisibility!),
-          depth(f.maxVisibility!),
+          units.visibilityNumber(f.minVisibility!),
+          units.visibilityNumber(f.maxVisibility!),
           units.depthSymbol,
         ),
         (x) => x.copyWith(clearMinVisibility: true, clearMaxVisibility: true),
@@ -76,7 +77,7 @@ List<ActiveFilterChip> activeFilterChipLabels(
     chips.add(
       ActiveFilterChip(
         l10n.diveLog_filterChip_visibilityMin(
-          depth(f.minVisibility!),
+          units.visibilityNumber(f.minVisibility!),
           units.depthSymbol,
         ),
         (x) => x.copyWith(clearMinVisibility: true),
@@ -86,7 +87,7 @@ List<ActiveFilterChip> activeFilterChipLabels(
     chips.add(
       ActiveFilterChip(
         l10n.diveLog_filterChip_visibilityMax(
-          depth(f.maxVisibility!),
+          units.visibilityNumber(f.maxVisibility!),
           units.depthSymbol,
         ),
         (x) => x.copyWith(clearMaxVisibility: true),
@@ -206,25 +207,13 @@ List<ActiveFilterChip> activeFilterChipLabels(
       ),
     );
   }
-  if (f.minO2Percent != null || f.maxO2Percent != null) {
-    final lo = f.minO2Percent;
-    final hi = f.maxO2Percent;
-    final label = lo != null && hi != null
-        ? l10n.explore_chip_between(
-            l10n.explore_field_o2,
-            '${lo.round()}',
-            '${hi.round()}%',
-          )
-        : l10n.explore_chip_numeric(
-            l10n.explore_field_o2,
-            lo != null ? l10n.explore_op_gte : l10n.explore_op_lte,
-            '${(lo ?? hi)!.round()}%',
-          );
+  if (f.gasClass case final gas?) {
     chips.add(
-      ActiveFilterChip(
-        label,
-        (x) => x.copyWith(clearMinO2Percent: true, clearMaxO2Percent: true),
-      ),
+      ActiveFilterChip(switch (gas) {
+        DiveGasClass.air => l10n.insights_focus_gas_air,
+        DiveGasClass.nitrox => l10n.insights_focus_gas_nitrox,
+        DiveGasClass.trimix => l10n.insights_focus_gas_trimix,
+      }, (x) => x.copyWith(clearGasClass: true)),
     );
   }
   if (f.customFieldKey != null && f.customFieldKey!.isNotEmpty) {

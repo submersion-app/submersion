@@ -9,6 +9,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
   switch (key) {
     case 'query_buddies_certifications':
       return l10n.query_buddies_certifications;
+    case 'query_buddies_country':
+      return l10n.query_buddies_country;
     case 'query_buddies_diveCount':
       return l10n.query_buddies_diveCount;
     case 'query_buddies_dives':
@@ -17,8 +19,6 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_buddies_email;
     case 'query_buddies_favorite':
       return l10n.query_buddies_favorite;
-    case 'query_buddies_country':
-      return l10n.query_buddies_country;
     case 'query_buddies_lastDived':
       return l10n.query_buddies_lastDived;
     case 'query_buddies_name':
@@ -51,6 +51,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_centers_rating;
     case 'query_centers_stateProvince':
       return l10n.query_centers_stateProvince;
+    case 'query_centers_tags':
+      return l10n.query_centers_tags;
     case 'query_certifications_agency':
       return l10n.query_certifications_agency;
     case 'query_certifications_buddy':
@@ -195,6 +197,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_finalStop_unstable;
     case 'query_dives_findings':
       return l10n.query_dives_findings;
+    case 'query_dives_gas':
+      return l10n.query_dives_gas;
     case 'query_dives_gasCount':
       return l10n.query_dives_gasCount;
     case 'query_dives_gear':
@@ -211,6 +215,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_month;
     case 'query_dives_multiGas':
       return l10n.query_dives_multiGas;
+    case 'query_dives_myRole':
+      return l10n.query_dives_myRole;
     case 'query_dives_name':
       return l10n.query_dives_name;
     case 'query_dives_notes':
@@ -223,8 +229,6 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_rating;
     case 'query_dives_role':
       return l10n.query_dives_role;
-    case 'query_dives_myRole':
-      return l10n.query_dives_myRole;
     case 'query_dives_runtime':
       return l10n.query_dives_runtime;
     case 'query_dives_sac':
@@ -249,6 +253,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_surfaceConditions;
     case 'query_dives_surfaceInterval':
       return l10n.query_dives_surfaceInterval;
+    case 'query_dives_swell':
+      return l10n.query_dives_swell;
     case 'query_dives_tags':
       return l10n.query_dives_tags;
     case 'query_dives_tankConfig':
@@ -441,6 +447,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_equipment_serialNumber;
     case 'query_equipment_serviceDue':
       return l10n.query_equipment_serviceDue;
+    case 'query_equipment_serviceDueInDays':
+      return l10n.query_equipment_serviceDueInDays;
     case 'query_equipment_serviceDue_dueSoon':
       return l10n.query_equipment_serviceDue_dueSoon;
     case 'query_equipment_serviceDue_ok':
@@ -653,6 +661,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_tanks_name;
     case 'query_tanks_o2':
       return l10n.query_tanks_o2;
+    case 'query_tanks_role':
+      return l10n.query_tanks_role;
     case 'query_tanks_startPressure':
       return l10n.query_tanks_startPressure;
     case 'query_tanks_volume':

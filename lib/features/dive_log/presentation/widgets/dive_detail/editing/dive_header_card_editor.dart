@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -22,6 +23,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/record_number_row.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// The header block as a card of the dive page (issue #4527). It is never
 /// absent, and it is not a section the diver can hide or move, so the Add
@@ -92,14 +95,22 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
           in ref.watch(diveTypesProvider).value ?? const <DiveTypeEntity>[])
         type.id: type,
     };
+    final typeOrder = watchDiveTypeIdOrder(ref);
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The dive's cover photo (issue #2023), held until Save.
+          CoverEditor<Dive>(
+            session: session,
+            field: diveCoverField,
+            owner: CoverOwner.dive,
+            ownerId: session.stored.id,
+          ),
           ..._identity(l10n, units),
-          ..._shownElsewhere(l10n, typesById),
+          ..._shownElsewhere(l10n, typesById, typeOrder),
           ..._numbers(l10n, units),
           ..._flags(l10n, hasPrimarySource),
         ],
@@ -180,6 +191,7 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   List<Widget> _shownElsewhere(
     AppLocalizations l10n,
     Map<String, DiveTypeEntity> typesById,
+    DiveTypeIdOrder typeOrder,
   ) {
     final working = widget.session.working;
     return [
@@ -191,7 +203,8 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         FormRow.display(
           label: l10n.diveLog_edit_label_diveTypes,
           value: [
-            for (final id in working.diveTypeIds)
+            // The diver's own order (issue #5418); the dive keeps its own.
+            for (final id in typeOrder(working.diveTypeIds))
               diveTypeShortLabel(l10n, id, typesById: typesById),
           ].join(', '),
         ),

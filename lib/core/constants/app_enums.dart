@@ -346,6 +346,20 @@ enum TankRole {
   /// while the dive still lists it (issue #4243).
   bool get isBreathingGas => this != TankRole.suitInflation;
 
+  /// Whether a cylinder in this role holds the gas a dive is named after,
+  /// its bottom gas (issue #5510): every role but the ones carried for part
+  /// of the dive (stage, deco, bailout, pony), a rebreather's oxygen supply
+  /// and a suit inflation bottle. On a CCR dive only the diluent is bottom
+  /// gas; `DiveGasClass.of` applies that.
+  bool get isBottomGas => !const {
+    TankRole.stage,
+    TankRole.deco,
+    TankRole.bailout,
+    TankRole.pony,
+    TankRole.oxygenSupply,
+    TankRole.suitInflation,
+  }.contains(this);
+
   /// Whether a fall in this cylinder's pressure is gas the diver used, so
   /// SAC, gas used, gas time remaining and the totals built on them may read
   /// it. False for a suit inflation bottle, which is not breathed, and for an
@@ -383,7 +397,14 @@ enum TankRoleSource {
   /// name is free text nothing checks, so a bailout named "OC" becomes the
   /// oxygen supply. Unconfirmed until the diver registers the transmitter or
   /// sets the role.
-  transmitterName;
+  transmitterName,
+
+  /// The dive computer's sidemount stand-in setting (issue #5484): the
+  /// computer has no sidemount mode, so the diver logged one gas under a
+  /// stand-in second mix, and the setting made the pair Sidemount Left and
+  /// Right. A re-parse sets it again while the setting is on and takes it
+  /// back when it is off. Not a guess, so never shown as unconfirmed.
+  sidemountStandIn;
 
   /// The source stored as [name], or null for null or an unknown value
   /// (a newer peer's source this build does not know is treated as none).

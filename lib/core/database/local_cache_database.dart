@@ -1,12 +1,18 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart';
 import 'package:submersion/core/database/local_cache_identification_table.dart';
+import 'package:submersion/core/database/local_cache_kept_failures_table.dart';
 import 'package:submersion/core/database/local_cache_media_aspect_table.dart';
 import 'package:submersion/core/database/local_cache_site_catalogue_tables.dart';
 import 'package:submersion/core/database/local_cache_vertical_distance_table.dart';
 
+export 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart'
+    show BathymetryRegionPins;
 export 'package:submersion/core/database/local_cache_identification_table.dart'
     show IdentificationEmbeddings;
+export 'package:submersion/core/database/local_cache_kept_failures_table.dart'
+    show KeptCopyFailures;
 export 'package:submersion/core/database/local_cache_media_aspect_table.dart'
     show MediaAspectCache;
 export 'package:submersion/core/database/local_cache_site_catalogue_tables.dart'
@@ -357,13 +363,15 @@ class RecentQueries extends Table {
     DiveVerticalDistanceCache,
     IdentificationEmbeddings,
     MediaAspectCache,
+    BathymetryRegionPins,
+    KeptCopyFailures,
   ],
 )
 class LocalCacheDatabase extends _$LocalCacheDatabase {
   LocalCacheDatabase(super.e);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 28;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -569,6 +577,10 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       if (from < 25) await m.createTable(identificationEmbeddings);
       // v26: each library thumbnail's learned shape (issue #4738).
       if (from < 26) await m.createTable(mediaAspectCache);
+      // v27: the bathymetry grids a downloaded map region holds (#5356).
+      if (from < 27) await m.createTable(bathymetryRegionPins);
+      // v28: offline copy downloads that failed (#5443).
+      if (from < 28) await m.createTable(keptCopyFailures);
     },
     beforeOpen: (details) async {
       // Ladder-collision self-heal: a parallel branch that also claimed v7
@@ -736,8 +748,9 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       // v23 mirror, for a database a colliding branch stamped at v23 first.
       await customStatement(kCreateDiveVerticalDistanceCacheSql);
       await customStatement(kCreateIdentificationEmbeddingsSql);
-      // v26 mirror, for a database a colliding branch stamped at v26 first.
+      // v26 and v28 mirrors, for a colliding branch that stamped them first.
       await customStatement(kCreateMediaAspectCacheSql);
+      await customStatement(kCreateKeptCopyFailuresSql);
       // v24 mirror, for a database a colliding branch stamped at v24 first.
       await addSiteCataloguePositionFrom(this);
     },

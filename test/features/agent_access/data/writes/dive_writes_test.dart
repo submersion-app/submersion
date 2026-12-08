@@ -128,6 +128,8 @@ void main() {
       'dive_operator': 'Blue Ops',
       'boat_name': 'Marlin',
       'boat_captain': 'Rui',
+      'cost': 45.0,
+      'cost_currency': 'EUR',
       'dive_master': 'Noa',
       'buddy': 'Ana',
       'current_direction': 'north',
@@ -147,7 +149,8 @@ void main() {
     expect(
       samples.keys.toSet(),
       // The clocks are parsed values, buddy_roles writes the buddy links,
-      // and a measured visibility clears the band this sample sets.
+      // a measured visibility clears the band this sample sets, and a swell
+      // range would clear the height it sets (issue #5197).
       writes.fields.keys.toSet().difference({
         'date_time',
         'exit_time',
@@ -155,6 +158,8 @@ void main() {
         'visibility_m',
         'visibility_min_m',
         'visibility_max_m',
+        'swell_min_m',
+        'swell_max_m',
       }),
     );
 

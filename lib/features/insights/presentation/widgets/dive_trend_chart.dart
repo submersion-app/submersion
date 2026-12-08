@@ -333,6 +333,12 @@ class _DiveTrendChartState extends State<DiveTrendChart> {
       viewport: _viewport,
       onViewportChanged: (vp) => setState(() => _viewport = vp),
       onNavigationEnd: _reportRange,
+      plotInsets: (
+        left: trendChartPlotInsets.left + _yAxisNameSize,
+        right: trendChartPlotInsets.right,
+        top: trendChartPlotInsets.top,
+        bottom: trendChartPlotInsets.bottom,
+      ),
       child: chart,
     );
   }

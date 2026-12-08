@@ -7,7 +7,9 @@ import 'package:video_player/video_player.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/species_id/data/services/background_holds.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// Tells the video's scan where the diver is watching (issue #4709), and
@@ -62,11 +64,18 @@ class _VideoPlayheadReporterState extends ConsumerState<VideoPlayheadReporter> {
   /// when the pack store, repository or engine changes.
   late MediaIdentificationService _service;
 
+  /// Held while the video plays, so scans carried on in the background
+  /// never decode another video at the same time (issue #5334).
+  late BackgroundHolds _holds;
+  void Function()? _release;
+
   @override
   void initState() {
     super.initState();
     _service = ref.read(mediaIdentificationServiceProvider);
+    _holds = ref.read(backgroundHoldsProvider);
     final value = widget.playback.value;
+    _holdWhile(value.isPlaying);
     _wasPlaying = value.isPlaying;
     if (value.isInitialized && !value.isPlaying) {
       // Waiting on a frame: a seek from it is a move from here. Playing,
@@ -88,6 +97,7 @@ class _VideoPlayheadReporterState extends ConsumerState<VideoPlayheadReporter> {
       oldWidget.playback.removeListener(_changed);
       _forgetPosition();
       widget.playback.addListener(_changed);
+      _holdWhile(widget.playback.value.isPlaying);
     }
   }
 
@@ -104,12 +114,23 @@ class _VideoPlayheadReporterState extends ConsumerState<VideoPlayheadReporter> {
   void dispose() {
     _settling?.cancel();
     widget.playback.removeListener(_changed);
+    _holdWhile(false);
     _service.forgetPlayhead(widget.item.id);
     super.dispose();
   }
 
+  void _holdWhile(bool playing) {
+    if (playing && marineLifeIdEnabled) {
+      _release ??= _holds.hold();
+    } else {
+      _release?.call();
+      _release = null;
+    }
+  }
+
   void _changed() {
     final value = widget.playback.value;
+    _holdWhile(value.isPlaying);
     if (!value.isInitialized) return;
     final ms = value.position.inMilliseconds;
     final last = _lastMs;

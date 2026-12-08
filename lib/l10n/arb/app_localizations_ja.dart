@@ -15,7 +15,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_around_centredOn => '中心';
 
   @override
-  String get connections_around_hops => 'ホップ数';
+  String get connections_around_hops => '範囲';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countステップ',
+      one: '$countステップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => '直接';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -85,7 +99,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_caption_thicker => '線が太いほどダイブ本数が多いことを表します。';
 
   @override
-  String get connections_editor_kinds => '種類';
+  String get connections_editor_kinds => '表示';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -93,15 +107,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'リンク';
+  String get connections_editor_links => 'つなぐ';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '共通のダイブ$count本以上',
-      one: '共通のダイブ1本以上',
+      other: '共通のダイブが$count本以上ある場合のみ',
+      one: '共通のダイブが1本以上ある場合のみ',
     );
     return '$_temp0';
   }
@@ -111,6 +125,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'カスタムマップ';
+
+  @override
+  String get connections_editor_buildTitle => '自分で作成';
 
   @override
   String get connections_filter_allFilters => 'すべてのフィルター';
@@ -128,7 +145,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_mode_around => '1つの項目を中心に';
 
   @override
-  String get connections_mode_map => 'マップ全体';
+  String get connections_mode_map => 'すべて';
+
+  @override
+  String get connections_appearance_subtitle => '色、レイアウト、ラベル、線';
+
+  @override
+  String get connections_appearance_title => '外観';
+
+  @override
+  String get connections_mode_aroundHint => 'バディ、サイト、トリップなど1つを中心にマップを表示します。';
+
+  @override
+  String get connections_mode_mapHint => 'バディ、サイト、トリップ、器材のつながりを示す既成のマップです。';
+
+  @override
+  String get connections_whatToShow_title => '表示する内容';
 
   @override
   String get connections_preset_centers => 'ダイブセンターと人';
@@ -161,7 +193,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connections_preset_where => '誰がどこで潜ったか';
 
   @override
-  String get connections_presets_title => 'プリセット';
+  String get connections_presetInfo_gearRoad => '器材と、持って行ったトリップ、利用したダイブセンターです。';
+
+  @override
+  String get connections_presetInfo_reef => 'サイト、生物、そこでのダイブの種類です。';
+
+  @override
+  String get connections_presetInfo_travel => 'バディ、トリップ、サイトをすべてつなげます。';
+
+  @override
+  String get connections_presetInfo_centers => 'ダイブセンターと、そこで一緒に潜ったバディです。';
+
+  @override
+  String get connections_presetInfo_gear => '同じダイブで使った器材です。';
+
+  @override
+  String get connections_presetInfo_life => 'サイトと、そこで見た生物です。';
+
+  @override
+  String get connections_presetInfo_trips => 'バディと、一緒に行ったトリップです。';
+
+  @override
+  String get connections_presetInfo_where => 'バディと、一緒に潜ったサイトです。';
+
+  @override
+  String get connections_presetInfo_circle => '一緒に潜ったバディ同士です。';
 
   @override
   String get connections_savedMap_badge => '保存済みマップ';
@@ -268,9 +324,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => '新しさ';
-
-  @override
-  String get connections_display_title => '表示';
 
   @override
   String get connections_layout_title => 'レイアウト';
@@ -449,6 +502,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_tab_view => '表示';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailout => 'ベイルアウトとしても使用可能';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'ディリュエントとベイルアウトの共用シリンダー、または外付けディリュエント。ドライスーツにも給気する場合は充填圧を低めに入力してください。';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent => 'ディリュエントシリンダーからベイルアウト';
 
   @override
   String get equipment_filter_owner_all => 'すべて';
@@ -653,6 +716,94 @@ class AppLocalizationsJa extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return '$fromから$toに譲渡';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'メモを付けたいプロファイル上の位置を右クリックまたは長押しするか、ここで追加してランタイムと深度を設定します。メモをタップすると編集・削除できます。';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'ステージを置く場所、分岐、折り返し地点など、プロファイル上の地点に付けるメモ。チャートに表示され、スレートに印刷されますが、計画の数値は変わりません。';
+
+  @override
+  String get planAnnotation_action_add => 'メモを追加';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return '$time、$depthのメモ：$tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => '深度';
+
+  @override
+  String get planAnnotation_field_description => '説明（任意）';
+
+  @override
+  String get planAnnotation_field_icon => 'アイコン';
+
+  @override
+  String get planAnnotation_field_tag => 'タグ';
+
+  @override
+  String get planAnnotation_field_tagHint => 'スレートのように短く：ステージを置く、最初のT';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'タグを入力してください';
+
+  @override
+  String get planAnnotation_field_time => '経過時間（分）';
+
+  @override
+  String get planAnnotation_icon_flag => 'フラグ';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'ガス切替';
+
+  @override
+  String get planAnnotation_icon_junction => '分岐';
+
+  @override
+  String get planAnnotation_icon_none => 'なし';
+
+  @override
+  String get planAnnotation_icon_note => 'メモ';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'ステージを置く';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'ステージを回収';
+
+  @override
+  String get planAnnotation_icon_turn => '折り返し';
+
+  @override
+  String get planAnnotation_icon_warning => '注意';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'メモはまだありません。ここで追加するか、プロファイル上の該当箇所を右クリックまたは長押ししてください。';
+
+  @override
+  String get planAnnotation_section_title => 'メモ';
+
+  @override
+  String get planAnnotation_sheet_addTitle => '新しいメモ';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'メモを編集';
+
+  @override
+  String get planAnnotation_slate_note => 'メモ';
+
+  @override
+  String get planAnnotation_slate_title => 'メモ';
 
   @override
   String get plannerMission_buddyPicker_empty => 'バディはまだいません';
@@ -1129,6 +1280,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerMission_team_title => 'DPVチーム';
 
   @override
+  String get settings_conflict_field_annotationsJson => 'プロファイルのメモ';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout => 'ディリュエント兼ベイルアウト';
+
+  @override
   String get settings_shareAllEquipment_title => 'すべての器材を共有…';
 
   @override
@@ -1533,6 +1690,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'ジオフェンスを保存';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle => 'ドラッグして半径を変更';
+
+  @override
   String get equipment_sets_defaultBadge => 'デフォルト';
 
   @override
@@ -1712,6 +1872,75 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String o2Toxicity_otuValueSemantics(Object label, Object value) {
     return '$label：$value OTU';
+  }
+
+  @override
+  String get o2Toxicity_esotTitle => '等価表面酸素時間';
+
+  @override
+  String get o2Toxicity_esotDose => '12時間の休息以降';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'ダイビング日数：$allowed日中$days日';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond => '7日以上：潜水医学の専門医に相談してください';
+
+  @override
+  String get o2Toxicity_esotMinimum =>
+      '以前のダイビングに酸素データがないか、30日より前にさかのぼるため、実際はこれより高い可能性があります。';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'DMAC 35の制限は、レクリエーションのリブリーザーダイビング向けに書かれたものではありません。';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label：$limit ESOT中$value ESOT、$percentパーセント';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label：$value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label、$percentパーセント';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return '開始時：$value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'それまで：$count日',
+      one: 'それまで：1日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このダイブで+$count日',
+      one: 'このダイブで+1日',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2932,6 +3161,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_section_history => '履歴';
 
   @override
+  String get backup_section_storage => 'ストレージ';
+
+  @override
   String backup_status_lastBackup(String time) {
     return '前回のバックアップ：$time';
   }
@@ -3964,6 +4196,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IARTリフレッシュ講習';
 
   @override
+  String get currencyRule_more_agencies_refresher_name => 'リフレッシュ講習（その他の団体）';
+
+  @override
   String get currencyRule_first_aid_24mo_name => '応急手当とCPRの更新';
 
   @override
@@ -4478,6 +4713,87 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get certificationAgencies_group_all => 'すべて';
+
+  @override
+  String get certificationAgencies_group_recreational => 'レクリエーション';
+
+  @override
+  String get certificationAgencies_group_technical => 'テクニカル';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'その他の団体';
+
+  @override
+  String get certificationAgencies_group_legacy => '旧団体';
+
+  @override
+  String get certificationAgencies_picker_title => '団体を選択';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => '団体を選択';
+
+  @override
+  String get certificationAgencies_picker_search => '団体を検索';
+
+  @override
+  String get certificationAgencies_picker_noMatch => '一致する団体はありません';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name は組み込みの団体になりました。';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return '$name に切り替え';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return '$name に切り替えますか？';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage は組み込みの $name に移動し、このカスタム団体は削除されます。';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'このカスタム団体は使用されていません。削除され、今後は $name が表示されます。';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return '$names の記録も含まれます。';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このカスタム認定$count件は$nameに移ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => '、';
+
+  @override
+  String get certificationAgencies_merge_confirm => '切り替え';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name（カスタム）';
+  }
+
+  @override
   String get certificationAgencies_editor_addCertification => '認定を追加';
 
   @override
@@ -4574,11 +4890,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get certifications_edit_photo_takePhoto => '写真を撮る';
-
-  @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return '写真の選択中にエラーが発生しました：$error';
-  }
 
   @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
@@ -5481,9 +5792,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'ダイブ前チェックリスト';
-
-  @override
   String get settings_manage_preDiveChecklists => 'ダイブ前チェックリスト';
 
   @override
@@ -5507,6 +5815,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get common_action_copyLink => 'リンクをコピー';
+
+  @override
+  String get common_filter_all => 'すべて';
 
   @override
   String get common_link_couldNotOpen => 'リンクを開けませんでした';
@@ -5574,9 +5885,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'レイアウトし直す';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'マップ全体に戻る';
 
   @override
   String connections_filterBar_edges(int count) {
@@ -6192,6 +6500,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_gauges_noInsurance => '保険の登録なし';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return '医師の診断書 $dateまで有効';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return '医師の診断書の期限$date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => '医師の診断書の期限切れ';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => '医師の診断書を登録済み';
+
+  @override
   String get dashboard_gauges_noFlyClear => '搭乗禁止0:00';
 
   @override
@@ -6598,7 +6922,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+      one: '1枚の写真のリンクが解除されます。元のファイルはそのまま残ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'ダイブセンターを削除';
+
+  @override
+  String get diveCenters_photos_photoLabel => 'ダイブセンターの写真';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'このダイブセンターの写真を追加しましょう（ショップ、ボート、スタッフなど）。';
+
+  @override
+  String get diveCenters_photos_add => '写真を追加';
+
+  @override
+  String get diveCenters_photos_title => '写真';
 
   @override
   String get diveCenters_empty_button => '最初のダイブセンターを追加';
@@ -6680,6 +7028,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_hint_country => '例：タイ';
+
+  @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location、$country';
+  }
 
   @override
   String get diveCenters_hint_email => 'info@divecenter.com';
@@ -7848,16 +8204,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_stat_minWaterTemp => '最低水温';
 
   @override
-  String diveLog_detail_stat_avgTempValue(String value) {
-    return '平均 $value';
-  }
-
-  @override
-  String diveLog_detail_stat_maxTempValue(String value) {
-    return '最高 $value';
-  }
-
-  @override
   String diveLog_detail_tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8783,13 +9129,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'お気に入りのみ';
 
   @override
-  String get diveLog_filter_gasAir => '空気（21%）';
-
-  @override
   String get diveLog_filter_gasAll => 'すべて';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'ナイトロックス（>21%）';
 
   @override
   String get diveLog_filter_max => '最大';
@@ -8849,7 +9189,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_filter_sectionDuration => '時間（分）';
 
   @override
-  String get diveLog_filter_sectionGasMix => '混合ガス（O₂%）';
+  String get diveLog_filter_sectionGasMix => '混合ガス';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'タンク構成';
@@ -9307,6 +9647,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveRole_builtin_instructor => 'インストラクター';
+
+  @override
+  String get diveRole_builtin_otherDiver => '他のダイバー';
 
   @override
   String get diveRole_builtin_rearGuard => 'リアガード';
@@ -9980,6 +10323,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブにコンディションがありません',
+      one: '1本のダイブにコンディションがありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'コンディションを取得';
+
+  @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
     return '「$sortName」で並べ替え中はトリップのグループ化がオフになります';
   }
@@ -10201,6 +10558,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_media_dropUnlockHint => '写真を追加するには、このダイブのロックを解除してください。';
+
+  @override
+  String get equipment_photos_dropUnlockHint => '写真を追加するには、この器材のロックを解除してください。';
 
   @override
   String get diveLog_numbering_actions => '操作';
@@ -10516,9 +10876,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => '指定なし';
-
-  @override
-  String get diveLog_search_gasTrimix => 'トライミックス（O₂ <21%）';
 
   @override
   String get diveLog_search_label_deco => '減圧';
@@ -11949,12 +12306,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'データなし';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count本のダイブをすべて表示',
-      one: '1本のダイブを表示',
+      other: 'すべて表示（$count本）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'さらに表示';
+
+  @override
+  String get diveSites_detail_dives_showLess => '表示を減らす';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'ダイブで開く';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return '最新$shown本（全$total本中）';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このサイトの$count本のダイブのプロファイル',
     );
     return '$_temp0';
   }
@@ -12820,6 +13200,113 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_list_selection_mergeTooltip => '選択項目を統合';
 
   @override
+  String get diveSites_list_selection_editTooltip => '編集';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトを編集',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => '種類とタグ';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'エントリーとエキジット';
+
+  @override
+  String get diveSites_bulkEdit_none => 'なし';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '編集できないライブラリのサイト$count件はスキップされます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'これらのサイトはここでは編集できません。閲覧のみ可能な共有サイトライブラリに属しています。';
+
+  @override
+  String get diveSites_bulkEdit_allGone => '選択したサイトはどれももう存在しません。';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave => '項目をオンにすると、すべてのサイトで変更できます。';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => '変更を適用しますか？';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => '適用';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return '$fieldを$valueに設定';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return '$fieldをクリア';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return '$fieldに$methodsを追加';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return '$fieldから$methodsを削除';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトに追加',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトから削除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty => '選択したサイトにはまだありません';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のサイトを更新しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed => '変更を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed => '選択したサイトを読み込めませんでした。';
+
+  @override
   String get diveSites_list_sort_title => 'サイトを並べ替え';
 
   @override
@@ -13469,13 +13956,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveTypes_builtIn => '組み込み';
 
   @override
-  String get diveTypes_builtInHeader => '組み込みのダイブタイプ';
-
-  @override
   String get diveTypes_custom => 'カスタム';
-
-  @override
-  String get diveTypes_customHeader => 'カスタムダイブタイプ';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -13556,6 +14037,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return '「$name」を更新しました';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return '$nameを並べ替え';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'アルファベット順に戻す';
+
+  @override
+  String get diveTypes_order_resetDone => 'ダイブタイプをアルファベット順に並べ替えました';
+
+  @override
+  String get diveTypes_order_undo => '元に戻す';
 
   @override
   String get divelogsImport_fetch_button => 'ログブックを取得';
@@ -14818,6 +15313,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_logCategory_media => 'メディア';
+
+  @override
+  String get enum_logCategory_backup => 'バックアップ';
 
   @override
   String get enum_visibility_excellent => '非常に良い（>30m / >100ft）';
@@ -16960,6 +17458,70 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'まもなく期限';
 
   @override
+  String get equipment_list_filterServiceDueWithin => '期限まで…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日以内に期限',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日以内にメンテナンス期限の器材',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '期限切れ、または今後$count日以内に期限のものはありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => '期限まで';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => '日数';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '期限切れの器材と、今後$count日以内に期限日がある器材。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return '$minから$maxまでの整数を入力してください';
+  }
+
+  @override
   String get equipment_list_filterServiceOverdue => '期限切れ';
 
   @override
@@ -17818,6 +18380,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_export_progress_inventory => '器材一覧を作成中…';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return '写真を追加中（$done/$total）…';
+  }
+
+  @override
   String get settings_export_success_inventory => '器材一覧をエクスポートしました';
 
   @override
@@ -17855,6 +18422,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipmentReport_sheet_showPricesHelp => '税関用のリストではオフにしてください';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => '写真を含める';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp => '一覧に各アイテムのカバー写真、その後に写真';
 
   @override
   String get equipmentReport_sheet_gear => '器材';
@@ -17932,6 +18505,28 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$count点のアイテムに価格がありません。',
       one: '$count点のアイテムに価格がありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipmentReport_pdf_photosHeading => '写真';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'このデバイスにありません';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '他$count枚';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count枚の写真はこのデバイスになく、空の枠として印刷されます。',
+      one: '$count枚の写真はこのデバイスになく、空の枠として印刷されます。',
     );
     return '$_temp0';
   }
@@ -19533,15 +20128,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_suggest_couldNotOpen => 'ブラウザを開けませんでした';
 
   @override
-  String get marineLife_editCard_photos => '写真';
+  String get marineLife_editCard_photos => 'メディア';
 
   @override
   String marineLife_speciesPhotos_title(Object count) {
-    return '写真（$count）';
+    return 'メディア（$count）';
   }
 
   @override
-  String get marineLife_speciesPhotos_empty => 'この種のタグが付いた写真がここに表示されます。';
+  String get marineLife_speciesPhotos_empty => 'この種のタグが付いた写真と動画がここに表示されます。';
 
   @override
   String get marineLife_speciesPhotos_tagPhotos => '写真にタグ付け';
@@ -19550,15 +20145,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPhotos_addPhotos => '写真を追加';
 
   @override
-  String get marineLife_speciesPhotos_thumbnailLabel => '種の写真';
+  String get marineLife_speciesPhotos_thumbnailLabel => '種の写真または動画';
 
   @override
   String marineLife_speciesPhotos_moreLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '他$count枚の写真',
-      one: '他$count枚の写真',
+      other: '他$count件の写真・動画',
+      one: '他$count件の写真・動画',
     );
     return '$_temp0';
   }
@@ -19716,6 +20311,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_headerGrowth => '種リストの推移';
+
+  @override
+  String get marineLife_speciesPage_lifeListTitle => '種リスト';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => '最近追加された種';
 
   @override
   String marineLife_speciesPage_withoutPhoto(int count) {
@@ -20240,14 +20841,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'このサイトに添付された地図、写真、ドキュメントはありません';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真';
+  String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真または動画';
 
   @override
-  String get media_siteDivePhotos_title => 'ダイブの写真';
+  String get media_siteDivePhotos_title => 'ダイブのメディア';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'ダイブの写真（$count）';
+    return 'ダイブのメディア（$count）';
   }
 
   @override
@@ -21249,6 +21850,23 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'ダイビング以外';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'トリップそのものに保存';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップの写真$count枚をこのダイビングに移動',
+      one: 'トリップの写真$count枚をこのダイビングに移動',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => '写真が見つかりません';
 
   @override
@@ -21256,11 +21874,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => '不明なサイト';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count枚の写真はどのダイブにも照合できませんでした（ダイブ時間外に撮影）';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'ファイルが見つかりません';
@@ -21822,7 +22435,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_sectionSitePictures => 'サイトの写真';
 
   @override
+  String get media_library_sectionTripPictures => 'トリップの写真';
+
+  @override
   String get media_library_sectionEquipmentPictures => '器材の写真';
+
+  @override
+  String get media_library_sectionDiveCenterPictures => 'ダイブセンターの写真';
 
   @override
   String get media_library_diveHeaderHint => 'このダイブを開く';
@@ -21841,13 +22460,32 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'ダイブセンター：$name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'このサイトを開く';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'トリップ：$name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'このトリップを開く';
 
   @override
   String get media_library_equipmentHeaderHint => 'この器材を開く';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'このダイブセンターを開く';
+
+  @override
   String get media_library_untitledEquipment => '無題の器材';
+
+  @override
+  String get media_library_untitledDiveCenter => '無題のダイブセンター';
 
   @override
   String get media_library_viewMode_byDive => 'ダイブ別';
@@ -21948,6 +22586,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'ポイントとのリンクを解除';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'トリップとのリンクを解除';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'ダイブ、ダイブサイト、器材のいずれかがまだ使用していない限り、この項目をクラウドのコピーとサムネイルとともにライブラリから削除します。元のファイルには影響しません。';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter => '保存するとこのダイブセンターからリンク解除されます';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'ダイブセンターからリンク解除';
+
+  @override
   String get media_viewer_unlinkFromGear => '器材とのリンクを解除';
 
   @override
@@ -21958,6 +22609,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkHeldSite => '保存するとこのポイントとのリンクが解除されます';
+
+  @override
+  String get media_viewer_unlinkHeldTrip => '保存するとこのトリップとのリンクが解除されます';
 
   @override
   String get media_viewer_unlinkHeldGear => '保存するとこの器材とのリンクが解除されます';
@@ -22054,11 +22708,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nav_search => '検索';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return '利用可能$liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient => '最悪の場合に対してベイルアウトガスが不足しています';
 
   @override
@@ -22068,6 +22717,47 @@ class AppLocalizationsJa extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return '必要量$liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return '最悪の場合、ベイルアウトシリンダーが$thresholdのリザーブを下回ります';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut => '最悪の場合、ベイルアウトシリンダーが空になります';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return '使用可能 $usable(合計 $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'ベイルアウトガス';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'ベイルアウトガスが足りるかはシリンダーごとに確認します。合計が足りていても、1本がリザーブを下回ることがあります。その場合は赤で表示され、警告に表示されます。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => '必要量';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      '最悪の場合に緊急浮上に必要なガス:最悪のタイミングでループが故障し、その後の高炭酸ガス血症フェーズ(有効な場合)とストレス時の呼吸量でのオープンサーキット浮上、減圧停止を含みます。';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => '使用可能';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'すべてのベイルアウトシリンダーの内容量から、各シリンダーの$reserveのリザーブを差し引いた量(設定、ガス、リザーブ)。';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => '合計';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total => 'すべてのベイルアウトシリンダーの空になるまでの全内容量。';
 
   @override
   String get plannerCanvas_bailout_title => 'ベイルアウト（オープンサーキット）';
@@ -22562,6 +23252,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value：このダイビング日の上限$limitを超えています';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return '1日の最大ESOTでは連続$allowed日までしか潜れません';
+  }
+
+  @override
   String plannerCanvas_issue_gasDensityHigh(String value) {
     return 'ガス密度$value g/Lが推奨上限を超えています';
   }
@@ -22796,6 +23496,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'なし';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => '4分の1ルール';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => '6分の1ルール';
 
   @override
   String get plannerCanvas_turnRule_thirds => '3分の1ルール';
@@ -24171,7 +24877,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_media_description => 'サイトに添付された写真、動画、ドキュメント';
 
   @override
-  String get siteDetailSection_divePhotos_description => 'このサイトで記録したダイブの写真';
+  String get siteDetailSection_divePhotos_description => 'このサイトで記録したダイブのメディア';
 
   @override
   String get siteDetailSection_tags_description => 'このサイトのタグ';
@@ -27129,6 +27835,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_locale => '言語';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA海図';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => '航路標識';
+
+  @override
   String get settings_conflict_field_longitude => '経度';
 
   @override
@@ -27880,6 +28592,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_showTripCountryFlags => '国旗（トリップ）';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      '国旗（ダイブセンター）';
+
+  @override
   String get settings_conflict_field_countryCode => '国コード';
 
   @override
@@ -28248,6 +28964,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_visibilityScaleModerateM => '透明度「普通」の基準';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset => '淡水の透明度の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      '汽水の透明度の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      '淡水：透明度「非常に良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      '淡水：透明度「良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      '淡水：透明度「普通」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      '汽水：透明度「非常に良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      '汽水：透明度「良い」の基準';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      '汽水：透明度「普通」の基準';
+
+  @override
   String get settings_conflict_field_volume => '容量';
 
   @override
@@ -28475,6 +29222,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get documents_field_issuerInsurance => '保険会社';
+
+  @override
+  String get documents_field_issuerMedical => '医師';
 
   @override
   String get documents_field_referenceNumber => '番号';
@@ -28767,6 +29517,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'ドキュメント';
+
+  @override
+  String get settings_homeChips_medical => '医師の診断書';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -29172,6 +29925,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'トランスミッター名';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn => 'ダイブコンピューターのサイドマウント設定';
+
+  @override
   String get enum_safetySeverity_caution => '注意';
 
   @override
@@ -29563,6 +30319,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesId_downloadPrompt_dismiss => '今後表示しない';
 
   @override
+  String get speciesId_downloadPrompt_setUp => '設定する';
+
+  @override
   String get settings_speciesId_intro =>
       '写真や動画に写っている種を提案します。処理はこのデバイス上で行われ、写真や動画が外部に送信されることはありません。';
 
@@ -29633,6 +30392,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String settings_speciesId_downloadConfirmBodyHardware(String size) {
     return '$sizeをダウンロードしてこのデバイスに保存します。Windowsでは、グラフィックカードまたはNPU用のエンジンがMicrosoftから追加でダウンロードされる場合があります。モデルはいつでも削除できます。';
   }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'ダウンロードサーバーに接続できませんでした。接続を確認してもう一度お試しください。';
 
   @override
   String get settings_speciesId_downloadFailed =>
@@ -29792,6 +30555,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String settings_data_sync_status_synced(String when) {
     return '$whenに同期済み';
+  }
+
+  @override
+  String settings_data_sync_lastSynced(String when) {
+    return '最終同期：$when';
   }
 
   @override
@@ -31890,6 +32658,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_updates_checking => '確認しています…';
 
   @override
+  String get settings_updates_checkFailed => 'アップデートを確認できませんでした';
+
+  @override
   String settings_updates_downloading(String progress) {
     return 'ダウンロード中… $progress%';
   }
@@ -31947,6 +32718,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => '最新の状態です';
+
+  @override
+  String get settings_updates_updateAvailable => 'アップデートが利用可能です';
+
+  @override
+  String get settings_updates_updateReadyToInstall => 'アップデートをインストールできます';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -34871,7 +35648,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'ダイブ、サイト、器材、メディア、ドキュメントのいずれか1つ以上を選んでください';
+      'ダイブ、サイト、器材、メディア、ドキュメント、ダイブセンターのいずれか1つ以上を選んでください';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -35745,6 +36522,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップそのものに保存された写真$count枚も削除されます。元のファイルは変更されません。',
+      one: 'トリップそのものに保存された写真$count枚も削除されます。元のファイルは変更されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -36151,6 +36939,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_photos_tooltip_scan => '端末のギャラリーをスキャン';
+
+  @override
+  String get trips_photos_addPhotos => '写真を追加';
+
+  @override
+  String get trips_photos_dropUnlockHint => '写真を追加するには、このトリップのロックを解除してください。';
 
   @override
   String get trips_photos_viewAll => 'すべて表示';
@@ -38137,6 +38931,65 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveComputer_autoDownload_disableTitle => 'このコンピューターの自動接続をスキップ';
 
   @override
+  String get diveComputer_standIn_title => '代用ガスによるサイドマウント';
+
+  @override
+  String get diveComputer_standIn_realGas => '実際のガスのトランスミッター';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'トランスミッター1の位置';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'サイドマウントモードのないコンピューター向け。近い2種類のガスのダイビングでは、もう一方のタンクに実際のガスを設定します。';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'トランスミッター$number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => '左';
+
+  @override
+  String get diveComputer_standIn_right => '右';
+
+  @override
+  String get diveComputer_standIn_applyPast => '過去のダイビングに適用';
+
+  @override
+  String get diveComputer_standIn_offerTitle => '過去のダイビングを修正しますか？';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このコンピューターの過去のダイビング$count件を修正しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => '修正';
+
+  @override
+  String get diveComputer_standIn_notNow => '今はしない';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイビングを修正しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => '修正する過去のダイビングはありません';
+
+  @override
   String get diveComputer_clockSync_appSettingOff => 'アプリの設定：オフ';
 
   @override
@@ -38789,11 +39642,133 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => '時間（分）';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => '設定した速度を使用';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return '$rateで潜降';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      '設定した速度で移動し、残りの時間を滞在時間とします';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return '$rateで浮上';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return '残り時間は$depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '潜降$from → $to（$rate、$travel分）、その後$toで$hold分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return '浮上$from → $to（$rate、$travel分）、その後$toで$hold分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '潜降$from → $to（$rate）は$travel分';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return '浮上$from → $to（$rate）は$travel分';
+  }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return '最大 $minutes 分($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return '長すぎます: 最大 $minutes 分($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => '適用';
+
+  @override
+  String get divePlanner_maxDuration_computing => '最大時間を計算中…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'ガスの限界をすでに超えています($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return '$minutes 分以内にガスの限界はありません';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown => '最大時間にはシリンダーの充填圧と容量が必要です';
+
+  @override
+  String get divePlanner_maxDuration_failed => '最大時間を計算できませんでした';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit、$cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'シリンダー空';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'ミニマムガス';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'ターンプレッシャー';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'リザーブ';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'ベイルアウトリザーブ';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'この時間では: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS 100%超';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS 高';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU 高';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT 高';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => '減圧が必要';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'セグメントを編集';
@@ -39273,10 +40248,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'ヒートマップのオーバーレイはオフです';
 
   @override
-  String get maps_depthOverlay_show => '水深オーバーレイを表示';
+  String get maps_layers_tooltip => '地図レイヤー';
 
   @override
-  String get maps_depthOverlay_hide => '水深オーバーレイを非表示';
+  String get maps_layers_basemap => 'ベースマップ';
+
+  @override
+  String get maps_layers_chartOverlays => '海図オーバーレイ';
+
+  @override
+  String get maps_overlay_seamarks => '航路標識';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'ブイ、灯台、沈船';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA海図';
+
+  @override
+  String get maps_overlay_noaa_hint => '米国水域のみ';
+
+  @override
+  String get maps_overlay_depth => '等深線';
+
+  @override
+  String get maps_overlay_depth_hint => '海岸近くで拡大してください';
 
   @override
   String get maps_heatMap_overlayOn => 'ヒートマップのオーバーレイはオンです';
@@ -39808,13 +40804,46 @@ class AppLocalizationsJa extends AppLocalizations {
       '各ダイブ中とダイブ後の心拍数、夜間のHRV、前夜の睡眠を追加します。';
 
   @override
+  String get settings_appleHealth_export_title => 'ダイビングをApple Healthに保存';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      '新規・編集したダイビングは、Apple Healthとフィットネスで水中ダイビングのワークアウトになります。消費エネルギーは保存しないため、ムーブリングへの寄与はわずかです。';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return '$date以降のダイビング';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => '以前のダイビングも保存';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle => '保存を開始する日付を選んでください';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Apple Healthに保存中: $done / $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return '保存: $saved。スキップ: $skipped。';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return '失敗: $count。';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return '対象：$name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'ヘルスケアデータはこのデバイスにローカルに保存され、第三者と共有されることはありません。SubmersionはApple HealthKitからデータを読み取るだけで、HealthKitにデータを書き込むことはありません。';
+      'ヘルスケアデータはこのデバイスにローカルに保存され、第三者と共有されることはありません。SubmersionはApple HealthKitからデータを読み取り、書き込むのは保存を選んだダイビングだけです。';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy => 'Apple HealthKitを利用';
@@ -39893,10 +40922,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'ファイルを読み込めませんでした';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      '写真や動画をリンクするには、メディア、ダイブ、ダイブサイトのいずれかにドロップしてください';
 
   @override
   String dropTarget_error_someUnreadable(int count) {
@@ -40103,6 +41128,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_countryFlags_subtitle_trips => '各トリップの国の国旗を表示';
 
   @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      '各ダイブセンターの場所の横に小さな国旗を表示';
+
+  @override
   String get settings_appearance_mapStyle => '地図のスタイル';
 
   @override
@@ -40113,6 +41142,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => '衛星写真';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => '海図';
 
   @override
   String get settings_appearance_bathymetryRefresh => '既存の地図データを更新';
@@ -40595,6 +41627,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get handSetReview_resyncAction => '再同期';
+
+  @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'タンク$number：混合ガス';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'タンク$number：開始圧';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'タンク$number：終了圧';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'タンク$number：容量';
+  }
 
   @override
   String get diveLog_detail_resyncSuccess => '元のファイルからダイブを更新しました';
@@ -42871,6 +43923,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'むき出し';
+
+  @override
   String get attrChoice_connectivity_ble => 'Bluetooth（BLE）';
 
   @override
@@ -44040,6 +45095,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_menu_addHeartRate => 'Apple Healthから心拍数を追加';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      '設定 > プライバシーとセキュリティ > ヘルスケアで Submersion にワークアウトの保存を許可してください';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Apple Healthにダイビングを保存するにはiOSまたはiPadOS 17以降が必要です';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {
@@ -45287,6 +46350,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataQuality_msg_pressureMixed => '圧力の系列に2つのソースの値が混在しています';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'タンク$firstとタンク$secondの圧力の系列が互いのタンクに入れ替わっています。それぞれがもう一方のタンクの開始圧と終了圧に一致します';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return '算出される水面換算消費量$sacは不自然です';
   }
@@ -45615,6 +46683,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'タンクの系列を入れ替え';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries => '各系列を本来のタンクに戻す';
 
   @override
   String get dataQuality_repairLabel_reassignSeries => '系列を別のタンクに移動';
@@ -46001,6 +47072,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_visibilityBand_poor => '悪い';
 
   @override
+  String get enum_swellBand_none => 'なし';
+
+  @override
+  String get enum_swellBand_small => '小';
+
+  @override
+  String get enum_swellBand_medium => '中';
+
+  @override
+  String get enum_swellBand_high => '大';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -46108,6 +47191,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_visibilityScale_customUnset => '距離を自分で設定';
+
+  @override
+  String get settings_visibilityScale_sameAsSalt => '海水と同じ';
+
+  @override
+  String get settings_visibilityScale_perWaterType => '水域別';
+
+  @override
+  String get settings_visibilityScale_usesSalt => '海水の基準を使用';
+
+  @override
+  String get settings_visibilityScales_title => '水域ごとの透明度の基準';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      '各ダイブは水域の種類に応じた基準で評価されます。水域が未設定のダイブは海水の基準を使います。';
 
   @override
   String get settings_visibilityScale_customHelp => '各ラベルに該当する最短の距離を入力してください。';
@@ -53181,6 +54280,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_sortField_serviceDue => 'メンテナンス期限';
 
   @override
+  String get enum_sortField_hoseLength => 'ホースの長さ';
+
+  @override
   String get listViewMode_tooltip => '表示モード';
 
   @override
@@ -54107,6 +55209,22 @@ class AppLocalizationsJa extends AppLocalizations {
       '地域のダウンロードではSOCKS5プロキシを使用できません。ネットワーク設定でHTTPプロキシまたは「プロキシなし」に切り替えてください。';
 
   @override
+  String get maps_regionDownload_seamarksOnline => '航路標識はオンラインでのみ表示されます';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return '水深: $count区画';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial => '水深はこの範囲の中央部のみです';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return '水深を保存中: $done / $total区画';
+  }
+
+  @override
   String get diveLog_map_title => 'ダイブ活動';
 
   @override
@@ -54121,6 +55239,11 @@ class AppLocalizationsJa extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date（$count $photoLabel）';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'ダイビング以外（$count $photoLabel）';
   }
 
   @override
@@ -54240,6 +55363,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoUpdate_banner_download => 'ダウンロード';
 
   @override
+  String get autoUpdate_banner_install => 'インストール';
+
+  @override
+  String get autoUpdate_userCheckHeld =>
+      'アップデートはまだダウンロード中です。準備ができるとウィンドウが開きます。';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return '更新コマンド：$command';
   }
@@ -54258,6 +55388,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_debugLog_empty => '現在のフィルターに一致するログはありません';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      '警告、エラー、バックアップとメディアのアクティビティのみが保存されます。デバッグモードをオンにすると、今後はすべて保存されます。';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'オンにする';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -56223,6 +57360,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_openSpeciesPage => '種のページ';
 
   @override
+  String get media_species_notThisOne => 'これではない';
+
+  @override
   String get media_species_cropSuggested => '候補、タグなし';
 
   @override
@@ -56232,6 +57372,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_species_taggedOnPhoto => 'この写真でタグ付け済み';
+
+  @override
+  String get media_species_taggedOnVideo => 'この動画でタグ付け済み';
 
   @override
   String media_species_removeTag(String name) {
@@ -56250,22 +57393,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_title => '確認待ちの種';
 
   @override
-  String get speciesReview_tagged => 'アプリがタグ付け、未確認';
+  String get speciesReview_tagged => 'アプリがタグ付けした種';
 
   @override
-  String get speciesReview_suggested => '候補';
-
-  @override
-  String get speciesReview_confirm => '確定';
-
-  @override
-  String get speciesReview_remove => '削除';
-
-  @override
-  String get speciesReview_confirmAll => 'すべて確定';
-
-  @override
-  String get speciesReview_confirmAllDives => 'すべてのダイブを確定';
+  String get speciesReview_suggested => 'アプリが候補と考える種';
 
   @override
   String speciesReview_taggedInDives(int species, int dives) {
@@ -56280,14 +57411,6 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$species種がタグ付け済み',
     );
     return '$_temp0で$_temp1';
-  }
-
-  @override
-  String get speciesReview_add => '追加';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '$nameを却下';
   }
 
   @override
@@ -56316,29 +57439,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return '写真・動画$count件';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '（タグ付け$tagged件、候補$suggested件）';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'アプリがタグ付け';
-
-  @override
-  String get speciesReview_itemSuggested => '候補';
-
-  @override
-  String get speciesReview_confirmed => '確定済み';
-
-  @override
-  String get speciesReview_removed => '削除済み';
-
-  @override
-  String get speciesReview_added => '追加済み';
-
-  @override
-  String get speciesReview_dismissed => '却下済み';
 
   @override
   String get speciesReview_undo => '元に戻す';
@@ -56453,10 +57553,81 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_decided => '判定済み';
+  String get speciesReview_saveFailed => '保存できませんでした。再度お試しください。';
 
   @override
-  String get speciesReview_saveFailed => '保存できませんでした。再度お試しください。';
+  String get speciesReview_yes => 'はい';
+
+  @override
+  String get speciesReview_no => 'いいえ';
+
+  @override
+  String get speciesReview_resultTagged => 'タグ付け済み';
+
+  @override
+  String get speciesReview_resultNotTagged => 'タグなし';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return '$total枚中$tagged枚にタグ付け';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'すべてはい';
+
+  @override
+  String get speciesReview_yesToAllDives => 'すべてのダイブではい';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '他$count枚',
+      one: '他1枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name、$total枚中$index枚目';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo、$answer';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'アプリがタグ付け';
+
+  @override
+  String get speciesReview_previewSuggested => 'アプリの候補';
+
+  @override
+  String get speciesReview_openInViewer => 'ビューアで開く';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return '$nameではない';
+  }
+
+  @override
+  String get speciesReview_previous => '前の写真';
+
+  @override
+  String get speciesReview_next => '次の写真';
+
+  @override
+  String speciesReview_position(int index, int total) {
+    return '$index / $total';
+  }
 
   @override
   String speciesReview_summaryUnreadable(int count) {
@@ -58707,6 +59878,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_history_device_anotherDevice => '別の端末';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
+    );
+    return '$date、$_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => '次の月';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label、ピン留め済み';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => '前の月';
+
+  @override
+  String get backup_history_view_calendar => 'カレンダー';
+
+  @override
+  String get backup_history_view_list => 'リスト';
+
+  @override
   String get backup_history_device_thisDevice => 'この端末';
 
   @override
@@ -58928,6 +60138,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_tank_reassignSeries => '圧力データを割り当て直す';
+
+  @override
+  String get diveLog_tank_makeSidemountPair => 'サイドマウントのペアにする';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'サイドマウントのペア';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => '実際のガスのタンク';
+
+  @override
+  String get diveLog_tank_sidemountLeft => '左のタンク';
+
+  @override
+  String get diveLog_tank_sidemountApply => '適用';
 
   @override
   String get diveLog_tank_reassignPending => '保存すると、測定値は新しいタンクに移動します。';
@@ -60252,6 +61477,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_hasProfile => 'プロファイルあり';
 
   @override
+  String get query_dives_gas => '混合ガス';
+
+  @override
   String get query_dives_tankConfig => 'タンク構成';
 
   @override
@@ -60361,6 +61589,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_dives_visibility => '透明度';
+
+  @override
+  String get query_dives_swell => 'うねりの高さ';
 
   @override
   String get query_dives_waterTemp => '水温';
@@ -60529,6 +61760,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_equipment_serviceDue => 'メンテナンス期限';
+
+  @override
+  String get query_equipment_serviceDueInDays => 'メンテナンス期限まで（日）';
 
   @override
   String get query_equipment_serviceDue_dueSoon => '期限間近';
@@ -60700,6 +61934,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => '酸素';
+
+  @override
+  String get query_tanks_role => '役割';
 
   @override
   String get query_tanks_startPressure => '開始圧';
@@ -62050,6 +63287,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_favouriteDiveTypeIds => 'お気に入りのダイブの種類';
 
   @override
+  String get settings_conflict_field_diveTypeOrder => 'ダイブタイプの順序';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'このバックアップの唯一のコピーは別のアカウントにあります。バックアップコピー用にそのアカウントを選択してから、もう一度お試しください。';
 
@@ -62080,6 +63320,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String settings_backups_alsoCopyTo(String account) {
     return '$accountにもコピー';
   }
+
+  @override
+  String settings_backups_copyFolder(String folder) {
+    return '保存先: $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'Google ドライブには表示されない Submersion 専用のアプリフォルダにあります。履歴から復元できます。';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'iCloud Drive には表示されない Submersion 専用の iCloud フォルダにあります。履歴から復元できます。';
 
   @override
   String get settings_backups_addCopyAccount => '別のアカウントにもコピー';
@@ -62611,7 +63864,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_library_filter_attachedSite => 'サイト';
 
   @override
+  String get media_library_filter_attachedTrip => 'トリップ';
+
+  @override
   String get media_library_filter_attachedEquipment => '器材';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'ダイブセンター';
 
   @override
   String get media_library_filter_attachedUnlinked => '未リンク';
@@ -63595,6 +64854,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_removeDuplicateCylinders => '重複したタンクを削除';
 
   @override
+  String get changeLog_label_sidemountStandIn => '代用ガスからサイドマウントのペアを作成';
+
+  @override
   String get changeLog_label_moveMedia => '別のダイブに移動';
 
   @override
@@ -64188,6 +65450,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'ダイブセンターにリンク';
+
+  @override
   String get media_import_review_linkToGear => '器材にリンク';
 
   @override
@@ -64246,6 +65511,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_photos_clearCover => 'カバー写真を解除';
+
+  @override
+  String get media_cover_choose => 'カバー写真を選択';
+
+  @override
+  String get media_cover_remove => 'カバー写真を解除';
+
+  @override
+  String get media_cover_useAsCover => 'カバー写真に設定';
+
+  @override
+  String get media_cover_chooserTitle => 'カバー写真を選択してください';
+
+  @override
+  String get media_cover_chooserEmpty => '写真を追加するとカバー写真を選べます';
+
+  @override
+  String get media_cover_semanticLabel => 'カバー写真';
 
   @override
   String get equipment_photos_remove => '削除';
@@ -64847,6 +66130,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'OTUは連続した潜水日にわたって積算され、その日数に対するREPEXの上限（1日850、2日1400、7日2660、15日以上4500）と比較されます。日のバーはその日に残る量を最大850まで示し、潜水のない暦日があるとカウントは新しく始まります。';
 
   @override
+  String get info_term_esot_label => 'ESOT（等価表面酸素時間）';
+
+  @override
+  String get info_term_esot_body =>
+      'ESOTは1分ごとにppO2の2.285乗で重み付けされ、ダイビングからダイビングへ持ち越され、ダイビングの間に回復し、12時間の休息でゼロに戻ります。DMAC 35（改訂第1版、職業ダイバー向け）は連続ダイビングの初日を660、2〜5日目を500、それ以降を450に制限し、連続期間で最も高い日によって、2日間の休みの前に潜れる日数が7日、5日、1日のいずれかになります。';
+
+  @override
   String get info_term_maxPpO2_label => '最大ppO2';
 
   @override
@@ -65058,11 +66348,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '複数の種類を持つダイブはそれぞれの種類で1回ずつ数えるため、バーの合計がダイブ本数を上回ることがあります。';
 
   @override
-  String get info_term_gasMixCounting_label => '複数の混合ガス';
+  String get info_term_gasMixCounting_label => 'ボトムガス';
 
   @override
   String get info_term_gasMixCounting_body =>
-      '複数の混合ガスを呼吸したダイブはそれぞれのガスで1回ずつ数えるため、バーの合計がダイブ本数を上回ることがあります。';
+      '各ダイブは、ボトムガスのシリンダー（バックガス、ツインセット、サイドマウント、Avelo のハイドロタンク、CCRダイブではディリュエント）のガスで1回だけ数えます。ステージ、減圧、ベイルアウトのシリンダーは影響しないため、EAN50の減圧ボトルを持った空気のダイブは空気として数えます。';
 
   @override
   String get info_term_cylinderRole_label => 'タンクの役割';
@@ -65086,11 +66376,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '線が太いほど、その線で結ばれた2点が共有するダイブが多いことを示します。';
 
   @override
-  String get info_term_hops_label => 'ホップ数';
+  String get info_term_hops_label => '範囲';
 
   @override
   String get info_term_hops_body =>
-      '選んだ点から何本のつながり先まで表示するかを示します。1ホップでは直接のつながりだけを表示します。';
+      'マップが中心からどこまで広がるかを示します。直接では中心と同じダイブにあるものを、2ステップではさらにそれらと同じダイブにあるものを表示します。';
 
   @override
   String get info_term_lastStop_label => '最終停止';
@@ -65350,7 +66640,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get info_insights_weightTrend_summary => '各ダイブで携行したウェイトの推移です。';
 
   @override
-  String get info_insights_gasMix_summary => '各混合ガスを呼吸したダイブの本数です。';
+  String get info_insights_gasMix_summary => '各混合ガスをボトムガスとして使ったダイブの本数です。';
 
   @override
   String get info_insights_tankConfig_summary =>
@@ -66524,6 +67814,239 @@ class AppLocalizationsJa extends AppLocalizations {
       '値はすでにこのモデルと一致しています。リンクすると、器材ページにメーカーのリンクが表示されます。';
 
   @override
+  String get equipment_catalogueBrowser_title => '器材カタログ';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'モデルを選択';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'カタログを見る';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => '種類';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type（$count）';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'メーカー';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'すべてのメーカー';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'モデルを検索';
+
+  @override
+  String get equipment_catalogueBrowser_sort => '並べ替え';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => '名前';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => '昇順';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count モデル',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · $date のカタログ';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return '$type に一致するモデルはありません。';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'モデルを提案';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind => 'モデルが見つかりませんか？提案してください';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'このデバイスでは器材カタログを利用できません。';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return '比較（$count）';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit => '比較できるのは 4 モデルまでです。';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return '$name を比較';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => '所有器材にあり';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt => 'モデルを選ぶと詳細が表示されます。';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return '所有器材にあり：$name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '所有器材に $count 点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => '仕様';
+
+  @override
+  String get equipment_catalogueModel_noSpecs => 'このモデルの仕様はまだカタログにありません。';
+
+  @override
+  String get equipment_catalogueModel_aliases => '別名';
+
+  @override
+  String get equipment_catalogueModel_links => 'メーカーのページ';
+
+  @override
+  String get equipment_catalogueModel_sources => '出典';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return '$publisher による';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return '提供：$fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => '出典ページ';
+
+  @override
+  String get equipment_catalogueModel_similar => '類似モデル';
+
+  @override
+  String get equipment_catalogueModel_addToGear => '所有器材に追加';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => '欲しいものに追加';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection => '修正を提案';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'このモデルを使用';
+
+  @override
+  String get equipment_catalogueModel_notFound => 'このモデルはこのデバイスのカタログにありません。';
+
+  @override
+  String get equipment_catalogueModel_browse => 'カタログを見る';
+
+  @override
+  String get equipment_catalogueCompare_title => 'モデルを比較';
+
+  @override
+  String get equipment_catalogueCompare_notListed => '記載なし';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return '$name を比較から外す';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough => '比較するモデルを 2 つ以上選んでください。';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle => '修正を提案';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => 'モデルを提案';
+
+  @override
+  String get equipment_catalogueSuggest_field => '項目';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'その他';
+
+  @override
+  String get equipment_catalogueSuggest_current => '現在の値';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => '提案する値';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => '単位も入力してください';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired => '提案する値を入力してください';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => 'メーカーを入力してください';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'モデルを入力してください';
+
+  @override
+  String get equipment_catalogueSuggest_specs => '含める仕様';
+
+  @override
+  String get equipment_catalogueSuggest_source => '出典リンク';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'メーカーが公開している場所。カタログはメーカー自身のページと資料のみを採用し、販売店やレビューは対象外です。';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'メモ';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'これはご自身のアカウントから GitHub に公開で投稿されます：';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'GitHub で開く';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'カタログに提案';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => 'カタログで見る';
+
+  @override
   String get equipment_manufacturer_title => 'メーカー情報';
 
   @override
@@ -66830,6 +68353,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
 
   @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label（$shortcut）';
+  }
+
+  @override
   String get equipment_typeGroup_lifeSupport => '生命維持';
 
   @override
@@ -66861,4 +68389,708 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'すべての種類';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => '価格の基準日';
+
+  @override
+  String get settings_conflict_field_priceKind => '料金の種類';
+
+  @override
+  String get settings_conflict_field_priceUnit => '課金単位';
+
+  @override
+  String get settings_conflict_field_amount => '金額';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => '元の料金';
+
+  @override
+  String get settings_conflict_field_quantity => '数量';
+
+  @override
+  String get settings_conflict_field_unitAmount => '単価';
+
+  @override
+  String get settings_conflict_field_costStatus => '予定か支払済みか';
+
+  @override
+  String get settings_conflict_field_paidOn => '支払日';
+
+  @override
+  String get settings_conflict_field_appliesToCenters => 'ダイビングセンターで使用';
+
+  @override
+  String get settings_conflict_field_costCurrency => '費用の通貨';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => '1ダイブ';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'ダイブパッケージ';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => '器材レンタル';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'ナイトロックス充填';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'ボート代';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => '公園利用料';
+
+  @override
+  String get diveCenters_prices_kind_course => 'コース';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'その他';
+
+  @override
+  String get diveCenters_prices_unit_perDive => '1ダイブあたり';
+
+  @override
+  String get diveCenters_prices_unit_perDay => '1日あたり';
+
+  @override
+  String get diveCenters_prices_unit_perFill => '1回充填あたり';
+
+  @override
+  String get diveCenters_prices_unit_each => '1件あたり';
+
+  @override
+  String get trips_costs_status_planned => '予定';
+
+  @override
+  String get trips_costs_status_paid => '支払済み';
+
+  @override
+  String get diveCenters_prices_sectionTitle => '料金';
+
+  @override
+  String get diveCenters_prices_empty => 'このセンターの料金はまだありません。';
+
+  @override
+  String get diveCenters_prices_add => '料金を追加';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return '$date時点';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => '今日確認';
+
+  @override
+  String get diveCenters_prices_clearAsOf => '日付を消去';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '1ダイブ $amount';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countダイブパッケージ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => '新しい料金';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => '料金を編集';
+
+  @override
+  String get diveCenters_prices_kindLabel => '種類';
+
+  @override
+  String get diveCenters_prices_labelLabel => '名前（任意）';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'パッケージのダイブ数';
+
+  @override
+  String get diveCenters_prices_amountLabel => '料金';
+
+  @override
+  String get diveCenters_prices_currencyLabel => '通貨';
+
+  @override
+  String get diveCenters_prices_unitLabel => '課金';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'メモ';
+
+  @override
+  String get diveCenters_prices_amountInvalid => '0以上の料金を入力してください';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid => 'ダイブ数を1以上で入力してください';
+
+  @override
+  String get tags_manage_scope_centers => 'ダイブセンター';
+
+  @override
+  String get tags_manage_useForCenters => 'ダイブセンターに使用';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+      zero: '0件のダイブセンター',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'このタグは$count件のダイブセンターに付いています。「ダイブセンターに使用」をオフにすると、それらのダイブセンターからタグが削除されます。',
+      one: 'このタグは1件のダイブセンターに付いています。「ダイブセンターに使用」をオフにすると、そのダイブセンターからタグが削除されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return '「$tagName」は$_temp0から削除されます。この操作は元に戻せません。';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return 'これらのタグは合計$_temp0から削除されます。この操作は元に戻せません。';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return '合計$_temp0に影響します。';
+  }
+
+  @override
+  String get query_centers_tags => 'タグ';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return '$tagタグのダイブセンターを表示';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => '1ダイブの料金';
+
+  @override
+  String get diveLog_edit_row_cost => '費用';
+
+  @override
+  String get diveLog_edit_row_costCurrency => '通貨';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'センターの料金表から';
+
+  @override
+  String get diveLog_detail_label_cost => '費用';
+
+  @override
+  String get trips_detail_tab_costs => '費用';
+
+  @override
+  String get trips_costs_empty =>
+      'この旅行の費用を記録します：パッケージ、レンタル、料金。予定の項目は見積もりで、支払済みの項目が支出として数えられます。';
+
+  @override
+  String get trips_costs_addLine => '項目を追加';
+
+  @override
+  String get trips_costs_estimate => '料金から見積もる';
+
+  @override
+  String get trips_costs_markPaid => '支払済みにする';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return '支払済み $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return '予定 $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    return '$countダイブで1ダイブあたり $amount';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    return '$count回の充填（シリンダーから）';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'ダイブ $number（個別費用）';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'ダイブ（個別費用）';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return '$nameで';
+  }
+
+  @override
+  String get trips_costs_errorLoading => '費用を読み込めませんでした';
+
+  @override
+  String get trips_costs_sheetTitleNew => '新しい費用項目';
+
+  @override
+  String get trips_costs_sheetTitleEdit => '費用項目を編集';
+
+  @override
+  String get trips_costs_descriptionLabel => '内容';
+
+  @override
+  String get trips_costs_centerLabel => 'ダイビングセンター（任意）';
+
+  @override
+  String get trips_costs_noCenter => 'なし';
+
+  @override
+  String get trips_costs_quantityLabel => '数量';
+
+  @override
+  String get trips_costs_unitAmountLabel => '単価';
+
+  @override
+  String get trips_costs_paidOnLabel => '支払日';
+
+  @override
+  String get trips_costs_quantityInvalid => '0より大きい数量を入力してください';
+
+  @override
+  String get trips_costs_estimate_center => 'ダイビングセンター';
+
+  @override
+  String get trips_costs_estimate_dives => '旅行のダイブ数';
+
+  @override
+  String get trips_costs_estimate_currency => '通貨';
+
+  @override
+  String get trips_costs_estimate_suggested => '最安の組み合わせ';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    return '$countダイブで $amount';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    return '単発$countダイブ：$amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'その他に追加';
+
+  @override
+  String get trips_costs_estimate_add => '予定項目として追加';
+
+  @override
+  String get trips_costs_estimate_noDivePrices => 'このセンターにはまだダイブ料金がありません。';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'まだ料金のあるセンターはありません。センターのページで追加してください。';
+
+  @override
+  String get insights_spending_title => 'ダイビングの支出';
+
+  @override
+  String get insights_spending_subtitle => '支払済みの旅行費用、充填、ダイブ';
+
+  @override
+  String get insights_spending_total => '支出';
+
+  @override
+  String get insights_spending_perDive => '1ダイブあたり';
+
+  @override
+  String get insights_spending_byYear => '年別';
+
+  @override
+  String get insights_spending_byCenter => 'ダイビングセンター別';
+
+  @override
+  String get insights_spending_noCenter => 'センターなし';
+
+  @override
+  String get insights_spending_empty =>
+      'まだ費用は記録されていません。旅行の費用タブやダイブの詳細で追加してください。';
+
+  @override
+  String get insights_spending_error => 'ダイビングの支出を読み込めませんでした';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'パッケージは最大$maxダイブまでです';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return '$maxダイブ以下で入力してください';
+  }
+
+  @override
+  String get settings_offline_title => 'このデバイスでオフライン';
+
+  @override
+  String get settings_offline_rowOff => 'オフ';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '動画と写真、動画 $totalString 件中 $keptString 件';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '動画、$totalString 件中 $keptString 件を保存済み';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '写真、$totalString 件中 $keptString 件を保存済み';
+  }
+
+  @override
+  String get settings_offline_keepVideos => '動画をこのデバイスに保存';
+
+  @override
+  String get settings_offline_keepPhotos => '写真をこのデバイスに保存';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString 件中 $keptString 件を保存済み、$size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString 件すべて保存済み、$size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => '保存する項目はまだありません';
+
+  @override
+  String get settings_offline_useMobileData => 'モバイルデータ通信を使用';
+
+  @override
+  String get settings_offline_waitsForWifi => 'オフ: ダウンロードは Wi-Fi を待ちます';
+
+  @override
+  String get settings_offline_limit => 'ストレージ上限';
+
+  @override
+  String get settings_offline_limitNone => '上限なし';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return '収まる範囲で最新の写真と動画を保存します。古いものは $store から再生されます。';
+  }
+
+  @override
+  String get settings_offline_limitField => '上限 (GB)';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '1 から $maxString までの整数を入力してください';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'ストレージ上限を下げますか？';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'ストレージ上限に達しました: $date 以降のコピーを保存しています。古いものは $store から再生されます。';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 件の項目が上限全体より大きいため、$store から再生されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Wi-Fi を待機中';
+
+  @override
+  String get settings_offline_holdOffline => '接続なし';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return '一時停止中: このデバイスの空き容量 $free';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'コピーを保存するには、このデバイスで $store に接続してください';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'コピーを保存するには、このデバイスでクラウドアカウントに接続してください';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return '$name をダウンロード中、$total 中 $done';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return '$name をダウンロード中';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'ダウンロードは Submersion を開いている間に行われます。最初の大きなダウンロードでは、Wi-Fi 接続で開いたままにしてください。';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 件をダウンロードできませんでした',
+      one: '1 件をダウンロードできませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'ダウンロードできなかった項目';
+
+  @override
+  String get settings_offline_retry => '再試行';
+
+  @override
+  String get settings_offline_retryAll => 'すべて再試行';
+
+  @override
+  String get settings_offline_errorNotFound => 'クラウドのコピーにありません';
+
+  @override
+  String get settings_offline_errorHash => 'ダウンロードしたファイルが一致しませんでした';
+
+  @override
+  String get settings_offline_errorTransient => '接続できませんでした。後で再試行します。';
+
+  @override
+  String get settings_offline_remove => 'オフラインのコピーを削除';
+
+  @override
+  String get settings_offline_removeConfirmTitle => 'オフラインのコピーを削除しますか?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このデバイスからコピー $countString 件 ($size) を削除します。$store には残ります。',
+      one: 'このデバイスからコピー 1 件 ($size) を削除します。$store には残ります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => '保存済みの動画を削除しますか?';
+
+  @override
+  String get settings_offline_offPhotosTitle => '保存済みの写真を削除しますか?';
+
+  @override
+  String get settings_offline_removeAction => '削除';
+
+  @override
+  String get settings_offline_theCloud => 'クラウド';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'オフラインのコピー';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'このダイブにはすでに天気データがあります。$siteの天気に置き換えますか？気温と地表気圧はそのまま残ります。';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => '保持';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => '置き換え';
+
+  @override
+  String get settings_conflict_field_linked => 'リンク';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'ここでのダイビングタイプ';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return '$names を追加';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'ダイビングタイプを追加しない';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return '$name のダイビングタイプ';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'このタイプのサイトをダイブに割り当てると、ここでチェックしたダイビングタイプが追加されます。独自のダイビングタイプを持つサイトでは、そちらが使われます。';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return '名前が一致：$names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name（非表示）';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'ここでのダイビングタイプ';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'サイトタイプから: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'サイトタイプからはなし';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'このサイト用に選ぶ';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'サイトタイプの既定を使う';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'このサイトからはダイビングタイプなし';
+
+  @override
+  String get cylinderConfigs_transmitter => 'トランスミッター';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'なし';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'この構成のトランスミッターとまったく同じものを記録したダウンロードでは、このトランスミッターのタンクにこのタンクの役割、ラベル、サイズが設定されます。';
+
+  @override
+  String get transmitters_onConfiguration => 'タンク構成で設定';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'このトランスミッターは構成のタンクに割り当てられています。ダウンロードでは、下の設定ではなく、ダイビングに合う構成から設定されます。';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'タンク構成を選んでください';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      '一部のダイビングのトランスミッターはどのタンク構成にも合わないか、複数の構成に合うため、どの構成もタンクを設定していません。ダイビングのタンクを開いて「構成を適用」を使ってください。';
 }

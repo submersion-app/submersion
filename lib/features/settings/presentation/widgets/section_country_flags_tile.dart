@@ -12,12 +12,13 @@ FlagSection? flagSectionFor(String sectionKey) => switch (sectionKey) {
   'dives' => FlagSection.dives,
   'buddies' => FlagSection.buddies,
   'trips' => FlagSection.trips,
+  'diveCenters' => FlagSection.diveCenters,
   _ => null,
 };
 
-/// The Country flags switch on a section's appearance page (issue #5001):
-/// one each for sites, dives, buddies and trips, covering that section's
-/// rows and its detail page.
+/// The Country flags switch on a section's appearance page (issues #5001
+/// and #5333): one each for sites, dives, buddies, trips and dive centers,
+/// covering that section's rows and its detail page.
 class SectionCountryFlagsTile extends ConsumerWidget {
   const SectionCountryFlagsTile({super.key, required this.section});
 
@@ -43,6 +44,10 @@ class SectionCountryFlagsTile extends ConsumerWidget {
       FlagSection.trips => (
         l10n.settings_appearance_countryFlags_subtitle_trips,
         notifier.setShowTripCountryFlags,
+      ),
+      FlagSection.diveCenters => (
+        l10n.settings_appearance_countryFlags_subtitle_diveCenters,
+        notifier.setShowDiveCenterCountryFlags,
       ),
     };
     return SwitchListTile(

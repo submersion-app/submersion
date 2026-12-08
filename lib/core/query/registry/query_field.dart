@@ -143,9 +143,15 @@ class QueryField {
 
   /// Decimal places the app shows this field with, where its dimension's
   /// own precision does not apply: visibility is a depth shown in whole
-  /// metres or feet. A typed number compares as shown at this precision
-  /// (issue #4398). Null takes the dimension's.
+  /// metres or feet from 2 up. A typed number compares as shown at this
+  /// precision (issue #4398). Null takes the dimension's.
   final int? displayDecimals;
+
+  /// Below this number, in the unit shown, the app shows one decimal more
+  /// than [displayDecimals]: visibility keeps a tenth under 2 (issue #5214),
+  /// so a typed `0.5` or `1` compares at a tenth. Null for every field
+  /// shown at one precision throughout.
+  final double? finerBelow;
 
   /// For [FieldType.date]: the frame the column stores.
   final DateFrame dateFrame;
@@ -175,6 +181,7 @@ class QueryField {
     this.rangeSql,
     this.sanity,
     this.displayDecimals,
+    this.finerBelow,
     this.dateFrame = DateFrame.wallClockUtc,
     this.tables = const [],
     this.translated,

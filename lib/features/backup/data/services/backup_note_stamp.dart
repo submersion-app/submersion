@@ -4,6 +4,7 @@ import 'package:characters/characters.dart';
 import 'package:sqlite3/common.dart' as sqlite3;
 
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/backup/data/services/backup_crypto.dart';
 
@@ -20,7 +21,7 @@ const String backupInfoTable = 'backup_info';
 
 const String _noteKey = 'note';
 
-const _log = LoggerService('BackupNoteStamp');
+const _log = LoggerService('BackupNoteStamp', category: LogCategory.backup);
 
 /// Trims [note], turns a blank one into null and caps it at
 /// [maxBackupNoteLength] grapheme clusters, so an emoji is never split.

@@ -10,6 +10,7 @@ import 'package:submersion/core/services/export/uddf/uddf_buddy_roles.dart';
 import 'package:submersion/core/services/export/uddf/uddf_cns_unit.dart';
 import 'package:submersion/core/services/export/uddf/uddf_avelo_samples.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
+import 'package:submersion/core/services/export/uddf/uddf_swell_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
@@ -30,6 +31,7 @@ import 'package:submersion/core/utils/dive_rating_scale.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/media/domain/services/dive_media_clock.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
 
@@ -94,6 +96,18 @@ class UddfFullImportService {
 
   static bool _isNonSiteRef(String ref) =>
       nonSiteRefPrefixes.any(ref.startsWith);
+
+  /// Whether the file's `<generator>` names an app other than Submersion.
+  static bool _writtenByAnotherApp(XmlElement uddfElement) {
+    final name = uddfElement
+        .getElement('generator')
+        ?.getElement('name')
+        ?.innerText
+        .trim();
+    return name != null &&
+        name.isNotEmpty &&
+        !UddfImportParsers.writtenBySubmersion(uddfElement);
+  }
 
   static final _logger = LoggerService.forClass(UddfFullImportService);
 
@@ -174,8 +188,16 @@ class UddfFullImportService {
     // the review step shows where it is rather than "Unnamed" and the
     // position survives the import (#2232). A site with neither is dropped,
     // which is all it was ever worth. Unnamed sites at one spot fold into a
-    // single site first: Oceanic+ mints one per dive (#2938).
-    final folded = foldImportSites(rawSites, foldSameName: false);
+    // single site first: Oceanic+ mints one per dive (#2938). Named sites
+    // fold only when another app wrote the file and repeats a site on one
+    // spot, as DiveMate does for every dive (#5437); Submersion's own files,
+    // and files naming no generator, can hold two sites under one name.
+    final folded = foldImportSites(
+      rawSites,
+      foldSameName: _writtenByAnotherApp(uddfElement),
+      sameNameFoldMeters: sameSpotMeters,
+      foldSameNameWithoutPosition: false,
+    );
     final sites = folded.sites;
     final siteMap = <String, Map<String, dynamic>>{
       for (final site in sites)
@@ -355,6 +377,7 @@ class UddfFullImportService {
     final tags = <Map<String, dynamic>>[];
     final customDiveTypes = <Map<String, dynamic>>[];
     final customSiteTypes = <Map<String, dynamic>>[];
+    final siteTypeDiveTypes = <Map<String, dynamic>>[];
     final customDiveRoles = <Map<String, dynamic>>[];
     final diveComputers = <Map<String, dynamic>>[];
     final equipmentSets = <Map<String, dynamic>>[];
@@ -516,6 +539,22 @@ class UddfFullImportService {
           }
         }
 
+        // The site type to dive type mapping (issue #2026).
+        for (final link
+            in submersionElement
+                .findElements('sitetypedivetypes')
+                .expand((section) => section.findElements('link'))) {
+          final siteTypeId = link.getAttribute('sitetype')?.trim();
+          final diveTypeId = link.getAttribute('divetype')?.trim();
+          if (siteTypeId == null || siteTypeId.isEmpty) continue;
+          if (diveTypeId == null || diveTypeId.isEmpty) continue;
+          siteTypeDiveTypes.add({
+            'siteTypeId': siteTypeId,
+            'diveTypeId': diveTypeId,
+            'linked': link.getAttribute('linked') != 'false',
+          });
+        }
+
         // Parse custom dive roles (#551)
         final diveRolesSection = submersionElement
             .findElements('diveroles')
@@ -653,6 +692,18 @@ class UddfFullImportService {
           }
         }
 
+        // Each dive's swell band pick (issue #5197), matched the same way.
+        final swellRangeSection = submersionElement
+            .findElements(UddfSwellRange.sectionName)
+            .firstOrNull;
+        if (swellRangeSection != null) {
+          final byDive = UddfSwellRange.parse(swellRangeSection);
+          for (final dive in dives) {
+            final range = byDive[dive['sourceUuid']];
+            if (range != null) UddfSwellRange.apply(dive, range);
+          }
+        }
+
         // Parse courses
         final coursesSection = submersionElement
             .findElements('courses')
@@ -767,6 +818,7 @@ class UddfFullImportService {
       tags: tags,
       customDiveTypes: customDiveTypes,
       customSiteTypes: customSiteTypes,
+      siteTypeDiveTypes: siteTypeDiveTypes,
       customDiveRoles: customDiveRoles,
       diveComputers: diveComputers,
       equipmentSets: equipmentSets,
@@ -2451,6 +2503,15 @@ class UddfFullImportService {
         tankInfo['transmitterSerial'] = transmitterSerial;
       }
 
+      // The values the diver set by hand (app-specific, issue #5057)
+      final handSetFields = UddfImportParsers.getElementText(
+        tankDataElement,
+        'handsetfields',
+      );
+      if (handSetFields != null && handSetFields.isNotEmpty) {
+        tankInfo['handSetFields'] = handSetFields;
+      }
+
       // Validate tank data before adding
       final startPressure = (tankInfo['startPressure'] as num?)?.toDouble();
       final endPressure = (tankInfo['endPressure'] as num?)?.toDouble();
@@ -2558,6 +2619,15 @@ class UddfFullImportService {
       final ignoreStartMarker =
           submersionStartMarker &&
           UddfImportParsers.documentDeclaresTanks(diveElement);
+
+      // Every slot ref is tied by pressure before any falls back to order: a
+      // transmitter's first sample can be its "no reading" value (#5500).
+      refRouter.routeAll(
+        uddfFirstPlausibleReadings(
+          samplesElement.findElements('waypoint'),
+          skip: tankRefToIndex.containsKey,
+        ),
+      );
 
       for (final (index, waypoint)
           in samplesElement.findElements('waypoint').indexed) {
@@ -3194,6 +3264,8 @@ class UddfFullImportService {
     'compass': (label: 'Compass', type: enums.EquipmentType.compass),
     'knife': (label: 'Knife', type: enums.EquipmentType.knife),
     'tankrelatedequipment': (label: 'Tank', type: enums.EquipmentType.tank),
+    // A cylinder the diver owns, as DiveMate lists them (#5438).
+    'tank': (label: 'Tank', type: enums.EquipmentType.tank),
   };
 
   /// Scans the standard UDDF location (`<diver><owner><equipment>`) for
@@ -3320,6 +3392,14 @@ class UddfFullImportService {
       final currency = UddfImportParsers.getElementText(purchase, 'currency');
       if (currency != null && currency.isNotEmpty) {
         item['purchaseCurrency'] = currency;
+      }
+      // Equipment has no shop column; the importer files the seller under
+      // the `retailer` attribute, as the Diving Log mapper does.
+      final shop = UddfImportParsers.getElementText(purchase, 'shop');
+      if (shop != null && shop.isNotEmpty) {
+        item['attributes'] = [
+          {'key': EquipmentAttrKeys.retailer, 'valueText': shop},
+        ];
       }
     } else {
       final purchaseDateText = UddfImportParsers.getElementText(

@@ -15,7 +15,8 @@ enum WebUnavailableFeature {
   nearby(WebUnavailableReason.hardware),
   offlineMaps(WebUnavailableReason.files),
   agentAccess(WebUnavailableReason.background),
-  marineLifeId(WebUnavailableReason.files);
+  marineLifeId(WebUnavailableReason.files),
+  offlineCopies(WebUnavailableReason.files);
 
   const WebUnavailableFeature(this.reason);
 
@@ -38,6 +39,8 @@ const webUnavailableRoutePrefixes = <String, WebUnavailableFeature>{
   '/settings/reparse-dives': WebUnavailableFeature.diveComputers,
   // On-device models kept as files, run by a native engine (issue #4668).
   '/settings/marine-life-identification': WebUnavailableFeature.marineLifeId,
+  // Copies of the store's media kept as files on the device (issue #5443).
+  '/settings/photos-media/offline': WebUnavailableFeature.offlineCopies,
 };
 
 /// Sections a browser cannot serve on a page it can, by the page's route and

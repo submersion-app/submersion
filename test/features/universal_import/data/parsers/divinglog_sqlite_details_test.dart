@@ -132,12 +132,15 @@ void main() {
     expect(dive['notes'], 'Original note\n\nEntry type: Pool');
   });
 
-  test('does not add notes or tags for an unset supply type', () async {
+  // Dive Log's System selector shows code 5 as Surface (#5279), which has no
+  // field. The dive has no cylinder data, so the note names no cylinder.
+  test('keeps a surface supply in the notes without adding tags', () async {
     final payload = await _parse([
       "UPDATE Logbook SET SupplyType='5', Comments='Original note'",
     ]);
     final dive = payload.entitiesOf(ImportEntityType.dives).single;
-    expect(dive['notes'], 'Original note');
+    expect(dive['notes'], 'Original note\n\nSystem: Surface');
+    expect(dive['diveMode'], isNull);
     expect(dive['tagRefs'], isNull);
     expect(payload.entitiesOf(ImportEntityType.tags), isEmpty);
   });
@@ -219,7 +222,7 @@ void main() {
     expect(dive['tagRefs'], isNull);
     expect(dive['notes'], contains('Water type (Dive Log): 99'));
     expect(dive['notes'], contains('Entry type (Dive Log): 99'));
-    expect(dive['notes'], contains('Supply type (Dive Log): 99'));
+    expect(dive['notes'], contains('System (Dive Log): 99'));
     expect(dive['notes'], contains('Visibility: variable'));
     expect(dive['notes'], contains('Current: changing'));
   });

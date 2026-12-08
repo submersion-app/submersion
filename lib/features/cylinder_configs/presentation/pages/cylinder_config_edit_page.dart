@@ -337,6 +337,10 @@ class _CylinderConfigEditPageState extends ConsumerState<CylinderConfigEditPage>
                             number: i + 1,
                             units: units,
                             reserveDragHandle: dragHandleShown,
+                            takenTransmitters: {
+                              for (final (j, other) in _items.indexed)
+                                if (j != i) ?other.transmitterEquipmentId,
+                            },
                             onChanged: (updated) => _change(() {
                               final next = [..._items];
                               next[i] = updated;

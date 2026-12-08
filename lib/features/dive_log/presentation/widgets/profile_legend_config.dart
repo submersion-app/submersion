@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/computer_metric_visibility.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/right_axis_metric_menu.dart';
 
 /// A metric an overlaid source can draw its own trace of, alongside the
@@ -51,6 +52,9 @@ class LegendOverlaySource {
   /// See [ProfileLegendConfig.hasComputerStopInfo].
   final bool? hasComputerStopInfo;
 
+  /// See [ProfileLegendConfig.recordedComputerMetrics].
+  final Set<ComputerMetric>? recordedComputerMetrics;
+
   const LegendOverlaySource({
     required this.name,
     required this.metrics,
@@ -58,6 +62,7 @@ class LegendOverlaySource {
     this.color = Colors.transparent,
     this.labelCeilingAsCalculated = false,
     this.hasComputerStopInfo,
+    this.recordedComputerMetrics,
   });
 }
 
@@ -97,6 +102,19 @@ class ProfileLegendConfig {
 
   /// The active source's stops are left out of the chart (#5288).
   final bool hidesActiveDecoStops;
+
+  /// The lines the active source's computer recorded; null when unknown.
+  final Set<ComputerMetric>? recordedComputerMetrics;
+
+  /// The active source's lines left out of the chart (#5299).
+  final Set<ComputerMetric> hiddenActiveComputerMetrics;
+
+  /// Whether [metric] can be switched to the computer (#5299).
+  bool canUseComputer(ComputerMetric metric) => canUseComputerMetric(
+    metric,
+    recorded: recordedComputerMetrics,
+    others: [for (final o in overlays) o.recordedComputerMetrics],
+  );
   final bool hasAscentRates;
   final bool hasEvents;
 
@@ -208,6 +226,8 @@ class ProfileLegendConfig {
     this.hasComputerStopInfo,
     this.hasDecoStopCurve = false,
     this.hidesActiveDecoStops = false,
+    this.recordedComputerMetrics,
+    this.hiddenActiveComputerMetrics = const {},
     this.hasAscentRates = false,
     this.hasEvents = false,
     this.hasComputedEvents = false,

@@ -36,10 +36,13 @@
 		DEAD1234BEEF56780022AABC /* PhotoMetadataHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEAD1234BEEF56780022AABB /* PhotoMetadataHandler.swift */; };
 		BB05C0DEBB05C0DE00000012 /* BackupBookmarkHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB05C0DEBB05C0DE00000011 /* BackupBookmarkHandler.swift */; };
 		5E5C0DE05E5C0DE000000012 /* SystemProxyHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5C0DE05E5C0DE000000011 /* SystemProxyHandler.swift */; };
+		D5A6E570D5A6E57000000012 /* DeviceStorageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A6E570D5A6E57000000011 /* DeviceStorageHandler.swift */; };
 		2707EC0E30990F92C001370D /* MultipeerHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC87276CBF32E1064229A5E /* MultipeerHandler.swift */; };
 		3531C0DE3531C0DE00000012 /* RendererDartProject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3531C0DE3531C0DE00000011 /* RendererDartProject.swift */; };
 		FA11CA7E0000000000000002 /* QuitWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11CA7E0000000000000001 /* QuitWatchdog.swift */; };
 		FA11CA7E0000000000000004 /* QuitWatchdogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11CA7E0000000000000003 /* QuitWatchdogTests.swift */; };
+		53460A7E0000000000000002 /* UserUpdateCheckGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53460A7E0000000000000001 /* UserUpdateCheckGateTests.swift */; };
+		53460A7E0000000000000004 /* AutoUpdaterQuietAbortTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53460A7E0000000000000003 /* AutoUpdaterQuietAbortTests.swift */; };
 		C0DEC52110000000000000A2 /* VideoPoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC52110000000000000A1 /* VideoPoster.swift */; };
 		C0DEC52110000000000000B2 /* SupplementalVideoDecoders.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC52110000000000000B1 /* SupplementalVideoDecoders.swift */; };
 		C0DEC52110000000000000C2 /* VideoPosterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC52110000000000000C1 /* VideoPosterTests.swift */; };
@@ -111,10 +114,13 @@
 		DEAD1234BEEF56780022AABB /* PhotoMetadataHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoMetadataHandler.swift; sourceTree = "<group>"; };
 		BB05C0DEBB05C0DE00000011 /* BackupBookmarkHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupBookmarkHandler.swift; sourceTree = "<group>"; };
 		5E5C0DE05E5C0DE000000011 /* SystemProxyHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemProxyHandler.swift; sourceTree = "<group>"; };
+		D5A6E570D5A6E57000000011 /* DeviceStorageHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceStorageHandler.swift; sourceTree = "<group>"; };
 		7EC87276CBF32E1064229A5E /* MultipeerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipeerHandler.swift; sourceTree = "<group>"; };
 		3531C0DE3531C0DE00000011 /* RendererDartProject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RendererDartProject.swift; sourceTree = "<group>"; };
 		FA11CA7E0000000000000001 /* QuitWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitWatchdog.swift; sourceTree = "<group>"; };
 		FA11CA7E0000000000000003 /* QuitWatchdogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitWatchdogTests.swift; sourceTree = "<group>"; };
+		53460A7E0000000000000001 /* UserUpdateCheckGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserUpdateCheckGateTests.swift; sourceTree = "<group>"; };
+		53460A7E0000000000000003 /* AutoUpdaterQuietAbortTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoUpdaterQuietAbortTests.swift; sourceTree = "<group>"; };
 		C0DEC52110000000000000A1 /* VideoPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPoster.swift; sourceTree = "<group>"; };
 		C0DEC52110000000000000B1 /* SupplementalVideoDecoders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupplementalVideoDecoders.swift; sourceTree = "<group>"; };
 		C0DEC52110000000000000C1 /* VideoPosterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPosterTests.swift; sourceTree = "<group>"; };
@@ -160,6 +166,8 @@
 			children = (
 				331C80D7294CF71000263BE5 /* RunnerTests.swift */,
 				FA11CA7E0000000000000003 /* QuitWatchdogTests.swift */,
+				53460A7E0000000000000001 /* UserUpdateCheckGateTests.swift */,
+				53460A7E0000000000000003 /* AutoUpdaterQuietAbortTests.swift */,
 				C0DEC52110000000000000C1 /* VideoPosterTests.swift */,
 				C0DEC52110000000000000D1 /* SupplementalVideoDecodersTests.swift */,
 			);
@@ -232,6 +240,7 @@
 				DEAD1234BEEF56780022AABB /* PhotoMetadataHandler.swift */,
 				BB05C0DEBB05C0DE00000011 /* BackupBookmarkHandler.swift */,
 				5E5C0DE05E5C0DE000000011 /* SystemProxyHandler.swift */,
+				D5A6E570D5A6E57000000011 /* DeviceStorageHandler.swift */,
 				7EC87276CBF32E1064229A5E /* MultipeerHandler.swift */,
 				3531C0DE3531C0DE00000011 /* RendererDartProject.swift */,
 				FA11CA7E0000000000000001 /* QuitWatchdog.swift */,
@@ -516,6 +525,8 @@
 			files = (
 				331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */,
 				FA11CA7E0000000000000004 /* QuitWatchdogTests.swift in Sources */,
+				53460A7E0000000000000002 /* UserUpdateCheckGateTests.swift in Sources */,
+				53460A7E0000000000000004 /* AutoUpdaterQuietAbortTests.swift in Sources */,
 				C0DEC52110000000000000C2 /* VideoPosterTests.swift in Sources */,
 				C0DEC52110000000000000D2 /* SupplementalVideoDecodersTests.swift in Sources */,
 			);
@@ -534,6 +545,7 @@
 				E9F0A1B42F0D4567001F5061 /* LocalMediaHandler.swift in Sources */,
 				BB05C0DEBB05C0DE00000012 /* BackupBookmarkHandler.swift in Sources */,
 				5E5C0DE05E5C0DE000000012 /* SystemProxyHandler.swift in Sources */,
+				D5A6E570D5A6E57000000012 /* DeviceStorageHandler.swift in Sources */,
 				2707EC0E30990F92C001370D /* MultipeerHandler.swift in Sources */,
 				3531C0DE3531C0DE00000012 /* RendererDartProject.swift in Sources */,
 				FA11CA7E0000000000000002 /* QuitWatchdog.swift in Sources */,

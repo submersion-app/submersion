@@ -184,7 +184,9 @@ Future<int?> resumeSpeciesBatch({
       fresh: kept.fresh,
       discardDownloads: kept.discardDownloads,
     );
-    return started ? kept.dives.length : null;
+    // Dives, not steps: a dive kept with its photos and videos as two
+    // steps is one dive carried on (issue #5406).
+    return started ? {for (final d in kept.dives) d.diveId}.length : null;
   } on Object catch (e) {
     _log.debug('Could not check the kept batch', error: e);
     return null;

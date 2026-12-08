@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
 import 'package:submersion/features/media_store/presentation/providers/photos_copies_provider.dart';
+import 'package:submersion/features/media_store/presentation/widgets/offline_copies_row.dart';
 import 'package:submersion/features/media_store/presentation/widgets/photos_advanced_section.dart';
 import 'package:submersion/features/media_store/presentation/widgets/photos_moved_copies_notice.dart';
 import 'package:submersion/features/media_store/presentation/widgets/photos_status_line.dart';
@@ -38,6 +40,10 @@ class PhotosVideosPage extends ConsumerWidget {
           const PhotosMovedCopiesNotice(),
           const PhotosUsingRow(),
           const PhotosStatusLine(),
+          // Copies kept on this device for offline use (issue #5443): every
+          // platform that keeps media, attached or not.
+          if (ref.watch(deviceCapabilitiesProvider).mediaAttach)
+            const OfflineCopiesRow(key: ValueKey('photos-offline-row')),
           // Keyed, like the Advanced section below: the list matches its
           // children by key, so attaching or detaching (which adds or drops
           // this row) cannot hand a later sibling's State to another.

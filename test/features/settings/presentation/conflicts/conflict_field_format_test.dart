@@ -165,6 +165,21 @@ void main() {
     );
   });
 
+  // Issue #5214: two sides at 0.5 m and 1 m must not both read "1m".
+  test('a visibility keeps its decimal below 2', () {
+    expect(fmt(metric, FieldKind.visibility, 0.5), '0.5m');
+    expect(fmt(metric, FieldKind.visibility, 1.0), '1m');
+    expect(fmt(metric, FieldKind.visibility, 12.0), '12m');
+  });
+
+  // Issue #5197: a band edge reads as the chips show it, so a Medium pick's
+  // 1.25 m does not read 1.3 m.
+  test('a swell band edge keeps its exact metres', () {
+    expect(fmt(metric, FieldKind.swellEdge, 1.25), '1.25m');
+    expect(fmt(metric, FieldKind.swellEdge, 0.5), '0.5m');
+    expect(fmt(imperial, FieldKind.swellEdge, 1.25), '4.1ft');
+  });
+
   test('a barometric pressure renders the way the dive screen shows it', () {
     expect(
       fmt(metric, FieldKind.surfacePressure, 1.013),

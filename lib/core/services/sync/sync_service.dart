@@ -11,6 +11,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
+import 'package:submersion/core/database/source_duration_repair.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/last_service_date_repair.dart';
 import 'package:submersion/core/database/weather_fetched_at_repair.dart';
@@ -918,8 +919,9 @@ class SyncService {
         0.8,
         _l10n.settings_cloudSync_progress_publishing,
       );
-      // Media kept with no place stays out of the export while a device in
-      // the library would delete it (issue #5122). Rows held back before go
+      // Media kept with no place, and a dive center's own photos, stay out
+      // of the export while a device in the library would delete them
+      // (issues #5122, #1744). Rows held back before go
       // out once it is safe: stamped again before the export reads them.
       // Peers on another library epoch are inert (the reader skips them),
       // so they never hold anything back.
@@ -1604,6 +1606,9 @@ class SyncService {
   /// back a method the diver cleared on another device. A peer on a catalog
   /// below the one bundled here sends a custom species the upgrade folded
   /// into a built-in row, and sightings of it (issue #5274); those fold too.
+  /// One below v419 publishes a source whose duration holds the bottom time
+  /// an importer stored before #2448 (issue #5325); that repair reads the
+  /// touched dives, ahead of the lone-download one, which reads it.
   Future<void> _repairLegacyPeerRows({Iterable<String>? touchedDiveIds}) async {
     try {
       final db = DatabaseService.instance.database;
@@ -1620,6 +1625,11 @@ class SyncService {
         db.notifyUpdates({TableUpdate.onTable(db.dives)});
       }
       if (await stampCombinedDiveSourceSlots(db, diveIds: touchedDiveIds) > 0) {
+        db.notifyUpdates({TableUpdate.onTable(db.diveDataSources)});
+      }
+      // Before the lone-download repair, which reads the duration.
+      if (await repairSourceBottomTimeDurations(db, diveIds: touchedDiveIds) >
+          0) {
         db.notifyUpdates({TableUpdate.onTable(db.diveDataSources)});
       }
       if (await repairLoneDownloadSources(db, diveIds: touchedDiveIds) > 0) {
@@ -1938,6 +1948,13 @@ class SyncService {
           ),
           (type: 'diveTypes', records: data.diveTypes, hasUpdatedAt: true),
           (type: 'siteTypes', records: data.siteTypes, hasUpdatedAt: true),
+          // After its diver (v422, issue #2026). The type ids carry no
+          // foreign key: built-ins are seeded, not synced.
+          (
+            type: 'siteTypeDiveTypes',
+            records: data.siteTypeDiveTypes,
+            hasUpdatedAt: true,
+          ),
           (type: 'diveRoles', records: data.diveRoles, hasUpdatedAt: true),
           (
             type: 'customCertificationAgencies',
@@ -2052,6 +2069,12 @@ class SyncService {
             records: data.diveCenterGearNotes,
             hasUpdatedAt: false,
           ),
+          // Child of diveCenters (v414, issue #5286), applied after it.
+          (
+            type: 'diveCenterPrices',
+            records: data.diveCenterPrices,
+            hasUpdatedAt: false,
+          ),
           // Quality findings FK dives + diveComputers (both applied above);
           // deferred FKs cover ordering, but keep the logical sequence.
           (
@@ -2077,6 +2100,9 @@ class SyncService {
             records: data.tripSiteWishes,
             hasUpdatedAt: true,
           ),
+          // After its parents: the trip, the diver and the centre (v414,
+          // issue #5286).
+          (type: 'tripCosts', records: data.tripCosts, hasUpdatedAt: true),
           (type: 'diveTanks', records: data.diveTanks, hasUpdatedAt: false),
           (type: 'diveWeights', records: data.diveWeights, hasUpdatedAt: false),
           (
@@ -2282,6 +2308,12 @@ class SyncService {
           (
             type: 'documentTags',
             records: data.documentTags,
+            hasUpdatedAt: false,
+          ),
+          // After both parents (dive centres and tags), issue #5286.
+          (
+            type: 'diveCenterTags',
+            records: data.diveCenterTags,
             hasUpdatedAt: false,
           ),
           (
@@ -3117,10 +3149,19 @@ class SyncService {
           }
           // Held here, or kept with no place and not held yet (it lost its
           // place since the last publish): an older device's sweep or
-          // cascade could send this delete.
+          // cascade could send this delete. Each kind of held row needs a
+          // build that keeps it: a photo on a trip itself the trip rung
+          // (issue #1746), the strictest, so a writer on it skips the row
+          // read; a row with a dive center link a build that knows the link
+          // (issue #1744), whatever else the row is linked to; any other held
+          // row one that keeps media with no place.
           if ((entityType == 'media' ||
                   heldMediaChildEntities.contains(entityType)) &&
-              !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+              !isDeliberateHeldMediaDelete(
+                deletion.hlc,
+                _writerSchemas,
+                minimumSchema: heldTripMediaSchemaVersion,
+              )) {
             final mediaId = entityType == 'media'
                 ? recordId
                 : (await _serializer.fetchRecord(
@@ -3129,9 +3170,26 @@ class SyncService {
                       ))?['mediaId']
                       as String?;
             if (mediaId != null) {
-              if (heldMedia.contains(mediaId)) continue;
               final media = await _serializer.fetchRecord('media', mediaId);
-              if (media != null && isUnplacedKeptMediaRow(media)) continue;
+              final tripRow = media?['tripId'] != null;
+              final centerLinked = media?['diveCenterId'] != null;
+              // A build below the trip rung reads a trip photo with a site
+              // as the site's alone, and its site cascade deletes it with its
+              // tags and enrichment: the row and its children stay, whatever
+              // else it is linked to.
+              if (tripRow) continue;
+              if (centerLinked &&
+                  !isDeliberateHeldMediaDelete(
+                    deletion.hlc,
+                    _writerSchemas,
+                    minimumSchema: centerMediaSchemaVersion,
+                  )) {
+                continue;
+              }
+              if (!isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+                if (heldMedia.contains(mediaId)) continue;
+                if (media != null && isHeldCandidateMediaRow(media)) continue;
+              }
             }
           }
           if (pendingByEntity[entityType]?.contains(recordId) == true) {
@@ -3304,11 +3362,14 @@ class SyncService {
     'buddies': true,
     'diveCenters': true,
     'diveCenterGearNotes': false,
+    'diveCenterPrices': false,
     'trips': true,
     'liveaboardDetails': true,
     'itineraryDays': true,
     'tripDayWeather': true,
     'tripSiteWishes': true,
+    'siteTypeDiveTypes': true,
+    'tripCosts': true,
     'tripCylinders': true,
     'tripCylinderEvents': true,
     'checklistTemplates': true,
@@ -3408,6 +3469,7 @@ class SyncService {
     'mediaTags': false,
     'mediaEquipment': false,
     'documentTags': false,
+    'diveCenterTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
     'tripHides': false,
@@ -3675,6 +3737,13 @@ class SyncService {
       (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
       (field: 'diveId', parent: 'dives', nullable: true),
     ],
+    'diveCenterPrices': [
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
+    ],
+    'diveCenterTags': [
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: false),
+      (field: 'tagId', parent: 'tags', nullable: false),
+    ],
     'qualityFindings': [
       (field: 'diveId', parent: 'dives', nullable: false),
       (field: 'relatedDiveId', parent: 'dives', nullable: true),
@@ -3825,7 +3894,11 @@ class SyncService {
       (field: 'diveId', parent: 'dives', nullable: true),
       (field: 'siteId', parent: 'diveSites', nullable: true),
       (field: 'equipmentId', parent: 'equipment', nullable: true),
+      // A dive center's own photo (issue #1744).
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
       (field: 'signerId', parent: 'buddies', nullable: true),
+      // v421: the trip a photo belongs to with no dive (issue #1746).
+      (field: 'tripId', parent: 'trips', nullable: true),
     ],
     // All three nullable (onDelete: KeyAction.setNull): the recording
     // outlives a deleted dive, site or equipment item and just loses the
@@ -3948,6 +4021,14 @@ class SyncService {
     'tripSiteWishes': [
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'siteId', parent: 'diveSites', nullable: false),
+    ],
+    'siteTypeDiveTypes': [
+      (field: 'diverId', parent: 'divers', nullable: false),
+    ],
+    'tripCosts': [
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'diverId', parent: 'divers', nullable: false),
+      (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
     ],
     'tripCylinders': [
       (field: 'tripId', parent: 'trips', nullable: false),
@@ -4104,6 +4185,8 @@ class SyncService {
     ],
     'cylinderConfigItems': [
       (field: 'configId', parent: 'cylinderConfigs', nullable: false),
+      // v412: the Transmitter gear item on the cylinder (issue #5323).
+      (field: 'transmitterEquipmentId', parent: 'equipment', nullable: true),
     ],
     'divePlanEquipment': [
       (field: 'planId', parent: 'divePlans', nullable: false),

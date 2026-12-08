@@ -19,7 +19,7 @@ import 'package:submersion/features/media/domain/color/video_color_track.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
-import 'package:submersion/features/media/data/services/local_media_platform.dart';
+import 'package:submersion/features/media/data/services/bookmark_refresh.dart';
 
 final _log = LoggerService.forClass(VideoTrackKey);
 
@@ -74,16 +74,48 @@ final videoBookmarksApplyProvider = Provider<bool>(
   (ref) => HostPlatform.isIOS || HostPlatform.isMacOS,
 );
 
-final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
+/// A video's file opened for as long as the holder needs it: [path] is the
+/// file to open, and [release] lets go of the access taken for it (a
+/// security-scoped bookmark's), when there is any. Release it once.
+class VideoFileLease {
+  const VideoFileLease(this.path, {Future<void> Function()? release})
+    : _release = release;
+
+  final String path;
+  final Future<void> Function()? _release;
+
+  Future<void> release() async => _release?.call();
+}
+
+/// Opens a video's file as [VideoFileAccess] does, but holds the access
+/// until the lease is released rather than for one read: a player keeps
+/// reading the file for as long as it plays (issue #5492). The file itself
+/// is not opened, so a lease is no proof that it reads. Null only when no
+/// bookmark resolves and there is no [path] to fall back on.
+typedef VideoFileLeaser =
+    Future<VideoFileLease?> Function({String? path, String? bookmarkRef});
+
+final videoFileLeaseProvider = Provider<VideoFileLeaser>((ref) {
   final storage = ref.watch(localBookmarkStorageProvider);
   final platform = ref.watch(localMediaPlatformProvider);
   final bookmarksApply = ref.watch(videoBookmarksApplyProvider);
-  return <T>({path, bookmarkRef, required read}) async {
+  return ({path, bookmarkRef}) async {
     if (bookmarksApply && bookmarkRef != null && bookmarkRef.isNotEmpty) {
-      ResolvedBookmark? lease;
       try {
         final blob = await storage.read(bookmarkRef);
-        if (blob != null) lease = await platform.resolveBookmark(blob);
+        if (blob != null) {
+          final resolved = await platform.resolveBookmark(blob);
+          // A stale bookmark comes back with a fresh one to keep (#5502).
+          await storeRefreshedBookmark(
+            storage,
+            bookmarkRef,
+            resolved.refreshedBookmark,
+          );
+          return VideoFileLease(
+            resolved.filePath,
+            release: () => platform.releaseBookmark(resolved.bookmarkRef),
+          );
+        }
       } on Object catch (e, stackTrace) {
         // An unreadable bookmark is not fatal: the plain path may still open.
         _log.warning(
@@ -92,15 +124,78 @@ final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
           stackTrace: stackTrace,
         );
       }
-      if (lease != null) {
-        try {
-          return await read(lease.filePath);
-        } finally {
-          await platform.releaseBookmark(lease.bookmarkRef);
-        }
-      }
     }
-    return path == null ? null : read(path);
+    return path == null ? null : VideoFileLease(path);
+  };
+});
+
+/// [leasing] if it answers within [timeout], else a [TimeoutException]:
+/// resolving a bookmark touches the volume it points at, and a share that
+/// dropped can leave it waiting for good (issue #5492). A lease that
+/// arrives after the timeout is let go at once, so no access is left held.
+Future<VideoFileLease?> leaseWithin(
+  Future<VideoFileLease?> leasing,
+  Duration timeout,
+) => leasing.timeout(
+  timeout,
+  onTimeout: () {
+    unawaited(_releaseLate(leasing));
+    throw TimeoutException('The video file did not open in time', timeout);
+  },
+);
+
+/// Lets go of a lease [leaseWithin] gave up on, once it arrives.
+Future<void> _releaseLate(Future<VideoFileLease?> leasing) async {
+  final VideoFileLease? arrived;
+  try {
+    arrived = await leasing;
+  } on Object catch (e, stackTrace) {
+    _log.warning(
+      'A video file lease failed after its timeout',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return;
+  }
+  try {
+    await arrived?.release();
+  } on Object catch (e, stackTrace) {
+    _log.warning(
+      'A late video file lease could not be released',
+      error: e,
+      stackTrace: stackTrace,
+    );
+  }
+}
+
+/// How long [videoFileAccessProvider] waits on a bookmark before it reads
+/// the plain path instead (issue #5492). The frame extraction gate runs one
+/// read at a time across the app and bounds only the read itself, so a
+/// resolve waiting on a share that dropped would hold every clip behind it.
+final videoFileLeaseTimeoutProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 30),
+);
+
+final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
+  final lease = ref.watch(videoFileLeaseProvider);
+  final timeout = ref.watch(videoFileLeaseTimeoutProvider);
+  return <T>({path, bookmarkRef, required read}) async {
+    VideoFileLease? held;
+    try {
+      held = await leaseWithin(
+        lease(path: path, bookmarkRef: bookmarkRef),
+        timeout,
+      );
+    } on TimeoutException {
+      _log.warning('A video file\'s bookmark did not resolve in time');
+      held = path == null ? null : VideoFileLease(path);
+    }
+    if (held == null) return null;
+    try {
+      return await read(held.path);
+    } finally {
+      await held.release();
+    }
   };
 });
 

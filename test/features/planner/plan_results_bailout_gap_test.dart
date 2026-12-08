@@ -266,6 +266,8 @@ void main() {
       noStartPressure: '',
       noVolume: '',
       base: '',
+      notes: '',
+      note: '',
       minutes: (value) => '$value min',
       maxPrefix: '',
       noEligibleBailoutGas: (depth, mod) => 'No gas: $depth, MOD $mod',

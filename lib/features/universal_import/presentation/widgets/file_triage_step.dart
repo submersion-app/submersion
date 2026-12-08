@@ -61,7 +61,7 @@ class FileTriageStep extends ConsumerWidget {
       for (final f in state.files)
         if (f.status == ImportFileStatus.excludedCsv &&
             f.detection.format == ImportFormat.suuntoJson &&
-            f.path != null)
+            (f.bytes != null || f.path != null))
           f,
     ];
     final emptyMessage = hasExcludedCsv
@@ -128,7 +128,10 @@ Future<void> _openSuuntoImporter(
   try {
     final picked = [
       for (final f in files)
-        SuuntoJsonFile(name: f.name, bytes: await File(f.path!).readAsBytes()),
+        SuuntoJsonFile(
+          name: f.name,
+          bytes: f.bytes ?? await File(f.path!).readAsBytes(),
+        ),
     ];
     if (!context.mounted) return;
     await openSuuntoFileImport(context, picked);

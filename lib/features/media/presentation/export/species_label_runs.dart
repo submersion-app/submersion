@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
@@ -24,18 +25,29 @@ class LabelKey {
 /// One animal's name through a stretch of the clip where its pill stays on
 /// one side of it: drawn from [startMs] up to [endMs], moving between
 /// [keys]. [label] says which name it is.
+///
+/// [stretchStartMs] and [stretchEndMs] are where the name fades in and out
+/// (issue #5375): the animal's time in view, its detections taken
+/// together, as in the viewer. Where a run starts or ends with the animal
+/// still in view (a pill changing sides, a hand-over between two
+/// detections), the edge lies a fade or more past the run, so nothing
+/// fades there.
 class LabelRun {
   const LabelRun({
     required this.label,
     required this.keys,
     required this.startMs,
     required this.endMs,
+    required this.stretchStartMs,
+    required this.stretchEndMs,
   });
 
   final TrackLabel label;
   final List<LabelKey> keys;
   final int startMs;
   final int endMs;
+  final int stretchStartMs;
+  final int stretchEndMs;
 }
 
 /// The names an exported video carries (issue #5143), keyed every [stepMs]
@@ -61,18 +73,38 @@ List<LabelRun> speciesLabelRuns({
   int stepMs = 100,
 }) {
   final runs = <LabelRun>[];
-  final open = <String, ({TrackLabel label, List<LabelKey> keys})>{};
+  final open =
+      <String, ({TrackLabel label, List<LabelKey> keys, TrackLabel last})>{};
 
   void close(String id) {
     final run = open.remove(id);
     if (run == null) return;
+    final first = run.keys.first.ms;
     final last = run.keys.last.ms;
+    // The animal's time in view as the labels saw it (issue #5375). An edge
+    // nearer than a fade is where it came into view or left it; one
+    // further off was a pill changing sides or a hand-over between two
+    // detections of the animal, where nothing fades.
+    final fadeFrom = run.label.fadeFromMs!;
+    final fadeTo = run.last.fadeToMs!;
+    // A run that starts the animal's time in view starts with it, its
+    // first key held, so the name fades in from nothing rather than
+    // appearing on the step's beat part way through its fade. The step
+    // before the first key is outside it, or on its first moment, where a
+    // label is not yet drawn.
+    final startsInView = fadeFrom >= first - stepMs;
+    final leavesView = fadeTo - last < labelFadeMs;
+    final endMs = clipMs > 0 ? (last + stepMs).clamp(0, clipMs) : last + stepMs;
     runs.add(
       LabelRun(
         label: run.label,
         keys: run.keys,
-        startMs: run.keys.first.ms,
-        endMs: clipMs > 0 ? (last + stepMs).clamp(0, clipMs) : last + stepMs,
+        startMs: startsInView ? math.max(0, fadeFrom) : first,
+        endMs: endMs,
+        stretchStartMs: fadeFrom,
+        stretchEndMs: leavesView
+            ? fadeTo
+            : math.max(fadeTo, endMs + labelFadeMs),
       ),
     );
   }
@@ -94,10 +126,11 @@ List<LabelRun> speciesLabelRuns({
           current.label.kind == label.kind &&
           current.keys.last.ms == ms - stepMs) {
         current.keys.add(key);
+        open[id] = (label: current.label, keys: current.keys, last: label);
         continue;
       }
       close(id);
-      open[id] = (label: label, keys: [key]);
+      open[id] = (label: label, keys: [key], last: label);
     }
     for (final id in open.keys.where((id) => !seen.contains(id)).toList()) {
       close(id);
@@ -129,10 +162,11 @@ List<(TrackLabel, LabelKey)> labelKeysAt({
       playing: true,
       mode: LabelMode.names,
       unconfirmedSpeciesIds: unconfirmedSpeciesIds,
+      // Chosen before one label an animal is, so a suggestion the export
+      // never draws lends a name no strength (issue #5375).
+      kinds: const {TrackLabelKind.accepted, TrackLabelKind.confident},
     ))
-      if (label.kind == TrackLabelKind.accepted ||
-          label.kind == TrackLabelKind.confident)
-        (label, _keyAt(label, ms, logical, picture, scale)),
+      (label, _keyAt(label, ms, logical, picture, scale)),
   ];
 }
 
@@ -193,4 +227,7 @@ LabelRun _photoRun(
   keys: [_keyAt(label, 0, logical, picture, scale)],
   startMs: 0,
   endMs: 1,
+  // A photo is still: a stretch reaching a fade past each end never fades.
+  stretchStartMs: -labelFadeMs,
+  stretchEndMs: 1 + labelFadeMs,
 );

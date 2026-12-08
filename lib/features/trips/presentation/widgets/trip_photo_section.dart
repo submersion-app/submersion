@@ -4,19 +4,32 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/media/domain/entities/media_item.dart';
-import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
+import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
+import 'package:submersion/features/media/presentation/widgets/justified_media_block.dart';
+import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
+import 'package:submersion/features/media/presentation/widgets/media_more_overlay.dart';
 import 'package:submersion/features/trips/domain/entities/trip_media_preview.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 
-/// Maximum number of thumbnail photos to display in the preview row.
-const int _maxVisibleThumbnails = 5;
+/// The height the Photos card's strip aims for, as the site page's dive
+/// photos strip does (issue #5331).
+const double kTripPhotoStripRowHeight = 100;
+
+/// The space between the strip's tiles.
+const double kTripPhotoStripGap = Spacing.s4;
 
 /// Section widget displaying photos for a trip with preview row.
 class TripPhotoSection extends ConsumerWidget {
   final String tripId;
   final VoidCallback? onScanPressed;
   final VoidCallback? onLightroomScanPressed;
+
+  /// Opens the picker to add photos to the trip itself (issue #1746).
+  final VoidCallback? onAddPressed;
 
   /// Opens the trip's gallery from [context]; null pushes its address, as
   /// always. A trip page that edits in place hands the gallery its sitting
@@ -28,6 +41,7 @@ class TripPhotoSection extends ConsumerWidget {
     required this.tripId,
     this.onScanPressed,
     this.onLightroomScanPressed,
+    this.onAddPressed,
     this.onOpenGallery,
   });
 
@@ -40,7 +54,7 @@ class TripPhotoSection extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -48,24 +62,24 @@ class TripPhotoSection extends ConsumerWidget {
             Row(
               children: [
                 Icon(Icons.photo_library, size: 20, color: colorScheme.primary),
-                const SizedBox(width: 8),
+                const SizedBox(width: Spacing.s8),
                 Text(
                   context.l10n.trips_photos_sectionTitle,
                   style: textTheme.titleMedium,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: Spacing.s8),
                 // Count badge
                 mediaCountAsync.when(
                   data: (count) {
                     if (count == 0) return const SizedBox.shrink();
                     return Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
+                        horizontal: Spacing.s8,
+                        vertical: Spacing.s2,
                       ),
                       decoration: BoxDecoration(
                         color: colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Radii.r12),
                       ),
                       child: Text(
                         '$count',
@@ -79,6 +93,16 @@ class TripPhotoSection extends ConsumerWidget {
                   error: (error, stack) => const SizedBox.shrink(),
                 ),
                 const Spacer(),
+                if (onAddPressed != null)
+                  IconButton(
+                    icon: Icon(
+                      Icons.add_photo_alternate_outlined,
+                      color: colorScheme.primary,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    tooltip: context.l10n.trips_photos_addPhotos,
+                    onPressed: onAddPressed,
+                  ),
                 // Scan icon button (always visible)
                 if (onScanPressed != null)
                   IconButton(
@@ -101,12 +125,15 @@ class TripPhotoSection extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             // Content
             previewAsync.when(
               data: (preview) {
                 if (preview.mediaCount == 0) {
-                  return _EmptyState(onScanPressed: onScanPressed);
+                  return _EmptyState(
+                    onScanPressed: onScanPressed,
+                    onAddPressed: onAddPressed,
+                  );
                 }
                 return _PhotoRow(
                   preview: preview,
@@ -116,7 +143,7 @@ class TripPhotoSection extends ConsumerWidget {
                 );
               },
               loading: () => const SizedBox(
-                height: 80,
+                height: kTripPhotoStripRowHeight,
                 child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
               ),
               error: (error, stack) => Text(
@@ -134,8 +161,9 @@ class TripPhotoSection extends ConsumerWidget {
 /// Empty state shown when no photos exist for the trip.
 class _EmptyState extends StatelessWidget {
   final VoidCallback? onScanPressed;
+  final VoidCallback? onAddPressed;
 
-  const _EmptyState({this.onScanPressed});
+  const _EmptyState({this.onScanPressed, this.onAddPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -144,10 +172,10 @@ class _EmptyState extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 24),
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s24),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Radii.r8),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -157,19 +185,34 @@ class _EmptyState extends StatelessWidget {
             size: 48,
             color: colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           Text(
             context.l10n.trips_photos_empty_title,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          if (onScanPressed != null) ...[
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: onScanPressed,
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(context.l10n.trips_photos_empty_scanButton),
+          if (onScanPressed != null || onAddPressed != null) ...[
+            const SizedBox(height: Spacing.s16),
+            // Wraps to two lines on a phone in a long locale.
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Spacing.s8,
+              runSpacing: Spacing.s8,
+              children: [
+                if (onScanPressed != null)
+                  OutlinedButton.icon(
+                    onPressed: onScanPressed,
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(context.l10n.trips_photos_empty_scanButton),
+                  ),
+                if (onAddPressed != null)
+                  OutlinedButton.icon(
+                    onPressed: onAddPressed,
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    label: Text(context.l10n.trips_photos_addPhotos),
+                  ),
+              ],
             ),
           ],
         ],
@@ -178,156 +221,96 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// Horizontal scrollable row of photo thumbnails.
-class _PhotoRow extends StatelessWidget {
+/// One justified row of the trip's earliest photos, each at its own shape
+/// (issue #5331), then "View All". The last tile shown counts the rest of
+/// the trip with a "+N"; every tile opens the gallery.
+class _PhotoRow extends ConsumerWidget {
   final TripMediaPreview preview;
   final void Function(BuildContext context) openGallery;
 
   const _PhotoRow({required this.preview, required this.openGallery});
 
   @override
-  Widget build(BuildContext context) {
-    final media = preview.earliest(_maxVisibleThumbnails);
-    final visibleCount = media.length;
-    final remainingCount = preview.mediaCount - visibleCount;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final settings = ref.watch(unitFormatterProvider).settings;
+    // The first layout waits for the learned shapes, as the library's does,
+    // so a photo stored sideways never lays out wide and then jumps.
+    final learned = ref.watch(mediaLearnedAspectsProvider).value;
+    final media = preview.earliest(tripMediaPreviewLimit);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 80,
-          child: Row(
-            children: [
-              // Photo thumbnails
-              Expanded(
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: visibleCount + (remainingCount > 0 ? 1 : 0),
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    if (index < visibleCount) {
-                      return _PhotoThumbnail(
-                        item: media[index],
-                        openGallery: openGallery,
-                      );
-                    }
-                    // More indicator
-                    return _MoreIndicator(count: remainingCount);
-                  },
+        if (learned == null)
+          const SizedBox(height: kTripPhotoStripRowHeight)
+        else
+          JustifiedMediaBlock(
+            ratios: mediaLayoutRatios(media, learned),
+            rowHeight: kTripPhotoStripRowHeight,
+            gap: kTripPhotoStripGap,
+            maxRows: 1,
+            cellBuilder: (context, cell) {
+              final item = media[cell.index];
+              // The rest of the trip, not only the rest of the preview.
+              final more =
+                  cell.hiddenCount > 0 || cell.index == media.length - 1
+                  ? preview.mediaCount - (cell.index + 1)
+                  : 0;
+              final label = item.isVideo
+                  ? l10n.trips_photos_thumbnail_video
+                  : l10n.trips_photos_thumbnail_photo;
+              return ClipRRect(
+                key: ValueKey(item.id),
+                borderRadius: BorderRadius.circular(Radii.r8),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Under a "+N" the photo is only a backdrop: the count
+                    // is the one control a screen reader reaches there.
+                    ExcludeSemantics(
+                      excluding: more > 0,
+                      child: Semantics(
+                        button: true,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => openGallery(context),
+                          child: MediaThumbnailTile(
+                            item: item,
+                            settings: settings,
+                            isSelectionMode: false,
+                            isSelected: false,
+                            semanticsLabel: label,
+                            targetSize: mediaThumbnailDecodeTarget(cell.size),
+                            onImageSize: (size) => ref
+                                .read(mediaLearnedAspectsProvider.notifier)
+                                .report(item, size),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (more > 0)
+                      MediaMoreOverlay(
+                        count: more,
+                        semanticsLabel: l10n
+                            .trips_photos_moreIndicator_semanticLabel(more),
+                        onTap: () => openGallery(context),
+                      ),
+                  ],
                 ),
-              ),
-            ],
+              );
+            },
           ),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s12),
         // View All button
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton(
             onPressed: () => openGallery(context),
-            child: Text(context.l10n.trips_photos_viewAll),
+            child: Text(l10n.trips_photos_viewAll),
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Individual photo thumbnail.
-class _PhotoThumbnail extends StatelessWidget {
-  final MediaItem item;
-  final void Function(BuildContext context) openGallery;
-
-  const _PhotoThumbnail({required this.item, required this.openGallery});
-
-  @override
-  Widget build(BuildContext context) {
-    final semanticsLabel = item.isVideo
-        ? context.l10n.trips_photos_thumbnail_video
-        : context.l10n.trips_photos_thumbnail_photo;
-
-    return Semantics(
-      button: true,
-      label: semanticsLabel,
-      child: GestureDetector(
-        onTap: () => openGallery(context),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: SizedBox(
-            width: 80,
-            height: 80,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Thumbnail — MediaItemView dispatches to the correct resolver
-                // for the item's sourceType and shows UnavailableMediaPlaceholder
-                // for missing assets.
-                MediaItemView(
-                  item: item,
-                  thumbnail: true,
-                  // The tile's size in points; the view asks in pixels.
-                  targetSize: const Size(80, 80),
-                  fit: BoxFit.cover,
-                ),
-
-                // Video icon
-                if (item.isVideo)
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Icon(
-                        Icons.videocam,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Badge showing "+N" for remaining photos beyond visible limit.
-class _MoreIndicator extends StatelessWidget {
-  final int count;
-
-  const _MoreIndicator({required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Semantics(
-      label: context.l10n.trips_photos_moreIndicator_semanticLabel(count),
-      child: Container(
-        width: 80,
-        height: 80,
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Center(
-          child: Text(
-            '+$count',
-            style: textTheme.titleMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
