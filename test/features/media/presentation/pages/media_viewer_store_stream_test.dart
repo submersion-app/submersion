@@ -11,6 +11,7 @@ import 'package:submersion/features/media/data/streaming/video_playback_plan.dar
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media/presentation/providers/video_playback_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/video_controls_bar.dart';
 import 'package:submersion/features/species_id/presentation/providers/video_sighting_providers.dart';
@@ -208,6 +209,42 @@ void main() {
       tester.element(find.byType(MediaViewerPage)),
     );
     expect(container.exists(videoPlaybackProvider(_video)), isTrue);
+  });
+
+  // Issue #5492: a file linked through a bookmark plays through it, with
+  // the access held while the viewer shows it and let go when it closes.
+  testWidgets('a bookmarked file plays through its lease until the viewer '
+      'closes', (tester) async {
+    final leased = <String>[];
+    final released = <String>[];
+    await pump(
+      tester,
+      const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+      overrides: [
+        videoFileLeaseProvider.overrideWithValue(({
+          String? path,
+          String? bookmarkRef,
+        }) async {
+          // Other readers (the colour track) lease the plain path.
+          if (bookmarkRef != 'bm-1') {
+            return path == null ? null : VideoFileLease(path);
+          }
+          leased.add(bookmarkRef!);
+          return VideoFileLease(
+            '/scoped/clip.mp4',
+            release: () async => released.add('/scoped/clip.mp4'),
+          );
+        }),
+      ],
+    );
+    expect(leased, ['bm-1']);
+    expect(platform.sources.single, endsWith('/scoped/clip.mp4'));
+    expect(released, isEmpty);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(const SizedBox());
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    expect(released, ['/scoped/clip.mp4']);
   });
 
   testWidgets('nothing to play still says the file was not found', (

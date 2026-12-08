@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,6 +121,140 @@ void main() {
     expect(await access(platform)(read: reader), isNull);
   });
 
+  group('lease (issue #5492)', () {
+    VideoFileLeaser leaser(_Platform platform, {bool bookmarksApply = true}) {
+      final c = ProviderContainer(
+        overrides: [
+          localBookmarkStorageProvider.overrideWithValue(
+            _Storage(Uint8List.fromList([1, 2, 3])),
+          ),
+          localMediaPlatformProvider.overrideWithValue(platform),
+          videoBookmarksApplyProvider.overrideWithValue(bookmarksApply),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c.read(videoFileLeaseProvider);
+    }
+
+    test('holds the bookmark until it is released', () async {
+      final platform = _Platform();
+      final lease = await leaser(platform)(
+        path: '/plain/dive.mp4',
+        bookmarkRef: 'bm-1',
+      );
+      expect(lease!.path, '/scoped/dive.mp4');
+      expect(platform.released, isEmpty);
+      await lease.release();
+      expect(platform.released, ['lease-1']);
+    });
+
+    test('an unreadable bookmark leases the plain path', () async {
+      final platform = _Platform(fails: true);
+      final lease = await leaser(platform)(
+        path: '/plain/dive.mp4',
+        bookmarkRef: 'bm-1',
+      );
+      expect(lease!.path, '/plain/dive.mp4');
+      await lease.release();
+      expect(platform.released, isEmpty);
+    });
+
+    test('where bookmarks do not apply the plain path is leased', () async {
+      final platform = _Platform();
+      final lease = await leaser(platform, bookmarksApply: false)(
+        path: '/plain/dive.mp4',
+        bookmarkRef: 'bm-1',
+      );
+      expect(lease!.path, '/plain/dive.mp4');
+      await lease.release();
+      expect(platform.released, isEmpty);
+    });
+
+    test('an unreadable bookmark with no path is no lease', () async {
+      final platform = _Platform(fails: true);
+      expect(await leaser(platform)(bookmarkRef: 'bm-1'), isNull);
+    });
+  });
+
+  group('leaseWithin (issue #5492)', () {
+    test('a lease in time is handed over', () async {
+      final lease = await leaseWithin(
+        Future.value(const VideoFileLease('/scoped/dive.mp4')),
+        const Duration(seconds: 1),
+      );
+      expect(lease!.path, '/scoped/dive.mp4');
+    });
+
+    test('a lease that fails after its timeout is only logged', () async {
+      final arriving = Completer<VideoFileLease?>();
+      await expectLater(
+        leaseWithin(arriving.future, const Duration(milliseconds: 10)),
+        throwsA(isA<TimeoutException>()),
+      );
+      // Unhandled, this would fail the test from the zone.
+      arriving.completeError(StateError('resolve failed'));
+      await pumpEventQueue();
+    });
+
+    test('a late lease whose release throws is only logged', () async {
+      final arriving = Completer<VideoFileLease?>();
+      await expectLater(
+        leaseWithin(arriving.future, const Duration(milliseconds: 10)),
+        throwsA(isA<TimeoutException>()),
+      );
+      arriving.complete(
+        VideoFileLease(
+          '/scoped/dive.mp4',
+          release: () async => throw StateError('no session'),
+        ),
+      );
+      await pumpEventQueue();
+    });
+
+    test('a lease that arrives late is let go at once', () async {
+      final arriving = Completer<VideoFileLease?>();
+      final released = <String>[];
+      await expectLater(
+        leaseWithin(arriving.future, const Duration(milliseconds: 10)),
+        throwsA(isA<TimeoutException>()),
+      );
+      arriving.complete(
+        VideoFileLease(
+          '/scoped/dive.mp4',
+          release: () async => released.add('/scoped/dive.mp4'),
+        ),
+      );
+      await pumpEventQueue();
+      expect(released, ['/scoped/dive.mp4']);
+    });
+  });
+
+  group('a bookmark that never resolves (issue #5492)', () {
+    test('reads the plain path once the limit runs out', () async {
+      final c = ProviderContainer(
+        overrides: [
+          videoFileLeaseProvider.overrideWithValue(({
+            String? path,
+            String? bookmarkRef,
+          }) {
+            // The share the bookmark points at stopped answering.
+            if (bookmarkRef != null) return Completer<VideoFileLease?>().future;
+            return Future.value(path == null ? null : VideoFileLease(path));
+          }),
+          videoFileLeaseTimeoutProvider.overrideWithValue(
+            const Duration(milliseconds: 20),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      final opened = await c.read(videoFileAccessProvider)<String>(
+        path: '/cache/copy.mp4',
+        bookmarkRef: 'bm-1',
+        read: (path) async => 'read:$path',
+      );
+      expect(opened, 'read:/cache/copy.mp4');
+    });
+  });
   // Issue #5502: a bookmark that resolves stale is replaced by the fresh one
   // the native resolve minted while it held access.
   group('a stale bookmark', () {
