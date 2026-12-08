@@ -74,8 +74,8 @@ class DiveSignaturesSection extends ConsumerWidget {
 
     // The buddy card draws nothing for a dive without buddies, or when
     // either of its reads fails, so its gap must go with it or the
-    // instructor's card starts a card gap down. It draws a placeholder while the
-    // buddies first load, so it counts as shown until then. A reload keeps
+    // instructor's card starts a card gap down. It draws a placeholder while
+    // the buddies first load, so it counts as shown until then. A reload keeps
     // the last answer: `value` holds it through one driven by a dependency,
     // where `valueOrNull` reads as loading and the placeholder and its gap
     // would flicker in and out.

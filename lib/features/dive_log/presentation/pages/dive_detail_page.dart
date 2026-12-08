@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -588,7 +589,15 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
 
     final body = SingleChildScrollView(
       controller: DetailScrollController.maybeOf(context),
-      padding: EdgeInsets.all(layout.pagePadding),
+      // In the master-detail pane the scrolling cards start one card gap
+      // under whatever is pinned above them; the pinned header makes up the
+      // rest of the page margin under its toolbar (issue #5539).
+      padding: EdgeInsets.fromLTRB(
+        layout.pagePadding,
+        widget.embedded ? CardSpacing.gap : layout.pagePadding,
+        layout.pagePadding,
+        layout.pagePadding,
+      ),
       child: RepaintBoundary(
         key: _pageExportKey,
         child: Column(

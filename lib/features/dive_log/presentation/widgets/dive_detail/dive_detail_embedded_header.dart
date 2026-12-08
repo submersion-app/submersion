@@ -168,7 +168,11 @@ class DiveDetailEmbeddedHeader extends ConsumerWidget {
     final unlocked = editing?.isUnlocked == true && unlockedRow != null;
     // The banners and the suggestion line up with the cards that scroll
     // under them, which the page pads by its own side padding, and sit one
-    // card gap below the toolbar and each other (issue #5539).
+    // card gap below each other and above the first card: the scrolling
+    // cards start one card gap under this header, and the space under the
+    // toolbar makes up the rest of the page margin, so the first card under
+    // the toolbar, banner or header card, sits the page margin below it
+    // whether or not anything is pinned (issue #5539).
     final side = ref
         .watch(settingsProvider.select((s) => s.diveDetailLayout))
         .pagePadding;
@@ -178,6 +182,7 @@ class DiveDetailEmbeddedHeader extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         RecordPaneRow(locked: row, unlocked: unlocked ? unlockedRow : null),
+        SizedBox(height: side - CardSpacing.gap),
         if (dive.isPlanned && !creating)
           Padding(
             padding: bannerPadding,

@@ -257,9 +257,8 @@ class DiveDetailSectionList extends ConsumerWidget {
       // A card that places its own gap only learns after build whether it
       // has anything to show, so it ends a held pair before it is built: it
       // cannot take the space under the pair's shorter half, where it might
-      // draw nothing. Any other
-      // card is built first, so an empty one is skipped and the card after
-      // it is the next card instead (issue #4583).
+      // draw nothing. Any other card is built first, so an empty one is
+      // skipped and the card after it is the next card instead (issue #4583).
       if (selfSpacing) flushPair();
       final gap = selfSpacing ? layout.sectionGap : 0.0;
       final content = _framed(

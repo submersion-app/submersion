@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -16,6 +20,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_log_link
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart';
+import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
@@ -40,6 +45,7 @@ void main() {
     required Dive dive,
     bool embedded = false,
     DiveDetailLayout layout = DiveDetailLayout.detailed,
+    List<Override> extra = const [],
   }) async {
     tester.view.physicalSize = const Size(1280, 2400);
     tester.view.devicePixelRatio = 1;
@@ -78,6 +84,7 @@ void main() {
             dive.id,
           ).overrideWith((ref) async => <DiveDataSource>[]),
           planForLoggedDiveProvider(dive.id).overrideWith((ref) async => null),
+          ...extra,
         ],
         child: MaterialApp.router(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -132,6 +139,10 @@ void main() {
   Rect headerCard(WidgetTester tester) =>
       tester.getRect(find.byWidgetPredicate((w) => w is RecordCardFrame).first);
 
+  /// The master-detail pane's toolbar, pinned above the scrolling cards.
+  Rect toolbar(WidgetTester tester) =>
+      tester.getRect(find.byType(RecordPaneRow));
+
   Rect section(WidgetTester tester, String id) =>
       tester.getRect(find.byKey(ValueKey('diveSection_$id')));
 
@@ -182,6 +193,32 @@ void main() {
         expect(banner.left, header.left);
         expect(banner.right, header.right);
       });
+
+      // Pinned under the toolbar, it still sits one card gap above the
+      // header card, and the page's own margin below the toolbar.
+      testWidgets('sits one card gap above the header card in the '
+          'master-detail pane (${layout.name})', (tester) async {
+        await pumpDetail(tester, dive: planned, embedded: true, layout: layout);
+
+        final banner = cardOf(tester, PlannedDiveBanner);
+        expect(headerCard(tester).top - banner.bottom, CardSpacing.gap);
+        expect(banner.top - toolbar(tester).bottom, layout.pagePadding);
+      });
+
+      testWidgets('without a banner, the header card keeps the page margin '
+          'under the toolbar (${layout.name})', (tester) async {
+        await pumpDetail(
+          tester,
+          dive: createTestDiveWithBottomTime(),
+          embedded: true,
+          layout: layout,
+        );
+
+        expect(
+          headerCard(tester).top - toolbar(tester).bottom,
+          layout.pagePadding,
+        );
+      });
     }
   });
 
@@ -231,5 +268,25 @@ void main() {
         reason: 'gap above card $i at ${rects[i].top}',
       );
     }
+  });
+
+  // The buddies' signatures draw a placeholder while the buddies load, so
+  // the card keeps its place then rather than moving in under the page once
+  // they land.
+  testWidgets('Signatures keeps its place while the buddies load', (
+    tester,
+  ) async {
+    final loading = Completer<List<BuddyWithRole>>();
+    await pumpDetail(
+      tester,
+      dive: planned,
+      extra: [
+        buddiesForDiveProvider(
+          planned.id,
+        ).overrideWith((ref) => loading.future),
+      ],
+    );
+
+    expect(section(tester, 'signatures').height, greaterThan(0));
   });
 }
