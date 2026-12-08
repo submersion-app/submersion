@@ -182,6 +182,70 @@ void main() {
     );
   });
 
+  testWidgets('removing a junction asks about the returns that lead to it', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    notifier.addSegment(
+      PlanSegment.hold(
+        id: 'side',
+        depth: 20,
+        durationMinutes: 5,
+        tankId: tank.id,
+        gasMix: tank.gasMix,
+        order: 2,
+      ),
+    );
+    notifier.setOverheadEnabled(true);
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        markers: const [
+          RouteMarker(
+            id: 'j',
+            afterSegmentId: 'passage',
+            kind: RouteMarkerKind.junction,
+            label: 'T1',
+          ),
+          RouteMarker(
+            id: 'b',
+            afterSegmentId: 'side',
+            kind: RouteMarkerKind.turnBack,
+            label: 'T1',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> deleteJunction() async {
+      await tester.tap(find.byKey(const ValueKey('overheadMarker-j')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove marker'));
+      await tester.pumpAndSettle();
+    }
+
+    // Cancel leaves both.
+    await deleteJunction();
+    expect(find.byKey(const Key('overheadCutOffDialog')), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    List<String> ids() => [
+      for (final m
+          in container.read(divePlanNotifierProvider).overhead!.markers)
+        m.id,
+    ];
+    expect(ids(), ['j', 'b']);
+
+    // "Remove them too" takes the return along.
+    await deleteJunction();
+    await tester.tap(find.text('Remove them too'));
+    await tester.pumpAndSettle();
+    expect(ids(), isEmpty);
+  });
+
   testWidgets('the deco schedule marks junctions and the turn (#5540)', (
     tester,
   ) async {
@@ -251,6 +315,29 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Turn'), findsOneWidget);
+    expect(find.byType(PlanHoverTarget), findsWidgets);
+
+    // A table of another plan, such as a logged dive's, stays out of the
+    // editor's shared hover.
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+        child: SingleChildScrollView(
+          child: PlanRuntimeTable(
+            outcome: outcome,
+            units: const UnitFormatter(AppSettings()),
+            editable: false,
+            stopMinimums: const {},
+            sharesHover: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PlanHoverTarget), findsNothing);
+    expect(find.text('At T1'), findsNWidgets(2));
   });
 
   testWidgets('a segment after a return starts at the junction (#5540)', (

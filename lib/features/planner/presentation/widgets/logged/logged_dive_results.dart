@@ -173,6 +173,7 @@ class _AsPlanned extends ConsumerWidget {
           units: units,
           editable: false,
           stopMinimums: plan.plan.stopMinimums,
+          sharesHover: false,
         ),
         const SizedBox(height: 20),
         PlanSectionHeader(

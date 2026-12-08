@@ -26,6 +26,7 @@ class PlanRuntimeTable extends ConsumerWidget {
     required this.units,
     this.editable = true,
     this.stopMinimums,
+    this.sharesHover = true,
   });
 
   final PlanOutcome outcome;
@@ -34,6 +35,11 @@ class PlanRuntimeTable extends ConsumerWidget {
 
   /// The plan's stop minimums; null reads the editor's.
   final Map<int, int>? stopMinimums;
+
+  /// Whether the lines join the shared hover of the plan being edited
+  /// (#5540). A table of another plan, such as a logged dive's, stays out:
+  /// its times are not the editor's.
+  final bool sharesHover;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,7 +101,7 @@ class PlanRuntimeTable extends ConsumerWidget {
         for (final (i, line) in lines.indexed) ...[
           // Each line stands for its stretch of run time, from the end of
           // the line before it, in the shared hover (#5540).
-          PlanHoverTarget(
+          _hoverable(
             start: i == 0 ? 0 : lines[i - 1].row.runtimeSeconds,
             end: line.row.runtimeSeconds,
             builder: (context, hovered) => DecoratedBox(
@@ -118,6 +124,17 @@ class PlanRuntimeTable extends ConsumerWidget {
         ],
       ],
     );
+  }
+
+  /// [builder] in the shared hover for the stretch from [start] to [end],
+  /// or never lit when this table [sharesHover] not.
+  Widget _hoverable({
+    required int start,
+    required int end,
+    required Widget Function(BuildContext context, bool hovered) builder,
+  }) {
+    if (!sharesHover) return Builder(builder: (c) => builder(c, false));
+    return PlanHoverTarget(start: start, end: end, builder: builder);
   }
 
   /// The overhead route's junctions, bends and turn under the line each
