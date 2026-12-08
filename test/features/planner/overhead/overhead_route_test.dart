@@ -103,6 +103,27 @@ void main() {
       expect(all.map((s) => s.order), [0, 1, 2]);
     });
 
+    test('the engine flies the whole final climb, with its stops', () {
+      // Down in two legs: the exit climbs 30 to 6 m, then 6 m to the surface.
+      final all = _route([
+        _seg('shaft', 6, 20, 0),
+        _seg('down', 30, 80, 1),
+        _seg('in', 30, 1800, 2),
+      ]).allSegments;
+      expect(all.map((s) => s.id), [
+        'shaft',
+        'down',
+        'in',
+        'overhead-cave-exit-0',
+      ]);
+      expect(all.last.targetDepth, 30);
+    });
+
+    test('an exit that only climbs is left to the engine', () {
+      final all = _route([_seg('down', 30, 100, 0)]).allSegments;
+      expect(all.map((s) => s.id), ['down']);
+    });
+
     test('generated ids carry the plan id, so two plans never share one', () {
       final other = OverheadRoute.build(
         segments: segments,
@@ -156,6 +177,27 @@ void main() {
       final route = _route(segments, markers: markers);
       expect(_seconds(route.exitLegsAt(900)!), 300 + 600);
       expect(_seconds(route.exitLegsAt(750)!), 150 + 600);
+    });
+
+    test('halfway back from a side passage with current, half is left', () {
+      // Current in the side passage, so its return is not its way in.
+      final route = _route(
+        segments,
+        markers: [
+          _junction(
+            'm1',
+            'main1',
+            'T1',
+            next: const PassageInfo(currentMetersPerMinute: 5),
+          ),
+          _back('m2', 'side', 'T1'),
+        ],
+        pace: 15,
+      );
+      final back = route.generatedAfter['side']!.single.durationSeconds;
+      expect(back, isNot(300));
+      final legs = route.exitLegsAt(600 + 300 + back ~/ 2)!;
+      expect(_seconds(legs), closeTo(back - back ~/ 2 + 600, 1));
     });
 
     test('a turn back to a junction not reached is ignored', () {

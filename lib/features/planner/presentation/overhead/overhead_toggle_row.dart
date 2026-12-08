@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -26,7 +27,7 @@ class OverheadToggleRow extends ConsumerWidget {
     final notifier = ref.read(divePlanNotifierProvider.notifier);
     final toggle = SwitchListTile(
       key: const Key('overheadToggle'),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.s4),
       title: Row(
         children: [
           Flexible(
@@ -47,7 +48,13 @@ class OverheadToggleRow extends ConsumerWidget {
         ],
       ),
       value: on && allowed,
-      onChanged: !allowed && !on ? null : notifier.setOverheadEnabled,
+      // Off open circuit a plan left switched on shows off, and a tap
+      // switches it off for good, so it does not come back on a switch back.
+      onChanged: allowed
+          ? notifier.setOverheadEnabled
+          : on
+          ? (_) => notifier.setOverheadEnabled(false)
+          : null,
     );
     if (allowed || on) return toggle;
     return Tooltip(message: l10n.plannerOverhead_unavailable, child: toggle);

@@ -177,7 +177,8 @@ class OverheadRoute {
   /// and exit, numbered in order.
   ///
   /// An exit that ends by climbing to the surface stops at the bottom of
-  /// that climb: the engine flies the ascent from there with its stops, as
+  /// that climb, every leg of it: the engine flies the ascent from there
+  /// with its stops, as
   /// for any plan, so a deco obligation is never breached by a segment
   /// (D10: ascent and deco are computed by the engine and shown separately).
   List<PlanSegment> get allSegments {
@@ -187,8 +188,19 @@ class OverheadRoute {
       result.addAll(generatedAfter[segment.id] ?? const []);
     }
     final exit = generatedAfter[''] ?? const <PlanSegment>[];
-    final climbsOut = exit.length > 1 && exit.last.targetDepth <= 0;
-    result.addAll(climbsOut ? exit.sublist(0, exit.length - 1) : exit);
+    var keep = exit.length;
+    if (exit.isNotEmpty && exit.last.targetDepth <= 0) {
+      // Drop the whole climb at the end, from the last point the exit is
+      // level or going down: a reversed descent would otherwise rise at the
+      // descent rate, past any stop.
+      double startOf(int i) => i > 0
+          ? exit[i - 1].targetDepth
+          : (result.isEmpty ? 0 : result.last.targetDepth);
+      while (keep > 0 && exit[keep - 1].targetDepth < startOf(keep - 1)) {
+        keep--;
+      }
+    }
+    result.addAll(exit.sublist(0, keep));
     return [
       for (var i = 0; i < result.length; i++) result[i].copyWith(order: i),
     ];
@@ -213,7 +225,13 @@ class OverheadRoute {
     var index = wayIn.indexWhere((p) => clamped < p.endSeconds);
     if (index < 0) index = wayIn.length - 1;
     final piece = wayIn[index];
-    final behind = piece.stepOffsetSeconds + (clamped - piece.startSeconds);
+    final swum = piece.stepOffsetSeconds + (clamped - piece.startSeconds);
+    // A generated return is swum at its current's pace (see _stepLegs), but
+    // _partialLegs cuts the passage's own legs: measure it in those.
+    final returnFactor = piece.step.forward
+        ? 1.0
+        : piece.step.passage.backwardFactor(paceMpm) ?? 1.0;
+    final behind = returnFactor == 1.0 ? swum : (swum / returnFactor).round();
 
     // Passages swum end to end by then: only those lead anywhere.
     final complete = <int>{

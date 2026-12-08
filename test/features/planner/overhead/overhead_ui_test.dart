@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
@@ -110,6 +112,55 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('overheadToggle')), findsNothing);
+  });
+
+  testWidgets('off open circuit the toggle can still switch overhead off', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    await _turnOn(tester);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateMode(PlanMode.ccr);
+    notifier.markSaved();
+    await tester.pumpAndSettle();
+
+    await _turnOn(tester);
+
+    final state = container.read(divePlanNotifierProvider);
+    expect(state.overhead?.enabled, isFalse);
+    expect(state.isDirty, isTrue);
+  });
+
+  testWidgets('switching overhead to what it is changes nothing', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.setOverheadEnabled(true);
+    notifier.markSaved();
+    notifier.setOverheadEnabled(true);
+    expect(container.read(divePlanNotifierProvider).isDirty, isFalse);
+  });
+
+  testWidgets('a deleted segment takes its markers with it', (tester) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.setOverheadEnabled(true);
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        markers: const [
+          RouteMarker(
+            id: 'm',
+            afterSegmentId: 'passage',
+            kind: RouteMarkerKind.junction,
+            label: 'T1',
+          ),
+        ],
+      ),
+    );
+    notifier.removeSegment('passage');
+    expect(container.read(divePlanNotifierProvider).overhead!.markers, isEmpty);
   });
 
   testWidgets('a buddy added through the editor joins the team', (

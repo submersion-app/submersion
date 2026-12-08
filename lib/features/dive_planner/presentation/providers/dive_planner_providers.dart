@@ -433,8 +433,17 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   void removeSegment(String id) {
     final segments = state.segments.where((s) => s.id != id).toList();
     _updateSegmentOrders(segments);
+    // An overhead marker on the segment goes with it: nothing could show or
+    // remove it afterwards (issue #5534).
+    final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead?.copyWith(
+        markers: [
+          for (final m in overhead.markers)
+            if (m.afterSegmentId != id) m,
+        ],
+      ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -1123,7 +1132,7 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   /// the markers, so switching on again restores them.
   void setOverheadEnabled(bool enabled) {
     final current = state.overhead;
-    if (!enabled && current == null) return;
+    if ((current?.enabled ?? false) == enabled) return;
     _setOverhead((current ?? const PlanOverhead()).copyWith(enabled: enabled));
   }
 
