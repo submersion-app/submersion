@@ -40,6 +40,8 @@ import 'package:submersion/shared/widgets/record_editing/record_creating.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
+import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
@@ -52,7 +54,6 @@ import 'package:submersion/features/marine_life/presentation/widgets/species_fac
 import 'package:submersion/features/marine_life/presentation/widgets/species_hero.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_sightings_timeline.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_write_feedback.dart';
-import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
 part 'species_detail_page_creating.dart';
 part 'species_detail_page_editing.dart';
@@ -70,16 +71,29 @@ class SpeciesDetailPage extends ConsumerStatefulWidget {
   /// unlocked on a species not yet created.
   final bool newSpecies;
 
+  /// Shown as the details pane beside the species list on a wide window
+  /// (issue #5531): no back arrow and no page of its own, its lock and menu
+  /// in the pane's header.
+  final bool embedded;
+
+  /// Called once the species shown in the pane has been deleted, in place
+  /// of leaving the page.
+  final VoidCallback? onDeleted;
+
   const SpeciesDetailPage({
     super.key,
     required this.speciesId,
     this.openUnlocked = false,
+    this.embedded = false,
+    this.onDeleted,
   }) : newSpecies = false;
 
   /// A new species' page.
   const SpeciesDetailPage.newSpecies({super.key})
     : speciesId = '',
       openUnlocked = false,
+      embedded = false,
+      onDeleted = null,
       newSpecies = true;
 
   @override
@@ -116,6 +130,47 @@ class _SpeciesDetailPageState extends ConsumerState<SpeciesDetailPage>
       if (species != null) _menu(species),
     ],
   );
+
+  /// The pane's header row: the species' name with the lock and the menu;
+  /// while unlocked the shared pane header (Cancel, the title, the menu and
+  /// Save) is laid over it.
+  Widget _paneHeader(Species shown) {
+    final scheme = Theme.of(context).colorScheme;
+    final locked = DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          Spacing.s16,
+          Spacing.s4,
+          Spacing.s4,
+          Spacing.s4,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                shown.localizedCommonName(context.l10n),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            lockButton(shown),
+            _menu(shown),
+          ],
+        ),
+      ),
+    );
+    return RecordPaneRow(
+      locked: locked,
+      unlocked: isSittingOpen
+          ? editingPaneRow(shown, menu: _menu(shown))
+          : null,
+    );
+  }
 
   /// The page's menu: History, Open in Connections, Suggest for catalog,
   /// and its whole-record operations. Shown in the locked bar and, while
@@ -158,23 +213,28 @@ class _SpeciesDetailPageState extends ConsumerState<SpeciesDetailPage>
     followStored(speciesProvider(speciesId));
     final stored = speciesAsync.value;
     if (stored == null) {
-      return Scaffold(
-        appBar: _lockedBar(null),
-        body: speciesAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, st) => Center(
-            child: Text(
-              context.l10n.marineLife_speciesDetail_errorPrefix(e.toString()),
-            ),
-          ),
-          data: (_) => Center(
-            child: Text(context.l10n.marineLife_speciesDetail_notFound),
+      final state = speciesAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, st) => Center(
+          child: Text(
+            context.l10n.marineLife_speciesDetail_errorPrefix(e.toString()),
           ),
         ),
+        data: (_) =>
+            Center(child: Text(context.l10n.marineLife_speciesDetail_notFound)),
       );
+      if (widget.embedded) return state;
+      return Scaffold(appBar: _lockedBar(null), body: state);
     }
     openUnlockedOnce(stored);
     final shown = shownRecord(stored);
+    if (widget.embedded) {
+      return editPane(
+        header: _paneHeader(shown),
+        shown: shown,
+        content: _body(shown),
+      );
+    }
     return editScaffold(
       record: stored,
       shown: shown,

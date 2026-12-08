@@ -271,8 +271,12 @@ mixin _SpeciesDetailPageEditing
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.marineLife_species_delete_snackbar(name))),
     );
-    // The species has gone: back where the diver came from, else to the
-    // species list.
+    // The species has gone: a pane hands back to its list; a page goes back
+    // where the diver came from, else to the species list.
+    if (widget.embedded) {
+      if (mounted) widget.onDeleted?.call();
+      return true;
+    }
     if (mounted) {
       final router = GoRouter.maybeOf(context);
       if (router != null) {
