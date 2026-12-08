@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
@@ -45,7 +46,8 @@ void main() {
         in await db
             .customSelect(
               'SELECT equipment_id FROM dive_equipment '
-              "WHERE dive_id = '$diveId' ORDER BY equipment_id",
+              'WHERE dive_id = ? ORDER BY equipment_id',
+              variables: [Variable.withString(diveId)],
             )
             .get())
       r.read<String>('equipment_id'),
@@ -129,6 +131,25 @@ void main() {
     );
 
     expect(await gearOf('d1'), ['reg1']);
+  });
+
+  test('a regulator the same edit takes off the gear stays off', () async {
+    await diveRepo.bulkAddEquipment(['d1'], ['reg1']);
+
+    await service.apply(
+      BulkEditRequest(
+        diveIds: const ['d1'],
+        ops: [
+          const EquipmentOp(
+            mode: BulkCollectionMode.remove,
+            equipmentIds: ['reg1'],
+          ),
+          TanksOp(mode: BulkCollectionMode.add, tanks: [withRegulators]),
+        ],
+      ),
+    );
+
+    expect(await gearOf('d1'), ['reg2']);
   });
 
   test('cylinders with no regulator leave the gear alone', () async {

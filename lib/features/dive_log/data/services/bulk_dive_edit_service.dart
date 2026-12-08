@@ -271,8 +271,18 @@ class BulkDiveEditService {
       if (req.notesAppend != null && req.notesAppend!.isNotEmpty) {
         await _diveRepo.bulkAppendNotes(ids, req.notesAppend!);
       }
+      // Gear the diver takes off in this edit stays off, even when a
+      // cylinder it puts on names it as a regulator (issue #5508).
+      final gearRemoved = {
+        for (final op in req.ops)
+          if (op case EquipmentOp(
+            mode: BulkCollectionMode.remove,
+            :final equipmentIds,
+          ))
+            ...equipmentIds,
+      };
       for (final op in req.ops) {
-        await _applyOp(ids, op);
+        await _applyOp(ids, op, gearRemoved: gearRemoved);
       }
       // The weights and cylinders of the sets just put on, once their gear
       // is: only where a dive has none of its own (issue #4525).
@@ -501,7 +511,13 @@ class BulkDiveEditService {
     ];
   }
 
-  Future<void> _applyOp(List<String> ids, BulkCollectionOp op) async {
+  /// [gearRemoved] is the gear an equipment op of the same edit takes off,
+  /// which a cylinder's regulators do not put back.
+  Future<void> _applyOp(
+    List<String> ids,
+    BulkCollectionOp op, {
+    Set<String> gearRemoved = const {},
+  }) async {
     switch (op) {
       case TagsOp(:final mode, :final tagIds):
         switch (mode) {
@@ -598,7 +614,10 @@ class BulkDiveEditService {
         // A regulator chosen on a cylinder joins the gear of each dive that
         // takes the cylinder, as on the dive page (issue #5508). Read before
         // the add: only a dive with no cylinders takes an only-if-empty add.
-        final regulatorIds = regulatorsNewlyOnTanks(const [], tanks);
+        final regulatorIds = [
+          for (final id in regulatorsNewlyOnTanks(const [], tanks))
+            if (!gearRemoved.contains(id)) id,
+        ];
         final receiving =
             regulatorIds.isEmpty ||
                 mode != BulkCollectionMode.add ||
