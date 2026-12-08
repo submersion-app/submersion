@@ -828,6 +828,18 @@ void main() {
       expect(c.session!.working.tanks.single.regulatorIds, ['gone']);
     });
 
+    testWidgets('taken off again before it is read is not added; the one '
+        'chosen instead is', (tester) async {
+      final c = await pumpEditor(tester, oc, equipment: [first, second]);
+      final row = tester.widget<TankRow>(find.byType(TankRow));
+
+      row.onChanged(back.withRegulators(['reg1']));
+      row.onChanged(back.withRegulators(['reg2']));
+      await tester.runAsync(() => c.session!.settled());
+
+      expect(gearIds(c), ['reg2']);
+    });
+
     testWidgets('delays Save until it is in the gear', (tester) async {
       final c = await pumpEditor(tester, oc, equipment: [first]);
 

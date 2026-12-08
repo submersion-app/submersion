@@ -2,6 +2,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_regulator_gear.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/helpers/gear_expansion.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -15,6 +16,7 @@ const _log = LoggerService('DiveTankRegulatorGear');
 /// already in the gear stays as it is, and one no longer in the library
 /// adds nothing.
 ///
+/// One taken off every cylinder again before the add lands is not added.
 /// Save waits for it. A failed read leaves the regulator on its cylinder,
 /// where its dives and service clocks already count it, and is logged.
 Future<void> addTankRegulatorsToSitting(
@@ -31,13 +33,32 @@ Future<void> addTankRegulatorsToSitting(
       if (!inGear.contains(id)) id,
   ];
   if (ids.isEmpty) return Future.value();
+  // The diver may change the cylinder again while this reads: a regulator
+  // taken off by then is no longer theirs to add.
+  Set<String> onCylinders() => {
+    for (final tank in session.valueOf(diveTanksField)) ...tank.regulatorIds,
+  };
   final run = () async {
     try {
-      final items = <EquipmentItem>[
+      final fetched = <EquipmentItem>[
         for (final id in ids) ?await read(equipmentItemProvider(id).future),
       ];
       if (session.isDisposed || session.isFrozen) return;
-      await addGearToSitting(read, session, items);
+      final still = onCylinders();
+      final items = [
+        for (final item in fetched)
+          if (still.contains(item.id)) item,
+      ];
+      if (items.isEmpty) return;
+      await addGearToSitting(
+        read,
+        session,
+        items,
+        stillWanted: () {
+          final now = onCylinders();
+          return items.every((item) => now.contains(item.id));
+        },
+      );
     } catch (error, stackTrace) {
       _log.warning(
         'Adding a cylinder\'s regulators to the dive\'s gear failed',
