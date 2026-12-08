@@ -43893,6 +43893,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reparseBatch_cancelling => 'جارٍ الإلغاء...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'كانت عملية إعادة تحليل أخرى قيد التشغيل بالفعل، لذا لم تبدأ عمليتك. ابدأها مرة أخرى بعد انتهاء هذه العملية.';
+
+  @override
   String get reparseBatch_resultTitle => 'اكتملت إعادة التحليل';
 
   @override

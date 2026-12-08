@@ -42980,6 +42980,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get reparseBatch_cancelling => 'Annuleren...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Er liep al een andere heranalyse, dus die van jou is niet gestart. Start hem opnieuw zodra deze klaar is.';
+
+  @override
   String get reparseBatch_resultTitle => 'Opnieuw verwerken voltooid';
 
   @override

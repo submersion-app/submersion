@@ -43295,6 +43295,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelando...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Ya había otro reanálisis en curso, así que el tuyo no ha empezado. Vuelve a lanzarlo cuando este termine.';
+
+  @override
   String get reparseBatch_resultTitle => 'Reanálisis terminado';
 
   @override

@@ -41376,6 +41376,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reparseBatch_cancelling => 'キャンセル中…';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      '別の再解析がすでに実行中のため、今回の再解析は開始されませんでした。現在の再解析が終わってから、もう一度開始してください。';
+
+  @override
   String get reparseBatch_resultTitle => '再解析が完了しました';
 
   @override

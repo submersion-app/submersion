@@ -12003,6 +12003,7 @@
   "reparseBatch_progressTitle": "Réanalyse des plongées",
   "reparseBatch_progressCount": "Réanalyse de {done} plongées sur {total}",
   "reparseBatch_cancelling": "Annulation...",
+  "reparseBatch_alreadyRunning": "Une autre réanalyse était déjà en cours, la vôtre n'a donc pas démarré. Relancez-la une fois celle-ci terminée.",
   "reparseBatch_resultTitle": "Réanalyse terminée",
   "reparseBatch_resultCancelledTitle": "Réanalyse annulée",
   "reparseBatch_resultErrorTitle": "Réanalyse interrompue par une erreur",

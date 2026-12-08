@@ -43173,6 +43173,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reparseBatch_cancelling => 'Wird abgebrochen...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Es lief bereits eine andere Neuanalyse, daher wurde deine nicht gestartet. Starte sie erneut, sobald diese abgeschlossen ist.';
+
+  @override
   String get reparseBatch_resultTitle => 'Neu-Auswertung abgeschlossen';
 
   @override

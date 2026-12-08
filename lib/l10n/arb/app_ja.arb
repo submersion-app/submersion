@@ -12630,6 +12630,7 @@
   "reparseBatch_progressTitle": "ダイブを再解析中",
   "reparseBatch_progressCount": "{total}本中{done}本のダイブを再解析中",
   "reparseBatch_cancelling": "キャンセル中…",
+  "reparseBatch_alreadyRunning": "別の再解析がすでに実行中のため、今回の再解析は開始されませんでした。現在の再解析が終わってから、もう一度開始してください。",
   "reparseBatch_resultTitle": "再解析が完了しました",
   "reparseBatch_resultCancelledTitle": "再解析をキャンセルしました",
   "reparseBatch_resultErrorTitle": "エラーにより再解析が停止しました",

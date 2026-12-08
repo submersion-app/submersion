@@ -258,6 +258,32 @@ void main() {
     expect(find.textContaining('Missing dive computer details'), findsOne);
   });
 
+  testWidgets('a request during a run says it was not started (#5530)', (
+    tester,
+  ) async {
+    batch = _GatedBatch(2);
+    await pumpHost(tester, ['d1', 'd2']);
+    expect(find.textContaining('was already running'), findsNothing);
+
+    // The dialog is taken down from outside while the run carries on.
+    Navigator.of(tester.element(find.byType(ReparseBatchDialog))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(ReparseBatchDialog), findsNothing);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.text('Re-parsing dives'), findsOneWidget);
+    expect(find.textContaining('was already running'), findsOneWidget);
+
+    // The results still say so: the diver's own request never ran.
+    batch
+      ..release(0)
+      ..release(1);
+    await tester.pumpAndSettle();
+    expect(find.text('Re-parse finished'), findsOneWidget);
+    expect(find.textContaining('was already running'), findsOneWidget);
+  });
+
   testWidgets('back does not close the dialog while running', (tester) async {
     batch = _GatedBatch(2);
     await pumpHost(tester, ['d1', 'd2']);

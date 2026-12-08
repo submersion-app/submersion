@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/reparse_batch_provider.dart';
@@ -14,6 +15,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// summary (issue #224). With [computerId], only that computer's sources are
 /// re-parsed. Returns once the diver closes the dialog; a failed dive the
 /// diver tapped is opened after it closes.
+///
+/// Only one run goes at a time. A request made while one is going (its
+/// dialog taken down by a navigation from outside, say) is not started: the
+/// running batch's dialog is shown again, saying so (issue #5530).
 Future<void> runReparseBatch(
   BuildContext context,
   WidgetRef ref,
@@ -21,16 +26,15 @@ Future<void> runReparseBatch(
   String? computerId,
 }) async {
   final notifier = ref.read(reparseBatchProvider.notifier);
-  // A run already going (its dialog lost to a crash of the route, say) is
-  // shown again rather than started twice.
-  if (ref.read(reparseBatchProvider) is! ReparseBatchRunning) {
+  final alreadyRunning = ref.read(reparseBatchProvider) is ReparseBatchRunning;
+  if (!alreadyRunning) {
     unawaited(notifier.start(diveIds, computerId: computerId));
   }
   final router = GoRouter.maybeOf(context);
   final openDiveId = await showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const ReparseBatchDialog(),
+    builder: (_) => ReparseBatchDialog(requestNotStarted: alreadyRunning),
   );
   notifier.reset();
   if (openDiveId != null) router?.push('/dives/$openDiveId');
@@ -87,7 +91,11 @@ Future<bool> confirmBatchReparse(
 /// Progress while [reparseBatchProvider] runs, then the results. Cannot be
 /// dismissed until the run has finished.
 class ReparseBatchDialog extends ConsumerWidget {
-  const ReparseBatchDialog({super.key});
+  const ReparseBatchDialog({super.key, this.requestNotStarted = false});
+
+  /// The diver's request found another run going and was not started; the
+  /// dialog shows that run, and says so until it is closed.
+  final bool requestNotStarted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,20 +103,54 @@ class ReparseBatchDialog extends ConsumerWidget {
     return PopScope(
       canPop: state is ReparseBatchFinished,
       child: switch (state) {
-        ReparseBatchFinished() => _ResultsDialog(state: state),
-        ReparseBatchRunning() => _ProgressDialog(state: state),
-        ReparseBatchIdle() => const _ProgressDialog(
-          state: ReparseBatchRunning(done: 0, total: 0),
+        ReparseBatchFinished() => _ResultsDialog(
+          state: state,
+          requestNotStarted: requestNotStarted,
+        ),
+        ReparseBatchRunning() => _ProgressDialog(
+          state: state,
+          requestNotStarted: requestNotStarted,
+        ),
+        ReparseBatchIdle() => _ProgressDialog(
+          state: const ReparseBatchRunning(done: 0, total: 0),
+          requestNotStarted: requestNotStarted,
         ),
       },
     );
   }
 }
 
+/// Says the diver's request was not started because another run was going.
+class _NotStartedNote extends StatelessWidget {
+  const _NotStartedNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: Spacing.s12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, size: 20, color: theme.colorScheme.primary),
+          const SizedBox(width: Spacing.s8),
+          Expanded(
+            child: Text(
+              context.l10n.reparseBatch_alreadyRunning,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ProgressDialog extends ConsumerWidget {
-  const _ProgressDialog({required this.state});
+  const _ProgressDialog({required this.state, this.requestNotStarted = false});
 
   final ReparseBatchRunning state;
+  final bool requestNotStarted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -125,6 +167,7 @@ class _ProgressDialog extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           Text(l10n.reparseBatch_progressCount(state.done, total)),
+          if (requestNotStarted) const _NotStartedNote(),
         ],
       ),
       actions: [
@@ -144,9 +187,10 @@ class _ProgressDialog extends ConsumerWidget {
 }
 
 class _ResultsDialog extends ConsumerWidget {
-  const _ResultsDialog({required this.state});
+  const _ResultsDialog({required this.state, this.requestNotStarted = false});
 
   final ReparseBatchFinished state;
+  final bool requestNotStarted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -195,6 +239,7 @@ class _ResultsDialog extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(line),
               ),
+            if (requestNotStarted) const _NotStartedNote(),
             if (state.failedDives.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(

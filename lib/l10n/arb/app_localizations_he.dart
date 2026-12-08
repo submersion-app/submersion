@@ -42223,6 +42223,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reparseBatch_cancelling => 'מבטל...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'ניתוח מחדש אחר כבר רץ, ולכן שלך לא התחיל. הפעל אותו שוב לאחר שזה יסתיים.';
+
+  @override
   String get reparseBatch_resultTitle => 'הניתוח מחדש הסתיים';
 
   @override

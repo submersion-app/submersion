@@ -12003,6 +12003,7 @@
   "reparseBatch_progressTitle": "إعادة تحليل الغطسات",
   "reparseBatch_progressCount": "إعادة تحليل {done} من أصل {total} غطسة",
   "reparseBatch_cancelling": "جارٍ الإلغاء...",
+  "reparseBatch_alreadyRunning": "كانت عملية إعادة تحليل أخرى قيد التشغيل بالفعل، لذا لم تبدأ عمليتك. ابدأها مرة أخرى بعد انتهاء هذه العملية.",
   "reparseBatch_resultTitle": "اكتملت إعادة التحليل",
   "reparseBatch_resultCancelledTitle": "أُلغيت إعادة التحليل",
   "reparseBatch_resultErrorTitle": "توقفت إعادة التحليل بسبب خطأ",

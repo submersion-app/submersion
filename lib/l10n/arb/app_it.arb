@@ -12003,6 +12003,7 @@
   "reparseBatch_progressTitle": "Rianalisi delle immersioni",
   "reparseBatch_progressCount": "Rianalisi di {done} immersioni su {total}",
   "reparseBatch_cancelling": "Annullamento...",
+  "reparseBatch_alreadyRunning": "Era già in corso un'altra rianalisi, quindi la tua non è stata avviata. Riavviala al termine di questa.",
   "reparseBatch_resultTitle": "Rianalisi completata",
   "reparseBatch_resultCancelledTitle": "Rianalisi annullata",
   "reparseBatch_resultErrorTitle": "Rianalisi interrotta da un errore",
