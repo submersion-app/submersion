@@ -10,7 +10,8 @@ import 'package:submersion/features/dive_log/data/repositories/tank_pressure_ser
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart';
 
 /// Issue #5524: a re-parse keeps a cylinder it cannot pair (a hand-set
-/// mark, or a cylinder the diver added), so it keeps that cylinder's
+/// mark, a gas switch the diver kept naming it, or a cylinder the diver
+/// added), so it keeps that cylinder's
 /// pressure series too. Only the series of the cylinders the parse pairs,
 /// and of those it removes, are replaced, as resync does (#276).
 void main() {
