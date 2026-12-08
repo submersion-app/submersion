@@ -24,8 +24,12 @@ class PlanSlateOverheadLabels {
   final String Function(String rule, String stress, String minutes) assumptions;
   final String noRule;
 
-  /// The turn time line, and its note when current changed the fraction.
+  /// The turn time line, as the editor words it: turned by the rule, at the
+  /// end of the way in when the rule was not reached, or without a rule;
+  /// and its note when current changed the fraction.
   final String Function(String minutes) turnAt;
+  final String Function(String minutes) turnEnd;
+  final String turnNoRule;
   final String Function(String fraction) adjusted;
   final String disclaimer;
 
@@ -44,6 +48,8 @@ class PlanSlateOverheadLabels {
     required this.assumptions,
     required this.noRule,
     required this.turnAt,
+    required this.turnEnd,
+    required this.turnNoRule,
     required this.adjusted,
     required this.disclaimer,
   });
@@ -88,6 +94,27 @@ List<String> planSlateOverheadNames(
   ];
 }
 
+/// The slate's turn line for [outcome], worded as the editor's result.
+String planSlateOverheadTurnLine(
+  OverheadOutcome outcome,
+  PlanSlateOverheadLabels labels,
+) {
+  final minutes = (outcome.turnSeconds / 60).floor().toString();
+  final adjusted =
+      outcome.currentFactor > 1 && outcome.adjustedFraction != null;
+  return [
+    outcome.fraction == null
+        ? labels.turnNoRule
+        : outcome.turnedByRule
+        ? labels.turnAt(minutes)
+        : labels.turnEnd(minutes),
+    if (adjusted)
+      labels.adjusted(
+        '${(outcome.adjustedFraction! * 100).toStringAsFixed(1)} %',
+      ),
+  ].join('   ');
+}
+
 /// The slate's assumptions line for [outcome].
 String planSlateOverheadAssumptions(
   OverheadOutcome outcome,
@@ -118,21 +145,13 @@ List<pw.Widget> planSlateOverheadSection(
     ),
   );
   final names = planSlateOverheadNames(outcome, labels);
-  final adjusted =
-      outcome.currentFactor > 1 && outcome.adjustedFraction != null;
   final sketch = OverheadSketch.layout(
     outcome.route,
     turnSeconds: outcome.turnSeconds,
   );
   return [
     pw.Text(
-      [
-        labels.turnAt((outcome.turnSeconds / 60).floor().toString()),
-        if (adjusted)
-          labels.adjusted(
-            '${(outcome.adjustedFraction! * 100).toStringAsFixed(1)} %',
-          ),
-      ].join('   '),
+      planSlateOverheadTurnLine(outcome, labels),
       style: const pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
     ),
     pw.SizedBox(height: 3),

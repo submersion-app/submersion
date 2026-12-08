@@ -676,6 +676,7 @@ class PlanOutcome {
   /// This outcome with the given parts replaced. [issues] is taken as given:
   /// keep it sorted most severe first.
   PlanOutcome copyWith({
+    List<PlanScheduleRow>? schedule,
     List<PlanTankUsage>? tankUsages,
     List<PlanIssue>? issues,
     OverheadOutcome? overhead,
@@ -685,7 +686,7 @@ class PlanOutcome {
     ndlAtBottom: ndlAtBottom,
     ttsAtBottom: ttsAtBottom,
     stops: stops,
-    schedule: schedule,
+    schedule: schedule ?? this.schedule,
     segmentOutcomes: segmentOutcomes,
     tankUsages: tankUsages ?? this.tankUsages,
     cnsEnd: cnsEnd,

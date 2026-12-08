@@ -50,9 +50,11 @@ OverheadBuddy
 
 The active diver is not stored in `team`. They are the plan itself: the
 plan's back-gas cylinders (summed), the plan's SAC and each cylinder's
-reserve. Doubles are one cylinder with the total volume, as today.
-Sidemount is two cylinders, summed, or one cylinder with the total volume.
-No cylinder role is added for either.
+reserve. Doubles and sidemount are one cylinder with the total volume, as
+today: the planner derives the cylinder roles itself, and on open circuit
+only the cylinder the deepest leg breathes is back gas, so a second
+cylinder of the same gas reads as a stage. No cylinder role is added for
+either.
 
 The rule is the plan's turn rule from Contingencies (all usable, halves,
 thirds, quarters, sixths, custom). There is no second rule.

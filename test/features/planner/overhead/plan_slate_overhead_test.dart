@@ -34,6 +34,8 @@ final _labels = PlanSlateOverheadLabels(
   assumptions: (rule, stress, minutes) => '$rule | $stress | $minutes',
   noRule: 'no rule',
   turnAt: (minutes) => 'Turn at $minutes min',
+  turnEnd: (minutes) => 'Rule not reached, turn at $minutes min',
+  turnNoRule: 'No turn rule',
   adjusted: (fraction) => 'adjusted $fraction',
   disclaimer: 'Plan, not a guarantee.',
 );
@@ -49,8 +51,9 @@ PlanSegment _seg(String id, int seconds, int order) => PlanSegment(
 
 OverheadOutcome _outcome({
   domain.TurnPressureRule rule = domain.TurnPressureRule.thirds,
+  bool solo = false,
 }) {
-  final plan = withOverheadSegments(
+  final withTeam = withOverheadSegments(
     domain.DivePlan(
       id: 'cave',
       name: 'Cave',
@@ -115,6 +118,9 @@ OverheadOutcome _outcome({
       updatedAt: DateTime.utc(2026, 12, 8),
     ),
   );
+  final plan = solo
+      ? withTeam.copyWith(overhead: withTeam.overhead!.copyWith(team: const []))
+      : withTeam;
   return const PlanEngine(
     config: PlanEngineConfig(gasModel: GasModel.ideal),
   ).compute(plan).overhead!;
@@ -147,6 +153,32 @@ void main() {
     expect(
       planSlateOverheadAssumptions(outcome, _labels),
       startsWith('no rule'),
+    );
+  });
+
+  test('the turn line says what the editor says', () {
+    final byRule = _outcome();
+    expect(byRule.turnedByRule, isTrue);
+    expect(
+      planSlateOverheadTurnLine(byRule, _labels),
+      allOf(startsWith('Turn at '), contains('adjusted')),
+    );
+    expect(
+      planSlateOverheadTurnLine(
+        _outcome(rule: domain.TurnPressureRule.off),
+        _labels,
+      ),
+      startsWith('No turn rule'),
+    );
+    // Alone, the diver does not use all usable gas on this way in.
+    final notReached = _outcome(
+      rule: domain.TurnPressureRule.allUsable,
+      solo: true,
+    );
+    expect(notReached.turnedByRule, isFalse);
+    expect(
+      planSlateOverheadTurnLine(notReached, _labels),
+      startsWith('Rule not reached'),
     );
   });
 

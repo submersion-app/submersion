@@ -76,6 +76,8 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
     assumptions: l10n.plannerOverhead_slate_assumptions,
     noRule: l10n.plannerOverhead_slate_noRule,
     turnAt: l10n.plannerOverhead_result_turnAt,
+    turnEnd: l10n.plannerOverhead_result_turnEnd,
+    turnNoRule: l10n.plannerOverhead_result_noRule,
     adjusted: l10n.plannerOverhead_result_adjusted,
     disclaimer: l10n.plannerOverhead_slate_disclaimer,
   ),

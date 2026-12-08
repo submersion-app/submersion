@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
@@ -68,9 +70,12 @@ PlanOutcome applyOverhead({
         usage,
   ];
 
+  // The team check stands in for the direct-ascent issues only when it
+  // checks the diver's own gas: without a usable cylinder of theirs, "no
+  // usable gas" stays, whatever the buddies carry.
   final issues = [
     for (final issue in outcome.issues)
-      if (!_directAscentIssues.contains(issue.type)) issue,
+      if (active == null || !_directAscentIssues.contains(issue.type)) issue,
     ..._overheadIssues(overhead, outcome, environment),
   ]..sort((a, b) => b.severity.index.compareTo(a.severity.index));
 
@@ -122,7 +127,7 @@ List<PlanIssue> _overheadIssues(
       ),
     );
   }
-  final ascent = _ascentLitersShared(overhead, outcome, environment);
+  final ascent = overheadAscentLitersShared(overhead, outcome, environment);
   if (shortfall == null && ascent != null) {
     final margins = [
       for (final d in overhead.divers)
@@ -146,7 +151,13 @@ List<PlanIssue> _overheadIssues(
 /// What the ascent after the exit draws from the active diver's back gas
 /// when two divers share it at the stressed rate, litres (D10); null when
 /// the plan breathes no back gas on the ascent.
-double? _ascentLitersShared(
+///
+/// The schedule folds the travel between stops into the line it leads to
+/// ([PlanScheduleRow.foldedTravel]) and leaves it out of the line's own
+/// time, so that travel is charged here as well, on the cylinder it is
+/// breathed from.
+@visibleForTesting
+double? overheadAscentLitersShared(
   OverheadOutcome overhead,
   PlanOutcome outcome,
   DiveEnvironment environment,
@@ -156,6 +167,12 @@ double? _ascentLitersShared(
   if (start == null || active == null) return null;
   final cylinders = active.diver.cylinders.keys.toSet();
   final sharing = overhead.divers.length > 1 ? 2 : 1;
+  double litersAt(double depth, int seconds) =>
+      active.diver.stressedSacLitersPerMinute *
+      sharing *
+      environment.pressureAtDepth(depth) *
+      seconds /
+      60;
   var liters = 0.0;
   var any = false;
   var depth = outcome.schedule.isEmpty ? 0.0 : null;
@@ -163,15 +180,21 @@ double? _ascentLitersShared(
     final from = depth ?? row.depthMeters;
     depth = row.depthMeters;
     if (row.startRuntimeSeconds < start) continue;
+    for (final travel in row.foldedTravel) {
+      if (!cylinders.contains(travel.tankId)) continue;
+      any = true;
+      liters += litersAt(
+        (travel.fromDepthMeters + travel.toDepthMeters) / 2,
+        travel.seconds,
+      );
+    }
     if (!cylinders.contains(row.tankId)) continue;
     any = true;
-    final avg = (from + row.depthMeters) / 2;
-    liters +=
-        active.diver.stressedSacLitersPerMinute *
-        sharing *
-        environment.pressureAtDepth(avg) *
-        row.durationSeconds /
-        60;
+    // With its travel folded out, the line is spent at its own depth.
+    final avg = row.foldedTravel.isEmpty
+        ? (from + row.depthMeters) / 2
+        : row.depthMeters;
+    liters += litersAt(avg, row.durationSeconds);
   }
   return any ? liters : null;
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_plan_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
@@ -276,6 +278,110 @@ void main() {
       ];
       expect(own.map((s) => s.durationSeconds), [60, 600, 600]);
       expect(written.segments, withOverheadSegments(written).segments);
+    });
+  });
+
+  group('review follow-ups', () {
+    test('the ascent counts the travel folded between stops', () {
+      final outcome = _compute(_plan(minutesIn: 20));
+      final start = outcome.ascentStartSeconds!;
+      const env = DiveEnvironment(
+        surfacePressureBar: 1,
+        waterDensityKgM3: 1025,
+      );
+      PlanScheduleRow row(
+        PlanScheduleRowKind kind,
+        double depth,
+        int seconds,
+        int runtime, {
+        List<PlanFoldedTravel> travel = const [],
+      }) => PlanScheduleRow(
+        kind: kind,
+        depthMeters: depth,
+        durationSeconds: seconds,
+        runtimeSeconds: runtime,
+        gasFO2: 0.21,
+        gasFHe: 0,
+        tankId: 'back',
+        foldedTravel: travel,
+      );
+      final folded = outcome.copyWith(
+        schedule: [
+          row(PlanScheduleRowKind.level, 12, start, start),
+          row(
+            PlanScheduleRowKind.stop,
+            3,
+            180,
+            start + 120 + 180,
+            travel: const [
+              PlanFoldedTravel(
+                fromDepthMeters: 12,
+                toDepthMeters: 3,
+                seconds: 120,
+                tankId: 'back',
+              ),
+            ],
+          ),
+        ],
+      );
+      final liters = overheadAscentLitersShared(
+        outcome.overhead!,
+        folded,
+        env,
+      )!;
+      // Solo at the stressed 20 L/min: 2 min at 7.5 m and 3 min at 3 m.
+      final expected =
+          20 * (2 * env.pressureAtDepth(7.5) + 3 * env.pressureAtDepth(3));
+      expect(liters, closeTo(expected, 1e-6));
+    });
+
+    test('without a cylinder of the diver, no usable gas is still said', () {
+      final plan = _plan(minutesIn: 20);
+      final noVolume = plan.copyWith(
+        tanks: [plan.tanks.single.copyWith(volume: 0)],
+        overhead: const PlanOverhead(
+          team: [
+            OverheadBuddy(
+              id: 'b',
+              name: 'Kim',
+              sacLitersPerMinute: 15,
+              cylinderLiters: 24,
+              startBar: 220,
+              reserveBar: 50,
+            ),
+          ],
+        ),
+      );
+      final plain = _compute(noVolume.copyWith(clearOverhead: true));
+      final withIssue = plain.copyWith(
+        issues: [
+          const PlanIssue(
+            type: PlanIssueType.noUsableGas,
+            severity: PlanIssueSeverity.critical,
+            message: '',
+          ),
+          ...plain.issues,
+        ],
+      );
+      final applied = applyOverhead(
+        plan: noVolume,
+        outcome: withIssue,
+        environment: const DiveEnvironment(
+          surfacePressureBar: 1,
+          waterDensityKgM3: 1025,
+        ),
+        rule: domain.TurnPressureRule.thirds,
+        customFraction: null,
+        reserveBar: 50,
+        problemSolvingMinutes: 0,
+        sacLitersPerMinute: 20,
+        stressedSacLitersPerMinute: 20,
+      );
+      expect(applied.overhead, isNotNull);
+      expect(
+        applied.issues.map((i) => i.type),
+        contains(PlanIssueType.noUsableGas),
+      );
     });
   });
 }

@@ -157,8 +157,9 @@ The **Overhead** section holds the rest:
 
 - **Team**: you, with your back gas, and any buddies you add, each with an RMV
   at work, a back-gas size (doubles and sidemount: the total of both
-  cylinders), a start pressure and a reserve. Without buddies the dive is
-  planned solo.
+  cylinders), a start pressure and a reserve. Enter your own doubles or
+  sidemount pair the same way, as one cylinder with the total volume.
+  Without buddies the dive is planned solo.
 - **Passage from the entrance** and **Team pace**: a heading and a current for
   the first passage, and the slowest diver's swim speed, which only counts
   where a passage has a current.
