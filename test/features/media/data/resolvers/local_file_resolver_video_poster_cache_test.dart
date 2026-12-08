@@ -247,7 +247,10 @@ void main() {
       };
 
       await resolver.resolveThumbnail(item, target: tile);
-      await waitUntil(() async => probes > 0);
+      // The check runs on microtasks alone here (the probe answers at once),
+      // so draining the queue lets it give the id back before the next look.
+      await pumpEventQueue();
+      expect(probes, 1);
 
       shareAnswers = () async => true;
       file.setLastModifiedSync(DateTime.now().add(const Duration(hours: 1)));
@@ -257,6 +260,26 @@ void main() {
       expect(verdicts, [('v1', VerifyResult.available)]);
       expect(await posters.cached(item, maxDimension: 200), isNull);
     });
+
+    test(
+      'drops the poster of a video replaced by an older-dated copy',
+      () async {
+        // Finder and camera-card copies keep the clip's own date, so the
+        // replacement is older than the poster.
+        final file = writeVideo();
+        final item = video(file);
+        final resolver = build();
+        await resolver.resolveThumbnail(item, target: tile);
+        file
+          ..writeAsBytesSync([9, 9, 9, 9, 9])
+          ..setLastModifiedSync(DateTime(2020));
+
+        await resolver.resolveThumbnail(item, target: tile);
+        await waitUntil(() async => dropped.isNotEmpty);
+
+        expect(await posters.cached(item, maxDimension: 200), isNull);
+      },
+    );
 
     test('keeps the poster of an unchanged video', () async {
       final file = writeVideo();

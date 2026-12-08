@@ -262,6 +262,75 @@ void main() {
     expect(await service.cached(_videoItem(localPath: null)), isNull);
   });
 
+  group('sourceChanged', () {
+    test('is false for the video the poster was made from', () async {
+      final f = await makeVideoFile();
+      platform.toReturn = Uint8List.fromList([5]);
+      final item = _videoItem(localPath: f.path);
+      await service.generate(item);
+
+      expect(
+        await service.sourceChanged(item, (await service.cached(item))!),
+        isFalse,
+      );
+    });
+
+    test('notices a replacement with an older date', () async {
+      final f = await makeVideoFile();
+      platform.toReturn = Uint8List.fromList([5]);
+      final item = _videoItem(localPath: f.path);
+      await service.generate(item);
+      final poster = (await service.cached(item))!;
+      f
+        ..writeAsBytesSync([1, 2])
+        ..setLastModifiedSync(DateTime(2020));
+
+      expect(await service.sourceChanged(item, poster), isTrue);
+    });
+
+    test('without a record, falls back to a newer modification time', () async {
+      final f = await makeVideoFile();
+      platform.toReturn = Uint8List.fromList([5]);
+      final item = _videoItem(localPath: f.path);
+      await service.generate(item);
+      final poster = (await service.cached(item))!;
+      File(p.join(poster.parent.path, 'source')).deleteSync();
+
+      expect(await service.sourceChanged(item, poster), isFalse);
+      f.setLastModifiedSync(DateTime.now().add(const Duration(hours: 1)));
+      expect(await service.sourceChanged(item, poster), isTrue);
+    });
+
+    test('is false when the video cannot be stat\'ed', () async {
+      final f = await makeVideoFile();
+      platform.toReturn = Uint8List.fromList([5]);
+      final item = _videoItem(localPath: f.path);
+      await service.generate(item);
+      final poster = (await service.cached(item))!;
+      await f.delete();
+
+      expect(await service.sourceChanged(item, poster), isFalse);
+    });
+  });
+
+  test(
+    'a poster made from a changed video drops the sizes made before',
+    () async {
+      final f = await makeVideoFile();
+      platform.toReturn = Uint8List.fromList([5]);
+      final item = _videoItem(localPath: f.path);
+      await service.generate(item, maxDimension: 256);
+      f
+        ..writeAsBytesSync([1, 2])
+        ..setLastModifiedSync(DateTime(2020));
+
+      await service.generate(item, maxDimension: 512);
+
+      expect(await service.cached(item, maxDimension: 256), isNull);
+      expect(await service.cached(item, maxDimension: 512), isNotNull);
+    },
+  );
+
   test('keyFor depends on where the file is, not on reading it', () {
     final base = VideoThumbnailService.keyFor(_videoItem(localPath: '/a.mp4'));
     expect(VideoThumbnailService.keyFor(_videoItem(localPath: '/a.mp4')), base);

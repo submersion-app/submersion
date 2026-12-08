@@ -95,9 +95,75 @@ class VideoThumbnailService {
     if (bytes == null) return null;
 
     final file = await _posterFile(item, maxDimension);
-    if (file != null) await _write(file, bytes);
+    if (file != null) {
+      final source = await _statOf(path);
+      final recorded = await _recordedSource(file.parent);
+      // Posters already here were made from a different file: they go, so
+      // the record below speaks for every poster that stays.
+      if (source != null && recorded != null && recorded != source) {
+        await remove(item);
+      }
+      await _write(file, bytes);
+      if (source != null) await _record(file.parent, source);
+    }
     return bytes;
   }
+
+  /// Whether [item]'s video is no longer the file [poster] was made from.
+  ///
+  /// Compared with the modification time and size recorded when the posters
+  /// were made, for equality: a clip copied over the old one by Finder or
+  /// from a camera card keeps its own, older date, so "modified after the
+  /// poster" alone would miss it. A poster with no record (one made where
+  /// the video could not be stat'ed) falls back to that test. False when the
+  /// video cannot be stat'ed: nothing to compare.
+  Future<bool> sourceChanged(MediaItem item, File poster) async {
+    final path = item.localPath;
+    if (path == null || path.isEmpty) return false;
+    final source = await _statOf(path);
+    if (source == null) return false;
+    final recorded = await _recordedSource(poster.parent);
+    if (recorded != null) return recorded != source;
+    try {
+      final made = await poster.lastModified();
+      return DateTime.fromMillisecondsSinceEpoch(source.$1).isAfter(made);
+    } on FileSystemException {
+      return false;
+    }
+  }
+
+  /// The video's modification time (ms) and size, or null when it cannot be
+  /// stat'ed.
+  Future<(int, int)?> _statOf(String path) async {
+    try {
+      final stat = await File(path).stat();
+      if (stat.type == FileSystemEntityType.notFound) return null;
+      return (stat.modified.millisecondsSinceEpoch, stat.size);
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  static const _sourceRecord = 'source';
+
+  Future<(int, int)?> _recordedSource(Directory folder) async {
+    try {
+      final file = File(p.join(folder.path, _sourceRecord));
+      if (!await file.exists()) return null;
+      final parts = (await file.readAsString()).trim().split(' ');
+      if (parts.length != 2) return null;
+      final mtime = int.tryParse(parts[0]);
+      final size = int.tryParse(parts[1]);
+      return mtime == null || size == null ? null : (mtime, size);
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  Future<void> _record(Directory folder, (int, int) source) => _write(
+    File(p.join(folder.path, _sourceRecord)),
+    Uint8List.fromList(utf8.encode('${source.$1} ${source.$2}')),
+  );
 
   /// Drops every poster of [item], at every size. Best-effort.
   Future<void> remove(MediaItem item) async {

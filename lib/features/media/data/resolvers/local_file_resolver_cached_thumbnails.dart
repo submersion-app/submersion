@@ -22,7 +22,12 @@ extension _CachedThumbnails on LocalFileResolver {
     final hit = await posters.cached(item, maxDimension: maxDimension);
     if (hit != null) {
       if (!item.isOrphaned) {
-        _checkOriginOnce(item, hit, drop: () => posters.remove(item));
+        _checkOriginOnce(
+          item,
+          hit,
+          drop: () => posters.remove(item),
+          changed: () => posters.sourceChanged(item, hit),
+        );
         return _poster(hit, originUntouched: true);
       }
       // An orphaned row: its file decides, as for a photo, since the
@@ -34,7 +39,7 @@ extension _CachedThumbnails on LocalFileResolver {
           verdict != VerifyResult.transientError) {
         return null;
       }
-      if (!await _changedSince(item, hit)) {
+      if (!await posters.sourceChanged(item, hit)) {
         return _poster(hit, originUntouched: false);
       }
       // Back, but not the video the poster was made from: make a new one.
@@ -72,20 +77,24 @@ extension _CachedThumbnails on LocalFileResolver {
 
   /// Looks at [item]'s original behind the cached [thumbnail] just served,
   /// off the tile's critical path and once per row. [drop] deletes the
-  /// cached thumbnail when the original has changed since it was made.
+  /// cached thumbnail when the original has changed since it was made, as
+  /// [changed] tells it (by default, modified after the thumbnail).
   void _checkOriginOnce(
     MediaItem item,
     File thumbnail, {
     required Future<void> Function() drop,
+    Future<bool> Function()? changed,
   }) {
     if (!_originChecked.add(item.id)) return;
-    unawaited(_checkOrigin(item, thumbnail, drop));
+    unawaited(
+      _checkOrigin(item, drop, changed ?? () => _changedSince(item, thumbnail)),
+    );
   }
 
   Future<void> _checkOrigin(
     MediaItem item,
-    File thumbnail,
     Future<void> Function() drop,
+    Future<bool> Function() changed,
   ) async {
     try {
       // A stat and an open, no read. Null for a row only a read could
@@ -107,7 +116,7 @@ extension _CachedThumbnails on LocalFileResolver {
       final present =
           verdict == VerifyResult.available ||
           verdict == VerifyResult.transientError;
-      if (present && await _changedSince(item, thumbnail)) {
+      if (present && await changed()) {
         // Edited or replaced in place. The next request makes a new one.
         await drop();
         await _onThumbnailDropped?.call(item);
