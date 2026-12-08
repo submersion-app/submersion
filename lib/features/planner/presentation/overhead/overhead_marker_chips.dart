@@ -214,10 +214,18 @@ class OverheadMarkerChips extends ConsumerWidget {
       if (choice == null) return;
       removeCut = choice;
     }
-    final cutIds = {for (final m in cut) m.id};
+    if (!context.mounted) return;
+    // The plan as it is now: another edit may have landed meanwhile.
     ref.read(divePlanNotifierProvider.notifier).editOverhead((o) {
       final next = apply(o);
       if (!removeCut) return next;
+      final cutIds = {
+        for (final m in o.markersCutOff(
+          next.markers,
+          segmentOrder: segmentOrder,
+        ))
+          m.id,
+      };
       return next.copyWith(
         markers: [
           for (final m in next.markers)

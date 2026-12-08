@@ -20,8 +20,17 @@ List<int> flownExitEnds({
 }) {
   final byId = {for (final s in flown) s.id: s};
   final segmentsEnd = segmentEnds.values.fold(0, math.max);
+  // The exit starts where the flown way in ends: after the last segment
+  // that is not the exit's.
+  final exitIds = {
+    for (final s in route.generatedAfter[''] ?? const <PlanSegment>[]) s.id,
+  };
+  final wayInEnd = [
+    for (final s in flown)
+      if (!exitIds.contains(s.id)) ?segmentEnds[s.id],
+  ].fold(route.wayInSeconds, math.max);
   final result = <int>[];
-  var last = route.wayInSeconds;
+  var last = wayInEnd;
   for (final target in route.exitStepTargets) {
     final id = target.segmentId;
     final segment = id == null ? null : byId[id];
@@ -43,7 +52,8 @@ List<int> flownExitEnds({
 }
 
 /// When [schedule] first reaches [depth] or shallower after [after]
-/// seconds: on arrival at a stop, or partway up a travel line.
+/// seconds: on arrival at a stop, or partway up a travel line. Never
+/// before [after].
 int? _arrival(
   List<PlanScheduleRow> schedule, {
   required int after,
@@ -56,11 +66,11 @@ int? _arrival(
       continue;
     }
     if (row.depthMeters <= depth + 1e-6) {
-      final start = row.runtimeSeconds - row.durationSeconds;
+      final start = math.max(row.runtimeSeconds - row.durationSeconds, after);
       final from = previousDepth ?? row.depthMeters;
       if (row.kind == PlanScheduleRowKind.stop || from <= depth) return start;
       final share = (from - depth) / (from - row.depthMeters);
-      return start + (row.durationSeconds * share).round();
+      return start + ((row.runtimeSeconds - start) * share).round();
     }
     previousDepth = row.depthMeters;
   }

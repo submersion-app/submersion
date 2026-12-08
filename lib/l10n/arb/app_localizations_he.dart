@@ -70767,7 +70767,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerOverhead_marker_ignored =>
-      'הצומת הזה לא מושג לפני הנקודה הזו, ולכן הסימון מתעלם';
+      'הצומת הזה לא מושג לפני הנקודה הזו, ולכן מתעלמים מהסימון';
 
   @override
   String plannerOverhead_marker_dependentsTitle(String label) {
@@ -70780,9 +70780,9 @@ class AppLocalizationsHe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count סימונים מובילים חזרה אל $label. בלי הצומת הזה אין להם דרך לשם, ולכן הם מתעלמים.',
+          '$count סימונים מובילים חזרה אל $label. בלי הצומת הזה אין להם דרך לשם, ולכן מתעלמים מהם.',
       one:
-          'סימון אחד מוביל חזרה אל $label. בלי הצומת הזה אין לו דרך לשם, ולכן הוא מתעלם.',
+          'סימון אחד מוביל חזרה אל $label. בלי הצומת הזה אין לו דרך לשם, ולכן מתעלמים ממנו.',
     );
     return '$_temp0';
   }

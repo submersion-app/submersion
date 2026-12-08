@@ -1,4 +1,3 @@
-import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -6,7 +5,11 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_paths.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
+
+export 'overhead_paths.dart';
+export 'overhead_route_times.dart';
 
 /// Every segment id the planner generates for an overhead plan starts with
 /// this prefix (issue #5534). Such segments are a cache of the route: never
@@ -31,40 +34,10 @@ String? overheadReturnMarkerId(PlanSegment segment, String planId) {
 /// The node every route starts and ends at.
 const overheadEntranceNode = '';
 
-/// What a point of the route the team passes is.
-enum RouteWaypointKind { junction, bend }
-
-/// A junction or bend the team passes, and when: for the deco schedule,
-/// which marks where the direction changes (#5540).
-class RouteWaypoint {
-  final RouteWaypointKind kind;
-
-  /// The junction's label; empty for a bend.
-  final String label;
-
-  /// The heading the team swims on in from here, when the diver gave one;
-  /// null on the way back and in the exit.
-  final double? headingDeg;
-
-  /// Run time, seconds from the start of the dive.
-  final int seconds;
-
-  /// Whether the exit passes it, rather than the way in.
-  final bool onExit;
-
-  const RouteWaypoint({
-    required this.kind,
-    required this.label,
-    required this.headingDeg,
-    required this.seconds,
-    required this.onExit,
-  });
-}
-
 /// The node name the route gives a bend: one of its own, which no other
 /// passage reaches. Every node the route names itself starts with a NUL
 /// character, which no label the diver types holds.
-const _bendNodePrefix = '\u0000bend';
+const overheadBendNodePrefix = '\u0000bend';
 
 /// One straight piece of depth over time: what a resolved segment is, without
 /// its place in a chain.
@@ -256,20 +229,26 @@ class OverheadRoute {
     var count = 0;
     var depth = wayIn.isEmpty ? 0.0 : wayIn.last.leg.endDepth;
     for (final step in exitSteps) {
-      final legs = _stepLegs(step, paceMpm);
-      final swum = legs.where((l) => l.durationSeconds > 0).length;
-      count += swum;
-      if (legs.isNotEmpty) depth = legs.last.endDepth;
+      final swum = [
+        for (final l in stepLegs(step, paceMpm))
+          if (l.durationSeconds > 0) l,
+      ];
+      count += swum.length;
+      // The depth of the last leg swum: it is the one a segment stands for.
+      if (swum.isNotEmpty) depth = swum.last.endDepth;
       result.add((
-        segmentId: swum == 0 || count > exit.length ? null : exit[count - 1].id,
+        segmentId: swum.isEmpty || count > exit.length
+            ? null
+            : exit[count - 1].id,
         depth: depth,
       ));
     }
     return result;
   }
 
-  /// When each exit step ends: as flown when known, else at the team pace.
-  List<int> get _exitEnds {
+  /// When each exit step ends, run time in seconds: as flown when
+  /// known (see [withFlownExit]), else at the team pace.
+  List<int> get exitStepEnds {
     final flown = flownExitEnds;
     if (flown != null) return flown;
     final ends = <int>[];
@@ -356,83 +335,6 @@ class OverheadRoute {
   /// current; null when current blocks it.
   int? exitSeconds({bool withCurrent = true}) =>
       _stepsSeconds(exitSteps, paceMpm, withCurrent: withCurrent);
-
-  /// Each passage's stretches of run time, by passage index: when the way
-  /// in swims it, the planner's returns included, and when the exit does.
-  /// For the shared hover of the route sketch (#5540).
-  Map<int, List<({int start, int end})>> get passageSpans {
-    final spans = <int, List<({int start, int end})>>{};
-    void add(int index, int start, int end) {
-      if (end <= start) return;
-      final list = spans.putIfAbsent(index, () => []);
-      // Pieces of one passage swum back to back are one stretch.
-      if (list.isNotEmpty && list.last.end == start) {
-        list[list.length - 1] = (start: list.last.start, end: end);
-      } else {
-        list.add((start: start, end: end));
-      }
-    }
-
-    for (final piece in wayIn) {
-      add(
-        piece.step.passage.index,
-        piece.startSeconds,
-        piece.startSeconds + piece.leg.durationSeconds,
-      );
-    }
-    var clock = wayInSeconds;
-    for (final (i, end) in _exitEnds.indexed) {
-      add(exitSteps[i].passage.index, clock, end);
-      clock = end;
-    }
-    return spans;
-  }
-
-  /// The junctions and bends the team passes, in time order: on the way
-  /// in, the planner's returns included, and in the exit. The entrance and
-  /// the ends of side passages are no waypoints.
-  List<RouteWaypoint> get waypoints {
-    final result = <RouteWaypoint>[];
-    void pass(
-      String node,
-      int seconds, {
-      double? heading,
-      bool onExit = false,
-    }) {
-      final bend = node.startsWith(_bendNodePrefix);
-      if (!bend &&
-          (node == overheadEntranceNode || node.startsWith('\u0000'))) {
-        return;
-      }
-      result.add(
-        RouteWaypoint(
-          kind: bend ? RouteWaypointKind.bend : RouteWaypointKind.junction,
-          label: bend ? '' : node,
-          headingDeg: heading,
-          seconds: seconds,
-          onExit: onExit,
-        ),
-      );
-    }
-
-    for (var i = 0; i + 1 < wayIn.length; i++) {
-      final here = wayIn[i].step;
-      final next = wayIn[i + 1].step;
-      if (here.passage.index == next.passage.index &&
-          here.forward == next.forward) {
-        continue;
-      }
-      pass(
-        here.endNode,
-        wayIn[i].endSeconds,
-        heading: next.forward ? next.passage.info.headingDeg : null,
-      );
-    }
-    for (final (i, end) in _exitEnds.indexed) {
-      pass(exitSteps[i].endNode, end, onExit: true);
-    }
-    return result;
-  }
 
   /// Whether any passage of the way in cannot be swum against its current.
   bool get blockedByCurrent =>
@@ -709,7 +611,7 @@ class OverheadRoute {
           case RouteMarkerKind.bend:
             // A node of its own that no other passage reaches: the exit
             // runs straight through it.
-            final bend = '$_bendNodePrefix${bends++}';
+            final bend = '$overheadBendNodePrefix${bends++}';
             closePassage(bend);
             currentFrom = bend;
             currentInfo = marker.next;
@@ -740,7 +642,7 @@ class OverheadRoute {
             final generated = <PlanSegment>[];
             var n = 0;
             for (final step in path) {
-              final legs = _stepLegs(step, pace);
+              final legs = stepLegs(step, pace);
               var offset = 0;
               final total = legs.fold(0, (s, l) => s + l.durationSeconds);
               for (final leg in legs) {
@@ -796,7 +698,7 @@ class OverheadRoute {
     final exitSegments = <PlanSegment>[];
     var n = 0;
     for (final step in exit) {
-      for (final leg in _stepLegs(step, pace)) {
+      for (final leg in stepLegs(step, pace)) {
         if (leg.durationSeconds <= 0) continue;
         exitSegments.add(
           PlanSegment(
@@ -824,108 +726,11 @@ class OverheadRoute {
   }
 
   /// The legs of [step] in the order swum, with current on the way back.
-  static List<RouteLeg> _stepLegs(PassageStep step, double pace) {
+  static List<RouteLeg> stepLegs(PassageStep step, double pace) {
     if (step.forward) return step.passage.legs;
     final factor = step.passage.backwardFactor(pace) ?? 1;
     return [
       for (final l in step.passage.legs.reversed) l.reversed().scaled(factor),
     ];
   }
-}
-
-/// The shortest way by time from every node of [passages] to the entrance,
-/// as the legs swum. Nodes current cuts off are left out.
-Map<String, ({int seconds, List<RouteLeg> legs})> shortestExits(
-  List<RoutePassage> passages,
-  double pace, {
-  bool withCurrent = true,
-}) {
-  final result = <String, ({int seconds, List<RouteLeg> legs})>{};
-  final nodes = {
-    overheadEntranceNode,
-    for (final p in passages) ...[p.fromNode, p.toNode],
-  };
-  for (final node in nodes) {
-    final path = shortestPath(
-      passages,
-      pace,
-      from: node,
-      to: overheadEntranceNode,
-      withCurrent: withCurrent,
-    );
-    if (path == null) continue;
-    var seconds = 0.0;
-    final legs = <RouteLeg>[];
-    var blocked = false;
-    for (final step in path) {
-      final factor = step.forward
-          ? 1.0
-          : step.passage.backwardFactor(pace, withCurrent: withCurrent);
-      if (factor == null) {
-        blocked = true;
-        break;
-      }
-      seconds += step.passage.forwardSeconds * factor;
-      if (step.forward) {
-        legs.addAll(step.passage.legs);
-      } else {
-        legs.addAll([
-          for (final l in step.passage.legs.reversed)
-            l.reversed().scaled(factor),
-        ]);
-      }
-    }
-    if (!blocked) result[node] = (seconds: seconds.round(), legs: legs);
-  }
-  return result;
-}
-
-/// The shortest way by time from [from] to [to] through [passages], or null
-/// when there is none. A passage swum the other way takes its current.
-List<PassageStep>? shortestPath(
-  List<RoutePassage> passages,
-  double pace, {
-  required String from,
-  required String to,
-  bool withCurrent = true,
-}) {
-  if (from == to) return const [];
-  final best = <String, double>{from: 0};
-  final via = <String, PassageStep>{};
-  final queue = SplayTreeSet<(double, String)>((a, b) {
-    final byCost = a.$1.compareTo(b.$1);
-    return byCost != 0 ? byCost : a.$2.compareTo(b.$2);
-  })..add((0, from));
-  while (queue.isNotEmpty) {
-    final (cost, node) = queue.first;
-    queue.remove(queue.first);
-    if (node == to) break;
-    if (cost > (best[node] ?? double.infinity)) continue;
-    for (final p in passages) {
-      for (final forward in const [true, false]) {
-        final start = forward ? p.fromNode : p.toNode;
-        if (start != node) continue;
-        final factor = forward
-            ? (p.forwardBlocked(pace) && withCurrent ? null : 1.0)
-            : p.backwardFactor(pace, withCurrent: withCurrent);
-        if (factor == null) continue;
-        final end = forward ? p.toNode : p.fromNode;
-        final next = cost + p.forwardSeconds * factor;
-        if (next < (best[end] ?? double.infinity)) {
-          best[end] = next;
-          via[end] = PassageStep(p, forward: forward);
-          queue.add((next, end));
-        }
-      }
-    }
-  }
-  if (!via.containsKey(to)) return null;
-  final steps = <PassageStep>[];
-  var node = to;
-  while (node != from) {
-    final step = via[node]!;
-    steps.add(step);
-    node = step.startNode;
-  }
-  return steps.reversed.toList();
 }

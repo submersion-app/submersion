@@ -48,7 +48,9 @@ OverheadRoute? overheadRouteFor(
 /// default the stored exit ends at the foot of that climb, as the dive
 /// leaves it before the engine knows whether a stop is owed: only the
 /// engine follows the climb, up to the first stop or to the surface, so a
-/// stored plan never shows an ascent through a ceiling.
+/// stored plan never shows an ascent through a ceiling. The stored segments
+/// are a cache: the engine rebuilds them on every computation at the rates
+/// it flies with, which the diver's settings can change.
 domain.DivePlan withOverheadSegments(
   domain.DivePlan plan, {
   double climbFloorMeters = double.infinity,

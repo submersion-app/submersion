@@ -810,9 +810,9 @@ class PlanEngine {
   static double? firstAscentStopMeters(
     PlanOutcome outcome,
     domain.DivePlan plan, {
-    double descentRate = 18.0,
-    double ascentRate = 9.0,
-    int gasSwitchStopSeconds = 0,
+    required double descentRate,
+    required double ascentRate,
+    required int gasSwitchStopSeconds,
   }) {
     final segmentsEnd = flownSegmentEnds(
       plan,

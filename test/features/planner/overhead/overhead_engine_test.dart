@@ -455,6 +455,9 @@ void main() {
       final stop = PlanEngine.firstAscentStopMeters(
         _compute(probePlan),
         probePlan,
+        descentRate: 18,
+        ascentRate: 9,
+        gasSwitchStopSeconds: 0,
       );
       expect(stop, isNotNull);
       final outcome = _compute(plan);
@@ -464,7 +467,16 @@ void main() {
         for (final s in climbed.segments) s.id,
       ]);
       // The engine still flies the stops from there.
-      expect(PlanEngine.firstAscentStopMeters(outcome, climbed), isNotNull);
+      expect(
+        PlanEngine.firstAscentStopMeters(
+          outcome,
+          climbed,
+          descentRate: 18,
+          ascentRate: 9,
+          gasSwitchStopSeconds: 0,
+        ),
+        isNotNull,
+      );
     });
 
     test('a stored plan ends its exit at the foot of the climb', () {
@@ -520,7 +532,13 @@ void main() {
       ).values.reduce((a, b) => a > b ? a : b);
       expect(flownEnd, greaterThanOrEqualTo(sumOfDurations));
       expect(
-        PlanEngine.firstAscentStopMeters(outcome, probePlan),
+        PlanEngine.firstAscentStopMeters(
+          outcome,
+          probePlan,
+          descentRate: 18,
+          ascentRate: 9,
+          gasSwitchStopSeconds: 0,
+        ),
         outcome.schedule
             .where(
               (r) =>
