@@ -16,6 +16,8 @@ import 'package:submersion/features/marine_life/presentation/providers/species_b
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
+import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_category_chips.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
@@ -264,12 +266,32 @@ void main() {
     expect(find.byType(QueryNoMatchState), findsOneWidget);
   });
 
+  void phoneWidth(WidgetTester tester) {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
   testWidgets('tapping a species opens its detail page', (tester) async {
+    phoneWidth(tester);
     await _pumpPage(tester, [_whaleShark]);
 
     await tester.tap(find.text('Whale Shark'));
     await tester.pumpAndSettle();
     expect(find.text('DETAIL sp_whale_shark'), findsOneWidget);
+  });
+
+  testWidgets('a phone keeps the totals header above the grid', (tester) async {
+    phoneWidth(tester);
+    await _pumpPage(tester, [_whaleShark, _turtle]);
+
+    expect(find.byType(LifeListHeader), findsOneWidget);
+    expect(find.byType(MasterDetailScaffold), findsNothing);
+    expect(find.byType(LifeListSummaryPane), findsNothing);
+    expect(
+      tester.getTopLeft(find.byType(LifeListHeader)).dy,
+      lessThan(tester.getTopLeft(find.byType(SpeciesCard).first).dy),
+    );
   });
 
   testWidgets('the map action opens the species map', (tester) async {

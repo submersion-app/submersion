@@ -1,0 +1,378 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/insights/domain/entities/species_insights.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/marine_life/data/services/species_edit_save_service.dart';
+import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
+import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
+import 'package:submersion/features/marine_life/domain/species_grouping.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
+import 'package:submersion/features/marine_life/presentation/pages/species_page.dart';
+import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_browse_prefs_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_map_providers.dart';
+import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/seen_species_tile.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_app.dart';
+import '../../../media/presentation/support/media_widget_harness.dart';
+import 'species_detail_page_unlock_harness.dart';
+
+Species _species(String id, String name, SpeciesCategory category) =>
+    Species(id: id, commonName: name, category: category);
+
+final _shark = _species('shark', 'Whale Shark', SpeciesCategory.shark);
+final _turtle = _species('turtle', 'Green Sea Turtle', SpeciesCategory.turtle);
+
+SeenSpecies _seen(Species species, int dives, DateTime first) => SeenSpecies(
+  species: species,
+  totalSightings: dives,
+  diveCount: dives,
+  siteCount: 1,
+  firstSeen: first,
+  lastSeen: DateTime.utc(2026, 12, 1),
+);
+
+final _entries = [
+  _seen(_shark, 4, DateTime.utc(2023, 5, 1)),
+  _seen(_turtle, 3, DateTime.utc(2024, 8, 1)),
+];
+
+/// The stored species, which a save in a pane writes back.
+final _store = StateProvider<Map<String, Species>>(
+  (ref) => {_shark.id: _shark, _turtle.id: _turtle},
+);
+
+late GoRouter _router;
+
+String _location() =>
+    _router.routerDelegate.currentConfiguration.uri.toString();
+
+/// Pumps the Species section at [size], with each species' own page served
+/// from fakes.
+Future<FakeSpeciesRepository> _pump(
+  WidgetTester tester, {
+  Size size = const Size(1400, 900),
+  bool grid = true,
+  double? masterWidth,
+  double textScale = 1,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  if (textScale != 1) {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+  final overrides = await getBaseOverrides();
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(kSpeciesGroupByKey, SpeciesGroupBy.none.name);
+  await prefs.setBool(kSpeciesBrowseGridKey, grid);
+  final repository = FakeSpeciesRepository();
+  _router = GoRouter(
+    initialLocation: '/species',
+    routes: [
+      GoRoute(
+        path: '/species',
+        builder: (context, state) => const SpeciesPage(),
+        routes: [
+          GoRoute(
+            path: ':speciesId',
+            builder: (context, state) => Scaffold(
+              body: Text('DETAIL ${state.pathParameters['speciesId']}'),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    testAppRouter(
+      router: _router,
+      locale: const Locale('en'),
+      overrides: [
+        ...overrides,
+        mediaResolverOverride(),
+        seenSpeciesProvider.overrideWith((ref) async => _entries),
+        speciesCoverMediaProvider.overrideWith(
+          (ref) async => const <String, MediaItem>{},
+        ),
+        speciesBestCropsProvider.overrideWith(
+          (ref) async => const <String, SpeciesCrop>{},
+        ),
+        speciesCoverCropsProvider.overrideWith(
+          (ref) async => const <String, SpeciesCrop>{},
+        ),
+        speciesCoverPhotosProvider.overrideWith(
+          (ref) async => const <String, MediaItem>{},
+        ),
+        speciesPracticeStatesProvider.overrideWith((ref) async => const {}),
+        speciesRepositoryProvider.overrideWithValue(repository),
+        speciesEditSaveServiceProvider.overrideWith(
+          (ref) => _PaneSave(ref.watch(_store.notifier)),
+        ),
+        if (masterWidth != null)
+          masterPaneWidthProvider.overrideWith((ref) => masterWidth),
+        for (final species in [_shark, _turtle]) ...[
+          speciesProvider(
+            species.id,
+          ).overrideWith((ref) async => ref.watch(_store)[species.id]),
+          speciesInsightsProvider(
+            species.id,
+          ).overrideWith((ref) async => SpeciesInsights.empty),
+          speciesSightingsProvider(
+            species.id,
+          ).overrideWith((ref) async => const []),
+          mediaForSpeciesProvider(species.id).overrideWith((ref) async => []),
+          mediaEntriesForSpeciesProvider(
+            species.id,
+          ).overrideWith((ref) async => []),
+          speciesMapSpeciesPinsProvider(
+            species.id,
+          ).overrideWith((ref) async => []),
+          speciesTagCandidatesProvider(
+            species.id,
+          ).overrideWith((ref) async => []),
+        ],
+      ],
+    ),
+  );
+  await tester.pumpAndSettle();
+  return repository;
+}
+
+class _PaneSave implements SpeciesEditSaveService {
+  _PaneSave(this.store);
+
+  final StateController<Map<String, Species>> store;
+
+  @override
+  Future<({Species before, Species after})?> save({
+    required String speciesId,
+    required Species Function(Species stored) apply,
+    required Iterable<String> changedCardIds,
+    Future<void> Function()? alsoWrite,
+    bool alsoWriteIsAChange = false,
+  }) async {
+    final before = store.state[speciesId]!;
+    final after = apply(before);
+    store.state = {...store.state, speciesId: after};
+    return (before: before, after: after);
+  }
+
+  @override
+  Future<Species> create({
+    required Species species,
+    required Iterable<String> changedCardIds,
+    Future<void> Function()? alsoWrite,
+  }) async => species;
+}
+
+Finder _plate(String name) =>
+    find.ancestor(of: find.text(name), matching: find.byType(SpeciesCard));
+
+Finder _inMaster(Finder finder) => find.descendant(
+  of: find.byKey(const Key('master-detail-master-pane')),
+  matching: finder,
+);
+
+void main() {
+  final l = AppLocalizationsEn();
+
+  testWidgets('a wide window opens on the summary with nothing selected', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.byType(LifeListSummaryPane), findsOneWidget);
+    expect(find.byType(SpeciesDetailPage), findsNothing);
+    expect(_location(), '/species');
+  });
+
+  testWidgets('the master pane has no totals header, the summary has it', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.byType(LifeListHeader), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(LifeListSummaryPane),
+        matching: find.byType(LifeListHeader),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('tapping a plate selects it and shows it in the pane', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+
+    expect(_location(), '/species?selected=shark');
+    expect(find.textContaining('DETAIL'), findsNothing);
+    final page = tester.widget<SpeciesDetailPage>(
+      find.byType(SpeciesDetailPage),
+    );
+    expect(page.speciesId, 'shark');
+    expect(page.embedded, isTrue);
+    expect(
+      tester.widget<SpeciesCard>(_inMaster(_plate('Whale Shark'))).selected,
+      isTrue,
+    );
+  });
+
+  testWidgets('tapping Life list returns to the summary', (tester) async {
+    await _pump(tester);
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      _inMaster(find.text(l.marineLife_speciesPage_lifeListTitle)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_location(), '/species');
+    expect(find.byType(LifeListSummaryPane), findsOneWidget);
+  });
+
+  testWidgets('tapping a newest addition selects it', (tester) async {
+    await _pump(tester);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(LifeListSummaryPane),
+        matching: _plate('Green Sea Turtle'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_location(), '/species?selected=turtle');
+    expect(find.byType(SpeciesDetailPage), findsOneWidget);
+  });
+
+  testWidgets('the sort survives a selection', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byIcon(Icons.sort));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.marineLife_speciesPage_sort_name).last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+
+    // By name, the turtle (G) comes before the shark (W).
+    double left(String name) => tester.getTopLeft(_inMaster(_plate(name))).dx;
+    expect(left('Green Sea Turtle'), lessThan(left('Whale Shark')));
+  });
+
+  testWidgets('deleting the shown species returns to the summary', (
+    tester,
+  ) async {
+    final repository = await _pump(tester);
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('species_detail_menu')).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.marineLife_speciesManage_deleteButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.marineLife_speciesManage_deleteButton).last);
+    await tester.pumpAndSettle();
+
+    expect(repository.deleted, ['shark']);
+    expect(_location(), '/species');
+    expect(find.byType(LifeListSummaryPane), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('unsaved edits ask before another species is selected', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byTooltip(
+        l.recordEdit_editCardTooltip(l.settings_conflict_ref_species),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('species_header_common_name')),
+      'Big Shark',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(_inMaster(_plate('Green Sea Turtle')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(_location(), '/species?selected=shark');
+  });
+
+  testWidgets('list mode rows select too', (tester) async {
+    await _pump(tester, grid: false);
+
+    await tester.tap(_inMaster(find.text('Green Sea Turtle')));
+    await tester.pumpAndSettle();
+
+    expect(_location(), '/species?selected=turtle');
+    final rows = tester.widgetList<SeenSpeciesTile>(
+      _inMaster(find.byType(SeenSpeciesTile)),
+    );
+    expect(
+      {for (final r in rows) r.entry.species.id: r.selected},
+      {'shark': false, 'turtle': true},
+    );
+  });
+
+  testWidgets('resizing across the breakpoint with a selection', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(500, 900);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(MasterDetailScaffold), findsNothing);
+    expect(find.byType(LifeListHeader), findsOneWidget);
+
+    tester.view.physicalSize = const Size(1400, 900);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SpeciesDetailPage), findsOneWidget);
+  });
+
+  testWidgets('a 280 point master pane at text scale 2 lays out', (
+    tester,
+  ) async {
+    await _pump(tester, masterWidth: 280, textScale: 2);
+
+    expect(tester.takeException(), isNull);
+    expect(_inMaster(find.byType(SpeciesCard)), findsWidgets);
+  });
+}
