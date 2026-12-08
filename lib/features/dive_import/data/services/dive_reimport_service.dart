@@ -360,7 +360,9 @@ class DiveReimportService {
     required bool startSetByHand,
   }) async {
     final diveId = diveRow.id;
-    final marked = startSetByHand ? _withStartMark(diveRow) : diveRow;
+    final marked = startSetByHand
+        ? withHandSetMark(diveRow, HandSetField.entryTime)
+        : diveRow;
     final guarded = keepHandSetFields(
       await _diveRowCompanion(diveId: diveId, diveData: diveData, now: now),
       marked,
@@ -402,7 +404,9 @@ class DiveReimportService {
       db.dives,
     )..where((t) => t.id.equals(diveId))).getSingleOrNull();
     if (storedRow == null) return const [];
-    final diveRow = startSetByHand ? _withStartMark(storedRow) : storedRow;
+    final diveRow = startSetByHand
+        ? withHandSetMark(storedRow, HandSetField.entryTime)
+        : storedRow;
     final sourceRows = await (db.select(
       db.diveDataSources,
     )..where((t) => t.diveId.equals(diveId))).get();
@@ -420,18 +424,6 @@ class DiveReimportService {
       if (_ownsEverything(sourceRows))
         ...await _previewCylinderChanges(diveId: diveId, diveData: diveData),
     ];
-  }
-
-  /// [row] with its start marked as set by hand, or [row] itself when it
-  /// already is.
-  static Dive _withStartMark(Dive row) {
-    final keys = HandSetMarks.decode(row.handSetFields);
-    if (keys.contains(HandSetField.entryTime.name)) return row;
-    return row.copyWith(
-      handSetFields: Value(
-        HandSetMarks.encode({...keys, HandSetField.entryTime.name}),
-      ),
-    );
   }
 
   /// The cylinder values the diver set by hand that [_carryOverTanks] would

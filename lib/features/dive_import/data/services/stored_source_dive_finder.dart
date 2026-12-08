@@ -113,6 +113,14 @@ class StoredSourceDiveFinder {
     final (dive, source) = await _diveAndPrimary(diveId);
     final recordedStart = source?.entryTime;
     if (dive == null || recordedStart == null) return false;
+    return _startMovedOff(dive, recordedStart);
+  }
+
+  /// Whether [dive]'s start has moved off the [recordedStart] its primary
+  /// source holds: it is neither the dive's start nor its entry time, the
+  /// value an import records it from and the editor moves with the start.
+  /// A parser fix moves the file, never the dive, so it never counts.
+  static bool _startMovedOff(Dive dive, DateTime recordedStart) {
     // Seconds: the source's start is stored to the second.
     final recorded = recordedStart.millisecondsSinceEpoch ~/ 1000;
     return recorded != dive.diveDateTime ~/ 1000 &&
@@ -243,11 +251,12 @@ class StoredSourceDiveFinder {
     final diveStart = wallClockUtcFromMillis(dive.diveDateTime);
     final atDiveStart = _matchAt(candidates, dive, diveStart);
     // A start the diver moved: the source's window still reads the file's
-    // clock, and the dive keeps the diver's start. Taken only when it
-    // matches better than the dive's own start, so a start nudged within
-    // the matcher's window is kept too, and a tie is an unmoved dive.
+    // clock, and the dive keeps the diver's start. Taken only when the start
+    // did move and it matches better than the dive's own, so a start nudged
+    // within the matcher's window is kept too.
     final recordedStart = source.entryTime;
-    final atRecordedStart = recordedStart == null
+    final atRecordedStart =
+        recordedStart == null || !_startMovedOff(dive, recordedStart)
         ? null
         : _matchAt(candidates, dive, recordedStart, byEntryTime: true);
     if (atRecordedStart?.lookup.parsedDive case final parsed?

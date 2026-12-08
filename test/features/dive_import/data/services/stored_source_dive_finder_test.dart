@@ -353,6 +353,47 @@ void main() {
       expect(lookup.startSetByHand, isTrue);
     });
 
+    test('an unmoved dive is never set by hand when a parser fix moves only '
+        'the file\'s start', () async {
+      // The app's UDDF records an entry time ahead of the start; the
+      // source's start is that entry time.
+      final entry = when.subtract(const Duration(minutes: 1));
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion.insert(
+              id: 'd1',
+              diveDateTime: when.millisecondsSinceEpoch,
+              entryTime: Value(entry.millisecondsSinceEpoch),
+              maxDepth: const Value(18.0),
+              bottomTime: const Value(40 * 60),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await db
+          .into(db.diveDataSources)
+          .insert(
+            DiveDataSourcesCompanion.insert(
+              id: 'src-d1',
+              diveId: 'd1',
+              isPrimary: const Value(true),
+              importedAt: when,
+              createdAt: when,
+              sourceFileFormat: const Value('uddf'),
+              importedFileId: const Value('file-uddf'),
+              entryTime: Value(entry),
+            ),
+          );
+
+      final lookup = await finder([
+        {...parsedAt(when.add(const Duration(minutes: 8))), 'entryTime': entry},
+      ]).find('d1');
+
+      expect(lookup.failure, isNull);
+      expect(lookup.startSetByHand, isFalse);
+    });
+
     test('a whole-hour clock repair matches, and the file\'s times move onto '
         'the corrected clock', () async {
       final corrected = when.add(const Duration(hours: 2));
