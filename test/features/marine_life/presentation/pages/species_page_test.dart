@@ -281,6 +281,24 @@ void main() {
     expect(find.text('DETAIL sp_whale_shark'), findsOneWidget);
   });
 
+  testWidgets('2,000 species build lazily on a phone', (tester) async {
+    phoneWidth(tester);
+    final many = [
+      for (var i = 0; i < 2000; i++)
+        _whaleShark.copyWith(
+          species: Species(
+            id: 's$i',
+            commonName: 'Species $i',
+            category: SpeciesCategory.fish,
+          ),
+        ),
+    ];
+    await _pumpPage(tester, many);
+
+    expect(tester.takeException(), isNull);
+    expect(tester.widgetList(find.byType(SpeciesCard)).length, lessThan(100));
+  });
+
   testWidgets('a phone keeps the totals header above the grid', (tester) async {
     phoneWidth(tester);
     await _pumpPage(tester, [_whaleShark, _turtle]);

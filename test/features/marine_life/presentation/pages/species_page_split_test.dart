@@ -70,6 +70,7 @@ Future<FakeSpeciesRepository> _pump(
   bool grid = true,
   double? masterWidth,
   double textScale = 1,
+  List<SeenSpecies>? entries,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -107,7 +108,7 @@ Future<FakeSpeciesRepository> _pump(
       overrides: [
         ...overrides,
         mediaResolverOverride(),
-        seenSpeciesProvider.overrideWith((ref) async => _entries),
+        seenSpeciesProvider.overrideWith((ref) async => entries ?? _entries),
         speciesCoverMediaProvider.overrideWith(
           (ref) async => const <String, MediaItem>{},
         ),
@@ -374,5 +375,31 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(_inMaster(find.byType(SpeciesCard)), findsWidgets);
+  });
+
+  testWidgets('2,000 species build lazily beside the summary', (tester) async {
+    final many = [
+      for (var i = 0; i < 2000; i++)
+        _seen(
+          _species('s$i', 'Species $i', SpeciesCategory.fish),
+          1 + i % 50,
+          DateTime.utc(2000).add(Duration(days: i)),
+        ),
+    ];
+    await _pump(tester, entries: many);
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.widgetList(_inMaster(find.byType(SpeciesCard))).length,
+      lessThan(100),
+    );
+    // The summary's newest additions stop at twelve.
+    expect(
+      find.descendant(
+        of: find.byType(LifeListSummaryPane),
+        matching: find.byType(SpeciesCard),
+      ),
+      findsNWidgets(12),
+    );
   });
 }
