@@ -18,11 +18,12 @@ const transmitterLabelClearSchemaVersion = 428;
 /// path writes it any more. What they wrote is cleared here: a name equal,
 /// trimmed and ignoring case, to the label of the registry entry an import
 /// would have taken for the cylinder ([_Registry.match], as
-/// `TransmitterMatcher` matches): one of the dive's diver (any diver's for a
-/// dive with none, as a download with no active diver read them all),
-/// configured, by
-/// the cylinder's normalized serial first and its slot (dive computer and
-/// tank index) only when the serial finds none, the most recently updated
+/// `TransmitterMatcher` matches): one of the dive's own diver (for a dive
+/// with none, one that names no diver either, as "Apply to dives" reads
+/// them; never another diver's), placed on a configuration's cylinder
+/// first, then configured, by the cylinder's normalized serial first and
+/// its slot (dive computer and tank index) only when the serial finds
+/// none, the most recently updated
 /// winning where two share a key. A name equal to any other entry's label
 /// was never filed by either path, so it is the diver's and is kept.
 ///
@@ -62,7 +63,7 @@ Future<int> clearTransmitterLabelTankNames(
   }
   if (!(await tableColumnNames(db, 'dives')).contains('diver_id')) return 0;
   final registries = await _registries(db);
-  if (registries.all.isEmpty) return 0;
+  if (registries.isEmpty) return 0;
   final scope = (registries: registries, writerSchemas: writerSchemas);
   // The narrowest key given: the cylinders themselves, else their dives.
   final (column, keys) = tankIds != null
@@ -129,9 +130,10 @@ Future<Set<String>> renamedTankIds(
 
 const _idChunk = 500;
 
-/// Each diver's configured registry entries, and all of them, indexed as an
-/// import indexes them; empty when the database holds no registry.
-typedef _Registries = ({Map<String?, _Registry> byDiver, _Registry all});
+/// Each diver's registry entries, indexed as an import indexes them, by the
+/// entries' diver (null for those naming none); empty when the database
+/// holds no registry.
+typedef _Registries = Map<String?, _Registry>;
 
 /// What [_clear] matches against, and which writers it trusts.
 typedef _Scope = ({_Registries registries, Map<String, int>? writerSchemas});
@@ -147,7 +149,7 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
     'label',
     'updated_at',
   })) {
-    return (byDiver: const <String?, _Registry>{}, all: _Registry());
+    return const <String?, _Registry>{};
   }
   // A registry from before v316 holds only configured entries, and one
   // from before configurations named transmitters places none.
@@ -166,7 +168,6 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
       )
       .get();
   final byDiver = <String?, _Registry>{};
-  final all = _Registry();
   for (final row in rows) {
     final diver = row.read<String?>('diver_id');
     final label = row.read<String>('label');
@@ -180,25 +181,21 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
         : null;
     final isConfigured = row.read<int>('configured') != 0;
     final item = row.read<String?>('gear');
-    for (final (registry, placedItems) in [
-      (byDiver.putIfAbsent(diver, _Registry.new), placed.byDiver[diver]),
-      (all, placed.all),
-    ]) {
-      // A transmitter on a configuration's cylinder gives the cylinder that
-      // cylinder's label, never its own, configured or not.
-      if (item != null && (placedItems?.contains(item) ?? false)) {
-        if (serial != null) registry.placedSerials.add(serial);
-        if (slot != null) registry.placedSlots.add(slot);
-        continue;
-      }
-      if (!isConfigured) continue;
-      if (serial != null) registry.bySerial[serial] = label;
-      if (slot != null) registry.byChannel[slot] = label;
+    final registry = byDiver.putIfAbsent(diver, _Registry.new);
+    // A transmitter on a configuration's cylinder gives the cylinder that
+    // cylinder's label, never its own, configured or not.
+    if (item != null && (placed[diver]?.contains(item) ?? false)) {
+      if (serial != null) registry.placedSerials.add(serial);
+      if (slot != null) registry.placedSlots.add(slot);
+      continue;
     }
+    if (!isConfigured) continue;
+    if (serial != null) registry.bySerial[serial] = label;
+    if (slot != null) registry.byChannel[slot] = label;
   }
   // A key the diver moved from a fixed entry to a placed one belongs to the
   // placed one.
-  for (final registry in [...byDiver.values, all]) {
+  for (final registry in byDiver.values) {
     registry.bySerial.removeWhere(
       (key, _) => registry.placedSerials.contains(key),
     );
@@ -206,18 +203,19 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
       (key, _) => registry.placedSlots.contains(key),
     );
   }
-  return (byDiver: byDiver, all: all);
+  return byDiver;
 }
 
 /// The Transmitter gear items each diver's configurations put on a
-/// cylinder (issue #5323), by the configuration's diver, and all of them.
-Future<({Map<String?, Set<String>> byDiver, Set<String> all})>
-_placedTransmitters(DatabaseConnectionUser db) async {
+/// cylinder (issue #5323), by the configuration's diver.
+Future<Map<String?, Set<String>>> _placedTransmitters(
+  DatabaseConnectionUser db,
+) async {
   final items = await tableColumnNames(db, 'cylinder_config_items');
   final configs = await tableColumnNames(db, 'cylinder_configs');
   if (!items.containsAll(const {'config_id', 'transmitter_equipment_id'}) ||
       !configs.containsAll(const {'id', 'diver_id'})) {
-    return (byDiver: const <String?, Set<String>>{}, all: const <String>{});
+    return const <String?, Set<String>>{};
   }
   final rows = await db
       .customSelect(
@@ -228,13 +226,12 @@ _placedTransmitters(DatabaseConnectionUser db) async {
       )
       .get();
   final byDiver = <String?, Set<String>>{};
-  final all = <String>{};
   for (final row in rows) {
-    final item = row.read<String>('item');
-    byDiver.putIfAbsent(row.read<String?>('diver'), () => {}).add(item);
-    all.add(item);
+    byDiver
+        .putIfAbsent(row.read<String?>('diver'), () => {})
+        .add(row.read<String>('item'));
   }
-  return (byDiver: byDiver, all: all);
+  return byDiver;
 }
 
 Future<int> _clear(
@@ -270,11 +267,7 @@ Future<int> _clear(
         _writtenSinceLabelClear(row.read<String?>('hlc'), writerSchemas)) {
       continue;
     }
-    final diver = row.read<String?>('diver');
-    final registry = diver == null
-        ? scope.registries.all
-        : scope.registries.byDiver[diver];
-    final label = registry?.match(
+    final label = scope.registries[row.read<String?>('diver')]?.match(
       serial: row.read<String?>('serial'),
       computer: row.read<String?>('computer'),
       slot: row.read<int?>('slot'),

@@ -351,20 +351,35 @@ void main() {
       expect(await clearTransmitterLabelTankNames(db), 0);
     });
 
-    test('a dive with no diver is matched against every entry, as a '
-        'download with no active diver matched it', () async {
+    test('a dive with no diver matches only entries naming no diver: '
+        'another diver\'s label never named its cylinders', () async {
       await insertDive(db, 'legacy');
-      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      await insertTransmitter(db, 'mine', label: 'Swift GPS', serial: '111');
+      await insertTransmitter(
+        db,
+        'ownerless',
+        label: 'Left',
+        serial: '222',
+        diverId: null,
+      );
       await insertTank(
         db,
-        'tank',
+        'kept',
         diveId: 'legacy',
         name: 'Swift GPS',
-        serial: '173691',
+        serial: '111',
+      );
+      await insertTank(
+        db,
+        'filed',
+        diveId: 'legacy',
+        name: 'Left',
+        serial: '222',
       );
 
       expect(await clearTransmitterLabelTankNames(db), 1);
-      expect(await nameOf(db, 'tank'), isNull);
+      expect(await nameOf(db, 'kept'), 'Swift GPS');
+      expect(await nameOf(db, 'filed'), isNull);
     });
 
     test('a cylinder last written by a build past the rung keeps its name; '
