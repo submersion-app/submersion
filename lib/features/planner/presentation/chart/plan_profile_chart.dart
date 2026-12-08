@@ -686,7 +686,12 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                         builder: (context, ref, _) {
                           final scrubTime = ref.watch(scrubTimeProvider);
                           // The stretch another view points at (#5540).
-                          final hoverRange = ref.watch(planHoverRangeProvider);
+                          // or a finger pinned.
+                          final hoverRange = planShadedRange(
+                            range: ref.watch(planHoverRangeProvider),
+                            scrub: scrubTime,
+                            pinned: ref.watch(planPinnedRangeProvider),
+                          );
                           final plot = geometry.plotRect;
                           final bandLeft = hoverRange == null
                               ? null

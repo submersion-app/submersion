@@ -132,6 +132,50 @@ void main() {
       container.read(scrubTimeProvider.notifier).state = null;
       await tester.pump();
     });
+
+    testWidgets('a finger pins a row on a tap and lets go on the next', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      await tester.tap(find.byKey(const Key('row60')));
+      await tester.pump();
+      expect(container.read(planPinnedRangeProvider), (start: 60, end: 120));
+      expect(find.text('lit 60'), findsOneWidget);
+
+      // The profile's own pointer wins while it is on the chart.
+      container.read(scrubTimeProvider.notifier).state = 30;
+      await tester.pump();
+      expect(find.text('lit 0'), findsOneWidget);
+      expect(find.text('dark 60'), findsOneWidget);
+      container.read(scrubTimeProvider.notifier).state = null;
+      await tester.pump();
+      expect(find.text('lit 60'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('row60')));
+      await tester.pump();
+      expect(container.read(planPinnedRangeProvider), isNull);
+      expect(find.text('dark 60'), findsOneWidget);
+    });
+
+    testWidgets('a mouse click pins nothing', (tester) async {
+      final container = await pump(tester);
+      await tester.tap(
+        find.byKey(const Key('row0')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump();
+      expect(container.read(planPinnedRangeProvider), isNull);
+    });
+  });
+
+  test('a pinned range is shaded only while the profile pointer is off', () {
+    const pinned = (start: 10, end: 20);
+    expect(planShadedRange(range: null, scrub: null, pinned: pinned), pinned);
+    expect(planShadedRange(range: null, scrub: 5, pinned: pinned), isNull);
+    expect(
+      planShadedRange(range: (start: 1, end: 2), scrub: null, pinned: pinned),
+      (start: 1, end: 2),
+    );
   });
 
   group('route sketch', () {
@@ -226,6 +270,29 @@ void main() {
       await mouse.moveTo(box.topLeft + Offset(empty.x, empty.y));
       await tester.pump();
       expect(container.read(planHoverRangeProvider), isNull);
+    });
+
+    testWidgets('a finger pins a passage, and lets go off every passage', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      final box = tester.getRect(paint());
+      final frame = sketch.fit(
+        box.width,
+        box.height,
+        OverheadSketchPainter.margin,
+      );
+      final middle = frame.map((x: 50, y: -100));
+      await tester.tapAt(box.topLeft + Offset(middle.x, middle.y));
+      await tester.pump();
+      expect(container.read(planPinnedRangeProvider), (start: 300, end: 600));
+      expect(lit(tester), {1});
+
+      final empty = frame.map((x: 100, y: 0));
+      await tester.tapAt(box.topLeft + Offset(empty.x, empty.y));
+      await tester.pump();
+      expect(container.read(planPinnedRangeProvider), isNull);
+      expect(lit(tester), isEmpty);
     });
   });
 }

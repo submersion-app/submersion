@@ -177,6 +177,62 @@ void main() {
     );
   });
 
+  testWidgets('a segment after a return starts at the junction (#5540)', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    notifier.addSegment(
+      PlanSegment.travel(
+        id: 'up',
+        fromDepth: 20,
+        targetDepth: 15,
+        ratePerMinute: 9,
+        tankId: tank.id,
+        gasMix: tank.gasMix,
+        order: 2,
+      ),
+    );
+    notifier.addSegment(
+      PlanSegment.travel(
+        id: 'on',
+        fromDepth: 15,
+        targetDepth: 25,
+        ratePerMinute: 10,
+        tankId: tank.id,
+        gasMix: tank.gasMix,
+        order: 3,
+      ),
+    );
+    notifier.setOverheadEnabled(true);
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        markers: const [
+          RouteMarker(
+            id: 'j',
+            afterSegmentId: 'passage',
+            kind: RouteMarkerKind.junction,
+            label: 'T1',
+          ),
+          RouteMarker(
+            id: 'b',
+            afterSegmentId: 'up',
+            kind: RouteMarkerKind.turnBack,
+            label: 'T1',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Back at T1 the team is at 20 m again, not at the 15 m of the side
+    // passage it swam back out of.
+    final on = RegExp(r'Descent 20(\.0)?m → 25(\.0)?m');
+    expect(find.textContaining(on), findsOneWidget);
+  });
+
   testWidgets('a deleted segment takes its markers with it', (tester) async {
     final container = await _open(tester);
     _addWayIn(container);

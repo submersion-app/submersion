@@ -44,14 +44,36 @@ class OverheadRouteSketch extends ConsumerStatefulWidget {
 /// to point at it.
 const double _hitDistance = 8;
 
+/// The same for a finger, which covers more than a mouse pointer.
+const double _touchHitDistance = 20;
+
 class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
   // Read while mounted: dispose may not use ref.
   late final StateController<PlanHoverRange?> _hover;
+  late final StateController<PlanHoverRange?> _pin;
 
   @override
   void initState() {
     super.initState();
     _hover = ref.read(planHoverRangeProvider.notifier);
+    _pin = ref.read(planPinnedRangeProvider.notifier);
+  }
+
+  /// A finger's tap pins the passage it lands on, or lets go off every
+  /// passage: a touch screen has no hover.
+  void _tap(TapUpDetails details, Size size) {
+    if (!planPinsOnTap(details.kind)) return;
+    final passage = _passageAt(
+      details.localPosition,
+      size,
+      reach: _touchHitDistance,
+    );
+    final list = passage == null ? null : widget.spans[passage.index];
+    if (list == null || list.isEmpty) {
+      _pin.state = null;
+    } else {
+      togglePlanPin(_pin, list.first);
+    }
   }
 
   /// The range this sketch set, so leaving clears only its own.
@@ -79,8 +101,12 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
     super.dispose();
   }
 
-  /// The passage nearest [position] within [_hitDistance], or null.
-  SketchPassage? _passageAt(Offset position, Size size) {
+  /// The passage nearest [position] within [reach], or null.
+  SketchPassage? _passageAt(
+    Offset position,
+    Size size, {
+    double reach = _hitDistance,
+  }) {
     final sketch = widget.sketch;
     if (sketch.isEmpty) return null;
     final frame = sketch.fit(
@@ -94,7 +120,7 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
     }
 
     SketchPassage? best;
-    var bestDistance = _hitDistance;
+    var bestDistance = reach;
     for (final passage in sketch.passages) {
       final points = passage.points.map(at).toList();
       for (var i = 1; i < points.length; i++) {
@@ -114,12 +140,14 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
     final spans = widget.spans;
     final range = ref.watch(planHoverRangeProvider);
     final scrub = ref.watch(scrubTimeProvider);
+    final pinned = ref.watch(planPinnedRangeProvider);
     final highlighted = {
       for (final MapEntry(key: index, value: list) in spans.entries)
         if (list.any(
           (s) => planHoverHits(
             range: range,
             scrub: scrub,
+            pinned: pinned,
             start: s.start,
             end: s.end,
           ),
@@ -164,16 +192,23 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
                         );
                       },
                 onExit: (_) => _point(null),
-                child: CustomPaint(
-                  size: constraints.biggest,
-                  painter: OverheadSketchPainter(
-                    sketch: sketch,
-                    colors: colors,
-                    labelStyle: theme.textTheme.labelSmall ?? const TextStyle(),
-                    entranceLabel: l10n.plannerOverhead_sketch_entrance,
-                    turnLabel: l10n.plannerOverhead_sketch_turn,
-                    highlighted: highlighted,
-                    highlightColor: theme.colorScheme.primary,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: spans.isEmpty
+                      ? null
+                      : (details) => _tap(details, constraints.biggest),
+                  child: CustomPaint(
+                    size: constraints.biggest,
+                    painter: OverheadSketchPainter(
+                      sketch: sketch,
+                      colors: colors,
+                      labelStyle:
+                          theme.textTheme.labelSmall ?? const TextStyle(),
+                      entranceLabel: l10n.plannerOverhead_sketch_entrance,
+                      turnLabel: l10n.plannerOverhead_sketch_turn,
+                      highlighted: highlighted,
+                      highlightColor: theme.colorScheme.primary,
+                    ),
                   ),
                 ),
               ),

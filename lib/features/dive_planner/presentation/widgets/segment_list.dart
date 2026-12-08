@@ -35,6 +35,18 @@ bool get _reorderOnLongPress => switch (defaultTargetPlatform) {
   _ => false,
 };
 
+/// The plan's legs by segment id, chained with the side-passage returns an
+/// overhead plan swims between the diver's segments, so a segment after a
+/// "back to" starts at that junction's depth rather than where the segment
+/// before it ended (#5540). [segments] are a plan's, returns included.
+Map<String, ResolvedLeg> _legsWithReturns(List<PlanSegment> segments) => {
+  for (final leg in const SegmentChain().resolve(
+    List<PlanSegment>.from(segments)
+      ..sort((a, b) => a.order.compareTo(b.order)),
+  ))
+    leg.segment.id: leg,
+};
+
 /// Widget for displaying and managing plan segments.
 ///
 /// Given a [plan], it shows that plan's segments read-only instead of the
@@ -53,7 +65,7 @@ class SegmentList extends ConsumerWidget {
     // Resolved once per build, not once per row. The state's list order is
     // the authoring order (stateFromDivePlan sorts, and the notifier keeps
     // `order` in step with the list), which is what SegmentChain chains.
-    final legs = const SegmentChain().resolve(planState.segments);
+    final authoredLegs = const SegmentChain().resolve(planState.segments);
 
     // The configured gas-switch stop time (#3263) inserts a flat stop leg
     // of its own wherever the dive switches diluent, and
@@ -74,6 +86,23 @@ class SegmentList extends ConsumerWidget {
     final resolvedPlan = const TankRoleResolver().apply(
       divePlanFromState(planState),
     );
+    // A segment after a "back to" starts at that junction's depth: its start
+    // and phase come from the chain with the returns, everything else stays
+    // the diver's own.
+    final withReturns = _legsWithReturns(resolvedPlan.segments);
+    final legs = [
+      for (final leg in authoredLegs)
+        if (withReturns[leg.segment.id] case final placed?
+            when placed.startDepth != leg.startDepth)
+          ResolvedLeg(
+            segment: leg.segment,
+            startDepth: placed.startDepth,
+            phase: placed.phase,
+            runtimeSeconds: leg.runtimeSeconds,
+          )
+        else
+          leg,
+    ];
     // A plan shown read-only resolves its own settings, not the editor's.
     final config = readOnly
         ? ref.watch(planEngineConfigProvider).resolvedFor(resolvedPlan)
@@ -336,9 +365,11 @@ class SegmentList extends ConsumerWidget {
     // The edit dialog needs the same resolved start depth the profile gives
     // this segment; the old code passed none, so editing showed 0 m.
     final index = planState.segments.indexWhere((s) => s.id == segment.id);
-    final startDepth = index > 0
-        ? planState.segments[index - 1].targetDepth
-        : 0.0;
+    final startDepth =
+        _legsWithReturns(
+          divePlanFromState(planState).segments,
+        )[segment.id]?.startDepth ??
+        (index > 0 ? planState.segments[index - 1].targetDepth : 0.0);
 
     final tanks = _breathableTanks(planState, segment: segment);
     final config = ref.read(resolvedPlanEngineConfigProvider);
