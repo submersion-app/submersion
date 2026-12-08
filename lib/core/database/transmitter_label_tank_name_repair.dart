@@ -57,7 +57,9 @@ const transmitterLabelClearSchemaVersion = 430;
 /// device known to be older. A name set here, by a newer or unknown device,
 /// or with no entry left in the log, is kept. [ownRowsOnly], for the upgrade, which knows no other
 /// device's build, clears only what this device wrote itself or what
-/// carries no clock; the rest waits for the first sync
+/// carries no clock, and of those only a name not set by a sync, since this
+/// device may only have edited a pressure on a name a newer peer chose; the
+/// rest waits for the first sync
 /// (`SyncService._sweepPeerTankLabels`). A library that has never synced
 /// holds no other device's rows, whatever its clocks say (a backup restored
 /// onto a new install keeps the old install's id), so there it clears all.
@@ -98,12 +100,20 @@ Future<int> clearTransmitterLabelTankNames(
     return schema == null || schema < transmitterLabelClearSchemaVersion;
   }
 
+  final hasLog = await _hasChangeLog(db);
   final scope = (
     registries: registries,
     mayClear: mayClear,
-    nameFromOlderPeer: knownOlderWritersOnly && writerSchemas != null
+    nameCheck: own != null
+        // A row this device last wrote may hold a name a sync brought in,
+        // which only the sweep, knowing the sender's build, can judge.
+        ? (own.synced && hasLog
+              ? (String tankId) async =>
+                    (await _nameSetter(db, tankId))?.source != 'sync'
+              : null)
+        : knownOlderWritersOnly && writerSchemas != null
         // With no change log, no name's history can be placed: all kept.
-        ? await _hasChangeLog(db)
+        ? hasLog
               ? (String tankId) => _namedByOlderPeer(db, tankId, writerSchemas)
               : (String _) async => false
         : null,
@@ -247,7 +257,7 @@ typedef _Registries = Map<String?, _Registry>;
 typedef _Scope = ({
   _Registries registries,
   bool Function(String? hlc) mayClear,
-  Future<bool> Function(String tankId)? nameFromOlderPeer,
+  Future<bool> Function(String tankId)? nameCheck,
   ({String diveComputer, String fileImport}) legacy,
 });
 
@@ -428,8 +438,8 @@ Future<int> _clear(
     final key = _key(hit.label);
     final name = _key(row.read<String>('name'));
     if (key.isEmpty || name != key || hit.keep.contains(name)) continue;
-    final fromOlderPeer = scope.nameFromOlderPeer;
-    if (fromOlderPeer != null && !await fromOlderPeer(row.read<String>('id'))) {
+    final nameCheck = scope.nameCheck;
+    if (nameCheck != null && !await nameCheck(row.read<String>('id'))) {
       continue;
     }
     await db.customUpdate(
@@ -451,6 +461,20 @@ Future<bool> _namedByOlderPeer(
   String tankId,
   Map<String, int> writerSchemas,
 ) async {
+  final setter = await _nameSetter(db, tankId);
+  if (setter?.source != 'sync') return false;
+  final device = setter?.device;
+  final schema = device == null ? null : writerSchemas[device];
+  return schema != null && schema < transmitterLabelClearSchemaVersion;
+}
+
+/// The source and device of the newest change log entry that set cylinder
+/// [tankId]'s name (its insert, or a change of `tank_name`), or null when
+/// the log holds none. Needs a change log ([_hasChangeLog]).
+Future<({String? source, String? device})?> _nameSetter(
+  DatabaseConnectionUser db,
+  String tankId,
+) async {
   final row = await db
       .customSelect(
         'SELECT o.source AS source, o.device_id AS device '
@@ -463,10 +487,11 @@ Future<bool> _namedByOlderPeer(
         variables: [Variable<String>(tankId)],
       )
       .getSingleOrNull();
-  if (row == null || row.read<String?>('source') != 'sync') return false;
-  final device = row.read<String?>('device');
-  final schema = device == null ? null : writerSchemas[device];
-  return schema != null && schema < transmitterLabelClearSchemaVersion;
+  if (row == null) return null;
+  return (
+    source: row.read<String?>('source'),
+    device: row.read<String?>('device'),
+  );
 }
 
 /// Whether the database keeps the change log [_namedByOlderPeer] reads.

@@ -646,6 +646,20 @@ void main() {
       await insertTank(db, 'mine', name: 'Left', serial: '173691');
       await insertTank(db, 'own', name: 'Swift GPS', serial: '173691');
       await insertTank(db, 'peer', name: 'Swift GPS', serial: '173691');
+      // A name a newer peer chose, brought in by sync, on a cylinder this
+      // device then edited (a pressure), so its clock names this device.
+      await insertTank(db, 'relayed', serial: '173691');
+      await ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.sync,
+        deviceId: 'peer-device',
+        body: () => db.customStatement(
+          "UPDATE dive_tanks SET tank_name = 'Swift GPS' WHERE id = 'relayed'",
+        ),
+      );
+      await db.customStatement(
+        "UPDATE dive_tanks SET start_pressure = 210 WHERE id = 'relayed'",
+      );
       await db.customStatement("UPDATE dive_tanks SET hlc = 'hlc-old'");
       await db
           .into(db.syncMetadata)
@@ -662,7 +676,7 @@ void main() {
       // know until it syncs.
       await db.customStatement(
         "UPDATE dive_tanks SET hlc = '${const Hlc(1, 0, 'this-device')}' "
-        "WHERE id = 'own'",
+        "WHERE id IN ('own', 'relayed')",
       );
       await db.customStatement(
         "UPDATE dive_tanks SET hlc = '${const Hlc(1, 0, 'peer-device')}' "
@@ -702,6 +716,13 @@ void main() {
 
       expect(await nameOf(db, 'own'), isNull);
       expect(await nameOf(db, 'peer'), 'Swift GPS');
+    });
+
+    test('an upgrade leaves a name a sync brought in for the sweep, though '
+        'this device wrote the row since', () async {
+      final db = reopen(await databaseAt(429));
+
+      expect(await nameOf(db, 'relayed'), 'Swift GPS');
     });
 
     test(
