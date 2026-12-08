@@ -69203,11 +69203,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une plongée de plusieurs types compte une fois sous chacun, donc les barres peuvent totaliser plus que le nombre de plongées.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Plusieurs mélanges';
+  String get info_term_gasMixCounting_label => 'Gaz fond';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Une plongée avec plus d\'un mélange compte une fois sous chacun, donc les barres peuvent totaliser plus que le nombre de plongées.';
+      'Chaque plongée compte une fois, selon le gaz de ses blocs de gaz fond : bloc dorsal, bi-bouteille, sidemount ou le diluant d\'une plongée CCR. Les blocs relais, de déco et de bailout ne le changent pas, donc une plongée à l\'air avec un bloc de déco EAN50 compte comme Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Rôle du bloc';
@@ -69507,7 +69507,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Combien de plongées ont utilisé chaque mélange.';
+      'Combien de plongées ont utilisé chaque mélange comme gaz fond.';
 
   @override
   String get info_insights_tankConfig_summary =>

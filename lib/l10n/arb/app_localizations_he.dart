@@ -67640,11 +67640,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'צלילה עם כמה סוגים נספרת פעם אחת תחת כל אחד, ולכן סכום העמודות יכול לעלות על מספר הצלילות.';
 
   @override
-  String get info_term_gasMixCounting_label => 'כמה תערובות';
+  String get info_term_gasMixCounting_label => 'גז תחתית';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'צלילה שבה נשאפה יותר מתערובת אחת נספרת פעם אחת תחת כל אחת, ולכן סכום העמודות יכול לעלות על מספר הצלילות.';
+      'כל צלילה נספרת פעם אחת, לפי הגז בבלוני גז התחתית שלה: גז גב, בלון כפול, סיידמאונט, או הדיילואנט בצלילת CCR. בלוני סטייג\', דקו ובייל-אאוט אינם משנים זאת, ולכן צלילת אוויר עם בלון דקו EAN50 נספרת כאוויר.';
 
   @override
   String get info_term_cylinderRole_label => 'תפקיד הבלון';
@@ -67942,7 +67942,8 @@ class AppLocalizationsHe extends AppLocalizations {
       'המשקולות שנישאו בכל צלילה לאורך זמן.';
 
   @override
-  String get info_insights_gasMix_summary => 'בכמה צלילות נשאפה כל תערובת גז.';
+  String get info_insights_gasMix_summary =>
+      'בכמה צלילות שימשה כל תערובת גז כגז התחתית.';
 
   @override
   String get info_insights_tankConfig_summary =>

@@ -68927,11 +68927,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Tauchgang mit mehreren Arten zählt unter jeder einmal, daher können die Balken zusammen mehr als die Zahl der Tauchgänge ergeben.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Mehrere Gemische';
+  String get info_term_gasMixCounting_label => 'Bodengas';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Ein Tauchgang mit mehr als einem Gemisch zählt unter jedem einmal, daher können die Balken zusammen mehr als die Zahl der Tauchgänge ergeben.';
+      'Jeder Tauchgang zählt einmal, nach dem Gas in seinen Bodengasflaschen: Rückengas, Doppelgerät, Sidemount oder beim CCR-Tauchgang das Diluent. Stage-, Deko- und Bailout-Flaschen ändern das nicht, daher zählt ein Lufttauchgang mit EAN50-Dekoflasche als Luft.';
 
   @override
   String get info_term_cylinderRole_label => 'Flaschenrolle';
@@ -69230,7 +69230,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Wie viele Tauchgänge jedes Gasgemisch nutzten.';
+      'Wie viele Tauchgänge jedes Gasgemisch als Bodengas nutzten.';
 
   @override
   String get info_insights_tankConfig_summary =>

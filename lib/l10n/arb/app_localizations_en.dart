@@ -68011,11 +68011,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A dive with several types counts once under each, so the bars can add up to more than the number of dives.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Several mixes';
+  String get info_term_gasMixCounting_label => 'Bottom gas';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'A dive that breathed more than one mix counts once under each, so the bars can add up to more than the number of dives.';
+      'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Cylinder role';
@@ -68314,7 +68314,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'How many dives breathed each gas mix.';
+      'How many dives used each gas mix as their bottom gas.';
 
   @override
   String get info_insights_tankConfig_summary =>

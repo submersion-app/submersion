@@ -69038,11 +69038,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um mergulho com vários tipos conta uma vez em cada um, por isso as barras podem somar mais do que o número de mergulhos.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Várias misturas';
+  String get info_term_gasMixCounting_label => 'Gás de fundo';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Um mergulho em que se respirou mais de uma mistura conta uma vez em cada uma, por isso as barras podem somar mais do que o número de mergulhos.';
+      'Cada mergulho conta uma vez, pelo gás dos seus cilindros de gás de fundo: gás principal, bicilindro, sidemount ou o diluente num mergulho CCR. Cilindros de stage, descompressão e bailout não o alteram, por isso um mergulho a ar com um cilindro de descompressão EAN50 conta como Ar.';
 
   @override
   String get info_term_cylinderRole_label => 'Função do cilindro';
@@ -69342,7 +69342,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Quantos mergulhos respiraram cada mistura de gás.';
+      'Quantos mergulhos usaram cada mistura como gás de fundo.';
 
   @override
   String get info_insights_tankConfig_summary =>

@@ -68656,11 +68656,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A több típusú merülés mindegyik alatt egyszer számít, ezért az oszlopok összege több lehet a merülések számánál.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Több keverék';
+  String get info_term_gasMixCounting_label => 'Fenékgáz';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Az egynél több keveréket használó merülés mindegyik alatt egyszer számít, ezért az oszlopok összege több lehet a merülések számánál.';
+      'Minden merülés egyszer számít, a fenékgázpalackjaiban lévő gáz szerint: hátpalack, ikerpalack, sidemount, vagy CCR-merülésnél a diluens. A stage-, deko- és bailout-palackok ezen nem változtatnak, így egy levegős merülés EAN50 dekopalackkal Levegőnek számít.';
 
   @override
   String get info_term_cylinderRole_label => 'Palack szerepe';
@@ -68959,7 +68959,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Hány merülésen használták az egyes gázkeverékeket.';
+      'Hány merülésen volt az egyes gázkeverék a fenékgáz.';
 
   @override
   String get info_insights_tankConfig_summary =>

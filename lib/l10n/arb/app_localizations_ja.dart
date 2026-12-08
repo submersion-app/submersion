@@ -66224,11 +66224,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '複数の種類を持つダイブはそれぞれの種類で1回ずつ数えるため、バーの合計がダイブ本数を上回ることがあります。';
 
   @override
-  String get info_term_gasMixCounting_label => '複数の混合ガス';
+  String get info_term_gasMixCounting_label => 'ボトムガス';
 
   @override
   String get info_term_gasMixCounting_body =>
-      '複数の混合ガスを呼吸したダイブはそれぞれのガスで1回ずつ数えるため、バーの合計がダイブ本数を上回ることがあります。';
+      '各ダイブは、ボトムガスのシリンダー（バックガス、ツインセット、サイドマウント、CCRダイブではディリュエント）のガスで1回だけ数えます。ステージ、減圧、ベイルアウトのシリンダーは影響しないため、EAN50の減圧ボトルを持った空気のダイブは空気として数えます。';
 
   @override
   String get info_term_cylinderRole_label => 'タンクの役割';
@@ -66516,7 +66516,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get info_insights_weightTrend_summary => '各ダイブで携行したウェイトの推移です。';
 
   @override
-  String get info_insights_gasMix_summary => '各混合ガスを呼吸したダイブの本数です。';
+  String get info_insights_gasMix_summary => '各混合ガスをボトムガスとして使ったダイブの本数です。';
 
   @override
   String get info_insights_tankConfig_summary =>

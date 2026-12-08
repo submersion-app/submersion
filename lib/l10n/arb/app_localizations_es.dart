@@ -69112,11 +69112,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una inmersión con varios tipos cuenta una vez en cada uno, así que las barras pueden sumar más que el número de inmersiones.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Varias mezclas';
+  String get info_term_gasMixCounting_label => 'Gas de fondo';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Una inmersión en la que se respiró más de una mezcla cuenta una vez en cada una, así que las barras pueden sumar más que el número de inmersiones.';
+      'Cada inmersión cuenta una vez, según el gas de sus botellas de gas de fondo: gas principal, bibotella, sidemount o el diluyente en una inmersión CCR. Las botellas de etapa, descompresión y bailout no lo cambian, así que una inmersión con aire y una botella de descompresión EAN50 cuenta como Aire.';
 
   @override
   String get info_term_cylinderRole_label => 'Función de la botella';
@@ -69416,7 +69416,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Cuántas inmersiones respiraron cada mezcla de gas.';
+      'Cuántas inmersiones usaron cada mezcla de gas como gas de fondo.';
 
   @override
   String get info_insights_tankConfig_summary =>

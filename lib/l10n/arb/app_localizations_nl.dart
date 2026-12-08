@@ -68651,11 +68651,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een duik met meerdere typen telt onder elk één keer, dus de balken kunnen samen meer zijn dan het aantal duiken.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Meerdere mengsels';
+  String get info_term_gasMixCounting_label => 'Bodemgas';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Een duik met meer dan één mengsel telt onder elk één keer, dus de balken kunnen samen meer zijn dan het aantal duiken.';
+      'Elke duik telt één keer, naar het gas in zijn bodemgasflessen: rugfles, dubbelset, sidemount of de diluent bij een CCR-duik. Stage-, deco- en bailoutflessen veranderen dat niet, dus een duik op lucht met een EAN50-decofles telt als Lucht.';
 
   @override
   String get info_term_cylinderRole_label => 'Flesrol';
@@ -68954,7 +68954,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Hoeveel duiken elk gasmengsel ademden.';
+      'Hoeveel duiken elk gasmengsel als bodemgas gebruikten.';
 
   @override
   String get info_insights_tankConfig_summary =>

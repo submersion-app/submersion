@@ -69074,11 +69074,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Un\'immersione con più tipi conta una volta sotto ciascuno, quindi le barre possono sommare più del numero di immersioni.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Più miscele';
+  String get info_term_gasMixCounting_label => 'Gas di fondo';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Un\'immersione con più di una miscela conta una volta sotto ciascuna, quindi le barre possono sommare più del numero di immersioni.';
+      'Ogni immersione conta una volta, secondo il gas delle sue bombole di gas di fondo: bombola principale, bibombola, sidemount o il diluente in un\'immersione CCR. Le bombole stage, deco e bailout non lo cambiano, quindi un\'immersione ad aria con una bombola deco EAN50 conta come Aria.';
 
   @override
   String get info_term_cylinderRole_label => 'Ruolo della bombola';
@@ -69379,7 +69379,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Quante immersioni hanno respirato ciascuna miscela.';
+      'Quante immersioni hanno usato ciascuna miscela come gas di fondo.';
 
   @override
   String get info_insights_tankConfig_summary =>

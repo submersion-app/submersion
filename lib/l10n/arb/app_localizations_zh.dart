@@ -64806,11 +64806,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '具有多种类型的潜水在每种类型下各计一次，因此条柱总和可能超过潜水次数。';
 
   @override
-  String get info_term_gasMixCounting_label => '多种混合气';
+  String get info_term_gasMixCounting_label => '底部气体';
 
   @override
   String get info_term_gasMixCounting_body =>
-      '使用了多种混合气的潜水在每种气体下各计一次，因此条柱总和可能超过潜水次数。';
+      '每次潜水只计一次，按其底部气体气瓶中的气体计算：背挂气瓶、双瓶、侧挂，或 CCR 潜水的稀释气。阶段瓶、减压瓶和备用气瓶不会改变它，因此带 EAN50 减压瓶的空气潜水计为空气。';
 
   @override
   String get info_term_cylinderRole_label => '气瓶用途';
@@ -65080,7 +65080,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_weightTrend_summary => '每次潜水携带的配重随时间的变化。';
 
   @override
-  String get info_insights_gasMix_summary => '使用每种混合气的潜水次数。';
+  String get info_insights_gasMix_summary => '以每种混合气作为底部气体的潜水次数。';
 
   @override
   String get info_insights_tankConfig_summary => '每次潜水的气瓶配置，依据记录的气瓶用途统计。';
