@@ -218,8 +218,10 @@ class _Badge extends StatelessWidget {
     vertical: Spacing.s4,
   );
 
-  static TextStyle? _style(BuildContext context) =>
-      Theme.of(context).textTheme.labelSmall;
+  /// The label's style as drawn: the ambient style merged with labelSmall.
+  static TextStyle _style(BuildContext context) => DefaultTextStyle.of(
+    context,
+  ).style.merge(Theme.of(context).textTheme.labelSmall);
 
   /// How far down the plate the badge reaches, at the current text size.
   static double bottomEdge(BuildContext context, String label) {
@@ -228,6 +230,7 @@ class _Badge extends StatelessWidget {
       maxLines: 1,
       textScaler: MediaQuery.textScalerOf(context),
       textDirection: Directionality.of(context),
+      textHeightBehavior: DefaultTextStyle.of(context).textHeightBehavior,
     )..layout();
     final height = painter.height;
     painter.dispose();
@@ -248,7 +251,7 @@ class _Badge extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _style(context)?.copyWith(color: scheme.onSecondaryContainer),
+          style: _style(context).copyWith(color: scheme.onSecondaryContainer),
         ),
       ),
     );

@@ -82,4 +82,15 @@ void main() {
     final where = tester.getRect(find.byType(SpeciesWhereSeenSection));
     expect(where.left, greaterThan(hero.right));
   });
+
+  testWidgets('the full page keeps one column below the split width', (
+    tester,
+  ) async {
+    // A phone in landscape or an iPad in portrait: the page lays out as it
+    // did before the pane existed.
+    await pumpSpeciesPage(tester, size: const Size(900, 1200));
+    final hero = tester.getRect(find.byType(SpeciesHero));
+    final where = tester.getRect(find.byType(SpeciesWhereSeenSection));
+    expect(where.top, greaterThan(hero.bottom));
+  });
 }

@@ -100,6 +100,7 @@ Future<void> _pumpPage(
   VoidCallback? onBestCrops,
   bool settle = true,
   SpeciesGroupBy groupBy = SpeciesGroupBy.none,
+  Override? seen,
 }) async {
   final overrides = await getBaseOverrides();
   // Most tests read one grid in sort order; the default groups by category.
@@ -112,7 +113,7 @@ Future<void> _pumpPage(
       overrides: [
         ...overrides,
         mediaResolverOverride(),
-        seenSpeciesProvider.overrideWith((ref) async => entries),
+        seen ?? seenSpeciesProvider.overrideWith((ref) async => entries),
         speciesCoverMediaProvider.overrideWith((ref) async => covers),
         speciesBestCropsProvider.overrideWith((ref) async {
           onBestCrops?.call();
@@ -297,6 +298,33 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(tester.widgetList(find.byType(SpeciesCard)).length, lessThan(100));
+  });
+
+  testWidgets('a diver switch shows the spinner, not the last diver\'s list', (
+    tester,
+  ) async {
+    // The life list follows the diver, as the real one does through
+    // currentDiverIdProvider; the second diver's list never arrives here.
+    final diver = StateProvider<int>((ref) => 1);
+    final pending = Completer<List<SeenSpecies>>();
+    await _pumpPage(
+      tester,
+      const [],
+      seen: seenSpeciesProvider.overrideWith(
+        (ref) => ref.watch(diver) == 1
+            ? Future.value([_whaleShark])
+            : pending.future,
+      ),
+    );
+    expect(find.text('Whale Shark'), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesPage)),
+    ).read(diver.notifier).state = 2;
+    await tester.pump();
+
+    expect(find.text('Whale Shark'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('a phone keeps the totals header above the grid', (tester) async {

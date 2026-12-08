@@ -23,10 +23,11 @@ mixin _SpeciesDetailPageLayout
   /// The tallest the hero grows, however wide its column.
   static const _heroMaxHeight = 420.0;
 
-  /// The narrowest space that takes two columns. Measured on the space the
-  /// page is given, so a details pane beside the list (issue #5531) gets one
-  /// column where the window alone would have given two.
-  static const _twoColumnWidth = 720.0;
+  /// The narrowest details pane that takes two columns. A pane beside the
+  /// list (issue #5531) measures the space it is given, so it gets one
+  /// column where the window alone would have given two; the full page keeps
+  /// its rule, two columns from the master-detail width.
+  static const _paneTwoColumnWidth = 720.0;
 
   Widget _layout(Species species) {
     final l10n = context.l10n;
@@ -87,10 +88,15 @@ mixin _SpeciesDetailPageLayout
       _calculated(SpeciesSightingsSection(speciesId: speciesId)),
       _photosInSitting(),
     ];
+    final windowWide =
+        MediaQuery.sizeOf(context).width >= ResponsiveBreakpoints.masterDetail;
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: constraints.maxWidth >= _twoColumnWidth
+        padding: const EdgeInsets.all(Spacing.s16),
+        child:
+            (widget.embedded
+                ? constraints.maxWidth >= _paneTwoColumnWidth
+                : windowWide)
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -100,7 +106,7 @@ mixin _SpeciesDetailPageLayout
                       children: left,
                     ),
                   ),
-                  const SizedBox(width: 24),
+                  const SizedBox(width: Spacing.s24),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,7 +117,11 @@ mixin _SpeciesDetailPageLayout
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [...left, const SizedBox(height: 12), ...right],
+                children: [
+                  ...left,
+                  const SizedBox(height: Spacing.s12),
+                  ...right,
+                ],
               ),
       ),
     );

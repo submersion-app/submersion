@@ -128,9 +128,10 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
     Widget Function(List<SeenSpecies> entries) list,
   ) {
     final l10n = context.l10n;
-    // A reload (a sighting or species written) keeps the list it replaces.
+    // A write to sightings or species refreshes the list and keeps it on
+    // screen; a diver switch reloads it and shows the spinner, never the
+    // last diver's species.
     return entriesAsync.when(
-      skipLoadingOnReload: true,
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => _ErrorState(
         message: l10n.marineLife_speciesPage_error(error.toString()),

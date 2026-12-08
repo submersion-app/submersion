@@ -75,6 +75,18 @@ class SpeciesPlateText extends StatelessWidget {
 
         final scientific = scientificName;
         final marker = markerLabel;
+        // Each line measured once; the layouts only add them up.
+        final nameHeights = {
+          1: height(name, nameStyle, 1),
+          2: height(name, nameStyle, 2),
+        };
+        final scientificHeight = scientific == null
+            ? 0.0
+            : height(scientific, scientificStyle, 1);
+        final divesHeight = height(divesLabel, smallStyle, 1);
+        final markerHeight = marker == null
+            ? 0.0
+            : height(marker, markerStyle, 1);
         // From the fullest layout to the barest: the first that fits wins.
         final layouts = <_Lines>[
           _Lines(nameLines: 2, scientific: scientific, marker: marker),
@@ -84,12 +96,10 @@ class SpeciesPlateText extends StatelessWidget {
         ];
         double heightOf(_Lines l) =>
             padding.vertical +
-            height(name, nameStyle, l.nameLines) +
-            (l.scientific == null
-                ? 0
-                : height(l.scientific!, scientificStyle, 1)) +
-            height(divesLabel, smallStyle, 1) +
-            (l.marker == null ? 0 : height(l.marker!, markerStyle, 1));
+            nameHeights[l.nameLines]! +
+            (l.scientific == null ? 0 : scientificHeight) +
+            divesHeight +
+            (l.marker == null ? 0 : markerHeight);
         final lines = layouts.firstWhere(
           (l) => heightOf(l) <= maxHeight,
           orElse: () => layouts.last,
