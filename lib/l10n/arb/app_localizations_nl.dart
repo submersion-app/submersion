@@ -68664,7 +68664,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Elke duik telt één keer, naar het gas in zijn bodemgasflessen: rugfles, dubbelset, sidemount of de diluent bij een CCR-duik. Stage-, deco- en bailoutflessen veranderen dat niet, dus een duik op lucht met een EAN50-decofles telt als Lucht.';
+      'Elke duik telt één keer, naar het gas in zijn bodemgasflessen: rugfles, dubbelset, sidemount, een Avelo-Hydrotank of de diluent bij een CCR-duik. Stage-, deco- en bailoutflessen veranderen dat niet, dus een duik op lucht met een EAN50-decofles telt als Lucht.';
 
   @override
   String get info_term_cylinderRole_label => 'Flesrol';

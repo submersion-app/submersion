@@ -19879,7 +19879,7 @@
   "info_term_diveTypeCounting_label": "Tipos de mergulho",
   "info_term_diveTypeCounting_body": "Um mergulho com vários tipos conta uma vez em cada um, por isso as barras podem somar mais do que o número de mergulhos.",
   "info_term_gasMixCounting_label": "Gás de fundo",
-  "info_term_gasMixCounting_body": "Cada mergulho conta uma vez, pelo gás dos seus cilindros de gás de fundo: gás principal, bicilindro, sidemount ou o diluente num mergulho CCR. Cilindros de stage, descompressão e bailout não o alteram, por isso um mergulho a ar com um cilindro de descompressão EAN50 conta como Ar.",
+  "info_term_gasMixCounting_body": "Cada mergulho conta uma vez, pelo gás dos seus cilindros de gás de fundo: gás principal, bicilindro, sidemount, um Hydrotank Avelo ou o diluente num mergulho CCR. Cilindros de stage, descompressão e bailout não o alteram, por isso um mergulho a ar com um cilindro de descompressão EAN50 conta como Ar.",
   "info_term_cylinderRole_label": "Função do cilindro",
   "info_term_cylinderRole_body": "Para que serviu um cilindro no mergulho: gás de fundo, stage, descompressão, pony ou bailout. O consumo é agrupado por isso.",
   "info_term_colourBy_label": "Colorir por",

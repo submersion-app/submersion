@@ -20004,7 +20004,7 @@
   "info_term_diveTypeCounting_label": "Tauchgangsarten",
   "info_term_diveTypeCounting_body": "Ein Tauchgang mit mehreren Arten zählt unter jeder einmal, daher können die Balken zusammen mehr als die Zahl der Tauchgänge ergeben.",
   "info_term_gasMixCounting_label": "Bodengas",
-  "info_term_gasMixCounting_body": "Jeder Tauchgang zählt einmal, nach dem Gas in seinen Bodengasflaschen: Rückengas, Doppelgerät, Sidemount oder beim CCR-Tauchgang das Diluent. Stage-, Deko- und Bailout-Flaschen ändern das nicht, daher zählt ein Lufttauchgang mit EAN50-Dekoflasche als Luft.",
+  "info_term_gasMixCounting_body": "Jeder Tauchgang zählt einmal, nach dem Gas in seinen Bodengasflaschen: Rückengas, Doppelgerät, Sidemount, ein Avelo-Hydrotank oder beim CCR-Tauchgang das Diluent. Stage-, Deko- und Bailout-Flaschen ändern das nicht, daher zählt ein Lufttauchgang mit EAN50-Dekoflasche als Luft.",
   "info_term_cylinderRole_label": "Flaschenrolle",
   "info_term_cylinderRole_body": "Wofür eine Flasche im Tauchgang diente: Grundgas, Stage, Deko, Pony oder Bailout. Der Verbrauch wird danach gruppiert.",
   "info_term_colourBy_label": "Färben nach",

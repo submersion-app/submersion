@@ -69087,7 +69087,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Ogni immersione conta una volta, secondo il gas delle sue bombole di gas di fondo: bombola principale, bibombola, sidemount o il diluente in un\'immersione CCR. Le bombole stage, deco e bailout non lo cambiano, quindi un\'immersione ad aria con una bombola deco EAN50 conta come Aria.';
+      'Ogni immersione conta una volta, secondo il gas delle sue bombole di gas di fondo: bombola principale, bibombola, sidemount, Hydrotank Avelo o il diluente in un\'immersione CCR. Le bombole stage, deco e bailout non lo cambiano, quindi un\'immersione ad aria con una bombola deco EAN50 conta come Aria.';
 
   @override
   String get info_term_cylinderRole_label => 'Ruolo della bombola';

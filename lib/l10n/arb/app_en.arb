@@ -40455,7 +40455,7 @@
   "info_term_diveTypeCounting_label": "Dive types",
   "info_term_diveTypeCounting_body": "A dive with several types counts once under each, so the bars can add up to more than the number of dives.",
   "info_term_gasMixCounting_label": "Bottom gas",
-  "info_term_gasMixCounting_body": "Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.",
+  "info_term_gasMixCounting_body": "Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.",
   "info_term_cylinderRole_label": "Cylinder role",
   "info_term_cylinderRole_body": "What a cylinder was for on the dive: bottom gas, stage, deco, pony or bailout. Consumption is grouped by it.",
   "info_term_colourBy_label": "Color by",

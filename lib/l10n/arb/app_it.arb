@@ -19879,7 +19879,7 @@
   "info_term_diveTypeCounting_label": "Tipi di immersione",
   "info_term_diveTypeCounting_body": "Un'immersione con più tipi conta una volta sotto ciascuno, quindi le barre possono sommare più del numero di immersioni.",
   "info_term_gasMixCounting_label": "Gas di fondo",
-  "info_term_gasMixCounting_body": "Ogni immersione conta una volta, secondo il gas delle sue bombole di gas di fondo: bombola principale, bibombola, sidemount o il diluente in un'immersione CCR. Le bombole stage, deco e bailout non lo cambiano, quindi un'immersione ad aria con una bombola deco EAN50 conta come Aria.",
+  "info_term_gasMixCounting_body": "Ogni immersione conta una volta, secondo il gas delle sue bombole di gas di fondo: bombola principale, bibombola, sidemount, Hydrotank Avelo o il diluente in un'immersione CCR. Le bombole stage, deco e bailout non lo cambiano, quindi un'immersione ad aria con una bombola deco EAN50 conta come Aria.",
   "info_term_cylinderRole_label": "Ruolo della bombola",
   "info_term_cylinderRole_body": "A cosa serviva una bombola nell'immersione: gas di fondo, stage, deco, pony o bailout. Il consumo è raggruppato in base a ciò.",
   "info_term_colourBy_label": "Colora per",

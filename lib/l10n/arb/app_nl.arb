@@ -19879,7 +19879,7 @@
   "info_term_diveTypeCounting_label": "Duiktypen",
   "info_term_diveTypeCounting_body": "Een duik met meerdere typen telt onder elk één keer, dus de balken kunnen samen meer zijn dan het aantal duiken.",
   "info_term_gasMixCounting_label": "Bodemgas",
-  "info_term_gasMixCounting_body": "Elke duik telt één keer, naar het gas in zijn bodemgasflessen: rugfles, dubbelset, sidemount of de diluent bij een CCR-duik. Stage-, deco- en bailoutflessen veranderen dat niet, dus een duik op lucht met een EAN50-decofles telt als Lucht.",
+  "info_term_gasMixCounting_body": "Elke duik telt één keer, naar het gas in zijn bodemgasflessen: rugfles, dubbelset, sidemount, een Avelo-Hydrotank of de diluent bij een CCR-duik. Stage-, deco- en bailoutflessen veranderen dat niet, dus een duik op lucht met een EAN50-decofles telt als Lucht.",
   "info_term_cylinderRole_label": "Flesrol",
   "info_term_cylinderRole_body": "Waarvoor een fles in de duik diende: bodemgas, stage, deco, pony of bailout. Het verbruik wordt daarop gegroepeerd.",
   "info_term_colourBy_label": "Kleur op",

@@ -69125,7 +69125,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Cada inmersión cuenta una vez, según el gas de sus botellas de gas de fondo: gas principal, bibotella, sidemount o el diluyente en una inmersión CCR. Las botellas de etapa, descompresión y bailout no lo cambian, así que una inmersión con aire y una botella de descompresión EAN50 cuenta como Aire.';
+      'Cada inmersión cuenta una vez, según el gas de sus botellas de gas de fondo: gas principal, bibotella, sidemount, un Hydrotank de Avelo o el diluyente en una inmersión CCR. Las botellas de etapa, descompresión y bailout no lo cambian, así que una inmersión con aire y una botella de descompresión EAN50 cuenta como Aire.';
 
   @override
   String get info_term_cylinderRole_label => 'Función de la botella';

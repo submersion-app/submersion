@@ -19879,7 +19879,7 @@
   "info_term_diveTypeCounting_label": "Tipos de inmersión",
   "info_term_diveTypeCounting_body": "Una inmersión con varios tipos cuenta una vez en cada uno, así que las barras pueden sumar más que el número de inmersiones.",
   "info_term_gasMixCounting_label": "Gas de fondo",
-  "info_term_gasMixCounting_body": "Cada inmersión cuenta una vez, según el gas de sus botellas de gas de fondo: gas principal, bibotella, sidemount o el diluyente en una inmersión CCR. Las botellas de etapa, descompresión y bailout no lo cambian, así que una inmersión con aire y una botella de descompresión EAN50 cuenta como Aire.",
+  "info_term_gasMixCounting_body": "Cada inmersión cuenta una vez, según el gas de sus botellas de gas de fondo: gas principal, bibotella, sidemount, un Hydrotank de Avelo o el diluyente en una inmersión CCR. Las botellas de etapa, descompresión y bailout no lo cambian, así que una inmersión con aire y una botella de descompresión EAN50 cuenta como Aire.",
   "info_term_cylinderRole_label": "Función de la botella",
   "info_term_cylinderRole_body": "Para qué sirvió una botella en la inmersión: gas de fondo, stage, descompresión, pony o bailout. El consumo se agrupa según ello.",
   "info_term_colourBy_label": "Colorear por",

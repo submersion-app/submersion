@@ -69051,7 +69051,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Cada mergulho conta uma vez, pelo gás dos seus cilindros de gás de fundo: gás principal, bicilindro, sidemount ou o diluente num mergulho CCR. Cilindros de stage, descompressão e bailout não o alteram, por isso um mergulho a ar com um cilindro de descompressão EAN50 conta como Ar.';
+      'Cada mergulho conta uma vez, pelo gás dos seus cilindros de gás de fundo: gás principal, bicilindro, sidemount, um Hydrotank Avelo ou o diluente num mergulho CCR. Cilindros de stage, descompressão e bailout não o alteram, por isso um mergulho a ar com um cilindro de descompressão EAN50 conta como Ar.';
 
   @override
   String get info_term_cylinderRole_label => 'Função do cilindro';

@@ -69216,7 +69216,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Chaque plongée compte une fois, selon le gaz de ses blocs de gaz fond : bloc dorsal, bi-bouteille, sidemount ou le diluant d\'une plongée CCR. Les blocs relais, de déco et de bailout ne le changent pas, donc une plongée à l\'air avec un bloc de déco EAN50 compte comme Air.';
+      'Chaque plongée compte une fois, selon le gaz de ses blocs de gaz fond : bloc dorsal, bi-bouteille, sidemount, Hydrotank Avelo ou le diluant d\'une plongée CCR. Les blocs relais, de déco et de bailout ne le changent pas, donc une plongée à l\'air avec un bloc de déco EAN50 compte comme Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Rôle du bloc';

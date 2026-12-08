@@ -68940,7 +68940,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Jeder Tauchgang zählt einmal, nach dem Gas in seinen Bodengasflaschen: Rückengas, Doppelgerät, Sidemount oder beim CCR-Tauchgang das Diluent. Stage-, Deko- und Bailout-Flaschen ändern das nicht, daher zählt ein Lufttauchgang mit EAN50-Dekoflasche als Luft.';
+      'Jeder Tauchgang zählt einmal, nach dem Gas in seinen Bodengasflaschen: Rückengas, Doppelgerät, Sidemount, ein Avelo-Hydrotank oder beim CCR-Tauchgang das Diluent. Stage-, Deko- und Bailout-Flaschen ändern das nicht, daher zählt ein Lufttauchgang mit EAN50-Dekoflasche als Luft.';
 
   @override
   String get info_term_cylinderRole_label => 'Flaschenrolle';

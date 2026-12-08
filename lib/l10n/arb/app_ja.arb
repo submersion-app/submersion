@@ -19969,7 +19969,7 @@
   "info_term_diveTypeCounting_label": "ダイブの種類",
   "info_term_diveTypeCounting_body": "複数の種類を持つダイブはそれぞれの種類で1回ずつ数えるため、バーの合計がダイブ本数を上回ることがあります。",
   "info_term_gasMixCounting_label": "ボトムガス",
-  "info_term_gasMixCounting_body": "各ダイブは、ボトムガスのシリンダー（バックガス、ツインセット、サイドマウント、CCRダイブではディリュエント）のガスで1回だけ数えます。ステージ、減圧、ベイルアウトのシリンダーは影響しないため、EAN50の減圧ボトルを持った空気のダイブは空気として数えます。",
+  "info_term_gasMixCounting_body": "各ダイブは、ボトムガスのシリンダー（バックガス、ツインセット、サイドマウント、Avelo のハイドロタンク、CCRダイブではディリュエント）のガスで1回だけ数えます。ステージ、減圧、ベイルアウトのシリンダーは影響しないため、EAN50の減圧ボトルを持った空気のダイブは空気として数えます。",
   "info_term_cylinderRole_label": "タンクの役割",
   "info_term_cylinderRole_body": "ダイブでのタンクの用途で、ボトムガス、ステージ、減圧、ポニー、ベイルアウトがあります。消費量はこれでグループ化されます。",
   "info_term_colourBy_label": "色分け",

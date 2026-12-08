@@ -64818,7 +64818,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      '每次潜水只计一次，按其底部气体气瓶中的气体计算：背挂气瓶、双瓶、侧挂，或 CCR 潜水的稀释气。阶段瓶、减压瓶和备用气瓶不会改变它，因此带 EAN50 减压瓶的空气潜水计为空气。';
+      '每次潜水只计一次，按其底部气体气瓶中的气体计算：背挂气瓶、双瓶、侧挂、Avelo Hydrotank，或 CCR 潜水的稀释气。阶段瓶、减压瓶和备用气瓶不会改变它，因此带 EAN50 减压瓶的空气潜水计为空气。';
 
   @override
   String get info_term_cylinderRole_label => '气瓶用途';

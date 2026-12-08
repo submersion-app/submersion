@@ -19879,7 +19879,7 @@
   "info_term_diveTypeCounting_label": "Types de plongée",
   "info_term_diveTypeCounting_body": "Une plongée de plusieurs types compte une fois sous chacun, donc les barres peuvent totaliser plus que le nombre de plongées.",
   "info_term_gasMixCounting_label": "Gaz fond",
-  "info_term_gasMixCounting_body": "Chaque plongée compte une fois, selon le gaz de ses blocs de gaz fond : bloc dorsal, bi-bouteille, sidemount ou le diluant d'une plongée CCR. Les blocs relais, de déco et de bailout ne le changent pas, donc une plongée à l'air avec un bloc de déco EAN50 compte comme Air.",
+  "info_term_gasMixCounting_body": "Chaque plongée compte une fois, selon le gaz de ses blocs de gaz fond : bloc dorsal, bi-bouteille, sidemount, Hydrotank Avelo ou le diluant d'une plongée CCR. Les blocs relais, de déco et de bailout ne le changent pas, donc une plongée à l'air avec un bloc de déco EAN50 compte comme Air.",
   "info_term_cylinderRole_label": "Rôle du bloc",
   "info_term_cylinderRole_body": "À quoi servait un bloc pendant la plongée : gaz fond, relais, déco, pony ou bailout. La consommation est regroupée ainsi.",
   "info_term_colourBy_label": "Couleur selon",

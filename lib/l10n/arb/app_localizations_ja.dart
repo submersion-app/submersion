@@ -66236,7 +66236,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      '各ダイブは、ボトムガスのシリンダー（バックガス、ツインセット、サイドマウント、CCRダイブではディリュエント）のガスで1回だけ数えます。ステージ、減圧、ベイルアウトのシリンダーは影響しないため、EAN50の減圧ボトルを持った空気のダイブは空気として数えます。';
+      '各ダイブは、ボトムガスのシリンダー（バックガス、ツインセット、サイドマウント、Avelo のハイドロタンク、CCRダイブではディリュエント）のガスで1回だけ数えます。ステージ、減圧、ベイルアウトのシリンダーは影響しないため、EAN50の減圧ボトルを持った空気のダイブは空気として数えます。';
 
   @override
   String get info_term_cylinderRole_label => 'タンクの役割';
