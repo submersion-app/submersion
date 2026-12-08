@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -67,5 +68,25 @@ void main() {
 
   test('a diluent that is also the bailout is bailout gas', () {
     expect(noBailout(engine.compute(_plan(alsoBailout: true))), isFalse);
+  });
+
+  test('a flagged diluent joins the bailout ascent at a bailout MOD', () {
+    // A nitrox richer than air is held to the deco limit as bailout, but to
+    // the bottom limit as a diluent: the ascent must judge it as bailout.
+    const ean36 = GasMix(o2: 36);
+    const config = PlanEngineConfig();
+    const environment = DiveEnvironment();
+    final asBailout = config.bailoutAscentGas([
+      const DiveTank(id: 'b', gasMix: ean36, role: TankRole.bailout),
+    ], environment);
+    final asDiluent = config.bailoutAscentGas([
+      const DiveTank(
+        id: 'd',
+        gasMix: ean36,
+        role: TankRole.diluent,
+        diluentAlsoBailout: true,
+      ),
+    ], environment);
+    expect(asDiluent.deepestMod, closeTo(asBailout.deepestMod, 1e-9));
   });
 }
