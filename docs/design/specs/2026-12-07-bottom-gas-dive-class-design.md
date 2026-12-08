@@ -100,6 +100,9 @@ mix is almost always a mistyped air fill).
   in all 12 locales, and so does its summary ("How many dives breathed each
   gas mix" becomes one about each dive's bottom gas); the code comments
   citing #3048's double counting change with it.
+- **Explore:** a `gas` field (Explore query schema 8), so "my nitrox dives"
+  names the class (follow-up, Eric's choice).
+- **Dive list scrubber:** its gas ticks read the class (follow-up).
 - **Excel export:** the summary's Air, Nitrox and Trimix counts use
   `DiveGasClass.of` for open-circuit dives; CCR and SCR dives keep their own
   rows as today (my call).
@@ -123,15 +126,18 @@ anyway, knowing an identical hand-typed condition is rewritten too:
   kept. The rewrite decodes with `queryNodeFromJson`, rewrites the tree and
   writes `queryNodeToJson` back only when it changed. Unreadable JSON is left
   alone.
-- **A data rung** (the next free schema version) runs it once over the table.
-  It leaves `hlc` and `updated_at` alone, since every device runs the same
-  rewrite, as the other data rungs do.
-- **Sync:** a peer still on an older build keeps sending the old shape, and a
-  new device skips the ladder, so the rewrite runs again on saved query rows a
-  sync apply writes (in `SyncService._repairLegacyPeerRows`, or as the
-  serializer writes each row, as the dive rating repair does).
+- **A data rung** (v429) runs it once over the table, as an edit the next
+  sync publishes: it moves `updated_at` and clears `hlc`, and
+  `backfillMissingHlc` (which now lists `saved_queries`) stamps and sends
+  the row, so a peer takes it by its clock.
+- **Nothing rewrites a row as it arrives or as a revert puts it back.** A
+  search saved after v429 may hold the same shape on purpose (typed, or
+  Explore's O2 range), and every device must read it the same way. Eric
+  chose this after the final review found that rewriting inbound rows made
+  devices disagree for good.
 - **Change log:** `saved_queries.query_json` joins
-  `changeLogRewrittenColumns`, so a revert cannot write the old shape back.
+  `changeLogRewrittenColumns` without a value repair, so a value logged
+  before v429 is refused on revert and a later one reverts exactly.
 - An older build that receives a rewritten query cannot read `gas` and shows
   it as invalid until it updates, as with any new field.
 
@@ -168,5 +174,5 @@ reply to the diver says so.
 - The saved search rewrite: each chip shape becomes its class, a shape nested
   in a larger query is replaced in place, an unrelated O2 condition
   (`tanks[o2 >= 30]`) is untouched, unreadable JSON is untouched, the rung
-  leaves `hlc` alone, and a peer row in the old shape is rewritten after a
-  sync apply.
+  clears `hlc` and moves `updated_at` on rewritten rows only, the backfill
+  publishes them, and a row that arrives keeps the shape it was sent with.
