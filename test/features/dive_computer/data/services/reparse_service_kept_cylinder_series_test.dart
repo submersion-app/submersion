@@ -229,6 +229,37 @@ void main() {
     expect(await seriesTombstones(), contains(before['tank-3']));
   });
 
+  test(
+    'keeps the series of a cylinder a gas switch the diver kept names',
+    () async {
+      // A switch list the diver edited stays through a re-parse (issue #32),
+      // and so does the cylinder a switch in it names, unpaired.
+      await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+        const DivesCompanion(gasSwitchesEdited: Value(true)),
+      );
+      await storeTank('tank-0', order: 0, sourceIndex: 0);
+      await storeTank('tank-switched', order: 1, sourceIndex: 1);
+      await db
+          .into(db.gasSwitches)
+          .insert(
+            GasSwitchesCompanion(
+              id: const Value('switch-1'),
+              diveId: const Value('dive-1'),
+              timestamp: const Value(900),
+              tankId: const Value('tank-switched'),
+              createdAt: Value(nowMs),
+            ),
+          );
+      final switched = await storeSeries('tank-switched', 190);
+
+      await reparse(parse());
+
+      expect(await tankIds(), contains('tank-switched'));
+      expect((await seriesTankById())[switched], 'tank-switched');
+      expect(await seriesTombstones(), isNot(contains(switched)));
+    },
+  );
+
   test('removes a paired cylinder series the parse no longer samples, so a '
       'parser fix can drop a false record', () async {
     final before = await storeDive();

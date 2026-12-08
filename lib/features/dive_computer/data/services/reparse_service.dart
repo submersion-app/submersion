@@ -1295,24 +1295,6 @@ class ReparseService {
     return starts;
   }
 
-  /// Every pressure series of [diveId], by id, with the cylinder it is on.
-  Future<Map<String, String>> _seriesTanksOf(String diveId) async {
-    final rows =
-        await (db.selectOnly(db.tankPressureSeries)
-              ..addColumns([
-                db.tankPressureSeries.id,
-                db.tankPressureSeries.tankId,
-              ])
-              ..where(db.tankPressureSeries.diveId.equals(diveId)))
-            .get();
-    return {
-      for (final row in rows)
-        row.read(db.tankPressureSeries.id)!: row.read(
-          db.tankPressureSeries.tankId,
-        )!,
-    };
-  }
-
   /// The sidemount stand-in setting of the computer [computerId] (issue
   /// #5484), or null when it is off or the computer is unknown.
   Future<StandInSetting?> _standInSettingOf(String? computerId) async {
