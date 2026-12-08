@@ -74,7 +74,8 @@ void main() {
     const third = DiveTank(id: 'c', name: 'back gas 2', order: 2);
     final n = namer([first, unnamed, third]);
     expect(n.title(unnamed), 'Air Back Gas 2');
-    expect(n.titleWithGas(unnamed), 'Air Back Gas 2 (Air)');
+    // The gas is in the title already.
+    expect(n.titleWithGas(unnamed), 'Air Back Gas 2');
   });
 
   test('and is counted on when every form of it is taken', () {

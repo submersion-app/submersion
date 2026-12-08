@@ -618,7 +618,7 @@ void main() {
 
     /// A database file at [userVersion], closed and ready to reopen, holding
     /// a cylinder named after the transmitter that fed it.
-    Future<File> databaseAt(int userVersion) async {
+    Future<File> databaseAt(int userVersion, {bool synced = true}) async {
       final dir = Directory.systemTemp.createTempSync('v430_tank_name');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File(p.join(dir.path, 'submersion.db'));
@@ -641,6 +641,7 @@ void main() {
             SyncMetadataCompanion.insert(
               id: 'global',
               deviceId: 'this-device',
+              lastSyncTimestamp: Value(synced ? 1 : null),
               createdAt: 0,
               updatedAt: 0,
             ),
@@ -690,6 +691,17 @@ void main() {
       expect(await nameOf(db, 'own'), isNull);
       expect(await nameOf(db, 'peer'), 'Swift GPS');
     });
+
+    test(
+      'a library that never synced holds no other device\'s rows, so its '
+      'upgrade clears another id\'s too, as a restored backup carries',
+      () async {
+        final db = reopen(await databaseAt(429, synced: false));
+
+        expect(await nameOf(db, 'own'), isNull);
+        expect(await nameOf(db, 'peer'), isNull);
+      },
+    );
 
     test('the rung leaves the sync stamp and the change log alone', () async {
       final db = reopen(await databaseAt(429));

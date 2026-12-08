@@ -8,7 +8,6 @@ import 'package:submersion/core/database/change_log/change_log_trigger_sql.dart'
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
-import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -20,6 +19,7 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_documents.dart';
+import 'package:submersion/features/change_log/data/services/change_log_restored_tank_names.dart';
 import 'package:submersion/features/change_log/data/services/change_log_shared_documents.dart';
 import 'package:submersion/features/change_log/domain/change_log_entities.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
@@ -457,7 +457,7 @@ class ChangeLogRevertService {
               if (item.removesRecord) item.event,
           ], dependencies);
           await _repairRestoredSources(applying);
-          await _repairRestoredTanks(applying);
+          await clearRestoredTankLabels(_db, applying);
         });
         await _evictTrackGeometryOf(applying);
         await _documents.afterRevert(applying, removedDocuments);
@@ -582,29 +582,6 @@ class ChangeLogRevertService {
     if (diveIds.isEmpty) return;
     await repairSourceBottomTimeDurations(_db, diveIds: diveIds);
     await repairLoneDownloadSources(_db, diveIds: diveIds);
-  }
-
-  /// A cylinder logged before v430 can carry its transmitter's label as its
-  /// name, and `tank_name` is not a rewritten column (issue #5353), so a
-  /// cylinder put back from then gets the clear the rung gave it. One logged
-  /// since keeps its name: no build from v430 on files a label.
-  Future<void> _repairRestoredTanks(List<ChangeLogRevertItem> applied) async {
-    // A record put back, or its name put back: a revert of another field
-    // (a pressure edit) leaves the name as it stands, the diver's or not.
-    final restored = [
-      for (final item in applied)
-        if ((item.restoresRecord || item.column == 'tank_name') &&
-            item.event.table == 'dive_tanks' &&
-            item.event.root.table == 'dives' &&
-            item.event.schemaVersion < transmitterLabelClearSchemaVersion)
-          item.event,
-    ];
-    if (restored.isEmpty) return;
-    await clearTransmitterLabelTankNames(
-      _db,
-      diveIds: {for (final event in restored) event.root.id},
-      tankIds: {for (final event in restored) event.recordId},
-    );
   }
 
   /// What the delete queued may already have taken the media's blobs, so

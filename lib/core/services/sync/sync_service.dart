@@ -355,14 +355,18 @@ class SyncService {
           writers.keys.every(_labelSweptWriters.contains)) {
         return;
       }
-      if (await clearTransmitterLabelTankNames(
-            db,
-            writerSchemas: writers,
-            knownOlderWritersOnly: true,
-          ) >
-          0) {
-        db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
-      }
+      // Filed under sync, as the clears after an apply are: a write with
+      // no scope would read as the diver's own edit in the change log.
+      final cleared = await ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.sync,
+        body: () => clearTransmitterLabelTankNames(
+          db,
+          writerSchemas: writers,
+          knownOlderWritersOnly: true,
+        ),
+      );
+      if (cleared > 0) db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
       _labelSweptWriters = writers.keys.toSet();
       _labelSweptRegistry = registry;
     } catch (e, st) {

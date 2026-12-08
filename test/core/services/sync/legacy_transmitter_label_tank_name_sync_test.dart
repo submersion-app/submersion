@@ -8,10 +8,12 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -231,7 +233,8 @@ void main() {
       );
     }
 
-    test('an older peer\'s filed label is cleared', () async {
+    test('an older peer\'s filed label is cleared, filed under sync in the '
+        'change log rather than as the diver\'s own edit', () async {
       await namedByPeer();
 
       await buildService().applyNearbyPayload(
@@ -242,6 +245,16 @@ void main() {
       );
 
       expect(await nameNow(), isNull);
+      await ChangeLogRepository().settleAll();
+      final clear = await db
+          .customSelect(
+            'SELECT o.source AS source FROM change_log_events e '
+            'JOIN change_log_operations o ON o.id = e.operation_id '
+            "WHERE e.table_name = 'dive_tanks' AND e.record_id = 'tank' "
+            'ORDER BY e.id DESC LIMIT 1',
+          )
+          .getSingle();
+      expect(clear.read<String>('source'), ChangeLogSource.sync.name);
     });
 
     test('a filed label whose transmitter entry arrives later is cleared '

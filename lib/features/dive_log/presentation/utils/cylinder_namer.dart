@@ -98,7 +98,7 @@ class CylinderNamer {
       name(tank) ??
       _roleTitles[tank.id]?.title ??
       _sizeTitle(tank) ??
-      _numberTitle(tank);
+      _numberTitle(tank).title;
 
   /// [tank]'s number title, "Cylinder 2", or, when another cylinder goes by
   /// that, the first of these no title on the dive uses: the number with the
@@ -106,7 +106,7 @@ class CylinderNamer {
   /// then the number title counted on, "Cylinder 2 2". The number stays the
   /// cylinder's place throughout; numbers differ between cylinders, so two
   /// number titles never meet.
-  String _numberTitle(DiveTank tank) {
+  _RoleTitle _numberTitle(DiveTank tank) {
     final number = _numbers[tank.id] ?? 1;
     final plain = l10n.diveLog_tank_title(number);
     final byRole = l10n.diveLog_tank_roleNumbered(
@@ -114,15 +114,20 @@ class CylinderNamer {
       number,
     );
     for (final candidate in [
-      plain,
-      byRole,
-      l10n.diveLog_tank_roleWithGas(tank.gasMix.name, byRole),
+      _RoleTitle(plain, hasGas: false),
+      _RoleTitle(byRole, hasGas: false),
+      _RoleTitle(
+        l10n.diveLog_tank_roleWithGas(tank.gasMix.name, byRole),
+        hasGas: true,
+      ),
     ]) {
-      if (!_otherTitles.contains(_key(candidate))) return candidate;
+      if (!_otherTitles.contains(_key(candidate.title))) return candidate;
     }
     for (var count = 2; ; count++) {
       final candidate = l10n.diveLog_tank_roleNumbered(plain, count);
-      if (!_otherTitles.contains(_key(candidate))) return candidate;
+      if (!_otherTitles.contains(_key(candidate))) {
+        return _RoleTitle(candidate, hasGas: false);
+      }
     }
   }
 
@@ -178,7 +183,14 @@ class CylinderNamer {
   String titleWithGas(DiveTank tank) {
     final gas = tank.gasMix.name;
     final byRole = _roleTitles[tank.id];
-    if (byRole == null) return '${title(tank)} ($gas)';
+    if (byRole == null) {
+      // A number title that had to take its gas to stand apart says it.
+      if (name(tank) == null && _sizeTitle(tank) == null) {
+        final number = _numberTitle(tank);
+        return number.hasGas ? number.title : '${number.title} ($gas)';
+      }
+      return '${title(tank)} ($gas)';
+    }
     final saysGas = byRole.hasGas || _isOxygenSupplyOfOxygen(tank);
     return saysGas
         ? byRole.title

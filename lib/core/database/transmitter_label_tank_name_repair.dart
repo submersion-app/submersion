@@ -55,7 +55,9 @@ const transmitterLabelClearSchemaVersion = 430;
 /// may be newer. [ownRowsOnly], for the upgrade, which knows no other
 /// device's build, clears only what this device wrote itself or what
 /// carries no clock; the rest waits for the first sync
-/// (`SyncService._sweepPeerTankLabelsOnce`).
+/// (`SyncService._sweepPeerTankLabels`). A library that has never synced
+/// holds no other device's rows, whatever its clocks say (a backup restored
+/// onto a new install keeps the old install's id), so there it clears all.
 Future<int> clearTransmitterLabelTankNames(
   DatabaseConnectionUser db, {
   Iterable<String>? diveIds,
@@ -80,12 +82,12 @@ Future<int> clearTransmitterLabelTankNames(
   if (!(await tableColumnNames(db, 'dives')).contains('diver_id')) return 0;
   final registries = await _registries(db);
   if (registries.isEmpty) return 0;
-  final ownNode = ownRowsOnly ? await _ownDeviceId(db) : null;
+  final own = ownRowsOnly ? await _ownWriter(db) : null;
   bool mayClear(String? hlc) {
     final node = _writerOf(hlc);
-    if (ownRowsOnly) {
+    if (own != null) {
       // Before any sync there is no other device's row to keep.
-      return node == null || ownNode == null || node == ownNode;
+      return !own.synced || node == null || node == own.node;
     }
     if (writerSchemas == null) return true;
     final schema = node == null ? null : writerSchemas[node];
@@ -438,16 +440,41 @@ String? _writerOf(String? hlc) {
   }
 }
 
-/// This device's id, the node its clock stamps rows with, or null when it
-/// has never synced.
-Future<String?> _ownDeviceId(DatabaseConnectionUser db) async {
-  if (!(await tableColumnNames(db, 'sync_metadata')).contains('device_id')) {
-    return null;
-  }
+/// This device's id, the node its clock stamps rows with, and whether the
+/// library has ever synced: a baseline, an accepted library epoch, a remote
+/// file or a peer cursor, the marks only a sync leaves. Local writes queue
+/// sync records with no sync at all, so those do not count.
+Future<({String? node, bool synced})> _ownWriter(
+  DatabaseConnectionUser db,
+) async {
+  final columns = await tableColumnNames(db, 'sync_metadata');
+  if (!columns.contains('device_id')) return (node: null, synced: false);
+  final marks = [
+    for (final column in const [
+      'last_sync_timestamp',
+      'last_accepted_epoch_id',
+      'remote_file_id',
+    ])
+      if (columns.contains(column)) '$column IS NOT NULL',
+  ];
   final row = await db
-      .customSelect('SELECT device_id FROM sync_metadata LIMIT 1')
+      .customSelect(
+        'SELECT device_id, '
+        '${marks.isEmpty ? '0' : '(${marks.join(' OR ')})'} AS synced '
+        'FROM sync_metadata LIMIT 1',
+      )
       .getSingleOrNull();
-  return row?.read<String?>('device_id');
+  final cursors = await tableColumnNames(db, 'sync_peer_cursors');
+  final peers =
+      cursors.isNotEmpty &&
+      await db
+              .customSelect('SELECT 1 FROM sync_peer_cursors LIMIT 1')
+              .getSingleOrNull() !=
+          null;
+  return (
+    node: row?.read<String?>('device_id'),
+    synced: (row != null && row.read<int>('synced') != 0) || peers,
+  );
 }
 
 /// The label an import's match would have filed on a cylinder, and the
