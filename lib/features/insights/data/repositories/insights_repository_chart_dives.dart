@@ -153,8 +153,8 @@ mixin InsightsChartDives {
     );
   }
 
-  /// The dives counted under [gasType] of the gas mix chart. A dive breathing
-  /// more than one mix is counted under each.
+  /// The dives counted under [gasType] of the gas mix chart: each dive once,
+  /// under the gas class of its bottom gas (issue #5510).
   Future<List<String>> getGasMixDiveIds({
     required String gasType,
     String? diverId,
