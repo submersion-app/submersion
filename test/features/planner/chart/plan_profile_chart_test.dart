@@ -108,21 +108,28 @@ void main() {
     const band = Key('planChartHoverBand');
     expect(find.byKey(band), findsNothing);
 
-    container.read(planHoverRangeProvider.notifier).state = (
-      start: 120,
-      end: 600,
-    );
+    container.read(planHoverRangeProvider.notifier).state = const [
+      (start: 120, end: 600),
+    ];
     await tester.pump();
     expect(find.byKey(band), findsOneWidget);
     final early = tester.getRect(find.byKey(band));
 
-    container.read(planHoverRangeProvider.notifier).state = (
-      start: 600,
-      end: 900,
-    );
+    container.read(planHoverRangeProvider.notifier).state = const [
+      (start: 600, end: 900),
+    ];
     await tester.pump();
     final later = tester.getRect(find.byKey(band));
     expect(later.left, greaterThan(early.left));
+
+    // An overhead row stands for several stretches: one band each.
+    container.read(planHoverRangeProvider.notifier).state = const [
+      (start: 120, end: 300),
+      (start: 900, end: 1000),
+    ];
+    await tester.pump();
+    expect(find.byKey(band), findsOneWidget);
+    expect(find.byKey(const ValueKey('planChartHoverBand-1')), findsOneWidget);
 
     container.read(planHoverRangeProvider.notifier).state = null;
     await tester.pump();

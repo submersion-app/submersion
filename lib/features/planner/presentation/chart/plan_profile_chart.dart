@@ -685,36 +685,33 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                       child: Consumer(
                         builder: (context, ref, _) {
                           final scrubTime = ref.watch(scrubTimeProvider);
-                          // The stretch another view points at (#5540).
+                          // The stretches another view points at (#5540)
                           // or a finger pinned.
-                          final hoverRange = planShadedRange(
-                            range: ref.watch(planHoverRangeProvider),
+                          final hoverRanges = planShadedRange(
+                            ranges: ref.watch(planHoverRangeProvider),
                             scrub: scrubTime,
                             pinned: ref.watch(planPinnedRangeProvider),
                           );
                           final plot = geometry.plotRect;
-                          final bandLeft = hoverRange == null
-                              ? null
-                              : geometry
-                                    .xFor(hoverRange.start.toDouble())
-                                    .clamp(plot.left, plot.right)
-                                    .toDouble();
-                          final bandRight = hoverRange == null
-                              ? null
-                              : geometry
-                                    .xFor(hoverRange.end.toDouble())
-                                    .clamp(plot.left, plot.right)
-                                    .toDouble();
+                          double xAt(int seconds) => geometry
+                              .xFor(seconds.toDouble())
+                              .clamp(plot.left, plot.right)
+                              .toDouble();
+                          final bands = [
+                            for (final r in hoverRanges ?? const [])
+                              if (xAt(r.end) > xAt(r.start))
+                                (left: xAt(r.start), right: xAt(r.end)),
+                          ];
                           return Stack(
                             children: [
-                              if (bandLeft != null &&
-                                  bandRight != null &&
-                                  bandRight > bandLeft)
+                              for (final (i, band) in bands.indexed)
                                 Positioned(
-                                  key: const Key('planChartHoverBand'),
-                                  left: bandLeft,
+                                  key: i == 0
+                                      ? const Key('planChartHoverBand')
+                                      : ValueKey('planChartHoverBand-$i'),
+                                  left: band.left,
                                   top: plot.top,
-                                  width: bandRight - bandLeft,
+                                  width: band.right - band.left,
                                   height: plot.height,
                                   child: IgnorePointer(
                                     child: DecoratedBox(

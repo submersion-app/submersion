@@ -13,18 +13,29 @@ import '../../helpers/test_app.dart';
 /// list, a line of the deco schedule or a passage of the route sketch points
 /// at a stretch of run time, and every view lights what lies in it.
 void main() {
+  /// [planHoverHits] for one hovered or pinned range and one stretch.
+  bool hit({
+    required PlanHoverRange? range,
+    required double? scrub,
+    PlanHoverRange? pinned,
+    required int start,
+    required int end,
+  }) => planHoverHits(
+    ranges: range == null ? null : [range],
+    scrub: scrub,
+    pinned: pinned == null ? null : [pinned],
+    spans: [(start: start, end: end)],
+  );
+
   group('planHoverHits', () {
     test('nothing is lit without a pointer', () {
-      expect(
-        planHoverHits(range: null, scrub: null, start: 0, end: 60),
-        isFalse,
-      );
+      expect(hit(range: null, scrub: null, start: 0, end: 60), isFalse);
     });
 
     test('a hovered range lights the stretches it overlaps', () {
       const range = (start: 60, end: 120);
       bool hits(int start, int end) =>
-          planHoverHits(range: range, scrub: null, start: start, end: end);
+          hit(range: range, scrub: null, start: start, end: end);
       expect(hits(0, 60), isFalse, reason: 'ends where the range starts');
       expect(hits(30, 90), isTrue);
       expect(hits(60, 120), isTrue);
@@ -34,42 +45,50 @@ void main() {
 
     test('a range of no length lights the stretch it ends', () {
       const range = (start: 60, end: 60);
-      expect(
-        planHoverHits(range: range, scrub: null, start: 0, end: 60),
-        isTrue,
-      );
-      expect(
-        planHoverHits(range: range, scrub: null, start: 60, end: 120),
-        isFalse,
-      );
+      expect(hit(range: range, scrub: null, start: 0, end: 60), isTrue);
+      expect(hit(range: range, scrub: null, start: 60, end: 120), isFalse);
     });
 
     test('the profile pointer lights the stretch that holds it', () {
+      expect(hit(range: null, scrub: 90, start: 60, end: 120), isTrue);
       expect(
-        planHoverHits(range: null, scrub: 90, start: 60, end: 120),
-        isTrue,
-      );
-      expect(
-        planHoverHits(range: null, scrub: 60, start: 60, end: 120),
+        hit(range: null, scrub: 60, start: 60, end: 120),
         isFalse,
         reason: 'a waypoint belongs to the stretch it ends',
       );
-      expect(planHoverHits(range: null, scrub: 60, start: 0, end: 60), isTrue);
+      expect(hit(range: null, scrub: 60, start: 0, end: 60), isTrue);
       expect(
-        planHoverHits(range: null, scrub: 0, start: 0, end: 60),
+        hit(range: null, scrub: 0, start: 0, end: 60),
         isTrue,
         reason: 'the start of the dive belongs to the first stretch',
       );
     });
 
-    test('a hovered range wins over the profile pointer', () {
+    test('a row with several stretches lights when any of them is hit', () {
+      const spans = [(start: 0, end: 60), (start: 600, end: 660)];
       expect(
         planHoverHits(
-          range: (start: 200, end: 300),
-          scrub: 90,
-          start: 60,
-          end: 120,
+          ranges: const [(start: 620, end: 630)],
+          scrub: null,
+          spans: spans,
         ),
+        isTrue,
+        reason: 'the way back through the same passage',
+      );
+      expect(planHoverHits(ranges: null, scrub: 650, spans: spans), isTrue);
+      expect(
+        planHoverHits(
+          ranges: const [(start: 100, end: 200), (start: 640, end: 700)],
+          scrub: null,
+          spans: const [(start: 0, end: 60)],
+        ),
+        isFalse,
+      );
+    });
+
+    test('a hovered range wins over the profile pointer', () {
+      expect(
+        hit(range: (start: 200, end: 300), scrub: 90, start: 60, end: 120),
         isFalse,
       );
     });
@@ -111,7 +130,7 @@ void main() {
       await mouse.moveTo(tester.getCenter(find.byKey(const Key('row60'))));
       await tester.pump();
 
-      expect(container.read(planHoverRangeProvider), (start: 60, end: 120));
+      expect(container.read(planHoverRangeProvider), [(start: 60, end: 120)]);
       expect(find.text('lit 60'), findsOneWidget);
       expect(find.text('dark 0'), findsOneWidget);
 
@@ -139,7 +158,7 @@ void main() {
       final container = await pump(tester);
       await tester.tap(find.byKey(const Key('row60')));
       await tester.pump();
-      expect(container.read(planPinnedRangeProvider), (start: 60, end: 120));
+      expect(container.read(planPinnedRangeProvider), [(start: 60, end: 120)]);
       expect(find.text('lit 60'), findsOneWidget);
 
       // The profile's own pointer wins while it is on the chart.
@@ -169,13 +188,38 @@ void main() {
   });
 
   test('a pinned range is shaded only while the profile pointer is off', () {
-    const pinned = (start: 10, end: 20);
-    expect(planShadedRange(range: null, scrub: null, pinned: pinned), pinned);
-    expect(planShadedRange(range: null, scrub: 5, pinned: pinned), isNull);
+    const pinned = [(start: 10, end: 20)];
+    expect(planShadedRange(ranges: null, scrub: null, pinned: pinned), pinned);
+    expect(planShadedRange(ranges: null, scrub: 5, pinned: pinned), isNull);
     expect(
-      planShadedRange(range: (start: 1, end: 2), scrub: null, pinned: pinned),
-      (start: 1, end: 2),
+      planShadedRange(
+        ranges: const [(start: 1, end: 2)],
+        scrub: null,
+        pinned: pinned,
+      ),
+      [(start: 1, end: 2)],
     );
+  });
+
+  group('planPassageMoments', () {
+    const passages = {
+      0: [(start: 0, end: 180), (start: 3660, end: 3840)],
+      1: [(start: 180, end: 780), (start: 3060, end: 3660)],
+    };
+
+    test('a row takes every stretch of the passage it swims', () {
+      expect(planPassageMoments(passages, 0, 180), passages[0]);
+      expect(planPassageMoments(passages, 3060, 3660), passages[1]);
+    });
+
+    test('a row that only grazes a neighbour leaves it out', () {
+      expect(planPassageMoments(passages, 170, 780), passages[1]);
+    });
+
+    test('a row outside every passage, or of no length, takes none', () {
+      expect(planPassageMoments(passages, 4000, 4100), isEmpty);
+      expect(planPassageMoments(passages, 100, 100), isEmpty);
+    });
   });
 
   group('route sketch', () {
@@ -231,10 +275,9 @@ void main() {
       final container = await pump(tester);
       expect(lit(tester), isEmpty);
 
-      container.read(planHoverRangeProvider.notifier).state = (
-        start: 400,
-        end: 500,
-      );
+      container.read(planHoverRangeProvider.notifier).state = const [
+        (start: 400, end: 500),
+      ];
       await tester.pump();
       expect(lit(tester), {1});
 
@@ -247,7 +290,7 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('pointing at a passage sets its first stretch', (tester) async {
+    testWidgets('pointing at a passage sets all its stretches', (tester) async {
       final container = await pump(tester);
       final box = tester.getRect(paint());
       final frame = sketch.fit(
@@ -262,7 +305,7 @@ void main() {
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(box.topLeft + Offset(middle.x, middle.y));
       await tester.pump();
-      expect(container.read(planHoverRangeProvider), (start: 300, end: 600));
+      expect(container.read(planHoverRangeProvider), spans[1]);
       expect(lit(tester), {1});
 
       // Away from every line, inside the sketch: nothing is pointed at.
@@ -285,7 +328,7 @@ void main() {
       final middle = frame.map((x: 50, y: -100));
       await tester.tapAt(box.topLeft + Offset(middle.x, middle.y));
       await tester.pump();
-      expect(container.read(planPinnedRangeProvider), (start: 300, end: 600));
+      expect(container.read(planPinnedRangeProvider), spans[1]);
       expect(lit(tester), {1});
 
       final empty = frame.map((x: 100, y: 0));

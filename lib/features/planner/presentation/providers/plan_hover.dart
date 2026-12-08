@@ -1,5 +1,4 @@
-import 'dart:math' as math;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -10,24 +9,31 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
 /// A stretch of a plan's run time, seconds from the start of the dive.
 typedef PlanHoverRange = ({int start, int end});
 
-/// The stretch of run time a row of the segment list, a line of the deco
+/// The stretches of run time a row of the segment list, a line of the deco
 /// schedule or a passage of the route sketch is pointed at, for the other
-/// views to highlight (issue #5540). Null when the pointer is on none. The
+/// views to highlight (issue #5540). A row of an overhead plan stands for
+/// every time the team is in its passage, the way back and the exit
+/// included, so it carries several. Null when the pointer is on none. The
 /// profile's own pointer is [scrubTimeProvider].
-final planHoverRangeProvider = StateProvider<PlanHoverRange?>((_) => null);
+final planHoverRangeProvider = StateProvider<List<PlanHoverRange>?>(
+  (_) => null,
+);
 
-/// The stretch a touch tapped, held after the finger lifts: a touch screen
-/// has no hover, and on a phone the views sit on different tabs. Tapping it
-/// again lets go; a change to the plan's segments lets go too, since the
-/// times move.
-final planPinnedRangeProvider = StateProvider<PlanHoverRange?>((ref) {
+/// The stretches a touch tapped, held after the finger lifts: a touch
+/// screen has no hover, and on a phone the views sit on different tabs.
+/// Tapping it again lets go; a change to the plan's segments lets go too,
+/// since the times move.
+final planPinnedRangeProvider = StateProvider<List<PlanHoverRange>?>((ref) {
   ref.watch(divePlanNotifierProvider.select((s) => s.segments));
   return null;
 });
 
-/// Pins [range], or lets go when it is already the pinned one.
-void togglePlanPin(StateController<PlanHoverRange?> pin, PlanHoverRange range) {
-  pin.state = pin.state == range ? null : range;
+/// Pins [ranges], or lets go when they are already the pinned ones.
+void togglePlanPin(
+  StateController<List<PlanHoverRange>?> pin,
+  List<PlanHoverRange> ranges,
+) {
+  pin.state = listEquals(pin.state, ranges) ? null : ranges;
 }
 
 /// Whether a pointer is a finger or a pen, which pin on a tap, rather than a
@@ -35,46 +41,89 @@ void togglePlanPin(StateController<PlanHoverRange?> pin, PlanHoverRange range) {
 bool planPinsOnTap(PointerDeviceKind kind) =>
     kind == PointerDeviceKind.touch || kind == PointerDeviceKind.stylus;
 
-/// Whether the stretch from [start] to [end] is what the pointer is on: it
-/// overlaps the hovered [range], holds the profile's [scrub] time, or
-/// overlaps the [pinned] one. The live pointer wins over the pin. A moment
+/// Every stretch of the passages a row from [start] to [end] swims, by
+/// [passageSpans] (see `OverheadRoute.passageSpans`): the row's passage is
+/// the one it shares most of its time with, so the times of a neighbour it
+/// only grazes stay out. Empty when it lies in none.
+List<PlanHoverRange> planPassageMoments(
+  Map<int, List<PlanHoverRange>> passageSpans,
+  int start,
+  int end,
+) {
+  if (end <= start) return const [];
+  final result = <PlanHoverRange>[];
+  for (final spans in passageSpans.values) {
+    final swims = spans.any((s) {
+      final shared =
+          (end < s.end ? end : s.end) - (start > s.start ? start : s.start);
+      final shorter = (end - start) < (s.end - s.start)
+          ? end - start
+          : s.end - s.start;
+      return shared > 0 && shared * 2 >= shorter;
+    });
+    if (swims) result.addAll(spans);
+  }
+  return result;
+}
+
+/// Whether a row standing for [spans] is what the pointer is on: one of
+/// them overlaps a hovered range, holds the profile's [scrub] time, or
+/// overlaps a [pinned] range. The live pointer wins over the pin. A moment
 /// on the boundary belongs to the stretch that ends there, so a waypoint the
 /// profile locks onto marks the segment it ends.
 bool planHoverHits({
-  required PlanHoverRange? range,
+  required List<PlanHoverRange>? ranges,
   required double? scrub,
-  PlanHoverRange? pinned,
-  required int start,
-  required int end,
+  List<PlanHoverRange>? pinned,
+  required List<PlanHoverRange> spans,
 }) {
-  final held = range ?? (scrub == null ? pinned : null);
+  final held = ranges ?? (scrub == null ? pinned : null);
   if (held != null) {
-    if (held.end <= held.start) {
-      return held.start > start && held.start <= end;
-    }
-    return math.max(held.start, start) < math.min(held.end, end);
+    return held.any(
+      (h) => spans.any((s) {
+        if (h.end <= h.start) return h.start > s.start && h.start <= s.end;
+        return (h.start > s.start ? h.start : s.start) <
+            (h.end < s.end ? h.end : s.end);
+      }),
+    );
   }
   if (scrub == null) return false;
-  return (scrub > start && scrub <= end) || (scrub == 0 && start == 0);
+  return spans.any(
+    (s) => (scrub > s.start && scrub <= s.end) || (scrub == 0 && s.start == 0),
+  );
 }
 
-/// The range the profile shades: the hovered one, else the pinned one while
-/// the profile's own pointer is off it.
-PlanHoverRange? planShadedRange({
-  required PlanHoverRange? range,
+/// The ranges the profile shades: the hovered ones, else the pinned ones
+/// while the profile's own pointer is off them.
+List<PlanHoverRange>? planShadedRange({
+  required List<PlanHoverRange>? ranges,
   required double? scrub,
-  required PlanHoverRange? pinned,
-}) => range ?? (scrub == null ? pinned : null);
+  required List<PlanHoverRange>? pinned,
+}) => ranges ?? (scrub == null ? pinned : null);
 
-/// [planHoverHits] for one stretch, watched so a row rebuilds only when it
+/// The stretches a row stands for, as a key that compares by value.
+@immutable
+class PlanHoverSpans {
+  const PlanHoverSpans(this.spans);
+
+  final List<PlanHoverRange> spans;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlanHoverSpans && listEquals(other.spans, spans);
+
+  @override
+  int get hashCode => Object.hashAll(spans);
+}
+
+/// [planHoverHits] for one row, watched so a row rebuilds only when it
 /// turns on or off, not on every move of the pointer.
-final planHoverHitProvider = Provider.autoDispose.family<bool, (int, int)>(
-  (ref, span) => planHoverHits(
-    range: ref.watch(planHoverRangeProvider),
+final planHoverHitProvider = Provider.autoDispose.family<bool, PlanHoverSpans>(
+  (ref, key) => planHoverHits(
+    ranges: ref.watch(planHoverRangeProvider),
     scrub: ref.watch(scrubTimeProvider),
     pinned: ref.watch(planPinnedRangeProvider),
-    start: span.$1,
-    end: span.$2,
+    spans: key.spans,
   ),
 );
 
@@ -84,20 +133,23 @@ Color planHoverFill(ThemeData theme) =>
     theme.colorScheme.primaryContainer.withValues(alpha: 0.18);
 
 /// A row of one of the plan's views that stands for the run time from
-/// [start] to [end]: pointing at it with a mouse tells the other views,
-/// tapping it with a finger pins it, and [builder] learns whether any view
-/// points at that stretch. The tap is only watched, never taken, so the
-/// row's own tap (select, open a stop's minimum) still works.
+/// [start] to [end], and for the [related] stretches of the same passage:
+/// pointing at it with a mouse tells the other views, tapping it with a
+/// finger pins it, and [builder] learns whether any view points at one of
+/// those stretches. The tap is only watched, never taken, so the row's own
+/// tap (select, open a stop's minimum) still works.
 class PlanHoverTarget extends ConsumerStatefulWidget {
   const PlanHoverTarget({
     super.key,
     required this.start,
     required this.end,
+    this.related = const [],
     required this.builder,
   });
 
   final int start;
   final int end;
+  final List<PlanHoverRange> related;
   final Widget Function(BuildContext context, bool hovered) builder;
 
   @override
@@ -106,8 +158,8 @@ class PlanHoverTarget extends ConsumerStatefulWidget {
 
 class _PlanHoverTargetState extends ConsumerState<PlanHoverTarget> {
   // Read while mounted: dispose may not use ref.
-  late final StateController<PlanHoverRange?> _hover;
-  late final StateController<PlanHoverRange?> _pin;
+  late final StateController<List<PlanHoverRange>?> _hover;
+  late final StateController<List<PlanHoverRange>?> _pin;
 
   /// Where a finger went down, to tell a tap from a scroll.
   Offset? _down;
@@ -119,27 +171,31 @@ class _PlanHoverTargetState extends ConsumerState<PlanHoverTarget> {
     _pin = ref.read(planPinnedRangeProvider.notifier);
   }
 
-  PlanHoverRange get _range => (start: widget.start, end: widget.end);
+  List<PlanHoverRange> get _spans {
+    final own = (start: widget.start, end: widget.end);
+    return [own, ...widget.related.where((s) => s != own)];
+  }
 
   void _leave() {
-    if (_hover.state == _range) _hover.state = null;
+    if (listEquals(_hover.state, _spans)) _hover.state = null;
   }
 
   @override
   void dispose() {
     // A row that goes away under the pointer must not leave its stretch lit.
     // Deferred: a provider cannot change while the tree is being rebuilt.
-    final range = _range;
+    final spans = _spans;
     final hover = _hover;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (hover.mounted && hover.state == range) hover.state = null;
+      if (hover.mounted && listEquals(hover.state, spans)) hover.state = null;
     });
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final hovered = ref.watch(planHoverHitProvider((widget.start, widget.end)));
+    final spans = _spans;
+    final hovered = ref.watch(planHoverHitProvider(PlanHoverSpans(spans)));
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (event) =>
@@ -148,12 +204,12 @@ class _PlanHoverTargetState extends ConsumerState<PlanHoverTarget> {
         final down = _down;
         _down = null;
         if (down != null && (event.position - down).distance < kTouchSlop) {
-          togglePlanPin(_pin, _range);
+          togglePlanPin(_pin, _spans);
         }
       },
       onPointerCancel: (_) => _down = null,
       child: MouseRegion(
-        onEnter: (_) => _hover.state = _range,
+        onEnter: (_) => _hover.state = _spans,
         onExit: (_) => _leave(),
         child: widget.builder(context, hovered),
       ),

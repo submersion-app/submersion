@@ -24,7 +24,10 @@ import 'package:submersion/features/planner/domain/services/tank_role_resolver.d
 import 'package:submersion/features/planner/presentation/overhead/overhead_marker_chips.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
-    show planEngineConfigProvider, resolvedPlanEngineConfigProvider;
+    show
+        planEngineConfigProvider,
+        planOutcomeProvider,
+        resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -170,12 +173,19 @@ class SegmentList extends ConsumerWidget {
         end: leg.runtimeSeconds,
       );
     }
+    // Every time the team is in each passage of an overhead plan, so a
+    // segment also lights the way back and the exit through its passage.
+    final passageSpans = !readOnly && overheadEditing(planState)
+        ? ref.watch(planOutcomeProvider).overhead?.route.passageSpans ??
+              const <int, List<PlanHoverRange>>{}
+        : const <int, List<PlanHoverRange>>{};
     Widget hoverable(String segmentId, Widget Function(bool) tile) {
       final span = spans[segmentId];
       if (span == null) return tile(false);
       return PlanHoverTarget(
         start: span.$1,
         end: span.$2,
+        related: planPassageMoments(passageSpans, span.$1, span.$2),
         builder: (_, hovered) => tile(hovered),
       );
     }
@@ -305,6 +315,7 @@ class SegmentList extends ConsumerWidget {
                         OverheadMarkerChips(
                           segmentId: segment.id,
                           returnSpans: returnSpans,
+                          passageSpans: passageSpans,
                         ),
                     ],
                   );

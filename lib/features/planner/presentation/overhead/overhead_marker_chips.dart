@@ -75,16 +75,19 @@ Future<void> addOverheadMarker(
 /// The markers after one of the diver's segments, as chips under it: "at
 /// T1" or "back to T1". A marker the route cannot use is flagged. A "back
 /// to" chip with a stretch in [returnSpans] (by marker id) stands for its
-/// return in the shared hover (#5540).
+/// return in the shared hover (#5540), together with every other time the
+/// team is in the passages it swims back through ([passageSpans]).
 class OverheadMarkerChips extends ConsumerWidget {
   const OverheadMarkerChips({
     super.key,
     required this.segmentId,
     this.returnSpans = const {},
+    this.passageSpans = const {},
   });
 
   final String segmentId;
   final Map<String, PlanHoverRange> returnSpans;
+  final Map<int, List<PlanHoverRange>> passageSpans;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -164,6 +167,7 @@ class OverheadMarkerChips extends ConsumerWidget {
     return PlanHoverTarget(
       start: span.start,
       end: span.end,
+      related: planPassageMoments(passageSpans, span.start, span.end),
       builder: (_, hovered) => chip(hovered),
     );
   }

@@ -242,9 +242,10 @@ void main() {
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(tester.getCenter(chip));
     await tester.pump();
-    final range = container.read(planHoverRangeProvider);
-    expect(range, isNotNull);
-    expect(range!.end, greaterThan(range.start));
+    final ranges = container.read(planHoverRangeProvider);
+    expect(ranges, isNotNull);
+    final range = ranges!.first;
+    expect(range.end, greaterThan(range.start));
     expect(tester.widget<ActionChip>(chip).backgroundColor, isNotNull);
 
     await mouse.moveTo(Offset.zero);
@@ -258,6 +259,19 @@ void main() {
     await tester.pump();
     expect(tester.widget<ActionChip>(chip).backgroundColor, isNotNull);
     container.read(scrubTimeProvider.notifier).state = null;
+    await tester.pump();
+
+    // A segment stands for every time the team is in its passage: the side
+    // passage it swims in is swum again on the way back to T1.
+    final side = find.textContaining(RegExp(r'20(\.0)?m → 15(\.0)?m'));
+    await mouse.moveTo(tester.getCenter(side.first));
+    await tester.pump();
+    final sideRanges = container.read(planHoverRangeProvider);
+    // Its own stretch, and the passage's: the way in there and the return
+    // that follows it at once.
+    expect(sideRanges, hasLength(2));
+    expect(sideRanges![1].end, greaterThan(sideRanges[0].end));
+    await mouse.moveTo(Offset.zero);
     await tester.pump();
   });
 

@@ -54,8 +54,8 @@ const double _touchHitDistance = 20;
 
 class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
   // Read while mounted: dispose may not use ref.
-  late final StateController<PlanHoverRange?> _hover;
-  late final StateController<PlanHoverRange?> _pin;
+  late final StateController<List<PlanHoverRange>?> _hover;
+  late final StateController<List<PlanHoverRange>?> _pin;
 
   @override
   void initState() {
@@ -77,18 +77,18 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
     if (list == null || list.isEmpty) {
       _pin.state = null;
     } else {
-      togglePlanPin(_pin, list.first);
+      togglePlanPin(_pin, list);
     }
   }
 
   /// The range this sketch set, so leaving clears only its own.
-  PlanHoverRange? _set;
+  List<PlanHoverRange>? _set;
 
-  void _point(PlanHoverRange? range) {
-    if (range == _set) return;
+  void _point(List<PlanHoverRange>? range) {
+    if (listEquals(range, _set)) return;
     if (range != null) {
       _hover.state = range;
-    } else if (_hover.state == _set) {
+    } else if (listEquals(_hover.state, _set)) {
       _hover.state = null;
     }
     _set = range;
@@ -100,7 +100,9 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
     final hover = _hover;
     if (range != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (hover.mounted && hover.state == range) hover.state = null;
+        if (hover.mounted && listEquals(hover.state, range)) {
+          hover.state = null;
+        }
       });
     }
     super.dispose();
@@ -148,14 +150,11 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
     final pinned = ref.watch(planPinnedRangeProvider);
     final highlighted = {
       for (final MapEntry(key: index, value: list) in spans.entries)
-        if (list.any(
-          (s) => planHoverHits(
-            range: range,
-            scrub: scrub,
-            pinned: pinned,
-            start: s.start,
-            end: s.end,
-          ),
+        if (planHoverHits(
+          ranges: range,
+          scrub: scrub,
+          pinned: pinned,
+          spans: list,
         ))
           index,
     };
@@ -193,9 +192,7 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
                         final list = passage == null
                             ? null
                             : spans[passage.index];
-                        _point(
-                          list == null || list.isEmpty ? null : list.first,
-                        );
+                        _point(list == null || list.isEmpty ? null : list);
                       },
                 onExit: (_) => _point(null),
                 child: GestureDetector(
