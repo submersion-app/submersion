@@ -45,12 +45,16 @@ class _Registry extends TransmitterRepository {
   final Set<String> needingSetup;
   final applied = <List<String>>[];
 
+  /// Called as the setup pass starts, so a test can see what ran before it.
+  void Function()? onApply;
+
   @override
   Future<Set<String>> serialsNeedingSetup(String? diverId) async =>
       needingSetup;
 
   @override
   Future<ApplyToExistingResult> applyToDives(Iterable<String> diveIds) async {
+    onApply?.call();
     applied.add(diveIds.toList());
     return (tanksUpdated: 0, divesUpdated: 0, mixesKept: 0);
   }
@@ -216,10 +220,16 @@ void main() {
       ).thenAnswer((_) async => 'new-$i');
     }
 
+    // Registration and gear linking must be done when the setup runs: that
+    // is when a first-seen serial's key exists.
+    var registeredBeforeSetup = false;
+    registry.onApply = () => registeredBeforeSetup =
+        registrar.calls.isNotEmpty && linker.calls.isNotEmpty;
     await adapter.performImport(bundle, {
       ImportEntityType.dives: {0, 1},
     }, const {});
 
+    expect(registeredBeforeSetup, isTrue);
     expect(registry.applied.single, unorderedEquals(['new-0', 'new-1']));
   });
 
