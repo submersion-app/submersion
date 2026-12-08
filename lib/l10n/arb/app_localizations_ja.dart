@@ -9025,13 +9025,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'お気に入りのみ';
 
   @override
-  String get diveLog_filter_gasAir => '空気（21%）';
-
-  @override
   String get diveLog_filter_gasAll => 'すべて';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'ナイトロックス（>21%）';
 
   @override
   String get diveLog_filter_max => '最大';
@@ -9091,7 +9085,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_filter_sectionDuration => '時間（分）';
 
   @override
-  String get diveLog_filter_sectionGasMix => '混合ガス（O₂%）';
+  String get diveLog_filter_sectionGasMix => '混合ガス';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'タンク構成';
@@ -10778,9 +10772,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => '指定なし';
-
-  @override
-  String get diveLog_search_gasTrimix => 'トライミックス（O₂ <21%）';
 
   @override
   String get diveLog_search_label_deco => '減圧';
@@ -61380,6 +61371,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_hasProfile => 'プロファイルあり';
 
   @override
+  String get query_dives_gas => '混合ガス';
+
+  @override
   String get query_dives_tankConfig => 'タンク構成';
 
   @override
@@ -66248,11 +66242,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '複数の種類を持つダイブはそれぞれの種類で1回ずつ数えるため、バーの合計がダイブ本数を上回ることがあります。';
 
   @override
-  String get info_term_gasMixCounting_label => '複数の混合ガス';
+  String get info_term_gasMixCounting_label => 'ボトムガス';
 
   @override
   String get info_term_gasMixCounting_body =>
-      '複数の混合ガスを呼吸したダイブはそれぞれのガスで1回ずつ数えるため、バーの合計がダイブ本数を上回ることがあります。';
+      '各ダイブは、ボトムガスのシリンダー（バックガス、ツインセット、サイドマウント、Avelo のハイドロタンク、CCRダイブではディリュエント）のガスで1回だけ数えます。ステージ、減圧、ベイルアウトのシリンダーは影響しないため、EAN50の減圧ボトルを持った空気のダイブは空気として数えます。';
 
   @override
   String get info_term_cylinderRole_label => 'タンクの役割';
@@ -66540,7 +66534,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get info_insights_weightTrend_summary => '各ダイブで携行したウェイトの推移です。';
 
   @override
-  String get info_insights_gasMix_summary => '各混合ガスを呼吸したダイブの本数です。';
+  String get info_insights_gasMix_summary => '各混合ガスをボトムガスとして使ったダイブの本数です。';
 
   @override
   String get info_insights_tankConfig_summary =>

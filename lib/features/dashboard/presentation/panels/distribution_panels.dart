@@ -139,8 +139,8 @@ class _SharesPanel extends StatelessWidget {
   }
 }
 
-/// Share of dives on air, nitrox and trimix. A dive breathing two mixes
-/// counts under both, as in Insights.
+/// Share of dives on air, nitrox and trimix, each dive once by its bottom
+/// gas, as in Insights (issue #5510).
 class GasMixPanel extends ConsumerWidget {
   const GasMixPanel({super.key});
 

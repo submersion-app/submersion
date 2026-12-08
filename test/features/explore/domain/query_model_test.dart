@@ -244,8 +244,8 @@ void main() {
       'clauses': const [],
     });
     expect(q.subject, ParsedSubject.dives);
-    // 7 since #5197 added the swell field.
-    expect(kQuerySchemaVersion, 7);
+    // 8 since #5510 added the gas field.
+    expect(kQuerySchemaVersion, 8);
   });
 
   group('time (#2838)', () {

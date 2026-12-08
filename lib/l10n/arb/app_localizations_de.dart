@@ -9379,13 +9379,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Nur Favoriten';
 
   @override
-  String get diveLog_filter_gasAir => 'Luft (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Alle';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9449,7 +9443,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Dauer (Minuten)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Gasgemisch (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Gasgemisch';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'Flaschenkonfiguration';
@@ -11199,9 +11193,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Beliebig';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Dekompression';
@@ -63915,6 +63906,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get query_dives_hasProfile => 'Hat Profil';
 
   @override
+  String get query_dives_gas => 'Gasgemisch';
+
+  @override
   String get query_dives_tankConfig => 'Flaschenkonfiguration';
 
   @override
@@ -68952,11 +68946,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Tauchgang mit mehreren Arten zählt unter jeder einmal, daher können die Balken zusammen mehr als die Zahl der Tauchgänge ergeben.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Mehrere Gemische';
+  String get info_term_gasMixCounting_label => 'Bodengas';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Ein Tauchgang mit mehr als einem Gemisch zählt unter jedem einmal, daher können die Balken zusammen mehr als die Zahl der Tauchgänge ergeben.';
+      'Jeder Tauchgang zählt einmal, nach dem Gas in seinen Bodengasflaschen: Rückengas, Doppelgerät, Sidemount, ein Avelo-Hydrotank oder beim CCR-Tauchgang das Diluent. Stage-, Deko- und Bailout-Flaschen ändern das nicht, daher zählt ein Lufttauchgang mit EAN50-Dekoflasche als Luft.';
 
   @override
   String get info_term_cylinderRole_label => 'Flaschenrolle';
@@ -69255,7 +69249,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Wie viele Tauchgänge jedes Gasgemisch nutzten.';
+      'Wie viele Tauchgänge jedes Gasgemisch als Bodengas nutzten.';
 
   @override
   String get info_insights_tankConfig_summary =>

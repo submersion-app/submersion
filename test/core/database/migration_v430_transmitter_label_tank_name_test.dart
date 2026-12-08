@@ -10,7 +10,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 
-/// v428, issue #5353: until now a download and "Apply to dives" filed a
+/// v430, issue #5353: until now a download and "Apply to dives" filed a
 /// registry entry's label as the name of the cylinder it matched, so the
 /// Cylinders card called a cylinder by its transmitter. A label names the
 /// transmitter; what was filed is cleared.
@@ -484,7 +484,7 @@ void main() {
     });
   });
 
-  group('the v428 rung', () {
+  group('the v430 rung', () {
     Future<int> changeLogEvents(AppDatabase db) async =>
         (await db
                 .customSelect('SELECT COUNT(*) AS n FROM change_log_events')
@@ -496,7 +496,7 @@ void main() {
     /// A database file at [userVersion], closed and ready to reopen, holding
     /// a cylinder named after the transmitter that fed it.
     Future<File> databaseAt(int userVersion) async {
-      final dir = Directory.systemTemp.createTempSync('v428_tank_name');
+      final dir = Directory.systemTemp.createTempSync('v430_tank_name');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File(p.join(dir.path, 'submersion.db'));
 
@@ -524,22 +524,22 @@ void main() {
       return db;
     }
 
-    test('v428 is in the ladder and keeps the floor', () {
-      expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(428));
-      expect(AppDatabase.migrationVersions, contains(428));
-      expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(428));
+    test('v430 is in the ladder and keeps the floor', () {
+      expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(430));
+      expect(AppDatabase.migrationVersions, contains(430));
+      expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(430));
     });
 
     test('an upgrade clears the transmitter\'s label and keeps the diver\'s '
         'own name', () async {
-      final db = reopen(await databaseAt(426));
+      final db = reopen(await databaseAt(429));
 
       expect(await nameOf(db, 'tank'), isNull);
       expect(await nameOf(db, 'mine'), 'Left');
     });
 
     test('the rung leaves the sync stamp and the change log alone', () async {
-      final db = reopen(await databaseAt(426));
+      final db = reopen(await databaseAt(429));
 
       final row = await (db.select(
         db.diveTanks,

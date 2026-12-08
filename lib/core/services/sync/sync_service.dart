@@ -1620,14 +1620,14 @@ class SyncService {
   /// One below v419 publishes a source whose duration holds the bottom time
   /// an importer stored before #2448 (issue #5325); that repair reads the
   /// touched dives, ahead of the lone-download one, which reads it. One
-  /// below v428 files a transmitter's label as the name of the cylinder it
+  /// below v430 files a transmitter's label as the name of the cylinder it
   /// feeds (issue #5353); that clear reads the touched dives and the dives
   /// of [tankNamesBefore] (each cylinder the payload carried, with the name
   /// it held here before the apply). It clears only a name the apply
   /// changed: a name the row already held was checked when it arrived, or is
   /// the diver's, and an older peer that edits only a pressure carries it
   /// back unchanged under its own clock. Of those it also keeps a cylinder
-  /// whose clock names this device or a peer past v428. Null, for a base
+  /// whose clock names this device or a peer past v430. Null, for a base
   /// file or an adopted library, sweeps every named cylinder.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,

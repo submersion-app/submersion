@@ -6,12 +6,12 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 
 /// The schema whose rung clears filed labels, and from which no build files
 /// a transmitter's label as a cylinder name.
-const transmitterLabelClearSchemaVersion = 428;
+const transmitterLabelClearSchemaVersion = 430;
 
 /// Clears every cylinder name that is only the label of the transmitter
 /// feeding that cylinder, and returns how many it cleared (issue #5353).
 ///
-/// Until v428 a download, and "Apply to dives", filed a registry entry's
+/// Until v430 a download, and "Apply to dives", filed a registry entry's
 /// label as the name of the cylinder it matched, so a dive called one
 /// cylinder "Swift GPS" on the Cylinders card and something else on the
 /// profile. A label names the transmitter, not the cylinder, and neither
@@ -34,7 +34,7 @@ const transmitterLabelClearSchemaVersion = 428;
 /// `updated_at`) does not move: every device runs this same clear. The
 /// column is not declared in `changeLogRewrittenColumns`: a name means
 /// what it meant, and declaring it would refuse every named cylinder
-/// deleted before v428.
+/// deleted before v430.
 ///
 /// Raw SQL, as the other ladder helpers, so it keeps compiling against any
 /// later shape of the generated classes. [diveIds] scopes it to those

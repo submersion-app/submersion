@@ -608,15 +608,25 @@ extension RungsFromV340 on AppDatabase {
     if (from < 426) await _assertDiveComputerStandInColumns();
     if (from < 426) await reportProgress();
 
-    // v428 (issue #5353): a cylinder name that is only the label of the
+    // v429 (issue #5510): saved searches the Refine sheet's old gas chips
+    // made, an O2 range on any cylinder, become the dive's gas class
+    // (`gas = nitrox`), each as an edit the next sync publishes (its hlc
+    // cleared for backfillMissingHlc), so no device rewrites what it
+    // receives. Data only, so the floor does not move;
+    // saved_queries.query_json is in changeLogRewrittenColumns. Numbered 429:
+    // open work (#5419, #5366, #5506) claims 427 and 428.
+    if (from < 429) await _rewriteLegacyGasChipSavedQueries();
+    if (from < 429) await reportProgress();
+
+    // v430 (issue #5353): a cylinder name that is only the label of the
     // transmitter feeding it, which a download or "Apply to dives" filed
     // there until now, is cleared: a label names the transmitter, not the
     // cylinder. Data only, so the floor does not move; the column is left
     // out of changeLogRewrittenColumns (see clearTransmitterLabelTankNames),
     // and the clear runs again after each inbound sync apply and on a
-    // reverted cylinder. Numbered 428: main holds 426, and open work
-    // (#5419) claims 427.
-    if (from < 428) await clearTransmitterLabelTankNames(this);
-    if (from < 428) await reportProgress();
+    // reverted cylinder. Numbered 430: main holds 429, and open work
+    // (#5419, #5506) claims 427 and 428.
+    if (from < 430) await clearTransmitterLabelTankNames(this);
+    if (from < 430) await reportProgress();
   }
 }

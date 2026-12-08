@@ -9410,13 +9410,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Favoris uniquement';
 
   @override
-  String get diveLog_filter_gasAir => 'Air (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Tous';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9482,7 +9476,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Durée (minutes)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Mélange gazeux (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Mélange gazeux';
 
   @override
   String get diveLog_filter_sectionTankConfiguration =>
@@ -11239,9 +11233,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Indifférent';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Décompression';
@@ -64174,6 +64165,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_hasProfile => 'A un profil';
 
   @override
+  String get query_dives_gas => 'Mélange gazeux';
+
+  @override
   String get query_dives_tankConfig => 'Configuration des blocs';
 
   @override
@@ -69228,11 +69222,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une plongée de plusieurs types compte une fois sous chacun, donc les barres peuvent totaliser plus que le nombre de plongées.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Plusieurs mélanges';
+  String get info_term_gasMixCounting_label => 'Gaz fond';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Une plongée avec plus d\'un mélange compte une fois sous chacun, donc les barres peuvent totaliser plus que le nombre de plongées.';
+      'Chaque plongée compte une fois, selon le gaz de ses blocs de gaz fond : bloc dorsal, bi-bouteille, sidemount, Hydrotank Avelo ou le diluant d\'une plongée CCR. Les blocs relais, de déco et de bailout ne le changent pas, donc une plongée à l\'air avec un bloc de déco EAN50 compte comme Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Rôle du bloc';
@@ -69532,7 +69526,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Combien de plongées ont utilisé chaque mélange.';
+      'Combien de plongées ont utilisé chaque mélange comme gaz fond.';
 
   @override
   String get info_insights_tankConfig_summary =>

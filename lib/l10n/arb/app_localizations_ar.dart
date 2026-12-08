@@ -9551,13 +9551,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'المفضلة فقط';
 
   @override
-  String get diveLog_filter_gasAir => 'هواء (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'الكل';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'نيتروكس (>21%)';
 
   @override
   String get diveLog_filter_max => 'الأقصى';
@@ -9617,7 +9611,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'المدة (بالدقائق)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'خليط الغاز (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'خليط الغاز';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'تكوين الأسطوانات';
@@ -11386,9 +11380,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'أي';
-
-  @override
-  String get diveLog_search_gasTrimix => 'ترايمكس (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'تخفيف الضغط';
@@ -65041,6 +65032,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_hasProfile => 'له ملف تعريف';
 
   @override
+  String get query_dives_gas => 'خليط الغاز';
+
+  @override
   String get query_dives_tankConfig => 'تكوين الأسطوانات';
 
   @override
@@ -70215,11 +70209,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'تُحتسب الغطسة ذات الأنواع المتعددة مرة تحت كل نوع، لذا قد يزيد مجموع الأعمدة على عدد الغطسات.';
 
   @override
-  String get info_term_gasMixCounting_label => 'خلائط متعددة';
+  String get info_term_gasMixCounting_label => 'غاز القاع';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'تُحتسب الغطسة التي استُنشق فيها أكثر من خليط مرة تحت كل خليط، لذا قد يزيد مجموع الأعمدة على عدد الغطسات.';
+      'تُحتسب كل غطسة مرة واحدة، حسب الغاز في أسطوانات غاز القاع: الأسطوانة الظهرية أو الأسطوانة المزدوجة أو الحمل الجانبي أو Hydrotank من Avelo أو المخفِّف في غطسة CCR. لا تغيّر أسطوانات المرحلة وتخفيف الضغط والإنقاذ ذلك، لذا تُحتسب غطسة الهواء مع أسطوانة تخفيف ضغط EAN50 هواءً.';
 
   @override
   String get info_term_cylinderRole_label => 'دور الأسطوانة';
@@ -70516,7 +70510,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'عدد الغطسات التي استُنشق فيها كل خليط غاز.';
+      'عدد الغطسات التي استخدمت كل خليط غاز كغاز للقاع.';
 
   @override
   String get info_insights_tankConfig_summary =>

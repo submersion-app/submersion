@@ -197,6 +197,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_finalStop_unstable;
     case 'query_dives_findings':
       return l10n.query_dives_findings;
+    case 'query_dives_gas':
+      return l10n.query_dives_gas;
     case 'query_dives_gasCount':
       return l10n.query_dives_gasCount;
     case 'query_dives_gear':

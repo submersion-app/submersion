@@ -306,6 +306,7 @@ class ChangeLogRevertService {
         event.table,
         column,
         field.oldValue,
+        schemaVersion: event.schemaVersion,
         rewrittenValues: _rewrittenValues,
       );
       final returning = restoring.contains(
@@ -339,6 +340,7 @@ class ChangeLogRevertService {
         event.table,
         column,
         logged,
+        schemaVersion: event.schemaVersion,
         rewrittenValues: _rewrittenValues,
       );
       final current = returning
@@ -513,6 +515,7 @@ class ChangeLogRevertService {
             table,
             field.column,
             field.oldValue,
+            schemaVersion: event.schemaVersion,
             rewrittenValues: _rewrittenValues,
           ),
       if (columns.contains('updated_at')) 'updated_at': now,
@@ -581,10 +584,10 @@ class ChangeLogRevertService {
     await repairLoneDownloadSources(_db, diveIds: diveIds);
   }
 
-  /// A cylinder logged before v428 can carry its transmitter's label as its
+  /// A cylinder logged before v430 can carry its transmitter's label as its
   /// name, and `tank_name` is not a rewritten column (issue #5353), so a
   /// cylinder put back from then gets the clear the rung gave it. One logged
-  /// since keeps its name: no build from v428 on files a label.
+  /// since keeps its name: no build from v430 on files a label.
   Future<void> _repairRestoredTanks(List<ChangeLogRevertItem> applied) async {
     final restored = [
       for (final item in applied)

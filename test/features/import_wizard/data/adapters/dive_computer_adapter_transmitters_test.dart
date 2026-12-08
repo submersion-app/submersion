@@ -1,14 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_adapter.dart';
+import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_gear_linker.dart';
 
+import '../../../../helpers/test_database.dart';
 import 'dive_computer_adapter_test.mocks.dart';
 
 class _RecordingRegistrar extends TransmitterAutoRegistrar {
@@ -40,10 +43,21 @@ class _RecordingLinker extends TransmitterGearLinker {
 class _Registry extends TransmitterRepository {
   _Registry(this.needingSetup);
   final Set<String> needingSetup;
+  final applied = <List<String>>[];
+
+  /// Called as the setup pass starts, so a test can see what ran before it.
+  void Function()? onApply;
 
   @override
   Future<Set<String>> serialsNeedingSetup(String? diverId) async =>
       needingSetup;
+
+  @override
+  Future<ApplyToExistingResult> applyToDives(Iterable<String> diveIds) async {
+    onApply?.call();
+    applied.add(diveIds.toList());
+    return (tanksUpdated: 0, divesUpdated: 0, mixesKept: 0);
+  }
 }
 
 /// A download creates the Transmitter item for each new serial, puts every
@@ -56,6 +70,7 @@ void main() {
   late _RecordingRegistrar registrar;
   late _RecordingLinker linker;
   late DiveComputerAdapter adapter;
+  late _Registry registry;
 
   final computer = DiveComputer(
     id: 'comp-1',
@@ -89,7 +104,7 @@ void main() {
       knownComputer: computer,
       transmitterRegistrar: registrar,
       transmitterGearLinker: linker,
-      transmitterRepository: _Registry({'777'}),
+      transmitterRepository: registry = _Registry({'777'}),
     );
     when(
       diveRepo.getSourceKeysByDiveId(diverId: anyNamed('diverId')),
@@ -181,5 +196,82 @@ void main() {
 
     final byKind = {for (final n in result.notices) n.kind: n.count};
     expect(byKind[ImportNoticeKind.noConfigurationFits], 1);
+  });
+
+  // Issue #5323: a serial seen for the first time gets its key only in the
+  // registration after the import, attached to the Transmitter item the
+  // diver made with that serial, which may sit on a configuration. So the
+  // download's dives take the transmitter setup once registration is done.
+  test('the download\'s dives take the transmitter setup after '
+      'registration', () async {
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    final dives = [dive('a', '999', 1), dive('b', '555', 2)];
+    adapter.setDownloadedDives(dives);
+    final bundle = await adapter.buildBundle();
+    when(importService.unmatchedTransmitterSerials).thenReturn(['999']);
+    for (final (i, d) in dives.indexed) {
+      when(
+        importService.importSingleDiveAsNew(
+          d,
+          computerId: computer.id,
+          diverId: diverId,
+        ),
+      ).thenAnswer((_) async => 'new-$i');
+    }
+
+    // Registration and gear linking must be done when the setup runs: that
+    // is when a first-seen serial's key exists.
+    var registeredBeforeSetup = false;
+    registry.onApply = () => registeredBeforeSetup =
+        registrar.calls.isNotEmpty && linker.calls.isNotEmpty;
+    await adapter.performImport(bundle, {
+      ImportEntityType.dives: {0, 1},
+    }, const {});
+
+    expect(registeredBeforeSetup, isTrue);
+    expect(registry.applied.single, unorderedEquals(['new-0', 'new-1']));
+  });
+
+  // And the existing dives a download updates in place (a source replaced,
+  // a reading consolidated): their setup step ran before registration too.
+  test('an updated existing dive takes the transmitter setup after '
+      'registration', () async {
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    final downloaded = dive('a', '999', 1);
+    adapter.setDownloadedDives([downloaded]);
+    when(importService.unmatchedTransmitterSerials).thenReturn(['999']);
+    const bundle = ImportBundle(
+      source: ImportSourceInfo(
+        type: ImportSourceType.diveComputer,
+        displayName: 'Teric',
+      ),
+      groups: {
+        ImportEntityType.dives: EntityGroup(
+          items: [EntityItem(title: 'Mar 1, 2026', subtitle: '20 m')],
+          duplicateIndices: {0},
+          matchResults: {
+            0: DiveMatchResult(
+              diveId: 'existing-1',
+              score: 0.95,
+              timeDifferenceMs: 0,
+            ),
+          },
+        ),
+      },
+    );
+
+    await adapter.performImport(
+      bundle,
+      {
+        ImportEntityType.dives: {0},
+      },
+      {
+        ImportEntityType.dives: {0: DuplicateAction.replaceSource},
+      },
+    );
+
+    expect(registry.applied.single, contains('existing-1'));
   });
 }

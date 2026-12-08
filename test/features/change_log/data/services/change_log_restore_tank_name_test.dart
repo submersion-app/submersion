@@ -10,7 +10,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import '../../../../core/database/change_log/change_log_support.dart';
 import '../../../../helpers/test_database.dart';
 
-/// Issue #5353. A cylinder logged before v428 can carry its transmitter's
+/// Issue #5353. A cylinder logged before v430 can carry its transmitter's
 /// label as its name, and `tank_name` is not a rewritten column, so a
 /// revert that puts the cylinder back has to clear it as the rung did.
 void main() {
@@ -58,7 +58,7 @@ void main() {
             DiveTanksCompanion.insert(
               id: id,
               diveId: 'dive',
-              // Filed by a download before v428, or chosen by the diver.
+              // Filed by a download before v430, or chosen by the diver.
               tankName: Value(name),
               transmitterSerial: const Value('173691'),
             ),
@@ -74,11 +74,11 @@ void main() {
     await tearDownTestDatabase();
   });
 
-  test('a dive deleted before v428 comes back with its cylinder\'s '
+  test('a dive deleted before v430 comes back with its cylinder\'s '
       'transmitter label dropped and the diver\'s own name kept', () async {
     await DiveRepository().deleteDive('dive');
     final operation = await newestOperation();
-    // What a build below v428 logged.
+    // What a build below v430 logged.
     await db.customStatement(
       'UPDATE change_log_events SET schema_version = 427',
     );
@@ -92,7 +92,7 @@ void main() {
     expect((await tank('mine')).tankName, 'Left');
   });
 
-  test('a dive deleted since v428 comes back as it was: no build from then '
+  test('a dive deleted since v430 comes back as it was: no build from then '
       'on files a label, so a name equal to one is the diver\'s', () async {
     await DiveRepository().deleteDive('dive');
 

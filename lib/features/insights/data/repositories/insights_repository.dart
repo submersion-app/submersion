@@ -29,6 +29,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_pressure_rep
 import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
@@ -613,11 +614,10 @@ class InsightsRepository with InsightsChartDives {
 
   /// Get gas mix distribution (Air, Nitrox, Trimix).
   ///
-  /// A dive breathing more than one mix (air back gas with a nitrox deco
-  /// tank, say) counts once under each, so the counts can sum to more than
-  /// the number of dives. `percentage` is each mix's share of those summed
-  /// counts, not of dives, which is why the Gas page draws bars rather than
-  /// a pie (issue #3048).
+  /// Each dive counts once, under the gas class of its bottom gas
+  /// (`diveGasClassSql`, issue #5510): an air dive with a nitrox deco bottle
+  /// is Air, as a rule's `gas = air` finds it. A dive no cylinder can name
+  /// is left out. `percentage` is each class's share of the dives counted.
   Future<List<DistributionSegment>> getGasMixDistribution({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -628,12 +628,14 @@ class InsightsRepository with InsightsChartDives {
       final params = diverId != null ? [diverId, ...df.params] : [...df.params];
 
       final results = await _db.customSelect('''
-        SELECT
-          $_gasTypeSql AS gas_type,
-          COUNT(DISTINCT d.id) AS dive_count
-        FROM dives d
-        JOIN dive_tanks t ON t.dive_id = d.id AND ${breathingTankSql('t')}
-        WHERE 1=1 $diverFilter ${df.clause}
+        SELECT gas_type, COUNT(*) AS dive_count
+        FROM (
+          -- Each dive classed once, then counted (issue #5510).
+          SELECT ${_gasTypeSql('d')} AS gas_type
+          FROM dives d
+          WHERE 1=1 $diverFilter ${df.clause}
+        )
+        WHERE gas_type IS NOT NULL
         GROUP BY gas_type
         ORDER BY dive_count DESC
         ''', variables: params.map((p) => Variable(p)).toList()).get();

@@ -95,9 +95,9 @@ void main() {
   group('gas aggregates that are not a rate keep rebreather dives', () {
     test('getGasMixDistribution counts every dive', () async {
       final dist = await repository.getGasMixDistribution();
-      final total = dist.fold<int>(0, (sum, s) => sum + s.count);
-      // Air and oxygen on each of the three dives.
-      expect(total, 6);
+      // Each of the three dives counts once, by its bottom gas (issue
+      // #5510): air back gas on the OC dive, air diluent on the loops.
+      expect({for (final s in dist) s.label: s.count}, {'Air': 3});
     });
 
     test('getGasUsedPerDive keeps the litres drawn on a loop', () async {

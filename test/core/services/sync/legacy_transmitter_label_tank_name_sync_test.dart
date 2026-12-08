@@ -16,8 +16,8 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
 
-/// Issue #5353. The v428 clear moves no sync clock, so a sync store keeps a
-/// cylinder named after its transmitter's label, and a peer below v428 goes
+/// Issue #5353. The v430 clear moves no sync clock, so a sync store keeps a
+/// cylinder named after its transmitter's label, and a peer below v430 goes
 /// on filing labels as names. A device past the rung never runs it again,
 /// so applying such a row has to clear it, even when the cylinder arrives
 /// without its dive.
@@ -59,7 +59,7 @@ void main() {
   ).toString();
 
   /// An unnamed cylinder fed by the diver's Swift GPS, and the same row as a
-  /// peer below v428 publishes it: named after the transmitter.
+  /// peer below v430 publishes it: named after the transmitter.
   Future<SyncPayload> labelledTankPayload() async {
     await DiveRepository().createDive(
       createTestDiveWithBottomTime(id: 'dive', diveNumber: 1),

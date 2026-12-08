@@ -130,6 +130,28 @@ void main() {
     expect(labels.enumValue(role, 'futureRole'), 'futureRole');
   });
 
+  testWidgets("a dive's gas class labels with its translated name (#5510)", (
+    tester,
+  ) async {
+    late AppQueryLabels labels;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) {
+            labels = AppQueryLabels(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final gas = appQueryRegistry.entityFor(QuerySubject.dives).field('gas')!;
+    expect(labels.field(gas), 'Gas mix');
+    expect(labels.enumValue(gas, 'air'), 'Air');
+    expect(labels.enumValue(gas, 'nitrox'), 'Nitrox');
+    expect(labels.enumValue(gas, 'trimix'), 'Trimix');
+  });
+
   testWidgets('a custom agency or level labels with its name (issue #690)', (
     tester,
   ) async {
