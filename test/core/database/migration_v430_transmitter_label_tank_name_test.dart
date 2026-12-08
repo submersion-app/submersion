@@ -660,6 +660,15 @@ void main() {
       await db.customStatement(
         "UPDATE dive_tanks SET start_pressure = 210 WHERE id = 'relayed'",
       );
+      // A name whose history the change log no longer holds.
+      await insertTank(db, 'forgotten', name: 'Swift GPS', serial: '173691');
+      await db.customStatement(
+        'DELETE FROM change_log_fields WHERE event_id IN (SELECT id FROM '
+        "change_log_events WHERE record_id = 'forgotten')",
+      );
+      await db.customStatement(
+        "DELETE FROM change_log_events WHERE record_id = 'forgotten'",
+      );
       await db.customStatement("UPDATE dive_tanks SET hlc = 'hlc-old'");
       await db
           .into(db.syncMetadata)
@@ -676,7 +685,7 @@ void main() {
       // know until it syncs.
       await db.customStatement(
         "UPDATE dive_tanks SET hlc = '${const Hlc(1, 0, 'this-device')}' "
-        "WHERE id IN ('own', 'relayed')",
+        "WHERE id IN ('own', 'relayed', 'forgotten')",
       );
       await db.customStatement(
         "UPDATE dive_tanks SET hlc = '${const Hlc(1, 0, 'peer-device')}' "
@@ -723,6 +732,14 @@ void main() {
       final db = reopen(await databaseAt(429));
 
       expect(await nameOf(db, 'relayed'), 'Swift GPS');
+    });
+
+    test('an upgrade keeps a name whose history the change log no longer '
+        'holds: it may be one a sync brought in', () async {
+      final db = reopen(await databaseAt(429));
+
+      expect(await nameOf(db, 'forgotten'), 'Swift GPS');
+      expect(await nameOf(db, 'own'), isNull);
     });
 
     test(

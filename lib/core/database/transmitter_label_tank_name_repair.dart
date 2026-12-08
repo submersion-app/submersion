@@ -57,8 +57,9 @@ const transmitterLabelClearSchemaVersion = 430;
 /// device known to be older. A name set here, by a newer or unknown device,
 /// or with no entry left in the log, is kept. [ownRowsOnly], for the upgrade, which knows no other
 /// device's build, clears only what this device wrote itself or what
-/// carries no clock, and of those only a name not set by a sync, since this
-/// device may only have edited a pressure on a name a newer peer chose; the
+/// carries no clock, and of those only a name the change log shows set here
+/// rather than by a sync, since this device may only have edited a pressure
+/// on a name a newer peer chose (a name with no entry left is kept); the
 /// rest waits for the first sync
 /// (`SyncService._sweepPeerTankLabels`). A library that has never synced
 /// holds no other device's rows, whatever its clocks say (a backup restored
@@ -106,10 +107,16 @@ Future<int> clearTransmitterLabelTankNames(
     mayClear: mayClear,
     nameCheck: own != null
         // A row this device last wrote may hold a name a sync brought in,
-        // which only the sweep, knowing the sender's build, can judge.
-        ? (own.synced && hasLog
-              ? (String tankId) async =>
-                    (await _nameSetter(db, tankId))?.source != 'sync'
+        // which only the sweep, knowing the sender's build, can judge. So
+        // on a library that has synced, a name is cleared only when the log
+        // shows it set here; one with no entry left is kept.
+        ? (own.synced
+              ? hasLog
+                    ? (String tankId) async {
+                        final setter = await _nameSetter(db, tankId);
+                        return setter != null && setter.source != 'sync';
+                      }
+                    : (String _) async => false
               : null)
         : knownOlderWritersOnly && writerSchemas != null
         // With no change log, no name's history can be placed: all kept.
