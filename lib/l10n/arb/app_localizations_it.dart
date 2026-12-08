@@ -11707,6 +11707,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$role $gas';
+  }
+
+  @override
   String get diveLog_tank_tooltip_remove => 'Rimuovi bombola';
 
   @override
@@ -62646,7 +62656,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks bombole in $dives immersioni con questo trasmettitore richiedono la sua configurazione. I campi vuoti di dimensione, materiale, nome e attrezzatura verranno compilati e un ruolo ancora impostato su Gas di fondo o letto dal nome del trasmettitore verrà sostituito.';
+    return '$tanks bombole in $dives immersioni con questo trasmettitore richiedono la sua configurazione. I campi vuoti di dimensione, materiale e attrezzatura verranno compilati e un ruolo ancora impostato su Gas di fondo o letto dal nome del trasmettitore verrà sostituito.';
   }
 
   @override

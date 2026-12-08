@@ -11635,6 +11635,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
+  }
+
+  @override
   String get diveLog_tank_tooltip_remove => 'Fles verwijderen';
 
   @override
@@ -62256,7 +62266,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks flessen in $dives duiken met deze zender hebben de instellingen ervan nodig. Lege velden voor inhoud, materiaal, naam en uitrusting worden ingevuld, en een rol die nog op Ruggas staat of uit de zendernaam is afgeleid wordt vervangen.';
+    return '$tanks flessen in $dives duiken met deze zender hebben de instellingen ervan nodig. Lege velden voor inhoud, materiaal en uitrusting worden ingevuld, en een rol die nog op Ruggas staat of uit de zendernaam is afgeleid wordt vervangen.';
   }
 
   @override

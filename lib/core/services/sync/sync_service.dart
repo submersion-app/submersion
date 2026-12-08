@@ -12,6 +12,7 @@ import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
+import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/last_service_date_repair.dart';
 import 'package:submersion/core/database/weather_fetched_at_repair.dart';
@@ -331,6 +332,52 @@ class SyncService {
     _writerSchemas = {..._writerSchemas, deviceId: schema};
   }
 
+  /// The devices whose cylinders [_sweepPeerTankLabels] has cleared against,
+  /// and the registry it cleared with ([transmitterRegistryStamp]).
+  Set<String> _labelSweptWriters = const {};
+  String? _labelSweptRegistry;
+
+  /// Clears the transmitter labels an older peer filed as cylinder names
+  /// before this device reached v430 (issue #5353). The upgrade clears only
+  /// this device's own rows, since it knows no peer's build; once a sync has
+  /// read a peer's manifest or hello, the rows that peer last wrote are
+  /// cleared if its build is older, and kept if it is newer, as a newer
+  /// build files no label. Runs again when a device it has not swept against
+  /// becomes known, or when the registry it matches against changes (an
+  /// older peer's cylinder can arrive before the transmitter entry that
+  /// names it). Best-effort: a sweep that fails is tried again next time.
+  Future<void> _sweepPeerTankLabels() async {
+    final writers = _writerSchemas;
+    try {
+      final db = DatabaseService.instance.database;
+      final registry = await transmitterRegistryStamp(db);
+      if (registry == _labelSweptRegistry &&
+          writers.keys.every(_labelSweptWriters.contains)) {
+        return;
+      }
+      // Filed under sync, as the clears after an apply are: a write with
+      // no scope would read as the diver's own edit in the change log.
+      final cleared = await ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.sync,
+        body: () => clearTransmitterLabelTankNames(
+          db,
+          writerSchemas: writers,
+          knownOlderWritersOnly: true,
+        ),
+      );
+      if (cleared > 0) db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
+      _labelSweptWriters = writers.keys.toSet();
+      _labelSweptRegistry = registry;
+    } catch (e, st) {
+      _log.warning(
+        'Clearing transmitter labels from older peers failed (non-fatal)',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
   final _log = LoggerService.forClass(SyncService);
   final _uuid = const Uuid();
 
@@ -475,6 +522,7 @@ class SyncService {
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
       final r = await _applyRemotePayload(payload, lastSync);
+      await _sweepPeerTankLabels();
       return (
         recordsApplied: r.recordsApplied,
         conflictsFound: r.conflictsFound,
@@ -503,6 +551,7 @@ class SyncService {
         onProgress: onProgress,
         gzipped: true,
       );
+      await _sweepPeerTankLabels();
       return (
         recordsApplied: r.recordsApplied,
         conflictsFound: r.conflictsFound,
@@ -851,6 +900,8 @@ class SyncService {
           recordsFailed += r.recordsFailed;
         },
       );
+      // Every peer's manifest is read now, so its build is known.
+      await _sweepPeerTankLabels();
 
       // Acks to publish: the highest HLC applied from each peer, as recorded
       // by the reader (including this very pull).
@@ -1545,6 +1596,14 @@ class SyncService {
         deviceId: remotePayload.deviceId,
         lease: kChangeLogLongLease,
         body: () => _serializer.applyInDeferredFkTransaction(() async {
+          // The names the payload's cylinders held here, so the label clear
+          // reads only a name this apply changed (issue #5353).
+          final tankNamesBefore = await _tankNamesSnapshot(
+            () => tankNamesOf(DatabaseService.instance.database, {
+              for (final tank in remotePayload.data.diveTanks)
+                ?tank['id'] as String?,
+            }),
+          );
           final result = await _applyRemotePayloadInner(
             remotePayload,
             localLastSync,
@@ -1560,12 +1619,35 @@ class SyncService {
               for (final series in remotePayload.data.diveProfileSeries)
                 ?series['diveId'] as String?,
             },
+            tankNamesBefore: tankNamesBefore,
           );
           return result;
         }),
       );
     } finally {
       await _handOnDeletedIdentifications();
+    }
+  }
+
+  /// What [_tankNamesSnapshot] returns when it could not read the names:
+  /// the label clear then clears none.
+  static final Map<String, String?> _noTankNames = Map.unmodifiable({});
+
+  /// The cylinder names [read] returns, for the label clear in
+  /// [_repairLegacyPeerRows] to compare against: best-effort, as that clear
+  /// is. On a failure the clear treats nothing as renamed and clears none.
+  Future<Map<String, String?>> _tankNamesSnapshot(
+    Future<Map<String, String?>> Function() read,
+  ) async {
+    try {
+      return await read();
+    } catch (e, st) {
+      _log.warning(
+        'Reading cylinder names before an apply failed (non-fatal)',
+        error: e,
+        stackTrace: st,
+      );
+      return _noTankNames;
     }
   }
 
@@ -1608,8 +1690,23 @@ class SyncService {
   /// into a built-in row, and sightings of it (issue #5274); those fold too.
   /// One below v419 publishes a source whose duration holds the bottom time
   /// an importer stored before #2448 (issue #5325); that repair reads the
-  /// touched dives, ahead of the lone-download one, which reads it.
-  Future<void> _repairLegacyPeerRows({Iterable<String>? touchedDiveIds}) async {
+  /// touched dives, ahead of the lone-download one, which reads it. One
+  /// below v430 files a transmitter's label as the name of the cylinder it
+  /// feeds (issue #5353); that clear reads the touched dives and the dives
+  /// of [tankNamesBefore] (each cylinder the payload carried, with the name
+  /// it held here before the apply). It clears only a name the apply
+  /// changed: a name the row already held was checked when it arrived, or is
+  /// the diver's, and an older peer that edits only a pressure carries it
+  /// back unchanged under its own clock. Of those it also keeps a cylinder
+  /// whose clock names this device or a peer past v430. A base file or an
+  /// adopted library passes every named cylinder ([tankNamesCoverAll]), so
+  /// a cylinder it added counts as renamed; with neither, the clear sweeps
+  /// every named cylinder.
+  Future<void> _repairLegacyPeerRows({
+    Iterable<String>? touchedDiveIds,
+    Map<String, String?>? tankNamesBefore,
+    bool tankNamesCoverAll = false,
+  }) async {
     try {
       final db = DatabaseService.instance.database;
       await repairWeatherFetchedAtSeconds(db);
@@ -1643,6 +1740,31 @@ class SyncService {
       }
       if (await repairCylinderVolumeCubicFeet(db) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.equipmentAttributes)});
+      }
+      // Only a name this apply changed; and a cylinder last written here,
+      // or by a peer past the rung, carries a name the diver chose.
+      // A snapshot that failed leaves nothing known to be renamed.
+      final renamed = tankNamesBefore == null
+          ? null
+          : identical(tankNamesBefore, _noTankNames)
+          ? const <String>{}
+          : await renamedTankIds(
+              db,
+              tankNamesBefore,
+              coversAll: tankNamesCoverAll,
+            );
+      final selfNode = SyncClock.instance.current?.nodeId;
+      if ((renamed == null || renamed.isNotEmpty) &&
+          await clearTransmitterLabelTankNames(
+                db,
+                tankIds: renamed,
+                writerSchemas: {
+                  ..._writerSchemas,
+                  ?selfNode: AppDatabase.currentSchemaVersion,
+                },
+              ) >
+              0) {
+        db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
       }
       if (await foldCustomSpeciesTwins(db, _syncRepository)) {
         db.notifyUpdates({
@@ -2597,6 +2719,11 @@ class SyncService {
     final totalBytes = await SyncTempFiles.length(filePath);
     final stopwatch = Stopwatch()..start();
     _log.info('Applying peer base: $totalBytes bytes');
+    // Every named cylinder as it stands, so the label clear reads only the
+    // names the base changed or added (issue #5353).
+    final tankNamesBefore = await _tankNamesSnapshot(
+      () => namedTanksOf(DatabaseService.instance.database),
+    );
     final progress = BaseApplyProgress(totalBytes, onProgress);
     BaseParseClient? client;
     _MergeResult result;
@@ -2634,7 +2761,10 @@ class SyncService {
     } finally {
       await client?.dispose();
     }
-    await _repairLegacyPeerRows();
+    await _repairLegacyPeerRows(
+      tankNamesBefore: tankNamesBefore,
+      tankNamesCoverAll: true,
+    );
     progress.done();
     _log.info(
       'Peer base applied in ${stopwatch.elapsed.inSeconds}s: '
@@ -5982,6 +6112,11 @@ class SyncService {
     List<SyncPayload> payloads,
     SyncPayload localSnapshot,
   ) async {
+    // Every named cylinder as it stands, so the label clear reads only the
+    // names the adopted library changed or added (issue #5353).
+    final tankNamesBefore = await _tankNamesSnapshot(
+      () => namedTanksOf(DatabaseService.instance.database),
+    );
     // Union the restored records; for ids present in several files the latest
     // export wins (payloads are sorted ascending).
     final cloudIds = <String, Set<String>>{};
@@ -6030,7 +6165,10 @@ class SyncService {
     }
 
     await _serializer.repairDanglingForeignKeys();
-    await _repairLegacyPeerRows();
+    await _repairLegacyPeerRows(
+      tankNamesBefore: tankNamesBefore,
+      tankNamesCoverAll: true,
+    );
   }
 
   /// Lands the explicit fact clears an adopt's upsert would drop.
@@ -6144,6 +6282,11 @@ class SyncService {
     required List<int> baseExportedAt,
     required List<SyncPayload> changesets,
   }) async {
+    // Every named cylinder as it stands, so the label clear reads only the
+    // names the adopted library changed or added (issue #5353).
+    final tankNamesBefore = await _tankNamesSnapshot(
+      () => namedTanksOf(DatabaseService.instance.database),
+    );
     try {
       await _adoptApplyStreamingRows(
         baseFilePaths: baseFilePaths,
@@ -6153,7 +6296,10 @@ class SyncService {
       // An adopted library is rows from peers like any other apply's, so
       // the data rungs run over them too, inside the caller's transaction
       // and change-log scope.
-      await _repairLegacyPeerRows();
+      await _repairLegacyPeerRows(
+        tankNamesBefore: tankNamesBefore,
+        tankNamesCoverAll: true,
+      );
     } finally {
       // The device-local values the table clears remembered belong to this
       // adopt's refill only (issue #2947).

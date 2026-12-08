@@ -24,6 +24,7 @@ import 'package:submersion/features/dive_log/presentation/providers/active_sourc
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/avelo_summary_block.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card_figures.dart';
@@ -129,6 +130,7 @@ class CylindersCard extends ConsumerWidget {
     final knownSerials = Transmitter.setUpSerials(
       ref.watch(transmittersProvider).value ?? const <Transmitter>[],
     );
+    final namer = CylinderNamer.watch(context, ref, dive.tanks);
     // Linked tanks name their trip cylinder and the bottle it held when the
     // dive started (decided 2026-09-28). Only read when a tank is linked.
     final tripId = dive.tripId ?? dive.trip?.id;
@@ -185,8 +187,8 @@ class CylindersCard extends ConsumerWidget {
       for (final entry in dive.tanks.asMap().entries)
         _tankRow(
           context,
-          index: entry.key,
           tank: entry.value,
+          namer: namer,
           aveloSummary: entry.value.id == aveloTank?.id ? aveloSummary : null,
           cylinderSac: sacByTankId[entry.value.id],
           cursorLine: cursorLines[entry.value.id],
@@ -387,8 +389,8 @@ class CylindersCard extends ConsumerWidget {
 
   Widget _tankRow(
     BuildContext context, {
-    required int index,
     required DiveTank tank,
+    required CylinderNamer namer,
     required CylinderSac? cylinderSac,
     required TankCursorLine? cursorLine,
     required List<TankPressurePoint>? series,
@@ -534,21 +536,11 @@ class CylindersCard extends ConsumerWidget {
         );
       },
     );
-    final sizeLabel =
-        preset?.displayName ??
-        (tank.volume != null
-            ? units.formatTankVolume(
-                tank.volume,
-                tank.workingPressure,
-                cuftDecimals: 1,
-              )
-            : null);
-    final hasName = tank.name != null && tank.name!.isNotEmpty;
-    // A named tank keeps its size under the name; otherwise the size is
-    // what the diver knows the tank by.
-    final title = hasName
-        ? tank.name!
-        : sizeLabel ?? l10n.diveLog_tank_title(index + 1);
+    // Named as every other screen names it. A title that is not the size
+    // keeps the size under it, and one that is the role skips the role line.
+    final sizeLabel = namer.size(tank);
+    final title = namer.title(tank);
+    final roleLabel = tank.role.localizedName(l10n);
 
     final modDepth = units.formatDepthFloor(
       tank.gasMix.mod(
@@ -579,11 +571,11 @@ class CylindersCard extends ConsumerWidget {
       icon: tank.role.icon,
       title: title,
       subtitle: [
-        if (hasName && sizeLabel != null) Text(sizeLabel),
-        if (showRole)
+        if (sizeLabel != null && sizeLabel != title) Text(sizeLabel),
+        if (showRole && !namer.titleNamesRole(tank) && roleLabel != title)
           KeyedSubtree(
             key: Key('tank-role-${tank.id}'),
-            child: Text(tank.role.localizedName(l10n)),
+            child: Text(roleLabel),
           ),
       ],
       gasMix: tank.gasMix,

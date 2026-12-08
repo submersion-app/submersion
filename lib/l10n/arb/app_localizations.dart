@@ -18398,6 +18398,18 @@ abstract class AppLocalizations {
   /// **'Cylinder {number}'**
   String diveLog_tank_title(Object number);
 
+  /// An unnamed cylinder called by its role, when another on the dive has the same role and gas: Stage 2.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} {number}'**
+  String diveLog_tank_roleNumbered(String role, Object number);
+
+  /// An unnamed cylinder called by its role, with the gas it held: EAN50 Deco.
+  ///
+  /// In en, this message translates to:
+  /// **'{gas} {role}'**
+  String diveLog_tank_roleWithGas(String gas, String role);
+
   /// No description provided for @diveLog_tank_tooltip_remove.
   ///
   /// In en, this message translates to:
@@ -97609,7 +97621,7 @@ abstract class AppLocalizations {
   /// No description provided for @transmitters_apply_content.
   ///
   /// In en, this message translates to:
-  /// **'{tanks} cylinders on {dives} dives carrying this transmitter need its setup. Empty size, material, name and gear fields will be filled, and a role still set to Back Gas or read from the transmitter\'s name will be replaced.'**
+  /// **'{tanks} cylinders on {dives} dives carrying this transmitter need its setup. Empty size, material and gear fields will be filled, and a role still set to Back Gas or read from the transmitter\'s name will be replaced.'**
   String transmitters_apply_content(int tanks, int dives);
 
   /// No description provided for @transmitters_apply_done.
@@ -107753,7 +107765,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_gasMixCounting_body.
   ///
   /// In en, this message translates to:
-  /// **'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.'**
+  /// **'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco cylinder counts as Air.'**
   String get info_term_gasMixCounting_body;
 
   /// No description provided for @info_term_cylinderRole_label.

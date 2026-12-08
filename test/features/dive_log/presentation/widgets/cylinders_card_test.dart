@@ -163,7 +163,9 @@ Widget _buildCard({
   );
   return testAppRouter(
     router: router,
-    locale: locale,
+    // English unless a test asks otherwise: the titles asserted are, and the
+    // host's own locale must not decide them.
+    locale: locale ?? const Locale('en'),
     overrides: [
       cylinderSacProvider.overrideWith((ref, id) async => cylinderSacs),
       tankPressuresProvider.overrideWith((ref, id) async => tankPressures),
@@ -472,6 +474,54 @@ void main() {
         tester.getTopLeft(find.text('AL40')).dy,
         greaterThan(tester.getBottomLeft(find.text('Left stage')).dy - 1),
       );
+    });
+
+    testWidgets('a number title that says the role shows no role line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([
+            const DiveTank(id: 'tank-1', name: 'Cylinder 2'),
+            const DiveTank(id: 'tank-2', order: 1),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Back Gas 2'), findsOneWidget);
+      expect(find.byKey(const Key('tank-role-tank-2')), findsNothing);
+    });
+
+    testWidgets('an unnamed tank goes by its role, its size under it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([
+            const DiveTank(
+              id: 'tank-1',
+              presetName: 'al80',
+              volume: 11.1,
+              role: TankRole.sidemountLeft,
+            ),
+            const DiveTank(
+              id: 'tank-2',
+              presetName: 'al80',
+              volume: 11.1,
+              role: TankRole.sidemountRight,
+              order: 1,
+            ),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The role is the title, said once, with no role line repeating it.
+      expect(find.text('Sidemount Left'), findsOneWidget);
+      expect(find.text('Sidemount Right'), findsOneWidget);
+      expect(find.byKey(const Key('tank-role-tank-1')), findsNothing);
+      expect(find.text('AL80'), findsNWidgets(2));
     });
 
     testWidgets('a tank with neither a name nor a size is numbered', (

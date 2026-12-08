@@ -18,6 +18,8 @@ import 'package:submersion/features/transmitters/data/services/dive_tank_serials
 import 'package:submersion/features/transmitters/data/services/transmitter_tank_fill.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
+part 'transmitter_repository_fill.dart';
+
 /// Thrown when an entry would share a serial (per diver) or a
 /// (computer, channel) key with [existing].
 class TransmitterConflictException implements Exception {
@@ -473,7 +475,7 @@ class TransmitterRepository {
     Iterable<String> slotTankIds = const [],
   }) async {
     final candidates = await _rowsToApply(t, slotTankIds);
-    return _fill([for (final row in candidates) (row, t)]);
+    return _fill([for (final row in candidates) (row, t, null)]);
   }
 
   /// Fills each set-up transmitter onto the tanks of [diveIds] that carry
@@ -530,7 +532,7 @@ class TransmitterRepository {
     };
     final diverOfTank = {for (final t in serialTanks) t.tankId: t.diverId};
     final tankIds = [...entryByTank.keys, ...placedByTank.keys];
-    final pairs = <(DiveTank, Transmitter)>[];
+    final pairs = <(DiveTank, Transmitter, String?)>[];
     final placedRowsByDive = <String, List<DiveTank>>{};
     for (var i = 0; i < tankIds.length; i += 500) {
       final chunk = tankIds.sublist(i, (i + 500).clamp(0, tankIds.length));
@@ -544,7 +546,7 @@ class TransmitterRepository {
               .get();
       for (final row in rows) {
         if (entryByTank[row.id] case final entry?) {
-          pairs.add((row, entry));
+          pairs.add((row, entry, null));
         } else {
           placedRowsByDive.putIfAbsent(row.diveId, () => []).add(row);
         }
@@ -559,7 +561,8 @@ class TransmitterRepository {
       if (configuration == null) continue;
       for (final row in rows) {
         if (configuration.setupFor(placedByTank[row.id]!) case final setup?) {
-          pairs.add((row, setup));
+          // The cylinder's own label names it; an entry's never does.
+          pairs.add((row, setup, setup.label));
         }
       }
     }
@@ -636,122 +639,6 @@ class TransmitterRepository {
     divesUpdated: 0,
     mixesKept: 0,
   );
-
-  /// Writes [transmitterFillFor] for each (cylinder, entry) pair, in one
-  /// transaction; a failure leaves no half-applied dive.
-  Future<ApplyToExistingResult> _fill(
-    List<(DiveTank, Transmitter)> pairs,
-  ) async {
-    if (pairs.isEmpty) return _nothingFilled;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final touchedDives = <String>{};
-    var tanks = 0;
-    final mixesKeptDives = <String>{};
-    final mixFixer = BailoutMixFixer();
-    await _db.transaction(() async {
-      for (final (row, t) in pairs) {
-        final companion = transmitterFillFor(row, t);
-        if (companion == null) continue;
-        // An open-circuit entry (bailout, deco, stage) also replaces the
-        // importer's 100% O2 default with that gas's own mix, before the role
-        // write below (#3307).
-        if (isNameDerivedRole(row) && !isLoopTankRole(t.role.name)) {
-          if (!await mixFixer.fix(row)) mixesKeptDives.add(row.diveId);
-        }
-        await (_db.update(
-          _db.diveTanks,
-        )..where((d) => d.id.equals(row.id))).write(companion);
-        await _syncRepository.markRecordPending(
-          entityType: 'diveTanks',
-          recordId: row.id,
-          localUpdatedAt: now,
-        );
-        touchedDives.add(row.diveId);
-        tanks++;
-      }
-    });
-    if (tanks > 0) {
-      SyncEventBus.notifyLocalChange();
-      // The scan create/update queued ran on the roles before this apply,
-      // so a finding about a role it just fixed would stay open (#3307).
-      scheduleQualityScan(touchedDives);
-    }
-    return (
-      tanksUpdated: tanks,
-      divesUpdated: touchedDives.length,
-      mixesKept: mixesKeptDives.length,
-    );
-  }
-
-  /// [t]'s key matches plus the [slotTankIds] still without a serial, each
-  /// cylinder once. A slot id that gained a serial since the dialog read it
-  /// is no longer the diver's pick to make.
-  Future<List<DiveTank>> _rowsToApply(
-    Transmitter t,
-    Iterable<String> slotTankIds,
-  ) async {
-    // A transmitter on a configuration's cylinder moves between cylinders
-    // (issue #5323): it has no one setup to write onto every dive.
-    final placed = (await _placedByDiver())[t.diverId] ?? const <String>{};
-    if (placed.contains(t.transmitterEquipmentId)) {
-      return const [];
-    }
-    final keyed = await _tanksForEntry(t);
-    final seen = {for (final r in keyed) r.id};
-    final wanted = slotTankIds.where((id) => !seen.contains(id)).toSet();
-    if (wanted.isEmpty) return keyed;
-    final slotRows = await (_db.select(
-      _db.diveTanks,
-    )..where((d) => d.id.isIn(wanted))).get();
-    return [
-      ...keyed,
-      for (final r in slotRows)
-        if (normalizeTransmitterSerial(r.transmitterSerial) == null) r,
-    ];
-  }
-
-  Future<List<DiveTank>> _tanksForEntry(Transmitter t) async {
-    // Canonical on both sides: an entry can arrive unnormalized through a
-    // sync payload even though local writes normalize on the way in.
-    final wanted = normalizeTransmitterSerial(t.transmitterSerial);
-    if (wanted != null) {
-      final rows = await (_db.select(
-        _db.diveTanks,
-      )..where((d) => d.transmitterSerial.isNotNull())).get();
-      return rows
-          .where(
-            (r) => normalizeTransmitterSerial(r.transmitterSerial) == wanted,
-          )
-          .toList();
-    }
-    if (!t.hasChannel) return const [];
-    final rows = await _db
-        .customSelect(
-          'SELECT dt.id AS id FROM dive_tanks dt '
-          'JOIN dives d ON d.id = dt.dive_id '
-          'WHERE (dt.computer_id = ? OR d.computer_id = ?) '
-          'AND COALESCE(dt.source_tank_index, dt.tank_order) = ? '
-          // A channel is a download's parsed index. A cylinder a file brought
-          // in has neither that index nor a computer of its own, and its
-          // order is only its place in the file (#4347), so it never
-          // matches. A download from before source indices keeps its order.
-          'AND NOT (dt.source_tank_index IS NULL '
-          'AND dt.computer_id IS NULL '
-          'AND EXISTS (SELECT 1 FROM dive_data_sources s '
-          'WHERE s.dive_id = d.id AND s.is_primary = 1 '
-          'AND s.source_file_format IS NOT NULL))',
-          variables: [
-            Variable<String>(t.diveComputerId),
-            Variable<String>(t.diveComputerId),
-            Variable<int>(t.channelIndex),
-          ],
-          readsFrom: {_db.diveTanks, _db.dives},
-        )
-        .get();
-    final ids = rows.map((r) => r.read<String>('id')).toList();
-    if (ids.isEmpty) return const [];
-    return (_db.select(_db.diveTanks)..where((d) => d.id.isIn(ids))).get();
-  }
 
   Transmitter _normalized(Transmitter t) {
     final serial = normalizeTransmitterSerial(t.transmitterSerial);

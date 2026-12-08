@@ -11261,6 +11261,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role$number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
+  }
+
+  @override
   String get diveLog_tank_tooltip_remove => 'タンクを削除';
 
   @override
@@ -60017,7 +60027,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return 'このトランスミッターを使用している$dives本のダイブの$tanks本のタンクに設定が必要です。空欄のサイズ、材質、名前、器材の項目が入力され、「バックガス」のままの役割やトランスミッター名から読み取った役割は置き換えられます。';
+    return 'このトランスミッターを使用している$dives本のダイブの$tanks本のタンクに設定が必要です。空欄のサイズ、材質、器材の項目が入力され、「バックガス」のままの役割やトランスミッター名から読み取った役割は置き換えられます。';
   }
 
   @override

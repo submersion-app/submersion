@@ -695,6 +695,30 @@ void main() {
       );
     });
   });
+
+  group('Gas rows name cylinders as the Cylinders card does', () {
+    testWidgets('a cylinder the dive holds goes by its title', (tester) async {
+      await pumpSacSegmentsView(
+        tester,
+        cylinderTitle: (id) => switch (id) {
+          'back' => '30 L',
+          'stage' => 'AL80',
+          _ => null,
+        },
+      );
+
+      expect(find.text('30 L'), findsOneWidget);
+      expect(find.text('AL80'), findsOneWidget);
+      expect(find.text('Back gas'), findsNothing);
+    });
+
+    testWidgets('one it does not hold keeps its segment name', (tester) async {
+      await pumpSacSegmentsView(tester, cylinderTitle: (_) => null);
+
+      expect(find.text('Back gas'), findsOneWidget);
+      expect(find.text('EAN50'), findsOneWidget);
+    });
+  });
 }
 
 /// A [SacSegmentsView] whose reported cursor time is fed back in as its

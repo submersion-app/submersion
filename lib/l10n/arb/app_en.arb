@@ -6676,6 +6676,8 @@
     }
   },
   "diveLog_tank_title": "Cylinder {number}",
+  "diveLog_tank_roleNumbered": "{role} {number}",
+  "diveLog_tank_roleWithGas": "{gas} {role}",
   "diveLog_tank_tooltip_remove": "Remove cylinder",
   "diveLog_tank_fromOwnCylinder": "Fill from my cylinders",
   "diveLog_tank_ownCylinderFailed": "Could not fill this dive's cylinder from that one. Try again.",
@@ -7575,6 +7577,28 @@
     "placeholders": {
       "number": {
         "type": "Object"
+      }
+    }
+  },
+  "@diveLog_tank_roleNumbered": {
+    "description": "An unnamed cylinder called by its role, when another on the dive has the same role and gas: Stage 2.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "number": {
+        "type": "Object"
+      }
+    }
+  },
+  "@diveLog_tank_roleWithGas": {
+    "description": "An unnamed cylinder called by its role, with the gas it held: EAN50 Deco.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
       }
     }
   },
@@ -37393,7 +37417,7 @@
   "transmitters_section_setUp": "Set up",
   "transmitters_action_apply": "Apply to existing dives",
   "transmitters_apply_title": "Apply to existing dives?",
-  "transmitters_apply_content": "{tanks} cylinders on {dives} dives carrying this transmitter need its setup. Empty size, material, name and gear fields will be filled, and a role still set to Back Gas or read from the transmitter's name will be replaced.",
+  "transmitters_apply_content": "{tanks} cylinders on {dives} dives carrying this transmitter need its setup. Empty size, material and gear fields will be filled, and a role still set to Back Gas or read from the transmitter's name will be replaced.",
   "@transmitters_apply_content": {
     "placeholders": {
       "tanks": { "type": "int" },
@@ -40493,7 +40517,7 @@
   "info_term_diveTypeCounting_label": "Dive types",
   "info_term_diveTypeCounting_body": "A dive with several types counts once under each, so the bars can add up to more than the number of dives.",
   "info_term_gasMixCounting_label": "Bottom gas",
-  "info_term_gasMixCounting_body": "Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.",
+  "info_term_gasMixCounting_body": "Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco cylinder counts as Air.",
   "info_term_cylinderRole_label": "Cylinder role",
   "info_term_cylinderRole_body": "What a cylinder was for on the dive: bottom gas, stage, deco, pony or bailout. Consumption is grouped by it.",
   "info_term_colourBy_label": "Color by",

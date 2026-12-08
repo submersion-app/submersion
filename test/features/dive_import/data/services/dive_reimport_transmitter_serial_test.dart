@@ -154,6 +154,6 @@ void main() {
     final tank = await row('tank-a');
     expect(tank.tankRole, 'sidemountLeft');
     expect(tank.volume, 10);
-    expect(tank.tankName, 'T2');
+    expect(tank.tankName, isNull);
   });
 }

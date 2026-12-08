@@ -252,9 +252,11 @@ class TransmitterMatcher {
 /// tanks nobody claimed.
 ///
 /// A tank whose transmitter is fixed to one cylinder takes that entry's
-/// setup: the role, gear link, preset name and name always, and any role
-/// source is dropped, since the diver's own entry is configuration where a
-/// role the computer read off the transmitter's name is a guess (#2595).
+/// setup: the role, gear link and preset name always, and any role source
+/// is dropped, since the diver's own entry is configuration where a role
+/// the computer read off the transmitter's name is a guess (#2595). Never
+/// the entry's label: it names the transmitter, not the cylinder it feeds
+/// (#5353).
 ///
 /// The tanks whose transmitters sit on configuration cylinders (issue
 /// #5323) are set up together from the one configuration whose transmitters
@@ -314,7 +316,7 @@ List<TankData> applyTransmitterRegistry(
       return _withSetup(
         tank,
         role: entry.role,
-        name: entry.label.isEmpty ? null : entry.label,
+        name: null,
         volumeL: entry.volumeL,
         workingPressureBar: entry.workingPressureBar,
         material: entry.material,
