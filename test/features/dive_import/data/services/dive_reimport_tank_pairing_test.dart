@@ -267,8 +267,11 @@ void main() {
       now: DateTime(2026, 11, 28),
     );
 
-    expect(await switches(), {('first', 0)});
+    // The second cylinder was placed and the first left as it was.
     expect((await row('second')).endPressure, 70.0);
+    expect((await row('first')).endPressure, isNull);
+    expect(await switches(), {('first', 0)});
+    expect((await switchRows()).single.id, 'gs-first');
   });
 
   test('a switch naming a cylinder left as it was does not fall back to '
