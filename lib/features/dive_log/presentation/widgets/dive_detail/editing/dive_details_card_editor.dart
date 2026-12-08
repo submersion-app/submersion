@@ -12,6 +12,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/di
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_cost_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_trip_rows.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_edited_elsewhere_row.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_visibility_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_assignment.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_multi_select_field.dart';
@@ -122,9 +124,12 @@ class _DiveDetailsCardEditorState extends ConsumerState<DiveDetailsCardEditor> {
                 },
               ),
             ),
-            FormRow.display(
+            DiveEditedElsewhereRow(
+              key: const Key('dive_details_dive_mode_row'),
               label: l10n.diveLog_diveMode_title,
               value: diveModeLabel(l10n, dive.diveMode),
+              cardId: diveModeField.cardId,
+              cardTitle: l10n.diveLog_detail_section_cylinders,
             ),
             DiveTripRow(session: session),
             DiveCenterRow(session: session),

@@ -71939,4 +71939,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
+
+  @override
+  String diveLog_edit_editedOnCard(String card) {
+    return 'Wird unter „$card“ bearbeitet';
+  }
 }

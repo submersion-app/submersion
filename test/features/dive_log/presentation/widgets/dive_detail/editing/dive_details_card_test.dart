@@ -23,6 +23,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_assignment.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/weather/data/services/elevation_service.dart';
 import 'package:submersion/features/weather/domain/services/altitude_resolver.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -239,6 +240,24 @@ void main() {
 
       // No field opened for it.
       expect(find.byType(TextFormField), findsNWidgets(fields));
+    });
+
+    testWidgets('dive mode names the Cylinders card and opens it', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+      expect(
+        find.text(
+          l.diveLog_edit_editedOnCard(l.diveLog_detail_section_cylinders),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('dive_details_dive_mode_row')));
+      await tester.pump();
+
+      expect(controller.openCardIds, contains(diveModeField.cardId));
+      expect(controller.revealRequest?.cardId, diveModeField.cardId);
     });
 
     testWidgets('average depth is shown in the diver\'s unit and not edited', (

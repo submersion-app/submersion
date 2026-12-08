@@ -71658,4 +71658,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen.';
+
+  @override
+  String diveLog_edit_editedOnCard(String card) {
+    return 'Wordt bewerkt onder ‘$card’';
+  }
 }

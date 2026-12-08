@@ -20713,5 +20713,6 @@
   "transmitters_onConfiguration": "Impostato dalle configurazioni bombole",
   "transmitters_field_onConfiguration": "Questo trasmettitore è su bombole delle tue configurazioni. I download lo impostano dalla configurazione adatta all'immersione, non dalle impostazioni qui sotto.",
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Scegli una configurazione delle bombole",
-  "universalImport_summary_noticeNoConfigurationFitsBody": "I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un'immersione e usa Applica configurazione."
+  "universalImport_summary_noticeNoConfigurationFitsBody": "I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un'immersione e usa Applica configurazione.",
+  "diveLog_edit_editedOnCard": "Si modifica in «{card}»"
 }

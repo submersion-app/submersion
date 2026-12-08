@@ -41567,5 +41567,7 @@
   "universalImport_summary_noticeNoConfigurationFitsTitle": "Pick a cylinder configuration",
   "@universalImport_summary_noticeNoConfigurationFitsTitle": {"description": "Import summary: title of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one"},
   "universalImport_summary_noticeNoConfigurationFitsBody": "Some dives' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive's cylinders and use Apply configuration.",
-  "@universalImport_summary_noticeNoConfigurationFitsBody": {"description": "Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name"}
+  "@universalImport_summary_noticeNoConfigurationFitsBody": {"description": "Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name"},
+  "diveLog_edit_editedOnCard": "Edited on the {card} card",
+  "@diveLog_edit_editedOnCard": {"description": "Help under a dive page editor row that shows a value another card edits, such as the dive types on the Dive card; card is that card's title, such as Details or Cylinders. Tapping the row opens that card", "placeholders": {"card": {"type": "String"}}}
 }

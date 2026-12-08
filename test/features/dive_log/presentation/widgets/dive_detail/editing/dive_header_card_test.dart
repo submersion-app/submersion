@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
@@ -596,6 +597,78 @@ void main() {
 
     expect(editable.controller.text, 'Evening drift');
     expect(editable.controller.selection.baseOffset, 2);
+  });
+
+  group('mode and types, edited on other cards', () {
+    testWidgets('each row names the card that edits it', (tester) async {
+      await pumpEditor(
+        tester,
+        full.copyWith(diveTypeIds: const ['reef'], diveMode: DiveMode.ccr),
+      );
+      final l = l10nOf(tester);
+
+      expect(
+        find.text(
+          l.diveLog_edit_editedOnCard(l.diveLog_detail_section_cylinders),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          l.diveLog_edit_editedOnCard(l.diveLog_detail_section_details),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a dive with no types still shows the types row', (
+      tester,
+    ) async {
+      await pumpEditor(tester, full.copyWith(diveTypeIds: const []));
+      final l = l10nOf(tester);
+      final row = find.byKey(const Key('dive_header_dive_types_row'));
+
+      expect(row, findsOneWidget);
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.text(l.diveLog_edit_row_notSet),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          l.diveLog_edit_editedOnCard(l.diveLog_detail_section_details),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tapping the types row opens the Details card and shows it', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+
+      await tester.tap(find.byKey(const Key('dive_header_dive_types_row')));
+      await tester.pump();
+
+      expect(controller.openCardIds, contains(diveTypeIdsField.cardId));
+      expect(controller.revealRequest?.cardId, diveTypeIdsField.cardId);
+      // The header stays open: nothing typed on it is lost.
+      expect(controller.openCardIds, contains(diveHeaderCardId));
+    });
+
+    testWidgets('tapping the mode row opens the Cylinders card', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+
+      await tester.tap(find.byKey(const Key('dive_header_dive_mode_row')));
+      await tester.pump();
+
+      expect(controller.openCardIds, contains(diveModeField.cardId));
+      expect(controller.revealRequest?.cardId, diveModeField.cardId);
+    });
   });
 }
 
