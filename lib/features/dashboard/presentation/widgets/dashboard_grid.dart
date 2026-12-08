@@ -23,8 +23,9 @@ class DashboardGrid extends StatelessWidget {
   final double spacing;
 
   /// The gap between the panels, across a row and between rows. The cards
-  /// stacked above the grid keep it too, so they read as part of it.
-  static const double gap = Spacing.s8;
+  /// stacked above the grid keep it too, so they read as part of it. It is
+  /// the app's card gap, which the dive page shares (issue #5539).
+  static const double gap = CardSpacing.gap;
 
   const DashboardGrid({
     required this.rows,
