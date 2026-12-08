@@ -44,21 +44,15 @@ Future<void> addTankRegulatorsToSitting(
         for (final id in ids) ?await read(equipmentItemProvider(id).future),
       ];
       if (session.isDisposed || session.isFrozen) return;
-      final still = onCylinders();
-      final items = [
+      // One add each, so taking one regulator off does not drop the others.
+      // The adds run one after another; each is dropped, before it starts
+      // or while its parts are read, once its regulator is on no cylinder.
+      await Future.wait([
         for (final item in fetched)
-          if (still.contains(item.id)) item,
-      ];
-      if (items.isEmpty) return;
-      await addGearToSitting(
-        read,
-        session,
-        items,
-        stillWanted: () {
-          final now = onCylinders();
-          return items.every((item) => now.contains(item.id));
-        },
-      );
+          addGearToSitting(read, session, [
+            item,
+          ], stillWanted: () => onCylinders().contains(item.id)),
+      ]);
     } catch (error, stackTrace) {
       _log.warning(
         'Adding a cylinder\'s regulators to the dive\'s gear failed',

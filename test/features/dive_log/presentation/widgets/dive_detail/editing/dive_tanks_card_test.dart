@@ -26,6 +26,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
@@ -87,6 +88,7 @@ void main() {
     List<Transmitter> transmitters = const [],
     MissedSwitches? detected,
     List<EquipmentItem> equipment = const [],
+    Future<ComponentsIndex>? componentsIndex,
   }) async {
     tester.view.physicalSize = const Size(900, 3600);
     tester.view.devicePixelRatio = 1;
@@ -122,6 +124,10 @@ void main() {
           validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
           for (final item in equipment)
             equipmentItemProvider(item.id).overrideWith((ref) async => item),
+          if (componentsIndex != null)
+            equipmentComponentsIndexProvider.overrideWith(
+              (ref) => componentsIndex,
+            ),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -835,6 +841,27 @@ void main() {
 
       row.onChanged(back.withRegulators(['reg1']));
       row.onChanged(back.withRegulators(['reg2']));
+      await tester.runAsync(() => c.session!.settled());
+
+      expect(gearIds(c), ['reg2']);
+    });
+
+    testWidgets('two chosen together, one taken off while they are added: '
+        'the other still joins', (tester) async {
+      final index = Completer<ComponentsIndex>();
+      final c = await pumpEditor(
+        tester,
+        oc,
+        equipment: [first, second],
+        componentsIndex: index.future,
+      );
+      final row = tester.widget<TankRow>(find.byType(TankRow));
+
+      row.onChanged(back.withRegulators(['reg1', 'reg2']));
+      // Both are read and the add waits on the assembly index.
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      row.onChanged(back.withRegulators(['reg2']));
+      index.complete(ComponentsIndex.empty);
       await tester.runAsync(() => c.session!.settled());
 
       expect(gearIds(c), ['reg2']);
