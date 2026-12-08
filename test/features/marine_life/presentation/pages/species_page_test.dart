@@ -16,6 +16,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_b
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_category_chips.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -142,9 +143,17 @@ Future<void> _pumpPage(
   }
 }
 
-/// Where [text] reads in the grid: by row, then left to right.
+/// Where [text] reads in the grid: by row, then left to right. Measured
+/// from its plate: a plate's text sits at its foot, so a two-line name
+/// starts higher than a one-line name in the same row.
 double _top(WidgetTester tester, String text) {
-  final at = tester.getTopLeft(find.text(text));
+  final plate = find.ancestor(
+    of: find.text(text),
+    matching: find.byType(SpeciesCard),
+  );
+  final at = tester.getTopLeft(
+    plate.evaluate().isEmpty ? find.text(text) : plate,
+  );
   return at.dy * 10000 + at.dx;
 }
 

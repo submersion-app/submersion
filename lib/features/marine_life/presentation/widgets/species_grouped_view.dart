@@ -38,6 +38,7 @@ class SpeciesGroupedView extends StatefulWidget {
     required this.onSeeAllCategory,
     this.covers = const {},
     this.header,
+    this.selectedId,
   });
 
   final List<SpeciesGroup> groups;
@@ -55,6 +56,9 @@ class SpeciesGroupedView extends StatefulWidget {
 
   /// Scrolls above the cards (the life list header and the controls).
   final Widget? header;
+
+  /// The species open beside the list on a wide window, marked as selected.
+  final String? selectedId;
 
   @override
   State<SpeciesGroupedView> createState() => _SpeciesGroupedViewState();
@@ -108,6 +112,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
     picture: widget.pictures[entry.species.id] ?? const NoPicture(),
     rarity: widget.rarityOf(entry),
     firstSeenHere: firstSeenHere,
+    selected: entry.species.id == widget.selectedId,
     onTap: () => widget.onOpen(entry),
   );
 
@@ -126,9 +131,10 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
                 : SpeciesPictureView(
                     picture: picture,
                     category: entry.species.category,
-                    // The 40 point leading tile, in points.
-                    targetSize: const Size(40, 40),
+                    // The leading thumbnail, in points.
+                    targetSize: const Size.square(kSeenSpeciesThumbSize),
                   ),
+            selected: entry.species.id == widget.selectedId,
             onTap: () => widget.onOpen(entry),
           );
         },
