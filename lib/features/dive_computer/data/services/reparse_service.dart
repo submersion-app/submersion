@@ -935,7 +935,11 @@ class ReparseService {
       // dive_data_sources row above still records the computer's own answer.
       waterTemp: waterTemp != null ? Value(waterTemp) : const Value.absent(),
       diveMode: Value(mapLibdcDiveModeCode(parsed.diveMode)),
-      cnsEnd: Value(_extractMaxCns(parsed.samples)),
+      // Only when the samples carry CNS, like the water temp above: a value
+      // from a file import, a source promotion or the combined-dive repair
+      // stays, while the dive_data_sources row records the computer's own
+      // answer, none included (issue #5527).
+      cnsEnd: Value.absentIfNull(_extractMaxCns(parsed.samples)),
       otu: const Value.absent(), // OTU is not directly in ParsedDive
       gradientFactorLow: Value(parsed.gfLow),
       gradientFactorHigh: Value(parsed.gfHigh),
