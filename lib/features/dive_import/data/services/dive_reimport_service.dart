@@ -108,11 +108,16 @@ class DiveReimportService {
   /// Values the diver set by hand stay, the dive's (issue #4909) and its
   /// cylinders' (issue #5057), unless named in [replaceHandSet], the values
   /// the diver chose the file's value for after [previewHandSetChanges].
+  ///
+  /// With [startSetByHand] the dive's start counts as set by hand though no
+  /// mark says so: the diver moved it before marks were stored, and this
+  /// write stores the mark (issue #5523).
   Future<DiveReimportResult> applyReimport({
     required String diveId,
     required Map<String, dynamic> diveData,
     required DateTime now,
     Iterable<HandSetReviewChange> replaceHandSet = const [],
+    bool startSetByHand = false,
   }) async {
     final diveRow = await (db.select(
       db.dives,
@@ -159,6 +164,7 @@ class DiveReimportService {
           diveData: fileData,
           now: now,
           replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
+          startSetByHand: startSetByHand,
         );
       }
 
@@ -340,22 +346,33 @@ class DiveReimportService {
   /// and a candidate without a clock never reaches here from the orchestrator.
   ///
   /// A value the diver set by hand stays unless its field is in
-  /// [replaceHandSet] (issue #4909).
+  /// [replaceHandSet] (issue #4909), and so does a start [startSetByHand]
+  /// names, whose mark is stored from here on (issue #5523).
   Future<void> _updateDiveRow({
     required Dive diveRow,
     required Map<String, dynamic> diveData,
     required DateTime now,
     required Iterable<HandSetChange> replaceHandSet,
+    required bool startSetByHand,
   }) async {
     final diveId = diveRow.id;
+    final marked = startSetByHand ? _withStartMark(diveRow) : diveRow;
     final guarded = keepHandSetFields(
       await _diveRowCompanion(diveId: diveId, diveData: diveData, now: now),
-      diveRow,
+      marked,
       replace: replaceHandSet,
     );
+    // A replaced field already wrote the marks left; otherwise the start's
+    // mark is new and nothing else would write it.
+    final companion =
+        identical(marked, diveRow) || guarded.companion.handSetFields.present
+        ? guarded.companion
+        : guarded.companion.copyWith(
+            handSetFields: Value(marked.handSetFields),
+          );
     await (db.update(
       db.dives,
-    )..where((t) => t.id.equals(diveId))).write(guarded.companion);
+    )..where((t) => t.id.equals(diveId))).write(companion);
     await _syncRepository.markRecordPending(
       entityType: 'dives',
       recordId: diveId,
@@ -370,15 +387,18 @@ class DiveReimportService {
   ///
   /// Reads as [applyReimport] writes: the dive's values are written only
   /// for a dive with a primary source or none at all, its cylinders' only
-  /// for a dive this source owns whole.
+  /// for a dive this source owns whole. [startSetByHand] as for
+  /// [applyReimport].
   Future<List<HandSetReviewChange>> previewHandSetChanges({
     required String diveId,
     required Map<String, dynamic> diveData,
+    bool startSetByHand = false,
   }) async {
-    final diveRow = await (db.select(
+    final storedRow = await (db.select(
       db.dives,
     )..where((t) => t.id.equals(diveId))).getSingleOrNull();
-    if (diveRow == null) return const [];
+    if (storedRow == null) return const [];
+    final diveRow = startSetByHand ? _withStartMark(storedRow) : storedRow;
     final sourceRows = await (db.select(
       db.diveDataSources,
     )..where((t) => t.diveId.equals(diveId))).get();
@@ -396,6 +416,18 @@ class DiveReimportService {
       if (_ownsEverything(sourceRows))
         ...await _previewCylinderChanges(diveId: diveId, diveData: diveData),
     ];
+  }
+
+  /// [row] with its start marked as set by hand, or [row] itself when it
+  /// already is.
+  static Dive _withStartMark(Dive row) {
+    final keys = HandSetMarks.decode(row.handSetFields);
+    if (keys.contains(HandSetField.entryTime.name)) return row;
+    return row.copyWith(
+      handSetFields: Value(
+        HandSetMarks.encode({...keys, HandSetField.entryTime.name}),
+      ),
+    );
   }
 
   /// The cylinder values the diver set by hand that [_carryOverTanks] would
