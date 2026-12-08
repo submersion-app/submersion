@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/theme/status_colors.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
+import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_marker_editor.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Whether [state] plans an overhead dive the editor shows markers for.
+bool overheadEditing(DivePlanState state) =>
+    (state.overhead?.enabled ?? false) &&
+    state.mission == null &&
+    state.mode == PlanMode.oc;
+
+/// The junction names used up to and including [segmentId], in order, for
+/// "back to" and for joining a junction already passed. [except] leaves out
+/// the marker being edited.
+List<String> knownJunctionLabels(
+  DivePlanState state,
+  String segmentId, {
+  String? except,
+}) {
+  final overhead = state.overhead;
+  if (overhead == null) return const [];
+  final labels = <String>[];
+  for (final segment in state.segments) {
+    for (final m in overhead.markers) {
+      if (m.afterSegmentId != segment.id || m.id == except) continue;
+      if (m.kind == RouteMarkerKind.junction && !labels.contains(m.label)) {
+        labels.add(m.label);
+      }
+    }
+    if (segment.id == segmentId) break;
+  }
+  return labels;
+}
+
+/// Adds a marker after [segmentId] through the marker editor.
+Future<void> addOverheadMarker(
+  BuildContext context,
+  WidgetRef ref,
+  String segmentId,
+) async {
+  final state = ref.read(divePlanNotifierProvider);
+  final known = knownJunctionLabels(state, segmentId);
+  final edit = await showOverheadMarkerEditor(
+    context,
+    marker: RouteMarker(
+      id: const Uuid().v4(),
+      afterSegmentId: segmentId,
+      kind: RouteMarkerKind.junction,
+      label: '',
+    ),
+    knownLabels: known,
+    units: OverheadUnits(ref.read(unitFormatterProvider)),
+    isNew: true,
+  );
+  if (edit is MarkerSaved) {
+    ref
+        .read(divePlanNotifierProvider.notifier)
+        .editOverhead((o) => o.copyWith(markers: [...o.markers, edit.marker]));
+  }
+}
+
+/// The markers after one of the diver's segments, as chips under it: "at
+/// T1" or "back to T1". A marker the route cannot use is flagged.
+class OverheadMarkerChips extends ConsumerWidget {
+  const OverheadMarkerChips({super.key, required this.segmentId});
+
+  final String segmentId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(divePlanNotifierProvider);
+    if (!overheadEditing(state)) return const SizedBox.shrink();
+    final markers = [
+      for (final m in state.overhead!.markers)
+        if (m.afterSegmentId == segmentId) m,
+    ];
+    if (markers.isEmpty) return const SizedBox.shrink();
+    final ignored = {
+      for (final m
+          in ref.watch(planOutcomeProvider).overhead?.route.ignoredMarkers ??
+              const <RouteMarker>[])
+        m.id,
+    };
+    final l10n = context.l10n;
+    final alert = StatusColors.of(context).alert;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.s48,
+        0,
+        Spacing.s8,
+        Spacing.s4,
+      ),
+      child: Wrap(
+        spacing: Spacing.s8,
+        runSpacing: Spacing.s4,
+        children: [
+          for (final m in markers)
+            Tooltip(
+              message: ignored.contains(m.id)
+                  ? l10n.plannerOverhead_marker_ignored
+                  : '',
+              child: ActionChip(
+                key: ValueKey('overheadMarker-${m.id}'),
+                avatar: Icon(
+                  ignored.contains(m.id)
+                      ? Icons.error_outline
+                      : m.kind == RouteMarkerKind.junction
+                      ? Icons.call_split
+                      : Icons.u_turn_left,
+                  size: Spacing.s16,
+                  color: ignored.contains(m.id) ? alert.accent : null,
+                ),
+                label: Text(
+                  m.kind == RouteMarkerKind.junction
+                      ? l10n.plannerOverhead_marker_junctionChip(m.label)
+                      : l10n.plannerOverhead_marker_turnBackChip(m.label),
+                ),
+                onPressed: () => _edit(context, ref, m),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _edit(
+    BuildContext context,
+    WidgetRef ref,
+    RouteMarker marker,
+  ) async {
+    final state = ref.read(divePlanNotifierProvider);
+    final edit = await showOverheadMarkerEditor(
+      context,
+      marker: marker,
+      knownLabels: knownJunctionLabels(state, segmentId, except: marker.id),
+      units: OverheadUnits(ref.read(unitFormatterProvider)),
+      isNew: false,
+    );
+    if (edit == null) return;
+    ref
+        .read(divePlanNotifierProvider.notifier)
+        .editOverhead(
+          (o) => o.copyWith(
+            markers: [
+              for (final m in o.markers)
+                if (m.id != marker.id)
+                  m
+                else if (edit is MarkerSaved)
+                  edit.marker,
+            ],
+          ),
+        );
+  }
+}

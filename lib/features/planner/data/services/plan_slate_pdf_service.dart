@@ -5,6 +5,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_fonts.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
@@ -62,6 +63,9 @@ class PlanSlateLabels {
   /// deepest of them only reaching [deepestMod] (#3961).
   final String Function(String depth, String deepestMod) noEligibleBailoutGas;
 
+  /// The overhead section's strings (issue #5534); null leaves it out.
+  final PlanSlateOverheadLabels? overhead;
+
   const PlanSlateLabels({
     required this.runtimeTable,
     required this.gasPlan,
@@ -85,6 +89,7 @@ class PlanSlateLabels {
     required this.minutes,
     required this.maxPrefix,
     required this.noEligibleBailoutGas,
+    this.overhead,
   });
 }
 
@@ -229,6 +234,12 @@ class PlanSlatePdfService {
           pw.SizedBox(height: 10),
           _sectionTitle(labels.gasPlan),
           _gasTable(plan, outcome, units, labels),
+          if (outcome.overhead case final overhead?)
+            if (labels.overhead case final overheadLabels?) ...[
+              pw.SizedBox(height: 10),
+              _sectionTitle(overheadLabels.team),
+              ...planSlateOverheadSection(overhead, units, overheadLabels),
+            ],
           if (bailout != null) ...[
             pw.SizedBox(height: 10),
             _sectionTitle(labels.bailout),

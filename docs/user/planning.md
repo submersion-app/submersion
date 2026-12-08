@@ -146,6 +146,40 @@ the logbook and the dive tables count it, so it is at least the descent plus a
 minute at depth. **Plan as DPV mission** instead builds
 the profile from a scooter route.
 
+### Cave and overhead dives
+
+On open circuit, **Plan as overhead dive** plans a cave or overhead dive with
+the team's turn rule. The segments you enter are the way in; the planner adds
+the exit back to the entrance, then the ascent and its stops as for any plan.
+It is not offered on a rebreather or together with a DPV mission.
+
+The **Overhead** section holds the rest:
+
+- **Team**: you, with your back gas, and any buddies you add, each with an RMV
+  at work, a back-gas size (doubles and sidemount: the total of both
+  cylinders), a start pressure and a reserve. Without buddies the dive is
+  planned solo.
+- **Passage from the entrance** and **Team pace**: a heading and a current for
+  the first passage, and the slowest diver's swim speed, which only counts
+  where a passage has a current.
+- **Junctions**: the pin button on a segment adds a marker after it. A new
+  name marks a junction; a name already used means you are back at that
+  junction by another passage (a loop). **Back to** swims the passages since
+  that junction back the same way, to plan a side passage. The exit is the
+  shortest way by time through the passages dived on this dive.
+
+The result shows when the team turns, each diver's pressure at the start, the
+turn and the worst case: the gas above the reserve against the gas needed to
+get yourself and a partner out under stress, from every point up to the turn.
+The turn rule comes from **Contingencies**; the stress factor (stressed RMV
+over RMV at work) and the problem-solving time from **Gas options**. Back gas
+in an overhead has no minimum gas, since there is no direct ascent; its turn
+pressure is the team's. A current that is as fast as the team pace, a plan
+that goes past the turn point, or a worst case that falls short is flagged in
+red. **Assumptions & formulas** shows every input and formula used. A route
+sketch draws the passages, to scale when every passage has a heading, and the
+slate PDF carries the team table, the sketch and the assumptions.
+
 ### Plan settings
 
 **Plan Settings** (the **Setup** tab on a phone) holds the settings for the whole

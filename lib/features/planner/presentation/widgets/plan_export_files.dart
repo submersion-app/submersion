@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/data/services/plan_file_names.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
 import 'package:submersion/features/planner/data/services/plan_slate_pdf_service.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
@@ -60,6 +61,24 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   minutes: l10n.pdf_minutes,
   maxPrefix: l10n.pdf_slateMax,
   noEligibleBailoutGas: l10n.plannerCanvas_issue_noEligibleBailoutGas,
+  overhead: PlanSlateOverheadLabels(
+    team: l10n.plannerOverhead_team_title,
+    diver: l10n.plannerOverhead_col_diver,
+    start: l10n.plannerOverhead_col_start,
+    turn: l10n.plannerOverhead_col_turn,
+    atTurn: l10n.plannerOverhead_col_atTurn,
+    worstCase: l10n.plannerOverhead_col_worstCase,
+    you: l10n.plannerOverhead_team_you,
+    defaultName: l10n.plannerOverhead_team_defaultName,
+    sketch: l10n.plannerOverhead_sketch_title,
+    entrance: l10n.plannerOverhead_sketch_entrance,
+    turnMark: l10n.plannerOverhead_sketch_turn,
+    assumptions: l10n.plannerOverhead_slate_assumptions,
+    noRule: l10n.plannerOverhead_slate_noRule,
+    turnAt: l10n.plannerOverhead_result_turnAt,
+    adjusted: l10n.plannerOverhead_result_adjusted,
+    disclaimer: l10n.plannerOverhead_slate_disclaimer,
+  ),
 );
 
 /// The open plan's slate PDF, rendered from the plan as it is now. Null when

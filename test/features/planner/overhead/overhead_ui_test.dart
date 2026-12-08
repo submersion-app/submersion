@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
+import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../helpers/test_app.dart';
+
+class _TestSettingsNotifier extends StateNotifier<AppSettings>
+    implements SettingsNotifier {
+  _TestSettingsNotifier() : super(const AppSettings());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Future<ProviderContainer> _open(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(400, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    testApp(
+      overrides: [
+        settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+      ],
+      child: const PlanEditorPane(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(PlanEditorPane)));
+}
+
+/// A way in: a descent to 20 m and 20 minutes along the passage.
+void _addWayIn(ProviderContainer container) {
+  final notifier = container.read(divePlanNotifierProvider.notifier);
+  final tank = container.read(divePlanNotifierProvider).tanks.first;
+  notifier.addSegment(
+    PlanSegment.travel(
+      id: 'descent',
+      fromDepth: 0,
+      targetDepth: 20,
+      ratePerMinute: 18,
+      tankId: tank.id,
+      gasMix: tank.gasMix,
+    ),
+  );
+  notifier.addSegment(
+    PlanSegment.hold(
+      id: 'passage',
+      depth: 20,
+      durationMinutes: 20,
+      tankId: tank.id,
+      gasMix: tank.gasMix,
+      order: 1,
+    ),
+  );
+}
+
+Future<void> _turnOn(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(const Key('overheadToggle')),
+      matching: find.byType(Switch),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Finder _keyStartsWith(String prefix) => find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey<String> &&
+      (w.key! as ValueKey<String>).value.startsWith(prefix),
+);
+
+void main() {
+  testWidgets('the overhead toggle opens the section and hides the mission', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    expect(find.byKey(const Key('overheadToggle')), findsOneWidget);
+    expect(find.byKey(const Key('overheadSection')), findsNothing);
+
+    await _turnOn(tester);
+
+    expect(container.read(divePlanNotifierProvider).overhead?.enabled, isTrue);
+    expect(find.byKey(const Key('overheadSection')), findsOneWidget);
+    expect(find.byType(MissionToggleRow), findsNothing);
+
+    await _turnOn(tester);
+
+    expect(container.read(divePlanNotifierProvider).overhead?.enabled, isFalse);
+    expect(find.byKey(const Key('overheadSection')), findsNothing);
+    expect(find.byType(MissionToggleRow), findsOneWidget);
+  });
+
+  testWidgets('turning the mission on hides the overhead toggle', (
+    tester,
+  ) async {
+    await _open(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MissionToggleRow),
+        matching: find.byType(SwitchListTile),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('overheadToggle')), findsNothing);
+  });
+
+  testWidgets('a buddy added through the editor joins the team', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    await _turnOn(tester);
+
+    await tester.ensureVisible(find.byKey(const Key('overheadAddBuddy')));
+    await tester.tap(find.byKey(const Key('overheadAddBuddy')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('overheadBuddyName')), 'Kim');
+    await tester.tap(find.byKey(const Key('overheadBuddySave')));
+    await tester.pumpAndSettle();
+
+    final team = container.read(divePlanNotifierProvider).overhead!.team;
+    expect(team.map((b) => b.name), ['Kim']);
+    expect(_keyStartsWith('overheadBuddy-'), findsOneWidget);
+  });
+
+  testWidgets('a segment marker names a junction and shows as a chip', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    await _turnOn(tester);
+    final segments = container.read(divePlanNotifierProvider).segments;
+    expect(segments, hasLength(2));
+
+    final add = find.byKey(Key('overheadAddMarker-${segments.first.id}'));
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('overheadMarkerLabel')), 'T1');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('overheadMarkerSave')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+
+    final markers = container.read(divePlanNotifierProvider).overhead!.markers;
+    expect(markers, hasLength(1));
+    expect(markers.single.label, 'T1');
+    expect(markers.single.afterSegmentId, segments.first.id);
+    expect(_keyStartsWith('overheadMarker-'), findsOneWidget);
+    // One marker per segment: the add action is gone for that segment.
+    expect(add, findsNothing);
+  });
+
+  testWidgets('the result card and the sketch show for a planned way in', (
+    tester,
+  ) async {
+    _addWayIn(await _open(tester));
+    await _turnOn(tester);
+    expect(find.byKey(const Key('overheadResult')), findsOneWidget);
+    expect(find.byKey(const Key('overheadRouteSketch')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('overheadAssumptions')));
+    await tester.tap(find.byKey(const Key('overheadAssumptions')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('overheadAssumptionsSheet')), findsOneWidget);
+  });
+}

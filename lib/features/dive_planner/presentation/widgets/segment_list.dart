@@ -18,6 +18,7 @@ import 'package:submersion/features/planner/domain/services/schedule_lines.dart'
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_marker_chips.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
     show planEngineConfigProvider, resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -180,8 +181,15 @@ class SegmentList extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final leg = legs[index];
                   final segment = leg.segment;
-                  return _SegmentTile(
-                    key: ValueKey(segment.id),
+                  // Overhead plans carry route markers between segments
+                  // (issue #5534): at most one after each.
+                  final overhead = overheadEditing(planState);
+                  final canAddMarker =
+                      overhead &&
+                      !planState.overhead!.markers.any(
+                        (m) => m.afterSegmentId == segment.id,
+                      );
+                  final tile = _SegmentTile(
                     leg: leg,
                     runtimeMinutes: runtimeMinutesFor(segment.id),
                     flownSeconds: flownSecondsFor(segment),
@@ -201,6 +209,18 @@ class SegmentList extends ConsumerWidget {
                     onDelete: () => ref
                         .read(divePlanNotifierProvider.notifier)
                         .removeSegment(segment.id),
+                    onAddMarker: canAddMarker
+                        ? () => addOverheadMarker(context, ref, segment.id)
+                        : null,
+                  );
+                  return Column(
+                    key: ValueKey(segment.id),
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      tile,
+                      if (overhead) OverheadMarkerChips(segmentId: segment.id),
+                    ],
                   );
                 },
               ),
@@ -328,6 +348,10 @@ class _SegmentTile extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
+  /// Adds a route marker after this segment on an overhead plan; null hides
+  /// the action.
+  final VoidCallback? onAddMarker;
+
   const _SegmentTile({
     super.key,
     required this.leg,
@@ -341,6 +365,7 @@ class _SegmentTile extends StatelessWidget {
     this.onSelect,
     this.onEdit,
     this.onDelete,
+    this.onAddMarker,
   });
 
   bool get _readOnly => onEdit == null;
@@ -362,6 +387,16 @@ class _SegmentTile extends StatelessWidget {
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (onAddMarker != null)
+          IconButton(
+            key: Key('overheadAddMarker-${segment.id}'),
+            icon: const Icon(Icons.add_location_alt_outlined, size: 16),
+            padding: EdgeInsets.zero,
+            constraints: compactButton,
+            visualDensity: VisualDensity.compact,
+            tooltip: context.l10n.plannerOverhead_marker_add,
+            onPressed: onAddMarker,
+          ),
         IconButton(
           icon: const Icon(Icons.edit, size: 16),
           padding: EdgeInsets.zero,
@@ -401,7 +436,9 @@ class _SegmentTile extends StatelessWidget {
                   child: const Icon(Icons.drag_handle, size: 18),
                 ),
           title: Padding(
-            padding: EdgeInsets.only(right: _readOnly ? 0 : 64),
+            padding: EdgeInsets.only(
+              right: _readOnly ? 0 : (onAddMarker != null ? 92 : 64),
+            ),
             child: Text(
               _formatDescription(context.l10n),
               maxLines: 3,
