@@ -29,6 +29,7 @@ import 'package:submersion/features/dive_log/domain/services/source_ownership.da
 import 'package:submersion/features/dive_log/data/repositories/stored_tank_serial_fill.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
+import 'package:submersion/features/universal_import/data/services/surfacing_pressure_normalizer.dart';
 import 'package:submersion/features/universal_import/data/services/tank_pressure_glitch_normalizer.dart';
 import 'package:submersion/features/dive_import/data/services/resync_tank_identity.dart';
 
@@ -90,6 +91,7 @@ class DiveReimportService {
 
   DiveReimportService({
     required this.db,
+    this.trimTankPressureAtSurfacing = true,
     SyncRepository? syncRepository,
     ProfileSeriesRepository? profileSeries,
     TankPressureRepository? tankPressureRepository,
@@ -99,6 +101,12 @@ class DiveReimportService {
        _tankPressureRepository =
            tankPressureRepository ?? TankPressureRepository(database: db),
        _missingComputers = missingComputers ?? MissingComputerAttacher(db: db);
+
+  /// The diver's preference for reading cylinder end pressure at the moment
+  /// of surfacing rather than at the end of the recording (issue #1092). The
+  /// import applies it, so a resync applies it too (issue #5519), as a
+  /// dive-computer re-parse does.
+  final bool trimTankPressureAtSurfacing;
 
   final SyncRepository _syncRepository;
   final ProfileSeriesRepository _profileSeries;
@@ -120,10 +128,7 @@ class DiveReimportService {
     if (diveRow == null) {
       return const DiveReimportResult.skipped(DiveResyncFailure.diveMissing);
     }
-    // The file's cylinder pressures as an import writes them, with each
-    // signal dropout or lead-in reading the import replaced (issue #2441)
-    // replaced again, so a resync never puts one back (issue #4665).
-    final fileData = deglitchDiveTankPressures(diveData);
+    final fileData = _withImportPressureCleanUp(diveData);
 
     var profilePreserved = false;
     DiveDataSourcesData? primarySource;
@@ -398,6 +403,21 @@ class DiveReimportService {
     ];
   }
 
+  /// [diveData] with its cylinder pressures as an import writes them: each
+  /// signal dropout or lead-in reading the import replaced (issue #2441)
+  /// replaced again, so a resync never puts one back (issue #4665), and, with
+  /// [trimTankPressureAtSurfacing] on, each end pressure read at surfacing
+  /// rather than from the post-surfacing tail (issue #5519). Same order as
+  /// the import: the surfacing rule sees the deglitched values.
+  Map<String, dynamic> _withImportPressureCleanUp(
+    Map<String, dynamic> diveData,
+  ) {
+    final deglitched = deglitchDiveTankPressures(diveData);
+    return trimTankPressureAtSurfacing
+        ? trimDiveTankPressuresAtSurfacing(deglitched)
+        : deglitched;
+  }
+
   /// The cylinder values the diver set by hand that [_carryOverTanks] would
   /// replace with [diveData]'s, pairing the cylinders as it does.
   Future<List<CylinderHandSetChange>> _previewCylinderChanges({
@@ -405,7 +425,7 @@ class DiveReimportService {
     required Map<String, dynamic> diveData,
   }) async {
     if (!await hasCylinderHandSetMarks(db, diveId)) return const [];
-    final fileData = deglitchDiveTankPressures(diveData);
+    final fileData = _withImportPressureCleanUp(diveData);
     final tanksData = _tanksDataOf(fileData);
     final pairing = await pairResyncTanks(
       db,
