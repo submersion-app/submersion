@@ -15,11 +15,12 @@ void main() {
   setUp(() async => db = await setUpTestDatabase());
   tearDown(tearDownTestDatabase);
 
-  Future<void> dive(String id) => db
+  Future<void> dive(String id, {String mode = 'oc'}) => db
       .into(db.dives)
       .insert(
         DivesCompanion(
           id: Value(id),
+          diveMode: Value(mode),
           diveDateTime: Value(now),
           createdAt: Value(now),
           updatedAt: Value(now),
@@ -51,6 +52,28 @@ void main() {
     await dive('air');
     await tank('air-suit', 'air', 'suitInflation', 40);
     await tank('air-back', 'air', 'backGas', 21);
+
+    final entries = await DiveRepository().getDiveScrubberIndex();
+
+    expect(entries.single.gas, DiveScrubberGas.air);
+  });
+
+  // The scrubber names a dive by its bottom gas, as Insights and the `gas`
+  // query field do (issue #5510).
+  test('an EAN50 deco bottle does not make an air dive nitrox', () async {
+    await dive('deco');
+    await tank('deco-back', 'deco', 'backGas', 21);
+    await tank('deco-50', 'deco', 'deco', 50);
+
+    final entries = await DiveRepository().getDiveScrubberIndex();
+
+    expect(entries.single.gas, DiveScrubberGas.air);
+  });
+
+  test('an air-diluent CCR dive with its oxygen is air', () async {
+    await dive('ccr', mode: 'ccr');
+    await tank('ccr-dil', 'ccr', 'backGas', 21);
+    await tank('ccr-o2', 'ccr', 'backGas', 100);
 
     final entries = await DiveRepository().getDiveScrubberIndex();
 

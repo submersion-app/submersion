@@ -7,7 +7,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
-import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/core/constants/dive_search.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
@@ -135,6 +135,7 @@ import 'package:submersion/features/equipment/data/repositories/equipment_visibi
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 part 'dive_repository_gear_preview.dart';
 part 'dive_repository_conditions.dart';
@@ -3893,14 +3894,10 @@ class DiveRepository {
             'd.bottom_time, d.rating, d.is_favorite, '
             'COALESCE(d.entry_time, d.dive_date_time) AS sort_timestamp, '
             's.name AS site_name, '
-            // Correlated on d.id so SQLite reads only the kept dives' tanks
-            // through idx_dive_tanks_dive_id, rather than grouping the whole
-            // table for every diver.
-            // A suit inflation bottle is not the dive's gas (issue #4243).
-            '(SELECT MAX(dt.o2_percent) FROM dive_tanks dt '
-            'WHERE dt.dive_id = d.id AND ${breathingTankSql('dt')}) AS max_o2, '
-            '(SELECT MAX(dt.he_percent) FROM dive_tanks dt '
-            'WHERE dt.dive_id = d.id AND ${breathingTankSql('dt')}) AS max_he '
+            // The dive's gas class from its bottom gas (issue #5510),
+            // correlated on d.id so SQLite reads only the kept dives' tanks
+            // through idx_dive_tanks_dive_id.
+            '${diveGasClassSql('d')} AS gas_class '
             'FROM dives d '
             'LEFT JOIN dive_sites s ON d.site_id = s.id '
             'LEFT JOIN trips t ON d.trip_id = t.id '
@@ -3937,10 +3934,12 @@ class DiveRepository {
               },
               rating: row.readNullable<int>('rating'),
               isFavorite: row.read<int>('is_favorite') == 1,
-              gas: DiveScrubberGas.of(
-                maxO2: row.readNullable<double>('max_o2'),
-                maxHe: row.readNullable<double>('max_he'),
-              ),
+              gas: DiveScrubberGas.ofClass(switch (row.readNullable<String>(
+                'gas_class',
+              )) {
+                final name? => DiveGasClass.values.asNameMap()[name],
+                null => null,
+              }),
             ),
         ];
       });
