@@ -12800,6 +12800,10 @@
     }
   },
   "marineLife_speciesPage_headerGrowth": "Life list growth",
+  "marineLife_speciesPage_lifeListTitle": "Life list",
+  "@marineLife_speciesPage_lifeListTitle": {"description": "Title of the life list summary beside the species list on a wide window, and the row that returns to it"},
+  "marineLife_speciesPage_newestAdditions": "Newest additions",
+  "@marineLife_speciesPage_newestAdditions": {"description": "Heading over the most recently first-seen species in the life list summary"},
   "marineLife_speciesPage_withoutPhoto": "{count, plural, one{{count} without a photo} other{{count} without a photo}}",
   "@marineLife_speciesPage_withoutPhoto": {
     "description": "Chip filtering to seen species that have no picture",

@@ -486,7 +486,16 @@ class _SpeciesRow extends ConsumerWidget {
         .watch(globalSearchSeenSpeciesProvider(idsKey))
         .value?[species.id];
     if (seen == null) {
-      return SpeciesCatalogTile(species: species, onTap: onTap);
+      // As wide as a logged species' thumbnail, so the names of both kinds
+      // of row start at the same place.
+      return SpeciesCatalogTile(
+        species: species,
+        onTap: onTap,
+        leading: SizedBox.square(
+          dimension: kSeenSpeciesThumbSize,
+          child: Center(child: SpeciesCatalogIcon(species.category)),
+        ),
+      );
     }
     return SeenSpeciesTile(
       entry: seen,

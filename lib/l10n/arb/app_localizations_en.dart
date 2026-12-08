@@ -20787,6 +20787,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'Life list growth';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'Life list';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'Newest additions';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

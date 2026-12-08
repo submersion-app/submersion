@@ -56,4 +56,41 @@ void main() {
     );
     expect(find.byKey(const ValueKey('species_find_photos')), findsNothing);
   });
+
+  testWidgets('one column in a 500 point pane on a 1400 point window', (
+    tester,
+  ) async {
+    await pumpSpeciesPage(
+      tester,
+      embedded: true,
+      size: const Size(1400, 900),
+      paneWidth: 500,
+    );
+    final hero = tester.getRect(find.byType(SpeciesHero));
+    final where = tester.getRect(find.byType(SpeciesWhereSeenSection));
+    expect(where.top, greaterThan(hero.bottom));
+  });
+
+  testWidgets('two columns in a 900 point pane', (tester) async {
+    await pumpSpeciesPage(
+      tester,
+      embedded: true,
+      size: const Size(1400, 900),
+      paneWidth: 900,
+    );
+    final hero = tester.getRect(find.byType(SpeciesHero));
+    final where = tester.getRect(find.byType(SpeciesWhereSeenSection));
+    expect(where.left, greaterThan(hero.right));
+  });
+
+  testWidgets('the full page keeps one column below the split width', (
+    tester,
+  ) async {
+    // A phone in landscape or an iPad in portrait: the page lays out as it
+    // did before the pane existed.
+    await pumpSpeciesPage(tester, size: const Size(900, 1200));
+    final hero = tester.getRect(find.byType(SpeciesHero));
+    final where = tester.getRect(find.byType(SpeciesWhereSeenSection));
+    expect(where.top, greaterThan(hero.bottom));
+  });
 }

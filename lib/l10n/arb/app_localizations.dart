@@ -33200,6 +33200,18 @@ abstract class AppLocalizations {
   /// **'Life list growth'**
   String get marineLife_speciesPage_headerGrowth;
 
+  /// Title of the life list summary beside the species list on a wide window, and the row that returns to it
+  ///
+  /// In en, this message translates to:
+  /// **'Life list'**
+  String get marineLife_speciesPage_lifeListTitle;
+
+  /// Heading over the most recently first-seen species in the life list summary
+  ///
+  /// In en, this message translates to:
+  /// **'Newest additions'**
+  String get marineLife_speciesPage_newestAdditions;
+
   /// Chip filtering to seen species that have no picture
   ///
   /// In en, this message translates to:

@@ -20313,6 +20313,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => '種リストの推移';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => '種リスト';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => '最近追加された種';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

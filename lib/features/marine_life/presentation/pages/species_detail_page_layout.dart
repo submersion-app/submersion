@@ -23,6 +23,12 @@ mixin _SpeciesDetailPageLayout
   /// The tallest the hero grows, however wide its column.
   static const _heroMaxHeight = 420.0;
 
+  /// The narrowest details pane that takes two columns. A pane beside the
+  /// list (issue #5531) measures the space it is given, so it gets one
+  /// column where the window alone would have given two; the full page keeps
+  /// its rule, two columns from the master-detail width.
+  static const _paneTwoColumnWidth = 720.0;
+
   Widget _layout(Species species) {
     final l10n = context.l10n;
     final description = species.localizedDescription(l10n);
@@ -82,33 +88,42 @@ mixin _SpeciesDetailPageLayout
       _calculated(SpeciesSightingsSection(speciesId: speciesId)),
       _photosInSitting(),
     ];
-    final wide =
+    final windowWide =
         MediaQuery.sizeOf(context).width >= ResponsiveBreakpoints.masterDetail;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: wide
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: left,
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child:
+            (widget.embedded
+                ? constraints.maxWidth >= _paneTwoColumnWidth
+                : windowWide)
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: left,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 24),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: right,
+                  const SizedBox(width: Spacing.s24),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: right,
+                    ),
                   ),
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [...left, const SizedBox(height: 12), ...right],
-            ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ...left,
+                  const SizedBox(height: Spacing.s12),
+                  ...right,
+                ],
+              ),
+      ),
     );
   }
 

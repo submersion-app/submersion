@@ -21137,6 +21137,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'Évolution de la liste';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'Liste d\'espèces';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'Derniers ajouts';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

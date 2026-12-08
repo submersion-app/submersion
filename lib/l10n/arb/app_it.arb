@@ -5986,6 +5986,8 @@
   "marineLife_speciesPage_headerSpecies": "Specie",
   "marineLife_speciesPage_headerNewIn": "Nuove nel {year}",
   "marineLife_speciesPage_headerGrowth": "Crescita dell'elenco",
+  "marineLife_speciesPage_lifeListTitle": "Elenco delle specie",
+  "marineLife_speciesPage_newestAdditions": "Ultime aggiunte",
   "marineLife_speciesPage_withoutPhoto": "{count, plural, =1{1 senza foto} other{{count} senza foto}}",
   "marineLife_speciesPage_groupByTooltip": "Raggruppa per",
   "marineLife_speciesPage_groupBy_none": "Nessun raggruppamento",

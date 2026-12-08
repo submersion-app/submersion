@@ -16,6 +16,9 @@ import 'package:submersion/features/marine_life/presentation/providers/species_b
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_header.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
+import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_category_chips.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -97,6 +100,7 @@ Future<void> _pumpPage(
   VoidCallback? onBestCrops,
   bool settle = true,
   SpeciesGroupBy groupBy = SpeciesGroupBy.none,
+  Override? seen,
 }) async {
   final overrides = await getBaseOverrides();
   // Most tests read one grid in sort order; the default groups by category.
@@ -109,7 +113,7 @@ Future<void> _pumpPage(
       overrides: [
         ...overrides,
         mediaResolverOverride(),
-        seenSpeciesProvider.overrideWith((ref) async => entries),
+        seen ?? seenSpeciesProvider.overrideWith((ref) async => entries),
         speciesCoverMediaProvider.overrideWith((ref) async => covers),
         speciesBestCropsProvider.overrideWith((ref) async {
           onBestCrops?.call();
@@ -142,9 +146,17 @@ Future<void> _pumpPage(
   }
 }
 
-/// Where [text] reads in the grid: by row, then left to right.
+/// Where [text] reads in the grid: by row, then left to right. Measured
+/// from its plate: a plate's text sits at its foot, so a two-line name
+/// starts higher than a one-line name in the same row.
 double _top(WidgetTester tester, String text) {
-  final at = tester.getTopLeft(find.text(text));
+  final plate = find.ancestor(
+    of: find.text(text),
+    matching: find.byType(SpeciesCard),
+  );
+  final at = tester.getTopLeft(
+    plate.evaluate().isEmpty ? find.text(text) : plate,
+  );
   return at.dy * 10000 + at.dx;
 }
 
@@ -255,12 +267,77 @@ void main() {
     expect(find.byType(QueryNoMatchState), findsOneWidget);
   });
 
+  void phoneWidth(WidgetTester tester) {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
   testWidgets('tapping a species opens its detail page', (tester) async {
+    phoneWidth(tester);
     await _pumpPage(tester, [_whaleShark]);
 
     await tester.tap(find.text('Whale Shark'));
     await tester.pumpAndSettle();
     expect(find.text('DETAIL sp_whale_shark'), findsOneWidget);
+  });
+
+  testWidgets('2,000 species build lazily on a phone', (tester) async {
+    phoneWidth(tester);
+    final many = [
+      for (var i = 0; i < 2000; i++)
+        _whaleShark.copyWith(
+          species: Species(
+            id: 's$i',
+            commonName: 'Species $i',
+            category: SpeciesCategory.fish,
+          ),
+        ),
+    ];
+    await _pumpPage(tester, many);
+
+    expect(tester.takeException(), isNull);
+    expect(tester.widgetList(find.byType(SpeciesCard)).length, lessThan(100));
+  });
+
+  testWidgets('a diver switch shows the spinner, not the last diver\'s list', (
+    tester,
+  ) async {
+    // The life list follows the diver, as the real one does through
+    // currentDiverIdProvider; the second diver's list never arrives here.
+    final diver = StateProvider<int>((ref) => 1);
+    final pending = Completer<List<SeenSpecies>>();
+    await _pumpPage(
+      tester,
+      const [],
+      seen: seenSpeciesProvider.overrideWith(
+        (ref) => ref.watch(diver) == 1
+            ? Future.value([_whaleShark])
+            : pending.future,
+      ),
+    );
+    expect(find.text('Whale Shark'), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesPage)),
+    ).read(diver.notifier).state = 2;
+    await tester.pump();
+
+    expect(find.text('Whale Shark'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('a phone keeps the totals header above the grid', (tester) async {
+    phoneWidth(tester);
+    await _pumpPage(tester, [_whaleShark, _turtle]);
+
+    expect(find.byType(LifeListHeader), findsOneWidget);
+    expect(find.byType(MasterDetailScaffold), findsNothing);
+    expect(find.byType(LifeListSummaryPane), findsNothing);
+    expect(
+      tester.getTopLeft(find.byType(LifeListHeader)).dy,
+      lessThan(tester.getTopLeft(find.byType(SpeciesCard).first).dy),
+    );
   });
 
   testWidgets('the map action opens the species map', (tester) async {
