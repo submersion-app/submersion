@@ -778,7 +778,7 @@ void main() {
         customFieldKey: 'visMeters',
         customFieldValue: '1',
       ),
-      'combo: tag + O2': const DiveFilterState(
+      'combo: tag + gas class': const DiveFilterState(
         tagIds: ['dry'],
         gasClass: DiveGasClass.nitrox,
       ),
@@ -885,7 +885,7 @@ void main() {
     expect(await idsMatching(battery['customFieldKey + value substring']!), {
       'd6',
     }, reason: "only d6's visMeters value ('15') contains '1'");
-    expect(await idsMatching(battery['combo: tag + O2']!), {'d2', 'd5'});
+    expect(await idsMatching(battery['combo: tag + gas class']!), {'d2', 'd5'});
     expect(await idsMatching(battery['combo: center + rating']!), {'d1', 'd2'});
     expect(await idsMatching(battery['combo: equipment + favorites']!), {'d2'});
   });

@@ -4,7 +4,7 @@
 
 **Goal:** One definition of a dive's gas class (Air, Nitrox, Trimix), read from its bottom-gas cylinders, drives Insights, the query language, the Refine chips and the Excel export, and old chip-made saved searches are rewritten to it.
 
-**Architecture:** A Dart enum `DiveGasClass` with a pure classifier, and its SQL twin `diveGasClassSql`, pinned to each other by a parity test. Every consumer reads one of the two. Saved queries are rewritten by a data rung (v429), a change-log value repair, and an inbound sync row transform, all calling one pure tree rewrite.
+**Architecture:** A Dart enum `DiveGasClass` with a pure classifier, and its SQL twin `diveGasClassSql`, pinned to each other by a parity test. Every consumer reads one of the two. Saved queries are rewritten by a data rung (v429) calling one pure tree rewrite. (As built after the final review: the rung publishes each rewrite as an edit by clearing its `hlc` for `backfillMissingHlc`, and the change-log value repair and inbound sync row transform this plan describes in Task 6 were removed; see the spec's saved-search section.)
 
 **Tech Stack:** Flutter, Drift (SQLite), Riverpod, the entity query language in `lib/core/query/`.
 
@@ -156,6 +156,8 @@
 - [ ] **Step 5: Commit** `feat(insights): count each dive once, by its bottom gas`.
 
 ### Task 6: Rewrite saved searches made with the old chips
+
+> Superseded in part by the final review: no change-log value repair and no `withSavedQueryGasClass`; the rung clears `hlc` and moves `updated_at`, and `saved_queries` joins the HLC backfill targets.
 
 **Files:**
 - Create: `lib/core/database/saved_query_gas_class_repair.dart`
