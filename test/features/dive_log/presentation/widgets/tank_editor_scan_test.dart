@@ -385,6 +385,32 @@ void main() {
     expect(find.text(l10n.passport_foreign_noDetails), findsOneWidget);
   });
 
+  // A tag that carries a fill is more than its identity, even when a
+  // nitrox tank keeps its own mix (issue #5509).
+  testWidgets('a tag with only a fill on a nitrox tank does not say it has '
+      'no details', (tester) async {
+    DiveTank? changed;
+    final l10n = await pump(
+      tester,
+      scanned:
+          'https://submersion.app/c#f=1&p=$stranger'
+          '&fi=3f0c2b8e-6a1d-4c47-9e2a-5b7d8c9e0f11'
+          '&ft=2026-09-28T09%3A30%3A00Z&fo=21&fh=35',
+      onChanged: (t) => changed = t,
+      tank: const DiveTank(id: 'tank-1', gasMix: GasMix(o2: 32)),
+    );
+    await scan(tester);
+    expect(changed!.passportId, stranger);
+    expect((changed!.gasMix.o2, changed!.gasMix.he), (32.0, 0.0));
+    expect(find.text(l10n.passport_foreign_noDetails), findsNothing);
+    expect(
+      find.text(
+        l10n.passport_scan_filledFrom(l10n.passport_foreign_defaultName),
+      ),
+      findsOneWidget,
+    );
+  });
+
   group('earlier uses on a foreign scan (#2650)', () {
     Future<void> seedUse(String diveId) => DiveRepository().createDive(
       Dive(
