@@ -42,8 +42,11 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart'
     show kDefaultBatteryReserveFraction, kDefaultWalkSpeedMps;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/flown_segment_ends.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_exit_times.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/scr_flow_check.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
 
@@ -799,16 +802,24 @@ class PlanEngine {
   }) => breathingFor(plan, gas, depth, config: config, segment: segment);
 
   /// The deepest stop [outcome] makes after [plan]'s segments end, metres;
-  /// null when its ascent holds no stop.
+  /// null when its ascent holds no stop. The segments end as the engine
+  /// flies them, at [descentRate] and [ascentRate] with diluent switch
+  /// stops of [gasSwitchStopSeconds]: a stop the segments themselves hold
+  /// is no ascent stop.
   @visibleForTesting
   static double? firstAscentStopMeters(
     PlanOutcome outcome,
-    domain.DivePlan plan,
-  ) {
-    final segmentsEnd = plan.segments.fold<int>(
-      0,
-      (sum, s) => sum + s.durationSeconds,
-    );
+    domain.DivePlan plan, {
+    double descentRate = 18.0,
+    double ascentRate = 9.0,
+    int gasSwitchStopSeconds = 0,
+  }) {
+    final segmentsEnd = flownSegmentEnds(
+      plan,
+      descentRate: descentRate,
+      ascentRate: ascentRate,
+      gasSwitchStopSeconds: gasSwitchStopSeconds,
+    ).values.fold(0, math.max);
     double? deepest;
     for (final row in outcome.schedule) {
       if (row.kind != PlanScheduleRowKind.stop) continue;
@@ -828,35 +839,70 @@ class PlanEngine {
     // An overhead plan's exit follows its way in: a caller that changed the
     // segments (a contingency, a solver probe, an agent write) gets the exit
     // of the dive it computes, not the one cached in the plan (issue #5534).
-    var inputPlan = withOverheadSegments(plan);
-    if (overheadRouteFor(plan)?.endsWithClimb ?? false) {
+    // The route is flown at the rates the engine flies with.
+    final resolved = config.resolvedFor(plan);
+    final route = overheadRouteFor(
+      plan,
+      descentRate: resolved.descentRate,
+      ascentRate: resolved.ascentRate,
+    );
+    if (route == null) {
+      return _computeOverhead(withOverheadSegments(plan), startState);
+    }
+    var floor = 0.0;
+    if (route.endsWithClimb) {
       // D25: the exit follows its passage to the surface unless the dive
       // owes a stop. A first pass without the final climb finds the
       // deepest stop the ascent needs from its foot; the climb then ends
-      // there and the engine flies the rest.
-      final probePlan = withOverheadSegments(
-        plan,
-        climbFloorMeters: double.infinity,
+      // there and the engine flies the rest. The pass needs only the
+      // schedule, not the team check.
+      final probePlan = plan.copyWith(
+        segments: route.segmentsClimbingTo(double.infinity),
       );
-      final stop = firstAscentStopMeters(
-        _computeOverhead(probePlan, startState),
-        probePlan,
-      );
-      if (stop != null) {
-        inputPlan = withOverheadSegments(plan, climbFloorMeters: stop);
-      }
+      final probe = PlanEngine(
+        config: resolved,
+      )._computeInternal(probePlan, startState: startState);
+      floor =
+          firstAscentStopMeters(
+            probe,
+            probePlan,
+            descentRate: resolved.descentRate,
+            ascentRate: resolved.ascentRate,
+            gasSwitchStopSeconds: resolved.gasSwitchStopSeconds,
+          ) ??
+          0;
     }
-    return _computeOverhead(inputPlan, startState);
+    return _computeOverhead(
+      plan.copyWith(segments: route.segmentsClimbingTo(floor)),
+      startState,
+      route: route,
+    );
   }
 
+  /// [inputPlan] computed, with the overhead calculation applied. [route]
+  /// is the overhead plan's route, to time its exit as flown.
   PlanOutcome _computeOverhead(
     domain.DivePlan inputPlan,
-    TissueState? startState,
-  ) {
+    TissueState? startState, {
+    OverheadRoute? route,
+  }) {
     final resolvedConfig = config.resolvedFor(inputPlan);
     final outcome = PlanEngine(
       config: resolvedConfig,
     )._computeInternal(inputPlan, startState: startState);
+    final flownExit = route == null
+        ? null
+        : flownExitEnds(
+            route: route,
+            segmentEnds: flownSegmentEnds(
+              inputPlan,
+              descentRate: resolvedConfig.descentRate,
+              ascentRate: resolvedConfig.ascentRate,
+              gasSwitchStopSeconds: resolvedConfig.gasSwitchStopSeconds,
+            ),
+            flown: inputPlan.segments,
+            schedule: outcome.schedule,
+          );
     // An overhead plan's team turn and worst-case check (issue #5534).
     return applyOverhead(
       plan: const TankRoleResolver().apply(inputPlan),
@@ -870,6 +916,9 @@ class PlanEngine {
       // what the plan leaves open (#3552).
       sacLitersPerMinute: resolvedConfig.sacBottom,
       stressedSacLitersPerMinute: resolvedConfig.sacStressedFor(inputPlan),
+      descentRate: resolvedConfig.descentRate,
+      ascentRate: resolvedConfig.ascentRate,
+      flownExitEnds: flownExit,
     );
   }
 

@@ -21,15 +21,22 @@ bool overheadApplies(domain.DivePlan plan) {
       plan.mission == null;
 }
 
-/// The route of [plan] when it is an overhead plan, else null.
-OverheadRoute? overheadRouteFor(domain.DivePlan plan) {
+/// The route of [plan] when it is an overhead plan, else null. The engine
+/// passes the [descentRate] and [ascentRate] it flies with, the diver's
+/// settings filling what the plan leaves open; without them the plan's own
+/// or the planner's defaults apply.
+OverheadRoute? overheadRouteFor(
+  domain.DivePlan plan, {
+  double? descentRate,
+  double? ascentRate,
+}) {
   if (!overheadApplies(plan)) return null;
   return OverheadRoute.build(
     segments: plan.segments,
     overhead: plan.overhead!,
     plan: plan,
-    descentRate: plan.descentRate ?? _defaultDescentRate,
-    ascentRate: plan.ascentRate ?? _defaultAscentRate,
+    descentRate: descentRate ?? plan.descentRate ?? _defaultDescentRate,
+    ascentRate: ascentRate ?? plan.ascentRate ?? _defaultAscentRate,
   );
 }
 
@@ -37,10 +44,14 @@ OverheadRoute? overheadRouteFor(domain.DivePlan plan) {
 /// returns from side passages and the exit, after the diver's own. Any
 /// generated segments already in [plan] are replaced; a plan that is not an
 /// overhead plan loses them. The exit's final climb follows its passage up
-/// to [climbFloorMeters] (see [OverheadRoute.segmentsClimbingTo]).
+/// to [climbFloorMeters] (see [OverheadRoute.segmentsClimbingTo]). By
+/// default the stored exit ends at the foot of that climb, as the dive
+/// leaves it before the engine knows whether a stop is owed: only the
+/// engine follows the climb, up to the first stop or to the surface, so a
+/// stored plan never shows an ascent through a ceiling.
 domain.DivePlan withOverheadSegments(
   domain.DivePlan plan, {
-  double climbFloorMeters = 0,
+  double climbFloorMeters = double.infinity,
 }) {
   final route = overheadRouteFor(plan);
   if (route != null) {

@@ -211,6 +211,11 @@ class OverheadRoute {
   /// never rises faster.
   final double ascentRate;
 
+  /// When each exit step ends as the engine flew it, run time in seconds,
+  /// one per step; null times the exit at the team pace. See
+  /// [withFlownExit].
+  final List<int>? flownExitEnds;
+
   const OverheadRoute._({
     required this.userSegments,
     required this.wayIn,
@@ -220,7 +225,61 @@ class OverheadRoute {
     required this.ignoredMarkers,
     required this.paceMpm,
     required this.ascentRate,
+    this.flownExitEnds,
   });
+
+  /// This route with its exit timed as the engine flew it: [ends] holds the
+  /// run time each exit step ends at. The final climb can be stretched to
+  /// the ascent rate or cut at a stop, and the engine adds its own stops,
+  /// so the team pace alone puts the exit's moments off (#5540). Ignored
+  /// unless it has one time per step.
+  OverheadRoute withFlownExit(List<int>? ends) => OverheadRoute._(
+    userSegments: userSegments,
+    wayIn: wayIn,
+    passages: passages,
+    exitSteps: exitSteps,
+    generatedAfter: generatedAfter,
+    ignoredMarkers: ignoredMarkers,
+    paceMpm: paceMpm,
+    ascentRate: ascentRate,
+    flownExitEnds: ends != null && ends.length == exitSteps.length
+        ? List.unmodifiable(ends)
+        : null,
+  );
+
+  /// For each exit step, in order: the id of the generated exit segment
+  /// that ends it (null for a step with nothing to swim) and the depth the
+  /// step ends at.
+  List<({String? segmentId, double depth})> get exitStepTargets {
+    final exit = generatedAfter[''] ?? const <PlanSegment>[];
+    final result = <({String? segmentId, double depth})>[];
+    var count = 0;
+    var depth = wayIn.isEmpty ? 0.0 : wayIn.last.leg.endDepth;
+    for (final step in exitSteps) {
+      final legs = _stepLegs(step, paceMpm);
+      final swum = legs.where((l) => l.durationSeconds > 0).length;
+      count += swum;
+      if (legs.isNotEmpty) depth = legs.last.endDepth;
+      result.add((
+        segmentId: swum == 0 || count > exit.length ? null : exit[count - 1].id,
+        depth: depth,
+      ));
+    }
+    return result;
+  }
+
+  /// When each exit step ends: as flown when known, else at the team pace.
+  List<int> get _exitEnds {
+    final flown = flownExitEnds;
+    if (flown != null) return flown;
+    final ends = <int>[];
+    var clock = wayInSeconds;
+    for (final step in exitSteps) {
+      clock += _stepsSeconds([step], paceMpm, withCurrent: true) ?? 0;
+      ends.add(clock);
+    }
+    return ends;
+  }
 
   int get wayInSeconds => wayIn.isEmpty ? 0 : wayIn.last.endSeconds;
 
@@ -322,10 +381,9 @@ class OverheadRoute {
       );
     }
     var clock = wayInSeconds;
-    for (final step in exitSteps) {
-      final seconds = _stepsSeconds([step], paceMpm, withCurrent: true) ?? 0;
-      add(step.passage.index, clock, clock + seconds);
-      clock += seconds;
+    for (final (i, end) in _exitEnds.indexed) {
+      add(exitSteps[i].passage.index, clock, end);
+      clock = end;
     }
     return spans;
   }
@@ -370,10 +428,8 @@ class OverheadRoute {
         heading: next.forward ? next.passage.info.headingDeg : null,
       );
     }
-    var clock = wayInSeconds;
-    for (final step in exitSteps) {
-      clock += _stepsSeconds([step], paceMpm, withCurrent: true) ?? 0;
-      pass(step.endNode, clock, onExit: true);
+    for (final (i, end) in _exitEnds.indexed) {
+      pass(exitSteps[i].endNode, end, onExit: true);
     }
     return result;
   }

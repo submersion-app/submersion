@@ -13,6 +13,7 @@ import 'package:submersion/features/planner/domain/entities/overhead/plan_overhe
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
+import 'package:submersion/features/planner/domain/services/flown_segment_ends.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
@@ -335,6 +336,20 @@ void main() {
       expect(points[3].seconds, greaterThan(route.wayInSeconds));
       expect(points[4].seconds, greaterThan(points[3].seconds));
       expect(points[4].headingDeg, isNull);
+
+      // Timed as the engine flew the exit, the exit's points move with it.
+      final flown = [
+        for (var i = 0; i < route.exitSteps.length; i++)
+          route.wayInSeconds + 1000 * (i + 1),
+      ];
+      final shifted = route.withFlownExit(flown).waypoints;
+      expect(shifted[3].seconds, flown[0]);
+      expect(shifted[4].seconds, flown[1]);
+      expect(shifted.take(3).map((w) => w.seconds), [
+        for (final w in points.take(3)) w.seconds,
+      ]);
+      // A list that does not fit the exit is ignored.
+      expect(route.withFlownExit([1]).flownExitEnds, isNull);
     });
 
     test('a heading is drawn as entered', () {
@@ -450,6 +465,71 @@ void main() {
       ]);
       // The engine still flies the stops from there.
       expect(PlanEngine.firstAscentStopMeters(outcome, climbed), isNotNull);
+    });
+
+    test('a stored plan ends its exit at the foot of the climb', () {
+      // Whether the climb is swum or a stop cuts it is the engine's call:
+      // a stored plan never climbs through a ceiling it does not know.
+      final plan = climbPlan([_seg('slope', 3, 180, 0), _seg('in', 3, 600, 1)]);
+      expect(plan.segments.last.targetDepth, 3);
+    });
+
+    test('the climb keeps to the ascent rate the engine flies with', () {
+      // 10 m in thirty seconds on the way in; out at no more than 3 m/min.
+      final plan = climbPlan([
+        _seg('slope', 10, 30, 0),
+        _seg('in', 10, 600, 1),
+      ]);
+      final outcome = const PlanEngine(
+        config: PlanEngineConfig(gasModel: GasModel.ideal, ascentRate: 3),
+      ).compute(plan);
+      final last = outcome.segmentOutcomes.last;
+      expect(last.segmentId, startsWith(overheadSegmentIdPrefix));
+      expect(
+        last.endRuntime -
+            outcome.segmentOutcomes.reversed.skip(1).first.endRuntime,
+        greaterThanOrEqualTo(200),
+      );
+      // The exit's moments are timed as flown: the last passage ends with
+      // the dive.
+      final route = outcome.overhead!.route;
+      expect(route.flownExitEnds, isNotNull);
+      expect(route.flownExitEnds!.last, outcome.runtimeSeconds);
+      final spans = route.passageSpans.values.expand((l) => l);
+      expect(
+        spans.map((s) => s.end).reduce((a, b) => a > b ? a : b),
+        outcome.runtimeSeconds,
+      );
+    });
+
+    test('a stop the segments hold is no ascent stop', () {
+      // A rate-split descent stretched to the descent rate ends later than
+      // its own duration: a stop row before that end is not on the ascent.
+      final plan = climbPlan([_seg('down', 40, 60, 0), _seg('in', 40, 60, 1)]);
+      final probePlan = withOverheadSegments(plan);
+      final outcome = _compute(probePlan);
+      final sumOfDurations = probePlan.segments.fold<int>(
+        0,
+        (sum, s) => sum + s.durationSeconds,
+      );
+      final flownEnd = flownSegmentEnds(
+        probePlan,
+        descentRate: 18,
+        ascentRate: 9,
+        gasSwitchStopSeconds: 0,
+      ).values.reduce((a, b) => a > b ? a : b);
+      expect(flownEnd, greaterThanOrEqualTo(sumOfDurations));
+      expect(
+        PlanEngine.firstAscentStopMeters(outcome, probePlan),
+        outcome.schedule
+            .where(
+              (r) =>
+                  r.kind == PlanScheduleRowKind.stop &&
+                  r.runtimeSeconds > flownEnd,
+            )
+            .map((r) => r.depthMeters)
+            .fold<double?>(null, (m, d) => m == null || d > m ? d : m),
+      );
     });
   });
 

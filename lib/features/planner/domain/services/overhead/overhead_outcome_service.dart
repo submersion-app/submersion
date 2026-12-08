@@ -32,8 +32,15 @@ PlanOutcome applyOverhead({
   required int problemSolvingMinutes,
   required double sacLitersPerMinute,
   required double stressedSacLitersPerMinute,
+  double? descentRate,
+  double? ascentRate,
+  List<int>? flownExitEnds,
 }) {
-  final route = overheadRouteFor(plan);
+  final route = overheadRouteFor(
+    plan,
+    descentRate: descentRate,
+    ascentRate: ascentRate,
+  )?.withFlownExit(flownExitEnds);
   if (route == null) return outcome;
   final stress = OverheadCalculator.stressFactorOf(
     sacLitersPerMinute: sacLitersPerMinute,
