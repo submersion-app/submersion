@@ -74,6 +74,7 @@
   "planAnnotation_slate_note": "备注",
   "planAnnotation_slate_title": "备注",
   "settings_conflict_field_annotationsJson": "剖面备注",
+  "settings_conflict_field_overheadJson": "封闭环境计划",
   "settings_conflict_field_diluentAlsoBailout": "稀释气兼作应急气源",
   "settings_shareAllEquipment_title": "共享我的全部装备...",
   "settings_shareAllEquipment_body": "{count, plural, =1{将你的 1 件装备共享给所选资料。} other{将你的 {count} 件装备共享给所选资料。}}",

@@ -8,11 +8,14 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/data/services/plan_file_mission_codec.dart';
+import 'package:submersion/features/planner/data/services/plan_file_overhead_codec.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
 
 /// The `.subplan` file format: versioned JSON around the plan aggregate.
@@ -157,9 +160,15 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
         'diveModeOverride': segment.diveModeOverride?.name,
         'splitAtConfiguredRate': segment.splitAtConfiguredRate,
         'order': segment.order,
+        if (isOverheadGeneratedSegment(segment))
+          overheadGeneratedSegmentKey: true,
       },
   ],
   if (plan.mission != null) 'mission': missionToFileMap(plan.mission!),
+  // Overhead settings (issue #5534). Optional: an app that predates them
+  // ignores the key and imports the generated segments as its own.
+  if (plan.overhead != null)
+    'overhead': overheadToFileMap(plan.overhead!, plan.segments),
   // Profile notes (issue #3533). Optional: an app that predates them ignores
   // the key, so the file version does not move.
   if (plan.annotations.isNotEmpty)
@@ -363,6 +372,8 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
   final segments = <PlanSegment>[];
   for (final (index, raw) in (plan['segments'] as List? ?? const []).indexed) {
     final segment = raw as Map<String, dynamic>;
+    // The planner generates an overhead plan's exit again (issue #5534).
+    if (segment[overheadGeneratedSegmentKey] == true) continue;
     // A segment must reference a tank the file actually carries; an unknown
     // or missing key would build an unusable plan, so reject the file.
     final tankId = tankIdByKey[segment['tankKey']];
@@ -487,6 +498,11 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
           if (entry case final Map<Object?, Object?> fields)
             ?PlanAnnotation.tryFromJson({...fields, 'id': _uuid.v4()}),
     ]),
+    overhead: overheadFromFileMap(
+      plan['overhead'],
+      withoutOverheadSegments(breathing.segments),
+      _uuid.v4,
+    ),
   );
 }
 

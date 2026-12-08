@@ -122,7 +122,7 @@ void main() {
 
   test('an unequal team fails the smaller donor, with numbers', () {
     // A: 12 L, 1,800 L usable, 15 L/min. B: 24 L, 3,600 L usable, 30 L/min.
-    final b = OverheadDiver(
+    const b = OverheadDiver(
       buddyId: 'B',
       name: 'B',
       volumeLiters: 24,

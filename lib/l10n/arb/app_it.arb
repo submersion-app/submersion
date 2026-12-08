@@ -74,6 +74,7 @@
   "planAnnotation_slate_note": "Nota",
   "planAnnotation_slate_title": "Note",
   "settings_conflict_field_annotationsJson": "Note del profilo",
+  "settings_conflict_field_overheadJson": "Piano in ambiente ostruito",
   "settings_conflict_field_diluentAlsoBailout": "Diluente anche bailout",
   "settings_shareAllEquipment_title": "Condividi tutta la mia attrezzatura...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Condividi il tuo elemento con i profili scelti.} other{Condividi i tuoi {count} elementi con i profili scelti.}}",

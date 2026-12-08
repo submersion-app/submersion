@@ -1283,6 +1283,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'プロファイルのメモ';
 
   @override
+  String get settings_conflict_field_overheadJson => '閉鎖環境の計画';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout => 'ディリュエント兼ベイルアウト';
 
   @override

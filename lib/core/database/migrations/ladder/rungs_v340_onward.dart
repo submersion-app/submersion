@@ -630,5 +630,12 @@ extension RungsFromV340 on AppDatabase {
     // open work (#5419, #5366, #5506) claims 427 and 428.
     if (from < 429) await _rewriteLegacyGasChipSavedQueries();
     if (from < 429) await reportProgress();
+
+    // v430 (issue #5534): dive_plans.overhead_json, the overhead (cave)
+    // settings of an open-circuit plan. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 430: main
+    // holds 429.
+    if (from < 430) await _assertPlanOverheadColumn();
+    if (from < 430) await reportProgress();
   }
 }

@@ -2152,6 +2152,12 @@ abstract class AppLocalizations {
   /// **'Profile notes'**
   String get settings_conflict_field_annotationsJson;
 
+  /// No description provided for @settings_conflict_field_overheadJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Overhead plan'**
+  String get settings_conflict_field_overheadJson;
+
   /// No description provided for @settings_conflict_field_diluentAlsoBailout.
   ///
   /// In en, this message translates to:

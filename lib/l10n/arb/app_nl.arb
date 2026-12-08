@@ -74,6 +74,7 @@
   "planAnnotation_slate_note": "Notitie",
   "planAnnotation_slate_title": "Notities",
   "settings_conflict_field_annotationsJson": "Profielnotities",
+  "settings_conflict_field_overheadJson": "Overheadplan",
   "settings_conflict_field_diluentAlsoBailout": "Diluent ook bailout",
   "settings_shareAllEquipment_title": "Al mijn uitrusting delen...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Deel je 1 item met de gekozen profielen.} other{Deel je {count} items met de gekozen profielen.}}",

@@ -741,6 +741,7 @@
   },
   "plannerMission_team_title": "DPV team",
   "settings_conflict_field_annotationsJson": "Profile notes",
+  "settings_conflict_field_overheadJson": "Overhead plan",
   "settings_conflict_field_diluentAlsoBailout": "Diluent also bailout",
   "settings_shareAllEquipment_title": "Share all my equipment...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Share your 1 item with the profiles you choose.} other{Share your {count} items with the profiles you choose.}}",

@@ -1357,6 +1357,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'ملاحظات المقطع';
 
   @override
+  String get settings_conflict_field_overheadJson => 'خطة البيئة المغلقة';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'المخفِّف غاز إنقاذ أيضًا';
 

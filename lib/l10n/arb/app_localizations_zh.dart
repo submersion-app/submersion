@@ -1272,6 +1272,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => '剖面备注';
 
   @override
+  String get settings_conflict_field_overheadJson => '封闭环境计划';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout => '稀释气兼作应急气源';
 
   @override

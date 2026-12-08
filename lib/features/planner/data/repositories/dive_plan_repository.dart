@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
@@ -940,6 +941,7 @@ class DivePlanRepository {
             : null,
       ),
       annotationsJson: Value(encodePlanAnnotations(plan.annotations)),
+      overheadJson: Value(encodePlanOverhead(plan.overhead)),
       sacFactor: Value(plan.sacFactor),
       problemSolvingMinutes: Value(plan.problemSolvingMinutes),
       ppO2Bottom: Value(plan.ppO2Bottom),
@@ -1142,6 +1144,8 @@ class DivePlanRepository {
           : const {},
       // Tolerant: a synced row may come from a newer build (issue #3533).
       annotations: decodePlanAnnotations(row.annotationsJson),
+      // Tolerant for the same reason (issue #5534).
+      overhead: decodePlanOverhead(row.overheadJson),
       tanks: tankRows
           .map(
             (t) => DiveTank(

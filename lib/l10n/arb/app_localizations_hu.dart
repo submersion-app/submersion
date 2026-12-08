@@ -1333,6 +1333,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Profiljegyzetek';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Zárt téri terv';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Hígító bailoutként is';
 

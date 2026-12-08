@@ -1335,6 +1335,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Note del profilo';
 
   @override
+  String get settings_conflict_field_overheadJson =>
+      'Piano in ambiente ostruito';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluente anche bailout';
 

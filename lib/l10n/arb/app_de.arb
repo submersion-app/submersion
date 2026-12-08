@@ -74,6 +74,7 @@
   "planAnnotation_slate_note": "Notiz",
   "planAnnotation_slate_title": "Notizen",
   "settings_conflict_field_annotationsJson": "Profilnotizen",
+  "settings_conflict_field_overheadJson": "Overhead-Planung",
   "settings_conflict_field_diluentAlsoBailout": "Diluent auch Bailout",
   "settings_shareAllEquipment_title": "Meine gesamte Ausrüstung teilen...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Teile dein 1 Teil mit den gewählten Profilen.} other{Teile deine {count} Teile mit den gewählten Profilen.}}",

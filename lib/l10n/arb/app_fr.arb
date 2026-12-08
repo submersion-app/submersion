@@ -74,6 +74,7 @@
   "planAnnotation_slate_note": "Note",
   "planAnnotation_slate_title": "Notes",
   "settings_conflict_field_annotationsJson": "Notes du profil",
+  "settings_conflict_field_overheadJson": "Plan en milieu fermé",
   "settings_conflict_field_diluentAlsoBailout": "Diluant aussi bailout",
   "settings_shareAllEquipment_title": "Partager tout mon équipement...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Partagez votre élément avec les profils choisis.} other{Partagez vos {count} éléments avec les profils choisis.}}",

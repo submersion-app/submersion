@@ -394,6 +394,7 @@
   "plannerMission_team_scooterSummary": "{name}：{speed}、稼働{minutes}分",
   "plannerMission_team_title": "DPVチーム",
   "settings_conflict_field_annotationsJson": "プロファイルのメモ",
+  "settings_conflict_field_overheadJson": "閉鎖環境の計画",
   "settings_conflict_field_diluentAlsoBailout": "ディリュエント兼ベイルアウト",
   "settings_shareAllEquipment_title": "すべての器材を共有…",
   "settings_shareAllEquipment_body": "{count, plural, =1{自分の器材1件を、選択したプロフィールと共有します。} other{自分の器材{count}件を、選択したプロフィールと共有します。}}",

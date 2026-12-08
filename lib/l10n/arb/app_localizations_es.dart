@@ -1332,6 +1332,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Notas del perfil';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Plan de entorno cerrado';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluyente también bailout';
 

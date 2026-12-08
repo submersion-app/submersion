@@ -1320,6 +1320,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Profile notes';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Overhead plan';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluent also bailout';
 

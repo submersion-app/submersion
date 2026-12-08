@@ -1331,6 +1331,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Notas do perfil';
 
   @override
+  String get settings_conflict_field_overheadJson =>
+      'Plano em ambiente fechado';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluente também bailout';
 

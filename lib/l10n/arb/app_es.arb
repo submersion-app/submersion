@@ -74,6 +74,7 @@
   "planAnnotation_slate_note": "Nota",
   "planAnnotation_slate_title": "Notas",
   "settings_conflict_field_annotationsJson": "Notas del perfil",
+  "settings_conflict_field_overheadJson": "Plan de entorno cerrado",
   "settings_conflict_field_diluentAlsoBailout": "Diluyente también bailout",
   "settings_shareAllEquipment_title": "Compartir todo mi equipo...",
   "settings_shareAllEquipment_body": "{count, plural, =1{Comparte tu 1 elemento con los perfiles que elijas.} other{Comparte tus {count} elementos con los perfiles que elijas.}}",

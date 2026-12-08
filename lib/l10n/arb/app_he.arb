@@ -74,6 +74,7 @@
   "planAnnotation_slate_note": "הערה",
   "planAnnotation_slate_title": "הערות",
   "settings_conflict_field_annotationsJson": "הערות פרופיל",
+  "settings_conflict_field_overheadJson": "תכנון סביבה סגורה",
   "settings_conflict_field_diluentAlsoBailout": "דילואנט גם בייל-אאוט",
   "settings_shareAllEquipment_title": "שיתוף כל הציוד שלי...",
   "settings_shareAllEquipment_body": "{count, plural, =1{שתף את הפריט שלך עם הפרופילים שתבחר.} other{שתף את {count} הפריטים שלך עם הפרופילים שתבחר.}}",

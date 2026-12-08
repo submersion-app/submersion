@@ -165,6 +165,11 @@ class DivePlans extends Table {
   /// tag, an icon name and a description; null = none.
   TextColumn get annotationsJson => text().nullable()();
 
+  /// The overhead (cave) settings of an open-circuit plan (v430, issue
+  /// #5534). JSON object with the team, the route markers between segments,
+  /// the passage headings and currents and the team pace; null = none.
+  TextColumn get overheadJson => text().nullable()();
+
   /// Gas options (Subsurface parity). See [DivePlan.sacFactor] and siblings
   /// for the semantics of each field. Null = use the diver's Settings
   /// default (issue #3552).

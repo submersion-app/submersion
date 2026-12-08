@@ -74,6 +74,7 @@
   "planAnnotation_slate_note": "ملاحظة",
   "planAnnotation_slate_title": "ملاحظات",
   "settings_conflict_field_annotationsJson": "ملاحظات المقطع",
+  "settings_conflict_field_overheadJson": "خطة البيئة المغلقة",
   "settings_conflict_field_diluentAlsoBailout": "المخفِّف غاز إنقاذ أيضًا",
   "settings_shareAllEquipment_title": "مشاركة كل معداتي...",
   "settings_shareAllEquipment_body": "{count, plural, =1{شارك عنصرك الوحيد مع الملفات التي تختارها.} two{شارك عنصريك مع الملفات التي تختارها.} few{شارك عناصرك الـ {count} مع الملفات التي تختارها.} many{شارك عناصرك الـ {count} مع الملفات التي تختارها.} other{شارك عناصرك الـ {count} مع الملفات التي تختارها.}}",

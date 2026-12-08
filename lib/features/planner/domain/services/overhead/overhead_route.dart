@@ -173,13 +173,20 @@ class OverheadRoute {
 
   /// The whole dive as segments: the diver's own with the planner's returns
   /// and exit, numbered in order.
+  ///
+  /// An exit that ends by climbing to the surface stops at the bottom of
+  /// that climb: the engine flies the ascent from there with its stops, as
+  /// for any plan, so a deco obligation is never breached by a segment
+  /// (D10: ascent and deco are computed by the engine and shown separately).
   List<PlanSegment> get allSegments {
     final result = <PlanSegment>[];
     for (final segment in userSegments) {
       result.add(segment);
       result.addAll(generatedAfter[segment.id] ?? const []);
     }
-    result.addAll(generatedAfter[''] ?? const []);
+    final exit = generatedAfter[''] ?? const <PlanSegment>[];
+    final climbsOut = exit.length > 1 && exit.last.targetDepth <= 0;
+    result.addAll(climbsOut ? exit.sublist(0, exit.length - 1) : exit);
     return [
       for (var i = 0; i < result.length; i++) result[i].copyWith(order: i),
     ];

@@ -98,13 +98,9 @@ void main() {
 
     test('the whole dive keeps the diver segments first, numbered', () {
       final all = _route(segments).allSegments;
-      expect(all.map((s) => s.id), [
-        'down',
-        'in',
-        'overhead-exit-0',
-        'overhead-exit-1',
-      ]);
-      expect(all.map((s) => s.order), [0, 1, 2, 3]);
+      // The climb to the surface is left to the engine's ascent.
+      expect(all.map((s) => s.id), ['down', 'in', 'overhead-exit-0']);
+      expect(all.map((s) => s.order), [0, 1, 2]);
     });
 
     test('generated segments from a saved plan are ignored', () {

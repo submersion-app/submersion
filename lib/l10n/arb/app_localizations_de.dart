@@ -1333,6 +1333,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'Profilnotizen';
 
   @override
+  String get settings_conflict_field_overheadJson => 'Overhead-Planung';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'Diluent auch Bailout';
 

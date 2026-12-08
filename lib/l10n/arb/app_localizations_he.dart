@@ -1311,6 +1311,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_annotationsJson => 'הערות פרופיל';
 
   @override
+  String get settings_conflict_field_overheadJson => 'תכנון סביבה סגורה';
+
+  @override
   String get settings_conflict_field_diluentAlsoBailout =>
       'דילואנט גם בייל-אאוט';
 
