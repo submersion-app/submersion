@@ -25,6 +25,9 @@ import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/tank_row.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
@@ -84,6 +87,8 @@ void main() {
     List<CylinderConfig> configs = const [],
     List<Transmitter> transmitters = const [],
     MissedSwitches? detected,
+    List<EquipmentItem> equipment = const [],
+    Future<ComponentsIndex>? componentsIndex,
   }) async {
     tester.view.physicalSize = const Size(900, 3600);
     tester.view.devicePixelRatio = 1;
@@ -117,6 +122,12 @@ void main() {
               dive.id,
             ).overrideWith((ref) async => detected),
           validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          for (final item in equipment)
+            equipmentItemProvider(item.id).overrideWith((ref) async => item),
+          if (componentsIndex != null)
+            equipmentComponentsIndexProvider.overrideWith(
+              (ref) => componentsIndex,
+            ),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -735,6 +746,137 @@ void main() {
       await tester.pumpAndSettle();
       expect(sittingGasSwitches(c.session!)!.current.single.timestamp, 1500);
       expect(c.session!.changedCardIds, {'tanks'});
+    });
+  });
+
+  // Issue #5508: a regulator chosen on a cylinder joins the dive's gear, as
+  // an own cylinder does, so the Equipment card lists it.
+  group('a regulator chosen on a cylinder', () {
+    const first = EquipmentItem(
+      id: 'reg1',
+      name: 'First stage',
+      type: EquipmentType.regulator,
+    );
+    const second = EquipmentItem(
+      id: 'reg2',
+      name: 'Second stage',
+      type: EquipmentType.regulator,
+    );
+
+    Future<void> changeRow(
+      WidgetTester tester,
+      RecordEditController<Dive> c,
+      DiveTank updated,
+    ) async {
+      tester.widget<TankRow>(find.byType(TankRow).first).onChanged(updated);
+      await tester.runAsync(() => c.session!.settled());
+      await tester.pump();
+    }
+
+    List<String> gearIds(RecordEditController<Dive> c) => [
+      for (final g in c.session!.working.gear) g.item.id,
+    ];
+
+    testWidgets('joins the gear, first and extras', (tester) async {
+      final c = await pumpEditor(tester, oc, equipment: [first, second]);
+
+      await changeRow(tester, c, back.withRegulators(['reg1', 'reg2']));
+
+      expect(gearIds(c), ['reg1', 'reg2']);
+      expect(c.session!.changedCardIds, {'tanks', 'equipment'});
+    });
+
+    testWidgets('already in the gear is not added again', (tester) async {
+      final c = await pumpEditor(
+        tester,
+        oc.copyWith(
+          gear: const [GearLink(item: first, viaSetId: 'warm')],
+        ),
+        equipment: [first],
+      );
+
+      await changeRow(tester, c, back.withRegulators(['reg1']));
+
+      expect(c.session!.working.gear, const [
+        GearLink(item: first, viaSetId: 'warm'),
+      ]);
+      expect(c.session!.changedCardIds, {'tanks'});
+    });
+
+    testWidgets('that the cylinder already had is not put back: a dive '
+        'saved before stays as it is', (tester) async {
+      final c = await pumpEditor(
+        tester,
+        oc.copyWith(
+          tanks: [
+            back.withRegulators(['reg1']),
+          ],
+        ),
+        equipment: [first],
+      );
+
+      await changeRow(
+        tester,
+        c,
+        back.withRegulators(['reg1']).copyWith(endPressure: 70),
+      );
+
+      expect(gearIds(c), isEmpty);
+      expect(c.session!.changedCardIds, {'tanks'});
+    });
+
+    testWidgets('that no longer exists adds nothing', (tester) async {
+      final c = await pumpEditor(tester, oc);
+
+      await changeRow(tester, c, back.withRegulators(['gone']));
+
+      expect(gearIds(c), isEmpty);
+      expect(c.session!.working.tanks.single.regulatorIds, ['gone']);
+    });
+
+    testWidgets('taken off again before it is read is not added; the one '
+        'chosen instead is', (tester) async {
+      final c = await pumpEditor(tester, oc, equipment: [first, second]);
+      final row = tester.widget<TankRow>(find.byType(TankRow));
+
+      row.onChanged(back.withRegulators(['reg1']));
+      row.onChanged(back.withRegulators(['reg2']));
+      await tester.runAsync(() => c.session!.settled());
+
+      expect(gearIds(c), ['reg2']);
+    });
+
+    testWidgets('two chosen together, one taken off while they are added: '
+        'the other still joins', (tester) async {
+      final index = Completer<ComponentsIndex>();
+      final c = await pumpEditor(
+        tester,
+        oc,
+        equipment: [first, second],
+        componentsIndex: index.future,
+      );
+      final row = tester.widget<TankRow>(find.byType(TankRow));
+
+      row.onChanged(back.withRegulators(['reg1', 'reg2']));
+      // Both are read and the add waits on the assembly index.
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      row.onChanged(back.withRegulators(['reg2']));
+      index.complete(ComponentsIndex.empty);
+      await tester.runAsync(() => c.session!.settled());
+
+      expect(gearIds(c), ['reg2']);
+    });
+
+    testWidgets('delays Save until it is in the gear', (tester) async {
+      final c = await pumpEditor(tester, oc, equipment: [first]);
+
+      tester
+          .widget<TankRow>(find.byType(TankRow))
+          .onChanged(back.withRegulators(['reg1']));
+
+      expect(c.session!.isSettled, isFalse);
+      await tester.runAsync(() => c.session!.settled());
+      expect(gearIds(c), ['reg1']);
     });
   });
 
