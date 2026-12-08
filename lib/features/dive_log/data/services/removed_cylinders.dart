@@ -188,7 +188,7 @@ class RemovedCylinders {
     required int now,
   }) async {
     await (db.update(db.dives)..where((t) => t.id.equals(diveId))).write(
-      DivesCompanion(removedCylinders: Value(encode())),
+      DivesCompanion(removedCylinders: Value(encode()), updatedAt: Value(now)),
     );
     await sync.markRecordPending(
       entityType: 'dives',
