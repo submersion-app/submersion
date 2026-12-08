@@ -155,16 +155,16 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         // not bring it in above an open editor.
         if (!_onPage(ref, id, presence, stored, edit)) return null;
         // Without a course it is the buddies' signatures alone, which draw
-        // nothing for a dive without buddies or when their read fails: no
-        // card then, so no gap for one (issue #5539). While the buddies
-        // first load they draw a placeholder, so the card counts as shown,
-        // as the card itself counts it, and nothing moves in under the page
-        // once they land. Open, its frame draws the editor all the same.
+        // nothing for a dive without buddies or when a read fails: no card
+        // then, so no gap for one (issue #5539). The card's own answer, so
+        // the buddies a sitting holds count as they do on the card, and a
+        // placeholder while they first load counts as shown. Open, its frame
+        // draws the editor all the same.
         if (presence.courseIds.isEmpty &&
-            !ref.watch(
-              buddiesForDiveProvider(
-                stored.id,
-              ).select((a) => !a.hasError && (a.value?.isNotEmpty ?? true)),
+            !DiveSignaturesSection.watchBuddiesShow(
+              ref,
+              stored.id,
+              edit?.session,
             )) {
           return null;
         }

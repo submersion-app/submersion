@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -182,7 +184,9 @@ class DiveDetailEmbeddedHeader extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         RecordPaneRow(locked: row, unlocked: unlocked ? unlockedRow : null),
-        SizedBox(height: side - CardSpacing.gap),
+        // Never below zero: a page padding under the card gap would make
+        // the box's height negative.
+        SizedBox(height: math.max(0, side - CardSpacing.gap)),
         if (dive.isPlanned && !creating)
           Padding(
             padding: bannerPadding,
