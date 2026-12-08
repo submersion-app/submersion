@@ -135,6 +135,7 @@ void main() {
     await tester.pumpWidget(
       testAppRouter(
         router: router,
+        locale: const Locale('en'),
         overrides: [
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           reparseBatchServiceProvider.overrideWithValue(batch),
