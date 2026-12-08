@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -73,7 +74,7 @@ class DiveSignaturesSection extends ConsumerWidget {
 
     // The buddy card draws nothing for a dive without buddies, or when
     // either of its reads fails, so its gap must go with it or the
-    // instructor's card starts 24px down. It draws a placeholder while the
+    // instructor's card starts a card gap down. It draws a placeholder while the
     // buddies first load, so it counts as shown until then. A reload keeps
     // the last answer: `value` holds it through one driven by a dependency,
     // where `valueOrNull` reads as loading and the placeholder and its gap
@@ -111,7 +112,11 @@ class DiveSignaturesSection extends ConsumerWidget {
     );
     if (!buddiesShow) return training;
     return FillLastColumn(
-      children: [buddies, const SizedBox(height: 24), training],
+      children: [
+        buddies,
+        const SizedBox(height: CardSpacing.gap),
+        training,
+      ],
     );
   }
 }

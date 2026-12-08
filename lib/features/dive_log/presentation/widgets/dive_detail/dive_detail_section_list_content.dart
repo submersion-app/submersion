@@ -154,6 +154,18 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         // buddies' signatures: a course or a buddy added in a sitting must
         // not bring it in above an open editor.
         if (!_onPage(ref, id, presence, stored, edit)) return null;
+        // Without a course it is the buddies' signatures alone, which draw
+        // nothing for a dive without buddies: no card then, so no gap for
+        // one (issue #5539). The pair with Buddies asks the same. Open, its
+        // frame draws the editor all the same.
+        if (presence.courseIds.isEmpty &&
+            !ref.watch(
+              buddiesForDiveProvider(
+                stored.id,
+              ).select((a) => a.value?.isNotEmpty ?? false),
+            )) {
+          return null;
+        }
         return DiveSignaturesSection(dive: dive);
       case DiveDetailSectionId.equipment:
         if (!_onPage(ref, id, presence, stored, edit)) return null;

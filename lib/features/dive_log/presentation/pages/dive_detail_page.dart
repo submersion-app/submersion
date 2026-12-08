@@ -603,7 +603,8 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
               onDownloadDraft: _downloadForDraft,
               onSurfaceDraft: () => _runOperation(() => _surfaceDraft(dive)),
             ),
-            SizedBox(height: layout.headerGap),
+            // No gap here: the section list puts one card gap above every
+            // section, the first included (issue #5539).
             // Configurable sections in user-defined order, the dive profile
             // chart among them, with the card pairs (Deco+Tissue,
             // Cylinders+Gas consumption, Details+Conditions, GPS+Tide,

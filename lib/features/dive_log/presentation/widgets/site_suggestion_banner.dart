@@ -24,7 +24,12 @@ class SiteSuggestionBanner extends StatelessWidget {
     required this.onCreate,
     required this.onAddLocation,
     required this.onDismiss,
+    this.margin = EdgeInsets.zero,
   });
+
+  /// Space around the banner, which the page gives it: the banner shows
+  /// only once the suggestion loads, so it carries its own gap (#5539).
+  final EdgeInsetsGeometry margin;
 
   final PointSource pointSource;
 
@@ -59,7 +64,7 @@ class SiteSuggestionBanner extends StatelessWidget {
     final l10n = context.l10n;
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      margin: margin,
       decoration: BoxDecoration(
         color: scheme.primaryContainer.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
