@@ -28,6 +28,10 @@ Future<void> runReparseBatch(
 }) async {
   final notifier = ref.read(reparseBatchProvider.notifier);
   final alreadyRunning = ref.read(reparseBatchProvider) is ReparseBatchRunning;
+  // Settled now: the dialog's builder runs again on a rebuild of its route,
+  // by when the run may have finished.
+  final requestNotStarted =
+      alreadyRunning && !notifier.isRunning(diveIds, computerId: computerId);
   if (!alreadyRunning) {
     unawaited(notifier.start(diveIds, computerId: computerId));
   }
@@ -35,11 +39,7 @@ Future<void> runReparseBatch(
   final openDiveId = await showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => ReparseBatchDialog(
-      requestNotStarted:
-          alreadyRunning &&
-          !notifier.isRunning(diveIds, computerId: computerId),
-    ),
+    builder: (_) => ReparseBatchDialog(requestNotStarted: requestNotStarted),
   );
   notifier.reset();
   if (openDiveId != null) router?.push('/dives/$openDiveId');

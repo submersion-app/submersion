@@ -319,6 +319,34 @@ void main() {
     expect(find.textContaining('was already running'), findsNothing);
   });
 
+  test('isRunning matches only the same dive IDs and computer', () async {
+    batch = _GatedBatch(2);
+    final container = ProviderContainer(
+      overrides: [
+        reparseBatchServiceProvider.overrideWithValue(batch),
+        reparseParseFnProvider.overrideWithValue(
+          (vendor, product, model, raw) => throw UnimplementedError(),
+        ),
+        reparseDiveLookupProvider.overrideWithValue((ids) async => const []),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(reparseBatchProvider.notifier);
+    expect(notifier.isRunning(['d1', 'd2'], computerId: 'c1'), isFalse);
+
+    final run = notifier.start(['d1', 'd2'], computerId: 'c1');
+    expect(notifier.isRunning(['d2', 'd1'], computerId: 'c1'), isTrue);
+    expect(notifier.isRunning(['d1', 'd2']), isFalse);
+    expect(notifier.isRunning(['d1', 'd2'], computerId: 'c2'), isFalse);
+    expect(notifier.isRunning(['d1'], computerId: 'c1'), isFalse);
+
+    batch
+      ..release(0)
+      ..release(1);
+    await run;
+    expect(notifier.isRunning(['d1', 'd2'], computerId: 'c1'), isFalse);
+  });
+
   testWidgets('back does not close the dialog while running', (tester) async {
     batch = _GatedBatch(2);
     await pumpHost(tester, ['d1', 'd2']);
