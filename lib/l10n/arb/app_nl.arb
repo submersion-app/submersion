@@ -14188,6 +14188,7 @@
   "dataQuality_msg_pressureRise": "Druk steeg {rise} midden in de duik zonder gaswisseling",
   "dataQuality_msg_pressureDropout": "{count, plural, =1{De druksensor gaf één keer een foute meting (uitval of piek)} other{De druksensor gaf {count} keer foute metingen (uitval of pieken)}}",
   "dataQuality_msg_pressureMixed": "De drukreeks vermengt de metingen van twee bronnen",
+  "dataQuality_msg_pressureCrossed": "De drukreeksen van flessen {first} en {second} staan op elkaars fles: elke reeks past bij de begin- en einddruk van de andere fles",
   "dataQuality_msg_sac": "Het afgeleide oppervlakteverbruik van {sac} is onaannemelijk",
   "dataQuality_msg_ppo2": "ppO2 bereikte {ppo2} op {gas} bij {depth}",
   "dataQuality_msg_hypoxic": "Hypoxisch mengsel ({gas}) weergegeven als in gebruik aan de oppervlakte",
@@ -14248,6 +14249,7 @@
   "dataQuality_repairLabel_swapPressures": "Begin-/einddruk verwisselen",
   "dataQuality_repairLabel_setFromSeries": "Sensorwaarden gebruiken",
   "dataQuality_repairLabel_swapSeries": "Flesreeksen verwisselen",
+  "dataQuality_repairLabel_uncrossSeries": "Elke reeks naar zijn fles verplaatsen",
   "dataQuality_repairLabel_reassignSeries": "Reeks naar een andere fles verplaatsen",
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{Gaswissel toevoegen} other{{count} gaswissels toevoegen}}",
   "dataQuality_repairLabel_setPrimary": "Deze bron als primair instellen",
@@ -20666,5 +20668,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "Geen uit de stektypen",
   "diveSites_diveTypesChooseForSite": "Kiezen voor deze stek",
   "diveSites_diveTypesUseDefaults": "Standaard van de stektypen gebruiken",
-  "diveSites_diveTypesNoneFromSite": "Geen duiktypen van deze stek"
+  "diveSites_diveTypesNoneFromSite": "Geen duiktypen van deze stek",
+  "cylinderConfigs_transmitter": "Zender",
+  "cylinderConfigs_transmitterNone": "Geen",
+  "cylinderConfigs_transmitterHelp": "Downloads die precies de zenders van deze configuratie melden, geven de fles van deze zender zijn rol, label en grootte.",
+  "transmitters_onConfiguration": "Ingesteld via flesconfiguraties",
+  "transmitters_field_onConfiguration": "Deze zender zit op flessen in je configuraties. Downloads stellen hem in volgens de configuratie die bij de duik past, niet volgens de instellingen hieronder.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Kies een flesconfiguratie",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "De zenders van sommige duiken passen bij geen enkele flesconfiguratie, of bij meer dan één, dus geen configuratie heeft hun flessen ingesteld. Open de flessen van een duik en gebruik Configuratie toepassen."
 }

@@ -82,6 +82,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) => path(),
             ),
@@ -219,6 +220,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) async => tempVideoPath('v1'),
             ),
@@ -396,6 +398,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) async => tempVideoPath('v1'),
             ),
@@ -474,6 +477,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) async => tempVideoPath('v1'),
             ),
@@ -558,6 +562,7 @@ void main() {
                 MediaSourceType.localFile: UnavailableVideoResolver(),
               }),
             ),
+            standInVideoFilesOpen,
             resolvedFilePathProvider.overrideWith(
               (ref, MediaItem arg) async => tempVideoPath('v1'),
             ),

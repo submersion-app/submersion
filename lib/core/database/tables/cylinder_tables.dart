@@ -61,6 +61,16 @@ class CylinderConfigItems extends Table {
   /// for the cylinder's role. Named after dive_plan_tanks.deco_switch_depth,
   /// where a plan tank picked from it carries it.
   RealColumn get decoSwitchDepth => real().nullable()();
+
+  /// The Transmitter gear item on this cylinder when the diver dives this
+  /// configuration (v412, issue #5323). A download that reports exactly a
+  /// configuration's transmitters, in a mode that fits it, takes this
+  /// cylinder's role, label and size for that transmitter's tank.
+  TextColumn get transmitterEquipmentId => text().nullable().references(
+    Equipment,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

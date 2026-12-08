@@ -48319,6 +48319,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'La serie di pressione mescola le letture di due fonti';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'Le serie di pressione delle bombole $first e $second sono sulla bombola sbagliata: ognuna corrisponde alla pressione iniziale e finale dell\'altra';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'Il consumo in superficie implicito di $sac non è plausibile';
   }
@@ -48658,6 +48663,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_swapSeries =>
       'Scambia le serie delle bombole';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Riporta ogni serie sulla sua bombola';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -71924,4 +71933,30 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Nessun tipo di immersione da questo sito';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Trasmettitore';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nessuno';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'I download che riportano esattamente i trasmettitori di questa configurazione danno alla bombola di questo trasmettitore il suo ruolo, l\'etichetta e la dimensione.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Impostato dalle configurazioni bombole';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Questo trasmettitore è su bombole delle tue configurazioni. I download lo impostano dalla configurazione adatta all\'immersione, non dalle impostazioni qui sotto.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Scegli una configurazione delle bombole';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'I trasmettitori di alcune immersioni non corrispondono a nessuna configurazione delle bombole, o ne corrispondono a più di una, quindi nessuna configurazione ha impostato le loro bombole. Apri le bombole di un\'immersione e usa Applica configurazione.';
 }

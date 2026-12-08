@@ -607,6 +607,34 @@ class QualityRepairExecutor {
     });
   }
 
+  /// Move each of two cylinders' series to the other, leaving each record's
+  /// start and end in place (#5500): the computer bundle without its
+  /// pressures, as an editing sitting exchanges it. Its own inverse, so undo
+  /// runs it again.
+  Future<RepairResult> uncrossPressureSeries({
+    required String diveId,
+    required String tankIdA,
+    required String tankIdB,
+    required String findingId,
+  }) async {
+    Future<void> exchange() => _db.transaction(
+      () => _tankRepo.exchangeTankSources(
+        diveId: diveId,
+        tankIdA: tankIdA,
+        tankIdB: tankIdB,
+        includePressures: false,
+      ),
+    );
+    await exchange();
+    SyncEventBus.notifyLocalChange();
+    await _finish(findingId, [diveId]);
+    return RepairResult.applied(() async {
+      await exchange();
+      SyncEventBus.notifyLocalChange();
+      _rescan([diveId]);
+    });
+  }
+
   Future<RepairResult> reassignPressureSeries({
     required String diveId,
     required String fromTankId,

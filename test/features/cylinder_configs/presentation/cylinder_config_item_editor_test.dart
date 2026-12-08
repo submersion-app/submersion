@@ -6,8 +6,11 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
 import 'package:submersion/features/cylinder_configs/presentation/widgets/cylinder_config_item_editor.dart';
+import 'package:submersion/features/cylinder_configs/presentation/widgets/cylinder_config_transmitter_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_role_option.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/tank_mod_field.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
@@ -100,7 +103,19 @@ void main() {
     return testApp(
       // Pinned: an unpinned locale makes text finders machine-dependent.
       locale: const Locale('en'),
-      overrides: [tankPresetsProvider.overrideWith((ref) async => presets)],
+      overrides: [
+        tankPresetsProvider.overrideWith((ref) async => presets),
+        activeEquipmentProvider.overrideWith(
+          (ref) async => const [
+            EquipmentItem(
+              id: 'gps',
+              name: 'Swift GPS',
+              type: EquipmentType.transmitter,
+            ),
+          ],
+        ),
+        leftKitEquipmentProvider.overrideWith((ref) async => const []),
+      ],
       child: SingleChildScrollView(
         child: StatefulBuilder(
           builder: (context, setState) => CylinderConfigItemEditor(
@@ -780,5 +795,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(removed, isTrue);
+  });
+
+  // Issue #5323: the transmitter on the cylinder.
+  testWidgets('names a transmitter on the cylinder, and None clears it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(item: seed()));
+    await tester.pumpAndSettle();
+    final transmitter = find.byKey(CylinderConfigTransmitterField.fieldKey);
+
+    await tester.ensureVisible(transmitter);
+    await tester.tap(transmitter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Swift GPS').hitTestable());
+    await tester.pumpAndSettle();
+    expect(current.transmitterEquipmentId, 'gps');
+
+    await tester.ensureVisible(transmitter);
+    await tester.tap(transmitter);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('None').hitTestable());
+    await tester.pumpAndSettle();
+    expect(current.transmitterEquipmentId, isNull);
   });
 }

@@ -14188,6 +14188,7 @@
   "dataQuality_msg_pressureRise": "הלחץ עלה ב-{rise} באמצע הצלילה ללא החלפת גז",
   "dataQuality_msg_pressureDropout": "{count, plural, =1{חיישן הלחץ רשם קריאה שגויה פעם אחת (נפילה או קפיצה)} other{חיישן הלחץ רשם קריאות שגויות {count} פעמים (נפילות או קפיצות)}}",
   "dataQuality_msg_pressureMixed": "סדרת הלחץ מערבבת קריאות משני מקורות",
+  "dataQuality_msg_pressureCrossed": "סדרות הלחץ של בלון {first} ובלון {second} נמצאות כל אחת על הבלון השני: כל סדרה תואמת את לחץ ההתחלה והסיום של הבלון השני",
   "dataQuality_msg_sac": "צריכת פני השטח המשתמעת של {sac} אינה סבירה",
   "dataQuality_msg_ppo2": "ה-ppO2 הגיע ל-{ppo2} עם {gas} בעומק {depth}",
   "dataQuality_msg_hypoxic": "תערובת היפוקסית ({gas}) מוצגת כבשימוש בפני השטח",
@@ -14248,6 +14249,7 @@
   "dataQuality_repairLabel_swapPressures": "החלפת לחץ התחלה/סיום",
   "dataQuality_repairLabel_setFromSeries": "שימוש בערכי החיישן",
   "dataQuality_repairLabel_swapSeries": "החלפת סדרות הבלונים",
+  "dataQuality_repairLabel_uncrossSeries": "העברת כל סדרה לבלון שלה",
   "dataQuality_repairLabel_reassignSeries": "העברת הסדרה לבלון אחר",
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{הוספת החלפת גז} other{הוספת {count} החלפות גז}}",
   "dataQuality_repairLabel_setPrimary": "הגדרת מקור זה כראשי",
@@ -20666,5 +20668,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "אין מסוגי האתר",
   "diveSites_diveTypesChooseForSite": "בחירה לאתר זה",
   "diveSites_diveTypesUseDefaults": "שימוש בברירות המחדל של סוגי האתר",
-  "diveSites_diveTypesNoneFromSite": "אין סוגי צלילה מאתר זה"
+  "diveSites_diveTypesNoneFromSite": "אין סוגי צלילה מאתר זה",
+  "cylinderConfigs_transmitter": "משדר",
+  "cylinderConfigs_transmitterNone": "ללא",
+  "cylinderConfigs_transmitterHelp": "הורדות שמדווחות בדיוק על המשדרים של תצורה זו נותנות לבלון של משדר זה את התפקיד, התווית והגודל שלו.",
+  "transmitters_onConfiguration": "מוגדר דרך תצורות בלונים",
+  "transmitters_field_onConfiguration": "משדר זה נמצא על בלונים בתצורות שלך. הורדות מגדירות אותו לפי התצורה שמתאימה לצלילה, ולא לפי ההגדרות שלמטה.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "בחר תצורת בלונים",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "המשדרים של חלק מהצלילות אינם מתאימים לאף תצורת בלונים, או מתאימים ליותר מאחת, ולכן אף תצורה לא הגדירה את הבלונים שלהן. פתח את הבלונים של צלילה והשתמש באפשרות החל תצורה."
 }

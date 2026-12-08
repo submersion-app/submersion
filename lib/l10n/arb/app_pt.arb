@@ -14188,6 +14188,7 @@
   "dataQuality_msg_pressureRise": "A pressão subiu {rise} a meio do mergulho sem troca de gás",
   "dataQuality_msg_pressureDropout": "{count, plural, =1{O sensor de pressão registou uma leitura errada uma vez (falha ou pico)} other{O sensor de pressão registou leituras erradas {count} vezes (falhas ou picos)}}",
   "dataQuality_msg_pressureMixed": "A série de pressão mistura as leituras de duas fontes",
+  "dataQuality_msg_pressureCrossed": "As séries de pressão dos cilindros {first} e {second} estão no cilindro trocado: cada uma corresponde à pressão inicial e final do outro cilindro",
   "dataQuality_msg_sac": "O consumo à superfície implícito de {sac} é implausível",
   "dataQuality_msg_ppo2": "A ppO2 atingiu {ppo2} com {gas} a {depth}",
   "dataQuality_msg_hypoxic": "Mistura hipóxica ({gas}) indicada em uso à superfície",
@@ -14248,6 +14249,7 @@
   "dataQuality_repairLabel_swapPressures": "Trocar pressão inicial/final",
   "dataQuality_repairLabel_setFromSeries": "Usar valores do sensor",
   "dataQuality_repairLabel_swapSeries": "Trocar séries de cilindros",
+  "dataQuality_repairLabel_uncrossSeries": "Mover cada série para o seu cilindro",
   "dataQuality_repairLabel_reassignSeries": "Mover a série para outro cilindro",
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{Adicionar troca de gás} other{Adicionar {count} trocas de gás}}",
   "dataQuality_repairLabel_setPrimary": "Tornar esta fonte principal",
@@ -20666,5 +20668,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "Nenhum dos tipos de local",
   "diveSites_diveTypesChooseForSite": "Escolher para este local",
   "diveSites_diveTypesUseDefaults": "Usar os padrões dos tipos de local",
-  "diveSites_diveTypesNoneFromSite": "Nenhum tipo de mergulho deste local"
+  "diveSites_diveTypesNoneFromSite": "Nenhum tipo de mergulho deste local",
+  "cylinderConfigs_transmitter": "Transmissor",
+  "cylinderConfigs_transmitterNone": "Nenhum",
+  "cylinderConfigs_transmitterHelp": "As transferências que indicam exatamente os transmissores desta configuração dão ao cilindro deste transmissor a sua função, etiqueta e tamanho.",
+  "transmitters_onConfiguration": "Configurado pelas configurações de cilindros",
+  "transmitters_field_onConfiguration": "Este transmissor está em cilindros das suas configurações. As transferências configuram-no a partir da configuração que corresponde ao mergulho, e não a partir dos dados abaixo.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Escolha uma configuração de cilindros",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração."
 }

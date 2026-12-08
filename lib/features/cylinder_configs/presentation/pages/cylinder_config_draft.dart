@@ -20,6 +20,7 @@ typedef CylinderRowDraft = ({
   String he,
   String mod,
   TankMaterial? material,
+  String? transmitterEquipmentId,
 });
 
 /// The configuration editor's form as shown: its name as typed, its unit,
@@ -66,6 +67,7 @@ CylinderRowDraft cylinderRowDraft(
     null => '',
   },
   material: item.tankMaterial,
+  transmitterEquipmentId: item.transmitterEquipmentId,
 );
 
 /// [stored], the cylinder as stored now, with the diver's changes on it:
@@ -89,6 +91,8 @@ CylinderConfigItem mergeCylinderEdits({
   final mixChanged = draft.o2 != start.o2 || draft.he != start.he;
   final modChanged = draft.mod != start.mod;
   final materialChanged = draft.material != start.material;
+  final transmitterChanged =
+      draft.transmitterEquipmentId != start.transmitterEquipmentId;
   return stored.copyWith(
     label: labelChanged ? edited.label : null,
     clearLabel: labelChanged && edited.label == null,
@@ -104,5 +108,10 @@ CylinderConfigItem mergeCylinderEdits({
     clearDecoSwitchDepth: modChanged && edited.decoSwitchDepth == null,
     tankMaterial: materialChanged ? edited.tankMaterial : null,
     clearTankMaterial: materialChanged && edited.tankMaterial == null,
+    transmitterEquipmentId: transmitterChanged
+        ? edited.transmitterEquipmentId
+        : null,
+    clearTransmitterEquipmentId:
+        transmitterChanged && edited.transmitterEquipmentId == null,
   );
 }

@@ -48280,6 +48280,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'A série de pressão mistura as leituras de duas fontes';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'As séries de pressão dos cilindros $first e $second estão no cilindro trocado: cada uma corresponde à pressão inicial e final do outro cilindro';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'O consumo à superfície implícito de $sac é implausível';
   }
@@ -48618,6 +48623,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'Trocar séries de cilindros';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Mover cada série para o seu cilindro';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -71890,4 +71899,30 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Nenhum tipo de mergulho deste local';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmissor';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nenhum';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'As transferências que indicam exatamente os transmissores desta configuração dão ao cilindro deste transmissor a sua função, etiqueta e tamanho.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configurado pelas configurações de cilindros';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Este transmissor está em cilindros das suas configurações. As transferências configuram-no a partir da configuração que corresponde ao mergulho, e não a partir dos dados abaixo.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Escolha uma configuração de cilindros';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração.';
 }

@@ -2620,6 +2620,15 @@ class UddfFullImportService {
           submersionStartMarker &&
           UddfImportParsers.documentDeclaresTanks(diveElement);
 
+      // Every slot ref is tied by pressure before any falls back to order: a
+      // transmitter's first sample can be its "no reading" value (#5500).
+      refRouter.routeAll(
+        uddfFirstPlausibleReadings(
+          samplesElement.findElements('waypoint'),
+          skip: tankRefToIndex.containsKey,
+        ),
+      );
+
       for (final (index, waypoint)
           in samplesElement.findElements('waypoint').indexed) {
         final point = <String, dynamic>{};

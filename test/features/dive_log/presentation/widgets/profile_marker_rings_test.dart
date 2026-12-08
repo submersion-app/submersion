@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_waypoint.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_editor_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_switch_dot_painter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_editor_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/range_selection_overlay.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -51,7 +52,8 @@ Widget _host(bool onCard, Widget chart) => ProviderScope(
   ),
 );
 
-/// The ring colour of every two-pixel-ringed dot the chart paints.
+/// The outer ring colour of every ringed dot the chart paints: a
+/// two-pixel-ringed circle, or a gas switch marker's punch-out ring (#5500).
 List<Color> _ringColors(WidgetTester tester) => [
   for (final bar
       in tester
@@ -61,10 +63,13 @@ List<Color> _ringColors(WidgetTester tester) => [
     if (bar.dotData.show)
       for (var i = 0; i < bar.spots.length; i++)
         if (bar.dotData.checkToShowDot(bar.spots[i], bar))
-          if (bar.dotData.getDotPainter(bar.spots[i], 0, bar, i)
-              case FlDotCirclePainter(strokeWidth: 2, :final strokeColor))
-            strokeColor,
-];
+          switch (bar.dotData.getDotPainter(bar.spots[i], 0, bar, i)) {
+            FlDotCirclePainter(strokeWidth: 2, :final strokeColor) =>
+              strokeColor,
+            GasSwitchDotPainter(:final backdropColor) => backdropColor,
+            _ => null,
+          },
+].nonNulls.toList();
 
 void main() {
   for (final onCard in [false, true]) {

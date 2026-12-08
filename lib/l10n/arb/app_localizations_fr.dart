@@ -48424,6 +48424,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La série de pression mélange les relevés de deux sources';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'Les séries de pression des blocs $first et $second sont sur le bloc de l\'autre : chacune correspond aux pressions de début et de fin de l\'autre bloc';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'La consommation en surface implicite de $sac est invraisemblable';
   }
@@ -48764,6 +48769,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_swapSeries =>
       'Intervertir les séries de blocs';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Remettre chaque série sur son bloc';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -72058,4 +72067,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Aucun type de plongée pour ce site';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Émetteur';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Aucun';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Les téléchargements qui signalent exactement les émetteurs de cette configuration donnent au bloc de cet émetteur son rôle, son libellé et sa taille.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configuré par les configurations de blocs';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Cet émetteur est sur des blocs de vos configurations. Les téléchargements le configurent d\'après la configuration qui correspond à la plongée, et non d\'après les réglages ci-dessous.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Choisissez une configuration de blocs';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
 }

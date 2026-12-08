@@ -14188,6 +14188,7 @@
   "dataQuality_msg_pressureRise": "A nyomás {rise} értékkel emelkedett a merülés közben gázcsere nélkül",
   "dataQuality_msg_pressureDropout": "{count, plural, =1{A nyomásérzékelő egyszer hibás értéket adott (kiesés vagy tüske)} other{A nyomásérzékelő {count} alkalommal adott hibás értéket (kiesés vagy tüske)}}",
   "dataQuality_msg_pressureMixed": "A nyomássor két forrás mérési adatait keveri",
+  "dataQuality_msg_pressureCrossed": "A(z) {first}. és {second}. palack nyomássorai egymás palackján vannak: mindegyik a másik palack kezdő- és végnyomásához illik",
   "dataQuality_msg_sac": "A becsült felszíni fogyasztás ({sac}) nem hihető",
   "dataQuality_msg_ppo2": "A ppO2 elérte a(z) {ppo2} értéket {gas} gázzal {depth} mélységben",
   "dataQuality_msg_hypoxic": "Hipoxikus keverék ({gas}) használatban a felszínen",
@@ -14248,6 +14249,7 @@
   "dataQuality_repairLabel_swapPressures": "Kezdő-/végnyomás felcserélése",
   "dataQuality_repairLabel_setFromSeries": "Érzékelőértékek használata",
   "dataQuality_repairLabel_swapSeries": "Palacksorozatok felcserélése",
+  "dataQuality_repairLabel_uncrossSeries": "Minden sor áthelyezése a saját palackjára",
   "dataQuality_repairLabel_reassignSeries": "Sorozat áthelyezése másik palackra",
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{Gázváltás hozzáadása} other{{count} gázváltás hozzáadása}}",
   "dataQuality_repairLabel_setPrimary": "Beállítás elsődleges forrásként",
@@ -20666,5 +20668,12 @@
   "diveSites_diveTypesNoneFromSiteTypes": "A helytípusokból egy sem",
   "diveSites_diveTypesChooseForSite": "Kiválasztás ehhez a helyhez",
   "diveSites_diveTypesUseDefaults": "A helytípusok alapértékei",
-  "diveSites_diveTypesNoneFromSite": "Ez a hely nem ad merülési típust"
+  "diveSites_diveTypesNoneFromSite": "Ez a hely nem ad merülési típust",
+  "cylinderConfigs_transmitter": "Jeladó",
+  "cylinderConfigs_transmitterNone": "Nincs",
+  "cylinderConfigs_transmitterHelp": "Azok a letöltések, amelyek pontosan ennek a konfigurációnak a jeladóit jelentik, ennek a jeladónak a palackjára átveszik a szerepet, a címkét és a méretet.",
+  "transmitters_onConfiguration": "Palackkonfigurációkkal beállítva",
+  "transmitters_field_onConfiguration": "Ez a jeladó a konfigurációid palackjain van. A letöltések a merüléshez illő konfiguráció szerint állítják be, nem az alábbi beállítások szerint.",
+  "universalImport_summary_noticeNoConfigurationFitsTitle": "Válassz palackkonfigurációt",
+  "universalImport_summary_noticeNoConfigurationFitsBody": "Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget."
 }

@@ -48217,6 +48217,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Druckreihe vermischt die Messwerte zweier Quellen';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'Die Druckreihen der Flaschen $first und $second liegen auf der jeweils anderen Flasche: Jede passt zum Anfangs- und Enddruck der anderen';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'Der abgeleitete Oberflächenverbrauch von $sac ist unplausibel';
   }
@@ -48554,6 +48559,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'Flaschenreihen tauschen';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Jede Reihe auf ihre Flasche legen';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -71775,4 +71784,30 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Keine Tauchgangsarten von diesem Tauchplatz';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Sender';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Keiner';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Downloads, die genau die Sender dieser Konfiguration melden, geben der Flasche dieses Senders ihre Rolle, Bezeichnung und Größe.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Über Flaschenkonfigurationen eingerichtet';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Dieser Sender sitzt auf Flaschen in deinen Konfigurationen. Downloads richten ihn nach der Konfiguration ein, zu der der Tauchgang passt, nicht nach den Angaben unten.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Flaschenkonfiguration wählen';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
 }

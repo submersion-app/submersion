@@ -101,6 +101,8 @@ class _ItemTile extends StatelessWidget {
               l10n.transmitters_list_noKey,
               style: TextStyle(color: theme.colorScheme.tertiary),
             )
+          else if (setup.onConfiguration)
+            Text(l10n.transmitters_onConfiguration)
           else if (!setup.isSetUp)
             Text(
               l10n.transmitters_noCylinder,

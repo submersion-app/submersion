@@ -3,6 +3,7 @@ import 'package:submersion/core/profile/surfacing_pressure.dart'
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/core/profile/tank_pressure_mixing.dart';
 import 'package:submersion/core/utils/time_weighted_mean.dart';
+import 'package:submersion/features/data_quality/domain/detectors/crossed_pressure_series.dart';
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
@@ -25,14 +26,21 @@ class PressureAnomalyDetector extends QualityDetector {
   // reading" value) is a glitch too (#4335).
   // v7: an Avelo Hydrotank's pump-ins and purges are no rise, swap or
   // implausible consumption (#4657).
+  // v8: two cylinders whose series sit on each other are reported as that
+  // pair, in place of their start and end mismatches (#5500).
   @override
-  int get version => 7;
+  int get version => 8;
   @override
   QualityCategory get category => QualityCategory.pressure;
 
   @override
   List<QualityFinding> detect(DiveQualityContext ctx) {
     final out = <QualityFinding>[];
+    // Held back until every cylinder is read: a crossed pair (#5500) is
+    // reported as that, and its start and end mismatches would only offer
+    // to copy the wrong cylinder's readings onto each record.
+    final cylinderEnds = <CylinderEnds>[];
+    final endpointFindings = <String, List<QualityFinding>>{};
     final surfacingTime = lastTimeBelowSurfaceThreshold(
       ctx.primarySamples.map((s) => (t: s.t, depth: s.depth)),
     );
@@ -159,12 +167,20 @@ class PressureAnomalyDetector extends QualityDetector {
       }
 
       if (!hasSeries) continue;
+      cylinderEnds.add((
+        tankId: tank.id,
+        recordStart: sp,
+        recordEnd: ep,
+        seriesStart: startReferenceBar,
+        seriesEnd: endReferenceBar,
+      ));
+      final endpoints = endpointFindings[tank.id] = [];
 
       if (sp != null &&
           startReferenceBar != null &&
           (sp - startReferenceBar).abs() >
               QualityThresholds.pressureEndpointMismatchBar) {
-        out.add(
+        endpoints.add(
           make(
             ctx,
             discriminator: 'startmismatch:${tank.id}',
@@ -184,7 +200,7 @@ class PressureAnomalyDetector extends QualityDetector {
           endReferenceBar != null &&
           (ep - endReferenceBar).abs() >
               QualityThresholds.pressureEndpointMismatchBar) {
-        out.add(
+        endpoints.add(
           make(
             ctx,
             discriminator: 'endmismatch:${tank.id}',
@@ -291,6 +307,34 @@ class PressureAnomalyDetector extends QualityDetector {
           }
         }
       }
+    }
+
+    final crossed = crossedPressureSeriesPairs(cylinderEnds);
+    final crossedIds = {
+      for (final (a, b) in crossed) ...[a, b],
+    };
+    for (final MapEntry(key: tankId, value: findings)
+        in endpointFindings.entries) {
+      if (!crossedIds.contains(tankId)) out.addAll(findings);
+    }
+    for (final (a, b) in crossed) {
+      final positionA = ctx.tanks.indexWhere((t) => t.id == a);
+      final tankA = ctx.tanks[positionA];
+      out.add(
+        make(
+          ctx,
+          discriminator: 'crossed:$a:$b',
+          computerId: tankA.computerId,
+          severity: QualitySeverity.warning,
+          params: {
+            'tankId': a,
+            'crossedTankIdB': b,
+            'tankPositionA': positionA,
+            'tankPositionB': ctx.tanks.indexWhere((t) => t.id == b),
+            'tankOrder': tankA.order,
+          },
+        ),
+      );
     }
     return out;
   }

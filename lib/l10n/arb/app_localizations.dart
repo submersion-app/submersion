@@ -75184,6 +75184,12 @@ abstract class AppLocalizations {
   /// **'The pressure series mixes the readings of two sources'**
   String get dataQuality_msg_pressureMixed;
 
+  /// No description provided for @dataQuality_msg_pressureCrossed.
+  ///
+  /// In en, this message translates to:
+  /// **'The pressure series of cylinders {first} and {second} are on each other\'s cylinder: each matches the other cylinder\'s start and end pressure'**
+  String dataQuality_msg_pressureCrossed(int first, int second);
+
   /// No description provided for @dataQuality_msg_sac.
   ///
   /// In en, this message translates to:
@@ -75574,6 +75580,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swap cylinder series'**
   String get dataQuality_repairLabel_swapSeries;
+
+  /// No description provided for @dataQuality_repairLabel_uncrossSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Move each series to its cylinder'**
+  String get dataQuality_repairLabel_uncrossSeries;
 
   /// No description provided for @dataQuality_repairLabel_reassignSeries.
   ///
@@ -111719,6 +111731,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No dive types from this site'**
   String get diveSites_diveTypesNoneFromSite;
+
+  /// Cylinder configuration editor: label of the field naming the Transmitter gear item on a saved cylinder
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter'**
+  String get cylinderConfigs_transmitter;
+
+  /// Cylinder configuration editor: the transmitter field's choice for a cylinder without a transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get cylinderConfigs_transmitterNone;
+
+  /// Cylinder configuration editor: helper under the transmitter field, saying what a download does with it
+  ///
+  /// In en, this message translates to:
+  /// **'When a download reports exactly this configuration\'s transmitters, the cylinder this transmitter reported takes this one\'s role, label and size.'**
+  String get cylinderConfigs_transmitterHelp;
+
+  /// Transmitters list and the transmitter section: shown in place of the cylinder setup when a cylinder configuration names this transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'Set up by cylinder configurations'**
+  String get transmitters_onConfiguration;
+
+  /// Transmitter key editor: note above the setup fields when a cylinder configuration names this transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.'**
+  String get transmitters_field_onConfiguration;
+
+  /// Import summary: title of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a cylinder configuration'**
+  String get universalImport_summary_noticeNoConfigurationFitsTitle;
+
+  /// Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name
+  ///
+  /// In en, this message translates to:
+  /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
+  String get universalImport_summary_noticeNoConfigurationFitsBody;
 }
 
 class _AppLocalizationsDelegate

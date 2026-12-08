@@ -45432,6 +45432,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_msg_pressureMixed => '压力序列混合了两个来源的读数';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return '气瓶 $first 和 $second 的压力序列互相放错了气瓶：每条序列都与另一只气瓶的起始和结束压力相符';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return '推算的水面消耗量 $sac 不合理';
   }
@@ -45758,6 +45763,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => '交换气瓶序列';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries => '将每条序列移回其气瓶';
 
   @override
   String get dataQuality_repairLabel_reassignSeries => '将序列移到另一个气瓶';
@@ -67402,4 +67410,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_diveTypesNoneFromSite => '此潜点不添加潜水类型';
+
+  @override
+  String get cylinderConfigs_transmitter => '无线发射器';
+
+  @override
+  String get cylinderConfigs_transmitterNone => '无';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      '下载记录的发射器与此配置完全相同时，此发射器所在的气瓶会采用这个气瓶的用途、标签和尺寸。';
+
+  @override
+  String get transmitters_onConfiguration => '由气瓶配置设置';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      '此发射器位于你的配置中的气瓶上。下载时会按与潜水相符的配置来设置它，而不是按下方的设置。';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      '请选择气瓶配置';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此没有任何配置设置其气瓶。打开潜水的气瓶，使用“应用配置”。';
 }
