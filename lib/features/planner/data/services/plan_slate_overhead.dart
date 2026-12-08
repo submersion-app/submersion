@@ -249,26 +249,21 @@ pw.Widget _sketch(OverheadSketch sketch, PlanSlateOverheadLabels labels) {
             canvas
               ..setStrokeColor(PdfColors.grey500)
               ..setLineWidth(4);
-            for (final p in sketch.passages) {
-              final a = at(p.from);
-              final b = at(p.to);
-              canvas
-                ..moveTo(a.x, a.y)
-                ..lineTo(b.x, b.y)
-                ..strokePath();
+            void stroke(SketchPassage p) {
+              final points = p.points.map(at).toList();
+              canvas.moveTo(points.first.x, points.first.y);
+              for (final o in points.skip(1)) {
+                canvas.lineTo(o.x, o.y);
+              }
+              canvas.strokePath();
             }
+
+            sketch.passages.forEach(stroke);
             canvas
               ..setStrokeColor(PdfColors.black)
               ..setLineWidth(1.2)
               ..setLineDashPattern([4, 3]);
-            for (final p in sketch.passages.where((p) => p.onExit)) {
-              final a = at(p.from);
-              final b = at(p.to);
-              canvas
-                ..moveTo(a.x, a.y)
-                ..lineTo(b.x, b.y)
-                ..strokePath();
-            }
+            sketch.passages.where((p) => p.onExit).forEach(stroke);
             canvas
               ..setLineDashPattern()
               ..setFillColor(PdfColors.black);

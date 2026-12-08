@@ -11,12 +11,14 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 
 /// The engine on an overhead plan (issue #5534): the team turn replaces the
 /// single-diver turn (D12), minimum gas is left out (D5) and the team check
@@ -59,6 +61,43 @@ domain.DivePlan _plan({
     overhead: overhead,
     createdAt: DateTime.utc(2026, 12, 8),
     updatedAt: DateTime.utc(2026, 12, 8),
+  ),
+);
+
+/// A way in with a loop: T1, T2, then a passage that rises and drops
+/// deeper than anywhere before and comes back to T2, where the team turns.
+/// The exit runs flat at 12 m after the dive's deepest point.
+domain.DivePlan _loopPlan() => withOverheadSegments(
+  _plan(minutesIn: 20).copyWith(
+    segments: [
+      _seg('down', 12, 60, 0),
+      _seg('main', 12, 480, 1),
+      _seg('rise', 10, 300, 2),
+      _seg('loopUp', 8, 600, 3),
+      _seg('loopDown', 15, 600, 4),
+    ],
+    overhead: const PlanOverhead(
+      markers: [
+        RouteMarker(
+          id: 'm1',
+          afterSegmentId: 'main',
+          kind: RouteMarkerKind.junction,
+          label: 'T1',
+        ),
+        RouteMarker(
+          id: 'm2',
+          afterSegmentId: 'rise',
+          kind: RouteMarkerKind.junction,
+          label: 'T2',
+        ),
+        RouteMarker(
+          id: 'm3',
+          afterSegmentId: 'loopDown',
+          kind: RouteMarkerKind.junction,
+          label: 'T2',
+        ),
+      ],
+    ),
   ),
 );
 
@@ -236,6 +275,51 @@ void main() {
       final end = sketch.passages.single.to;
       expect(sketch.turnPoint!.y, closeTo(end.y / 2, end.y.abs() * 0.01));
     });
+
+    test('a passage back to the junction it left is drawn as a loop', () {
+      final r = overheadRouteFor(_loopPlan())!;
+      final sketch = OverheadSketch.layout(r);
+      final loop = sketch.passages.singleWhere((p) => p.from == p.to);
+      expect(loop.via, hasLength(2));
+      for (final corner in loop.via) {
+        expect(
+          (corner.x - loop.from.x).abs() + (corner.y - loop.from.y).abs(),
+          greaterThan(1),
+        );
+      }
+      // The team turns back at the junction, where the loop ends.
+      expect(sketch.turnPoint!.x, closeTo(loop.to.x, 1e-6));
+      expect(sketch.turnPoint!.y, closeTo(loop.to.y, 1e-6));
+      // Halfway round the loop the team is away from the junction.
+      final loopStart = r.wayIn
+          .firstWhere((p) => p.step.passage.index == loop.index)
+          .startSeconds;
+      final halfway = OverheadSketch.layout(
+        r,
+        turnSeconds: (loopStart + r.wayInSeconds) ~/ 2,
+      ).turnPoint!;
+      expect(halfway, isNot(loop.from));
+    });
+  });
+
+  test('a flat leg of the generated exit is not a deco stop', () {
+    final plan = _loopPlan();
+    final legs = const SegmentChain().resolve(plan.segments);
+    final generated = legs.where((l) => isOverheadGeneratedSegment(l.segment));
+    expect(generated.where((l) => l.phase == SegmentPhase.level), isNotEmpty);
+    expect(generated.map((l) => l.phase), isNot(contains(SegmentPhase.stop)));
+    final outcome = _compute(plan);
+    final exitEnd = legs.lastWhere(
+      (l) => isOverheadGeneratedSegment(l.segment),
+    );
+    expect(
+      outcome.schedule.where(
+        (r) =>
+            r.kind == PlanScheduleRowKind.stop &&
+            r.runtimeSeconds <= exitEnd.runtimeSeconds,
+      ),
+      isEmpty,
+    );
   });
 
   group('a changed way in', () {

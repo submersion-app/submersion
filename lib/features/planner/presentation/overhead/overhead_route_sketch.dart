@@ -221,10 +221,16 @@ class OverheadSketchPainter extends CustomPainter {
       ..color = colors.exit
       ..strokeWidth = _exitStroke;
     for (final p in sketch.passages) {
-      canvas.drawLine(at(p.from), at(p.to), wayIn);
+      final points = p.points.map(at).toList();
+      for (var i = 1; i < points.length; i++) {
+        canvas.drawLine(points[i - 1], points[i], wayIn);
+      }
     }
     for (final p in sketch.passages.where((p) => p.onExit)) {
-      _line(canvas, at(p.from), at(p.to), exit, dashed: true);
+      final points = p.points.map(at).toList();
+      for (var i = 1; i < points.length; i++) {
+        _line(canvas, points[i - 1], points[i], exit, dashed: true);
+      }
     }
 
     final nodePaint = Paint()..color = colors.node;

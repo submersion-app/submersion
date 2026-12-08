@@ -5,6 +5,8 @@ import 'package:equatable/equatable.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
+    show isOverheadGeneratedSegment;
 
 /// A [PlanSegment] plus the geometry a segment cannot know on its own.
 ///
@@ -115,8 +117,12 @@ class SegmentChain {
         // ascent: shallower than the deepest point, with nothing deeper
         // still to come. A flat leg at max depth is the bottom, and a flat
         // leg in a multi-level dive that later drops deeper is another
-        // bottom, not a stop.
-        phase = endDepth < maxDepth && deepestAfter[i] <= endDepth
+        // bottom, not a stop. A flat leg of a generated overhead exit is
+        // the team swimming out, never a deco stop (issue #5534).
+        phase =
+            endDepth < maxDepth &&
+                deepestAfter[i] <= endDepth &&
+                !isOverheadGeneratedSegment(segment)
             ? SegmentPhase.stop
             : SegmentPhase.level;
       }

@@ -32,13 +32,54 @@ class SketchPassage {
   /// Whether the drawing follows a compass heading the diver entered.
   final bool byHeading;
 
+  /// Corners drawn between [from] and [to]. A passage that leads back to
+  /// the junction it left would otherwise be a line of no length: it is
+  /// drawn as a loop through these.
+  final List<SketchPoint> via;
+
   const SketchPassage({
     required this.index,
     required this.from,
     required this.to,
     required this.onExit,
     required this.byHeading,
+    this.via = const [],
   });
+
+  /// The drawn line, [from] to [to] through [via].
+  List<SketchPoint> get points => [from, ...via, to];
+}
+
+/// A point [length] metres from [from] towards [degrees] from north.
+SketchPoint _towards(SketchPoint from, double degrees, double length) {
+  final radians = degrees * math.pi / 180;
+  return (
+    x: from.x + length * math.sin(radians),
+    y: from.y + length * math.cos(radians),
+  );
+}
+
+/// The point [along] (0 to 1) of the way down the line through [points].
+SketchPoint _alongLine(List<SketchPoint> points, double along) {
+  double dist(SketchPoint a, SketchPoint b) =>
+      math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.y - a.y, 2));
+  var total = 0.0;
+  for (var i = 1; i < points.length; i++) {
+    total += dist(points[i - 1], points[i]);
+  }
+  if (total <= 0) return points.last;
+  var left = total * along;
+  for (var i = 1; i < points.length; i++) {
+    final a = points[i - 1];
+    final b = points[i];
+    final d = dist(a, b);
+    if (left <= d && d > 0) {
+      final t = left / d;
+      return (x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t);
+    }
+    left -= d;
+  }
+  return points.last;
 }
 
 /// The plan view of an overhead route (issue #5534, D18): where every node
@@ -68,7 +109,11 @@ class OverheadSketch {
   /// every side, north up and the aspect kept. A straight route gets some
   /// extent across it so it is not drawn on the frame's edge.
   SketchFrame fit(double width, double height, double margin) {
-    final points = [...nodes.values, ?turnPoint];
+    final points = [
+      ...nodes.values,
+      for (final p in passages) ...p.via,
+      ?turnPoint,
+    ];
     if (points.isEmpty) {
       return SketchFrame._(1, margin, margin, 0, 0);
     }
@@ -104,7 +149,8 @@ class OverheadSketch {
   /// one, a passage the exit runs through continues the direction the team
   /// arrived from, and any other passage leaving a node turns off by a right
   /// angle, alternating sides. A passage back to a node already drawn is
-  /// drawn to that node.
+  /// drawn to that node; one back to the junction it left is drawn as a
+  /// loop out along its direction and back.
   /// [turnSeconds] marks the team's turn along the way in.
   static OverheadSketch layout(OverheadRoute route, {int? turnSeconds}) {
     final pace = route.paceMpm;
@@ -129,17 +175,22 @@ class OverheadSketch {
         turn = count.isEven ? 90.0 : -90.0;
       }
       final direction = heading ?? (base + turn) % 360;
+      final length = math.max(passage.lengthMeters(pace), 1.0);
       final existing = nodes[passage.toNode];
       final SketchPoint to;
-      if (existing != null) {
+      var via = const <SketchPoint>[];
+      if (passage.toNode == passage.fromNode) {
+        // A loop: out along its direction and back, its three sides about
+        // as long as the passage.
+        to = from;
+        via = [
+          _towards(from, direction - 30, length / 3),
+          _towards(from, direction + 30, length / 3),
+        ];
+      } else if (existing != null) {
         to = existing;
       } else {
-        final length = math.max(passage.lengthMeters(pace), 1.0);
-        final radians = direction * math.pi / 180;
-        to = (
-          x: from.x + length * math.sin(radians),
-          y: from.y + length * math.cos(radians),
-        );
+        to = _towards(from, direction, length);
         nodes[passage.toNode] = to;
         arrival[passage.toNode] = direction;
       }
@@ -150,6 +201,7 @@ class OverheadSketch {
           to: to,
           onExit: onExit,
           byHeading: heading != null,
+          via: via,
         ),
       );
     }
@@ -157,7 +209,7 @@ class OverheadSketch {
     return OverheadSketch(
       nodes: nodes,
       passages: drawn,
-      turnPoint: _pointAt(route, nodes, turnSeconds ?? route.wayInSeconds),
+      turnPoint: _pointAt(route, drawn, turnSeconds ?? route.wayInSeconds),
       toScale:
           route.passages.isNotEmpty &&
           route.passages.every((p) => p.info.headingDeg != null),
@@ -166,7 +218,7 @@ class OverheadSketch {
 
   static SketchPoint? _pointAt(
     OverheadRoute route,
-    Map<String, SketchPoint> nodes,
+    List<SketchPassage> drawn,
     int seconds,
   ) {
     if (route.wayIn.isEmpty) return null;
@@ -176,17 +228,16 @@ class OverheadSketch {
       orElse: () => route.wayIn.last,
     );
     final step = piece.step;
-    final start = nodes[step.startNode];
-    final end = nodes[step.endNode];
-    if (start == null || end == null) return null;
+    final passage = drawn
+        .where((p) => p.index == step.passage.index)
+        .firstOrNull;
+    if (passage == null) return null;
     final total = piece.stepTotalSeconds;
     final along = total <= 0
         ? 1.0
         : ((piece.stepOffsetSeconds + clamped - piece.startSeconds) / total)
               .clamp(0.0, 1.0);
-    return (
-      x: start.x + (end.x - start.x) * along,
-      y: start.y + (end.y - start.y) * along,
-    );
+    final line = step.forward ? passage.points : passage.points.reversed;
+    return _alongLine(line.toList(), along);
   }
 }
