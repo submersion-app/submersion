@@ -68034,7 +68034,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.';
+      'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco cylinder counts as Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Cylinder role';
