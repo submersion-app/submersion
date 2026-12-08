@@ -48,14 +48,24 @@ void main() {
     expect(namer([named, unnamed]).title(unnamed), 'Cylinder 2');
   });
 
-  test('a cylinder with no name or size goes by its number in dive order', () {
+  test('a cylinder with no name or size goes by its place in the dive\'s '
+      'list, as the Cylinders card numbers it', () {
     const first = DiveTank(id: 'a', presetName: 'al80');
     const second = DiveTank(id: 'b', order: 1);
     const third = DiveTank(id: 'c', order: 2);
-    // Listed out of order: the number is the cylinder's own place.
-    final n = namer([third, first, second]);
-    expect(n.title(third), 'Cylinder 3');
+    final n = namer([first, second, third]);
     expect(n.title(second), 'Cylinder 2');
+    expect(n.title(third), 'Cylinder 3');
+  });
+
+  test('two cylinders sharing a sort order keep their places (#5500)', () {
+    // Sidemount: both stored at order 0, right listed first.
+    const right = DiveTank(id: 'r', role: TankRole.sidemountRight);
+    const left = DiveTank(id: 'l', role: TankRole.sidemountLeft);
+    const deco = DiveTank(id: 'd', order: 1);
+    final n = namer([right, left, deco]);
+    expect(n.title(deco), 'Cylinder 3');
+    expect(n.orphanTitle(0), 'Cylinder 4');
   });
 
   test('an unnamed Avelo Hydrotank goes by its role (#4657)', () {
@@ -216,7 +226,8 @@ void main() {
         gasMix: GasMix(o2: 100),
         order: 1,
       );
-      final n = namer([second, oxygen, first]);
+      // Numbered in the dive's list order, as the card shows them.
+      final n = namer([first, oxygen, second]);
       expect(n.title(first), 'Stage 1');
       expect(n.title(second), 'Stage 2');
       expect(n.title(oxygen), 'O2 Stage');

@@ -20,6 +20,11 @@ class GasColors {
   /// Color for Nitrox (>21% O2, no He)
   static const Color nitrox = Color(0xFF4CAF50); // Green
 
+  /// The gas switch colour: the ring of every switch marker on the profile
+  /// and the legend's gas switch entry. The marker's centre keeps its gas
+  /// colour (issue #5500).
+  static const Color switchMarker = nitrox;
+
   /// Color for pure Oxygen (>=99% O2, no He) - deco gas
   static const Color oxygen = Color(0xFF1976D2); // Blue (blue.shade700)
 

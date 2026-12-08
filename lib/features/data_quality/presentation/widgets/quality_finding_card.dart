@@ -137,6 +137,8 @@ class _QualityFindingCardState extends State<QualityFindingCard> {
       SetTankRecordFromSeriesRepair() =>
         l10n.dataQuality_repairLabel_setFromSeries,
       SwapPressureSeriesRepair() => l10n.dataQuality_repairLabel_swapSeries,
+      UncrossPressureSeriesRepair() =>
+        l10n.dataQuality_repairLabel_uncrossSeries,
       ReassignPressureSeriesRepair() =>
         l10n.dataQuality_repairLabel_reassignSeries,
       AddGasSwitchesRepair(:final switches) =>

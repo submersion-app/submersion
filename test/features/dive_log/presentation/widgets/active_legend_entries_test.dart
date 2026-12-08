@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
 
@@ -163,6 +164,39 @@ void main() {
       expect(
         several.map((e) => e.color),
         isNot(contains(const Color(0xFF00E676))),
+      );
+    });
+
+    testWidgets('numbers each cylinder as the cylinder card does (#5500)', (
+      tester,
+    ) async {
+      // A stage without a transmitter listed first: the two back-gas
+      // cylinders after it, which go by their numbers (no name, role or
+      // size), are 2 and 3 on the card, so they are 2 and 3 here too.
+      final entries = await _entries(
+        tester,
+        config: const ProfileLegendConfig(
+          hasMultiTankPressure: true,
+          tanks: [
+            DiveTank(id: 'stage', role: TankRole.stage),
+            DiveTank(id: 'right', order: 1),
+            DiveTank(id: 'left', order: 2),
+          ],
+          tankPressures: {
+            'left': [
+              TankPressurePoint(tankId: 'left', timestamp: 0, pressure: 200),
+            ],
+            'right': [
+              TankPressurePoint(tankId: 'right', timestamp: 0, pressure: 210),
+            ],
+          },
+        ),
+        state: const ProfileLegendState(showPressure: true),
+      );
+
+      expect(
+        entries.map((e) => e.label),
+        containsAllInOrder(['Cylinder 2 (Air)', 'Cylinder 3 (Air)']),
       );
     });
 

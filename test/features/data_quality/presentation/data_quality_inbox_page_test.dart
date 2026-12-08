@@ -27,6 +27,7 @@ import 'package:submersion/features/data_quality/presentation/widgets/quality_fi
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_gas_mix_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -1837,6 +1838,62 @@ void main() {
       isTrue,
     );
     expect((await DiveRepository().getDiveById('d1'))!.entryTime, entry);
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+  });
+
+  testWidgets('a crossed pair moves each series to its cylinder and keeps '
+      'the records (#5500)', (tester) async {
+    final entry = DateTime.utc(2026, 11, 7, 10);
+    await DiveRepository().createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: entry,
+        entryTime: entry,
+        tanks: const [
+          domain.DiveTank(id: 't1', startPressure: 207, endPressure: 63),
+          domain.DiveTank(id: 't2', startPressure: 201, endPressure: 76),
+        ],
+      ),
+    );
+    final tankRepo = TankPressureRepository();
+    await tankRepo.insertTankPressures('d1', {
+      't1': const [(timestamp: 0, pressure: 201.0)],
+      't2': const [(timestamp: 0, pressure: 207.0)],
+    });
+    final prefs = await _prefs();
+    await tester.pumpWidget(
+      _scope(
+        prefs,
+        findings: [
+          _f(
+            id: 'r-crossed',
+            detectorId: 'pressure_anomaly',
+            category: QualityCategory.pressure,
+            params: const {
+              'tankId': 't1',
+              'crossedTankIdB': 't2',
+              'tankPositionA': 0,
+              'tankPositionB': 1,
+            },
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Move each series to its cylinder'), findsOneWidget);
+    await tester.tap(find.byType(FilledButton).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Repair applied'), findsOneWidget);
+    expect(
+      (await tankRepo.getPressuresForTank('d1', 't1')).single.pressure,
+      207,
+    );
+    final t1 = (await DiveRepository().getDiveById(
+      'd1',
+    ))!.tanks.firstWhere((t) => t.id == 't1');
+    expect((t1.startPressure, t1.endPressure), (207.0, 63.0));
     await tester.pumpAndSettle(const Duration(seconds: 6));
   });
 

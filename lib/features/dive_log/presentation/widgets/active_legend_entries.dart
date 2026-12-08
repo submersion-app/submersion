@@ -233,7 +233,7 @@ List<ActiveLegendEntry> activeLegendEntries(
     config.hasGasSwitches,
     state.showGasSwitchMarkers,
     l10n.diveLog_legend_label_gasSwitches,
-    GasColors.nitrox,
+    GasColors.switchMarker,
   );
   add(
     config.hasLateGasSwitches,

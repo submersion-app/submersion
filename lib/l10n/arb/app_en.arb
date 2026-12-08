@@ -29666,6 +29666,17 @@
     }
   },
   "dataQuality_msg_pressureMixed": "The pressure series mixes the readings of two sources",
+  "dataQuality_msg_pressureCrossed": "The pressure series of cylinders {first} and {second} are on each other's cylinder: each matches the other cylinder's start and end pressure",
+  "@dataQuality_msg_pressureCrossed": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "second": {
+        "type": "int"
+      }
+    }
+  },
   "dataQuality_msg_sac": "Implied surface consumption of {sac} is implausible",
   "@dataQuality_msg_sac": {
     "placeholders": {
@@ -30078,6 +30089,7 @@
   "dataQuality_repairLabel_swapPressures": "Swap start/end pressure",
   "dataQuality_repairLabel_setFromSeries": "Use sensor values",
   "dataQuality_repairLabel_swapSeries": "Swap cylinder series",
+  "dataQuality_repairLabel_uncrossSeries": "Move each series to its cylinder",
   "dataQuality_repairLabel_reassignSeries": "Move series to another cylinder",
   "dataQuality_repairLabel_addGasSwitches": "{count, plural, one{Add gas switch} other{Add {count} gas switches}}",
   "@dataQuality_repairLabel_addGasSwitches": {

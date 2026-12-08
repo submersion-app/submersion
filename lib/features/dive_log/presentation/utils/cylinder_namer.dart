@@ -25,7 +25,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// 3. its size, the preset's name ("AL80") or its volume ("11.1 L"), when
 ///    no other cylinder on the dive goes by it: two unnamed AL80s on a
 ///    sidemount dive would read the same on every screen;
-/// 4. its number in the dive's cylinder order, "Cylinder 2".
+/// 4. its number, its place in the dive's list of cylinders, "Cylinder 2".
 ///
 /// A role the dive computer guessed from a transmitter's name is not used:
 /// it is a guess, where the diver's own role is configuration. A cylinder
@@ -180,9 +180,9 @@ class CylinderNamer {
   late final Map<String, _RoleTitle> _roleTitles = () {
     final byRole = <TankRole, List<DiveTank>>{};
     final names = <String>{};
-    for (final tank in [
-      ..._tanks,
-    ]..sort((a, b) => a.order.compareTo(b.order))) {
+    // In the dive's list order, as the Cylinders card shows them, so "Stage
+    // 1" is the first stage there.
+    for (final tank in _tanks) {
       final own = name(tank);
       if (own != null) {
         names.add(_key(own));
@@ -259,12 +259,12 @@ class CylinderNamer {
     );
   }
 
-  /// Each cylinder's number, from 1, in the order the Cylinders card lists
-  /// them.
-  static Map<String, int> _numbersOf(List<DiveTank> tanks) {
-    final ordered = [...tanks]..sort((a, b) => a.order.compareTo(b.order));
-    return {for (final (index, tank) in ordered.indexed) tank.id: index + 1};
-  }
+  /// Each cylinder's number, from 1: its place in the dive's list, as the
+  /// Cylinders card and the gas switch editor number it (issue #5500), not
+  /// its sort order, which two cylinders can share.
+  static Map<String, int> _numbersOf(List<DiveTank> tanks) => {
+    for (final (index, tank) in tanks.indexed) tank.id: index + 1,
+  };
 }
 
 /// A cylinder's title from its role, and whether it names the gas already.

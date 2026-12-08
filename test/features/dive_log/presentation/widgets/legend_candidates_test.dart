@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/legend_candidates.dart';
 
@@ -15,6 +16,31 @@ void main() {
         't2',
         'unknown',
       ]);
+    });
+  });
+
+  group('cylinder numbering matches the editor (#5500)', () {
+    const stage = DiveTank(id: 'stage', role: TankRole.stage);
+    const right = DiveTank(id: 'right', role: TankRole.sidemountRight);
+    const left = DiveTank(id: 'left', role: TankRole.sidemountLeft);
+
+    test('ties on order keep the dive list order', () {
+      // Map key order put the left cylinder first; the card lists it second.
+      expect(sortTankIdsByOrder(['left', 'right'], const [right, left]), [
+        'right',
+        'left',
+      ]);
+    });
+
+    test('a cylinder is numbered by its place in the dive list', () {
+      const tanks = [stage, right, left];
+      expect(tankListIndex(tanks, 'right', orElse: 0), 1);
+      expect(tankListIndex(tanks, 'left', orElse: 1), 2);
+    });
+
+    test('a cylinder not on the list keeps the fallback', () {
+      expect(tankListIndex(const [right], 'gone', orElse: 3), 3);
+      expect(tankListIndex(null, 'right', orElse: 0), 0);
     });
   });
 

@@ -45451,6 +45451,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_msg_pressureMixed => '压力序列混合了两个来源的读数';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return '气瓶 $first 和 $second 的压力序列互相放错了气瓶：每条序列都与另一只气瓶的起始和结束压力相符';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return '推算的水面消耗量 $sac 不合理';
   }
@@ -45777,6 +45782,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => '交换气瓶序列';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries => '将每条序列移回其气瓶';
 
   @override
   String get dataQuality_repairLabel_reassignSeries => '将序列移到另一个气瓶';

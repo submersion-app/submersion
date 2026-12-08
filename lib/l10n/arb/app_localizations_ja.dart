@@ -46253,6 +46253,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataQuality_msg_pressureMixed => '圧力の系列に2つのソースの値が混在しています';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'タンク$firstとタンク$secondの圧力の系列が互いのタンクに入れ替わっています。それぞれがもう一方のタンクの開始圧と終了圧に一致します';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return '算出される水面換算消費量$sacは不自然です';
   }
@@ -46581,6 +46586,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'タンクの系列を入れ替え';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries => '各系列を本来のタンクに戻す';
 
   @override
   String get dataQuality_repairLabel_reassignSeries => '系列を別のタンクに移動';

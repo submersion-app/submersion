@@ -48443,6 +48443,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La série de pression mélange les relevés de deux sources';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'Les séries de pression des blocs $first et $second sont sur le bloc de l\'autre : chacune correspond aux pressions de début et de fin de l\'autre bloc';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'La consommation en surface implicite de $sac est invraisemblable';
   }
@@ -48783,6 +48788,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_swapSeries =>
       'Intervertir les séries de blocs';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Remettre chaque série sur son bloc';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>

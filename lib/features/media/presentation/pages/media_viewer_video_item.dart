@@ -232,6 +232,9 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
         // Read at each open, a reopen included: never a moment of sound
         // while the viewer is muted.
         volume: () => widget.audio.effectiveVolume,
+        // A file linked through a bookmark is read through it for as long
+        // as it plays (issue #5492).
+        lease: ref.read(videoFileLeaseProvider),
       );
       final controller = await opener.open();
 

@@ -49048,6 +49048,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataQuality_msg_pressureMixed => 'تمزج سلسلة الضغط قراءات مصدرين';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'سلسلتا الضغط للأسطوانتين $first و$second على الأسطوانة الأخرى: كل سلسلة تطابق ضغط البداية والنهاية للأسطوانة الأخرى';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'معدل الاستهلاك السطحي الضمني $sac غير معقول';
   }
@@ -49409,6 +49414,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'تبديل سلاسل الأسطوانات';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'نقل كل سلسلة إلى أسطوانتها';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>

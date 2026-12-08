@@ -48338,6 +48338,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'La serie di pressione mescola le letture di due fonti';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'Le serie di pressione delle bombole $first e $second sono sulla bombola sbagliata: ognuna corrisponde alla pressione iniziale e finale dell\'altra';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'Il consumo in superficie implicito di $sac non è plausibile';
   }
@@ -48677,6 +48682,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_swapSeries =>
       'Scambia le serie delle bombole';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Riporta ogni serie sulla sua bombola';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
