@@ -745,10 +745,12 @@ void main() {
       test('resyncs when every matching dive is the same diver\'s', () async {
         final dive = await resyncAgainst([
           diveBy('name:Ann Lee', maxDepth: 18.4),
+          // Still a probable match, but ranked below the first: within 5
+          // minutes the two would tie, and a tie is ambiguousCopy (#5517).
           diveBy(
             'name:Ann Lee',
             maxDepth: 18.2,
-            offset: const Duration(minutes: 5),
+            offset: const Duration(minutes: 8),
           ),
         ], expectOutcome: (o) => expect(o.succeeded, isTrue));
 
