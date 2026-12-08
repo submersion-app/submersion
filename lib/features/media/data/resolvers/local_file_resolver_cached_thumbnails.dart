@@ -30,11 +30,16 @@ extension _CachedThumbnails on LocalFileResolver {
       // clear the flag until the next one. A stat and an open answer that
       // here; [resolve] would read the whole video through its bookmark.
       final verdict = await _probeOrNull(item);
-      if (verdict == VerifyResult.available ||
-          verdict == VerifyResult.transientError) {
+      if (verdict != VerifyResult.available &&
+          verdict != VerifyResult.transientError) {
+        return null;
+      }
+      if (!await _changedSince(item, hit)) {
         return _poster(hit, originUntouched: false);
       }
-      return null;
+      // Back, but not the video the poster was made from: make a new one.
+      await posters.remove(item);
+      await _onThumbnailDropped?.call(item);
     }
     final path = item.localPath;
     if (path == null || path.isEmpty) return null;
@@ -88,6 +93,13 @@ extension _CachedThumbnails on LocalFileResolver {
       // verification sweep, since reading the file is the cost being saved.
       final verdict = await probe(item);
       if (verdict == null) return;
+      // Inconclusive, and it writes nothing: let a later render look again,
+      // once the share is back. With no modification time in the poster's
+      // key, this check is what notices a video replaced in place.
+      if (verdict == VerifyResult.volumeOffline) {
+        _originChecked.remove(item.id);
+        return;
+      }
       await _onOriginChecked?.call(item, verdict);
       // A transient error is a file that is there but would not open: the
       // sandboxed macOS build can stat a linked file by its path, but not

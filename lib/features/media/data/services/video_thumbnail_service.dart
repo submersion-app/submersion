@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show Random;
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -41,6 +42,7 @@ class VideoThumbnailService {
   final LocalBookmarkStorage _bookmarkStorage;
   final Future<Directory> Function() _cacheDir;
   Directory? _resolvedDir;
+  static final _random = Random();
 
   /// [item]'s poster at [maxDimension] if one has been made, without
   /// touching the video itself. Null on a miss, or for a row with no path
@@ -111,7 +113,12 @@ class VideoThumbnailService {
   /// Writes [bytes] beside [file] and renames it into place, so a reader
   /// never sees a poster half written.
   Future<void> _write(File file, Uint8List bytes) async {
-    final staged = File('${file.path}.part');
+    // Its own staging name: two rows on one video can miss together, and
+    // two writes into one staging file would publish a mixed poster.
+    final staged = File(
+      '${file.path}.${DateTime.now().microsecondsSinceEpoch}'
+      '-${_random.nextInt(1 << 31)}.part',
+    );
     try {
       await file.parent.create(recursive: true);
       await staged.writeAsBytes(bytes, flush: true);

@@ -232,6 +232,32 @@ void main() {
       expect(await posters.cached(item, maxDimension: 200), isNull);
     }, skip: Platform.isWindows ? 'chmod is POSIX' : null);
 
+    test('runs again once an offline share is back', () async {
+      // An offline verdict says nothing about the video, and with no
+      // modification time in the poster's key this check is the only thing
+      // that notices a video replaced in place.
+      final file = writeVideo();
+      final item = video(file);
+      final resolver = build();
+      await resolver.resolveThumbnail(item, target: tile);
+      var probes = 0;
+      shareAnswers = () async {
+        probes++;
+        return false;
+      };
+
+      await resolver.resolveThumbnail(item, target: tile);
+      await waitUntil(() async => probes > 0);
+
+      shareAnswers = () async => true;
+      file.setLastModifiedSync(DateTime.now().add(const Duration(hours: 1)));
+      await resolver.resolveThumbnail(item, target: tile);
+      await waitUntil(() async => dropped.isNotEmpty);
+
+      expect(verdicts, [('v1', VerifyResult.available)]);
+      expect(await posters.cached(item, maxDimension: 200), isNull);
+    });
+
     test('keeps the poster of an unchanged video', () async {
       final file = writeVideo();
       final item = video(file);
@@ -267,6 +293,21 @@ void main() {
         expect(platform.generated, 1);
       },
     );
+
+    test('whose file came back changed gets a new poster', () async {
+      final file = writeVideo();
+      await posters.generate(video(file), maxDimension: 200);
+      file.setLastModifiedSync(DateTime.now().add(const Duration(hours: 1)));
+
+      final data = await build().resolveThumbnail(
+        video(file, isOrphaned: true),
+        target: tile,
+      );
+
+      expect(data, isA<BytesData>());
+      expect((data as BytesData).bytes.toList(), [7, 7, 2]);
+      expect(dropped, ['v1']);
+    });
 
     test('whose file is still gone gets the missing-file answer, not the '
         'cached poster', () async {

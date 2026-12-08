@@ -542,13 +542,13 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     // Desktop-gated on purpose: native handlers exist only for macOS, Windows
     // and Linux, so on mobile the channel call could only ever end in a
     // MissingPluginException -> null. Locally-imported mobile media exits
-    // the poster path immediately anyway (iOS and Android both leave localPath null
-    // and key off a bookmark / content URI), but a row synced from a desktop
-    // device carries a localPath that means nothing here - without this gate
-    // that row would pay a stat, a cache lookup and a channel round-trip per
-    // render to reach the placeholder it was always going to show. The gate
-    // also puts the spec's desktop-only scope in the code rather than leaving
-    // it implied.
+    // the poster path immediately anyway (iOS and Android both leave
+    // localPath null and key off a bookmark / content URI), but a row synced
+    // from a desktop device carries a localPath that means nothing here -
+    // without this gate that row would pay a stat, a cache lookup and a
+    // channel round-trip per render to reach the placeholder it was always
+    // going to show. The gate also puts the spec's desktop-only scope in the
+    // code rather than leaving it implied.
     final posters = _videoThumbnails;
     if (item.isVideo &&
         posters != null &&
