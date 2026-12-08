@@ -17,8 +17,16 @@ void main() {
     ]);
   });
 
-  test('a tie on the day is ordered by species id', () {
-    final day = DateTime.utc(2025, 3, 3);
+  test('a later dive on the same day is the newer addition', () {
+    final entries = [
+      seenEntry('a', first: DateTime.utc(2025, 3, 3, 9)),
+      seenEntry('b', first: DateTime.utc(2025, 3, 3, 14)),
+    ];
+    expect(newestSpecies(entries).map((e) => e.species.id), ['b', 'a']);
+  });
+
+  test('species first seen on the same dive are ordered by id', () {
+    final day = DateTime.utc(2025, 3, 3, 10, 30);
     final entries = [seenEntry('b', first: day), seenEntry('a', first: day)];
     expect(newestSpecies(entries).map((e) => e.species.id), ['a', 'b']);
   });
