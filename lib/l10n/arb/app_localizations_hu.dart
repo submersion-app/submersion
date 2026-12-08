@@ -48041,6 +48041,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A nyomássor két forrás mérési adatait keveri';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'A(z) $first. és $second. palack nyomássorai egymás palackján vannak: mindegyik a másik palack kezdő- és végnyomásához illik';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'A becsült felszíni fogyasztás ($sac) nem hihető';
   }
@@ -48380,6 +48385,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_swapSeries =>
       'Palacksorozatok felcserélése';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Minden sor áthelyezése a saját palackjára';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>

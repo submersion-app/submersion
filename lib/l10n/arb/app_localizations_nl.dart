@@ -48011,6 +48011,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'De drukreeks vermengt de metingen van twee bronnen';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'De drukreeksen van flessen $first en $second staan op elkaars fles: elke reeks past bij de begin- en einddruk van de andere fles';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'Het afgeleide oppervlakteverbruik van $sac is onaannemelijk';
   }
@@ -48349,6 +48354,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'Flesreeksen verwisselen';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Elke reeks naar zijn fles verplaatsen';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>

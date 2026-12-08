@@ -421,6 +421,7 @@ class _DiveProfilePanelContentState
               showMaxDepthMarker: showMaxDepthMarker,
               showPressureThresholdMarkers: showPressureThresholdMarkers,
               tanks: dive.tanks,
+              onLoop: dive.isRebreather,
               tankPressures: chartTankPressures?.pressures,
               estimatedTankIds: chartTankPressures?.estimatedTankIds,
               gasSwitches: gasSwitches,

@@ -18,9 +18,28 @@ List<String> sortTankIdsByOrder(
     return 999;
   }
 
+  // Ties keep the dive's list order, the order the cylinder card and the
+  // switch editor number them in, not the order the ids came in (#5500).
+  int placeOf(String id) =>
+      tankListIndex(tanks, id, orElse: tanks?.length ?? 0);
+
   final ids = tankIds.toList();
-  ids.sort((a, b) => orderOf(a).compareTo(orderOf(b)));
+  ids.sort((a, b) {
+    final byOrder = orderOf(a).compareTo(orderOf(b));
+    return byOrder != 0 ? byOrder : placeOf(a).compareTo(placeOf(b));
+  });
   return ids;
+}
+
+/// [tankId]'s place in [tanks], from 0: one less than the number the
+/// cylinder card and the switch editor give it. [orElse] when it is not on
+/// the list. Charts number a cylinder by this, never by its place among the
+/// cylinders that carry pressure, so a stage without a transmitter listed
+/// first, or two cylinders sharing an order, cannot renumber the rest
+/// (issue #5500).
+int tankListIndex(List<DiveTank>? tanks, String tankId, {required int orElse}) {
+  final index = tanks?.indexWhere((t) => t.id == tankId) ?? -1;
+  return index < 0 ? orElse : index;
 }
 
 const _tankFallbackColors = [
