@@ -68669,7 +68669,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Minden merülés egyszer számít, a fenékgázpalackjaiban lévő gáz szerint: hátpalack, ikerpalack, sidemount, vagy CCR-merülésnél a diluens. A stage-, deko- és bailout-palackok ezen nem változtatnak, így egy levegős merülés EAN50 dekopalackkal Levegőnek számít.';
+      'Minden merülés egyszer számít, a fenékgázpalackjaiban lévő gáz szerint: hátpalack, ikerpalack, sidemount, vagy CCR-merülésnél a diluens. A stage-, dekó- és bailout-palackok ezen nem változtatnak, így egy levegős merülés EAN50 dekópalackkal Levegőnek számít.';
 
   @override
   String get info_term_cylinderRole_label => 'Palack szerepe';
