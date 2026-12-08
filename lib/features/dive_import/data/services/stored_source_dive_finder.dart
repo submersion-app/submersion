@@ -209,6 +209,7 @@ class StoredSourceDiveFinder {
     // shallow stops, so scoring a total time against it spends the margin on a
     // difference that is not a disagreement. It is still the fallback, because
     // a dive imported before `runtime` was filled has nothing else.
+    //
     // Every probable match with its score, in file order.
     final matches = <({Map<String, dynamic> dive, double score})>[];
     for (final candidate in candidates) {

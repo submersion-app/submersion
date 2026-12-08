@@ -315,6 +315,17 @@ void main() {
       expect(lookup.parsedDive![SourceDiver.mapKey], 'name:Ann');
     });
 
+    test('the serial tells apart copies sharing the stored UUID', () async {
+      await seedDive('d1', sourceUuid: 'uuid-a', computerSerial: 'SN-2');
+
+      final lookup = await finder([
+        parsedAt(when, uuid: 'uuid-a', serial: 'SN-1'),
+        parsedAt(when, uuid: 'uuid-a', serial: 'SN-2'),
+      ]).find('d1');
+
+      expect(lookup.parsedDive!['diveComputerSerial'], 'SN-2');
+    });
+
     test('a UUID no copy carries falls back to the serial', () async {
       await seedDive('d1', sourceUuid: 'uuid-gone', computerSerial: 'SN-2');
 
