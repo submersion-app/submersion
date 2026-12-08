@@ -168,6 +168,16 @@ void main() {
     );
   });
 
+  // "My nitrox dives" is the dive's gas class from its bottom gas, the
+  // dives Insights counts as Nitrox (issue #5510).
+  test('a gas clause names the dive gas class', () {
+    final q = compile([clause('gas', 'eq', 'nitrox')]);
+    expect(
+      q.query,
+      cond('gas', QueryOp.inList, ListValue(const [EnumValue('nitrox')])),
+    );
+  });
+
   test('a second water-type clause ANDs instead of widening the axis', () {
     final q = compile([
       clause('waterType', 'eq', 'salt'),
