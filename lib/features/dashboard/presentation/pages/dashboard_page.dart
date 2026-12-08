@@ -181,9 +181,9 @@ class DashboardPage extends ConsumerWidget {
                   slivers: [
                     // The gap under the pinned header. The lights' hit areas
                     // already leave most of it, so the full 12 would double
-                    // it. Each card below brings its own gap beneath it, so
-                    // a card with nothing to show takes its gap with it and
-                    // the panels always sit 12 under whatever is above them
+                    // it. Each card below brings the panels' own gap beneath
+                    // it, so a card with nothing to show takes its gap with
+                    // it and the panels always sit one panel gap under a card
                     // (issue #5405).
                     SliverToBoxAdapter(
                       child: SizedBox(
@@ -199,7 +199,7 @@ class DashboardPage extends ConsumerWidget {
                     // so it runs edge to edge; only its gap is the page's.
                     const SliverToBoxAdapter(
                       child: HomeSpeciesBanner(
-                        margin: EdgeInsets.only(bottom: Spacing.s12),
+                        margin: EdgeInsets.only(bottom: DashboardGrid.gap),
                       ),
                     ),
                     // New photos and videos not yet checked for species
@@ -254,13 +254,14 @@ class DashboardPage extends ConsumerWidget {
     );
   }
 
-  /// A card above the panels: the panels' 12-point gutters, and the page's
-  /// gap below it.
+  /// A card above the panels: the panels' 12-point gutters, and the gap
+  /// between the panels below it, so it sits as close to them as they sit to
+  /// each other (issue #5405).
   static const _cardMargin = EdgeInsets.fromLTRB(
     Spacing.s12,
     0,
     Spacing.s12,
-    Spacing.s12,
+    DashboardGrid.gap,
   );
 
   static Widget _panel(HomePanelType panel) => switch (panel) {

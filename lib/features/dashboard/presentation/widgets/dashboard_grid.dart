@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 
@@ -21,13 +22,17 @@ class DashboardGrid extends StatelessWidget {
   final bool leadingFirst;
   final double spacing;
 
+  /// The gap between the panels, across a row and between rows. The cards
+  /// stacked above the grid keep it too, so they read as part of it.
+  static const double gap = Spacing.s8;
+
   const DashboardGrid({
     required this.rows,
     required this.panelBuilder,
     required this.rowHeight,
     this.leading,
     this.leadingFirst = false,
-    this.spacing = 8,
+    this.spacing = gap,
     super.key,
   });
 
