@@ -29,8 +29,7 @@ import 'package:submersion/features/dive_log/domain/services/source_ownership.da
 import 'package:submersion/features/dive_log/data/repositories/stored_tank_serial_fill.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
-import 'package:submersion/features/universal_import/data/services/surfacing_pressure_normalizer.dart';
-import 'package:submersion/features/universal_import/data/services/tank_pressure_glitch_normalizer.dart';
+import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 import 'package:submersion/features/dive_import/data/services/resync_tank_identity.dart';
 
 /// Outcome of one [DiveReimportService.applyReimport] call.
@@ -403,20 +402,15 @@ class DiveReimportService {
     ];
   }
 
-  /// [diveData] with its cylinder pressures as an import writes them: each
-  /// signal dropout or lead-in reading the import replaced (issue #2441)
-  /// replaced again, so a resync never puts one back (issue #4665), and, with
-  /// [trimTankPressureAtSurfacing] on, each end pressure read at surfacing
-  /// rather than from the post-surfacing tail (issue #5519). Same order as
-  /// the import: the surfacing rule sees the deglitched values.
+  /// [diveData] with its cylinder pressures as an import writes them, so a
+  /// resync never puts back a reading the import replaced (issues #4665 and
+  /// #5519).
   Map<String, dynamic> _withImportPressureCleanUp(
     Map<String, dynamic> diveData,
-  ) {
-    final deglitched = deglitchDiveTankPressures(diveData);
-    return trimTankPressureAtSurfacing
-        ? trimDiveTankPressuresAtSurfacing(deglitched)
-        : deglitched;
-  }
+  ) => importedDiveTankPressures(
+    diveData,
+    trimAtSurfacing: trimTankPressureAtSurfacing,
+  );
 
   /// The cylinder values the diver set by hand that [_carryOverTanks] would
   /// replace with [diveData]'s, pairing the cylinders as it does.
