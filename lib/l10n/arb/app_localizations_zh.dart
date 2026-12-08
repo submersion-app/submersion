@@ -63495,6 +63495,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_reparse => '已重新解析潜水';
 
   @override
+  String get changeLog_label_resync => '已根据原始文件重新同步潜水';
+
+  @override
   String get changeLog_label_splitDive => '已拆分潜水';
 
   @override

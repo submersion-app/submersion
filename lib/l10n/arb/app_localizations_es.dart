@@ -67700,6 +67700,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changeLog_label_reparse => 'Inmersiones reanalizadas';
 
   @override
+  String get changeLog_label_resync =>
+      'Inmersión resincronizada desde su archivo original';
+
+  @override
   String get changeLog_label_splitDive => 'Inmersión dividida';
 
   @override

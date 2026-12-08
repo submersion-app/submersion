@@ -46,6 +46,9 @@ abstract final class ChangeLogLabels {
   static const undoMerge = 'undo_merge';
   static const undoRule = 'undo_rule';
   static const reparse = 'reparse';
+
+  /// A dive rewritten from the file it was imported from (issue #5518).
+  static const resync = 'resync';
   static const splitDive = 'split_dive';
   static const gearTransfer = 'gear_transfer';
   static const mediaRepair = 'media_repair';

@@ -67244,6 +67244,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get changeLog_label_reparse => 'Duiken opnieuw verwerkt';
 
   @override
+  String get changeLog_label_resync =>
+      'Duik opnieuw gesynchroniseerd vanuit het originele bestand';
+
+  @override
   String get changeLog_label_splitDive => 'Duik gesplitst';
 
   @override

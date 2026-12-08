@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -127,7 +128,7 @@ class DiveReimportService {
 
     var profilePreserved = false;
     DiveDataSourcesData? primarySource;
-    await db.transaction(() async {
+    Future<void> rewrite() async {
       final sourceRows = await (db.select(
         db.diveDataSources,
       )..where((t) => t.diveId.equals(diveId))).get();
@@ -213,23 +214,77 @@ class DiveReimportService {
         diveData: fileData,
         now: now,
       );
-    });
+    }
+
+    // Filed under a resync entry of its own, so the History entry keeps the
+    // profile and pressure series this replaces and notes the ones it
+    // writes, and a revert swaps them back (issue #5518), as a re-parse's
+    // does (issue #4848). The change log's context is database-wide, so it
+    // is installed and restored inside the write transaction: no other
+    // writer can join the entry.
+    final operationId = await db.transaction(
+      () => ChangeLogScope.bulk(
+        db,
+        label: ChangeLogLabels.resync,
+        body: () async {
+          await rewrite();
+          return ChangeLogScope.currentOperationId;
+        },
+      ),
+    );
 
     SyncEventBus.notifyLocalChange();
-    // A serial the resync just gave a cylinder gets its Transmitter item, as
-    // an import's does (#3676), and may be one the diver has set up (issue
-    // #4388). Best-effort, after the commit, like the computers.
-    await settleTransmittersForDives([diveId]);
-    final computersAdded = await _addMissingComputers(
+    final computersAdded = await _inResyncEntry(
       diveId: diveId,
-      diveData: fileData,
-      primary: primarySource,
-      now: now,
+      operationId: operationId,
+      body: () async {
+        // A serial the resync just gave a cylinder gets its Transmitter
+        // item, as an import's does (#3676), and may be one the diver has
+        // set up (issue #4388). Best-effort, after the commit, like the
+        // computers.
+        await settleTransmittersForDives([diveId]);
+        return _addMissingComputers(
+          diveId: diveId,
+          diveData: fileData,
+          primary: primarySource,
+          now: now,
+        );
+      },
     );
     return DiveReimportResult.updated(
       profilePreserved: profilePreserved,
       computersAdded: computersAdded,
     );
+  }
+
+  /// Runs [body], the best-effort work after a resync's commit, under the
+  /// resync's entry [operationId], so a revert from History takes back the
+  /// computers and transmitters it added with the rest (issue #5518). Its
+  /// own transaction keeps another writer out of that entry. The resync has
+  /// committed, so a failure here is logged and costs only what [body]
+  /// would have added.
+  Future<int> _inResyncEntry({
+    required String diveId,
+    required String? operationId,
+    required Future<int> Function() body,
+  }) async {
+    try {
+      return await db.transaction(
+        () => ChangeLogScope.bulk(
+          db,
+          label: ChangeLogLabels.resync,
+          reopenId: operationId,
+          body: body,
+        ),
+      );
+    } catch (e, stackTrace) {
+      _log.error(
+        'Resync of dive $diveId could not finish its follow-up writes',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return 0;
+    }
   }
 
   /// Adds the computers the fresh parse carries and the dive lacks, after

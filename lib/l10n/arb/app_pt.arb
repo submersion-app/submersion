@@ -19511,6 +19511,7 @@
   "changeLog_label_libraryRestored": "Biblioteca restaurada de uma cópia",
   "changeLog_label_tableEditor": "Editor de tabela",
   "changeLog_label_reparse": "Mergulhos reanalisados",
+  "changeLog_label_resync": "Mergulho ressincronizado a partir do arquivo original",
   "changeLog_label_splitDive": "Mergulho dividido",
   "changeLog_label_removeSource": "Fonte de dados removida",
   "changeLog_label_removeDuplicateCylinders": "Cilindros duplicados removidos",

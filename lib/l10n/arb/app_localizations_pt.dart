@@ -67624,6 +67624,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get changeLog_label_reparse => 'Mergulhos reanalisados';
 
   @override
+  String get changeLog_label_resync =>
+      'Mergulho ressincronizado a partir do arquivo original';
+
+  @override
   String get changeLog_label_splitDive => 'Mergulho dividido';
 
   @override

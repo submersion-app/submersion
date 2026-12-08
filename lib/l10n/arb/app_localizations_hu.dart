@@ -67261,6 +67261,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get changeLog_label_reparse => 'Merülések újraelemezve';
 
   @override
+  String get changeLog_label_resync =>
+      'Merülés újraszinkronizálva az eredeti fájlból';
+
+  @override
   String get changeLog_label_splitDive => 'Merülés szétválasztva';
 
   @override

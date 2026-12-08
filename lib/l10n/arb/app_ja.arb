@@ -19601,6 +19601,7 @@
   "changeLog_label_libraryRestored": "バックアップからライブラリを復元",
   "changeLog_label_tableEditor": "テーブルエディター",
   "changeLog_label_reparse": "ダイブを再解析",
+  "changeLog_label_resync": "元のファイルからダイブを再同期",
   "changeLog_label_splitDive": "ダイブを分割",
   "changeLog_label_removeSource": "データソースを削除",
   "changeLog_label_removeDuplicateCylinders": "重複したタンクを削除",

@@ -68757,6 +68757,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_label_reparse => 'تمت إعادة تحليل الغطسات';
 
   @override
+  String get changeLog_label_resync => 'أعيدت مزامنة غطسة من ملفها الأصلي';
+
+  @override
   String get changeLog_label_splitDive => 'تم تقسيم غطسة';
 
   @override

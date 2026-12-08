@@ -105306,6 +105306,12 @@ abstract class AppLocalizations {
   /// **'Reparsed dives'**
   String get changeLog_label_reparse;
 
+  /// Change log entry title for rewriting a dive from the file it was imported from (Resync from original file).
+  ///
+  /// In en, this message translates to:
+  /// **'Resynced a dive from its original file'**
+  String get changeLog_label_resync;
+
   /// No description provided for @changeLog_label_splitDive.
   ///
   /// In en, this message translates to:
