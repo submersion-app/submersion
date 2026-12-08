@@ -166,7 +166,9 @@ The **Overhead** section holds the rest:
   name marks a junction; a name already used means you are back at that
   junction by another passage (a loop). **Back to** swims the passages since
   that junction back the same way, to plan a side passage. The exit is the
-  shortest way by time through the passages dived on this dive.
+  shortest way by time through the passages dived on this dive. Once a plan
+  has a **Back to** marker, its waypoints are edited in the segment list; the
+  chart then only shows the profile.
 
 The result shows when the team turns, each diver's pressure at the start, the
 turn and the worst case: the gas above the reserve against the gas needed to

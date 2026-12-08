@@ -142,6 +142,41 @@ void main() {
     expect(container.read(divePlanNotifierProvider).isDirty, isFalse);
   });
 
+  testWidgets('a turn back makes the chart read-only, a junction does not', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.setOverheadEnabled(true);
+    RouteMarker marker(RouteMarkerKind kind) => RouteMarker(
+      id: kind.name,
+      afterSegmentId: 'passage',
+      kind: kind,
+      label: 'T1',
+    );
+    notifier.editOverhead(
+      (o) => o.copyWith(markers: [marker(RouteMarkerKind.junction)]),
+    );
+    expect(
+      container.read(divePlanNotifierProvider).overheadReturnsInProfile,
+      isFalse,
+    );
+    notifier.editOverhead(
+      (o) =>
+          o.copyWith(markers: [...o.markers, marker(RouteMarkerKind.turnBack)]),
+    );
+    expect(
+      container.read(divePlanNotifierProvider).overheadReturnsInProfile,
+      isTrue,
+    );
+    notifier.setOverheadEnabled(false);
+    expect(
+      container.read(divePlanNotifierProvider).overheadReturnsInProfile,
+      isFalse,
+    );
+  });
+
   testWidgets('a deleted segment takes its markers with it', (tester) async {
     final container = await _open(tester);
     _addWayIn(container);

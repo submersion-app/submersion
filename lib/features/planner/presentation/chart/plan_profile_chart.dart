@@ -228,8 +228,12 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
     final selectedId = ref.watch(selectedSegmentIdProvider);
     final plan = ref.watch(divePlanNotifierProvider);
     // No vertices on a mission profile, or a locked plan (issue #3565): no
-    // handles, no drag, no gas menu.
-    final vertices = plan.mission == null && !ref.watch(planLockedProvider)
+    // handles, no drag, no gas menu. Nor on an overhead plan whose profile
+    // holds the planner's returns between its segments (issue #5534).
+    final vertices =
+        plan.mission == null &&
+            !plan.overheadReturnsInProfile &&
+            !ref.watch(planLockedProvider)
         ? planVertices(plan.segments)
         : const <PlanVertex>[];
 

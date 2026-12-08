@@ -28,9 +28,11 @@ mixin PlanChartWaypointActions on ConsumerState<PlanProfileChart> {
   /// A DPV mission generates the profile from its route, so the chart only
   /// scrubs it: an edit here would disagree with the route and be replaced
   /// by the next mission edit. A plan whose dive has been dived is locked
-  /// (issue #3565).
+  /// (issue #3565). An overhead plan with returns from side passages has
+  /// time in its profile its segments do not hold (issue #5534).
   bool get chartReadOnly =>
       ref.read(divePlanNotifierProvider).mission != null ||
+      ref.read(divePlanNotifierProvider).overheadReturnsInProfile ||
       ref.read(planLockedProvider);
 
   void doubleTapAt(PlanChartGeometry geometry, Offset local) {

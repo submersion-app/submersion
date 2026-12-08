@@ -747,6 +747,15 @@ class DivePlanState extends Equatable {
   /// generated from these settings when the plan is built.
   final PlanOverhead? overhead;
 
+  /// Whether the profile has the planner's returns from side passages
+  /// between the diver's segments: then the chart's time no longer matches
+  /// [segments], and its waypoints are edited in the segment list only.
+  bool get overheadReturnsInProfile =>
+      (overhead?.enabled ?? false) &&
+      mode == PlanMode.oc &&
+      mission == null &&
+      overhead!.markers.any((m) => m.kind == RouteMarkerKind.turnBack);
+
   /// Notes for the plan.
   final String notes;
 
