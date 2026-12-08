@@ -64040,6 +64040,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_dives_hasProfile => 'Ha un profilo';
 
   @override
+  String get query_dives_gas => 'Miscela gas';
+
+  @override
   String get query_dives_tankConfig => 'Configurazione bombole';
 
   @override

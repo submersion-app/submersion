@@ -64083,6 +64083,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_dives_hasProfile => 'Tiene perfil';
 
   @override
+  String get query_dives_gas => 'Mezcla de gas';
+
+  @override
   String get query_dives_tankConfig => 'Configuración de botellas';
 
   @override

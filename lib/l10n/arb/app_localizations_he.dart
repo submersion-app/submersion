@@ -62687,6 +62687,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_hasProfile => 'יש פרופיל';
 
   @override
+  String get query_dives_gas => 'תערובת גזים';
+
+  @override
   String get query_dives_tankConfig => 'תצורת בלונים';
 
   @override

@@ -18531,6 +18531,7 @@
   "query_dives_gasCount": "Número de botellas",
   "query_dives_gear": "Equipo",
   "query_dives_hasProfile": "Tiene perfil",
+  "query_dives_gas": "Mezcla de gas",
   "query_dives_tankConfig": "Configuración de botellas",
   "query_dives_stages": "Stage(s)",
   "query_dives_decoGas": "Gas de deco",

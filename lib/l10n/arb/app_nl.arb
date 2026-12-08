@@ -18531,6 +18531,7 @@
   "query_dives_gasCount": "Aantal flessen",
   "query_dives_gear": "Uitrusting",
   "query_dives_hasProfile": "Heeft profiel",
+  "query_dives_gas": "Gasmix",
   "query_dives_tankConfig": "Flesconfiguratie",
   "query_dives_stages": "Stagefles(sen)",
   "query_dives_decoGas": "Decogas",

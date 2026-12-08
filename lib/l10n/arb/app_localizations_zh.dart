@@ -60047,6 +60047,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_hasProfile => '有剖面';
 
   @override
+  String get query_dives_gas => '气体混合';
+
+  @override
   String get query_dives_tankConfig => '气瓶配置';
 
   @override

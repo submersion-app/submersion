@@ -65022,6 +65022,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_hasProfile => 'له ملف تعريف';
 
   @override
+  String get query_dives_gas => 'خليط الغاز';
+
+  @override
   String get query_dives_tankConfig => 'تكوين الأسطوانات';
 
   @override

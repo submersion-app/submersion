@@ -18531,6 +18531,7 @@
   "query_dives_gasCount": "عدد الأسطوانات",
   "query_dives_gear": "المعدات",
   "query_dives_hasProfile": "له ملف تعريف",
+  "query_dives_gas": "خليط الغاز",
   "query_dives_tankConfig": "تكوين الأسطوانات",
   "query_dives_stages": "أسطوانات مرحلية",
   "query_dives_decoGas": "غاز تخفيف الضغط",

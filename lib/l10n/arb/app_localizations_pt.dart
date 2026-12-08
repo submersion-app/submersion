@@ -64012,6 +64012,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get query_dives_hasProfile => 'Tem perfil';
 
   @override
+  String get query_dives_gas => 'Mistura de gás';
+
+  @override
   String get query_dives_tankConfig => 'Configuração dos cilindros';
 
   @override

@@ -99793,6 +99793,12 @@ abstract class AppLocalizations {
   /// **'Has profile'**
   String get query_dives_hasProfile;
 
+  /// Field label in the query builder: a dive's gas class (Air, Nitrox, Trimix) from its bottom gas
+  ///
+  /// In en, this message translates to:
+  /// **'Gas mix'**
+  String get query_dives_gas;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:

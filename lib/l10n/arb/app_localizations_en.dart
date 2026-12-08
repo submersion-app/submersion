@@ -63049,6 +63049,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_hasProfile => 'Has profile';
 
   @override
+  String get query_dives_gas => 'Gas mix';
+
+  @override
   String get query_dives_tankConfig => 'Cylinder configuration';
 
   @override

@@ -63672,6 +63672,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_hasProfile => 'Van profil';
 
   @override
+  String get query_dives_gas => 'Gázkeverék';
+
+  @override
   String get query_dives_tankConfig => 'Palackkonfiguráció';
 
   @override

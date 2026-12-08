@@ -18531,6 +18531,7 @@
   "query_dives_gasCount": "מספר בלונים",
   "query_dives_gear": "ציוד",
   "query_dives_hasProfile": "יש פרופיל",
+  "query_dives_gas": "תערובת גזים",
   "query_dives_tankConfig": "תצורת בלונים",
   "query_dives_stages": "סטייג'ים",
   "query_dives_decoGas": "גז דקו",
