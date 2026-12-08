@@ -1,0 +1,173 @@
+import 'dart:convert';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/change_log/change_log_rewrites.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/saved_query_gas_class_repair.dart';
+import 'package:submersion/core/query/domain/query_json.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
+
+/// The Refine sheet's old gas chips saved an O2 range on any cylinder; they
+/// now save the dive's gas class (issue #5510), and saved searches made with
+/// the old chips are rewritten to it.
+void main() {
+  ConditionNode o2(QueryOp op, double v) =>
+      ConditionNode(FieldPath(['o2']), op, NumberValue(v, null));
+  ScopedNode tanks(QueryNode inner) => ScopedNode(FieldPath(['tanks']), inner);
+  ConditionNode gas(String name) =>
+      ConditionNode(FieldPath(['gas']), QueryOp.eq, EnumValue(name));
+
+  final airChip = tanks(AndNode([o2(QueryOp.gte, 20), o2(QueryOp.lte, 22)]));
+  final nitroxChip = tanks(o2(QueryOp.gte, 22));
+  final trimixChip = tanks(o2(QueryOp.lte, 21));
+  final favourite = ConditionNode(
+    FieldPath(['favorite']),
+    QueryOp.eq,
+    const BoolValue(true),
+  );
+
+  group('rewriteLegacyGasChipRanges', () {
+    test('each chip shape becomes its class', () {
+      expect(rewriteLegacyGasChipRanges(airChip), gas('air'));
+      expect(rewriteLegacyGasChipRanges(nitroxChip), gas('nitrox'));
+      expect(rewriteLegacyGasChipRanges(trimixChip), gas('trimix'));
+    });
+
+    test('the air bounds match in either order', () {
+      expect(
+        rewriteLegacyGasChipRanges(
+          tanks(AndNode([o2(QueryOp.lte, 22), o2(QueryOp.gte, 20)])),
+        ),
+        gas('air'),
+      );
+    });
+
+    test('a one-child group inside the scope still matches', () {
+      expect(
+        rewriteLegacyGasChipRanges(tanks(AndNode([o2(QueryOp.gte, 22)]))),
+        gas('nitrox'),
+      );
+    });
+
+    test('a chip shape nested in a larger query is replaced in place', () {
+      expect(
+        rewriteLegacyGasChipRanges(AndNode([favourite, nitroxChip])),
+        AndNode([favourite, gas('nitrox')]),
+      );
+      expect(
+        rewriteLegacyGasChipRanges(OrNode([airChip, NotNode(trimixChip)])),
+        OrNode([gas('air'), NotNode(gas('trimix'))]),
+      );
+    });
+
+    test('other cylinder conditions are left alone', () {
+      final unrelated = [
+        tanks(o2(QueryOp.gte, 30)),
+        tanks(
+          AndNode([
+            o2(QueryOp.gte, 22),
+            ConditionNode(
+              FieldPath(['role']),
+              QueryOp.eq,
+              const EnumValue('backGas'),
+            ),
+          ]),
+        ),
+        tanks(
+          ConditionNode(
+            FieldPath(['he']),
+            QueryOp.gt,
+            const NumberValue(0, null),
+          ),
+        ),
+        favourite,
+      ];
+      for (final node in unrelated) {
+        expect(identical(rewriteLegacyGasChipRanges(node), node), isTrue);
+      }
+    });
+  });
+
+  group('rewriteLegacyGasChipQueryJson', () {
+    test("a chip query's JSON comes back as the class", () {
+      final rewritten = rewriteLegacyGasChipQueryJson(
+        jsonEncode(queryNodeToJson(nitroxChip)),
+      );
+      expect(
+        queryNodeFromJson(
+          (jsonDecode(rewritten! as String) as Map).cast<String, Object?>(),
+        ),
+        gas('nitrox'),
+      );
+    });
+
+    test('anything it cannot read comes back as it was', () {
+      const junk = '{not json';
+      expect(identical(rewriteLegacyGasChipQueryJson(junk), junk), isTrue);
+      expect(rewriteLegacyGasChipQueryJson(null), isNull);
+      expect(rewriteLegacyGasChipQueryJson(7), 7);
+      final other = jsonEncode(queryNodeToJson(favourite));
+      expect(identical(rewriteLegacyGasChipQueryJson(other), other), isTrue);
+    });
+
+    test('the change log repairs a logged query, never refuses it', () {
+      expect(changeLogRewrittenColumns['saved_queries.query_json'], 429);
+      expect(
+        changeLogValueRewritten(
+          changeLogRewrittenColumns,
+          'saved_queries',
+          'query_json',
+          428,
+        ),
+        isFalse,
+      );
+      final logged = jsonEncode(queryNodeToJson(airChip));
+      expect(
+        changeLogRepairedValue(
+          changeLogRewrittenColumns,
+          'saved_queries',
+          'query_json',
+          logged,
+        ),
+        rewriteLegacyGasChipQueryJson(logged),
+      );
+    });
+  });
+
+  test('the repair rewrites chip-made rows once and reports them', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    Future<void> saved(String id, QueryNode node) => db
+        .into(db.savedQueries)
+        .insert(
+          SavedQueriesCompanion.insert(
+            id: id,
+            subject: 'dives',
+            name: id,
+            queryJson: jsonEncode(queryNodeToJson(node)),
+            createdAt: 1,
+            updatedAt: 2,
+          ),
+        );
+    await saved('chip', AndNode([favourite, nitroxChip]));
+    await saved('other', favourite);
+
+    expect(await repairLegacyGasChipSavedQueries(db), 1);
+    final rows = {
+      for (final r in await db.select(db.savedQueries).get()) r.id: r,
+    };
+    expect(
+      queryNodeFromJson(
+        (jsonDecode(rows['chip']!.queryJson) as Map).cast<String, Object?>(),
+      ),
+      AndNode([favourite, gas('nitrox')]),
+    );
+    expect(rows['other']!.queryJson, jsonEncode(queryNodeToJson(favourite)));
+    expect(rows['chip']!.updatedAt, 2);
+    expect(await repairLegacyGasChipSavedQueries(db), 0);
+  });
+}

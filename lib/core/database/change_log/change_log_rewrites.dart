@@ -1,3 +1,4 @@
+import 'package:submersion/core/database/saved_query_gas_class_repair.dart';
 import 'package:submersion/core/utils/dive_rating_scale.dart';
 
 /// Columns a later rung rewrote in place, keyed `'table.column'`, each with
@@ -26,6 +27,11 @@ const Map<String, int> changeLogRewrittenColumns = {
   // depends on its key and its item's type, which a value repair cannot
   // see, so a value logged before it is refused.
   'equipment_attributes.value_num': 368,
+  // v429 rewrote saved searches the old Refine gas chips made, an O2 range
+  // on any cylinder, to the dive's gas class (issue #5510). It rewrote only
+  // those shapes, which changeLogRewrittenValues repairs, so 429 is never
+  // compared.
+  'saved_queries.query_json': 429,
 };
 
 /// Puts a logged value into the shape a rung has since given its column.
@@ -45,6 +51,7 @@ typedef ChangeLogValueRepair = Object? Function(Object? value);
 /// here must also be in [changeLogRewrittenColumns], which marks the column.
 const Map<String, ChangeLogValueRepair> changeLogRewrittenValues = {
   'dives.rating': DiveRatingScale.normalizeStored,
+  'saved_queries.query_json': rewriteLegacyGasChipQueryJson,
 };
 
 /// Whether a revert or restore must refuse a [table].[column] value logged

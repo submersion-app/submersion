@@ -601,5 +601,14 @@ extension RungsFromV340 on AppDatabase {
     // holds 422 to 425.
     if (from < 426) await _assertDiveComputerStandInColumns();
     if (from < 426) await reportProgress();
+
+    // v429 (issue #5510): saved searches the Refine sheet's old gas chips
+    // made, an O2 range on any cylinder, become the dive's gas class
+    // (`gas = nitrox`). Data only, so the floor does not move; the sync clocks
+    // stay, saved_queries.query_json is in changeLogRewrittenColumns, and a
+    // row a sync applies is rewritten as the serializer writes it. Numbered
+    // 429: open work (#5419, #5366, #5506) claims 427 and 428.
+    if (from < 429) await _rewriteLegacyGasChipSavedQueries();
+    if (from < 429) await reportProgress();
   }
 }

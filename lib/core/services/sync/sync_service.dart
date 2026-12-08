@@ -35,6 +35,7 @@ import 'package:submersion/core/services/sync/peer_device_name_store.dart';
 import 'package:submersion/core/services/sync/peer_sync_snapshot.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/services/sync/sync_dive_rating.dart';
+import 'package:submersion/core/services/sync/sync_saved_query_gas_class.dart';
 import 'package:submersion/core/services/sync/media_resolution_hints.dart';
 import 'package:submersion/core/services/sync/conflict_reference.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_apply_progress.dart';
@@ -556,11 +557,16 @@ class SyncService {
           // carry it; fetchRecord strips the local side the same way. A
           // dive's rating is put on the star scale as an apply would put it,
           // so a peer below v358 shows no false rating difference (#4415).
-          final remoteData = withDiveRatingInScale(
+          // A saved search the old gas chips made reads as the gas class
+          // (#5510), as an apply writes it.
+          final remoteData = withSavedQueryGasClass(
             record.entityType,
-            withoutDeviceLocalColumns(
+            withDiveRatingInScale(
               record.entityType,
-              _parseConflictData(record.conflictData!),
+              withoutDeviceLocalColumns(
+                record.entityType,
+                _parseConflictData(record.conflictData!),
+              ),
             ),
           );
           final localData = await _serializer.fetchRecord(
