@@ -134,7 +134,6 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
         },
       );
     }
-    final scaler = MediaQuery.textScalerOf(context);
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       sliver: SliverLayoutBuilder(
@@ -152,13 +151,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
               crossAxisCount: columns,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              mainAxisExtent: speciesCardHeight(
-                cell,
-                scaler,
-                withMarker:
-                    widget.by == SpeciesGroupBy.trip ||
-                    widget.by == SpeciesGroupBy.site,
-              ),
+              mainAxisExtent: speciesCardHeight(cell),
             ),
             itemCount: entries.length,
             itemBuilder: (context, index) {
@@ -177,10 +170,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
   Widget _shelf(BuildContext context, SpeciesGroup group) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final cardHeight = speciesCardHeight(
-      kSpeciesShelfCardWidth,
-      MediaQuery.textScalerOf(context),
-    );
+    final cardHeight = speciesCardHeight(kSpeciesShelfCardWidth);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

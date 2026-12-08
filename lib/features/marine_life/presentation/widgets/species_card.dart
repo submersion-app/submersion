@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/foreground_on.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/domain/species_rarity.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_plate_text.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -17,24 +20,25 @@ String rarityLabel(AppLocalizations l10n, SpeciesRarity rarity) =>
       SpeciesRarity.mastered => l10n.marineLife_rarity_mastered,
     };
 
-/// The height of a card's text block at [scaler]: two lines of name and the
-/// dive count, with their padding, and the First seen here line when
-/// [withMarker] (a Trip or Site grouping, the only place it shows).
-double speciesCardTextHeight(TextScaler scaler, {bool withMarker = false}) =>
-    20 +
-    2 * scaler.scale(14) * 1.45 +
-    (withMarker ? 2 : 1) * scaler.scale(12) * 1.5;
+/// A plate's width over its height: a portrait tile (issue #5531).
+const kSpeciesPlateAspect = 4 / 5;
 
-/// The height of a card [width] wide: its 4:3 picture over the text block.
-/// Sized from the text scale so a large one never overflows the card.
-double speciesCardHeight(
-  double width,
-  TextScaler scaler, {
-  bool withMarker = false,
-}) => width * 3 / 4 + speciesCardTextHeight(scaler, withMarker: withMarker);
+/// How opaque the scrim behind a plate's text is. Chosen so white text on
+/// it reaches 4.5:1 even over a white photo: the scrim composited on white
+/// must be no lighter than about 47% grey.
+const kSpeciesPlateScrimAlpha = 0.62;
 
-/// One species on the Species page grid (issue #5027): its picture filling
-/// the top, a rarity badge over it, the name and the dive count below.
+/// The height of a plate [width] wide. The text never changes it: lines that
+/// do not fit are dropped ([SpeciesPlateText]).
+double speciesCardHeight(double width) => width / kSpeciesPlateAspect;
+
+/// The colour behind a plate's text, from the theme's scrim.
+Color speciesPlateScrim(ColorScheme scheme) =>
+    scheme.scrim.withValues(alpha: kSpeciesPlateScrimAlpha);
+
+/// One species as a field guide plate (issues #5027, #5531): its picture
+/// filling the tile, a rarity badge at the top, and its names and dive
+/// count over a dark fade at the bottom.
 class SpeciesCard extends StatelessWidget {
   const SpeciesCard({
     super.key,
@@ -42,6 +46,7 @@ class SpeciesCard extends StatelessWidget {
     required this.picture,
     this.rarity,
     this.firstSeenHere = false,
+    this.selected = false,
     this.onTap,
   });
 
@@ -51,72 +56,118 @@ class SpeciesCard extends StatelessWidget {
 
   /// Whether the group it shows in is where the species was first seen.
   final bool firstSeenHere;
+
+  /// Whether it is the species open beside the list (a wide window).
+  final bool selected;
   final VoidCallback? onTap;
+
+  /// The fade above the text, where the scrim grows from clear.
+  static const _fadeHeight = Spacing.s24;
+
+  /// The plate's corners.
+  static const _radius = BorderRadius.all(Radius.circular(Radii.r12));
+
+  /// The width of the selection ring.
+  static const _ringWidth = 3.0;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final rarity = this.rarity;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AspectRatio(
-              aspectRatio: 4 / 3,
-              child: Stack(
+    final scrim = speciesPlateScrim(scheme);
+    final ink = blackOrWhiteOn(scrim.withValues(alpha: 1));
+    final scientific = entry.species.scientificName;
+    final badgeLabel = rarity == null ? null : rarityLabel(l10n, rarity);
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: ClipRRect(
+          borderRadius: _radius,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final textRoom =
+                  constraints.maxHeight -
+                  (badgeLabel == null
+                      ? 0
+                      : _Badge.bottomEdge(context, badgeLabel) + Spacing.s4);
+              return Stack(
                 fit: StackFit.expand,
                 children: [
                   SpeciesPictureView(
                     picture: picture,
                     category: entry.species.category,
                   ),
-                  if (rarity != null)
+                  PositionedDirectional(
+                    start: 0,
+                    end: 0,
+                    bottom: 0,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [scrim.withValues(alpha: 0), scrim],
+                            ),
+                          ),
+                          child: const SizedBox(height: _fadeHeight),
+                        ),
+                        ColoredBox(
+                          color: scrim,
+                          child: SpeciesPlateText(
+                            name: entry.species.localizedCommonName(l10n),
+                            scientificName:
+                                scientific == null || scientific.isEmpty
+                                ? null
+                                : scientific,
+                            divesLabel: l10n.marineLife_speciesPage_divesCount(
+                              entry.diveCount,
+                            ),
+                            markerLabel: firstSeenHere
+                                ? l10n.marineLife_speciesPage_firstSeenHere
+                                : null,
+                            color: ink,
+                            maxHeight: textRoom - _fadeHeight > 0
+                                ? textRoom - _fadeHeight
+                                : 0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (badgeLabel != null)
                     PositionedDirectional(
-                      top: 6,
-                      start: 6,
-                      child: _Badge(label: rarityLabel(l10n, rarity)),
+                      top: _Badge.inset,
+                      start: _Badge.inset,
+                      child: _Badge(label: badgeLabel),
                     ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    entry.species.localizedCommonName(l10n),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  Text(
-                    l10n.marineLife_speciesPage_divesCount(entry.diveCount),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (firstSeenHere)
-                    Text(
-                      l10n.marineLife_speciesPage_firstSeenHere,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                  if (selected)
+                    IgnorePointer(
+                      child: DecoratedBox(
+                        key: const ValueKey('species_plate_selected'),
+                        decoration: BoxDecoration(
+                          borderRadius: _radius,
+                          border: Border.all(
+                            color: scheme.primary,
+                            width: _ringWidth,
+                          ),
+                        ),
                       ),
                     ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(onTap: onTap),
+                  ),
                 ],
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -128,21 +179,44 @@ class _Badge extends StatelessWidget {
 
   final String label;
 
+  /// The badge's distance from the plate's top and start edges.
+  static const inset = Spacing.s6;
+
+  static const _padding = EdgeInsets.symmetric(
+    horizontal: Spacing.s8,
+    vertical: Spacing.s4,
+  );
+
+  static TextStyle? _style(BuildContext context) =>
+      Theme.of(context).textTheme.labelSmall;
+
+  /// How far down the plate the badge reaches, at the current text size.
+  static double bottomEdge(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: _style(context)),
+      maxLines: 1,
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return inset + _padding.vertical + height;
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(Radii.r8),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: _padding,
         child: Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: scheme.onSecondaryContainer),
+          maxLines: 1,
+          style: _style(context)?.copyWith(color: scheme.onSecondaryContainer),
         ),
       ),
     );
