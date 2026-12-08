@@ -326,8 +326,8 @@ const kSurfaceIntervalPreviousAlias = 'si_prev';
 ///
 /// The stored `surface_interval_seconds` wins. Otherwise it is the gap from
 /// the previous dive's exit to this dive's start, where "previous" is what
-/// `DiveRepository.getPreviousDiveTimes` picks for the detail page: any
-/// diver, the dive whose `entry_time` is latest before this dive's start
+/// `DiveRepository.getPreviousDiveTimes` picks for the detail page: the same
+/// diver's (`IS`, so unassigned dives pair only with each other), the dive whose `entry_time` is latest before this dive's start
 /// (ties by `dive_date_time`), and only when no such dive exists, the
 /// latest dive with no `entry_time` whose `dive_date_time` is before it.
 /// That ranking is spelled as two subqueries so each is an index range seek
@@ -354,6 +354,7 @@ String diveSurfaceIntervalSecondsSql(
       '(SELECT MAX(0, CAST(($start - $previousExit) '
       '/ $_millisecondsPerSecond AS INTEGER)) '
       'FROM dives $p WHERE $p.id != $alias.id AND $where '
+      'AND $p.diver_id IS $alias.diver_id '
       'AND (NOT ${diveUndivedSql(p)} OR ${diveUndivedSql(alias)})'
       '$previousScope '
       'ORDER BY $order LIMIT 1)';
