@@ -176,6 +176,40 @@ void main() {
       expect(find.text('dark 60'), findsOneWidget);
     });
 
+    testWidgets('times that move under a resting pointer let go on leaving', (
+      tester,
+    ) async {
+      Widget row(int end) => testApp(
+        child: Center(
+          child: PlanHoverTarget(
+            key: const Key('row'),
+            start: 0,
+            end: end,
+            builder: (_, hovered) => const SizedBox(width: 200, height: 40),
+          ),
+        ),
+      );
+      await tester.pumpWidget(row(60));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byKey(const Key('row'))),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byKey(const Key('row'))));
+      await tester.pump();
+      expect(container.read(planHoverRangeProvider), [(start: 0, end: 60)]);
+
+      // An edit moves the row's times while the pointer rests on it.
+      await tester.pumpWidget(row(90));
+      await tester.pump();
+      expect(container.read(planHoverRangeProvider), [(start: 0, end: 90)]);
+
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(container.read(planHoverRangeProvider), isNull);
+    });
+
     testWidgets('a mouse click pins nothing', (tester) async {
       final container = await pump(tester);
       await tester.tap(

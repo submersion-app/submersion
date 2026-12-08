@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -186,10 +187,13 @@ class PlanRuntimeTable extends ConsumerWidget {
       key: ValueKey(
         'planRouteMark-${waypoint?.kind.name ?? 'turn'}-${mark.seconds}',
       ),
-      padding: const EdgeInsets.symmetric(vertical: 1),
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s2),
       child: Row(
         children: [
-          SizedBox(width: 20, child: Icon(icon, size: 14, color: color)),
+          SizedBox(
+            width: Spacing.s20,
+            child: Icon(icon, size: Spacing.s16, color: color),
+          ),
           Expanded(
             flex: 2,
             child: Text(

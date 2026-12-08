@@ -303,7 +303,7 @@ Rect placeSketchLabel({
   ].map((o) => (anchor + o) & size);
 
   double score(Rect rect) {
-    final box = rect.inflate(2);
+    final box = rect.inflate(Spacing.s2);
     var s = 0.0;
     for (final (a, b) in lines) {
       if (_segmentHitsRect(a, b, box)) s += 10;
@@ -439,6 +439,20 @@ class SketchColors {
 
   /// Behind each label, so a line running under it does not strike it out.
   final Color? labelBackground;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SketchColors &&
+      other.wayIn == wayIn &&
+      other.exit == exit &&
+      other.node == node &&
+      other.label == label &&
+      other.turn == turn &&
+      other.labelBackground == labelBackground;
+
+  @override
+  int get hashCode =>
+      Object.hash(wayIn, exit, node, label, turn, labelBackground);
 }
 
 /// Stroke widths of the way in and of the exit drawn over it.
@@ -600,7 +614,10 @@ class OverheadSketchPainter extends CustomPainter {
       final background = colors.labelBackground;
       if (background != null) {
         canvas.drawRRect(
-          RRect.fromRectAndRadius(rect.inflate(2), const Radius.circular(3)),
+          RRect.fromRectAndRadius(
+            rect.inflate(Spacing.s2),
+            const Radius.circular(Radii.r4),
+          ),
           Paint()..color = background,
         );
       }
@@ -611,7 +628,7 @@ class OverheadSketchPainter extends CustomPainter {
   @override
   bool shouldRepaint(OverheadSketchPainter old) =>
       old.sketch != sketch ||
-      old.colors.wayIn != colors.wayIn ||
+      old.colors != colors ||
       old.labelStyle != labelStyle ||
       old.highlightColor != highlightColor ||
       !setEquals(old.highlighted, highlighted);

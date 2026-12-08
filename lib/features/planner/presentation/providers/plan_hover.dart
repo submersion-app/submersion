@@ -164,6 +164,10 @@ class _PlanHoverTargetState extends ConsumerState<PlanHoverTarget> {
   /// Where a finger went down, to tell a tap from a scroll.
   Offset? _down;
 
+  /// The stretches this row put in the hover, so leaving clears exactly
+  /// those, even when the row's times moved while the pointer rested on it.
+  List<PlanHoverRange>? _set;
+
   @override
   void initState() {
     super.initState();
@@ -176,19 +180,44 @@ class _PlanHoverTargetState extends ConsumerState<PlanHoverTarget> {
     return [own, ...widget.related.where((s) => s != own)];
   }
 
+  void _enter() {
+    final spans = _spans;
+    _set = spans;
+    _hover.state = spans;
+  }
+
   void _leave() {
-    if (listEquals(_hover.state, _spans)) _hover.state = null;
+    if (_set != null && listEquals(_hover.state, _set)) _hover.state = null;
+    _set = null;
+  }
+
+  @override
+  void didUpdateWidget(PlanHoverTarget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final set = _set;
+    if (set == null || listEquals(set, _spans)) return;
+    // The times moved under a resting pointer: point at the new ones.
+    // Deferred: a provider cannot change while the tree is being rebuilt.
+    final spans = _spans;
+    _set = spans;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && listEquals(_hover.state, set)) _hover.state = spans;
+    });
   }
 
   @override
   void dispose() {
     // A row that goes away under the pointer must not leave its stretch lit.
     // Deferred: a provider cannot change while the tree is being rebuilt.
-    final spans = _spans;
+    final spans = _set;
     final hover = _hover;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (hover.mounted && listEquals(hover.state, spans)) hover.state = null;
-    });
+    if (spans != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (hover.mounted && listEquals(hover.state, spans)) {
+          hover.state = null;
+        }
+      });
+    }
     super.dispose();
   }
 
@@ -209,7 +238,7 @@ class _PlanHoverTargetState extends ConsumerState<PlanHoverTarget> {
       },
       onPointerCancel: (_) => _down = null,
       child: MouseRegion(
-        onEnter: (_) => _hover.state = _spans,
+        onEnter: (_) => _enter(),
         onExit: (_) => _leave(),
         child: widget.builder(context, hovered),
       ),
