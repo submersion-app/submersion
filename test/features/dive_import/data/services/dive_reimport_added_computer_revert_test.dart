@@ -85,12 +85,17 @@ ${computer(model: 'Shearwater Teric', serial: 'SN-B')}
       row.id,
   ];
 
+  Future<List<String>> computerIds() async => [
+    for (final row in await db.select(db.diveComputers).get()) row.id,
+  ];
+
   test('a resync files the computer it adds under its own entry, and '
       'reverting it takes the computer away', () async {
     final dive = await parseTwoComputers();
     final diveId = await importTheOldWay(dive);
     final before = await sourceIds(diveId);
     expect(before, hasLength(1));
+    final computersBefore = await computerIds();
     await repository.settleAll();
     await clearLog(db);
     await db.customStatement('DELETE FROM change_log_operations');
@@ -100,6 +105,7 @@ ${computer(model: 'Shearwater Teric', serial: 'SN-B')}
     ).applyReimport(diveId: diveId, diveData: dive, now: DateTime.utc(2026));
     expect(result.computersAdded, 1);
     expect(await sourceIds(diveId), hasLength(2));
+    expect(await computerIds(), hasLength(computersBefore.length + 1));
 
     await repository.settleAll();
     final operations = await db
@@ -116,5 +122,6 @@ ${computer(model: 'Shearwater Teric', serial: 'SN-B')}
     );
 
     expect(await sourceIds(diveId), before);
+    expect(await computerIds(), unorderedEquals(computersBefore));
   });
 }
