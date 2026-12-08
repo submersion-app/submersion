@@ -41,6 +41,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart'
     show kDefaultBatteryReserveFraction, kDefaultWalkSpeedMps;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/scr_flow_check.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
 
@@ -801,9 +802,19 @@ class PlanEngine {
   /// that constructs a `PlanEngine` picks those overrides up automatically.
   PlanOutcome compute(domain.DivePlan inputPlan, {TissueState? startState}) {
     final resolvedConfig = config.resolvedFor(inputPlan);
-    return PlanEngine(
+    final outcome = PlanEngine(
       config: resolvedConfig,
     )._computeInternal(inputPlan, startState: startState);
+    // An overhead plan's team turn and worst-case check (issue #5534).
+    return applyOverhead(
+      plan: const TankRoleResolver().apply(inputPlan),
+      outcome: outcome,
+      environment: environmentFor(inputPlan),
+      rule: resolvedConfig.turnPressureRuleFor(inputPlan),
+      customFraction: resolvedConfig.turnPressureFractionFor(inputPlan),
+      reserveBar: resolvedConfig.reservePressure,
+      problemSolvingMinutes: resolvedConfig.problemSolvingMinutes,
+    );
   }
 
   PlanOutcome _computeInternal(

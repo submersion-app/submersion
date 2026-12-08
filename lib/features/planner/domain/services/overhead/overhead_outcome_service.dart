@@ -1,0 +1,171 @@
+import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+
+/// Issues the rock-bottom minimum gas raises. It assumes a direct ascent,
+/// which an overhead does not have, so an overhead plan leaves them out
+/// (D5): the team check replaces them.
+const _directAscentIssues = {
+  PlanIssueType.minGasViolation,
+  PlanIssueType.minGasAscentViolation,
+  PlanIssueType.noUsableGas,
+};
+
+/// [outcome] for [plan] with the overhead calculation applied when [plan]
+/// is an overhead plan (issue #5534); otherwise [outcome] unchanged.
+///
+/// The back-gas cylinders show the team turn pressure instead of the
+/// single-diver one (D12) and no minimum gas (D5), and the team check, the
+/// turn and current add their issues.
+PlanOutcome applyOverhead({
+  required domain.DivePlan plan,
+  required PlanOutcome outcome,
+  required DiveEnvironment environment,
+  required domain.TurnPressureRule? rule,
+  required double? customFraction,
+  required double reserveBar,
+  required int problemSolvingMinutes,
+}) {
+  final route = overheadRouteFor(plan);
+  if (route == null) return outcome;
+  final stress = OverheadCalculator.stressFactorFor(plan);
+  final active = OverheadCalculator.activeDiver(
+    plan: plan,
+    name: '',
+    reserveBar: reserveBar,
+    stressFactor: stress,
+  );
+  final divers = [
+    ?active,
+    for (final buddy in plan.overhead!.team)
+      OverheadCalculator.buddyDiver(buddy, stress),
+  ];
+  if (divers.isEmpty) return outcome;
+  final overhead = const OverheadCalculator().compute(
+    route: route,
+    divers: divers,
+    environment: environment,
+    fraction: OverheadCalculator.ruleFraction(rule, customFraction),
+    problemSolvingMinutes: problemSolvingMinutes.toDouble(),
+    stressFactor: stress,
+    reserveBar: reserveBar,
+  );
+
+  final usages = [
+    for (final usage in outcome.tankUsages)
+      if (active?.cylinders.containsKey(usage.tankId) ?? false)
+        usage.withOverheadTurn(overhead.turnByCylinder[usage.tankId])
+      else
+        usage,
+  ];
+
+  final issues = [
+    for (final issue in outcome.issues)
+      if (!_directAscentIssues.contains(issue.type)) issue,
+    ..._overheadIssues(overhead, outcome, environment),
+  ]..sort((a, b) => b.severity.index.compareTo(a.severity.index));
+
+  return outcome.copyWith(
+    tankUsages: usages,
+    issues: issues,
+    overhead: overhead,
+  );
+}
+
+List<PlanIssue> _overheadIssues(
+  OverheadOutcome overhead,
+  PlanOutcome outcome,
+  DiveEnvironment environment,
+) {
+  final issues = <PlanIssue>[];
+  if (overhead.blockedByCurrent) {
+    issues.add(
+      const PlanIssue(
+        type: PlanIssueType.overheadBlockedByCurrent,
+        severity: PlanIssueSeverity.critical,
+        message: 'A current is as fast as the team pace or faster',
+      ),
+    );
+  }
+  final shortfall = overhead.shortfall;
+  if (shortfall != null) {
+    issues.add(
+      PlanIssue(
+        type: PlanIssueType.overheadShortfall,
+        severity: PlanIssueSeverity.critical,
+        message: 'Not enough gas for the worst case',
+        atRuntime: shortfall.atSeconds,
+        atDepth: shortfall.atDepth,
+        value: shortfall.haveLiters,
+        threshold: shortfall.needLiters,
+      ),
+    );
+  }
+  if (overhead.pastTurn) {
+    issues.add(
+      PlanIssue(
+        type: PlanIssueType.overheadPastTurn,
+        severity: PlanIssueSeverity.critical,
+        message: 'The plan goes past the turn point',
+        atRuntime: overhead.turnSeconds,
+        value: overhead.wayInSeconds / 60,
+        threshold: overhead.turnSeconds / 60,
+      ),
+    );
+  }
+  final ascent = _ascentLitersShared(overhead, outcome, environment);
+  if (shortfall == null && ascent != null) {
+    final margins = [
+      for (final d in overhead.divers)
+        if (d.diver.isActive) d.haveLiters - d.needLiters,
+    ];
+    if (margins.isNotEmpty && margins.first < ascent) {
+      issues.add(
+        PlanIssue(
+          type: PlanIssueType.overheadAscentNotCovered,
+          severity: PlanIssueSeverity.warning,
+          message: 'The worst case leaves too little for the ascent',
+          value: margins.first,
+          threshold: ascent,
+        ),
+      );
+    }
+  }
+  return issues;
+}
+
+/// What the ascent after the exit draws from the active diver's back gas
+/// when two divers share it at the stressed rate, litres (D10); null when
+/// the plan breathes no back gas on the ascent.
+double? _ascentLitersShared(
+  OverheadOutcome overhead,
+  PlanOutcome outcome,
+  DiveEnvironment environment,
+) {
+  final start = outcome.ascentStartSeconds;
+  final active = overhead.divers.where((d) => d.diver.isActive).firstOrNull;
+  if (start == null || active == null) return null;
+  final cylinders = active.diver.cylinders.keys.toSet();
+  final sharing = overhead.divers.length > 1 ? 2 : 1;
+  var liters = 0.0;
+  var any = false;
+  var depth = outcome.schedule.isEmpty ? 0.0 : null;
+  for (final row in outcome.schedule) {
+    final from = depth ?? row.depthMeters;
+    depth = row.depthMeters;
+    if (row.startRuntimeSeconds < start) continue;
+    if (!cylinders.contains(row.tankId)) continue;
+    any = true;
+    final avg = (from + row.depthMeters) / 2;
+    liters +=
+        active.diver.stressedSacLitersPerMinute *
+        sharing *
+        environment.pressureAtDepth(avg) *
+        row.durationSeconds /
+        60;
+  }
+  return any ? liters : null;
+}

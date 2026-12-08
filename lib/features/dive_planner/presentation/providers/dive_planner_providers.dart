@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_edits.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_engine.dart';
@@ -1109,6 +1110,36 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       turnPressureRule: turnRule,
       turnPressureFraction: turnFraction,
       clearTurnPressureRule: clearTurnRule,
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // Overhead (issue #5534)
+  // --------------------------------------------------------------------------
+
+  /// Switches overhead planning on or off. Switching off keeps the team and
+  /// the markers, so switching on again restores them.
+  void setOverheadEnabled(bool enabled) {
+    final current = state.overhead;
+    if (!enabled && current == null) return;
+    _setOverhead((current ?? const PlanOverhead()).copyWith(enabled: enabled));
+  }
+
+  /// Applies [edit] to the overhead settings as they are now. Does nothing
+  /// when the plan has none, or when the edit changes nothing.
+  void editOverhead(PlanOverhead Function(PlanOverhead current) edit) {
+    final current = state.overhead;
+    if (current == null) return;
+    final next = edit(current);
+    if (next == current) return;
+    _setOverhead(next);
+  }
+
+  void _setOverhead(PlanOverhead overhead) {
+    state = state.copyWith(
+      overhead: overhead,
       isDirty: true,
       updatedAt: DateTime.now(),
     );

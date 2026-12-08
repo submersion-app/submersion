@@ -1,0 +1,216 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+
+/// The engine on an overhead plan (issue #5534): the team turn replaces the
+/// single-diver turn (D12), minimum gas is left out (D5) and the team check
+/// raises its own issues.
+const _air = GasMix(o2: 21);
+
+PlanSegment _seg(String id, double depth, int seconds, int order) =>
+    PlanSegment(
+      id: id,
+      targetDepth: depth,
+      durationSeconds: seconds,
+      tankId: 'back',
+      gasMix: _air,
+      order: order,
+    );
+
+domain.DivePlan _plan({
+  required int minutesIn,
+  PlanOverhead? overhead = const PlanOverhead(),
+  domain.TurnPressureRule rule = domain.TurnPressureRule.thirds,
+}) => withOverheadSegments(
+  domain.DivePlan(
+    id: 'cave',
+    name: 'Cave',
+    mode: domain.PlanMode.oc,
+    turnPressureRule: rule,
+    sacBottom: 20,
+    sacStressed: 20,
+    reservePressure: 50,
+    tanks: const [
+      DiveTank(
+        id: 'back',
+        volume: 24,
+        startPressure: 230,
+        gasMix: _air,
+        role: TankRole.backGas,
+      ),
+    ],
+    segments: [_seg('down', 12, 60, 0), _seg('in', 12, minutesIn * 60, 1)],
+    overhead: overhead,
+    createdAt: DateTime.utc(2026, 12, 8),
+    updatedAt: DateTime.utc(2026, 12, 8),
+  ),
+);
+
+PlanOutcome _compute(domain.DivePlan plan) => const PlanEngine(
+  config: PlanEngineConfig(gasModel: GasModel.ideal),
+).compute(plan);
+
+void main() {
+  test('a plan without overhead is computed as before', () {
+    final outcome = _compute(_plan(minutesIn: 20, overhead: null));
+    expect(outcome.overhead, isNull);
+    final back = outcome.tankUsages.single;
+    expect(back.minGasBar, isNotNull);
+  });
+
+  test('the back gas shows the team turn and no minimum gas', () {
+    final outcome = _compute(_plan(minutesIn: 20));
+    final overhead = outcome.overhead!;
+    final back = outcome.tankUsages.single;
+    // Thirds of 230 - 50 bar: turn at 170 bar.
+    expect(back.turnPressureBar, closeTo(170, 1e-9));
+    expect(overhead.turnByCylinder['back'], back.turnPressureBar);
+    expect(back.minGasBar, isNull);
+    expect(
+      outcome.issues.map((i) => i.type),
+      isNot(contains(PlanIssueType.minGasViolation)),
+    );
+  });
+
+  test('the whole dive is computed: way in, exit and ascent', () {
+    final outcome = _compute(_plan(minutesIn: 20));
+    // 21 min in, 20 min out at 12 m, then the engine's own ascent.
+    expect(outcome.runtimeSeconds, greaterThan(41 * 60));
+  });
+
+  test('a way in past the turn raises a critical issue', () {
+    // 24 L x 60 bar = 1,440 L for the way in; at 20 L/min x 2.2 bar that is
+    // about 33 minutes.
+    final outcome = _compute(_plan(minutesIn: 60));
+    final past = outcome.issues.firstWhere(
+      (i) => i.type == PlanIssueType.overheadPastTurn,
+    );
+    expect(past.severity, PlanIssueSeverity.critical);
+    expect(past.threshold, lessThan(past.value!));
+  });
+
+  test('a team member short of gas raises the worst-case issue', () {
+    final outcome = _compute(
+      _plan(
+        minutesIn: 20,
+        overhead: const PlanOverhead(
+          team: [
+            OverheadBuddy(
+              id: 'b',
+              name: 'B',
+              sacLitersPerMinute: 30,
+              cylinderLiters: 7,
+              startBar: 200,
+              reserveBar: 50,
+            ),
+          ],
+        ),
+      ),
+    );
+    final shortfall = outcome.issues.firstWhere(
+      (i) => i.type == PlanIssueType.overheadShortfall,
+    );
+    expect(shortfall.severity, PlanIssueSeverity.critical);
+    expect(shortfall.threshold, greaterThan(shortfall.value!));
+  });
+
+  test('a current the team cannot swim against is critical', () {
+    final outcome = _compute(
+      _plan(
+        minutesIn: 20,
+        overhead: const PlanOverhead(
+          entrancePassage: PassageInfo(currentMetersPerMinute: -20),
+        ),
+      ),
+    );
+    expect(
+      outcome.issues.map((i) => i.type),
+      contains(PlanIssueType.overheadBlockedByCurrent),
+    );
+  });
+
+  group('route sketch', () {
+    OverheadRoute route(List<RouteMarker> markers, {PassageInfo? entrance}) =>
+        overheadRouteFor(
+          _plan(
+            minutesIn: 20,
+            overhead: PlanOverhead(
+              markers: markers,
+              entrancePassage: entrance ?? PassageInfo.empty,
+            ),
+          ),
+        )!;
+
+    test('a straight way in runs straight down from the entrance', () {
+      final sketch = OverheadSketch.layout(route(const []));
+      expect(sketch.passages, hasLength(1));
+      final p = sketch.passages.single;
+      expect(p.from, (x: 0.0, y: 0.0));
+      expect(p.to.x, closeTo(0, 1e-9));
+      expect(p.to.y, lessThan(0));
+      expect(p.onExit, isTrue);
+      expect(sketch.toScale, isFalse);
+    });
+
+    test('a side passage turns off the main line', () {
+      final plan = withOverheadSegments(
+        _plan(minutesIn: 20).copyWith(
+          segments: [
+            _seg('down', 12, 60, 0),
+            _seg('main', 12, 600, 1),
+            _seg('side', 12, 300, 2),
+            _seg('on', 12, 300, 3),
+          ],
+          overhead: const PlanOverhead(
+            markers: [
+              RouteMarker(
+                id: 'm1',
+                afterSegmentId: 'main',
+                kind: RouteMarkerKind.junction,
+                label: 'T1',
+              ),
+              RouteMarker(
+                id: 'm2',
+                afterSegmentId: 'side',
+                kind: RouteMarkerKind.turnBack,
+                label: 'T1',
+              ),
+            ],
+          ),
+        ),
+      );
+      final sketch = OverheadSketch.layout(overheadRouteFor(plan)!);
+      final side = sketch.passages.firstWhere((p) => !p.onExit);
+      expect(side.to.x, isNot(closeTo(side.from.x, 1e-6)));
+      final main = sketch.passages.where((p) => p.onExit);
+      expect(main.every((p) => p.to.x.abs() < 1e-6), isTrue);
+    });
+
+    test('a heading is drawn as entered', () {
+      final sketch = OverheadSketch.layout(
+        route(const [], entrance: const PassageInfo(headingDeg: 90)),
+      );
+      final p = sketch.passages.single;
+      expect(p.to.x, greaterThan(0));
+      expect(p.to.y, closeTo(0, 1e-6));
+      expect(sketch.toScale, isTrue);
+    });
+
+    test('the turn point lies on the way in', () {
+      final r = route(const []);
+      final sketch = OverheadSketch.layout(r, turnSeconds: r.wayInSeconds ~/ 2);
+      final end = sketch.passages.single.to;
+      expect(sketch.turnPoint!.y, closeTo(end.y / 2, end.y.abs() * 0.01));
+    });
+  });
+}

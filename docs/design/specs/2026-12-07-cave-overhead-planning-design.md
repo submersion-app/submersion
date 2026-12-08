@@ -138,8 +138,10 @@ litres = V × bar.
 8. **Worst-case exit gas:** `E_k(t)` = gas diver k needs from point t to the
    entrance: the plan's problem-solving time at depth `d(t)`, then the exit
    from t (graph, current), both at `SAC_k × stress factor`. The stress factor
-   and problem-solving time are the plan's Contingencies values. A factor
-   of 1 and no problem-solving time give the plain rule's assumption.
+   is the plan's stressed SAC divided by its working SAC (Gas options), and
+   the problem-solving time is the plan's value from the same place, so the
+   minimum-gas sums and this check share one source. A factor of 1 and no
+   problem-solving time give the plain rule's assumption.
 9. **Worst-case check (red):** for every donor i and receiver j ≠ i, at every
    point t of the way in up to `t_turn`:
    `V_i × (P_i(t) − P_floor,i) ≥ E_i(t) + E_j(t)`. The planner reports the

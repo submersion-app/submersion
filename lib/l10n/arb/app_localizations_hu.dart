@@ -71637,4 +71637,364 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Barlang- vagy fedett környezetű merülést tervez nyitott rendszerrel a csapat visszafordulási szabálya szerint. Minden mögötte álló szám és képlet látható.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'A visszafordulási szabály, a stresszfaktor és a problémamegoldási idő a terv vészhelyzeti tervéből és gázbeállításaiból jön. Add hozzá a társaidat a Csapat alatt. Jelölj elágazásokat a szakaszok között oldalágak és hurkok tervezéséhez. Adj meg irányt vagy áramlást egy járathoz, ha ismered.';
+
+  @override
+  String get plannerOverhead_enable => 'Tervezés fedett környezetű merülésként';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'A fedett környezetű tervezés nyitott rendszerhez való, DPV-küldetés nélkül';
+
+  @override
+  String get plannerOverhead_section_title => 'Fedett környezet';
+
+  @override
+  String get plannerOverhead_team_title => 'Csapat';
+
+  @override
+  String get plannerOverhead_team_you => 'Te';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · fő gáz $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder $start nyomásról, tartalék $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Búvár hozzáadása';
+
+  @override
+  String get plannerOverhead_team_remove => 'Búvár eltávolítása';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return '$number. búvár';
+  }
+
+  @override
+  String get plannerOverhead_team_solo =>
+      'Nincs társ: egyéni merülésként tervezve.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Búvár';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Név';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV terhelés közben';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Kezdőnyomás';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Fő gáz';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Ikerpalack és sidemount: add meg a két palack összegét.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Tartalék';
+
+  @override
+  String get plannerOverhead_entrance => 'Járat a bejárattól';
+
+  @override
+  String get plannerOverhead_heading => 'Irány';
+
+  @override
+  String get plannerOverhead_current => 'Áramlás';
+
+  @override
+  String get plannerOverhead_currentOut => 'Kifelé áramlik';
+
+  @override
+  String get plannerOverhead_currentIn => 'Befelé áramlik';
+
+  @override
+  String get plannerOverhead_pace => 'Csapat tempója';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'A leglassabb búvár úszási sebessége. Csak ott számít, ahol a járatban áramlás van.';
+
+  @override
+  String get plannerOverhead_marker_add =>
+      'Elágazás vagy visszafordulás hozzáadása';
+
+  @override
+  String get plannerOverhead_marker_title => 'Útvonaljelölő';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Elágazás';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Vissza ide';
+
+  @override
+  String get plannerOverhead_marker_label => 'Az elágazás neve';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'Új név új elágazást jelöl. Egy már használt név azt jelenti, hogy másik járaton át újra ennél az elágazásnál vagy.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'A tervező az elágazás óta megtett járatokat ugyanazon az úton úszza vissza.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'Járat a jelölő után';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Jelölő eltávolítása';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'Itt: $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Vissza ide: $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'Ezt az elágazást ez előtt a pont előtt nem éri el a terv, ezért a jelölőt figyelmen kívül hagyja';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'A csapat $minutes percnél fordul vissza';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'A visszafordulási szabály nem teljesült: a csapat a befelé út végén fordul vissza, $minutes perc';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'Nincs visszafordulási szabály megadva: az ellenőrzés a befelé út végéig tart';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Áramláshoz igazítva: a használható gáz $fraction része jut a befelé útra';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Legrosszabb eset: a tartalék feletti gáz / a gáz, amely saját magad és egy társ stressz alatti kihozatalához kell.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Feltételezések és képletek';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Adj meg egy fő gázpalacknak méretet és kezdőnyomást';
+
+  @override
+  String get plannerOverhead_col_diver => 'Búvár';
+
+  @override
+  String get plannerOverhead_col_start => 'Kezdet';
+
+  @override
+  String get plannerOverhead_col_turn => 'Fordulás';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'Fordulásnál';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Legrosszabb eset';
+
+  @override
+  String get plannerOverhead_status_ok => 'Fedezett';
+
+  @override
+  String get plannerOverhead_status_short => 'Kevés';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Bemenetek';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Visszafordulási szabály: a használható gáz $fraction része a befelé útra (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Visszafordulási szabály: nincs, ezért nincs szabály szerinti visszafordulási nyomás';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Áramlás: a kijutás $factor-szor tovább tart, mint nélküle (k), így a befelé útra $fraction jut (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Stresszfaktor: $factor (stresszelt RMV / RMV terhelés közben, a terv gázbeállításaiból)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Problémamegoldási idő: $minutes perc minden pont mélységében';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Alsó határ: a tartalék, $pressure. Nincs minimális gáz: fedett környezetben nincs közvetlen emelkedés.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Csapat tempója: $speed';
+  }
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Búvárok';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: kezdet $start, alsó határ $floor, használható U $usable, rész A $share, stresszelt RMV $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Képletek';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Használható gáz: U = V × (P kezdet − P alsó határ)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Rész a befelé útra: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Szabály szerinti visszafordulási nyomás: P kezdet − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'Az első búvár, aki elhasználja a részét, visszafordítja a csapatot.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Legrosszabb eset, minden pontban a fordulásig: az alsó határ feletti gáz ≥ a kijutási gáz a donornak és a leginkább rászoruló társnak, RMV × stresszfaktorral, plusz a problémamegoldási idő.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Kijutás: a legrövidebb idejű út az ezen a merülésen bejárt járatokon át.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'c áramlással és v tempóval: távolság = befelé idő × (v − c), kifelé idő = távolság / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Korlátok';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Ideális gáz: liter = térfogat × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 =>
+      'Nincsenek stage palackok, vezetékek vagy lámpák.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Megosztás ugyanazon a tempón, mint a befelé út; a stresszfaktor a lassabb úszást fedezi.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'A kijutás utáni emelkedést és dekót úgy számítja, mint bármely tervnél, és nem része a szabálynak.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'A tervező nem javasol szabályt, és semmit nem változtat a terven.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Útvonalvázlat';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Bejárat';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Befelé út';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Kijárat';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Fordulás';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Sematikus. Adj meg irányt minden járathoz, hogy méretarányosan rajzolódjon.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Szabály $rule, stresszfaktor $stress, problémamegoldás $minutes perc, ideális gáz';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'nincs';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'A megjelenített bemenetekből számolva. Merülés előtt ellenőrizz minden számot; a tervező nem ad tanácsot.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Legrosszabb eset a(z) $minute. percben: $have a tartalék felett, $need kell két búvár kihozatalához';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'A terv túlmegy a visszafordulási ponton ($wayIn / $turn perc)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'Egy áramlás olyan gyors, mint a csapat tempója, vagy gyorsabb: a csapat nem tud haladni';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'A legrosszabb eset $left fő gázt hagy egy olyan emelkedéshez, amelyhez $need kell';
+  }
 }

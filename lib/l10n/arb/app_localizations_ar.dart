@@ -73252,4 +73252,362 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'أجهزة الإرسال في بعض الغطسات لا تطابق أي إعداد أسطوانات، أو تطابق أكثر من إعداد، لذلك لم يُهيّئ أي إعداد أسطواناتها. افتح أسطوانات الغطسة واستخدم تطبيق إعداد.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'يخطط لغطسة كهوف أو غطسة في بيئة مغلقة بدارة مفتوحة وفق قاعدة الاستدارة للفريق. تُعرض كل الأرقام والصيغ التي يستند إليها.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'تأتي قاعدة الاستدارة وعامل الإجهاد وزمن حل المشكلة من خطط الطوارئ وإعدادات الغاز في الخطة. أضف زملاءك ضمن الفريق. ضع علامات على التقاطعات بين المقاطع لتخطيط الممرات الجانبية والحلقات. أضف اتجاهًا أو تيارًا إلى ممر تعرفه.';
+
+  @override
+  String get plannerOverhead_enable => 'التخطيط كغطسة في بيئة مغلقة';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'التخطيط للبيئة المغلقة مخصص للدارة المفتوحة بدون مهمة DPV';
+
+  @override
+  String get plannerOverhead_section_title => 'بيئة مغلقة';
+
+  @override
+  String get plannerOverhead_team_title => 'الفريق';
+
+  @override
+  String get plannerOverhead_team_you => 'أنت';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · غاز خلفي $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder من $start، الاحتياطي $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'إضافة غواص';
+
+  @override
+  String get plannerOverhead_team_remove => 'إزالة غواص';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'غواص $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo => 'لا زملاء: مخطط كغطسة منفردة.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'غواص';
+
+  @override
+  String get plannerOverhead_buddy_name => 'الاسم';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV أثناء الجهد';
+
+  @override
+  String get plannerOverhead_buddy_start => 'ضغط البداية';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'غاز خلفي';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'أسطوانتان مزدوجتان وسايدماونت: أدخل مجموع الأسطوانتين.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'الاحتياطي';
+
+  @override
+  String get plannerOverhead_entrance => 'الممر من المدخل';
+
+  @override
+  String get plannerOverhead_heading => 'الاتجاه';
+
+  @override
+  String get plannerOverhead_current => 'التيار';
+
+  @override
+  String get plannerOverhead_currentOut => 'يتدفق إلى الخارج';
+
+  @override
+  String get plannerOverhead_currentIn => 'يتدفق إلى الداخل';
+
+  @override
+  String get plannerOverhead_pace => 'سرعة الفريق';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'سرعة سباحة أبطأ غواص. تُستخدم فقط حيث يكون في الممر تيار.';
+
+  @override
+  String get plannerOverhead_marker_add => 'إضافة تقاطع أو استدارة';
+
+  @override
+  String get plannerOverhead_marker_title => 'علامة المسار';
+
+  @override
+  String get plannerOverhead_marker_junction => 'تقاطع';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'العودة إلى';
+
+  @override
+  String get plannerOverhead_marker_label => 'اسم التقاطع';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'الاسم الجديد يحدد تقاطعًا جديدًا. الاسم المستخدم سابقًا يعني أنك عدت إلى ذلك التقاطع عبر ممر آخر.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'يسبح المخطط عائدًا عبر الممرات منذ ذلك التقاطع بالطريق نفسه.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'الممر بعد هذه العلامة';
+
+  @override
+  String get plannerOverhead_marker_delete => 'إزالة العلامة';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'عند $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'العودة إلى $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'لا يُبلغ هذا التقاطع قبل هذه النقطة، لذا تُتجاهل العلامة';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'يستدير الفريق عند $minutes د';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'لم تُبلغ قاعدة الاستدارة: يستدير الفريق عند نهاية طريق الدخول، $minutes د';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'لم تُحدد قاعدة استدارة: يمتد الفحص حتى نهاية طريق الدخول';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'معدّل حسب التيار: $fraction من الغاز القابل للاستخدام لطريق الدخول';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'أسوأ حالة: الغاز فوق الاحتياطي / الغاز اللازم لإخراج نفسك وزميل تحت الإجهاد.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'الافتراضات والصيغ';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'حدد لأسطوانة الغاز الخلفي حجمًا وضغط بداية';
+
+  @override
+  String get plannerOverhead_col_diver => 'غواص';
+
+  @override
+  String get plannerOverhead_col_start => 'البداية';
+
+  @override
+  String get plannerOverhead_col_turn => 'الاستدارة';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'عند الاستدارة';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'أسوأ حالة';
+
+  @override
+  String get plannerOverhead_status_ok => 'مغطى';
+
+  @override
+  String get plannerOverhead_status_short => 'غير كافٍ';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'المدخلات';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'قاعدة الاستدارة: $fraction من الغاز القابل للاستخدام لطريق الدخول (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'قاعدة الاستدارة: لا شيء، فلا ضغط استدارة حسب القاعدة';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'التيار: يستغرق الخروج $factor ضعف الزمن بدونه (k)، فيحصل طريق الدخول على $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'عامل الإجهاد: $factor (RMV تحت الضغط / RMV أثناء الجهد، من إعدادات الغاز في الخطة)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'زمن حل المشكلة: $minutes د عند عمق كل نقطة';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'الحد الأدنى: الاحتياطي، $pressure. لا حد أدنى للغاز: لا صعود مباشر في البيئة المغلقة.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'سرعة الفريق: $speed';
+  }
+
+  @override
+  String get plannerOverhead_sheet_divers => 'الغواصون';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: البداية $start، الحد الأدنى $floor، القابل للاستخدام U $usable، الحصة A $share، RMV تحت الضغط $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'الصيغ';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'الغاز القابل للاستخدام: U = V × (P البداية − P الحد الأدنى)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'الحصة لطريق الدخول: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'ضغط الاستدارة حسب القاعدة: P البداية − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'أول غواص يستهلك حصته يجعل الفريق يستدير.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'أسوأ حالة، عند كل نقطة حتى الاستدارة: الغاز فوق الحد الأدنى ≥ غاز الخروج للمانح وللزميل الأكثر حاجة، بمعدل RMV × عامل الإجهاد، إضافة إلى زمن حل المشكلة.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'الخروج: أقصر طريق زمنًا عبر ممرات جرى الغوص فيها في هذه الغطسة.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'مع التيار c والسرعة v: المسافة = زمن الدخول × (v − c)، زمن الخروج = المسافة / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'الحدود';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'غاز مثالي: لترات = الحجم × بار.';
+
+  @override
+  String get plannerOverhead_sheet_l2 =>
+      'لا أسطوانات مرحلية ولا خيوط ولا أضواء.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'المشاركة بالسرعة نفسها كطريق الدخول؛ ويغطي عامل الإجهاد السباحة الأبطأ.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'يُحسب الصعود وإزالة الضغط بعد الخروج كما في أي خطة، ولا يشكلان جزءًا من القاعدة.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'لا يوصي المخطط بأي قاعدة ولا يغيّر شيئًا في الخطة.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'مخطط المسار';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'المدخل';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'طريق الدخول';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'الخروج';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'الاستدارة';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'مخطط تخطيطي. أضف اتجاهًا إلى كل ممر لرسمه بمقياس.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'القاعدة $rule، عامل الإجهاد $stress، حل المشكلة $minutes د، غاز مثالي';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'لا شيء';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'محسوب من المدخلات المعروضة. تحقق من كل رقم قبل الغطسة؛ المخطط لا يقدم نصائح.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'أسوأ حالة عند الدقيقة $minute: $have فوق الاحتياطي، والمطلوب $need لإخراج غواصين';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'تتجاوز الخطة نقطة الاستدارة ($wayIn من $turn د)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'التيار بسرعة الفريق أو أسرع: لا يستطيع الفريق التقدم';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'تترك أسوأ حالة $left من الغاز الخلفي لصعود يحتاج إلى $need';
+  }
 }

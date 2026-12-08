@@ -111995,6 +111995,572 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
   String get universalImport_summary_noticeNoConfigurationFitsBody;
+
+  /// No description provided for @info_plannerOverhead_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans a cave or overhead dive on open circuit with the team\'s turn rule. Every number and formula behind it is shown.'**
+  String get info_plannerOverhead_summary;
+
+  /// No description provided for @info_plannerOverhead_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.'**
+  String get info_plannerOverhead_howToUse;
+
+  /// No description provided for @plannerOverhead_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan as overhead dive'**
+  String get plannerOverhead_enable;
+
+  /// No description provided for @plannerOverhead_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Overhead planning is for open circuit without a DPV mission'**
+  String get plannerOverhead_unavailable;
+
+  /// No description provided for @plannerOverhead_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Overhead'**
+  String get plannerOverhead_section_title;
+
+  /// No description provided for @plannerOverhead_team_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get plannerOverhead_team_title;
+
+  /// No description provided for @plannerOverhead_team_you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get plannerOverhead_team_you;
+
+  /// No description provided for @plannerOverhead_team_youSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{sac} · back gas {volume}'**
+  String plannerOverhead_team_youSummary(String sac, String volume);
+
+  /// No description provided for @plannerOverhead_team_buddySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{sac} · {cylinder} from {start}, reserve {reserve}'**
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  );
+
+  /// No description provided for @plannerOverhead_team_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add diver'**
+  String get plannerOverhead_team_add;
+
+  /// No description provided for @plannerOverhead_team_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove diver'**
+  String get plannerOverhead_team_remove;
+
+  /// No description provided for @plannerOverhead_team_defaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver {number}'**
+  String plannerOverhead_team_defaultName(int number);
+
+  /// No description provided for @plannerOverhead_team_solo.
+  ///
+  /// In en, this message translates to:
+  /// **'No buddies: planned as a solo dive.'**
+  String get plannerOverhead_team_solo;
+
+  /// No description provided for @plannerOverhead_buddy_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get plannerOverhead_buddy_title;
+
+  /// No description provided for @plannerOverhead_buddy_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get plannerOverhead_buddy_name;
+
+  /// No description provided for @plannerOverhead_buddy_sac.
+  ///
+  /// In en, this message translates to:
+  /// **'RMV at work'**
+  String get plannerOverhead_buddy_sac;
+
+  /// No description provided for @plannerOverhead_buddy_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start pressure'**
+  String get plannerOverhead_buddy_start;
+
+  /// No description provided for @plannerOverhead_buddy_cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Back gas'**
+  String get plannerOverhead_buddy_cylinder;
+
+  /// No description provided for @plannerOverhead_buddy_cylinderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubles and sidemount: enter the total of both cylinders.'**
+  String get plannerOverhead_buddy_cylinderHint;
+
+  /// No description provided for @plannerOverhead_buddy_reserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve'**
+  String get plannerOverhead_buddy_reserve;
+
+  /// No description provided for @plannerOverhead_entrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage from the entrance'**
+  String get plannerOverhead_entrance;
+
+  /// No description provided for @plannerOverhead_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get plannerOverhead_heading;
+
+  /// No description provided for @plannerOverhead_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get plannerOverhead_current;
+
+  /// No description provided for @plannerOverhead_currentOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Flows out'**
+  String get plannerOverhead_currentOut;
+
+  /// No description provided for @plannerOverhead_currentIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Flows in'**
+  String get plannerOverhead_currentIn;
+
+  /// No description provided for @plannerOverhead_pace.
+  ///
+  /// In en, this message translates to:
+  /// **'Team pace'**
+  String get plannerOverhead_pace;
+
+  /// No description provided for @plannerOverhead_paceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The slowest diver\'s swim speed. Used only where a passage has a current.'**
+  String get plannerOverhead_paceHelp;
+
+  /// No description provided for @plannerOverhead_marker_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add junction or turn'**
+  String get plannerOverhead_marker_add;
+
+  /// No description provided for @plannerOverhead_marker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Route marker'**
+  String get plannerOverhead_marker_title;
+
+  /// No description provided for @plannerOverhead_marker_junction.
+  ///
+  /// In en, this message translates to:
+  /// **'Junction'**
+  String get plannerOverhead_marker_junction;
+
+  /// No description provided for @plannerOverhead_marker_turnBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to'**
+  String get plannerOverhead_marker_turnBack;
+
+  /// No description provided for @plannerOverhead_marker_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Junction name'**
+  String get plannerOverhead_marker_label;
+
+  /// No description provided for @plannerOverhead_marker_labelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A new name marks a new junction. A name already used means you are back at that junction by another passage.'**
+  String get plannerOverhead_marker_labelHelp;
+
+  /// No description provided for @plannerOverhead_marker_turnBackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The planner swims the passages since that junction back the same way.'**
+  String get plannerOverhead_marker_turnBackHelp;
+
+  /// No description provided for @plannerOverhead_marker_nextPassage.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage after this marker'**
+  String get plannerOverhead_marker_nextPassage;
+
+  /// No description provided for @plannerOverhead_marker_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove marker'**
+  String get plannerOverhead_marker_delete;
+
+  /// No description provided for @plannerOverhead_marker_junctionChip.
+  ///
+  /// In en, this message translates to:
+  /// **'At {label}'**
+  String plannerOverhead_marker_junctionChip(String label);
+
+  /// No description provided for @plannerOverhead_marker_turnBackChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {label}'**
+  String plannerOverhead_marker_turnBackChip(String label);
+
+  /// No description provided for @plannerOverhead_marker_ignored.
+  ///
+  /// In en, this message translates to:
+  /// **'This junction is not reached before this point, so the marker is ignored'**
+  String get plannerOverhead_marker_ignored;
+
+  /// No description provided for @plannerOverhead_result_turnAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Team turns at {minutes} min'**
+  String plannerOverhead_result_turnAt(String minutes);
+
+  /// No description provided for @plannerOverhead_result_turnEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rule not reached: the team turns at the end of the way in, {minutes} min'**
+  String plannerOverhead_result_turnEnd(String minutes);
+
+  /// No description provided for @plannerOverhead_result_noRule.
+  ///
+  /// In en, this message translates to:
+  /// **'No turn rule set: the check runs to the end of the way in'**
+  String get plannerOverhead_result_noRule;
+
+  /// No description provided for @plannerOverhead_result_adjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusted for current: {fraction} of usable gas for the way in'**
+  String plannerOverhead_result_adjusted(String fraction);
+
+  /// No description provided for @plannerOverhead_result_needs.
+  ///
+  /// In en, this message translates to:
+  /// **'{have} / {need}'**
+  String plannerOverhead_result_needs(String have, String need);
+
+  /// No description provided for @plannerOverhead_result_legend.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case: gas above the reserve / gas needed to get yourself and a partner out under stress.'**
+  String get plannerOverhead_result_legend;
+
+  /// No description provided for @plannerOverhead_result_assumptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Assumptions & formulas'**
+  String get plannerOverhead_result_assumptions;
+
+  /// No description provided for @plannerOverhead_result_noGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a back-gas cylinder a size and a start pressure'**
+  String get plannerOverhead_result_noGas;
+
+  /// No description provided for @plannerOverhead_col_diver.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get plannerOverhead_col_diver;
+
+  /// No description provided for @plannerOverhead_col_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get plannerOverhead_col_start;
+
+  /// No description provided for @plannerOverhead_col_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get plannerOverhead_col_turn;
+
+  /// No description provided for @plannerOverhead_col_atTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'At turn'**
+  String get plannerOverhead_col_atTurn;
+
+  /// No description provided for @plannerOverhead_col_worstCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case'**
+  String get plannerOverhead_col_worstCase;
+
+  /// No description provided for @plannerOverhead_status_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered'**
+  String get plannerOverhead_status_ok;
+
+  /// No description provided for @plannerOverhead_status_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get plannerOverhead_status_short;
+
+  /// No description provided for @plannerOverhead_sheet_inputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Inputs'**
+  String get plannerOverhead_sheet_inputs;
+
+  /// No description provided for @plannerOverhead_sheet_rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rule: {fraction} of usable gas for the way in (f)'**
+  String plannerOverhead_sheet_rule(String fraction);
+
+  /// No description provided for @plannerOverhead_sheet_noRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn rule: none, so no turn pressure by rule'**
+  String get plannerOverhead_sheet_noRule;
+
+  /// No description provided for @plannerOverhead_sheet_current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: the exit takes {factor} times as long as without it (k), so the way in gets {fraction} (f\' = f / k)'**
+  String plannerOverhead_sheet_current(String factor, String fraction);
+
+  /// No description provided for @plannerOverhead_sheet_stress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress factor: {factor} (stressed RMV / RMV at work, from the plan\'s gas settings)'**
+  String plannerOverhead_sheet_stress(String factor);
+
+  /// No description provided for @plannerOverhead_sheet_problemSolving.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem-solving time: {minutes} min at the depth of each point'**
+  String plannerOverhead_sheet_problemSolving(String minutes);
+
+  /// No description provided for @plannerOverhead_sheet_reserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor: the reserve, {pressure}. No minimum gas: an overhead has no direct ascent.'**
+  String plannerOverhead_sheet_reserve(String pressure);
+
+  /// No description provided for @plannerOverhead_sheet_pace.
+  ///
+  /// In en, this message translates to:
+  /// **'Team pace: {speed}'**
+  String plannerOverhead_sheet_pace(String speed);
+
+  /// No description provided for @plannerOverhead_sheet_divers.
+  ///
+  /// In en, this message translates to:
+  /// **'Divers'**
+  String get plannerOverhead_sheet_divers;
+
+  /// No description provided for @plannerOverhead_sheet_diver.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: start {start}, floor {floor}, usable U {usable}, share A {share}, stressed RMV {sac}'**
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  );
+
+  /// No description provided for @plannerOverhead_sheet_formulas.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas'**
+  String get plannerOverhead_sheet_formulas;
+
+  /// No description provided for @plannerOverhead_sheet_f1.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable gas: U = V × (P start − P floor)'**
+  String get plannerOverhead_sheet_f1;
+
+  /// No description provided for @plannerOverhead_sheet_f2.
+  ///
+  /// In en, this message translates to:
+  /// **'Share for the way in: A = f\' × U'**
+  String get plannerOverhead_sheet_f2;
+
+  /// No description provided for @plannerOverhead_sheet_f3.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pressure by rule: P start − A / V'**
+  String get plannerOverhead_sheet_f3;
+
+  /// No description provided for @plannerOverhead_sheet_f4.
+  ///
+  /// In en, this message translates to:
+  /// **'The first diver to use their share turns the team.'**
+  String get plannerOverhead_sheet_f4;
+
+  /// No description provided for @plannerOverhead_sheet_f5.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case, at every point up to the turn: gas above the floor ≥ exit gas for the donor and the neediest partner, at RMV × stress factor, plus the problem-solving time.'**
+  String get plannerOverhead_sheet_f5;
+
+  /// No description provided for @plannerOverhead_sheet_f6.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit: the shortest way by time through passages dived on this dive.'**
+  String get plannerOverhead_sheet_f6;
+
+  /// No description provided for @plannerOverhead_sheet_f7.
+  ///
+  /// In en, this message translates to:
+  /// **'With current c and pace v: distance = time in × (v − c), time out = distance / (v + c).'**
+  String get plannerOverhead_sheet_f7;
+
+  /// No description provided for @plannerOverhead_sheet_limits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get plannerOverhead_sheet_limits;
+
+  /// No description provided for @plannerOverhead_sheet_l1.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideal gas: litres = volume × bar.'**
+  String get plannerOverhead_sheet_l1;
+
+  /// No description provided for @plannerOverhead_sheet_l2.
+  ///
+  /// In en, this message translates to:
+  /// **'No stage drops, lines or lights.'**
+  String get plannerOverhead_sheet_l2;
+
+  /// No description provided for @plannerOverhead_sheet_l3.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing at the same pace as the way in; the stress factor covers slower swimming.'**
+  String get plannerOverhead_sheet_l3;
+
+  /// No description provided for @plannerOverhead_sheet_l4.
+  ///
+  /// In en, this message translates to:
+  /// **'Ascent and deco after the exit are computed as for any plan and are not part of the rule.'**
+  String get plannerOverhead_sheet_l4;
+
+  /// No description provided for @plannerOverhead_sheet_l5.
+  ///
+  /// In en, this message translates to:
+  /// **'The planner recommends no rule and changes nothing in the plan.'**
+  String get plannerOverhead_sheet_l5;
+
+  /// No description provided for @plannerOverhead_sketch_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Route sketch'**
+  String get plannerOverhead_sketch_title;
+
+  /// No description provided for @plannerOverhead_sketch_entrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance'**
+  String get plannerOverhead_sketch_entrance;
+
+  /// No description provided for @plannerOverhead_sketch_wayIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Way in'**
+  String get plannerOverhead_sketch_wayIn;
+
+  /// No description provided for @plannerOverhead_sketch_exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get plannerOverhead_sketch_exit;
+
+  /// No description provided for @plannerOverhead_sketch_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get plannerOverhead_sketch_turn;
+
+  /// No description provided for @plannerOverhead_sketch_schematic.
+  ///
+  /// In en, this message translates to:
+  /// **'Schematic. Add a heading to every passage to draw it to scale.'**
+  String get plannerOverhead_sketch_schematic;
+
+  /// No description provided for @plannerOverhead_slate_assumptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule {rule}, stress factor {stress}, problem-solving {minutes} min, ideal gas'**
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  );
+
+  /// No description provided for @plannerOverhead_slate_noRule.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get plannerOverhead_slate_noRule;
+
+  /// No description provided for @plannerOverhead_slate_disclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Computed from the inputs shown. Check every number before the dive; the planner gives no advice.'**
+  String get plannerOverhead_slate_disclaimer;
+
+  /// No description provided for @plannerOverhead_issue_shortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case at minute {minute}: {have} above the reserve, {need} needed to get two divers out'**
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  );
+
+  /// No description provided for @plannerOverhead_issue_pastTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan goes past the turn point ({wayIn} of {turn} min)'**
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn);
+
+  /// No description provided for @plannerOverhead_issue_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'A current is as fast as the team pace or faster: the team cannot make way'**
+  String get plannerOverhead_issue_blocked;
+
+  /// No description provided for @plannerOverhead_issue_ascent.
+  ///
+  /// In en, this message translates to:
+  /// **'The worst case leaves {left} back gas for an ascent that needs {need}'**
+  String plannerOverhead_issue_ascent(String left, String need);
 }
 
 class _AppLocalizationsDelegate

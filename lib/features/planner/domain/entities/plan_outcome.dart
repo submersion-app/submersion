@@ -4,6 +4,7 @@ import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
 import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
 
 /// Severity of a computed plan issue, ordered least to most severe.
 enum PlanIssueSeverity { info, warning, alert, critical }
@@ -100,7 +101,27 @@ enum PlanIssueType {
 
   /// A dive of a series deeper than the one before it. [PlanIssue.value] is
   /// its depth and [PlanIssue.threshold] the previous dive's, in meters.
-  reverseProfile;
+  reverseProfile,
+
+  /// An overhead plan's worst case (issue #5534): at some point up to the
+  /// turn a diver cannot get themselves and a partner out at the stressed
+  /// rate. [PlanIssue.value] is the gas above the floor there and
+  /// [PlanIssue.threshold] the gas needed, both surface litres.
+  overheadShortfall,
+
+  /// An overhead plan whose way in goes on past the point the team turns by
+  /// rule. [PlanIssue.value] is the way in and [PlanIssue.threshold] the
+  /// turn, both in minutes.
+  overheadPastTurn,
+
+  /// An overhead plan with a current as fast as the team pace or faster, so
+  /// the team cannot make way.
+  overheadBlockedByCurrent,
+
+  /// An overhead plan whose worst case leaves the active diver too little
+  /// back gas for the ascent after the exit (D10). [PlanIssue.value] is the
+  /// gas left and [PlanIssue.threshold] the ascent's need, surface litres.
+  overheadAscentNotCovered;
 
   /// Whether a lower [PlanIssue.value] is the worse one: a pressure left in
   /// a cylinder, a hypoxic ppO2 or a short surface interval. Every other
@@ -114,6 +135,8 @@ enum PlanIssueType {
     bailoutGasOut ||
     minGasViolation ||
     minGasAscentViolation ||
+    overheadShortfall ||
+    overheadAscentNotCovered ||
     shortSurfaceInterval => true,
     _ => false,
   };
@@ -370,6 +393,25 @@ class PlanTankUsage extends Equatable {
     return used;
   }
 
+  /// This usage on an overhead plan's back gas (issue #5534): [turnBar] is
+  /// the team turn pressure, which replaces the single-diver value (D12),
+  /// and minimum gas, which assumes a direct ascent, does not apply (D5). A
+  /// null [turnBar] keeps the reason the turn is missing.
+  PlanTankUsage withOverheadTurn(double? turnBar) => PlanTankUsage(
+    tankId: tankId,
+    litersUsed: litersUsed,
+    totalLiters: totalLiters,
+    remainingPressure: remainingPressure,
+    startPressure: startPressure,
+    percentUsed: percentUsed,
+    reserveViolation: reserveViolation,
+    turnPressureBar: turnBar,
+    turnPressureGap: turnBar == null ? turnPressureGap : null,
+    bottomEndPressure: bottomEndPressure,
+    problemSolvingLiters: problemSolvingLiters,
+    problemSolvingPressure: problemSolvingPressure,
+  );
+
   /// Surface liters left at the end of the plan. Negative when [litersUsed]
   /// exceeds [totalLiters] -- the cylinder is asked for more than it holds,
   /// and the shortfall is exactly as informative as the surplus a diver
@@ -610,7 +652,12 @@ class PlanOutcome {
     this.decoZoneTrace = const [],
     this.ascentStartSeconds,
     this.authoredDecoSeconds = 0,
+    this.overhead,
   });
+
+  /// The overhead calculation of an overhead plan (issue #5534); null for
+  /// any other plan.
+  final OverheadOutcome? overhead;
 
   /// Where the ascent enters the deco zone, or null without deco.
   DecoZoneEntry? get decoZoneEntry =>
@@ -623,28 +670,37 @@ class PlanOutcome {
     if (extra.isEmpty) return this;
     final merged = [...issues, ...extra]
       ..sort((a, b) => b.severity.index.compareTo(a.severity.index));
-    return PlanOutcome(
-      runtimeSeconds: runtimeSeconds,
-      maxDepth: maxDepth,
-      ndlAtBottom: ndlAtBottom,
-      ttsAtBottom: ttsAtBottom,
-      stops: stops,
-      schedule: schedule,
-      segmentOutcomes: segmentOutcomes,
-      tankUsages: tankUsages,
-      cnsEnd: cnsEnd,
-      otuTotal: otuTotal,
-      esotTotal: esotTotal,
-      issues: merged,
-      endTissue: endTissue,
-      tissueTimeline: tissueTimeline,
-      surfacedTissue: surfacedTissue,
-      ceilingTrace: ceilingTrace,
-      decoZoneTrace: decoZoneTrace,
-      ascentStartSeconds: ascentStartSeconds,
-      authoredDecoSeconds: authoredDecoSeconds,
-    );
+    return copyWith(issues: merged);
   }
+
+  /// This outcome with the given parts replaced. [issues] is taken as given:
+  /// keep it sorted most severe first.
+  PlanOutcome copyWith({
+    List<PlanTankUsage>? tankUsages,
+    List<PlanIssue>? issues,
+    OverheadOutcome? overhead,
+  }) => PlanOutcome(
+    runtimeSeconds: runtimeSeconds,
+    maxDepth: maxDepth,
+    ndlAtBottom: ndlAtBottom,
+    ttsAtBottom: ttsAtBottom,
+    stops: stops,
+    schedule: schedule,
+    segmentOutcomes: segmentOutcomes,
+    tankUsages: tankUsages ?? this.tankUsages,
+    cnsEnd: cnsEnd,
+    otuTotal: otuTotal,
+    esotTotal: esotTotal,
+    issues: issues ?? this.issues,
+    endTissue: endTissue,
+    tissueTimeline: tissueTimeline,
+    surfacedTissue: surfacedTissue,
+    ceilingTrace: ceilingTrace,
+    decoZoneTrace: decoZoneTrace,
+    ascentStartSeconds: ascentStartSeconds,
+    authoredDecoSeconds: authoredDecoSeconds,
+    overhead: overhead ?? this.overhead,
+  );
 
   /// Time spent on stops the diver authored as segments (a stop leg in the
   /// resolved chain), as opposed to the [stops] the engine scheduled after

@@ -72216,4 +72216,365 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get universalImport_summary_noticeNoConfigurationFitsBody =>
       'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Planifie une plongée en grotte ou en milieu fermé en circuit ouvert avec la règle de demi-tour de l\'équipe. Chaque nombre et chaque formule qui la sous-tendent sont affichés.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'La règle de demi-tour, le facteur de stress et le temps de résolution du problème viennent des plans de secours et des réglages de gaz du plan. Ajoute tes équipiers sous Équipe. Marque des jonctions entre les segments pour planifier des galeries latérales et des boucles. Ajoute un cap ou un courant à une galerie quand tu les connais.';
+
+  @override
+  String get plannerOverhead_enable =>
+      'Planifier comme plongée en milieu fermé';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'La planification en milieu fermé concerne le circuit ouvert sans mission DPV';
+
+  @override
+  String get plannerOverhead_section_title => 'Milieu fermé';
+
+  @override
+  String get plannerOverhead_team_title => 'Équipe';
+
+  @override
+  String get plannerOverhead_team_you => 'Toi';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · gaz dorsal $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder à partir de $start, réserve $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Ajouter un plongeur';
+
+  @override
+  String get plannerOverhead_team_remove => 'Retirer le plongeur';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'Plongeur $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo =>
+      'Aucun équipier : planifié comme plongée en solo.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Plongeur';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Nom';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV à l\'effort';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Pression de départ';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Gaz dorsal';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Bi-bouteilles et sidemount : saisis le total des deux bouteilles.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Réserve';
+
+  @override
+  String get plannerOverhead_entrance => 'Galerie depuis l\'entrée';
+
+  @override
+  String get plannerOverhead_heading => 'Cap';
+
+  @override
+  String get plannerOverhead_current => 'Courant';
+
+  @override
+  String get plannerOverhead_currentOut => 'Sort';
+
+  @override
+  String get plannerOverhead_currentIn => 'Entre';
+
+  @override
+  String get plannerOverhead_pace => 'Allure de l\'équipe';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'La vitesse de nage du plongeur le plus lent. Utilisée seulement là où une galerie a un courant.';
+
+  @override
+  String get plannerOverhead_marker_add =>
+      'Ajouter une jonction ou un demi-tour';
+
+  @override
+  String get plannerOverhead_marker_title => 'Repère de parcours';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Jonction';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Retour à';
+
+  @override
+  String get plannerOverhead_marker_label => 'Nom de la jonction';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'Un nouveau nom marque une nouvelle jonction. Un nom déjà utilisé signifie que tu reviens à cette jonction par une autre galerie.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'Le planificateur refait les galeries depuis cette jonction dans l\'autre sens, par le même chemin.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'Galerie après ce repère';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Retirer le repère';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'À $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Retour à $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'Cette jonction n\'est pas atteinte avant ce point, le repère est donc ignoré';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'L\'équipe fait demi-tour à $minutes min';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'Règle de demi-tour non atteinte : l\'équipe fait demi-tour à la fin de l\'aller, $minutes min';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'Aucune règle de demi-tour définie : la vérification va jusqu\'à la fin de l\'aller';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Ajusté pour le courant : $fraction du gaz utilisable pour l\'aller';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Pire cas : gaz au-dessus de la réserve / gaz nécessaire pour sortir soi-même et un équipier sous stress.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Hypothèses et formules';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Indique la taille et la pression de départ d\'une bouteille de gaz dorsal';
+
+  @override
+  String get plannerOverhead_col_diver => 'Plongeur';
+
+  @override
+  String get plannerOverhead_col_start => 'Départ';
+
+  @override
+  String get plannerOverhead_col_turn => 'Demi-tour';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'Au demi-tour';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Pire cas';
+
+  @override
+  String get plannerOverhead_status_ok => 'Couvert';
+
+  @override
+  String get plannerOverhead_status_short => 'Insuffisant';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Données';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Règle de demi-tour : $fraction du gaz utilisable pour l\'aller (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Règle de demi-tour : aucune, donc pas de pression de demi-tour par règle';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Courant : la sortie dure $factor fois plus longtemps que sans lui (k), donc l\'aller reçoit $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Facteur de stress : $factor (RMV sous stress / RMV à l\'effort, d\'après les réglages de gaz du plan)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Temps de résolution du problème : $minutes min à la profondeur de chaque point';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Plancher : la réserve, $pressure. Pas de gaz minimum : un milieu fermé n\'a pas de remontée directe.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Allure de l\'équipe : $speed';
+  }
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Plongeurs';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name : départ $start, plancher $floor, utilisable U $usable, part A $share, RMV sous stress $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Formules';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Gaz utilisable : U = V × (P départ − P plancher)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Part pour l\'aller : A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Pression de demi-tour par règle : P départ − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'Le premier plongeur qui utilise sa part fait faire demi-tour à l\'équipe.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Pire cas, à chaque point jusqu\'au demi-tour : gaz au-dessus du plancher ≥ gaz de sortie du donneur et de l\'équipier le plus démuni, à RMV × facteur de stress, plus le temps de résolution du problème.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Sortie : le chemin le plus court en temps par des galeries parcourues pendant cette plongée.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'Avec un courant c et une allure v : distance = temps d\'aller × (v − c), temps de sortie = distance / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Limites';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Gaz parfait : litres = volume × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 =>
+      'Pas de bouteilles relais, de fils ni de lampes.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Partage à la même allure qu\'à l\'aller ; le facteur de stress couvre une nage plus lente.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'La remontée et la déco après la sortie sont calculées comme pour tout plan et ne font pas partie de la règle.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'Le planificateur ne préconise aucune règle et ne change rien au plan.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Schéma du parcours';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Entrée';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Aller';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Sortie';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Demi-tour';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Schématique. Ajoute un cap à chaque galerie pour la dessiner à l\'échelle.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Règle $rule, facteur de stress $stress, résolution du problème $minutes min, gaz parfait';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'aucune';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'Calculé à partir des données affichées. Vérifie chaque nombre avant la plongée ; le planificateur ne donne aucun conseil.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Pire cas à la minute $minute : $have au-dessus de la réserve, $need nécessaires pour sortir deux plongeurs';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'Le plan dépasse le point de demi-tour ($wayIn sur $turn min)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'Un courant est aussi rapide que l\'allure de l\'équipe ou plus : l\'équipe ne peut pas avancer';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'Le pire cas laisse $left de gaz dorsal pour une remontée qui demande $need';
+  }
 }
