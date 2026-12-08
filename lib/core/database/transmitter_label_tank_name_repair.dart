@@ -50,9 +50,12 @@ const transmitterLabelClearSchemaVersion = 430;
 /// build at or past [transmitterLabelClearSchemaVersion] files no label, so
 /// a name it wrote is one the diver chose, even one equal to the label.
 /// With [writerSchemas] (each device's schema, by id), a cylinder such a
-/// build last wrote is kept; with [knownOlderWritersOnly] too, only one a
-/// device known to be older last wrote is cleared, as a writer not known
-/// may be newer. [ownRowsOnly], for the upgrade, which knows no other
+/// build last wrote is kept. With [knownOlderWritersOnly] too, the name's
+/// own history decides rather than the row's last writer, who may only have
+/// changed a pressure: the newest change log entry that set it (the row's
+/// insert, or a change of `tank_name`) must have come in by sync from a
+/// device known to be older. A name set here, by a newer or unknown device,
+/// or with no entry left in the log, is kept. [ownRowsOnly], for the upgrade, which knows no other
 /// device's build, clears only what this device wrote itself or what
 /// carries no clock; the rest waits for the first sync
 /// (`SyncService._sweepPeerTankLabels`). A library that has never synced
@@ -89,17 +92,18 @@ Future<int> clearTransmitterLabelTankNames(
       // Before any sync there is no other device's row to keep.
       return !own.synced || node == null || node == own.node;
     }
-    if (writerSchemas == null) return true;
+    // The name's history decides there instead ([_namedByOlderPeer]).
+    if (writerSchemas == null || knownOlderWritersOnly) return true;
     final schema = node == null ? null : writerSchemas[node];
-    if (knownOlderWritersOnly) {
-      return schema != null && schema < transmitterLabelClearSchemaVersion;
-    }
     return schema == null || schema < transmitterLabelClearSchemaVersion;
   }
 
   final scope = (
     registries: registries,
     mayClear: mayClear,
+    nameFromOlderPeer: knownOlderWritersOnly && writerSchemas != null
+        ? (String tankId) => _namedByOlderPeer(db, tankId, writerSchemas)
+        : null,
     legacy: await _legacySlotSql(db),
   );
   // The narrowest key given: the cylinders themselves, else their dives.
@@ -240,6 +244,7 @@ typedef _Registries = Map<String?, _Registry>;
 typedef _Scope = ({
   _Registries registries,
   bool Function(String? hlc) mayClear,
+  Future<bool> Function(String tankId)? nameFromOlderPeer,
   ({String diveComputer, String fileImport}) legacy,
 });
 
@@ -420,6 +425,10 @@ Future<int> _clear(
     final key = _key(hit.label);
     final name = _key(row.read<String>('name'));
     if (key.isEmpty || name != key || hit.keep.contains(name)) continue;
+    final fromOlderPeer = scope.nameFromOlderPeer;
+    if (fromOlderPeer != null && !await fromOlderPeer(row.read<String>('id'))) {
+      continue;
+    }
     await db.customUpdate(
       'UPDATE dive_tanks SET tank_name = NULL WHERE id = ?',
       variables: [Variable<String>(row.read<String>('id'))],
@@ -427,6 +436,39 @@ Future<int> _clear(
     cleared++;
   }
   return cleared;
+}
+
+/// Whether the newest change log entry that set cylinder [tankId]'s name
+/// (its insert, or a change of `tank_name`) came in by sync from a device
+/// [writerSchemas] knows to run a build older than
+/// [transmitterLabelClearSchemaVersion]. False with no such entry, or no
+/// change log.
+Future<bool> _namedByOlderPeer(
+  DatabaseConnectionUser db,
+  String tankId,
+  Map<String, int> writerSchemas,
+) async {
+  final operations = await tableColumnNames(db, 'change_log_operations');
+  if (!operations.containsAll(const {'id', 'source', 'device_id'}) ||
+      (await tableColumnNames(db, 'change_log_fields')).isEmpty) {
+    return false;
+  }
+  final row = await db
+      .customSelect(
+        'SELECT o.source AS source, o.device_id AS device '
+        'FROM change_log_events e '
+        'LEFT JOIN change_log_operations o ON o.id = e.operation_id '
+        "WHERE e.table_name = 'dive_tanks' AND e.record_id = ? "
+        "AND (e.action = 'I' OR EXISTS (SELECT 1 FROM change_log_fields f "
+        "WHERE f.event_id = e.id AND f.column_name = 'tank_name')) "
+        'ORDER BY e.id DESC LIMIT 1',
+        variables: [Variable<String>(tankId)],
+      )
+      .getSingleOrNull();
+  if (row == null || row.read<String?>('source') != 'sync') return false;
+  final device = row.read<String?>('device');
+  final schema = device == null ? null : writerSchemas[device];
+  return schema != null && schema < transmitterLabelClearSchemaVersion;
 }
 
 /// The device that last wrote a row stamped [hlc], or null for a row with

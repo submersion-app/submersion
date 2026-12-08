@@ -227,9 +227,15 @@ void main() {
     /// this device upgraded, which the upgrade left as it was.
     Future<void> namedByPeer() async {
       await labelledTankPayload();
-      await db.customStatement(
-        "UPDATE dive_tanks SET tank_name = 'Swift GPS', "
-        "hlc = '${peerHlc()}' WHERE id = 'tank'",
+      // Applied by sync from that peer, as the change log records it.
+      await ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.sync,
+        deviceId: 'peer-dev',
+        body: () => db.customStatement(
+          "UPDATE dive_tanks SET tank_name = 'Swift GPS', "
+          "hlc = '${peerHlc()}' WHERE id = 'tank'",
+        ),
       );
     }
 
@@ -276,6 +282,39 @@ void main() {
 
       await syncFromOlderPeer(SyncData(transmitters: [entry]));
       expect(await nameNow(), isNull);
+    });
+
+    test('a name chosen here is kept when an older peer edits only the '
+        'cylinder\'s pressure', () async {
+      await labelledTankPayload();
+      await db.customStatement(
+        "UPDATE dive_tanks SET tank_name = 'Swift GPS' WHERE id = 'tank'",
+      );
+      final local = (await serializer.fetchRecord('diveTanks', 'tank'))!;
+
+      await buildService().applyNearbyPayload(
+        payloadOf(
+          SyncData(
+            diveTanks: [
+              {
+                ...local,
+                'startPressure': 210.0,
+                'updatedAt': peerUpdatedAt(),
+                'hlc': peerHlc(),
+              },
+            ],
+          ),
+        ),
+        lastSync: null,
+        peerDeviceId: 'peer-dev',
+        peerSchemaVersion: transmitterLabelClearSchemaVersion - 1,
+      );
+
+      final row = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.id.equals('tank'))).getSingle();
+      expect(row.startPressure, 210.0);
+      expect(row.tankName, 'Swift GPS');
     });
 
     test('a newer peer\'s chosen name is kept', () async {

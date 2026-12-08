@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 
 /// v430, issue #5353: until now a download and "Apply to dives" filed a
@@ -508,22 +509,31 @@ void main() {
       },
     );
 
-    test('with known-older writers only, a row an older peer wrote is '
-        'cleared and one from a newer or unknown device kept', () async {
+    test('with known-older writers only, the name\'s own history decides: '
+        'one an older peer\'s sync set is cleared, one set here, by a newer '
+        'or unknown device, or kept when an older peer only edited the '
+        'pressure', () async {
       await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
-      for (final (id, node) in [
-        ('older', 'tablet'),
-        ('newer', 'phone'),
-        ('unknown', 'laptop'),
-      ]) {
-        await insertTank(
-          db,
-          id,
-          name: 'Swift GPS',
-          serial: '173691',
-          hlc: Hlc(1, 0, node).toString(),
-        );
+      Future<void> sync(String device, String sql) => ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.sync,
+        deviceId: device,
+        body: () => db.customStatement(sql),
+      );
+      String named(String id) =>
+          "UPDATE dive_tanks SET tank_name = 'Swift GPS' WHERE id = '$id'";
+      for (final id in ['older', 'newer', 'unknown', 'local', 'pressure']) {
+        await insertTank(db, id, serial: '173691');
       }
+      await sync('tablet', named('older'));
+      await sync('phone', named('newer'));
+      await sync('laptop', named('unknown'));
+      await db.customStatement(named('local'));
+      await db.customStatement(named('pressure'));
+      await sync(
+        'tablet',
+        "UPDATE dive_tanks SET start_pressure = 210 WHERE id = 'pressure'",
+      );
 
       final cleared = await clearTransmitterLabelTankNames(
         db,
@@ -538,6 +548,8 @@ void main() {
       expect(await nameOf(db, 'older'), isNull);
       expect(await nameOf(db, 'newer'), 'Swift GPS');
       expect(await nameOf(db, 'unknown'), 'Swift GPS');
+      expect(await nameOf(db, 'local'), 'Swift GPS');
+      expect(await nameOf(db, 'pressure'), 'Swift GPS');
     });
 
     test('the registry stamp changes with a label or a configuration\'s '
