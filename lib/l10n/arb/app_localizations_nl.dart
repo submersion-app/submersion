@@ -71799,6 +71799,18 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'Bocht';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'De gang verandert hier van richting, zonder splitsing. Koers en stroming hieronder gelden vanaf hier.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Bocht $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'Deze splitsing wordt voor dit punt niet bereikt, dus de markering wordt genegeerd';
 

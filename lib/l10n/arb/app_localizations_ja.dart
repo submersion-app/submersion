@@ -69243,6 +69243,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => '曲がり角';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'ここで通路が分岐なしに向きを変えます。下の方位と流れはここから適用されます。';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return '曲がり角 $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'このジャンクションはこの地点より前に到達しないため、マーカーは無視されます';
 

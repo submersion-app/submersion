@@ -72367,6 +72367,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'Coude';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'La galerie change de direction ici, sans embranchement. Le cap et le courant ci-dessous s\'appliquent à partir d\'ici.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Coude $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'Cette jonction n\'est pas atteinte avant ce point, le repère est donc ignoré';
 

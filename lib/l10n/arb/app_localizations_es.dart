@@ -72268,6 +72268,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'Giro';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'La galería cambia de dirección aquí, sin bifurcación. El rumbo y la corriente de abajo se aplican desde aquí.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Giro $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'Este cruce no se alcanza antes de este punto, así que el marcador se ignora';
 

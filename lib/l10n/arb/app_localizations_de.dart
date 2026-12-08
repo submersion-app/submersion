@@ -72082,6 +72082,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'Knick';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'Der Gang ändert hier die Richtung, ohne Abzweigung. Kurs und Strömung unten gelten ab hier.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Knick $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'Diese Abzweigung wird vor diesem Punkt nicht erreicht, die Markierung wird ignoriert';
 

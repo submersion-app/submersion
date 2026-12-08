@@ -139,6 +139,10 @@ enum RouteMarkerKind {
 
   /// "Back to T1 the same way": the planner mirrors the way since T1.
   turnBack,
+
+  /// The passage changes direction (or current) with no junction: the route
+  /// starts a new passage here that leads nowhere else. Carries no label.
+  bend,
 }
 
 /// A marker between two of the diver's segments, after [afterSegmentId]
@@ -192,11 +196,20 @@ class RouteMarker extends Equatable {
     final label = json['label'];
     if (id is! String || id.isEmpty) return null;
     if (after is! String || after.isEmpty) return null;
-    if (label is! String || label.trim().isEmpty) return null;
     final parsedKind = kind is String
         ? RouteMarkerKind.values.asNameMap()[kind]
         : null;
     if (parsedKind == null) return null;
+    if (parsedKind == RouteMarkerKind.bend) {
+      return RouteMarker(
+        id: id,
+        afterSegmentId: after,
+        kind: parsedKind,
+        label: '',
+        next: PassageInfo.fromJson(json['next']),
+      );
+    }
+    if (label is! String || label.trim().isEmpty) return null;
     return RouteMarker(
       id: id,
       afterSegmentId: after,

@@ -71787,6 +71787,18 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'Kanyar';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'A járat itt irányt vált, elágazás nélkül. Az alábbi irány és áramlás innentől érvényes.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Kanyar $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'Ezt az elágazást ez előtt a pont előtt nem éri el a terv, ezért a jelölőt figyelmen kívül hagyja';
 

@@ -70754,6 +70754,18 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'פנייה';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'המעבר משנה כאן כיוון, ללא הסתעפות. הכיוון והזרם שלמטה חלים מכאן והלאה.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'פנייה $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'הצומת הזה לא מושג לפני הנקודה הזו, ולכן הסימון מתעלם';
 

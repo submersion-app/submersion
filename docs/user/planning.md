@@ -170,7 +170,10 @@ The **Overhead** section holds the rest:
 - **Junctions**: the pin button on a segment adds a marker after it. A new
   name marks a junction; a name already used means you are back at that
   junction by another passage (a loop). **Back to** swims the passages since
-  that junction back the same way, to plan a side passage. The exit is the
+  that junction back the same way, to plan a side passage. **Bend** marks a
+  change of direction or current with no junction: it needs no name, and the
+  heading and current you give it apply to the passage from there on. The
+  exit runs straight back through it. The exit is the
   shortest way by time through the passages dived on this dive. Once a plan
   has a **Back to** marker, its waypoints are edited in the segment list; the
   chart then only shows the profile.

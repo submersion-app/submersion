@@ -72200,6 +72200,18 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'Curva';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'A galeria muda de direção aqui, sem bifurcação. O rumo e a corrente abaixo valem a partir daqui.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Curva $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'Esta junção não é alcançada antes deste ponto, por isso o marcador é ignorado';
 

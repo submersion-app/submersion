@@ -67697,6 +67697,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => '转弯';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      '通道在此改变方向，没有岔路。下方的航向和水流从此处开始适用。';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return '转弯 $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored => '在此点之前不会到达这个岔口，因此该标记被忽略';
 
   @override

@@ -68,6 +68,7 @@ class _MarkerEditorState extends State<_MarkerEditor> {
   }
 
   bool get _valid {
+    if (_draft.kind == RouteMarkerKind.bend) return true;
     final label = _label.text.trim();
     if (label.isEmpty) return false;
     return _draft.kind == RouteMarkerKind.junction ||
@@ -79,6 +80,7 @@ class _MarkerEditorState extends State<_MarkerEditor> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final turnBack = _draft.kind == RouteMarkerKind.turnBack;
+    final bend = _draft.kind == RouteMarkerKind.bend;
     return AlertDialog(
       title: Text(l10n.plannerOverhead_marker_title),
       content: SingleChildScrollView(
@@ -96,26 +98,38 @@ class _MarkerEditorState extends State<_MarkerEditor> {
                   value: RouteMarkerKind.turnBack,
                   label: Text(l10n.plannerOverhead_marker_turnBack),
                 ),
+                ButtonSegment(
+                  value: RouteMarkerKind.bend,
+                  label: Text(l10n.plannerOverhead_marker_bend),
+                ),
               ],
               selected: {_draft.kind},
               onSelectionChanged: (s) =>
                   setState(() => _draft = _draft.copyWith(kind: s.single)),
             ),
             const SizedBox(height: Spacing.s12),
-            TextField(
-              key: const Key('overheadMarkerLabel'),
-              controller: _label,
-              maxLength: RouteMarker.maxLabelLength,
-              decoration: InputDecoration(
-                labelText: l10n.plannerOverhead_marker_label,
-                helperText: turnBack
-                    ? l10n.plannerOverhead_marker_turnBackHelp
-                    : l10n.plannerOverhead_marker_labelHelp,
-                helperMaxLines: 8,
+            if (bend)
+              Text(
+                l10n.plannerOverhead_marker_bendHelp,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              )
+            else
+              TextField(
+                key: const Key('overheadMarkerLabel'),
+                controller: _label,
+                maxLength: RouteMarker.maxLabelLength,
+                decoration: InputDecoration(
+                  labelText: l10n.plannerOverhead_marker_label,
+                  helperText: turnBack
+                      ? l10n.plannerOverhead_marker_turnBackHelp
+                      : l10n.plannerOverhead_marker_labelHelp,
+                  helperMaxLines: 8,
+                ),
+                onChanged: (_) => setState(() {}),
               ),
-              onChanged: (_) => setState(() {}),
-            ),
-            if (widget.knownLabels.isNotEmpty)
+            if (!bend && widget.knownLabels.isNotEmpty)
               Wrap(
                 spacing: Spacing.s8,
                 children: [
@@ -154,9 +168,11 @@ class _MarkerEditorState extends State<_MarkerEditor> {
         FilledButton(
           key: const Key('overheadMarkerSave'),
           onPressed: _valid
-              ? () => Navigator.of(
-                  context,
-                ).pop(MarkerSaved(_draft.copyWith(label: _label.text.trim())))
+              ? () => Navigator.of(context).pop(
+                  MarkerSaved(
+                    _draft.copyWith(label: bend ? '' : _label.text.trim()),
+                  ),
+                )
               : null,
           child: Text(l10n.common_action_save),
         ),

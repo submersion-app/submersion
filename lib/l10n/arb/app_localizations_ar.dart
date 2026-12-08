@@ -73400,6 +73400,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'انعطاف';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'يغيّر الممر اتجاهه هنا دون تفرّع. ينطبق الاتجاه والتيار أدناه من هنا فصاعدًا.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'انعطاف $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'لا يُبلغ هذا التقاطع قبل هذه النقطة، لذا تُتجاهل العلامة';
 

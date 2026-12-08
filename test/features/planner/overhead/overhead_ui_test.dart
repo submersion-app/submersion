@@ -245,6 +245,46 @@ void main() {
     expect(add, findsNothing);
   });
 
+  testWidgets('a bend needs no name and shows its heading as a chip', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    await _turnOn(tester);
+    final segments = container.read(divePlanNotifierProvider).segments;
+
+    final add = find.byKey(Key('overheadAddMarker-${segments.first.id}'));
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bend'));
+    await tester.pumpAndSettle();
+    // No name for a bend, and it can be saved straight away.
+    expect(find.byKey(const Key('overheadMarkerLabel')), findsNothing);
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextField),
+          )
+          .first,
+      '45',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('overheadMarkerSave')));
+    await tester.pumpAndSettle();
+
+    final marker = container
+        .read(divePlanNotifierProvider)
+        .overhead!
+        .markers
+        .single;
+    expect(marker.kind, RouteMarkerKind.bend);
+    expect(marker.label, isEmpty);
+    expect(marker.next.headingDeg, 45);
+    expect(find.text('Bend 45°'), findsOneWidget);
+  });
+
   testWidgets('a segment with marker chips shows one drag handle on desktop', (
     tester,
   ) async {

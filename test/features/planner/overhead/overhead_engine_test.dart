@@ -276,6 +276,39 @@ void main() {
       expect(sketch.turnPoint!.y, closeTo(end.y / 2, end.y.abs() * 0.01));
     });
 
+    test('a bend turns the drawing to its heading, unnamed', () {
+      final plan = withOverheadSegments(
+        _plan(minutesIn: 1).copyWith(
+          segments: [
+            _seg('down', 12, 60, 0),
+            _seg('in', 12, 600, 1),
+            _seg('on', 12, 600, 2),
+          ],
+          overhead: const PlanOverhead(
+            entrancePassage: PassageInfo(headingDeg: 0),
+            markers: [
+              RouteMarker(
+                id: 'b',
+                afterSegmentId: 'in',
+                kind: RouteMarkerKind.bend,
+                label: '',
+                next: PassageInfo(headingDeg: 90),
+              ),
+            ],
+          ),
+        ),
+      );
+      final sketch = OverheadSketch.layout(overheadRouteFor(plan)!);
+      expect(sketch.toScale, isTrue);
+      final after = sketch.passages.last;
+      expect(after.to.x, greaterThan(after.from.x));
+      expect(after.to.y, closeTo(after.from.y, 1e-6));
+      // The bend is a corner, not a junction with a name to print.
+      expect(sketch.nodes.keys.where((n) => !n.startsWith('\u0000')), [
+        overheadEntranceNode,
+      ]);
+    });
+
     test('a passage back to the junction it left is drawn as a loop', () {
       final r = overheadRouteFor(_loopPlan())!;
       final sketch = OverheadSketch.layout(r);

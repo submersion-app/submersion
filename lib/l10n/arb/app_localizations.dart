@@ -112241,6 +112241,24 @@ abstract class AppLocalizations {
   /// **'Back to {label}'**
   String plannerOverhead_marker_turnBackChip(String label);
 
+  /// No description provided for @plannerOverhead_marker_bend.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend'**
+  String get plannerOverhead_marker_bend;
+
+  /// No description provided for @plannerOverhead_marker_bendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The passage changes direction here, with no junction. The heading and current below apply from here on.'**
+  String get plannerOverhead_marker_bendHelp;
+
+  /// No description provided for @plannerOverhead_marker_bendChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bend {heading}°'**
+  String plannerOverhead_marker_bendChip(String heading);
+
   /// No description provided for @plannerOverhead_marker_ignored.
   ///
   /// In en, this message translates to:

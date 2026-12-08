@@ -71138,6 +71138,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'Bend';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'The passage changes direction here, with no junction. The heading and current below apply from here on.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Bend $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'This junction is not reached before this point, so the marker is ignored';
 

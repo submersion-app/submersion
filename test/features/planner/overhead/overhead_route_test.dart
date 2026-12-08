@@ -313,4 +313,48 @@ void main() {
       expect(route.blockedByCurrent, isTrue);
     });
   });
+
+  group('bends', () {
+    final segments = [
+      _seg('down', 20, 60, 0),
+      _seg('in', 20, 600, 1),
+      _seg('on', 20, 600, 2),
+    ];
+    RouteMarker bend(PassageInfo next) => RouteMarker(
+      id: 'b',
+      afterSegmentId: 'in',
+      kind: RouteMarkerKind.bend,
+      label: '',
+      next: next,
+    );
+
+    test('a bend starts a passage with its own heading and current', () {
+      final route = _route(
+        segments,
+        markers: [bend(const PassageInfo(headingDeg: 90))],
+        entrance: const PassageInfo(headingDeg: 0),
+      );
+      expect(route.passages, hasLength(2));
+      expect(route.passages.last.info.headingDeg, 90);
+      expect(route.passages.first.toNode, route.passages.last.fromNode);
+      expect(route.ignoredMarkers, isEmpty);
+    });
+
+    test('the exit runs straight back through a bend', () {
+      final route = _route(segments, markers: [bend(PassageInfo.empty)]);
+      expect(route.exitSteps.map((s) => s.passage.index), [1, 0]);
+      expect(route.exitSeconds(), route.wayInSeconds);
+    });
+
+    test('current after a bend counts only from there', () {
+      // 5 m/min into the cave on the second half only, pace 15: that half
+      // is swum out at 10 m/min instead of 20, so it takes twice as long.
+      final route = _route(
+        segments,
+        markers: [bend(const PassageInfo(currentMetersPerMinute: -5))],
+        pace: 15,
+      );
+      expect(route.exitSeconds(), 660 + 2 * 600);
+    });
+  });
 }

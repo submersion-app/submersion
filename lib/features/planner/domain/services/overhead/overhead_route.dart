@@ -453,6 +453,7 @@ class OverheadRoute {
     var clock = 0;
     var depth = 0.0;
     var sideEnds = 0;
+    var bends = 0;
 
     void closePassage(String toNode) {
       final passage = RoutePassage(
@@ -523,6 +524,13 @@ class OverheadRoute {
           case RouteMarkerKind.junction:
             closePassage(marker.label);
             currentFrom = marker.label;
+            currentInfo = marker.next;
+          case RouteMarkerKind.bend:
+            // A node of its own that no other passage reaches: the exit
+            // runs straight through it.
+            final bend = '\u0000bend${bends++}';
+            closePassage(bend);
+            currentFrom = bend;
             currentInfo = marker.next;
           case RouteMarkerKind.turnBack:
             final known = {

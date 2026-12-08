@@ -29,6 +29,13 @@ const _full = PlanOverhead(
       kind: RouteMarkerKind.turnBack,
       label: 'T1',
     ),
+    RouteMarker(
+      id: 'm3',
+      afterSegmentId: 's3',
+      kind: RouteMarkerKind.bend,
+      label: '',
+      next: PassageInfo(headingDeg: 45),
+    ),
   ],
   entrancePassage: PassageInfo(headingDeg: 180),
   teamPaceMetersPerMinute: 12,
@@ -40,6 +47,19 @@ void main() {
     expect(encodePlanOverhead(null), isNull);
     expect(decodePlanOverhead(null), isNull);
     expect(decodePlanOverhead(''), isNull);
+  });
+
+  test('a bend is read without a label, whatever the file says', () {
+    final read = RouteMarker.tryFromJson({
+      'id': 'm',
+      'after': 's',
+      'kind': 'bend',
+      'label': 'stray',
+      'next': {'heading': 30},
+    })!;
+    expect(read.kind, RouteMarkerKind.bend);
+    expect(read.label, isEmpty);
+    expect(read.next.headingDeg, 30);
   });
 
   test('unreadable JSON reads as no overhead', () {

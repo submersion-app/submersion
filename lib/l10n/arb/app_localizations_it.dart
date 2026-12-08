@@ -72234,6 +72234,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get plannerOverhead_marker_bend => 'Curva';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'La galleria cambia direzione qui, senza bivio. La rotta e la corrente qui sotto valgono da qui in poi.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Curva $heading°';
+  }
+
+  @override
   String get plannerOverhead_marker_ignored =>
       'Questo bivio non viene raggiunto prima di questo punto, quindi il segnaposto viene ignorato';
 

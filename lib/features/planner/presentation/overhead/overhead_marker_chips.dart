@@ -116,17 +116,26 @@ class OverheadMarkerChips extends ConsumerWidget {
                 avatar: Icon(
                   ignored.contains(m.id)
                       ? Icons.error_outline
-                      : m.kind == RouteMarkerKind.junction
-                      ? Icons.call_split
-                      : Icons.u_turn_left,
+                      : switch (m.kind) {
+                          RouteMarkerKind.junction => Icons.call_split,
+                          RouteMarkerKind.turnBack => Icons.u_turn_left,
+                          RouteMarkerKind.bend => Icons.turn_right,
+                        },
                   size: Spacing.s16,
                   color: ignored.contains(m.id) ? alert.accent : null,
                 ),
-                label: Text(
-                  m.kind == RouteMarkerKind.junction
-                      ? l10n.plannerOverhead_marker_junctionChip(m.label)
-                      : l10n.plannerOverhead_marker_turnBackChip(m.label),
-                ),
+                label: Text(switch (m.kind) {
+                  RouteMarkerKind.junction =>
+                    l10n.plannerOverhead_marker_junctionChip(m.label),
+                  RouteMarkerKind.turnBack =>
+                    l10n.plannerOverhead_marker_turnBackChip(m.label),
+                  RouteMarkerKind.bend => switch (m.next.headingDeg) {
+                    final heading? => l10n.plannerOverhead_marker_bendChip(
+                      heading.round().toString(),
+                    ),
+                    null => l10n.plannerOverhead_marker_bend,
+                  },
+                }),
                 onPressed: () => _edit(context, ref, m),
               ),
             ),
