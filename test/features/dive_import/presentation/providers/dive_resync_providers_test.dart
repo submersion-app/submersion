@@ -156,4 +156,23 @@ void main() {
       isTrue,
     );
   });
+
+  test('diveResyncOrchestratorProvider writes through '
+      'diveReimportServiceProvider, so a resync follows the setting', () {
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith(
+          (ref) => MockSettingsNotifier(
+            const AppSettings(trimTankPressureAtSurfacing: false),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(
+      container.read(diveResyncOrchestratorProvider).writer,
+      same(container.read(diveReimportServiceProvider)),
+    );
+  });
 }
