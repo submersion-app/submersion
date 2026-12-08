@@ -13222,11 +13222,11 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get diveLog_detail_stat_runtime;
 
-  /// No description provided for @diveLog_detail_stat_minWaterTemp.
+  /// No description provided for @diveLog_detail_stat_minTemp.
   ///
   /// In en, this message translates to:
-  /// **'Min Water Temp'**
-  String get diveLog_detail_stat_minWaterTemp;
+  /// **'Min Temp'**
+  String get diveLog_detail_stat_minTemp;
 
   /// No description provided for @diveLog_detail_tagCount.
   ///
