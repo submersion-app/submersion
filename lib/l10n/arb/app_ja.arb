@@ -20759,6 +20759,7 @@
   "plannerOverhead_result_adjusted": "流れに合わせて調整：往路には使用可能ガスの{fraction}",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "最悪の場合：リザーブを上回るガス／ストレス下で自分とパートナーを脱出させるのに必要なガス。",
+  "plannerOverhead_result_legendSolo": "最悪の場合：リザーブを上回るガス／ストレス下で自分が脱出するのに必要なガス。",
   "plannerOverhead_result_assumptions": "前提と式",
   "plannerOverhead_result_noGas": "バックガスのタンクにサイズと開始圧力を設定してください",
   "plannerOverhead_col_diver": "ダイバー",
@@ -20801,7 +20802,7 @@
   "plannerOverhead_slate_assumptions": "ルール {rule}、ストレス係数 {stress}、問題対処 {minutes}分、理想気体",
   "plannerOverhead_slate_noRule": "なし",
   "plannerOverhead_slate_disclaimer": "表示された入力から計算しています。ダイブの前にすべての数値を確認してください。プランナーはアドバイスをしません。",
-  "plannerOverhead_issue_shortfall": "{minute}分での最悪の場合：リザーブを上回るのは{have}、2人のダイバーを脱出させるのに必要なのは{need}",
+  "plannerOverhead_issue_shortfall": "{minute}分での最悪の場合：リザーブを上回るのは{have}、ストレス下での脱出に必要なのは{need}",
   "plannerOverhead_issue_pastTurn": "プランはターン地点を超えています（{turn}分のうち{wayIn}）",
   "plannerOverhead_issue_blocked": "流れがチームのペースと同じかそれ以上の速さです：チームは進めません",
   "plannerOverhead_issue_ascent": "最悪の場合、{need}が必要な浮上に対してバックガスは{left}しか残りません"

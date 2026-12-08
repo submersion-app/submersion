@@ -164,6 +164,14 @@ void main() {
     await _turnOn(tester);
     expect(find.byKey(const Key('overheadResult')), findsOneWidget);
     expect(find.byKey(const Key('overheadRouteSketch')), findsOneWidget);
+    // Without buddies the check covers only the diver's own exit.
+    expect(
+      find.text(
+        'Worst case: gas above the reserve / gas needed to get yourself '
+        'out under stress.',
+      ),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.byKey(const Key('overheadAssumptions')));
     await tester.tap(find.byKey(const Key('overheadAssumptions')));

@@ -71170,6 +71170,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Worst case: gas above the reserve / gas needed to get yourself and a partner out under stress.';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      'Worst case: gas above the reserve / gas needed to get yourself out under stress.';
+
+  @override
   String get plannerOverhead_result_assumptions => 'Assumptions & formulas';
 
   @override
@@ -71341,7 +71345,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return 'Worst case at minute $minute: $have above the reserve, $need needed to get two divers out';
+    return 'Worst case at minute $minute: $have above the reserve, $need needed for the exit under stress';
   }
 
   @override

@@ -20760,6 +20760,7 @@
   "plannerOverhead_result_adjusted": "Corretto per la corrente: {fraction} del gas utilizzabile per l'andata",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "Caso peggiore: gas sopra la riserva / gas necessario per portare fuori sé stessi e un compagno sotto stress.",
+  "plannerOverhead_result_legendSolo": "Caso peggiore: gas sopra la riserva / gas necessario per portare fuori sé stessi sotto stress.",
   "plannerOverhead_result_assumptions": "Ipotesi e formule",
   "plannerOverhead_result_noGas": "Indica dimensione e pressione iniziale di una bombola di gas principale",
   "plannerOverhead_col_diver": "Subacqueo",
@@ -20802,7 +20803,7 @@
   "plannerOverhead_slate_assumptions": "Regola {rule}, fattore di stress {stress}, risoluzione del problema {minutes} min, gas ideale",
   "plannerOverhead_slate_noRule": "nessuna",
   "plannerOverhead_slate_disclaimer": "Calcolato dai dati mostrati. Controlla ogni numero prima dell'immersione; il pianificatore non dà consigli.",
-  "plannerOverhead_issue_shortfall": "Caso peggiore al minuto {minute}: {have} sopra la riserva, {need} necessari per portare fuori due subacquei",
+  "plannerOverhead_issue_shortfall": "Caso peggiore al minuto {minute}: {have} sopra la riserva, {need} necessari per l'uscita sotto stress",
   "plannerOverhead_issue_pastTurn": "Il piano supera il punto di inversione ({wayIn} di {turn} min)",
   "plannerOverhead_issue_blocked": "Una corrente è veloce quanto il ritmo del team o più: il team non riesce ad avanzare",
   "plannerOverhead_issue_ascent": "Il caso peggiore lascia {left} di gas principale per una risalita che ne richiede {need}"

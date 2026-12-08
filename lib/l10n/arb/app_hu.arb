@@ -20760,6 +20760,7 @@
   "plannerOverhead_result_adjusted": "Áramláshoz igazítva: a használható gáz {fraction} része jut a befelé útra",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "Legrosszabb eset: a tartalék feletti gáz / a gáz, amely saját magad és egy társ stressz alatti kihozatalához kell.",
+  "plannerOverhead_result_legendSolo": "Legrosszabb eset: a tartalék feletti gáz / a gáz, amely saját magad stressz alatti kihozatalához kell.",
   "plannerOverhead_result_assumptions": "Feltételezések és képletek",
   "plannerOverhead_result_noGas": "Adj meg egy fő gázpalacknak méretet és kezdőnyomást",
   "plannerOverhead_col_diver": "Búvár",
@@ -20802,7 +20803,7 @@
   "plannerOverhead_slate_assumptions": "Szabály {rule}, stresszfaktor {stress}, problémamegoldás {minutes} perc, ideális gáz",
   "plannerOverhead_slate_noRule": "nincs",
   "plannerOverhead_slate_disclaimer": "A megjelenített bemenetekből számolva. Merülés előtt ellenőrizz minden számot; a tervező nem ad tanácsot.",
-  "plannerOverhead_issue_shortfall": "Legrosszabb eset a(z) {minute}. percben: {have} a tartalék felett, {need} kell két búvár kihozatalához",
+  "plannerOverhead_issue_shortfall": "Legrosszabb eset a(z) {minute}. percben: {have} a tartalék felett, {need} kell a stressz alatti kijutáshoz",
   "plannerOverhead_issue_pastTurn": "A terv túlmegy a visszafordulási ponton ({wayIn} / {turn} perc)",
   "plannerOverhead_issue_blocked": "Egy áramlás olyan gyors, mint a csapat tempója, vagy gyorsabb: a csapat nem tud haladni",
   "plannerOverhead_issue_ascent": "A legrosszabb eset {left} fő gázt hagy egy olyan emelkedéshez, amelyhez {need} kell"

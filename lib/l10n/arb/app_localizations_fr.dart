@@ -72399,6 +72399,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pire cas : gaz au-dessus de la réserve / gaz nécessaire pour sortir soi-même et un équipier sous stress.';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      'Pire cas : gaz au-dessus de la réserve / gaz nécessaire pour sortir soi-même sous stress.';
+
+  @override
   String get plannerOverhead_result_assumptions => 'Hypothèses et formules';
 
   @override
@@ -72571,7 +72575,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return 'Pire cas à la minute $minute : $have au-dessus de la réserve, $need nécessaires pour sortir deux plongeurs';
+    return 'Pire cas à la minute $minute : $have au-dessus de la réserve, $need nécessaires pour la sortie sous stress';
   }
 
   @override

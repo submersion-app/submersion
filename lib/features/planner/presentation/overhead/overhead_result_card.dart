@@ -147,7 +147,10 @@ class OverheadResultCard extends StatelessWidget {
         ),
         const SizedBox(height: Spacing.s4),
         Text(
-          l10n.plannerOverhead_result_legend,
+          // A solo plan checks only the diver's own exit (spec, step 10).
+          outcome.divers.length > 1
+              ? l10n.plannerOverhead_result_legend
+              : l10n.plannerOverhead_result_legendSolo,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

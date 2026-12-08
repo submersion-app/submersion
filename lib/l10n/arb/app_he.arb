@@ -20760,6 +20760,7 @@
   "plannerOverhead_result_adjusted": "מותאם לזרם: {fraction} מהגז הניתן לשימוש לדרך הכניסה",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "המקרה הגרוע ביותר: גז מעל העתודה / גז הדרוש כדי להוציא את עצמך ובן זוג בלחץ.",
+  "plannerOverhead_result_legendSolo": "המקרה הגרוע ביותר: גז מעל העתודה / גז הדרוש כדי להוציא את עצמך בלחץ.",
   "plannerOverhead_result_assumptions": "הנחות ונוסחאות",
   "plannerOverhead_result_noGas": "הגדר למיכל הגז הראשי נפח ולחץ התחלתי",
   "plannerOverhead_col_diver": "צולל",
@@ -20802,7 +20803,7 @@
   "plannerOverhead_slate_assumptions": "כלל {rule}, מקדם לחץ {stress}, פתרון תקלה {minutes} דקות, גז אידיאלי",
   "plannerOverhead_slate_noRule": "אין",
   "plannerOverhead_slate_disclaimer": "מחושב מהקלט המוצג. בדוק כל מספר לפני הצלילה; המתכנן לא נותן עצות.",
-  "plannerOverhead_issue_shortfall": "המקרה הגרוע ביותר בדקה {minute}: {have} מעל העתודה, נדרש {need} כדי להוציא שני צוללים",
+  "plannerOverhead_issue_shortfall": "המקרה הגרוע ביותר בדקה {minute}: {have} מעל העתודה, נדרש {need} ליציאה בלחץ",
   "plannerOverhead_issue_pastTurn": "התוכנית חורגת מנקודת הפנייה ({wayIn} מתוך {turn} דקות)",
   "plannerOverhead_issue_blocked": "זרם מהיר כמו קצב הצוות או מהיר ממנו: הצוות לא יכול להתקדם",
   "plannerOverhead_issue_ascent": "במקרה הגרוע ביותר נשאר {left} גז ראשי לעלייה שדורשת {need}"

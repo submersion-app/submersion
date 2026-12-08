@@ -72114,6 +72114,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schlimmster Fall: Gas über der Reserve / Gas, das nötig ist, um sich und einen Partner unter Stress hinauszubringen.';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      'Schlimmster Fall: Gas über der Reserve / Gas, das nötig ist, um sich selbst unter Stress hinauszubringen.';
+
+  @override
   String get plannerOverhead_result_assumptions => 'Annahmen und Formeln';
 
   @override
@@ -72286,7 +72290,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return 'Schlimmster Fall bei Minute $minute: $have über der Reserve, $need nötig, um zwei Taucher hinauszubringen';
+    return 'Schlimmster Fall bei Minute $minute: $have über der Reserve, $need nötig für den Rückweg unter Stress';
   }
 
   @override

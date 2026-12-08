@@ -73432,6 +73432,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أسوأ حالة: الغاز فوق الاحتياطي / الغاز اللازم لإخراج نفسك وزميل تحت الإجهاد.';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      'أسوأ حالة: الغاز فوق الاحتياطي / الغاز اللازم لإخراج نفسك تحت الإجهاد.';
+
+  @override
   String get plannerOverhead_result_assumptions => 'الافتراضات والصيغ';
 
   @override
@@ -73604,7 +73608,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return 'أسوأ حالة عند الدقيقة $minute: $have فوق الاحتياطي، والمطلوب $need لإخراج غواصين';
+    return 'أسوأ حالة عند الدقيقة $minute: $have فوق الاحتياطي، والمطلوب $need للخروج تحت الإجهاد';
   }
 
   @override

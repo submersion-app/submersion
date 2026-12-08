@@ -20760,6 +20760,7 @@
   "plannerOverhead_result_adjusted": "已按水流调整：进入路程使用可用气体的 {fraction}",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "最坏情况：储备之上的气体 / 在压力下带自己和一名潜伴脱出所需的气体。",
+  "plannerOverhead_result_legendSolo": "最坏情况：储备之上的气体 / 在压力下自己脱出所需的气体。",
   "plannerOverhead_result_assumptions": "假设与公式",
   "plannerOverhead_result_noGas": "请为背部气体气瓶设置容积和起始压力",
   "plannerOverhead_col_diver": "潜水员",
@@ -20802,7 +20803,7 @@
   "plannerOverhead_slate_assumptions": "规则 {rule}，压力系数 {stress}，问题处理 {minutes} 分钟，理想气体",
   "plannerOverhead_slate_noRule": "无",
   "plannerOverhead_slate_disclaimer": "根据所示输入计算。潜水前请核对每个数字；规划器不提供建议。",
-  "plannerOverhead_issue_shortfall": "第 {minute} 分钟的最坏情况：储备之上有 {have}，带两名潜水员脱出需要 {need}",
+  "plannerOverhead_issue_shortfall": "第 {minute} 分钟的最坏情况：储备之上有 {have}，压力下脱出需要 {need}",
   "plannerOverhead_issue_pastTurn": "计划超过了折返点（{turn} 分钟中的 {wayIn}）",
   "plannerOverhead_issue_blocked": "水流的速度达到或超过团队速度：团队无法前进",
   "plannerOverhead_issue_ascent": "最坏情况下，背部气体只剩 {left}，而上升需要 {need}"

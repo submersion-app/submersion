@@ -20885,6 +20885,7 @@
   "plannerOverhead_result_adjusted": "Wegen Strömung angepasst: {fraction} des nutzbaren Gases für den Hinweg",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "Schlimmster Fall: Gas über der Reserve / Gas, das nötig ist, um sich und einen Partner unter Stress hinauszubringen.",
+  "plannerOverhead_result_legendSolo": "Schlimmster Fall: Gas über der Reserve / Gas, das nötig ist, um sich selbst unter Stress hinauszubringen.",
   "plannerOverhead_result_assumptions": "Annahmen und Formeln",
   "plannerOverhead_result_noGas": "Gib einer Rückengas-Flasche eine Größe und einen Startdruck an",
   "plannerOverhead_col_diver": "Taucher",
@@ -20927,7 +20928,7 @@
   "plannerOverhead_slate_assumptions": "Regel {rule}, Stressfaktor {stress}, Problemlösung {minutes} min, ideales Gas",
   "plannerOverhead_slate_noRule": "keine",
   "plannerOverhead_slate_disclaimer": "Aus den angezeigten Eingaben berechnet. Prüfe jede Zahl vor dem Tauchgang; der Planer gibt keine Ratschläge.",
-  "plannerOverhead_issue_shortfall": "Schlimmster Fall bei Minute {minute}: {have} über der Reserve, {need} nötig, um zwei Taucher hinauszubringen",
+  "plannerOverhead_issue_shortfall": "Schlimmster Fall bei Minute {minute}: {have} über der Reserve, {need} nötig für den Rückweg unter Stress",
   "plannerOverhead_issue_pastTurn": "Der Plan geht über den Umkehrpunkt hinaus ({wayIn} von {turn} min)",
   "plannerOverhead_issue_blocked": "Eine Strömung ist so schnell wie das Team-Tempo oder schneller: Das Team kommt nicht voran",
   "plannerOverhead_issue_ascent": "Im schlimmsten Fall bleiben {left} Rückengas für einen Aufstieg, der {need} braucht"

@@ -69274,6 +69274,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '最悪の場合：リザーブを上回るガス／ストレス下で自分とパートナーを脱出させるのに必要なガス。';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      '最悪の場合：リザーブを上回るガス／ストレス下で自分が脱出するのに必要なガス。';
+
+  @override
   String get plannerOverhead_result_assumptions => '前提と式';
 
   @override
@@ -69436,7 +69440,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return '$minute分での最悪の場合：リザーブを上回るのは$have、2人のダイバーを脱出させるのに必要なのは$need';
+    return '$minute分での最悪の場合：リザーブを上回るのは$have、ストレス下での脱出に必要なのは$need';
   }
 
   @override

@@ -71831,6 +71831,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Worstcasescenario: gas boven de reserve / gas dat nodig is om jezelf en een partner onder stress naar buiten te brengen.';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      'Worstcasescenario: gas boven de reserve / gas dat nodig is om jezelf onder stress naar buiten te brengen.';
+
+  @override
   String get plannerOverhead_result_assumptions => 'Aannames en formules';
 
   @override
@@ -72002,7 +72006,7 @@ class AppLocalizationsNl extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return 'Worstcasescenario op minuut $minute: $have boven de reserve, $need nodig om twee duikers naar buiten te brengen';
+    return 'Worstcasescenario op minuut $minute: $have boven de reserve, $need nodig voor de uitweg onder stress';
   }
 
   @override

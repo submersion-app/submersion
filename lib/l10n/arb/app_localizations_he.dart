@@ -70786,6 +70786,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'המקרה הגרוע ביותר: גז מעל העתודה / גז הדרוש כדי להוציא את עצמך ובן זוג בלחץ.';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      'המקרה הגרוע ביותר: גז מעל העתודה / גז הדרוש כדי להוציא את עצמך בלחץ.';
+
+  @override
   String get plannerOverhead_result_assumptions => 'הנחות ונוסחאות';
 
   @override
@@ -70955,7 +70959,7 @@ class AppLocalizationsHe extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return 'המקרה הגרוע ביותר בדקה $minute: $have מעל העתודה, נדרש $need כדי להוציא שני צוללים';
+    return 'המקרה הגרוע ביותר בדקה $minute: $have מעל העתודה, נדרש $need ליציאה בלחץ';
   }
 
   @override

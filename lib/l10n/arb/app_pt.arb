@@ -20760,6 +20760,7 @@
   "plannerOverhead_result_adjusted": "Ajustado pela corrente: {fraction} do gás utilizável para a ida",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "Pior caso: gás acima da reserva / gás necessário para tirar a si mesmo e um parceiro sob estresse.",
+  "plannerOverhead_result_legendSolo": "Pior caso: gás acima da reserva / gás necessário para tirar a si mesmo sob estresse.",
   "plannerOverhead_result_assumptions": "Premissas e fórmulas",
   "plannerOverhead_result_noGas": "Informe o tamanho e a pressão inicial de um cilindro de gás principal",
   "plannerOverhead_col_diver": "Mergulhador",
@@ -20802,7 +20803,7 @@
   "plannerOverhead_slate_assumptions": "Regra {rule}, fator de estresse {stress}, resolução do problema {minutes} min, gás ideal",
   "plannerOverhead_slate_noRule": "nenhuma",
   "plannerOverhead_slate_disclaimer": "Calculado a partir das entradas mostradas. Confira cada número antes do mergulho; o planejador não dá conselhos.",
-  "plannerOverhead_issue_shortfall": "Pior caso no minuto {minute}: {have} acima da reserva, {need} necessários para tirar dois mergulhadores",
+  "plannerOverhead_issue_shortfall": "Pior caso no minuto {minute}: {have} acima da reserva, {need} necessários para a saída sob estresse",
   "plannerOverhead_issue_pastTurn": "O plano passa do ponto de retorno ({wayIn} de {turn} min)",
   "plannerOverhead_issue_blocked": "Uma corrente é tão rápida quanto o ritmo da equipe ou mais: a equipe não consegue avançar",
   "plannerOverhead_issue_ascent": "O pior caso deixa {left} de gás principal para uma subida que precisa de {need}"

@@ -72300,6 +72300,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Peor caso: gas por encima de la reserva / gas necesario para sacar a uno mismo y a un compañero bajo estrés.';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      'Peor caso: gas por encima de la reserva / gas necesario para salir uno mismo bajo estrés.';
+
+  @override
   String get plannerOverhead_result_assumptions => 'Supuestos y fórmulas';
 
   @override
@@ -72472,7 +72476,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return 'Peor caso en el minuto $minute: $have por encima de la reserva, $need necesarios para sacar a dos buceadores';
+    return 'Peor caso en el minuto $minute: $have por encima de la reserva, $need necesarios para la salida bajo estrés';
   }
 
   @override

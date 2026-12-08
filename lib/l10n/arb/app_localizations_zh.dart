@@ -67727,6 +67727,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '最坏情况：储备之上的气体 / 在压力下带自己和一名潜伴脱出所需的气体。';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      '最坏情况：储备之上的气体 / 在压力下自己脱出所需的气体。';
+
+  @override
   String get plannerOverhead_result_assumptions => '假设与公式';
 
   @override
@@ -67888,7 +67892,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return '第 $minute 分钟的最坏情况：储备之上有 $have，带两名潜水员脱出需要 $need';
+    return '第 $minute 分钟的最坏情况：储备之上有 $have，压力下脱出需要 $need';
   }
 
   @override

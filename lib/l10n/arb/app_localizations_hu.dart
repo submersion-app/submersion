@@ -71819,6 +71819,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Legrosszabb eset: a tartalék feletti gáz / a gáz, amely saját magad és egy társ stressz alatti kihozatalához kell.';
 
   @override
+  String get plannerOverhead_result_legendSolo =>
+      'Legrosszabb eset: a tartalék feletti gáz / a gáz, amely saját magad stressz alatti kihozatalához kell.';
+
+  @override
   String get plannerOverhead_result_assumptions => 'Feltételezések és képletek';
 
   @override
@@ -71991,7 +71995,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String need,
     String minute,
   ) {
-    return 'Legrosszabb eset a(z) $minute. percben: $have a tartalék felett, $need kell két búvár kihozatalához';
+    return 'Legrosszabb eset a(z) $minute. percben: $have a tartalék felett, $need kell a stressz alatti kijutáshoz';
   }
 
   @override

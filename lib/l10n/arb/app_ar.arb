@@ -20760,6 +20760,7 @@
   "plannerOverhead_result_adjusted": "معدّل حسب التيار: {fraction} من الغاز القابل للاستخدام لطريق الدخول",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "أسوأ حالة: الغاز فوق الاحتياطي / الغاز اللازم لإخراج نفسك وزميل تحت الإجهاد.",
+  "plannerOverhead_result_legendSolo": "أسوأ حالة: الغاز فوق الاحتياطي / الغاز اللازم لإخراج نفسك تحت الإجهاد.",
   "plannerOverhead_result_assumptions": "الافتراضات والصيغ",
   "plannerOverhead_result_noGas": "حدد لأسطوانة الغاز الخلفي حجمًا وضغط بداية",
   "plannerOverhead_col_diver": "غواص",
@@ -20802,7 +20803,7 @@
   "plannerOverhead_slate_assumptions": "القاعدة {rule}، عامل الإجهاد {stress}، حل المشكلة {minutes} د، غاز مثالي",
   "plannerOverhead_slate_noRule": "لا شيء",
   "plannerOverhead_slate_disclaimer": "محسوب من المدخلات المعروضة. تحقق من كل رقم قبل الغطسة؛ المخطط لا يقدم نصائح.",
-  "plannerOverhead_issue_shortfall": "أسوأ حالة عند الدقيقة {minute}: {have} فوق الاحتياطي، والمطلوب {need} لإخراج غواصين",
+  "plannerOverhead_issue_shortfall": "أسوأ حالة عند الدقيقة {minute}: {have} فوق الاحتياطي، والمطلوب {need} للخروج تحت الإجهاد",
   "plannerOverhead_issue_pastTurn": "تتجاوز الخطة نقطة الاستدارة ({wayIn} من {turn} د)",
   "plannerOverhead_issue_blocked": "التيار بسرعة الفريق أو أسرع: لا يستطيع الفريق التقدم",
   "plannerOverhead_issue_ascent": "تترك أسوأ حالة {left} من الغاز الخلفي لصعود يحتاج إلى {need}"

@@ -20760,6 +20760,7 @@
   "plannerOverhead_result_adjusted": "Aangepast voor stroming: {fraction} van het bruikbare gas voor de heenweg",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "Worstcasescenario: gas boven de reserve / gas dat nodig is om jezelf en een partner onder stress naar buiten te brengen.",
+  "plannerOverhead_result_legendSolo": "Worstcasescenario: gas boven de reserve / gas dat nodig is om jezelf onder stress naar buiten te brengen.",
   "plannerOverhead_result_assumptions": "Aannames en formules",
   "plannerOverhead_result_noGas": "Geef een hoofdgasfles een inhoud en een startdruk",
   "plannerOverhead_col_diver": "Duiker",
@@ -20802,7 +20803,7 @@
   "plannerOverhead_slate_assumptions": "Regel {rule}, stressfactor {stress}, probleemoplossing {minutes} min, ideaal gas",
   "plannerOverhead_slate_noRule": "geen",
   "plannerOverhead_slate_disclaimer": "Berekend uit de getoonde invoer. Controleer elk getal vóór de duik; de planner geeft geen advies.",
-  "plannerOverhead_issue_shortfall": "Worstcasescenario op minuut {minute}: {have} boven de reserve, {need} nodig om twee duikers naar buiten te brengen",
+  "plannerOverhead_issue_shortfall": "Worstcasescenario op minuut {minute}: {have} boven de reserve, {need} nodig voor de uitweg onder stress",
   "plannerOverhead_issue_pastTurn": "Het plan gaat voorbij het keerpunt ({wayIn} van {turn} min)",
   "plannerOverhead_issue_blocked": "Een stroming is even snel als het teamtempo of sneller: het team kan niet vooruit komen",
   "plannerOverhead_issue_ascent": "Het worstcasescenario laat {left} hoofdgas over voor een opstijging die {need} nodig heeft"

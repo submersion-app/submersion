@@ -20760,6 +20760,7 @@
   "plannerOverhead_result_adjusted": "Ajusté pour le courant : {fraction} du gaz utilisable pour l'aller",
   "plannerOverhead_result_needs": "{have} / {need}",
   "plannerOverhead_result_legend": "Pire cas : gaz au-dessus de la réserve / gaz nécessaire pour sortir soi-même et un équipier sous stress.",
+  "plannerOverhead_result_legendSolo": "Pire cas : gaz au-dessus de la réserve / gaz nécessaire pour sortir soi-même sous stress.",
   "plannerOverhead_result_assumptions": "Hypothèses et formules",
   "plannerOverhead_result_noGas": "Indique la taille et la pression de départ d'une bouteille de gaz dorsal",
   "plannerOverhead_col_diver": "Plongeur",
@@ -20802,7 +20803,7 @@
   "plannerOverhead_slate_assumptions": "Règle {rule}, facteur de stress {stress}, résolution du problème {minutes} min, gaz parfait",
   "plannerOverhead_slate_noRule": "aucune",
   "plannerOverhead_slate_disclaimer": "Calculé à partir des données affichées. Vérifie chaque nombre avant la plongée ; le planificateur ne donne aucun conseil.",
-  "plannerOverhead_issue_shortfall": "Pire cas à la minute {minute} : {have} au-dessus de la réserve, {need} nécessaires pour sortir deux plongeurs",
+  "plannerOverhead_issue_shortfall": "Pire cas à la minute {minute} : {have} au-dessus de la réserve, {need} nécessaires pour la sortie sous stress",
   "plannerOverhead_issue_pastTurn": "Le plan dépasse le point de demi-tour ({wayIn} sur {turn} min)",
   "plannerOverhead_issue_blocked": "Un courant est aussi rapide que l'allure de l'équipe ou plus : l'équipe ne peut pas avancer",
   "plannerOverhead_issue_ascent": "Le pire cas laisse {left} de gaz dorsal pour une remontée qui demande {need}"

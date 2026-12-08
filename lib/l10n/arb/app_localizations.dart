@@ -112283,6 +112283,12 @@ abstract class AppLocalizations {
   /// **'Worst case: gas above the reserve / gas needed to get yourself and a partner out under stress.'**
   String get plannerOverhead_result_legend;
 
+  /// No description provided for @plannerOverhead_result_legendSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case: gas above the reserve / gas needed to get yourself out under stress.'**
+  String get plannerOverhead_result_legendSolo;
+
   /// No description provided for @plannerOverhead_result_assumptions.
   ///
   /// In en, this message translates to:
@@ -112549,7 +112555,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_issue_shortfall.
   ///
   /// In en, this message translates to:
-  /// **'Worst case at minute {minute}: {have} above the reserve, {need} needed to get two divers out'**
+  /// **'Worst case at minute {minute}: {have} above the reserve, {need} needed for the exit under stress'**
   String plannerOverhead_issue_shortfall(
     String have,
     String need,
