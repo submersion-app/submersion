@@ -72399,6 +72399,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esquemático. Adicione um rumo a cada passagem para desenhá-la em escala.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'A cruz marca o retorno: onde a equipa volta para trás, no máximo onde a regra de retorno deixa apenas o gás para todos saírem.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Este plano vai além do retorno. Pela regra de retorno, a equipa deve voltar para trás na cruz.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

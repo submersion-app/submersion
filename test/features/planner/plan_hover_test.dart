@@ -294,5 +294,83 @@ void main() {
       expect(container.read(planPinnedRangeProvider), isNull);
       expect(lit(tester), isEmpty);
     });
+
+    testWidgets('the cross is explained, and a plan past it is flagged', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.byKey(const Key('overheadSketchTurnHelp')), findsOneWidget);
+      expect(find.byKey(const Key('overheadSketchPastTurn')), findsNothing);
+
+      await tester.pumpWidget(
+        testApp(
+          child: const SizedBox(
+            width: 400,
+            child: OverheadRouteSketch(sketch: sketch, pastTurn: true),
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('overheadSketchPastTurn')), findsOneWidget);
+    });
+  });
+
+  group('sketch labels', () {
+    const size = Size(40, 12);
+    const bounds = Rect.fromLTWH(0, 0, 400, 300);
+
+    test('a label sits right of and above its point when that is clear', () {
+      final rect = placeSketchLabel(
+        anchor: const Offset(100, 100),
+        size: size,
+        bounds: bounds,
+        lines: const [],
+        avoid: const [],
+      );
+      expect(rect.left, greaterThan(100));
+      expect(rect.bottom, lessThan(100));
+    });
+
+    test('a label moves off a line that runs through its usual spot', () {
+      // A line up and to the right from the point, through the usual spot.
+      const line = (Offset(100, 100), Offset(200, 0));
+      final rect = placeSketchLabel(
+        anchor: const Offset(100, 100),
+        size: size,
+        bounds: bounds,
+        lines: const [line],
+        avoid: const [],
+      );
+      for (var t = 0.0; t <= 1; t += 0.01) {
+        expect(rect.contains(Offset.lerp(line.$1, line.$2, t)!), isFalse);
+      }
+    });
+
+    test('a label keeps off another and inside the sketch', () {
+      final first = placeSketchLabel(
+        anchor: const Offset(100, 100),
+        size: size,
+        bounds: bounds,
+        lines: const [],
+        avoid: const [],
+      );
+      final second = placeSketchLabel(
+        anchor: const Offset(100, 100),
+        size: size,
+        bounds: bounds,
+        lines: const [],
+        avoid: [first],
+      );
+      expect(second.overlaps(first), isFalse);
+
+      final corner = placeSketchLabel(
+        anchor: const Offset(395, 5),
+        size: size,
+        bounds: bounds,
+        lines: const [],
+        avoid: const [],
+      );
+      expect(bounds.contains(corner.topLeft), isTrue);
+      expect(bounds.contains(corner.bottomRight), isTrue);
+    });
   });
 }

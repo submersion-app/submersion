@@ -196,6 +196,7 @@ class OverheadSection extends ConsumerWidget {
                     turnSeconds: result.turnSeconds,
                   ),
                   spans: result.route.passageSpans,
+                  pastTurn: result.pastTurn,
                 ),
               ],
             ],

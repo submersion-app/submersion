@@ -72433,6 +72433,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Schematico. Aggiungi una rotta a ogni passaggio per disegnarlo in scala.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'La croce segna l\'inversione: dove la squadra torna indietro, al più tardi dove la regola d\'inversione lascia appena il gas per far uscire tutti.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Questo piano va oltre l\'inversione. Secondo la regola d\'inversione la squadra deve tornare indietro alla croce.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

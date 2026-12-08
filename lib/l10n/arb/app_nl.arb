@@ -20803,6 +20803,8 @@
   "plannerOverhead_sketch_exit": "Uitgang",
   "plannerOverhead_sketch_turn": "Keer",
   "plannerOverhead_sketch_schematic": "Schematisch. Geef elke gang een koers om hem op schaal te tekenen.",
+  "plannerOverhead_sketch_turnHelp": "Het kruis markeert het keerpunt: waar het team omkeert, uiterlijk waar de keerregel net genoeg gas overlaat om iedereen eruit te krijgen.",
+  "plannerOverhead_sketch_pastTurn": "Dit plan gaat voorbij het keerpunt. Volgens de keerregel moet het team bij het kruis omkeren.",
   "plannerOverhead_slate_assumptions": "Regel {rule}, stressfactor {stress}, probleemoplossing {minutes} min, ideaal gas",
   "plannerOverhead_slate_noRule": "geen",
   "plannerOverhead_slate_disclaimer": "Berekend uit de getoonde invoer. Controleer elk getal vóór de duik; de planner geeft geen advies.",

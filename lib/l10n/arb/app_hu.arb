@@ -20803,6 +20803,8 @@
   "plannerOverhead_sketch_exit": "Kijárat",
   "plannerOverhead_sketch_turn": "Fordulás",
   "plannerOverhead_sketch_schematic": "Sematikus. Adj meg irányt minden járathoz, hogy méretarányosan rajzolódjon.",
+  "plannerOverhead_sketch_turnHelp": "A kereszt a fordulót jelöli: itt fordul vissza a csapat, legkésőbb ott, ahol a fordulási szabály épp elég gázt hagy, hogy mindenki kijusson.",
+  "plannerOverhead_sketch_pastTurn": "Ez a terv túlmegy a fordulón. A fordulási szabály szerint a csapatnak a keresztnél vissza kell fordulnia.",
   "plannerOverhead_slate_assumptions": "Szabály {rule}, stresszfaktor {stress}, problémamegoldás {minutes} perc, ideális gáz",
   "plannerOverhead_slate_noRule": "nincs",
   "plannerOverhead_slate_disclaimer": "A megjelenített bemenetekből számolva. Merülés előtt ellenőrizz minden számot; a tervező nem ad tanácsot.",

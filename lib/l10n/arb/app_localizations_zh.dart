@@ -67883,6 +67883,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_sketch_schematic => '示意图。为每条通道添加航向即可按比例绘制。';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      '叉号标记折返点：团队在此返回，最迟在折返规则刚好留足让所有人出去的气体之处。';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn => '此计划超出了折返点。按折返规则，团队必须在叉号处返回。';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

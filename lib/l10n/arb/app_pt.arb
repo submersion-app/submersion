@@ -20803,6 +20803,8 @@
   "plannerOverhead_sketch_exit": "Saída",
   "plannerOverhead_sketch_turn": "Retorno",
   "plannerOverhead_sketch_schematic": "Esquemático. Adicione um rumo a cada passagem para desenhá-la em escala.",
+  "plannerOverhead_sketch_turnHelp": "A cruz marca o retorno: onde a equipa volta para trás, no máximo onde a regra de retorno deixa apenas o gás para todos saírem.",
+  "plannerOverhead_sketch_pastTurn": "Este plano vai além do retorno. Pela regra de retorno, a equipa deve voltar para trás na cruz.",
   "plannerOverhead_slate_assumptions": "Regra {rule}, fator de estresse {stress}, resolução do problema {minutes} min, gás ideal",
   "plannerOverhead_slate_noRule": "nenhuma",
   "plannerOverhead_slate_disclaimer": "Calculado a partir das entradas mostradas. Confira cada número antes do mergulho; o planejador não dá conselhos.",

@@ -71997,6 +71997,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Schematisch. Geef elke gang een koers om hem op schaal te tekenen.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'Het kruis markeert het keerpunt: waar het team omkeert, uiterlijk waar de keerregel net genoeg gas overlaat om iedereen eruit te krijgen.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Dit plan gaat voorbij het keerpunt. Volgens de keerregel moet het team bij het kruis omkeren.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

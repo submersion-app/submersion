@@ -20802,6 +20802,8 @@
   "plannerOverhead_sketch_exit": "出口",
   "plannerOverhead_sketch_turn": "ターン",
   "plannerOverhead_sketch_schematic": "模式図です。すべての通路に方位を追加すると、縮尺どおりに描画されます。",
+  "plannerOverhead_sketch_turnHelp": "×印はターン地点です。チームが引き返す地点で、遅くともターンルールで全員が脱出できるだけのガスが残る地点です。",
+  "plannerOverhead_sketch_pastTurn": "このプランはターン地点を越えています。ターンルールでは、チームは×印で引き返す必要があります。",
   "plannerOverhead_slate_assumptions": "ルール {rule}、ストレス係数 {stress}、問題対処 {minutes}分、理想気体",
   "plannerOverhead_slate_noRule": "なし",
   "plannerOverhead_slate_disclaimer": "表示された入力から計算しています。ダイブの前にすべての数値を確認してください。プランナーはアドバイスをしません。",

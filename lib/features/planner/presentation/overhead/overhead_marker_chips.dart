@@ -13,6 +13,7 @@ import 'package:submersion/features/planner/domain/entities/overhead/plan_overhe
 import 'package:submersion/features/planner/presentation/overhead/overhead_marker_editor.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Whether [state] plans an overhead dive the editor shows markers for.
@@ -72,11 +73,18 @@ Future<void> addOverheadMarker(
 }
 
 /// The markers after one of the diver's segments, as chips under it: "at
-/// T1" or "back to T1". A marker the route cannot use is flagged.
+/// T1" or "back to T1". A marker the route cannot use is flagged. A "back
+/// to" chip with a stretch in [returnSpans] (by marker id) stands for its
+/// return in the shared hover (#5540).
 class OverheadMarkerChips extends ConsumerWidget {
-  const OverheadMarkerChips({super.key, required this.segmentId});
+  const OverheadMarkerChips({
+    super.key,
+    required this.segmentId,
+    this.returnSpans = const {},
+  });
 
   final String segmentId;
+  final Map<String, PlanHoverRange> returnSpans;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,40 +115,56 @@ class OverheadMarkerChips extends ConsumerWidget {
         runSpacing: Spacing.s4,
         children: [
           for (final m in markers)
-            Tooltip(
-              message: ignored.contains(m.id)
-                  ? l10n.plannerOverhead_marker_ignored
-                  : '',
-              child: ActionChip(
-                key: ValueKey('overheadMarker-${m.id}'),
-                avatar: Icon(
-                  ignored.contains(m.id)
-                      ? Icons.error_outline
-                      : switch (m.kind) {
-                          RouteMarkerKind.junction => Icons.call_split,
-                          RouteMarkerKind.turnBack => Icons.u_turn_left,
-                          RouteMarkerKind.bend => Icons.turn_right,
-                        },
-                  size: Spacing.s16,
-                  color: ignored.contains(m.id) ? alert.accent : null,
+            _hoverable(
+              returnSpans[m.id],
+              (hovered) => Tooltip(
+                message: ignored.contains(m.id)
+                    ? l10n.plannerOverhead_marker_ignored
+                    : '',
+                child: ActionChip(
+                  key: ValueKey('overheadMarker-${m.id}'),
+                  backgroundColor: hovered
+                      ? Theme.of(context).colorScheme.primaryContainer
+                      : null,
+                  avatar: Icon(
+                    ignored.contains(m.id)
+                        ? Icons.error_outline
+                        : switch (m.kind) {
+                            RouteMarkerKind.junction => Icons.call_split,
+                            RouteMarkerKind.turnBack => Icons.u_turn_left,
+                            RouteMarkerKind.bend => Icons.turn_right,
+                          },
+                    size: Spacing.s16,
+                    color: ignored.contains(m.id) ? alert.accent : null,
+                  ),
+                  label: Text(switch (m.kind) {
+                    RouteMarkerKind.junction =>
+                      l10n.plannerOverhead_marker_junctionChip(m.label),
+                    RouteMarkerKind.turnBack =>
+                      l10n.plannerOverhead_marker_turnBackChip(m.label),
+                    RouteMarkerKind.bend => switch (m.next.headingDeg) {
+                      final heading? => l10n.plannerOverhead_marker_bendChip(
+                        heading.round().toString(),
+                      ),
+                      null => l10n.plannerOverhead_marker_bend,
+                    },
+                  }),
+                  onPressed: () => _edit(context, ref, m),
                 ),
-                label: Text(switch (m.kind) {
-                  RouteMarkerKind.junction =>
-                    l10n.plannerOverhead_marker_junctionChip(m.label),
-                  RouteMarkerKind.turnBack =>
-                    l10n.plannerOverhead_marker_turnBackChip(m.label),
-                  RouteMarkerKind.bend => switch (m.next.headingDeg) {
-                    final heading? => l10n.plannerOverhead_marker_bendChip(
-                      heading.round().toString(),
-                    ),
-                    null => l10n.plannerOverhead_marker_bend,
-                  },
-                }),
-                onPressed: () => _edit(context, ref, m),
               ),
             ),
         ],
       ),
+    );
+  }
+
+  /// [chip] in the shared hover for [span], or as it is without one.
+  Widget _hoverable(PlanHoverRange? span, Widget Function(bool) chip) {
+    if (span == null) return chip(false);
+    return PlanHoverTarget(
+      start: span.start,
+      end: span.end,
+      builder: (_, hovered) => chip(hovered),
     );
   }
 

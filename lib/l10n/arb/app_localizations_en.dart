@@ -71336,6 +71336,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Schematic. Add a heading to every passage to draw it to scale.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'The cross marks the turn: where the team turns back, at the latest where the turn rule leaves just enough gas to get everyone out.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'This plan goes on past the turn. By the turn rule the team must turn back at the cross.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

@@ -18,6 +18,16 @@ const overheadSegmentIdPrefix = 'overhead-';
 bool isOverheadGeneratedSegment(PlanSegment segment) =>
     segment.id.startsWith(overheadSegmentIdPrefix);
 
+/// The id of the "back to" marker whose return a generated segment of the
+/// plan [planId] swims, or null for any other segment.
+String? overheadReturnMarkerId(PlanSegment segment, String planId) {
+  final head = '$overheadSegmentIdPrefix$planId-back-';
+  if (!segment.id.startsWith(head)) return null;
+  final rest = segment.id.substring(head.length);
+  final cut = rest.lastIndexOf('-');
+  return cut <= 0 ? null : rest.substring(0, cut);
+}
+
 /// The node every route starts and ends at.
 const overheadEntranceNode = '';
 

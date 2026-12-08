@@ -41674,6 +41674,8 @@
   "plannerOverhead_sketch_exit": "Exit",
   "plannerOverhead_sketch_turn": "Turn",
   "plannerOverhead_sketch_schematic": "Schematic. Add a heading to every passage to draw it to scale.",
+  "plannerOverhead_sketch_turnHelp": "The cross marks the turn: where the team turns back, at the latest where the turn rule leaves just enough gas to get everyone out.",
+  "plannerOverhead_sketch_pastTurn": "This plan goes on past the turn. By the turn rule the team must turn back at the cross.",
   "plannerOverhead_slate_assumptions": "Rule {rule}, stress factor {stress}, problem-solving {minutes} min, ideal gas",
   "@plannerOverhead_slate_assumptions": {"placeholders": {"rule": {"type": "String"}, "stress": {"type": "String"}, "minutes": {"type": "String"}}},
   "plannerOverhead_slate_noRule": "none",

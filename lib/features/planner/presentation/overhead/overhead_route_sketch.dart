@@ -30,10 +30,15 @@ class OverheadRouteSketch extends ConsumerStatefulWidget {
     super.key,
     required this.sketch,
     this.spans = const {},
+    this.pastTurn = false,
   });
 
   final OverheadSketch sketch;
   final Map<int, List<({int start, int end})>> spans;
+
+  /// Whether the plan goes on past the turn its rule sets, said under the
+  /// sketch next to the cross that marks it.
+  final bool pastTurn;
 
   @override
   ConsumerState<OverheadRouteSketch> createState() =>
@@ -163,6 +168,7 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
       node: theme.colorScheme.onSurface,
       label: theme.colorScheme.onSurface,
       turn: theme.colorScheme.primary,
+      labelBackground: theme.colorScheme.surface.withValues(alpha: 0.85),
     );
     final legendStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -232,8 +238,35 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
               label: l10n.plannerOverhead_sketch_exit,
               style: legendStyle,
             ),
+            if (sketch.turnPoint != null)
+              _LegendEntry(
+                color: colors.turn,
+                dashed: false,
+                cross: true,
+                label: l10n.plannerOverhead_sketch_turn,
+                style: legendStyle,
+              ),
           ],
         ),
+        // The cross alone left divers guessing what it meant.
+        if (sketch.turnPoint != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.s4),
+            child: Text(
+              l10n.plannerOverhead_sketch_turnHelp,
+              key: const Key('overheadSketchTurnHelp'),
+              style: legendStyle,
+            ),
+          ),
+        if (widget.pastTurn)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.s4),
+            child: Text(
+              l10n.plannerOverhead_sketch_pastTurn,
+              key: const Key('overheadSketchPastTurn'),
+              style: legendStyle?.copyWith(color: status.alert.accent),
+            ),
+          ),
         if (!sketch.toScale)
           Padding(
             padding: const EdgeInsets.only(top: Spacing.s4),
@@ -245,6 +278,69 @@ class _OverheadRouteSketchState extends ConsumerState<OverheadRouteSketch> {
       ],
     );
   }
+}
+
+/// Where a label of [size] for the point [anchor] goes: beside it, on the
+/// side that crosses the fewest [lines], covers none of [avoid] (marks and
+/// labels already placed) and stays inside [bounds]. Right and above first,
+/// as before, when every side is clear.
+@visibleForTesting
+Rect placeSketchLabel({
+  required Offset anchor,
+  required Size size,
+  required Rect bounds,
+  required List<(Offset, Offset)> lines,
+  required List<Rect> avoid,
+}) {
+  final w = size.width;
+  final h = size.height;
+  final candidates = [
+    Offset(8, -h - 4),
+    const Offset(8, 4),
+    Offset(-w - 8, -h - 4),
+    Offset(-w - 8, 4),
+    Offset(-w / 2, -h - 8),
+    Offset(-w / 2, 8),
+    Offset(10, -h / 2),
+    Offset(-w - 10, -h / 2),
+  ].map((o) => (anchor + o) & size);
+
+  double score(Rect rect) {
+    final box = rect.inflate(2);
+    var s = 0.0;
+    for (final (a, b) in lines) {
+      if (_segmentHitsRect(a, b, box)) s += 10;
+    }
+    for (final other in avoid) {
+      if (other.overlaps(box)) s += 20;
+    }
+    if (!bounds.contains(rect.topLeft) || !bounds.contains(rect.bottomRight)) {
+      s += 50;
+    }
+    return s;
+  }
+
+  Rect? best;
+  var bestScore = double.infinity;
+  for (final rect in candidates) {
+    final s = score(rect);
+    if (s < bestScore) {
+      best = rect;
+      bestScore = s;
+    }
+  }
+  return best!;
+}
+
+/// Whether the line from [a] to [b] runs through [rect].
+bool _segmentHitsRect(Offset a, Offset b, Rect rect) {
+  if (rect.contains(a) || rect.contains(b)) return true;
+  final length = (b - a).distance;
+  final steps = math.max(1, (length / 2).ceil());
+  for (var i = 1; i < steps; i++) {
+    if (rect.contains(Offset.lerp(a, b, i / steps)!)) return true;
+  }
+  return false;
 }
 
 /// The distance from [p] to the line from [a] to [b].
@@ -263,10 +359,14 @@ class _LegendEntry extends StatelessWidget {
     required this.dashed,
     required this.label,
     required this.style,
+    this.cross = false,
   });
 
   final Color color;
   final bool dashed;
+
+  /// Draws the turn's cross instead of a line.
+  final bool cross;
   final String label;
   final TextStyle? style;
 
@@ -278,7 +378,7 @@ class _LegendEntry extends StatelessWidget {
         width: Spacing.s24,
         height: Spacing.s8,
         child: CustomPaint(
-          painter: _LinePainter(color: color, dashed: dashed),
+          painter: _LinePainter(color: color, dashed: dashed, cross: cross),
         ),
       ),
       const SizedBox(width: Spacing.s4),
@@ -288,13 +388,28 @@ class _LegendEntry extends StatelessWidget {
 }
 
 class _LinePainter extends CustomPainter {
-  const _LinePainter({required this.color, required this.dashed});
+  const _LinePainter({
+    required this.color,
+    required this.dashed,
+    this.cross = false,
+  });
 
   final Color color;
   final bool dashed;
+  final bool cross;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (cross) {
+      // The turn's cross as the sketch draws it, a little smaller.
+      final c = size.center(Offset.zero);
+      final paint = Paint()
+        ..color = color
+        ..strokeWidth = 2;
+      canvas.drawLine(c + const Offset(-4, -4), c + const Offset(4, 4), paint);
+      canvas.drawLine(c + const Offset(-4, 4), c + const Offset(4, -4), paint);
+      return;
+    }
     final y = size.height / 2;
     final paint = Paint()
       ..color = color
@@ -305,7 +420,7 @@ class _LinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LinePainter old) =>
-      old.color != color || old.dashed != dashed;
+      old.color != color || old.dashed != dashed || old.cross != cross;
 }
 
 /// The colours the sketch draws with, from the theme.
@@ -316,6 +431,7 @@ class SketchColors {
     required this.node,
     required this.label,
     required this.turn,
+    this.labelBackground,
   });
 
   final Color wayIn;
@@ -323,6 +439,9 @@ class SketchColors {
   final Color node;
   final Color label;
   final Color turn;
+
+  /// Behind each label, so a line running under it does not strike it out.
+  final Color? labelBackground;
 }
 
 /// Stroke widths of the way in and of the exit drawn over it.
@@ -415,10 +534,13 @@ class OverheadSketchPainter extends CustomPainter {
         }
       }
     }
+    // Every drawn line, for the labels to keep clear of.
+    final lines = <(Offset, Offset)>[];
     for (final p in sketch.passages) {
       final points = p.points.map(at).toList();
       for (var i = 1; i < points.length; i++) {
         canvas.drawLine(points[i - 1], points[i], wayIn);
+        lines.add((points[i - 1], points[i]));
       }
     }
     for (final p in sketch.passages.where((p) => p.onExit)) {
@@ -428,6 +550,8 @@ class OverheadSketchPainter extends CustomPainter {
       }
     }
 
+    final labels = <(String, Offset, Color?)>[];
+    final marks = <Rect>[];
     final nodePaint = Paint()..color = colors.node;
     for (final MapEntry(key: name, value: point) in sketch.nodes.entries) {
       final o = at(point);
@@ -436,10 +560,12 @@ class OverheadSketchPainter extends CustomPainter {
           Rect.fromCenter(center: o, width: 10, height: 10),
           nodePaint,
         );
-        _label(canvas, entranceLabel, o);
+        labels.add((entranceLabel, o, null));
+        marks.add(Rect.fromCenter(center: o, width: 12, height: 12));
       } else if (!name.startsWith('\u0000')) {
         canvas.drawCircle(o, _nodeRadius, nodePaint);
-        _label(canvas, name, o);
+        labels.add((name, o, null));
+        marks.add(Rect.fromCircle(center: o, radius: _nodeRadius + 2));
       }
     }
 
@@ -451,20 +577,38 @@ class OverheadSketchPainter extends CustomPainter {
         ..strokeWidth = 2.5;
       canvas.drawLine(o + const Offset(-6, -6), o + const Offset(6, 6), paint);
       canvas.drawLine(o + const Offset(-6, 6), o + const Offset(6, -6), paint);
-      _label(canvas, turnLabel, o, color: colors.turn);
+      labels.add((turnLabel, o, colors.turn));
+      marks.add(Rect.fromCenter(center: o, width: 14, height: 14));
     }
-  }
 
-  void _label(Canvas canvas, String text, Offset at, {Color? color}) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: labelStyle.copyWith(color: color ?? colors.label),
-      ),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    )..layout();
-    painter.paint(canvas, at + const Offset(8, -18));
+    // Labels last, over every line, each where it covers the least.
+    final placed = <Rect>[];
+    for (final (text, anchor, color) in labels) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: labelStyle.copyWith(color: color ?? colors.label),
+        ),
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+      )..layout();
+      final rect = placeSketchLabel(
+        anchor: anchor,
+        size: painter.size,
+        bounds: Offset.zero & size,
+        lines: lines,
+        avoid: [...marks, ...placed],
+      );
+      placed.add(rect);
+      final background = colors.labelBackground;
+      if (background != null) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect.inflate(2), const Radius.circular(3)),
+          Paint()..color = background,
+        );
+      }
+      painter.paint(canvas, rect.topLeft);
+    }
   }
 
   @override

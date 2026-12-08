@@ -72566,6 +72566,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Schématique. Ajoute un cap à chaque galerie pour la dessiner à l\'échelle.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'La croix marque le demi-tour : là où l\'équipe fait demi-tour, au plus tard là où la règle de demi-tour laisse juste assez de gaz pour que tous ressortent.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Ce plan va au-delà du demi-tour. Selon la règle de demi-tour, l\'équipe doit faire demi-tour à la croix.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

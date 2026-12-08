@@ -20928,6 +20928,8 @@
   "plannerOverhead_sketch_exit": "Ausgang",
   "plannerOverhead_sketch_turn": "Umkehr",
   "plannerOverhead_sketch_schematic": "Schema. Gib jedem Gang einen Kurs an, um ihn maßstäblich zu zeichnen.",
+  "plannerOverhead_sketch_turnHelp": "Das Kreuz markiert die Umkehr: Dort kehrt das Team um, spätestens wo die Umkehrregel gerade noch genug Gas lässt, damit alle hinausfinden.",
+  "plannerOverhead_sketch_pastTurn": "Dieser Plan führt über die Umkehr hinaus. Nach der Umkehrregel muss das Team beim Kreuz umkehren.",
   "plannerOverhead_slate_assumptions": "Regel {rule}, Stressfaktor {stress}, Problemlösung {minutes} min, ideales Gas",
   "plannerOverhead_slate_noRule": "keine",
   "plannerOverhead_slate_disclaimer": "Aus den angezeigten Eingaben berechnet. Prüfe jede Zahl vor dem Tauchgang; der Planer gibt keine Ratschläge.",

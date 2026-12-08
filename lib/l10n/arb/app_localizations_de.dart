@@ -72281,6 +72281,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schema. Gib jedem Gang einen Kurs an, um ihn maßstäblich zu zeichnen.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'Das Kreuz markiert die Umkehr: Dort kehrt das Team um, spätestens wo die Umkehrregel gerade noch genug Gas lässt, damit alle hinausfinden.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Dieser Plan führt über die Umkehr hinaus. Nach der Umkehrregel muss das Team beim Kreuz umkehren.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

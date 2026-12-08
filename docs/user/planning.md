@@ -188,7 +188,10 @@ pressure is the team's. A current that is as fast as the team pace, a plan
 that goes past the turn point, or a worst case that falls short is flagged in
 red. **Assumptions & formulas** shows every input and formula used. A route
 sketch draws the passages, to scale when every passage has a heading, and the
-slate PDF carries the team table, the sketch and the assumptions.
+slate PDF carries the team table, the sketch and the assumptions. The cross
+in the sketch is the turn: where the team turns back, at the latest where the
+turn rule leaves just enough gas to get everyone out. A line under the sketch
+says so, and says in red when the plan goes on past it.
 
 ### Plan settings
 

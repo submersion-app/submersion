@@ -20803,6 +20803,8 @@
   "plannerOverhead_sketch_exit": "出口",
   "plannerOverhead_sketch_turn": "折返",
   "plannerOverhead_sketch_schematic": "示意图。为每条通道添加航向即可按比例绘制。",
+  "plannerOverhead_sketch_turnHelp": "叉号标记折返点：团队在此返回，最迟在折返规则刚好留足让所有人出去的气体之处。",
+  "plannerOverhead_sketch_pastTurn": "此计划超出了折返点。按折返规则，团队必须在叉号处返回。",
   "plannerOverhead_slate_assumptions": "规则 {rule}，压力系数 {stress}，问题处理 {minutes} 分钟，理想气体",
   "plannerOverhead_slate_noRule": "无",
   "plannerOverhead_slate_disclaimer": "根据所示输入计算。潜水前请核对每个数字；规划器不提供建议。",

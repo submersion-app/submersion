@@ -20803,6 +20803,8 @@
   "plannerOverhead_sketch_exit": "יציאה",
   "plannerOverhead_sketch_turn": "פנייה",
   "plannerOverhead_sketch_schematic": "סכמטי. הוסף כיוון לכל מעבר כדי לצייר אותו בקנה מידה.",
+  "plannerOverhead_sketch_turnHelp": "הצלב מסמן את נקודת הפנייה: שם הצוות חוזר, לכל המאוחר היכן שכלל הפנייה משאיר בדיוק מספיק גז כדי שכולם ייצאו.",
+  "plannerOverhead_sketch_pastTurn": "התוכנית ממשיכה מעבר לנקודת הפנייה. לפי כלל הפנייה הצוות חייב לחזור בצלב.",
   "plannerOverhead_slate_assumptions": "כלל {rule}, מקדם לחץ {stress}, פתרון תקלה {minutes} דקות, גז אידיאלי",
   "plannerOverhead_slate_noRule": "אין",
   "plannerOverhead_slate_disclaimer": "מחושב מהקלט המוצג. בדוק כל מספר לפני הצלילה; המתכנן לא נותן עצות.",

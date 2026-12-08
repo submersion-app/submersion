@@ -20803,6 +20803,8 @@
   "plannerOverhead_sketch_exit": "Uscita",
   "plannerOverhead_sketch_turn": "Inversione",
   "plannerOverhead_sketch_schematic": "Schematico. Aggiungi una rotta a ogni passaggio per disegnarlo in scala.",
+  "plannerOverhead_sketch_turnHelp": "La croce segna l'inversione: dove la squadra torna indietro, al più tardi dove la regola d'inversione lascia appena il gas per far uscire tutti.",
+  "plannerOverhead_sketch_pastTurn": "Questo piano va oltre l'inversione. Secondo la regola d'inversione la squadra deve tornare indietro alla croce.",
   "plannerOverhead_slate_assumptions": "Regola {rule}, fattore di stress {stress}, risoluzione del problema {minutes} min, gas ideale",
   "plannerOverhead_slate_noRule": "nessuna",
   "plannerOverhead_slate_disclaimer": "Calcolato dai dati mostrati. Controlla ogni numero prima dell'immersione; il pianificatore non dà consigli.",

@@ -73599,6 +73599,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'مخطط تخطيطي. أضف اتجاهًا إلى كل ممر لرسمه بمقياس.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'يشير الصليب إلى نقطة الاستدارة: حيث يعود الفريق، في موعد أقصاه حيث تترك قاعدة الاستدارة غازًا يكفي بالكاد لخروج الجميع.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'تتجاوز هذه الخطة نقطة الاستدارة. وفق قاعدة الاستدارة يجب أن يعود الفريق عند الصليب.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

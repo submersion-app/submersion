@@ -20803,6 +20803,8 @@
   "plannerOverhead_sketch_exit": "Salida",
   "plannerOverhead_sketch_turn": "Retorno",
   "plannerOverhead_sketch_schematic": "Esquemático. Añade un rumbo a cada galería para dibujarla a escala.",
+  "plannerOverhead_sketch_turnHelp": "La cruz marca el retorno: donde el equipo da la vuelta, como muy tarde donde la regla de retorno deja el gas justo para que todos salgan.",
+  "plannerOverhead_sketch_pastTurn": "Este plan continúa más allá del retorno. Según la regla de retorno, el equipo debe dar la vuelta en la cruz.",
   "plannerOverhead_slate_assumptions": "Regla {rule}, factor de estrés {stress}, resolución del problema {minutes} min, gas ideal",
   "plannerOverhead_slate_noRule": "ninguna",
   "plannerOverhead_slate_disclaimer": "Calculado a partir de las entradas mostradas. Comprueba cada número antes de la inmersión; el planificador no da consejos.",

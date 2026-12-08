@@ -69431,6 +69431,14 @@ class AppLocalizationsJa extends AppLocalizations {
       '模式図です。すべての通路に方位を追加すると、縮尺どおりに描画されます。';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      '×印はターン地点です。チームが引き返す地点で、遅くともターンルールで全員が脱出できるだけのガスが残る地点です。';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'このプランはターン地点を越えています。ターンルールでは、チームは×印で引き返す必要があります。';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

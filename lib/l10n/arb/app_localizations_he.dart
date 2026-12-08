@@ -70950,6 +70950,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'סכמטי. הוסף כיוון לכל מעבר כדי לצייר אותו בקנה מידה.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'הצלב מסמן את נקודת הפנייה: שם הצוות חוזר, לכל המאוחר היכן שכלל הפנייה משאיר בדיוק מספיק גז כדי שכולם ייצאו.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'התוכנית ממשיכה מעבר לנקודת הפנייה. לפי כלל הפנייה הצוות חייב לחזור בצלב.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

@@ -71986,6 +71986,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Sematikus. Adj meg irányt minden járathoz, hogy méretarányosan rajzolódjon.';
 
   @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'A kereszt a fordulót jelöli: itt fordul vissza a csapat, legkésőbb ott, ahol a fordulási szabály épp elég gázt hagy, hogy mindenki kijusson.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'Ez a terv túlmegy a fordulón. A fordulási szabály szerint a csapatnak a keresztnél vissza kell fordulnia.';
+
+  @override
   String plannerOverhead_slate_assumptions(
     String rule,
     String stress,

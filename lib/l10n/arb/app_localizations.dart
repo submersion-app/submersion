@@ -112548,6 +112548,18 @@ abstract class AppLocalizations {
   /// **'Schematic. Add a heading to every passage to draw it to scale.'**
   String get plannerOverhead_sketch_schematic;
 
+  /// No description provided for @plannerOverhead_sketch_turnHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The cross marks the turn: where the team turns back, at the latest where the turn rule leaves just enough gas to get everyone out.'**
+  String get plannerOverhead_sketch_turnHelp;
+
+  /// No description provided for @plannerOverhead_sketch_pastTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan goes on past the turn. By the turn rule the team must turn back at the cross.'**
+  String get plannerOverhead_sketch_pastTurn;
+
   /// No description provided for @plannerOverhead_slate_assumptions.
   ///
   /// In en, this message translates to:

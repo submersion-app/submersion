@@ -81,6 +81,17 @@ int _seconds(List<RouteLeg> legs) =>
     legs.fold(0, (s, l) => s + l.durationSeconds);
 
 void main() {
+  test('a return segment names its "back to" marker (#5540)', () {
+    PlanSegment seg(String id) => _seg(id, 10, 60, 0);
+    expect(
+      overheadReturnMarkerId(seg('overhead-p1-back-m-1-a-3'), 'p1'),
+      'm-1-a',
+    );
+    expect(overheadReturnMarkerId(seg('overhead-p1-exit-0'), 'p1'), isNull);
+    expect(overheadReturnMarkerId(seg('overhead-p2-back-m-0'), 'p1'), isNull);
+    expect(overheadReturnMarkerId(seg('down'), 'p1'), isNull);
+  });
+
   group('straight way in', () {
     final segments = [_seg('down', 21, 120, 0), _seg('in', 21, 1200, 1)];
 

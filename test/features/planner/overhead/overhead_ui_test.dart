@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -9,6 +10,8 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/test_app.dart';
@@ -231,6 +234,31 @@ void main() {
     // passage it swam back out of.
     final on = RegExp(r'Descent 20(\.0)?m → 25(\.0)?m');
     expect(find.textContaining(on), findsOneWidget);
+
+    // The "back to" chip stands for its return in the shared hover.
+    final chip = find.byKey(const ValueKey('overheadMarker-b'));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(chip));
+    await tester.pump();
+    final range = container.read(planHoverRangeProvider);
+    expect(range, isNotNull);
+    expect(range!.end, greaterThan(range.start));
+    expect(tester.widget<ActionChip>(chip).backgroundColor, isNotNull);
+
+    await mouse.moveTo(Offset.zero);
+    await tester.pump();
+    expect(container.read(planHoverRangeProvider), isNull);
+    expect(tester.widget<ActionChip>(chip).backgroundColor, isNull);
+
+    // The profile pointer inside the return lights the chip as well.
+    container.read(scrubTimeProvider.notifier).state = (range.start + 1)
+        .toDouble();
+    await tester.pump();
+    expect(tester.widget<ActionChip>(chip).backgroundColor, isNotNull);
+    container.read(scrubTimeProvider.notifier).state = null;
+    await tester.pump();
   });
 
   testWidgets('a deleted segment takes its markers with it', (tester) async {

@@ -15,6 +15,8 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
+    show overheadReturnMarkerId;
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
@@ -156,6 +158,18 @@ class SegmentList extends ConsumerWidget {
       for (final leg in adjustedLegs)
         leg.segment.id: (leg.startRuntimeSeconds, leg.runtimeSeconds),
     };
+    // Each "back to" marker's return, from its first generated leg to its
+    // last, so its chip joins the shared hover too.
+    final returnSpans = <String, PlanHoverRange>{};
+    for (final leg in adjustedLegs) {
+      final markerId = overheadReturnMarkerId(leg.segment, resolvedPlan.id);
+      if (markerId == null) continue;
+      final before = returnSpans[markerId];
+      returnSpans[markerId] = (
+        start: before?.start ?? leg.startRuntimeSeconds,
+        end: leg.runtimeSeconds,
+      );
+    }
     Widget hoverable(String segmentId, Widget Function(bool) tile) {
       final span = spans[segmentId];
       if (span == null) return tile(false);
@@ -287,7 +301,11 @@ class SegmentList extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       tile,
-                      if (overhead) OverheadMarkerChips(segmentId: segment.id),
+                      if (overhead)
+                        OverheadMarkerChips(
+                          segmentId: segment.id,
+                          returnSpans: returnSpans,
+                        ),
                     ],
                   );
                   // The tile's own handle drags on every platform; a phone

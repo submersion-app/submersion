@@ -20803,6 +20803,8 @@
   "plannerOverhead_sketch_exit": "الخروج",
   "plannerOverhead_sketch_turn": "الاستدارة",
   "plannerOverhead_sketch_schematic": "مخطط تخطيطي. أضف اتجاهًا إلى كل ممر لرسمه بمقياس.",
+  "plannerOverhead_sketch_turnHelp": "يشير الصليب إلى نقطة الاستدارة: حيث يعود الفريق، في موعد أقصاه حيث تترك قاعدة الاستدارة غازًا يكفي بالكاد لخروج الجميع.",
+  "plannerOverhead_sketch_pastTurn": "تتجاوز هذه الخطة نقطة الاستدارة. وفق قاعدة الاستدارة يجب أن يعود الفريق عند الصليب.",
   "plannerOverhead_slate_assumptions": "القاعدة {rule}، عامل الإجهاد {stress}، حل المشكلة {minutes} د، غاز مثالي",
   "plannerOverhead_slate_noRule": "لا شيء",
   "plannerOverhead_slate_disclaimer": "محسوب من المدخلات المعروضة. تحقق من كل رقم قبل الغطسة؛ المخطط لا يقدم نصائح.",
