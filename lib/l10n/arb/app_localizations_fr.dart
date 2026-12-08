@@ -9518,13 +9518,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Favoris uniquement';
 
   @override
-  String get diveLog_filter_gasAir => 'Air (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Tous';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9590,7 +9584,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Durée (minutes)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Mélange gazeux (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Mélange gazeux';
 
   @override
   String get diveLog_filter_sectionTankConfiguration =>
@@ -11347,9 +11341,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Indifférent';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Décompression';
@@ -48547,6 +48538,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La série de pression mélange les relevés de deux sources';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'Les séries de pression des blocs $first et $second sont sur le bloc de l\'autre : chacune correspond aux pressions de début et de fin de l\'autre bloc';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'La consommation en surface implicite de $sac est invraisemblable';
   }
@@ -48887,6 +48883,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_swapSeries =>
       'Intervertir les séries de blocs';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Remettre chaque série sur son bloc';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -64269,6 +64269,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_dives_hasProfile => 'A un profil';
 
   @override
+  String get query_dives_gas => 'Mélange gazeux';
+
+  @override
   String get query_dives_tankConfig => 'Configuration des blocs';
 
   @override
@@ -64723,6 +64726,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Oxygène';
+
+  @override
+  String get query_tanks_role => 'Rôle';
 
   @override
   String get query_tanks_startPressure => 'Pression de départ';
@@ -69320,11 +69326,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une plongée de plusieurs types compte une fois sous chacun, donc les barres peuvent totaliser plus que le nombre de plongées.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Plusieurs mélanges';
+  String get info_term_gasMixCounting_label => 'Gaz fond';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Une plongée avec plus d\'un mélange compte une fois sous chacun, donc les barres peuvent totaliser plus que le nombre de plongées.';
+      'Chaque plongée compte une fois, selon le gaz de ses blocs de gaz fond : bloc dorsal, bi-bouteille, sidemount, Hydrotank Avelo ou le diluant d\'une plongée CCR. Les blocs relais, de déco et de bailout ne le changent pas, donc une plongée à l\'air avec un bloc de déco EAN50 compte comme Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Rôle du bloc';
@@ -69624,7 +69630,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Combien de plongées ont utilisé chaque mélange.';
+      'Combien de plongées ont utilisé chaque mélange comme gaz fond.';
 
   @override
   String get info_insights_tankConfig_summary =>
@@ -72175,4 +72181,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Aucun type de plongée pour ce site';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Émetteur';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Aucun';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Les téléchargements qui signalent exactement les émetteurs de cette configuration donnent au bloc de cet émetteur son rôle, son libellé et sa taille.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configuré par les configurations de blocs';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Cet émetteur est sur des blocs de vos configurations. Les téléchargements le configurent d\'après la configuration qui correspond à la plongée, et non d\'après les réglages ci-dessous.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Choisissez une configuration de blocs';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Les émetteurs de certaines plongées ne correspondent à aucune configuration de blocs, ou à plusieurs. Aucune configuration n\'a donc préparé leurs blocs. Ouvrez les blocs d\'une plongée et utilisez Appliquer une configuration.';
 }

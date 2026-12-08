@@ -222,6 +222,27 @@ shared with you is listed with its owner's name.
 When a dive computer downloads pressures from an air-integrated transmitter you
 have registered, the cylinder is matched to that cylinder automatically.
 
+**A transmitter that moves between cylinders.** If you move transmitters
+between setups (a twin set one day, sidemount cylinders the next, the diluent
+and O2 of a rebreather after that), name the transmitter on each cylinder of a
+saved cylinder configuration instead: open the configuration and pick it in the
+cylinder's **Transmitter** field. A download then looks at which transmitters
+the dive reported and whether it was an open-circuit or a rebreather dive, and
+when exactly one configuration has those transmitters and fits the dive, each
+of those cylinders takes its role, label and size from it. A configuration with
+a diluent or O2 cylinder, or one that belongs to a rebreather, fits rebreather
+dives; any other fits open-circuit dives. Leave the size empty on a
+configuration of rented cylinders: the cylinder then keeps the size the
+computer reported, or your default preset's.
+
+When no configuration fits, or more than one does (a single and a twin set on
+the same transmitter, say), nothing is guessed: open the dive's cylinders and
+use **Apply configuration**. Each configuration cylinder that names a
+transmitter goes onto the cylinder that transmitter reported, and any role it
+changes is shown to you before it is applied. A transmitter on a configuration
+no longer offers **Apply to existing dives**, since it has no one setup to
+write onto every dive.
+
 The cylinder's gas name is derived from the mix you enter: 20 to 22% oxygen reads as
 **Air**, anything above that as **EAN** (enriched-air nitrox, e.g. `EAN32`), any helium
 content as **Tx** (trimix, e.g. `Tx 18/45`), and pure oxygen as **O2**. Below the

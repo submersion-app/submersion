@@ -83,6 +83,7 @@ import 'package:submersion/features/media/presentation/widgets/color_adjust/colo
 import 'package:submersion/features/media/presentation/widgets/set_media_time_dialog.dart';
 import 'package:submersion/features/media/presentation/widgets/video_playback_opener.dart';
 import 'package:submersion/features/media/presentation/providers/video_playback_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media_store/presentation/widgets/media_reupload_menu.dart';
 import 'package:submersion/features/pop_out/presentation/widgets/pop_out_media_reporter.dart';

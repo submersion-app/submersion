@@ -158,6 +158,9 @@ const List<ExploreField> kExploreFields = [
     ExploreValueKind.number,
     bounds: (min: 1, max: 100),
   ),
+  // The dive's gas class from its bottom gas (issue #5510), so "my nitrox
+  // dives" finds what Insights counts as Nitrox, not a deco bottle's O2.
+  ExploreField('gas', ['gas'], ExploreValueKind.enumName),
   ExploreField('diveNumber', ['diveNumber'], ExploreValueKind.number),
   ExploreField('waterType', ['waterType'], ExploreValueKind.enumName),
   ExploreField('diveMode', ['diveMode'], ExploreValueKind.enumName),

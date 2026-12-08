@@ -244,4 +244,5 @@ Map<String, Object?> cylinderConfigItemDocument(CylinderConfigItem i) => {
   'he_fraction': i.hePercent / 100,
   'default_start_pressure_bar': i.defaultStartPressureBar,
   'deco_switch_depth_m': i.decoSwitchDepth,
+  'transmitter_equipment_id': i.transmitterEquipmentId,
 };

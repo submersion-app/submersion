@@ -12,10 +12,13 @@ import 'package:submersion/core/services/media_store/store_keys.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/media/presentation/providers/video_playback_providers.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
@@ -100,6 +103,133 @@ void main() {
     // AVFoundation: identical bytes load at clip.mp4 and fail at an
     // extensionless path.
     expect(p.extension(path), '.mp4');
+  });
+
+  group('a linked file on a share that dropped (issue #5492)', () {
+    /// An item whose original is in the store, and a local copy that exists
+    /// on this device but sits on a volume the probe reports as gone.
+    Future<(MediaItem, List<int>, String)> linkedOnShare() async {
+      final bytes = List<int>.generate(4096, (i) => (i * 7) % 251);
+      final local = File(p.join(root.path, 'share.mp4'))
+        ..writeAsBytesSync(bytes);
+      final digest = await sha256OfFile(local);
+      store.objects[StoreKeys.objectKey(digest.hash, extension: 'mp4')] = bytes;
+      return (
+        videoItem(hash: digest.hash, localPath: local.path),
+        bytes,
+        local.path,
+      );
+    }
+
+    ProviderContainer containerWith(List overrides) {
+      final runtime = container.read(mediaStoreRuntimeProvider.future);
+      final c = ProviderContainer(
+        overrides: [
+          mediaStoreRuntimeProvider.overrideWith((ref) => runtime),
+          ...overrides,
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('an offline volume plays the store copy', () async {
+      final (item, bytes, local) = await linkedOnShare();
+      final c = containerWith([
+        linkedVolumeOnlineProvider.overrideWithValue((_) async => false),
+      ]);
+      final path = await c.read(resolvedFilePathProvider(item).future);
+      expect(path, isNot(local));
+      expect(await File(path!).readAsBytes(), bytes);
+    });
+
+    test('a volume that never answers plays the store copy', () async {
+      final (item, bytes, local) = await linkedOnShare();
+      final c = containerWith([
+        linkedVolumeOnlineProvider.overrideWithValue(
+          (_) => Completer<bool>().future,
+        ),
+        linkedFileStatTimeoutProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
+      ]);
+      final path = await c.read(resolvedFilePathProvider(item).future);
+      expect(path, isNot(local));
+      expect(await File(path!).readAsBytes(), bytes);
+    });
+
+    test('a stat still running is waited on by the next open', () async {
+      // dart:io cannot cancel a stat blocked on a share: each open that
+      // gave up on one would otherwise leave another behind.
+      final (item, _, _) = await linkedOnShare();
+      var probes = 0;
+      final c = containerWith([
+        linkedVolumeOnlineProvider.overrideWithValue((_) {
+          probes++;
+          return Completer<bool>().future;
+        }),
+        linkedFileStatTimeoutProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
+      ]);
+      await c.read(resolvedFilePathProvider(item).future);
+      await pumpEventQueue();
+      await c.read(resolvedFilePathProvider(item).future);
+      expect(probes, 1);
+    });
+
+    test('a linked video that stats but does not open plays the store '
+        'copy', () async {
+      // A row whose bookmark is not on this device: the sandbox lets the
+      // app stat its path but not open it.
+      final (item, bytes, local) = await linkedOnShare();
+      final c = containerWith([
+        videoBookmarksApplyProvider.overrideWithValue(false),
+        videoFileProbeProvider.overrideWithValue(
+          (path) async => throw FileSystemException('denied', path),
+        ),
+      ]);
+      final plan = await c.read(videoPlaybackProvider(item).future);
+      final path = (plan as FilePlayback).path;
+      expect(path, isNot(local));
+      expect(await File(path).readAsBytes(), bytes);
+    });
+
+    test('a bookmark out of reach goes straight to the store copy', () async {
+      // Its plain path is on the same share: asking it would wait again.
+      final (linkedItem, bytes, local) = await linkedOnShare();
+      final item = linkedItem.copyWith(bookmarkRef: 'bm-1');
+      var volumeProbes = 0;
+      final c = containerWith([
+        videoBookmarksApplyProvider.overrideWithValue(true),
+        videoFileLeaseProvider.overrideWithValue(
+          ({String? path, String? bookmarkRef}) =>
+              Completer<VideoFileLease?>().future,
+        ),
+        videoFileProbeTimeoutProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
+        linkedVolumeOnlineProvider.overrideWithValue((_) async {
+          volumeProbes++;
+          return true;
+        }),
+      ]);
+      final plan = await c.read(videoPlaybackProvider(item).future);
+      final path = (plan as FilePlayback).path;
+      expect(path, isNot(local));
+      expect(await File(path).readAsBytes(), bytes);
+      expect(volumeProbes, 0);
+    });
+
+    test('a volume probe that throws is taken as online', () async {
+      final (item, _, local) = await linkedOnShare();
+      final c = containerWith([
+        linkedVolumeOnlineProvider.overrideWithValue(
+          (_) async => throw const FileSystemException('stale handle'),
+        ),
+      ]);
+      expect(await c.read(resolvedFilePathProvider(item).future), local);
+    });
   });
 
   /// An item whose original is only in the store, plus that original's bytes.

@@ -501,6 +501,12 @@ extension RungsFromV340 on AppDatabase {
     if (from < 411) await _assertPlanPrintedRuntimeColumn();
     if (from < 411) await reportProgress();
 
+    // v412 (issue #5323): cylinder_config_items.transmitter_equipment_id,
+    // the Transmitter gear item on a saved cylinder. Nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 412) await _assertCylinderConfigItemTransmitterColumn();
+    if (from < 412) await reportProgress();
+
     // v413 (issue #5333): diver_settings.show_dive_center_country_flags,
     // seeded from show_country_flags (the sites switch). Re-asserted in
     // beforeOpen without the copy. The floor does not move.
@@ -614,5 +620,15 @@ extension RungsFromV340 on AppDatabase {
     // beforeOpen. The floor does not move. Numbered 428: main holds 426.
     if (from < 428) await _assertPlanAnnotationsColumn();
     if (from < 428) await reportProgress();
+
+    // v429 (issue #5510): saved searches the Refine sheet's old gas chips
+    // made, an O2 range on any cylinder, become the dive's gas class
+    // (`gas = nitrox`), each as an edit the next sync publishes (its hlc
+    // cleared for backfillMissingHlc), so no device rewrites what it
+    // receives. Data only, so the floor does not move;
+    // saved_queries.query_json is in changeLogRewrittenColumns. Numbered 429:
+    // open work (#5419, #5366, #5506) claims 427 and 428.
+    if (from < 429) await _rewriteLegacyGasChipSavedQueries();
+    if (from < 429) await reportProgress();
   }
 }

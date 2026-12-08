@@ -920,6 +920,15 @@ class SyncRepository {
       timestamp: 'updated_at',
       filter: null,
     ),
+    // v429 clears the stamp of each saved search it rewrites from the old
+    // gas chips' O2 range to the dive's gas class (issue #5510), so the next
+    // sync publishes the rewrite.
+    (
+      entityType: 'savedQueries',
+      table: 'saved_queries',
+      timestamp: 'updated_at',
+      filter: null,
+    ),
     (
       entityType: 'transmitters',
       table: 'transmitters',

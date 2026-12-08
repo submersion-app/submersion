@@ -613,6 +613,11 @@ _FileNoticeWording? _fileNoticeWording(
         route: '/transmitters',
       ),
     ),
+    ImportNoticeKind.noConfigurationFits => (
+      title: l10n.universalImport_summary_noticeNoConfigurationFitsTitle,
+      body: l10n.universalImport_summary_noticeNoConfigurationFitsBody,
+      action: null,
+    ),
     ImportNoticeKind.deviceBelongsToOtherItem => (
       title: l10n.universalImport_summary_noticeDeviceOtherItemTitle,
       body: l10n.universalImport_summary_noticeDeviceOtherItemBody,

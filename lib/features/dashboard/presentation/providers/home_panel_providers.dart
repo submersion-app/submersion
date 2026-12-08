@@ -178,7 +178,7 @@ final homeGasMixShiftProvider = FutureProvider<HomeShareShift?>((ref) async {
   ref.invalidateSelfWhen(localDayChanges());
   final diverId = ref.watch(currentDiverIdProvider);
   final dives = ref.watch(diveRepositoryProvider);
-  // A dive on two gases counts under both, so the gate counts dives.
+  // The gate counts dives: a dive no cylinder names has no gas row.
   return _shareShift(
     (filter) =>
         repository.getGasMixDistribution(diverId: diverId, filter: filter),

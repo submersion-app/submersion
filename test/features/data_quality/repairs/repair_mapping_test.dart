@@ -542,6 +542,26 @@ void main() {
   });
 
   group('pressure_anomaly branches', () {
+    test('a crossed pair offers to move each series to its cylinder', () {
+      // #5500: the records are right and only the series sit on each other.
+      final actions = repairOptionsFor(
+        f(
+          detectorId: 'pressure_anomaly',
+          params: {
+            'tankId': 'right',
+            'crossedTankIdB': 'left',
+            'tankPositionA': 0,
+            'tankPositionB': 1,
+          },
+        ),
+      );
+      final r = actions.first as UncrossPressureSeriesRepair;
+      expect(r.tankIdA, 'right');
+      expect(r.tankIdB, 'left');
+      expect(actions.whereType<SetTankRecordFromSeriesRepair>(), isEmpty);
+      expect(actions.last, isA<GoToDiveRepair>());
+    });
+
     test('swap offers a start/end-exchanged record repair', () {
       final actions = repairOptionsFor(
         f(

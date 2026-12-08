@@ -1,13 +1,10 @@
 part of 'insights_repository.dart';
 
-/// A tank's gas type, the gas mix chart's category.
-const _gasTypeSql = '''
-  CASE
-    WHEN t.he_percent > 0 THEN 'Trimix'
-    WHEN t.o2_percent > 21.5 THEN 'Nitrox'
-    ELSE 'Air'
-  END
-''';
+/// The gas mix chart's category for the dive aliased [dive]: its gas class
+/// from its bottom gas (issue #5510), named as the chart labels it.
+String _gasTypeSql(String dive) =>
+    "CASE ${diveGasClassSql(dive)} WHEN 'air' THEN 'Air' "
+    "WHEN 'nitrox' THEN 'Nitrox' WHEN 'trimix' THEN 'Trimix' END";
 
 /// A dive's exposure suits with their curated thickness (`ea`) and style
 /// (`es`), for the Suit Type chart and the Focus "Suit" factor (#4490). Both
@@ -156,8 +153,8 @@ mixin InsightsChartDives {
     );
   }
 
-  /// The dives counted under [gasType] of the gas mix chart. A dive breathing
-  /// more than one mix is counted under each.
+  /// The dives counted under [gasType] of the gas mix chart: each dive once,
+  /// under the gas class of its bottom gas (issue #5510).
   Future<List<String>> getGasMixDiveIds({
     required String gasType,
     String? diverId,
@@ -166,9 +163,8 @@ mixin InsightsChartDives {
     final df = _diveFilter(filter, alias: 'd', gas: true);
     return _diveIds(
       '''
-      SELECT DISTINCT d.id AS id FROM dives d
-      JOIN dive_tanks t ON t.dive_id = d.id AND ${breathingTankSql('t')}
-      WHERE $_gasTypeSql = ? ${_diverClause(diverId)} ${df.clause}
+      SELECT d.id AS id FROM dives d
+      WHERE ${_gasTypeSql('d')} = ? ${_diverClause(diverId)} ${df.clause}
       ''',
       [gasType, ?diverId, ...df.params],
     );

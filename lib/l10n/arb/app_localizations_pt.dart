@@ -9497,13 +9497,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Apenas Favoritos';
 
   @override
-  String get diveLog_filter_gasAir => 'Ar (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Todos';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9566,7 +9560,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Duração (minutos)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Mistura de Gás (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Mistura de Gás';
 
   @override
   String get diveLog_filter_sectionTankConfiguration =>
@@ -11310,9 +11304,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Qualquer';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Descompressão';
@@ -48403,6 +48394,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'A série de pressão mistura as leituras de duas fontes';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'As séries de pressão dos cilindros $first e $second estão no cilindro trocado: cada uma corresponde à pressão inicial e final do outro cilindro';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'O consumo à superfície implícito de $sac é implausível';
   }
@@ -48741,6 +48737,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'Trocar séries de cilindros';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Mover cada série para o seu cilindro';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -64126,6 +64126,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get query_dives_hasProfile => 'Tem perfil';
 
   @override
+  String get query_dives_gas => 'Mistura de gás';
+
+  @override
   String get query_dives_tankConfig => 'Configuração dos cilindros';
 
   @override
@@ -64580,6 +64583,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Oxigênio';
+
+  @override
+  String get query_tanks_role => 'Função';
 
   @override
   String get query_tanks_startPressure => 'Pressão inicial';
@@ -69155,11 +69161,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um mergulho com vários tipos conta uma vez em cada um, por isso as barras podem somar mais do que o número de mergulhos.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Várias misturas';
+  String get info_term_gasMixCounting_label => 'Gás de fundo';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Um mergulho em que se respirou mais de uma mistura conta uma vez em cada uma, por isso as barras podem somar mais do que o número de mergulhos.';
+      'Cada mergulho conta uma vez, pelo gás dos seus cilindros de gás de fundo: gás principal, bicilindro, sidemount, um Hydrotank Avelo ou o diluente num mergulho CCR. Cilindros de stage, descompressão e bailout não o alteram, por isso um mergulho a ar com um cilindro de descompressão EAN50 conta como Ar.';
 
   @override
   String get info_term_cylinderRole_label => 'Função do cilindro';
@@ -69459,7 +69465,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Quantos mergulhos respiraram cada mistura de gás.';
+      'Quantos mergulhos usaram cada mistura como gás de fundo.';
 
   @override
   String get info_insights_tankConfig_summary =>
@@ -72007,4 +72013,30 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Nenhum tipo de mergulho deste local';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmissor';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nenhum';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'As transferências que indicam exatamente os transmissores desta configuração dão ao cilindro deste transmissor a sua função, etiqueta e tamanho.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configurado pelas configurações de cilindros';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Este transmissor está em cilindros das suas configurações. As transferências configuram-no a partir da configuração que corresponde ao mergulho, e não a partir dos dados abaixo.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Escolha uma configuração de cilindros';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Os transmissores de alguns mergulhos não correspondem a nenhuma configuração de cilindros, ou correspondem a mais de uma, por isso nenhuma configuração preparou os cilindros. Abra os cilindros de um mergulho e use Aplicar configuração.';
 }

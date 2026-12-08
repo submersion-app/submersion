@@ -14800,23 +14800,11 @@ abstract class AppLocalizations {
   /// **'Favorites Only'**
   String get diveLog_filter_favoritesOnly;
 
-  /// No description provided for @diveLog_filter_gasAir.
-  ///
-  /// In en, this message translates to:
-  /// **'Air (21%)'**
-  String get diveLog_filter_gasAir;
-
   /// No description provided for @diveLog_filter_gasAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
   String get diveLog_filter_gasAll;
-
-  /// No description provided for @diveLog_filter_gasNitrox.
-  ///
-  /// In en, this message translates to:
-  /// **'Nitrox (>21%)'**
-  String get diveLog_filter_gasNitrox;
 
   /// No description provided for @diveLog_filter_max.
   ///
@@ -14935,7 +14923,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_filter_sectionGasMix.
   ///
   /// In en, this message translates to:
-  /// **'Gas Mix (O₂%)'**
+  /// **'Gas Mix'**
   String get diveLog_filter_sectionGasMix;
 
   /// No description provided for @diveLog_filter_sectionTankConfiguration.
@@ -17779,12 +17767,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any'**
   String get diveLog_search_filter_any;
-
-  /// No description provided for @diveLog_search_gasTrimix.
-  ///
-  /// In en, this message translates to:
-  /// **'Trimix (<21% O₂)'**
-  String get diveLog_search_gasTrimix;
 
   /// No description provided for @diveLog_search_label_deco.
   ///
@@ -75406,6 +75388,12 @@ abstract class AppLocalizations {
   /// **'The pressure series mixes the readings of two sources'**
   String get dataQuality_msg_pressureMixed;
 
+  /// No description provided for @dataQuality_msg_pressureCrossed.
+  ///
+  /// In en, this message translates to:
+  /// **'The pressure series of cylinders {first} and {second} are on each other\'s cylinder: each matches the other cylinder\'s start and end pressure'**
+  String dataQuality_msg_pressureCrossed(int first, int second);
+
   /// No description provided for @dataQuality_msg_sac.
   ///
   /// In en, this message translates to:
@@ -75796,6 +75784,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swap cylinder series'**
   String get dataQuality_repairLabel_swapSeries;
+
+  /// No description provided for @dataQuality_repairLabel_uncrossSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Move each series to its cylinder'**
+  String get dataQuality_repairLabel_uncrossSeries;
 
   /// No description provided for @dataQuality_repairLabel_reassignSeries.
   ///
@@ -99997,6 +99991,12 @@ abstract class AppLocalizations {
   /// **'Has profile'**
   String get query_dives_hasProfile;
 
+  /// Field label in the query builder: a dive's gas class (Air, Nitrox, Trimix) from its bottom gas
+  ///
+  /// In en, this message translates to:
+  /// **'Gas mix'**
+  String get query_dives_gas;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
@@ -100908,6 +100908,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Oxygen'**
   String get query_tanks_o2;
+
+  /// Field label in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get query_tanks_role;
 
   /// Field label in the query builder
   ///
@@ -107729,13 +107735,13 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_gasMixCounting_label.
   ///
   /// In en, this message translates to:
-  /// **'Several mixes'**
+  /// **'Bottom gas'**
   String get info_term_gasMixCounting_label;
 
   /// No description provided for @info_term_gasMixCounting_body.
   ///
   /// In en, this message translates to:
-  /// **'A dive that breathed more than one mix counts once under each, so the bars can add up to more than the number of dives.'**
+  /// **'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.'**
   String get info_term_gasMixCounting_body;
 
   /// No description provided for @info_term_cylinderRole_label.
@@ -108215,7 +108221,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_insights_gasMix_summary.
   ///
   /// In en, this message translates to:
-  /// **'How many dives breathed each gas mix.'**
+  /// **'How many dives used each gas mix as their bottom gas.'**
   String get info_insights_gasMix_summary;
 
   /// No description provided for @info_insights_tankConfig_summary.
@@ -111929,6 +111935,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No dive types from this site'**
   String get diveSites_diveTypesNoneFromSite;
+
+  /// Cylinder configuration editor: label of the field naming the Transmitter gear item on a saved cylinder
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter'**
+  String get cylinderConfigs_transmitter;
+
+  /// Cylinder configuration editor: the transmitter field's choice for a cylinder without a transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get cylinderConfigs_transmitterNone;
+
+  /// Cylinder configuration editor: helper under the transmitter field, saying what a download does with it
+  ///
+  /// In en, this message translates to:
+  /// **'When a download reports exactly this configuration\'s transmitters, the cylinder this transmitter reported takes this one\'s role, label and size.'**
+  String get cylinderConfigs_transmitterHelp;
+
+  /// Transmitters list and the transmitter section: shown in place of the cylinder setup when a cylinder configuration names this transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'Set up by cylinder configurations'**
+  String get transmitters_onConfiguration;
+
+  /// Transmitter key editor: note above the setup fields when a cylinder configuration names this transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.'**
+  String get transmitters_field_onConfiguration;
+
+  /// Import summary: title of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a cylinder configuration'**
+  String get universalImport_summary_noticeNoConfigurationFitsTitle;
+
+  /// Import summary: body of the notice for downloaded dives whose transmitters fit no cylinder configuration, or more than one; Apply configuration is the cylinders card action's name
+  ///
+  /// In en, this message translates to:
+  /// **'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.'**
+  String get universalImport_summary_noticeNoConfigurationFitsBody;
 }
 
 class _AppLocalizationsDelegate

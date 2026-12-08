@@ -197,6 +197,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_finalStop_unstable;
     case 'query_dives_findings':
       return l10n.query_dives_findings;
+    case 'query_dives_gas':
+      return l10n.query_dives_gas;
     case 'query_dives_gasCount':
       return l10n.query_dives_gasCount;
     case 'query_dives_gear':
@@ -251,6 +253,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_surfaceConditions;
     case 'query_dives_surfaceInterval':
       return l10n.query_dives_surfaceInterval;
+    case 'query_dives_swell':
+      return l10n.query_dives_swell;
     case 'query_dives_tags':
       return l10n.query_dives_tags;
     case 'query_dives_tankConfig':
@@ -263,8 +267,6 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_dives_types;
     case 'query_dives_visibility':
       return l10n.query_dives_visibility;
-    case 'query_dives_swell':
-      return l10n.query_dives_swell;
     case 'query_dives_waterTemp':
       return l10n.query_dives_waterTemp;
     case 'query_dives_waterType':
@@ -659,6 +661,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_tanks_name;
     case 'query_tanks_o2':
       return l10n.query_tanks_o2;
+    case 'query_tanks_role':
+      return l10n.query_tanks_role;
     case 'query_tanks_startPressure':
       return l10n.query_tanks_startPressure;
     case 'query_tanks_volume':

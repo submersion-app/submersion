@@ -8997,13 +8997,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => '仅收藏';
 
   @override
-  String get diveLog_filter_gasAir => '空气 (21%)';
-
-  @override
   String get diveLog_filter_gasAll => '全部';
-
-  @override
-  String get diveLog_filter_gasNitrox => '高氧空气 (>21%)';
 
   @override
   String get diveLog_filter_max => '最大';
@@ -9063,7 +9057,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_filter_sectionDuration => '时长（分钟）';
 
   @override
-  String get diveLog_filter_sectionGasMix => '气体混合 (O₂%)';
+  String get diveLog_filter_sectionGasMix => '气体混合';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => '气瓶配置';
@@ -10729,9 +10723,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => '任意';
-
-  @override
-  String get diveLog_search_gasTrimix => '三混气 (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => '减压';
@@ -45550,6 +45541,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_msg_pressureMixed => '压力序列混合了两个来源的读数';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return '气瓶 $first 和 $second 的压力序列互相放错了气瓶：每条序列都与另一只气瓶的起始和结束压力相符';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return '推算的水面消耗量 $sac 不合理';
   }
@@ -45876,6 +45872,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => '交换气瓶序列';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries => '将每条序列移回其气瓶';
 
   @override
   String get dataQuality_repairLabel_reassignSeries => '将序列移到另一个气瓶';
@@ -60156,6 +60155,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_dives_hasProfile => '有剖面';
 
   @override
+  String get query_dives_gas => '气体混合';
+
+  @override
   String get query_dives_tankConfig => '气瓶配置';
 
   @override
@@ -60610,6 +60612,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => '氧气';
+
+  @override
+  String get query_tanks_role => '角色';
 
   @override
   String get query_tanks_startPressure => '起始压力';
@@ -64918,11 +64923,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '具有多种类型的潜水在每种类型下各计一次，因此条柱总和可能超过潜水次数。';
 
   @override
-  String get info_term_gasMixCounting_label => '多种混合气';
+  String get info_term_gasMixCounting_label => '底部气体';
 
   @override
   String get info_term_gasMixCounting_body =>
-      '使用了多种混合气的潜水在每种气体下各计一次，因此条柱总和可能超过潜水次数。';
+      '每次潜水只计一次，按其底部气体气瓶中的气体计算：背挂气瓶、双瓶、侧挂、Avelo Hydrotank，或 CCR 潜水的稀释气。阶段瓶、减压瓶和备用气瓶不会改变它，因此带 EAN50 减压瓶的空气潜水计为空气。';
 
   @override
   String get info_term_cylinderRole_label => '气瓶用途';
@@ -65192,7 +65197,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_weightTrend_summary => '每次潜水携带的配重随时间的变化。';
 
   @override
-  String get info_insights_gasMix_summary => '使用每种混合气的潜水次数。';
+  String get info_insights_gasMix_summary => '以每种混合气作为底部气体的潜水次数。';
 
   @override
   String get info_insights_tankConfig_summary => '每次潜水的气瓶配置，依据记录的气瓶用途统计。';
@@ -67514,4 +67519,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_diveTypesNoneFromSite => '此潜点不添加潜水类型';
+
+  @override
+  String get cylinderConfigs_transmitter => '无线发射器';
+
+  @override
+  String get cylinderConfigs_transmitterNone => '无';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      '下载记录的发射器与此配置完全相同时，此发射器所在的气瓶会采用这个气瓶的用途、标签和尺寸。';
+
+  @override
+  String get transmitters_onConfiguration => '由气瓶配置设置';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      '此发射器位于你的配置中的气瓶上。下载时会按与潜水相符的配置来设置它，而不是按下方的设置。';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      '请选择气瓶配置';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      '部分潜水的发射器不符合任何气瓶配置，或符合多个配置，因此没有任何配置设置其气瓶。打开潜水的气瓶，使用“应用配置”。';
 }

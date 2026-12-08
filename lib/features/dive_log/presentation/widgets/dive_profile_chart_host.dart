@@ -514,6 +514,7 @@ class DiveProfileChartHost extends ConsumerWidget {
         showMaxDepthMarker: showMaxDepthMarker,
         showPressureThresholdMarkers: showPressureThresholdMarkers,
         tanks: dive.tanks,
+        onLoop: dive.isRebreather,
         tankPressures: chartTankPressures?.pressures,
         estimatedTankIds: chartTankPressures?.estimatedTankIds,
         tankSourceColors: tankSourceColors,

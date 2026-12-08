@@ -9353,13 +9353,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Favorites Only';
 
   @override
-  String get diveLog_filter_gasAir => 'Air (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'All';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9419,7 +9413,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Duration (minutes)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Gas Mix (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Gas Mix';
 
   @override
   String get diveLog_filter_sectionTankConfiguration =>
@@ -11140,9 +11134,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Any';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Decompression';
@@ -47656,6 +47647,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The pressure series mixes the readings of two sources';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'The pressure series of cylinders $first and $second are on each other\'s cylinder: each matches the other cylinder\'s start and end pressure';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'Implied surface consumption of $sac is implausible';
   }
@@ -47990,6 +47986,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'Swap cylinder series';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Move each series to its cylinder';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -63162,6 +63162,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_hasProfile => 'Has profile';
 
   @override
+  String get query_dives_gas => 'Gas mix';
+
+  @override
   String get query_dives_tankConfig => 'Cylinder configuration';
 
   @override
@@ -63616,6 +63619,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Oxygen';
+
+  @override
+  String get query_tanks_role => 'Role';
 
   @override
   String get query_tanks_startPressure => 'Start pressure';
@@ -68127,11 +68133,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A dive with several types counts once under each, so the bars can add up to more than the number of dives.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Several mixes';
+  String get info_term_gasMixCounting_label => 'Bottom gas';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'A dive that breathed more than one mix counts once under each, so the bars can add up to more than the number of dives.';
+      'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Cylinder role';
@@ -68430,7 +68436,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'How many dives breathed each gas mix.';
+      'How many dives used each gas mix as their bottom gas.';
 
   @override
   String get info_insights_tankConfig_summary =>
@@ -70949,4 +70955,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_diveTypesNoneFromSite => 'No dive types from this site';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmitter';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'None';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'When a download reports exactly this configuration\'s transmitters, the cylinder this transmitter reported takes this one\'s role, label and size.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Set up by cylinder configurations';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Pick a cylinder configuration';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.';
 }

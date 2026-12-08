@@ -9486,13 +9486,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Nur Favoriten';
 
   @override
-  String get diveLog_filter_gasAir => 'Luft (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Alle';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9556,7 +9550,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Dauer (Minuten)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Gasgemisch (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Gasgemisch';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'Flaschenkonfiguration';
@@ -11306,9 +11300,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Beliebig';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Dekompression';
@@ -48339,6 +48330,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Druckreihe vermischt die Messwerte zweier Quellen';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'Die Druckreihen der Flaschen $first und $second liegen auf der jeweils anderen Flasche: Jede passt zum Anfangs- und Enddruck der anderen';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'Der abgeleitete Oberflächenverbrauch von $sac ist unplausibel';
   }
@@ -48676,6 +48672,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataQuality_repairLabel_swapSeries => 'Flaschenreihen tauschen';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Jede Reihe auf ihre Flasche legen';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -64009,6 +64009,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get query_dives_hasProfile => 'Hat Profil';
 
   @override
+  String get query_dives_gas => 'Gasgemisch';
+
+  @override
   String get query_dives_tankConfig => 'Flaschenkonfiguration';
 
   @override
@@ -64463,6 +64466,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Sauerstoff';
+
+  @override
+  String get query_tanks_role => 'Rolle';
 
   @override
   String get query_tanks_startPressure => 'Anfangsdruck';
@@ -69043,11 +69049,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Tauchgang mit mehreren Arten zählt unter jeder einmal, daher können die Balken zusammen mehr als die Zahl der Tauchgänge ergeben.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Mehrere Gemische';
+  String get info_term_gasMixCounting_label => 'Bodengas';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Ein Tauchgang mit mehr als einem Gemisch zählt unter jedem einmal, daher können die Balken zusammen mehr als die Zahl der Tauchgänge ergeben.';
+      'Jeder Tauchgang zählt einmal, nach dem Gas in seinen Bodengasflaschen: Rückengas, Doppelgerät, Sidemount, ein Avelo-Hydrotank oder beim CCR-Tauchgang das Diluent. Stage-, Deko- und Bailout-Flaschen ändern das nicht, daher zählt ein Lufttauchgang mit EAN50-Dekoflasche als Luft.';
 
   @override
   String get info_term_cylinderRole_label => 'Flaschenrolle';
@@ -69346,7 +69352,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Wie viele Tauchgänge jedes Gasgemisch nutzten.';
+      'Wie viele Tauchgänge jedes Gasgemisch als Bodengas nutzten.';
 
   @override
   String get info_insights_tankConfig_summary =>
@@ -71891,4 +71897,30 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Keine Tauchgangsarten von diesem Tauchplatz';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Sender';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Keiner';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Downloads, die genau die Sender dieser Konfiguration melden, geben der Flasche dieses Senders ihre Rolle, Bezeichnung und Größe.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Über Flaschenkonfigurationen eingerichtet';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Dieser Sender sitzt auf Flaschen in deinen Konfigurationen. Downloads richten ihn nach der Konfiguration ein, zu der der Tauchgang passt, nicht nach den Angaben unten.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Flaschenkonfiguration wählen';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Die Sender einiger Tauchgänge passen zu keiner Flaschenkonfiguration oder zu mehreren, daher hat keine Konfiguration ihre Flaschen eingerichtet. Öffne die Flaschen eines Tauchgangs und wähle Konfiguration anwenden.';
 }

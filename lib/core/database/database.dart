@@ -365,7 +365,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 428;
+  static const int currentSchemaVersion = 429;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1969,6 +1969,10 @@ class AppDatabase extends _$AppDatabase {
     // no backfill; the floor rises to 411. Numbered 411: main holds up to
     // 409 and open work (#5291) claims 410.
     411,
+    // v412: cylinder_config_items.transmitter_equipment_id, the Transmitter
+    // gear item on a saved cylinder (issue #5323). Nullable, no backfill; the
+    // floor does not move.
+    412,
     // v413: diver_settings.show_dive_center_country_flags, seeded from
     // show_country_flags (issue #5333). The floor does not move. Numbered
     // 413 because open work (#5326) claims 412.
@@ -2035,6 +2039,10 @@ class AppDatabase extends _$AppDatabase {
     // profile (issue #3533). Additive and nullable, no backfill; the floor
     // does not move. Numbered 428: main holds 426.
     428,
+    // v429: saved searches the old Refine gas chips made become the dive's
+    // gas class (issue #5510). Data only; the floor does not move. Numbered
+    // 429: open work claims 427 and 428.
+    429,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

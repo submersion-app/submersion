@@ -191,6 +191,37 @@ void main() {
       expect(tanks.map((t) => t[kUddfSourceSlotKey]), [2, 3]);
     });
 
+    test('a transmitter whose first sample is the no-reading value keeps '
+        'its series on its own cylinder (#5500)', () async {
+      // Shearwater Cloud writes a transmitter's "no reading" (4095 units of
+      // 2 psi, 564.5 bar) as T3's first sample, before T2 reports at all.
+      // Routed by order at that sample, T3 took cylinder 0 and T2 cylinder
+      // 1, and every switch found from the pressures came out reversed.
+      final dive = await importOne(
+        sidemount
+            .replaceFirst(
+              '<tankpressure ref="T3">21952916</tankpressure>\n'
+                  '          </waypoint>',
+              '<tankpressure ref="T3">56454292</tankpressure>\n'
+                  '          </waypoint>',
+            )
+            .replaceFirst(
+              '<tankpressure ref="T3">21939126</tankpressure>',
+              '<tankpressure ref="T3">21952916</tankpressure>',
+            ),
+      );
+      final profile = dive['profile'] as List<Map<String, dynamic>>;
+      final tanks = dive['tanks'] as List<Map<String, dynamic>>;
+
+      final first =
+          profile.first['allTankPressures'] as List<Map<String, dynamic>>;
+      final second =
+          profile.last['allTankPressures'] as List<Map<String, dynamic>>;
+      expect(first.single['tankIndex'], 1);
+      expect(second.map((p) => p['tankIndex']), [0, 1]);
+      expect(tanks.map((t) => t[kUddfSourceSlotKey]), [2, 3]);
+    });
+
     test('the Petrel 3 Cloud export records slots 1 and 2', () async {
       final content = File(
         p.join('test', 'dives', '006_ccr_petrel3_shearwater-cloud-export.uddf'),

@@ -48,12 +48,12 @@ class _StubPlatform implements LocalMediaPlatform {
   Future<Uint8List> Function(String)? onReadUriBytes;
 
   @override
-  Future<Uint8List> readBookmarkBytes(Uint8List bookmarkBlob) async {
+  Future<BookmarkedBytes> readBookmarkBytes(Uint8List bookmarkBlob) async {
     final h = onReadBookmarkBytes;
     if (h == null) {
       throw UnimplementedError('readBookmarkBytes not stubbed');
     }
-    return h(bookmarkBlob);
+    return BookmarkedBytes(await h(bookmarkBlob));
   }
 
   @override

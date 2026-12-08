@@ -424,8 +424,20 @@ class DiveProfileChart extends ConsumerStatefulWidget {
   /// Gas switches for coloring profile segments by active gas
   final List<GasSwitchWithTank>? gasSwitches;
 
-  /// Tanks for determining initial gas color (before first switch)
+  /// Tanks for determining initial gas color (before first switch), and the
+  /// cylinder that gets the starting switch marker (see
+  /// [markStartingCylinder]).
   final List<DiveTank>? tanks;
+
+  /// Whether the dive is on a rebreather, which starts on its diluent: the
+  /// switch marker for the starting cylinder names that cylinder (#5500).
+  final bool onLoop;
+
+  /// Whether the cylinder the dive starts on gets a switch marker at the
+  /// first sample when no switch names it (#5500). Off where [gasSwitches]
+  /// is not the dive's whole list, such as the switch time picker, which
+  /// leaves out the row being picked.
+  final bool markStartingCylinder;
 
   /// Per-tank time-series pressure data (keyed by tank ID)
   /// Used for multi-tank pressure visualization
@@ -927,6 +939,8 @@ class DiveProfileChart extends ConsumerStatefulWidget {
     this.showPressureThresholdMarkers = false,
     this.gasSwitches,
     this.tanks,
+    this.onLoop = false,
+    this.markStartingCylinder = true,
     this.tankPressures,
     this.estimatedTankIds,
     this.tankSourceColors,
@@ -1111,15 +1125,8 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   }
 
   /// Sort tank IDs by tank order
-  List<String> _sortedTankIds(Iterable<String> tankIds) {
-    final ids = tankIds.toList();
-    ids.sort((a, b) {
-      final orderA = _getTankById(a)?.order ?? 999;
-      final orderB = _getTankById(b)?.order ?? 999;
-      return orderA.compareTo(orderB);
-    });
-    return ids;
-  }
+  List<String> _sortedTankIds(Iterable<String> tankIds) =>
+      sortTankIdsByOrder(tankIds, widget.tanks);
 
   /// Whether per-computer data attributed to [computerId] should be drawn.
   ///
@@ -2929,7 +2936,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         final tankLabel =
             DiveProfileChart.tankTooltipLabel(
               tank,
-              DiveProfileChart.tankDefaultLabel(l10n, tank, i),
+              // Numbered as the cylinder card numbers it (#5500).
+              DiveProfileChart.tankDefaultLabel(
+                l10n,
+                tank,
+                tankListIndex(widget.tanks, tankId, orElse: i),
+              ),
             ) +
             _tankSourceSuffix(
               tankId,
@@ -4237,6 +4249,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       identityHashCode(widget.ascentRates),
       identityHashCode(widget.gasSwitches),
       identityHashCode(widget.tanks),
+      widget.onLoop,
+      widget.markStartingCylinder,
+      // A switch before the axis start is drawn at it, and an overlaid
+      // computer can move that start without touching the profile (#5500).
+      bounds.totalMinTime,
       identityHashCode(widget.tankPressures),
       identityHashCode(widget.tankSourceColors),
       widget.emphasizedTankId,
@@ -6959,6 +6976,10 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _showTankPressure,
     _findDepthAtTimestamp,
     ringColor: ringColor,
+    tanks: widget.markStartingCylinder ? widget.tanks : null,
+    diveStart: widget.profile.firstOrNull?.timestamp ?? 0,
+    axisStart: _timeDomain().min,
+    onLoop: widget.onLoop,
   );
 
   /// Find the depth at a given timestamp by interpolating profile data

@@ -687,6 +687,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             showPressureThresholdMarkers:
                                 showPressureThresholdMarkers,
                             tanks: dive.tanks,
+                            onLoop: dive.isRebreather,
                             tankPressures: chartTankPressures?.pressures,
                             estimatedTankIds:
                                 chartTankPressures?.estimatedTankIds,

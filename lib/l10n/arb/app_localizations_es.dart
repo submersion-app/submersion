@@ -9497,13 +9497,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Solo favoritos';
 
   @override
-  String get diveLog_filter_gasAir => 'Aire (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Todos';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Máx';
@@ -9566,7 +9560,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Duración (minutos)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Mezcla de gas (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Mezcla de gas';
 
   @override
   String get diveLog_filter_sectionTankConfiguration =>
@@ -11316,9 +11310,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Cualquiera';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Descompresión';
@@ -48469,6 +48460,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'La serie de presión mezcla las lecturas de dos fuentes';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'Las series de presión de las botellas $first y $second están en la botella contraria: cada una coincide con la presión inicial y final de la otra';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'El consumo en superficie implícito de $sac es inverosímil';
   }
@@ -48807,6 +48803,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_swapSeries =>
       'Intercambiar series de botellas';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Llevar cada serie a su botella';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -64197,6 +64197,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_dives_hasProfile => 'Tiene perfil';
 
   @override
+  String get query_dives_gas => 'Mezcla de gas';
+
+  @override
   String get query_dives_tankConfig => 'Configuración de botellas';
 
   @override
@@ -64652,6 +64655,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Oxígeno';
+
+  @override
+  String get query_tanks_role => 'Función';
 
   @override
   String get query_tanks_startPressure => 'Presión inicial';
@@ -69229,11 +69235,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una inmersión con varios tipos cuenta una vez en cada uno, así que las barras pueden sumar más que el número de inmersiones.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Varias mezclas';
+  String get info_term_gasMixCounting_label => 'Gas de fondo';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Una inmersión en la que se respiró más de una mezcla cuenta una vez en cada una, así que las barras pueden sumar más que el número de inmersiones.';
+      'Cada inmersión cuenta una vez, según el gas de sus botellas de gas de fondo: gas principal, bibotella, sidemount, un Hydrotank de Avelo o el diluyente en una inmersión CCR. Las botellas de etapa, descompresión y bailout no lo cambian, así que una inmersión con aire y una botella de descompresión EAN50 cuenta como Aire.';
 
   @override
   String get info_term_cylinderRole_label => 'Función de la botella';
@@ -69533,7 +69539,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Cuántas inmersiones respiraron cada mezcla de gas.';
+      'Cuántas inmersiones usaron cada mezcla de gas como gas de fondo.';
 
   @override
   String get info_insights_tankConfig_summary =>
@@ -72075,4 +72081,30 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Ningún tipo de inmersión de este sitio';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmisor';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Ninguno';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Las descargas que informan exactamente de los transmisores de esta configuración dan a la botella de este transmisor su rol, etiqueta y tamaño.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configurado por configuraciones de botellas';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Este transmisor está en botellas de tus configuraciones. Las descargas lo configuran según la configuración que encaja con la inmersión, no según los datos de abajo.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Elige una configuración de botellas';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Los transmisores de algunas inmersiones no encajan con ninguna configuración de botellas, o encajan con más de una, así que ninguna configuración preparó sus botellas. Abre las botellas de una inmersión y usa Aplicar configuración.';
 }

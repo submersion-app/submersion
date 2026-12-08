@@ -10,6 +10,7 @@ import 'package:submersion/features/cylinder_configs/domain/services/cylinder_co
 import 'package:submersion/features/dive_log/data/repositories/dive_child_row_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_set_repository_impl.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_visibility_queries.dart';
 import 'package:submersion/features/equipment/data/services/set_bundle_loader.dart';
@@ -302,6 +303,7 @@ class DiveSetBundleApplier {
     final plan = _applier.plan(
       existing: [for (final row in rows) _existing(row)],
       items: cylinders,
+      transmitterSerials: await _transmitterSerials(cylinders, diveId),
     );
     var changed = false;
     if (rows.isEmpty) {
@@ -348,10 +350,48 @@ class DiveSetBundleApplier {
     return changed;
   }
 
+  /// The serial of each transmitter [cylinders] name (issue #5323), so a
+  /// cylinder claims the tank its transmitter reported. Read from the keys
+  /// of [diveId]'s own diver, as that diver's downloads read them: another
+  /// diver's key on a shared item claims nothing here. A dive with no
+  /// diver reads the keys that name none.
+  Future<Map<String, Set<String>>> _transmitterSerials(
+    List<CylinderConfigItem> cylinders,
+    String diveId,
+  ) async {
+    final ids = {for (final c in cylinders) ?c.transmitterEquipmentId};
+    if (ids.isEmpty) return const {};
+    final dive =
+        await (_db.selectOnly(_db.dives)
+              ..addColumns([_db.dives.diverId])
+              ..where(_db.dives.id.equals(diveId)))
+            .getSingleOrNull();
+    final diverId = dive?.read(_db.dives.diverId);
+    final rows =
+        await (_db.select(_db.transmitters)..where(
+              (t) =>
+                  t.transmitterEquipmentId.isIn(ids) &
+                  (diverId == null
+                      ? t.diverId.isNull()
+                      : t.diverId.equals(diverId)),
+            ))
+            .get();
+    final byItem = <String, Set<String>>{};
+    for (final row in rows) {
+      final serial = normalizeTransmitterSerial(row.transmitterSerial);
+      if (serial == null) continue;
+      byItem
+          .putIfAbsent(row.transmitterEquipmentId!, () => <String>{})
+          .add(serial);
+    }
+    return byItem;
+  }
+
   static ExistingTank _existing(db.DiveTank row) => ExistingTank(
     id: row.id,
     tankRole: TankRole.values.asNameMap()[row.tankRole] ?? TankRole.backGas,
     roleSource: TankRoleSource.values.asNameMap()[row.roleSource],
+    transmitterSerial: row.transmitterSerial,
     volumeL: row.volume,
     workingPressureBar: row.workingPressure,
     tankMaterial: TankMaterial.values.asNameMap()[row.tankMaterial],

@@ -987,6 +987,13 @@ class DiveComputerAdapter
             fillOutcomes.add(outcome);
             filled++;
             filledDives.add(dive);
+            // A fill skips the import service's registry step (issue
+            // #5323): the dive is checked against the configurations here.
+            await _importService.noteConfigurationFit(
+              dive,
+              computerId: comp.id,
+              diverId: targetDiverId.isEmpty ? null : targetDiverId,
+            );
             if (outcome.nameDerivedRoleTanks > 0) filledNameRoleDives++;
             importedDiveIds.add(plannedId);
             writtenDives.add(dive);
@@ -1106,7 +1113,20 @@ class DiveComputerAdapter
 
     final unmatched = _importService.unmatchedTransmitterSerials;
     final needingSetup = await _registerTransmitters(unmatched, writtenDives);
+    // The transmitter setup, once registration is done, fill-only, as on a
+    // file import: a fill skipped it, and a serial seen for the first time
+    // only now has its key, on the Transmitter item the diver made with
+    // that serial, which may sit on a configuration (issue #5323). The
+    // existing dives this download updated ran their own setup before
+    // registration, so they take it again.
+    await applyTransmitterSetupToDives([
+      ...importedDiveIds,
+      ...updatedExistingDiveIds,
+    ], repository: _transmitters);
     final needsSetupDives = _divesCarrying(needingSetup, writtenDives);
+    final noConfigurationDives = _importService.countFittingNoConfiguration(
+      writtenDives,
+    );
     // A fill skips the import service, so its own outcome says whether it
     // kept a role read off a transmitter's name.
     final nameRoleDives =
@@ -1152,6 +1172,11 @@ class DiveComputerAdapter
           ImportNotice(
             kind: ImportNoticeKind.transmitterNameRoles,
             count: nameRoleDives,
+          ),
+        if (noConfigurationDives > 0)
+          ImportNotice(
+            kind: ImportNoticeKind.noConfigurationFits,
+            count: noConfigurationDives,
           ),
         ?numberConflict,
       ],

@@ -51,14 +51,8 @@ extension InsightsRepositoryFocus on InsightsRepository {
           s.name AS site_name,
           (SELECT GROUP_CONCAT(ddt.dive_type_id, char(31))
             FROM dive_dive_types ddt WHERE ddt.dive_id = d.id) AS dive_types,
-          (SELECT CASE
-              WHEN COUNT(*) = 0 THEN NULL
-              WHEN MAX(t.he_percent) > 0 THEN 'trimix'
-              WHEN MAX(t.o2_percent) > 21.5 THEN 'nitrox'
-              ELSE 'air'
-            END
-            FROM dive_tanks t WHERE t.dive_id = d.id
-              AND ${breathingTankSql('t')}) AS gas_class,
+          -- The dive's gas class from its bottom gas (issue #5510).
+          ${diveGasClassSql('d')} AS gas_class,
           (SELECT t.volume FROM dive_tanks t WHERE t.dive_id = d.id
             AND ${breathingTankSql('t')}
             ORDER BY t.tank_order LIMIT 1) AS first_tank_volume,

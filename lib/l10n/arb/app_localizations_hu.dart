@@ -9475,13 +9475,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Csak kedvencek';
 
   @override
-  String get diveLog_filter_gasAir => 'Levegő (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Összes';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9545,7 +9539,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Időtartam (perc)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Gázkeverék (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Gázkeverék';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'Palackkonfiguráció';
@@ -11290,9 +11284,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Bármely';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Dekompresszió';
@@ -48155,6 +48146,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A nyomássor két forrás mérési adatait keveri';
 
   @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'A(z) $first. és $second. palack nyomássorai egymás palackján vannak: mindegyik a másik palack kezdő- és végnyomásához illik';
+  }
+
+  @override
   String dataQuality_msg_sac(String sac) {
     return 'A becsült felszíni fogyasztás ($sac) nem hihető';
   }
@@ -48494,6 +48490,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dataQuality_repairLabel_swapSeries =>
       'Palacksorozatok felcserélése';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Minden sor áthelyezése a saját palackjára';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
@@ -63786,6 +63786,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_hasProfile => 'Van profil';
 
   @override
+  String get query_dives_gas => 'Gázkeverék';
+
+  @override
   String get query_dives_tankConfig => 'Palackkonfiguráció';
 
   @override
@@ -64241,6 +64244,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Oxigén';
+
+  @override
+  String get query_tanks_role => 'Szerep';
 
   @override
   String get query_tanks_startPressure => 'Kezdő nyomás';
@@ -68773,11 +68779,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A több típusú merülés mindegyik alatt egyszer számít, ezért az oszlopok összege több lehet a merülések számánál.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Több keverék';
+  String get info_term_gasMixCounting_label => 'Fenékgáz';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Az egynél több keveréket használó merülés mindegyik alatt egyszer számít, ezért az oszlopok összege több lehet a merülések számánál.';
+      'Minden merülés egyszer számít, a fenékgázpalackjaiban lévő gáz szerint: hátpalack, ikerpalack, sidemount, Avelo Hydrotank, vagy CCR-merülésnél a diluens. A stage-, dekó- és bailout-palackok ezen nem változtatnak, így egy levegős merülés EAN50 dekópalackkal Levegőnek számít.';
 
   @override
   String get info_term_cylinderRole_label => 'Palack szerepe';
@@ -69076,7 +69082,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Hány merülésen használták az egyes gázkeverékeket.';
+      'Hány merülésen volt az egyes gázkeverék a fenékgáz.';
 
   @override
   String get info_insights_tankConfig_summary =>
@@ -71597,4 +71603,29 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveSites_diveTypesNoneFromSite =>
       'Ez a hely nem ad merülési típust';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Jeladó';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nincs';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Azok a letöltések, amelyek pontosan ennek a konfigurációnak a jeladóit jelentik, ennek a jeladónak a palackjára átveszik a szerepet, a címkét és a méretet.';
+
+  @override
+  String get transmitters_onConfiguration => 'Palackkonfigurációkkal beállítva';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Ez a jeladó a konfigurációid palackjain van. A letöltések a merüléshez illő konfiguráció szerint állítják be, nem az alábbi beállítások szerint.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Válassz palackkonfigurációt';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Néhány merülés jeladói egyetlen palackkonfigurációhoz sem illenek, vagy többhöz is, ezért egyik konfiguráció sem állította be a palackjaikat. Nyisd meg egy merülés palackjait, és használd a Konfiguráció alkalmazása lehetőséget.';
 }

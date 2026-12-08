@@ -1,11 +1,18 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/resolvers/local_file_resolver.dart'
+    show kLocalResolveConcurrency, kVolumeProbeTtl;
 import 'package:submersion/features/media/data/repositories/local_asset_cache_repository.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
+import 'package:submersion/features/media/data/services/single_flight.dart';
+import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_byte_retention.dart';
@@ -13,6 +20,32 @@ import 'package:submersion/features/media/presentation/providers/network_video_p
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+
+const _log = LoggerService('ResolvedAssets', category: LogCategory.media);
+
+/// Whether a linked file's volume (a network share, an external disk) is
+/// mounted now, asked before its file is touched (#1182). Memoized per
+/// mount root for [kVolumeProbeTtl], as `LocalFileResolver` does.
+final linkedVolumeOnlineProvider = Provider<Future<bool> Function(String)>(
+  (ref) => VolumeStatus().newExpiringProbe(ttl: kVolumeProbeTtl),
+);
+
+/// How long [resolvedFilePathProvider] waits on a linked file's volume and
+/// stat before it takes the file as out of reach (issue #5492): a share
+/// that dropped without unmounting can leave both waiting for good.
+final linkedFileStatTimeoutProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 30),
+);
+
+/// One volume probe and stat per linked file at a time: dart:io cannot
+/// cancel a stat blocked on a share, so an open that gave up on one leaves
+/// it running, and the next open of that file waits on it rather than
+/// adding another. At most [kLocalResolveConcurrency] run at once, as in
+/// `LocalFileResolver`: distinct files on a share that stopped answering
+/// would otherwise hold a pool thread each.
+final linkedFileStatsProvider = Provider<SingleFlight<bool>>(
+  (ref) => SingleFlight<bool>(maxRunning: kLocalResolveConcurrency),
+);
 
 /// Provider for the local asset resolution cache (singleton).
 final localAssetCacheRepositoryProvider = Provider<LocalAssetCacheRepository>(
@@ -120,9 +153,11 @@ final resolvedFullResolutionProvider =
 /// Resolved file path provider for video playback.
 ///
 /// Resolution order: gallery asset (when the item carries an asset id) ->
-/// the item's own localPath when that file exists -> the media store
-/// fallback (downloads the original into the content-addressed cache;
-/// design spec section 10) -> null.
+/// the item's own localPath, when its volume is mounted and the file exists
+/// within [linkedFileStatTimeoutProvider]'s limit (issue #5492) -> a network
+/// video downloaded with its source's headers -> the media store fallback
+/// (downloads the original into the content-addressed cache; design spec
+/// section 10) -> null. The last two are [offDeviceFilePath].
 ///
 /// Disposes as soon as it has answered, so the next open asks again: the
 /// answer does not stay true. A cached original can be evicted, or purged by
@@ -161,10 +196,19 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
 
   // Device-local file (localFile source rows).
   final localPath = item.localPath;
-  if (localPath != null && await File(localPath).exists()) {
+  if (localPath != null && await _linkedFileStands(ref, localPath)) {
     return localPath;
   }
 
+  return offDeviceFilePath(ref, item);
+}
+
+/// The copy of [item] that does not depend on a file this device links to:
+/// a network video downloaded with its source's headers, or the media
+/// store's original, fetched into the cache when it is not there yet. Null
+/// when there is neither. Video playback asks for it directly when the
+/// linked file is out of reach or will not open (issue #5492).
+Future<String?> offDeviceFilePath(Ref ref, MediaItem item) async {
   // A network video (a shared album's, a video link): downloaded with the
   // source's headers and played from disk, since a player sends none. The
   // diver may switch a conversion to its original.
@@ -191,4 +235,34 @@ Future<String?> _resolveFilePath(Ref ref, MediaItem item) async {
   final data = await runtime?.resolver.tryResolveRemote(item, thumbnail: false);
   if (data is FileData) return data.file.path;
   return null;
+}
+
+/// Whether the linked file at [path] is there to play: its volume is
+/// mounted and the file exists, asked within [linkedFileStatTimeoutProvider]'s
+/// time. Out of reach otherwise, so the row plays from the store instead of
+/// waiting on a share that dropped. A volume probe that throws is taken as
+/// online, leaving the answer to the file itself, as `LocalFileResolver`
+/// does. A stat still running from an earlier open is waited on, not
+/// repeated ([linkedFileStatsProvider]).
+Future<bool> _linkedFileStands(Ref ref, String path) async {
+  final volumeOnline = ref.read(linkedVolumeOnlineProvider);
+  Future<bool> stands() async {
+    var online = true;
+    try {
+      online = await volumeOnline(path);
+    } on FileSystemException catch (e) {
+      _log.debug('Volume probe failed for $path; assuming online', error: e);
+    }
+    return online && await File(path).exists();
+  }
+
+  try {
+    return await ref
+        .read(linkedFileStatsProvider)
+        .run(path, stands)
+        .timeout(ref.read(linkedFileStatTimeoutProvider));
+  } on TimeoutException {
+    _log.warning('A linked file did not answer in time: $path');
+    return false;
+  }
 }
