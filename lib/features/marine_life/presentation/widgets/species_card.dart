@@ -67,8 +67,16 @@ class SpeciesCard extends StatelessWidget {
   /// The plate's corners.
   static const _radius = BorderRadius.all(Radius.circular(Radii.r12));
 
-  /// The width of the selection ring.
+  /// The width of the selection ring's outer, primary band.
   static const _ringWidth = 3.0;
+
+  /// The width of the selection ring's inner, surface band.
+  static const _innerRingWidth = 1.5;
+
+  /// The inner band's corners, inside the outer band.
+  static const _innerRadius = BorderRadius.all(
+    Radius.circular(Radii.r12 - _ringWidth),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +163,9 @@ class SpeciesCard extends StatelessWidget {
                       ),
                     ),
                   if (selected)
+                    // Two bands, primary outside and the surface inside, so
+                    // one of them stands out from whatever photo is under
+                    // them.
                     IgnorePointer(
                       child: DecoratedBox(
                         key: const ValueKey('species_plate_selected'),
@@ -163,6 +174,19 @@ class SpeciesCard extends StatelessWidget {
                           border: Border.all(
                             color: scheme.primary,
                             width: _ringWidth,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(_ringWidth),
+                          child: DecoratedBox(
+                            key: const ValueKey('species_plate_selected_inner'),
+                            decoration: BoxDecoration(
+                              borderRadius: _innerRadius,
+                              border: Border.all(
+                                color: scheme.surface,
+                                width: _innerRingWidth,
+                              ),
+                            ),
                           ),
                         ),
                       ),

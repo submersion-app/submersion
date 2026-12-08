@@ -257,6 +257,24 @@ void main() {
       find.byKey(const ValueKey('species_plate_selected')),
       findsOneWidget,
     );
+    // Two bands, so one of them stands out from any photo under it.
+    final outer = tester.widget<DecoratedBox>(
+      find.byKey(const ValueKey('species_plate_selected')),
+    );
+    final inner = tester.widget<DecoratedBox>(
+      find.byKey(const ValueKey('species_plate_selected_inner')),
+    );
+    final scheme = Theme.of(
+      tester.element(find.byType(SpeciesCard)),
+    ).colorScheme;
+    expect(
+      (outer.decoration as BoxDecoration).border?.top.color,
+      scheme.primary,
+    );
+    expect(
+      (inner.decoration as BoxDecoration).border?.top.color,
+      scheme.surface,
+    );
     handle.dispose();
   });
 
