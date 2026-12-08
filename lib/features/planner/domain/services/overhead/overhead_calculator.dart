@@ -1,0 +1,488 @@
+import 'dart:math' as math;
+
+import 'package:equatable/equatable.dart';
+
+import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+
+/// A diver as the overhead calculation sees them: gas in litres, so the
+/// active diver's summed cylinders and a buddy's one cylinder read alike.
+class OverheadDiver extends Equatable {
+  /// Null for the active diver, who is the plan itself.
+  final String? buddyId;
+  final String name;
+  final double volumeLiters;
+  final double startLiters;
+  final double floorLiters;
+  final double sacLitersPerMinute;
+  final double stressedSacLitersPerMinute;
+
+  /// The active diver's back-gas cylinders by id, with their start pressure,
+  /// for a turn pressure per cylinder. Empty for a buddy.
+  final Map<String, ({double volume, double start})> cylinders;
+
+  const OverheadDiver({
+    required this.buddyId,
+    required this.name,
+    required this.volumeLiters,
+    required this.startLiters,
+    required this.floorLiters,
+    required this.sacLitersPerMinute,
+    required this.stressedSacLitersPerMinute,
+    this.cylinders = const {},
+  });
+
+  bool get isActive => buddyId == null;
+  double get usableLiters => math.max(0, startLiters - floorLiters);
+  double get startBar => startLiters / volumeLiters;
+  double get floorBar => floorLiters / volumeLiters;
+
+  @override
+  List<Object?> get props => [
+    buddyId,
+    name,
+    volumeLiters,
+    startLiters,
+    floorLiters,
+    sacLitersPerMinute,
+    stressedSacLitersPerMinute,
+    cylinders,
+  ];
+}
+
+/// One diver's numbers on an overhead plan.
+class OverheadDiverResult extends Equatable {
+  final OverheadDiver diver;
+
+  /// The share for the way in, litres: the rule's fraction of the usable gas.
+  final double? shareLiters;
+
+  /// The turn pressure by rule each diver reads on their gauge; for the
+  /// active diver the summed back gas as one figure.
+  final double? turnByRuleBar;
+
+  /// The pressure expected when the team turns.
+  final double pressureAtTurnBar;
+
+  /// Gas above the floor at the point the check found worst for this diver
+  /// as donor, and what the worst case needs there.
+  final double haveLiters;
+  final double needLiters;
+
+  const OverheadDiverResult({
+    required this.diver,
+    required this.shareLiters,
+    required this.turnByRuleBar,
+    required this.pressureAtTurnBar,
+    required this.haveLiters,
+    required this.needLiters,
+  });
+
+  bool get covered => haveLiters >= needLiters;
+
+  @override
+  List<Object?> get props => [
+    diver,
+    shareLiters,
+    turnByRuleBar,
+    pressureAtTurnBar,
+    haveLiters,
+    needLiters,
+  ];
+}
+
+/// The worst point the check found: a donor who cannot get themselves and
+/// the neediest partner out from there.
+class OverheadShortfall extends Equatable {
+  final OverheadDiver donor;
+
+  /// Null on a solo plan.
+  final OverheadDiver? receiver;
+  final int atSeconds;
+  final double atDepth;
+  final double haveLiters;
+  final double needLiters;
+
+  const OverheadShortfall({
+    required this.donor,
+    required this.receiver,
+    required this.atSeconds,
+    required this.atDepth,
+    required this.haveLiters,
+    required this.needLiters,
+  });
+
+  double get missingLiters => needLiters - haveLiters;
+
+  @override
+  List<Object?> get props => [
+    donor,
+    receiver,
+    atSeconds,
+    atDepth,
+    haveLiters,
+    needLiters,
+  ];
+}
+
+/// Everything the overhead calculation found for a plan (issue #5534).
+class OverheadOutcome extends Equatable {
+  final OverheadRoute route;
+
+  /// The rule's fraction, null when the plan has no turn rule.
+  final double? fraction;
+
+  /// The fraction used: the rule's, adjusted for current (D16).
+  final double? adjustedFraction;
+
+  /// Exit time with current over exit time without it; 1 without current.
+  final double currentFactor;
+
+  final int wayInSeconds;
+
+  /// When the team turns: the first diver to use their share, else the end
+  /// of the way in.
+  final int turnSeconds;
+
+  /// Whether a diver's share ends the way in early, rather than its end.
+  final bool turnedByRule;
+
+  final List<OverheadDiverResult> divers;
+
+  /// The worst shortfall of the check, null when every point is covered.
+  final OverheadShortfall? shortfall;
+
+  final double stressFactor;
+  final double problemSolvingMinutes;
+  final double reserveBar;
+
+  /// The turn pressure by rule per back-gas cylinder of the active diver,
+  /// the figure the plan's gas row shows (D12).
+  final Map<String, double> turnByCylinder;
+
+  const OverheadOutcome({
+    required this.route,
+    required this.fraction,
+    required this.adjustedFraction,
+    required this.currentFactor,
+    required this.wayInSeconds,
+    required this.turnSeconds,
+    required this.turnedByRule,
+    required this.divers,
+    required this.shortfall,
+    required this.stressFactor,
+    required this.problemSolvingMinutes,
+    required this.reserveBar,
+    required this.turnByCylinder,
+  });
+
+  /// The plan goes on past the point the team turns by rule.
+  bool get pastTurn => turnedByRule && turnSeconds < wayInSeconds;
+
+  bool get blockedByCurrent => route.blockedByCurrent;
+
+  @override
+  List<Object?> get props => [
+    fraction,
+    adjustedFraction,
+    currentFactor,
+    wayInSeconds,
+    turnSeconds,
+    turnedByRule,
+    divers,
+    shortfall,
+    stressFactor,
+    problemSolvingMinutes,
+    reserveBar,
+    turnByCylinder,
+  ];
+}
+
+/// The team turn pressure and worst-case check of an overhead plan
+/// (issue #5534). Ideal gas throughout: litres = volume x bar.
+class OverheadCalculator {
+  /// How often between segment boundaries the check looks, seconds.
+  static const int checkStepSeconds = 30;
+
+  const OverheadCalculator();
+
+  /// The fraction of usable gas the plan's turn rule gives the way in;
+  /// null when the plan has no rule.
+  static double? ruleFraction(
+    domain.TurnPressureRule? rule,
+    double? customFraction,
+  ) => switch (rule) {
+    null || domain.TurnPressureRule.off => null,
+    domain.TurnPressureRule.allUsable => 1.0,
+    domain.TurnPressureRule.halves => 0.5,
+    domain.TurnPressureRule.thirds => 1 / 3,
+    domain.TurnPressureRule.custom => (customFraction ?? 1 / 3).clamp(0, 1),
+  };
+
+  /// The active diver from the plan: its back-gas cylinders summed, the
+  /// plan's SAC, and the plan reserve on each cylinder. Null when no
+  /// back-gas cylinder has a volume and a start pressure.
+  static OverheadDiver? activeDiver({
+    required domain.DivePlan plan,
+    required String name,
+    required double reserveBar,
+    required double stressFactor,
+  }) {
+    final cylinders = <String, ({double volume, double start})>{};
+    for (final DiveTank tank in plan.tanks) {
+      if (!backmountRoles.contains(tank.role)) continue;
+      final volume = tank.volume;
+      final start = tank.startPressure;
+      if (volume == null || volume <= 0 || start == null || start <= 0) {
+        continue;
+      }
+      cylinders[tank.id] = (volume: volume, start: start);
+    }
+    if (cylinders.isEmpty) return null;
+    var volume = 0.0;
+    var startLiters = 0.0;
+    var floorLiters = 0.0;
+    for (final c in cylinders.values) {
+      volume += c.volume;
+      startLiters += c.volume * c.start;
+      floorLiters += c.volume * math.min(reserveBar, c.start);
+    }
+    final sac = plan.sacBottomEffective;
+    return OverheadDiver(
+      buddyId: null,
+      name: name,
+      volumeLiters: volume,
+      startLiters: startLiters,
+      floorLiters: floorLiters,
+      sacLitersPerMinute: sac,
+      stressedSacLitersPerMinute: sac * stressFactor,
+      cylinders: cylinders,
+    );
+  }
+
+  static OverheadDiver buddyDiver(OverheadBuddy buddy, double stressFactor) =>
+      OverheadDiver(
+        buddyId: buddy.id,
+        name: buddy.name,
+        volumeLiters: buddy.cylinderLiters,
+        startLiters: buddy.cylinderLiters * buddy.startBar,
+        floorLiters: buddy.cylinderLiters * buddy.reserveBar,
+        sacLitersPerMinute: buddy.sacLitersPerMinute,
+        stressedSacLitersPerMinute: buddy.sacLitersPerMinute * stressFactor,
+      );
+
+  /// The stress factor of [plan]: its stressed SAC over its working SAC,
+  /// never below 1. A diver who sets both alike plans without stress.
+  static double stressFactorFor(domain.DivePlan plan) {
+    final bottom = plan.sacBottomEffective;
+    if (bottom <= 0) return 1;
+    return math.max(1, plan.sacStressedEffective / bottom);
+  }
+
+  OverheadOutcome compute({
+    required OverheadRoute route,
+    required List<OverheadDiver> divers,
+    required DiveEnvironment environment,
+    required double? fraction,
+    required double problemSolvingMinutes,
+    required double stressFactor,
+    required double reserveBar,
+  }) {
+    // D16: current adjusts the fraction by f / k, never upwards.
+    final withCurrent = route.exitSeconds();
+    final withoutCurrent = route.exitSeconds(withCurrent: false);
+    final k =
+        (withCurrent != null && withoutCurrent != null && withoutCurrent > 0)
+        ? withCurrent / withoutCurrent
+        : 1.0;
+    final adjusted = fraction == null
+        ? null
+        : (k > 1 ? fraction / k : fraction);
+
+    final wayIn = route.wayIn;
+    final end = route.wayInSeconds;
+
+    double usedBy(OverheadDiver d, int seconds) {
+      var liters = 0.0;
+      for (final piece in wayIn) {
+        if (piece.startSeconds >= seconds) break;
+        final upTo = math.min(seconds, piece.endSeconds) - piece.startSeconds;
+        final depth = _depthAt(piece, piece.startSeconds + upTo);
+        final avg = (piece.leg.startDepth + depth) / 2;
+        liters +=
+            d.sacLitersPerMinute * environment.pressureAtDepth(avg) * upTo / 60;
+      }
+      return liters;
+    }
+
+    // Each diver's turn: when their use reaches their share.
+    var turn = end;
+    var turnedByRule = false;
+    final shares = <OverheadDiver, double?>{};
+    for (final d in divers) {
+      final share = adjusted == null ? null : adjusted * d.usableLiters;
+      shares[d] = share;
+      if (share == null) continue;
+      final at = _timeWhenUsed(d, share, wayIn, environment);
+      if (at != null && at < turn) {
+        turn = at;
+        turnedByRule = true;
+      }
+    }
+
+    // The check, at every point of the way in up to the turn (D22).
+    final limit = math.min(turn, end);
+    final points = <int>{0, limit};
+    for (final piece in wayIn) {
+      if (piece.startSeconds <= limit) points.add(piece.startSeconds);
+      if (piece.endSeconds <= limit) points.add(piece.endSeconds);
+    }
+    for (var t = 0; t <= limit; t += checkStepSeconds) {
+      points.add(t);
+    }
+
+    final worstByDonor = <OverheadDiver, ({double have, double need})>{};
+    OverheadShortfall? worst;
+    for (final t in points.toList()..sort()) {
+      final legs = route.exitLegsAt(t);
+      final depth = _depthAtSeconds(wayIn, t);
+      final exitNeeds = <OverheadDiver, double>{};
+      for (final d in divers) {
+        exitNeeds[d] = legs == null
+            ? double.infinity
+            : _exitLiters(d, legs, depth, environment, problemSolvingMinutes);
+      }
+      for (final donor in divers) {
+        final have = donor.startLiters - usedBy(donor, t) - donor.floorLiters;
+        OverheadDiver? receiver;
+        var partner = 0.0;
+        for (final other in divers) {
+          if (identical(other, donor)) continue;
+          if (exitNeeds[other]! > partner || receiver == null) {
+            partner = exitNeeds[other]!;
+            receiver = other;
+          }
+        }
+        final need = exitNeeds[donor]! + partner;
+        final previous = worstByDonor[donor];
+        if (previous == null || need - have > previous.need - previous.have) {
+          worstByDonor[donor] = (have: have, need: need);
+        }
+        if (need > have &&
+            (worst == null || need - have > worst.missingLiters)) {
+          worst = OverheadShortfall(
+            donor: donor,
+            receiver: receiver,
+            atSeconds: t,
+            atDepth: depth,
+            haveLiters: have,
+            needLiters: need,
+          );
+        }
+      }
+    }
+
+    final turnByCylinder = <String, double>{};
+    if (adjusted != null) {
+      for (final d in divers.where((d) => d.isActive)) {
+        for (final MapEntry(:key, :value) in d.cylinders.entries) {
+          final floor = math.min(reserveBar, value.start);
+          turnByCylinder[key] = value.start - adjusted * (value.start - floor);
+        }
+      }
+    }
+
+    return OverheadOutcome(
+      route: route,
+      fraction: fraction,
+      adjustedFraction: adjusted,
+      currentFactor: k,
+      wayInSeconds: end,
+      turnSeconds: turn,
+      turnedByRule: turnedByRule,
+      divers: [
+        for (final d in divers)
+          OverheadDiverResult(
+            diver: d,
+            shareLiters: shares[d],
+            turnByRuleBar: shares[d] == null
+                ? null
+                : (d.startLiters - shares[d]!) / d.volumeLiters,
+            pressureAtTurnBar:
+                (d.startLiters - usedBy(d, turn)) / d.volumeLiters,
+            haveLiters: worstByDonor[d]?.have ?? d.usableLiters,
+            needLiters: worstByDonor[d]?.need ?? 0,
+          ),
+      ],
+      shortfall: worst,
+      stressFactor: stressFactor,
+      problemSolvingMinutes: problemSolvingMinutes,
+      reserveBar: reserveBar,
+      turnByCylinder: turnByCylinder,
+    );
+  }
+
+  static double _exitLiters(
+    OverheadDiver d,
+    List<RouteLeg> legs,
+    double depth,
+    DiveEnvironment environment,
+    double problemSolvingMinutes,
+  ) {
+    final sac = d.stressedSacLitersPerMinute;
+    var liters =
+        sac * problemSolvingMinutes * environment.pressureAtDepth(depth);
+    for (final leg in legs) {
+      liters +=
+          sac *
+          environment.pressureAtDepth(leg.avgDepth) *
+          leg.durationSeconds /
+          60;
+    }
+    return liters;
+  }
+
+  static int? _timeWhenUsed(
+    OverheadDiver d,
+    double share,
+    List<WayInPiece> wayIn,
+    DiveEnvironment environment,
+  ) {
+    var used = 0.0;
+    for (final piece in wayIn) {
+      final rate =
+          d.sacLitersPerMinute *
+          environment.pressureAtDepth(piece.leg.avgDepth) /
+          60;
+      final liters = rate * piece.leg.durationSeconds;
+      if (used + liters >= share) {
+        if (rate <= 0) return piece.startSeconds;
+        return piece.startSeconds + ((share - used) / rate).floor();
+      }
+      used += liters;
+    }
+    return null;
+  }
+
+  static double _depthAt(WayInPiece piece, int seconds) {
+    final leg = piece.leg;
+    if (leg.durationSeconds == 0) return leg.endDepth;
+    final f = ((seconds - piece.startSeconds) / leg.durationSeconds).clamp(
+      0.0,
+      1.0,
+    );
+    return leg.startDepth + (leg.endDepth - leg.startDepth) * f;
+  }
+
+  static double _depthAtSeconds(List<WayInPiece> wayIn, int seconds) {
+    for (final piece in wayIn) {
+      if (seconds <= piece.endSeconds) return _depthAt(piece, seconds);
+    }
+    return wayIn.isEmpty ? 0 : wayIn.last.leg.endDepth;
+  }
+}
