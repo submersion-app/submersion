@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fie
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_request.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_regulator_gear.dart';
 import 'package:submersion/features/dive_log/domain/entities/bulk_edit_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart'
     as dw;
@@ -174,29 +175,19 @@ class BulkDiveEditService {
             for (final id in ids) id: current[id] ?? const <String>[],
           };
         case EquipmentOp() || EquipmentSetsOp():
-          if (priorGear != null) continue;
-          final rows = await (_db.select(
-            _db.diveEquipment,
-          )..where((t) => t.diveId.isIn(ids))).get();
-          priorGear = {for (final id in ids) id: <GearProvenance>[]};
-          for (final r in rows) {
-            priorGear[r.diveId]!.add(
-              GearProvenance(
-                equipmentId: r.equipmentId,
-                viaEquipmentId: r.viaEquipmentId,
-                viaSetId: r.viaSetId,
-              ),
-            );
-          }
+          priorGear ??= await _priorGearOf(ids);
         // Undo needs only who was on each dive and their roles, so the lean
         // reader is enough.
         case BuddiesOp():
           priorBuddies ??= await _buddyRepo.getBuddiesForDivesInChunks(ids);
         case DiverRolesOp():
           priorDiverRoleIds = await _roleLinks.diverRoleIdsForDives(ids);
-        // Captured inside the transaction, below.
-        case TanksOp():
-          break;
+        // The tanks are captured inside the transaction, below. Their
+        // regulators join the gear (issue #5508), so undo needs it too.
+        case TanksOp(:final tanks):
+          if (regulatorsNewlyOnTanks(const [], tanks).isNotEmpty) {
+            priorGear ??= await _priorGearOf(ids);
+          }
         case TankSpecsOp():
           // Flat list, not keyed by dive: the restore matches on row id.
           priorTankSpecRows = await (_db.select(
@@ -455,6 +446,42 @@ class BulkDiveEditService {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Each of [ids]' gear rows with their provenance, for undo to restore.
+  Future<Map<String, List<GearProvenance>>> _priorGearOf(
+    List<String> ids,
+  ) async {
+    final rows = await (_db.select(
+      _db.diveEquipment,
+    )..where((t) => t.diveId.isIn(ids))).get();
+    final gear = {for (final id in ids) id: <GearProvenance>[]};
+    for (final r in rows) {
+      gear[r.diveId]!.add(
+        GearProvenance(
+          equipmentId: r.equipmentId,
+          viaEquipmentId: r.viaEquipmentId,
+          viaSetId: r.viaSetId,
+        ),
+      );
+    }
+    return gear;
+  }
+
+  /// The dives of [ids] with no cylinder.
+  Future<List<String>> _divesWithoutTanks(List<String> ids) async {
+    final withTanks = {
+      for (final row
+          in await (_db.selectOnly(_db.diveTanks, distinct: true)
+                ..addColumns([_db.diveTanks.diveId])
+                ..where(_db.diveTanks.diveId.isIn(ids)))
+              .get())
+        row.read(_db.diveTanks.diveId),
+    };
+    return [
+      for (final id in ids)
+        if (!withTanks.contains(id)) id,
+    ];
+  }
+
   Future<void> _applyOp(List<String> ids, BulkCollectionOp op) async {
     switch (op) {
       case TagsOp(:final mode, :final tagIds):
@@ -549,6 +576,16 @@ class BulkDiveEditService {
       // misconstructed op fails fast instead of silently doing an add. Tanks
       // additionally support an in-place update, carried by TankSpecsOp.
       case TanksOp(:final mode, :final tanks, :final onlyIfEmpty):
+        // A regulator chosen on a cylinder joins the gear of each dive that
+        // takes the cylinder, as on the dive page (issue #5508). Read before
+        // the add: only a dive with no cylinders takes an only-if-empty add.
+        final regulatorIds = regulatorsNewlyOnTanks(const [], tanks);
+        final receiving =
+            regulatorIds.isEmpty ||
+                mode != BulkCollectionMode.add ||
+                !onlyIfEmpty
+            ? ids
+            : await _divesWithoutTanks(ids);
         switch (mode) {
           case BulkCollectionMode.replace:
             await _diveRepo.bulkReplaceTanks(ids, tanks);
@@ -563,6 +600,7 @@ class BulkDiveEditService {
             // field mask a plain tank list cannot express.
             throw UnsupportedError('Use TankSpecsOp to update tanks in place');
         }
+        await _diveRepo.bulkAddEquipment(receiving, regulatorIds);
       case TankSpecsOp(:final specs, :final fields, :final slotRoles):
         // Read here, inside the transaction, so only what this edit set is
         // compared: a cylinder value it changes is the diver's from now on,

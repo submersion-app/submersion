@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gas_switch_sitting.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_gas_switches.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_regulator_gear.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
@@ -136,9 +137,17 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         none: updated.tripCylinderId == null,
       );
     }
-    setTanks(_session, [
-      for (final t in tanks) t.id == updated.id ? updated : t,
-    ]);
+    final after = [for (final t in tanks) t.id == updated.id ? updated : t];
+    setTanks(_session, after);
+    // A regulator chosen on the cylinder, by its picker or the preset's
+    // prefill, joins the dive's gear like an own cylinder (issue #5508). It
+    // goes on if this card closes while the regulator is read.
+    addTankRegulatorsToSitting(
+      ProviderScope.containerOf(context, listen: false).read,
+      _session,
+      before: tanks,
+      after: after,
+    );
   }
 
   /// The canonical serials of each transmitter [config]'s cylinders name,
