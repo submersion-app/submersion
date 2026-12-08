@@ -260,6 +260,33 @@ void main() {
       expect(lookup.parsedDive!['sourceUuid'], 'uuid-b');
     });
 
+    test('the stored UUID beats a copy that scores higher', () async {
+      // Both are probable matches; the identity, not the score, names the
+      // copy this dive was imported from.
+      await seedDive('d1', sourceUuid: 'uuid-b');
+
+      final lookup = await finder([
+        parsedAt(when, uuid: 'uuid-a'),
+        parsedAt(when.add(const Duration(minutes: 8)), uuid: 'uuid-b'),
+      ]).find('d1');
+
+      expect(lookup.parsedDive!['sourceUuid'], 'uuid-b');
+    });
+
+    test('the stored UUID settles which diver a keyless source is', () async {
+      // Imported before the diver key was stored, so two divers match; the
+      // UUID still names one copy.
+      await seedDive('d1', sourceUuid: 'uuid-ann');
+
+      final lookup = await finder([
+        parsedAt(when, diverKey: 'name:Bo', uuid: 'uuid-bo'),
+        parsedAt(when, diverKey: 'name:Ann', uuid: 'uuid-ann'),
+      ]).find('d1');
+
+      expect(lookup.failure, isNull);
+      expect(lookup.parsedDive![SourceDiver.mapKey], 'name:Ann');
+    });
+
     test('a UUID no copy carries falls back to the serial', () async {
       await seedDive('d1', sourceUuid: 'uuid-gone', computerSerial: 'SN-2');
 

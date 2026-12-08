@@ -194,8 +194,6 @@ class StoredSourceDiveFinder {
     // a dive imported before `runtime` was filled has nothing else.
     // Every probable match with its score, in file order.
     final matches = <({Map<String, dynamic> dive, double score})>[];
-    // Every diver key with a probable match, for the no-stored-key check.
-    final matchingDivers = <String?>{};
     for (final candidate in candidates) {
       final candidateTime = candidate['dateTime'] as DateTime?;
       if (candidateTime == null) continue;
@@ -213,7 +211,6 @@ class StoredSourceDiveFinder {
         existingDurationSeconds: dive.runtime ?? dive.bottomTime ?? 0,
       );
       if (_matcher.isProbableDuplicate(score)) {
-        matchingDivers.add(candidate[SourceDiver.mapKey] as String?);
         matches.add((dive: candidate, score: score));
       }
     }
@@ -221,13 +218,17 @@ class StoredSourceDiveFinder {
     if (matches.isEmpty) {
       return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
     }
-    // With a stored key every candidate is already the same diver's, so the
-    // set can only exceed one entry for a source that predates the key.
+    final own = _ownCopies(matches, source);
+    // Every diver with a copy left. With a stored key every candidate is
+    // already the same diver's, so this can only exceed one entry for a
+    // source that predates the key, and then only when its UUID or serial
+    // did not already name one diver's copy.
+    final matchingDivers = {
+      for (final m in own) m.dive[SourceDiver.mapKey] as String?,
+    };
     if (matchingDivers.length > 1) {
       return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousDiver);
     }
-
-    final own = _ownCopies(matches, source);
     final bestScore = own.map((m) => m.score).reduce(math.max);
     final best = [
       for (final m in own)
