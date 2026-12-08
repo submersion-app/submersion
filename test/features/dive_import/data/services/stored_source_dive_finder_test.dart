@@ -121,6 +121,7 @@ void main() {
     String sourceFileFormat = 'uddf',
     String? sourceUuid,
     String? computerSerial,
+    String? computerModel,
     String? sourceFileName,
   }) async {
     final at = dateTime ?? when;
@@ -152,6 +153,7 @@ void main() {
             sourceDiverKey: Value(diverKey),
             sourceUuid: Value(sourceUuid),
             computerSerial: Value(computerSerial),
+            computerModel: Value(computerModel),
           ),
         );
   }
@@ -161,6 +163,7 @@ void main() {
     String? diverKey,
     String? uuid,
     String? serial,
+    String? model,
   }) => {
     'dateTime': at,
     'maxDepth': 18.2,
@@ -168,6 +171,7 @@ void main() {
     ...?(diverKey == null ? null : {SourceDiver.mapKey: diverKey}),
     ...?(uuid == null ? null : {'sourceUuid': uuid}),
     ...?(serial == null ? null : {'diveComputerSerial': serial}),
+    ...?(model == null ? null : {'diveComputerModel': model}),
   };
 
   StoredSourceDiveFinder finder(
@@ -324,6 +328,34 @@ void main() {
       ]).find('d1');
 
       expect(lookup.parsedDive!['diveComputerSerial'], 'SN-2');
+    });
+
+    test('a Shearwater serial matches across hex and decimal', () async {
+      // Stored as the hex the computer shows; a re-parse can print the same
+      // serial in libdivecomputer's decimal (computer_serial_identity.dart).
+      await seedDive(
+        'd1',
+        computerSerial: '8629AC48',
+        computerModel: 'Shearwater Perdix 2',
+      );
+
+      final lookup = await finder([
+        parsedAt(when, serial: '1111', model: 'Perdix 2'),
+        parsedAt(when, serial: '2250878024', model: 'Perdix 2'),
+      ]).find('d1');
+
+      expect(lookup.parsedDive!['diveComputerSerial'], '2250878024');
+    });
+
+    test('a serial matches regardless of case and spacing', () async {
+      await seedDive('d1', computerSerial: 'ab12');
+
+      final lookup = await finder([
+        parsedAt(when, serial: 'CD34'),
+        parsedAt(when, serial: ' AB12 '),
+      ]).find('d1');
+
+      expect(lookup.parsedDive!['diveComputerSerial'], ' AB12 ');
     });
 
     test('a UUID no copy carries falls back to the serial', () async {

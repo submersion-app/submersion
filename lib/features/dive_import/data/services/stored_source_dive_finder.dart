@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:submersion/core/database/computer_serial_identity.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -262,28 +263,46 @@ class StoredSourceDiveFinder {
   }
 
   /// The [matches] that [source] recorded as its own: narrowed to the copies
-  /// carrying its source UUID, then within those to its computer serial. A
-  /// value no match carries narrows nothing, so a parser that stopped
-  /// emitting it (or a source that never stored it) falls back to them all.
-  /// Identity only chooses among dives that already match by content: it
-  /// never makes a different dive match (#5517).
+  /// carrying its source UUID, then within those to its computer serial
+  /// under the shared serial identity (normalized, and a Shearwater's hex
+  /// and decimal forms as one; see `computer_serial_identity.dart`). A value
+  /// no match carries narrows nothing, so a parser that stopped emitting it
+  /// (or a source that never stored it) falls back to them all. Identity
+  /// only chooses among dives that already match by content: it never makes
+  /// a different dive match (#5517).
   static List<({Map<String, dynamic> dive, double score})> _ownCopies(
     List<({Map<String, dynamic> dive, double score})> matches,
     DiveDataSourcesData source,
   ) {
     var own = matches;
-    for (final (key, stored) in [
-      ('sourceUuid', source.sourceUuid),
-      ('diveComputerSerial', source.computerSerial),
-    ]) {
-      if (stored == null || stored.isEmpty) continue;
-      final narrowed = [
-        for (final m in own)
-          if (m.dive[key] == stored) m,
-      ];
-      if (narrowed.isNotEmpty) own = narrowed;
+    final storedUuid = source.sourceUuid;
+    if (storedUuid != null && storedUuid.isNotEmpty) {
+      own = _narrowed(own, (dive) => dive['sourceUuid'] == storedUuid);
     }
+    own = _narrowed(
+      own,
+      (dive) => computerSerialsMatch(
+        source.computerSerial,
+        dive['diveComputerSerial'] as String?,
+        shearwater: shearwaterPair(
+          modelA: source.computerModel,
+          modelB: dive['diveComputerModel'] as String?,
+        ),
+      ),
+    );
     return own;
+  }
+
+  /// The copies in [own] that [isOwn], or all of [own] when none is.
+  static List<({Map<String, dynamic> dive, double score})> _narrowed(
+    List<({Map<String, dynamic> dive, double score})> own,
+    bool Function(Map<String, dynamic> dive) isOwn,
+  ) {
+    final narrowed = [
+      for (final m in own)
+        if (isOwn(m.dive)) m,
+    ];
+    return narrowed.isEmpty ? own : narrowed;
   }
 
   /// The [ImportOptions] the import parsed [file] with (issue #5521).
