@@ -26,8 +26,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///    no other cylinder on the dive goes by it: two unnamed AL80s on a
 ///    sidemount dive would read the same on every screen;
 /// 4. its number, its place in the dive's list of cylinders, "Cylinder 2",
-///    with its role, "Back Gas 2", when another cylinder's own name is
-///    "Cylinder 2".
+///    with its role, "Back Gas 2", when another cylinder goes by "Cylinder
+///    2", and with its gas too when that is taken as well.
 ///
 /// A role the dive computer guessed from a transmitter's name is not used:
 /// it is a guess, where the diver's own role is configuration. A cylinder
@@ -101,17 +101,40 @@ class CylinderNamer {
       _numberTitle(tank);
 
   /// [tank]'s number title, "Cylinder 2", or, when another cylinder goes by
-  /// that as its own name, the number with the cylinder's role, "Back Gas
-  /// 2": the number stays the cylinder's place either way.
+  /// that, the first of these no title on the dive uses: the number with the
+  /// cylinder's role, "Back Gas 2", then with its gas too, "Air Back Gas 2",
+  /// then the number title counted on, "Cylinder 2 2". The number stays the
+  /// cylinder's place throughout; numbers differ between cylinders, so two
+  /// number titles never meet.
   String _numberTitle(DiveTank tank) {
     final number = _numbers[tank.id] ?? 1;
     final plain = l10n.diveLog_tank_title(number);
-    if (!_ownNames.contains(_key(plain))) return plain;
-    return l10n.diveLog_tank_roleNumbered(
+    final byRole = l10n.diveLog_tank_roleNumbered(
       tank.role.localizedName(l10n),
       number,
     );
+    for (final candidate in [
+      plain,
+      byRole,
+      l10n.diveLog_tank_roleWithGas(tank.gasMix.name, byRole),
+    ]) {
+      if (!_otherTitles.contains(_key(candidate))) return candidate;
+    }
+    for (var count = 2; ; count++) {
+      final candidate = l10n.diveLog_tank_roleNumbered(plain, count);
+      if (!_otherTitles.contains(_key(candidate))) return candidate;
+    }
   }
+
+  /// The titles, keyed as [_key], that are not number titles: the diver's
+  /// own names, role titles and size titles.
+  late final Set<String> _otherTitles = {
+    ..._ownNames,
+    for (final roleTitle in _roleTitles.values) _key(roleTitle.title),
+    for (final tank in _tanks)
+      if (name(tank) == null && !_roleTitles.containsKey(tank.id))
+        if (_sizeTitle(tank) case final size?) _key(size),
+  };
 
   /// The names, keyed as [_key], the diver gave the dive's cylinders.
   late final Set<String> _ownNames = {

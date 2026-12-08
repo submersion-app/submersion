@@ -68,6 +68,26 @@ void main() {
     expect(n.titleWithGas(unnamed), 'Back Gas 2 (Air)');
   });
 
+  test('and its gas too when another cylinder goes by that as well', () {
+    const first = DiveTank(id: 'a', name: 'Cylinder 2');
+    const unnamed = DiveTank(id: 'b', order: 1);
+    const third = DiveTank(id: 'c', name: 'back gas 2', order: 2);
+    final n = namer([first, unnamed, third]);
+    expect(n.title(unnamed), 'Air Back Gas 2');
+    expect(n.titleWithGas(unnamed), 'Air Back Gas 2 (Air)');
+  });
+
+  test('and is counted on when every form of it is taken', () {
+    const unnamed = DiveTank(id: 'b', order: 1);
+    final n = namer([
+      const DiveTank(id: 'a', name: 'Cylinder 2'),
+      unnamed,
+      const DiveTank(id: 'c', name: 'Back Gas 2', order: 2),
+      const DiveTank(id: 'd', name: 'Air Back Gas 2', order: 3),
+    ]);
+    expect(n.title(unnamed), 'Cylinder 2 2');
+  });
+
   test('two cylinders sharing a sort order keep their places (#5500)', () {
     // Sidemount: both stored at order 0, right listed first.
     const right = DiveTank(id: 'r', role: TankRole.sidemountRight);
