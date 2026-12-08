@@ -208,20 +208,30 @@ final videoFrameTimeoutProvider = Provider<Duration>(
 /// worth of seeks, and a grid of videos must not start them all at once.
 Future<void> _gate = Future<void>.value();
 
-/// The zone [_gate] was chained in. A future runs its listeners in the
-/// zone it was made in, and a widget test's fake async zone stops running
-/// them when the test ends. CI and the pre-push hook share one isolate
-/// across many test files, so a gate a widget test left behind held every
-/// later extraction there. A caller from another zone starts a fresh gate;
-/// the app's callers share one zone, so it still runs them one at a time.
+/// The zone [_gate] was chained in, and how many turns are queued on it or
+/// running. A future runs its listeners in the zone it was made in, and a
+/// widget test's fake async zone stops running them when the test ends. CI
+/// and the pre-push hook share one isolate across many test files, so an
+/// idle gate a widget test left behind held every later extraction there.
+/// A caller from another zone starts a fresh gate only when nothing is
+/// queued: turns that overlap still run one at a time, whatever their zone.
 Zone? _gateZone;
+int _queued = 0;
 
 Future<T> _serially<T>(Future<T> Function() work) {
-  if (!identical(_gateZone, Zone.current)) {
+  if (_queued == 0 && !identical(_gateZone, Zone.current)) {
     _gateZone = Zone.current;
     _gate = Future<void>.value();
   }
-  final run = _gate.then((_) => work());
+  _queued++;
+  final run = _gate.then((_) async {
+    try {
+      return await work();
+    } finally {
+      // Counted down by the turn itself, while its caller still awaits it.
+      _queued--;
+    }
+  });
   _gate = run.then((_) {}, onError: (_) {});
   return run;
 }

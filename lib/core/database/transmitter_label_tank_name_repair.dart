@@ -149,37 +149,90 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
   })) {
     return (byDiver: const <String?, _Registry>{}, all: _Registry());
   }
-  // A registry from before v316 holds only configured entries.
-  final configured = columns.contains('is_configured')
-      ? 'WHERE is_configured = 1 '
-      : '';
+  // A registry from before v316 holds only configured entries, and one
+  // from before configurations named transmitters places none.
+  final configured = columns.contains('is_configured') ? 'is_configured' : '1';
+  final gear = columns.contains('transmitter_equipment_id')
+      ? 'transmitter_equipment_id'
+      : 'NULL';
+  final placed = await _placedTransmitters(db);
   // Ascending, the id breaking a tie, so the last write wins a shared key
   // as it does in TransmitterMatcher.fromEntries.
   final rows = await db
       .customSelect(
         'SELECT diver_id, transmitter_serial, dive_computer_id, '
-        'channel_index, label FROM transmitters $configured'
-        'ORDER BY updated_at, id',
+        'channel_index, label, $configured AS configured, $gear AS gear '
+        'FROM transmitters ORDER BY updated_at, id',
       )
       .get();
   final byDiver = <String?, _Registry>{};
   final all = _Registry();
   for (final row in rows) {
+    final diver = row.read<String?>('diver_id');
     final label = row.read<String>('label');
     final serial = normalizeTransmitterSerial(
       row.read<String?>('transmitter_serial'),
     );
     final computer = row.read<String?>('dive_computer_id');
     final channel = row.read<int?>('channel_index');
-    for (final registry in [
-      byDiver.putIfAbsent(row.read<String?>('diver_id'), _Registry.new),
-      all,
+    final slot = computer != null && channel != null
+        ? (computer, channel)
+        : null;
+    final isConfigured = row.read<int>('configured') != 0;
+    final item = row.read<String?>('gear');
+    for (final (registry, placedItems) in [
+      (byDiver.putIfAbsent(diver, _Registry.new), placed.byDiver[diver]),
+      (all, placed.all),
     ]) {
-      if (serial != null) registry.bySerial[serial] = label;
-      if (computer != null && channel != null) {
-        registry.byChannel[(computer, channel)] = label;
+      // A transmitter on a configuration's cylinder gives the cylinder that
+      // cylinder's label, never its own, configured or not.
+      if (item != null && (placedItems?.contains(item) ?? false)) {
+        if (serial != null) registry.placedSerials.add(serial);
+        if (slot != null) registry.placedSlots.add(slot);
+        continue;
       }
+      if (!isConfigured) continue;
+      if (serial != null) registry.bySerial[serial] = label;
+      if (slot != null) registry.byChannel[slot] = label;
     }
+  }
+  // A key the diver moved from a fixed entry to a placed one belongs to the
+  // placed one.
+  for (final registry in [...byDiver.values, all]) {
+    registry.bySerial.removeWhere(
+      (key, _) => registry.placedSerials.contains(key),
+    );
+    registry.byChannel.removeWhere(
+      (key, _) => registry.placedSlots.contains(key),
+    );
+  }
+  return (byDiver: byDiver, all: all);
+}
+
+/// The Transmitter gear items each diver's configurations put on a
+/// cylinder (issue #5323), by the configuration's diver, and all of them.
+Future<({Map<String?, Set<String>> byDiver, Set<String> all})>
+_placedTransmitters(DatabaseConnectionUser db) async {
+  final items = await tableColumnNames(db, 'cylinder_config_items');
+  final configs = await tableColumnNames(db, 'cylinder_configs');
+  if (!items.containsAll(const {'config_id', 'transmitter_equipment_id'}) ||
+      !configs.containsAll(const {'id', 'diver_id'})) {
+    return (byDiver: const <String?, Set<String>>{}, all: const <String>{});
+  }
+  final rows = await db
+      .customSelect(
+        'SELECT c.diver_id AS diver, i.transmitter_equipment_id AS item '
+        'FROM cylinder_config_items i '
+        'JOIN cylinder_configs c ON c.id = i.config_id '
+        'WHERE i.transmitter_equipment_id IS NOT NULL',
+      )
+      .get();
+  final byDiver = <String?, Set<String>>{};
+  final all = <String>{};
+  for (final row in rows) {
+    final item = row.read<String>('item');
+    byDiver.putIfAbsent(row.read<String?>('diver'), () => {}).add(item);
+    all.add(item);
   }
   return (byDiver: byDiver, all: all);
 }
@@ -259,19 +312,27 @@ class _Registry {
   final bySerial = <String, String>{};
   final byChannel = <(String, int), String>{};
 
+  /// The keys of transmitters placed on a configuration's cylinder, which
+  /// an import looks up first and which name no cylinder by their label.
+  final placedSerials = <String>{};
+  final placedSlots = <(String, int)>{};
+
   bool get isEmpty => bySerial.isEmpty && byChannel.isEmpty;
 
-  /// The label of the entry an import takes for a cylinder: by [serial]
-  /// first, then by its [computer] and [slot], as `TransmitterMatcher.match`
-  /// does; null when none matches.
+  /// The label of the entry an import takes for a cylinder, as
+  /// `TransmitterMatcher` resolves it: a placed transmitter first (by
+  /// [serial], then by its [computer] and [slot]), which gives no label,
+  /// then a fixed entry the same way. Null when none names the cylinder.
   String? match({String? serial, String? computer, int? slot}) {
     final normalized = normalizeTransmitterSerial(serial);
+    final key = computer != null && slot != null ? (computer, slot) : null;
+    if (normalized != null && placedSerials.contains(normalized)) return null;
+    if (key != null && placedSlots.contains(key)) return null;
     if (normalized != null) {
       final hit = bySerial[normalized];
       if (hit != null) return hit;
     }
-    if (computer == null || slot == null) return null;
-    return byChannel[(computer, slot)];
+    return key == null ? null : byChannel[key];
   }
 }
 

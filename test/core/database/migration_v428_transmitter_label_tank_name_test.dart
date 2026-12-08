@@ -54,6 +54,7 @@ void main() {
     int? channel,
     bool isConfigured = true,
     int updatedAt = 0,
+    String? gearId,
   }) => db
       .into(db.transmitters)
       .insert(
@@ -66,6 +67,7 @@ void main() {
           label: label,
           tankRole: 'backGas',
           isConfigured: Value(isConfigured),
+          transmitterEquipmentId: Value(gearId),
           createdAt: 0,
           updatedAt: updatedAt,
         ),
@@ -251,6 +253,81 @@ void main() {
       expect(await clearTransmitterLabelTankNames(db), 1);
       expect(await nameOf(db, 'mine'), 'Left');
       expect(await nameOf(db, 'filed'), isNull);
+    });
+
+    /// Puts Transmitter gear item [gearId] on a cylinder labelled [label] of
+    /// one of the diver's configurations (issue #5323).
+    Future<void> placeOnConfiguration(String gearId, String label) async {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: gearId,
+              name: gearId,
+              type: 'transmitter',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await db
+          .into(db.cylinderConfigs)
+          .insert(
+            CylinderConfigsCompanion.insert(
+              id: 'config',
+              diverId: const Value('me'),
+              name: 'Doubles',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await db
+          .into(db.cylinderConfigItems)
+          .insert(
+            CylinderConfigItemsCompanion.insert(
+              id: 'item',
+              configId: 'config',
+              label: Value(label),
+              tankRole: 'backGas',
+              transmitterEquipmentId: Value(gearId),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+    }
+
+    test('a transmitter on a configuration\'s cylinder gave the cylinder '
+        'that cylinder\'s label, so a name equal to its own is kept', () async {
+      await placeOnConfiguration('gps', 'Left');
+      await insertTransmitter(
+        db,
+        'e1',
+        label: 'Left',
+        serial: '173691',
+        gearId: 'gps',
+      );
+      await insertTank(db, 'tank', name: 'Left', serial: '173691');
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+      expect(await nameOf(db, 'tank'), 'Left');
+    });
+
+    test('a key moved from a fixed entry to a placed one is the placed '
+        'one\'s, as an import reads it', () async {
+      await placeOnConfiguration('gps', 'Doubles left');
+      await insertTransmitter(db, 'fixed', label: 'Swift', serial: '111');
+      await insertTransmitter(
+        db,
+        'placed',
+        label: 'GPS',
+        serial: '111',
+        gearId: 'gps',
+        // Made by the app from a download: placing it configures it.
+        isConfigured: false,
+      );
+      await insertTank(db, 'tank', name: 'Swift', serial: '111');
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+      expect(await nameOf(db, 'tank'), 'Swift');
     });
 
     test('a serial of zeros is no transmitter', () async {
