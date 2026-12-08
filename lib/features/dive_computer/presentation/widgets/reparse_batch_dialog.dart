@@ -18,7 +18,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///
 /// Only one run goes at a time. A request made while one is going (its
 /// dialog taken down by a navigation from outside, say) is not started: the
-/// running batch's dialog is shown again, saying so (issue #5530).
+/// running batch's dialog is shown again, saying so unless the run is that
+/// same request (issue #5530).
 Future<void> runReparseBatch(
   BuildContext context,
   WidgetRef ref,
@@ -34,7 +35,11 @@ Future<void> runReparseBatch(
   final openDiveId = await showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => ReparseBatchDialog(requestNotStarted: alreadyRunning),
+    builder: (_) => ReparseBatchDialog(
+      requestNotStarted:
+          alreadyRunning &&
+          !notifier.isRunning(diveIds, computerId: computerId),
+    ),
   );
   notifier.reset();
   if (openDiveId != null) router?.push('/dives/$openDiveId');

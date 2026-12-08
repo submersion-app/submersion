@@ -98,16 +98,29 @@ void main() {
   late List<Dive> knownDives;
   var lookupFails = false;
 
-  Future<void> pumpHost(WidgetTester tester, List<String> diveIds) async {
+  Future<void> pumpHost(
+    WidgetTester tester,
+    List<String> diveIds, {
+    List<String> otherDiveIds = const [],
+  }) async {
     final router = GoRouter(
       routes: [
         GoRoute(
           path: '/',
           builder: (context, state) => Scaffold(
             body: Consumer(
-              builder: (context, ref, _) => TextButton(
-                onPressed: () => runReparseBatch(context, ref, diveIds),
-                child: const Text('Start'),
+              builder: (context, ref, _) => Column(
+                children: [
+                  TextButton(
+                    onPressed: () => runReparseBatch(context, ref, diveIds),
+                    child: const Text('Start'),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        runReparseBatch(context, ref, otherDiveIds),
+                    child: const Text('Start other'),
+                  ),
+                ],
               ),
             ),
           ),
@@ -262,7 +275,7 @@ void main() {
     tester,
   ) async {
     batch = _GatedBatch(2);
-    await pumpHost(tester, ['d1', 'd2']);
+    await pumpHost(tester, ['d1', 'd2'], otherDiveIds: ['d3']);
     expect(find.textContaining('was already running'), findsNothing);
 
     // The dialog is taken down from outside while the run carries on.
@@ -270,7 +283,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReparseBatchDialog), findsNothing);
 
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Start other'));
     await tester.pump();
     expect(find.text('Re-parsing dives'), findsOneWidget);
     expect(find.textContaining('was already running'), findsOneWidget);
@@ -282,6 +295,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Re-parse finished'), findsOneWidget);
     expect(find.textContaining('was already running'), findsOneWidget);
+  });
+
+  testWidgets('repeating the running request shows it without the note', (
+    tester,
+  ) async {
+    batch = _GatedBatch(2);
+    await pumpHost(tester, ['d1', 'd2']);
+    Navigator.of(tester.element(find.byType(ReparseBatchDialog))).pop();
+    await tester.pumpAndSettle();
+
+    // The same request again: the run going is the diver's own.
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.text('Re-parsing dives'), findsOneWidget);
+    expect(find.textContaining('was already running'), findsNothing);
+
+    batch
+      ..release(0)
+      ..release(1);
+    await tester.pumpAndSettle();
+    expect(find.text('Re-parse finished'), findsOneWidget);
+    expect(find.textContaining('was already running'), findsNothing);
   });
 
   testWidgets('back does not close the dialog while running', (tester) async {
