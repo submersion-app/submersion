@@ -208,45 +208,63 @@ final videoFrameTimeoutProvider = Provider<Duration>(
 /// worth of seeks, and a grid of videos must not start them all at once.
 Future<void> _gate = Future<void>.value();
 
-/// The zone [_gate] was chained in, and the turns queued on it or running.
-/// A future runs its listeners in the zone it was made in, and a widget
-/// test's fake async zone stops running them when the test ends. CI and the
-/// pre-push hook share one isolate across many test files, so a gate a
-/// widget test left behind held every later extraction there.
+/// The zone [_gate] was chained in, the turns queued on it, and those of
+/// them running. A future runs its listeners in the zone it was made in,
+/// and a widget test's fake async zone stops running them when the test
+/// ends. CI and the pre-push hook share one isolate across many test files,
+/// so a gate a widget test left behind held every later extraction there.
 ///
 /// A caller from another zone starts a fresh gate when nothing is queued.
 /// When turns are, it waits for them, so turns that overlap still run one
-/// at a time whatever their zone, but no longer than one extraction may
-/// take ([timeout]): a turn queued in a zone that stopped never finishes,
-/// and it is let go.
+/// at a time whatever their zone. A turn that has started holds the gate
+/// until it finishes, however long. Only when none is running and those
+/// queued still have not started after [timeout] are they let go: a turn
+/// queued in a zone that stopped never starts.
 Zone? _gateZone;
 final Set<Object> _pending = {};
+final Set<Object> _running = {};
 
 Future<T> _serially<T>(Future<T> Function() work, {required Duration timeout}) {
   if (!identical(_gateZone, Zone.current)) {
     _gateZone = Zone.current;
-    if (_pending.isEmpty) {
-      _gate = Future<void>.value();
-    } else {
-      final ahead = {..._pending};
-      _gate = _gate.timeout(
-        timeout,
-        onTimeout: () => _pending.removeAll(ahead),
-      );
-    }
+    _gate = _pending.isEmpty
+        ? Future<void>.value()
+        : _afterOtherZone(_gate, {..._pending}, timeout);
   }
   final turn = Object();
   _pending.add(turn);
   final run = _gate.then((_) async {
+    _running.add(turn);
     try {
       return await work();
     } finally {
       // Let go by the turn itself, while its caller still awaits it.
+      _running.remove(turn);
       _pending.remove(turn);
     }
   });
   _gate = run.then((_) {}, onError: (_) {});
   return run;
+}
+
+/// [gate], chained in another zone, once it opens, or once the turns
+/// [ahead] on it are found not started after [timeout] with none running,
+/// when those turns are let go.
+Future<void> _afterOtherZone(
+  Future<void> gate,
+  Set<Object> ahead,
+  Duration timeout,
+) async {
+  while (true) {
+    try {
+      await gate.timeout(timeout);
+      return;
+    } on TimeoutException {
+      if (_running.any(ahead.contains)) continue;
+      _pending.removeAll(ahead);
+      return;
+    }
+  }
 }
 
 /// One frame extraction behind the app's one-at-a-time gate, given up

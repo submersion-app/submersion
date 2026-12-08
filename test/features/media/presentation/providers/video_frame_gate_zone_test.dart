@@ -95,4 +95,23 @@ void main() {
     ).timeout(const Duration(seconds: 5));
     expect(frames, hasLength(1));
   });
+
+  test('a turn running in another zone holds the gate past the timeout '
+      'until it finishes', () async {
+    final release = Completer<void>();
+    final slow = _Engine(release.future);
+    final next = _Engine();
+
+    final first = runZoned(() => _extract(slow));
+    await pumpEventQueue();
+    expect(slow.calls, 1, reason: 'the first is running');
+    final second = _extract(next, const Duration(milliseconds: 100));
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(next.calls, 0, reason: 'a running turn is never overtaken');
+
+    release.complete();
+    await first;
+    await second;
+    expect(next.calls, 1);
+  });
 }

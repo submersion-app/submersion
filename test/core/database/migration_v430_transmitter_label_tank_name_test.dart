@@ -348,6 +348,60 @@ void main() {
       expect(await nameOf(db, 'tank'), 'Swift');
     });
 
+    test('a download from before source indices is matched as Apply to '
+        'dives matched it: by its dive\'s computer and its order', () async {
+      await db.customStatement(
+        "UPDATE dives SET computer_id = 'perdix' WHERE id = 'dive'",
+      );
+      await insertTransmitter(
+        db,
+        'e1',
+        label: 'O2',
+        computerId: 'perdix',
+        channel: 1,
+      );
+      await insertTank(db, 'tank', name: 'O2');
+      await db.customStatement(
+        "UPDATE dive_tanks SET tank_order = 1 WHERE id = 'tank'",
+      );
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'tank'), isNull);
+    });
+
+    test('but never a cylinder a file import brought in, whose order is only '
+        'its place in the file', () async {
+      await db.customStatement(
+        "UPDATE dives SET computer_id = 'perdix' WHERE id = 'dive'",
+      );
+      await db
+          .into(db.diveDataSources)
+          .insert(
+            DiveDataSourcesCompanion.insert(
+              id: 'source',
+              diveId: 'dive',
+              isPrimary: const Value(true),
+              sourceFileFormat: const Value('uddf'),
+              importedAt: DateTime.utc(2026),
+              createdAt: DateTime.utc(2026),
+            ),
+          );
+      await insertTransmitter(
+        db,
+        'e1',
+        label: 'O2',
+        computerId: 'perdix',
+        channel: 1,
+      );
+      await insertTank(db, 'tank', name: 'O2');
+      await db.customStatement(
+        "UPDATE dive_tanks SET tank_order = 1 WHERE id = 'tank'",
+      );
+
+      expect(await clearTransmitterLabelTankNames(db), 0);
+      expect(await nameOf(db, 'tank'), 'O2');
+    });
+
     test('a serial of zeros is no transmitter', () async {
       await insertTransmitter(db, 'e1', label: 'T1', serial: '000');
       await insertTank(db, 'tank', name: 'T1', serial: '0');

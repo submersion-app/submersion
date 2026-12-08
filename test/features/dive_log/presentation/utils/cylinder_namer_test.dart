@@ -58,6 +58,16 @@ void main() {
     expect(n.title(third), 'Cylinder 3');
   });
 
+  test('a number title another cylinder goes by as its name takes the role, '
+      'keeping the number', () {
+    const named = DiveTank(id: 'a', name: 'Cylinder 2');
+    const unnamed = DiveTank(id: 'b', order: 1);
+    final n = namer([named, unnamed]);
+    expect(n.title(named), 'Cylinder 2');
+    expect(n.title(unnamed), 'Back Gas 2');
+    expect(n.titleWithGas(unnamed), 'Back Gas 2 (Air)');
+  });
+
   test('two cylinders sharing a sort order keep their places (#5500)', () {
     // Sidemount: both stored at order 0, right listed first.
     const right = DiveTank(id: 'r', role: TankRole.sidemountRight);

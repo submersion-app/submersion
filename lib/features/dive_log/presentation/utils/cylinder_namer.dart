@@ -25,7 +25,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// 3. its size, the preset's name ("AL80") or its volume ("11.1 L"), when
 ///    no other cylinder on the dive goes by it: two unnamed AL80s on a
 ///    sidemount dive would read the same on every screen;
-/// 4. its number, its place in the dive's list of cylinders, "Cylinder 2".
+/// 4. its number, its place in the dive's list of cylinders, "Cylinder 2",
+///    with its role, "Back Gas 2", when another cylinder's own name is
+///    "Cylinder 2".
 ///
 /// A role the dive computer guessed from a transmitter's name is not used:
 /// it is a guess, where the diver's own role is configuration. A cylinder
@@ -96,7 +98,26 @@ class CylinderNamer {
       name(tank) ??
       _roleTitles[tank.id]?.title ??
       _sizeTitle(tank) ??
-      l10n.diveLog_tank_title(_numbers[tank.id] ?? 1);
+      _numberTitle(tank);
+
+  /// [tank]'s number title, "Cylinder 2", or, when another cylinder goes by
+  /// that as its own name, the number with the cylinder's role, "Back Gas
+  /// 2": the number stays the cylinder's place either way.
+  String _numberTitle(DiveTank tank) {
+    final number = _numbers[tank.id] ?? 1;
+    final plain = l10n.diveLog_tank_title(number);
+    if (!_ownNames.contains(_key(plain))) return plain;
+    return l10n.diveLog_tank_roleNumbered(
+      tank.role.localizedName(l10n),
+      number,
+    );
+  }
+
+  /// The names, keyed as [_key], the diver gave the dive's cylinders.
+  late final Set<String> _ownNames = {
+    for (final tank in _tanks)
+      if (name(tank) case final own?) _key(own),
+  };
 
   /// [size] as [tank]'s title, or null when another cylinder goes by it.
   String? _sizeTitle(DiveTank tank) {
@@ -109,8 +130,7 @@ class CylinderNamer {
   /// or that another cylinder goes by as its own name or role title.
   late final Set<String> _sharedSizes = () {
     final taken = {
-      for (final tank in _tanks)
-        if (name(tank) case final own?) _key(own),
+      ..._ownNames,
       for (final roleTitle in _roleTitles.values) _key(roleTitle.title),
     };
     final seen = <String>{};

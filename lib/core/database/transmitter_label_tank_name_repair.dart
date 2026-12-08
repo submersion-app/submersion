@@ -27,7 +27,11 @@ const transmitterLabelClearSchemaVersion = 430;
 /// equal to any other entry's label was never filed by either path, so it
 /// is the diver's and is kept. So is one equal to the label of a
 /// configuration cylinder a placed transmitter sits on, which an import
-/// files since issue #5323.
+/// files since issue #5323. Where no entry matches as an import matches,
+/// an entry with no serial is matched as "Apply to dives" matched it
+/// (`TransmitterRepository._tanksForEntry`): by the cylinder's computer or
+/// its dive's, and its source index or else its order, never for a
+/// cylinder a file import brought in.
 ///
 /// Runs again after each inbound sync apply
 /// (`SyncService._repairLegacyPeerRows`), since a peer still on an older
@@ -59,6 +63,7 @@ Future<int> clearTransmitterLabelTankNames(
     'transmitter_serial',
     'computer_id',
     'source_tank_index',
+    'tank_order',
     'hlc',
   })) {
     return 0;
@@ -66,7 +71,11 @@ Future<int> clearTransmitterLabelTankNames(
   if (!(await tableColumnNames(db, 'dives')).contains('diver_id')) return 0;
   final registries = await _registries(db);
   if (registries.isEmpty) return 0;
-  final scope = (registries: registries, writerSchemas: writerSchemas);
+  final scope = (
+    registries: registries,
+    writerSchemas: writerSchemas,
+    legacy: await _legacySlotSql(db),
+  );
   // The narrowest key given: the cylinders themselves, else their dives.
   final (column, keys) = tankIds != null
       ? ('id', tankIds)
@@ -160,8 +169,14 @@ const _idChunk = 500;
 /// holds no registry.
 typedef _Registries = Map<String?, _Registry>;
 
-/// What [_clear] matches against, and which writers it trusts.
-typedef _Scope = ({_Registries registries, Map<String, int>? writerSchemas});
+/// What [_clear] matches against, which writers it trusts, and the SQL that
+/// reads a cylinder's dive computer and whether a file import brought it in
+/// (`NULL` and `0` on a schema without them).
+typedef _Scope = ({
+  _Registries registries,
+  Map<String, int>? writerSchemas,
+  ({String diveComputer, String fileImport}) legacy,
+});
 
 Future<_Registries> _registries(DatabaseConnectionUser db) async {
   final columns = await tableColumnNames(db, 'transmitters');
@@ -220,6 +235,8 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
     if (!isConfigured) continue;
     if (serial != null) registry.bySerial[serial] = label;
     if (slot != null) registry.byChannel[slot] = label;
+    // Apply to dives fills an entry with no serial by its channel alone.
+    if (serial == null && slot != null) registry.applySlots[slot] = label;
   }
   // A key the diver moved from a fixed entry to a placed one belongs to the
   // placed one.
@@ -230,8 +247,31 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
     registry.byChannel.removeWhere(
       (key, _) => registry.placedSlots.containsKey(key),
     );
+    registry.applySlots.removeWhere(
+      (key, _) => registry.placedSlots.containsKey(key),
+    );
   }
   return byDiver;
+}
+
+/// The SQL for a cylinder's dive computer and whether a file import brought
+/// it in: one with neither a source index nor a computer of its own, on a
+/// dive whose primary source was a file (#4347). `NULL` and `0` where the
+/// schema has no such columns.
+Future<({String diveComputer, String fileImport})> _legacySlotSql(
+  DatabaseConnectionUser db,
+) async {
+  final dives = await tableColumnNames(db, 'dives');
+  final sources = await tableColumnNames(db, 'dive_data_sources');
+  final diveComputer = dives.contains('computer_id') ? 'd.computer_id' : 'NULL';
+  final fileImport =
+      sources.containsAll(const {'dive_id', 'is_primary', 'source_file_format'})
+      ? '(tk.source_tank_index IS NULL AND tk.computer_id IS NULL '
+            'AND EXISTS (SELECT 1 FROM dive_data_sources s '
+            'WHERE s.dive_id = d.id AND s.is_primary = 1 '
+            'AND s.source_file_format IS NOT NULL))'
+      : '0';
+  return (diveComputer: diveComputer, fileImport: fileImport);
 }
 
 /// The Transmitter gear items each diver's configurations put on a
@@ -285,10 +325,14 @@ Future<int> _clear(
       .customSelect(
         'SELECT tk.id AS id, tk.tank_name AS name, '
         'tk.transmitter_serial AS serial, tk.computer_id AS computer, '
-        'tk.source_tank_index AS slot, tk.hlc AS hlc, d.diver_id AS diver '
+        'tk.source_tank_index AS slot, tk.tank_order AS tank_order, '
+        'tk.hlc AS hlc, d.diver_id AS diver, '
+        '${scope.legacy.diveComputer} AS dive_computer, '
+        '${scope.legacy.fileImport} AS file_import '
         'FROM dive_tanks tk JOIN dives d ON d.id = tk.dive_id '
         "WHERE tk.tank_name IS NOT NULL AND TRIM(tk.tank_name) != '' "
-        'AND (tk.transmitter_serial IS NOT NULL OR tk.computer_id IS NOT NULL) '
+        'AND (tk.transmitter_serial IS NOT NULL OR tk.computer_id IS NOT NULL '
+        '${scope.legacy.diveComputer == 'NULL' ? '' : 'OR d.computer_id IS NOT NULL'}) '
         '$scoped',
         variables: [
           if (ids != null)
@@ -307,6 +351,9 @@ Future<int> _clear(
       serial: row.read<String?>('serial'),
       computer: row.read<String?>('computer'),
       slot: row.read<int?>('slot'),
+      diveComputer: row.read<String?>('dive_computer'),
+      order: row.read<int?>('tank_order'),
+      fileImport: row.read<int>('file_import') != 0,
     );
     if (hit == null) continue;
     final key = _key(hit.label);
@@ -353,11 +400,24 @@ class _Registry {
   final placedSerials = <String, _Hit>{};
   final placedSlots = <(String, int), _Hit>{};
 
+  /// Configured fixed entries with no serial, by (dive computer, channel
+  /// index): what "Apply to dives" matched by channel alone.
+  final applySlots = <(String, int), String>{};
+
   /// The entry an import takes for a cylinder, as `TransmitterMatcher`
   /// resolves it: a placed transmitter first (by [serial], then by its
-  /// [computer] and [slot]), then a fixed entry the same way. Null when
-  /// none names the cylinder.
-  _Hit? match({String? serial, String? computer, int? slot}) {
+  /// [computer] and [slot]), then a fixed entry the same way. Failing those,
+  /// an entry with no serial as "Apply to dives" matched it: by [computer]
+  /// or [diveComputer] and [slot] or else [order], unless a file import
+  /// brought the cylinder in ([fileImport]). Null when none names it.
+  _Hit? match({
+    String? serial,
+    String? computer,
+    int? slot,
+    String? diveComputer,
+    int? order,
+    bool fileImport = false,
+  }) {
     final normalized = normalizeTransmitterSerial(serial);
     final key = computer != null && slot != null ? (computer, slot) : null;
     final placed =
@@ -367,7 +427,14 @@ class _Registry {
     final fixed =
         (normalized == null ? null : bySerial[normalized]) ??
         (key == null ? null : byChannel[key]);
-    return fixed == null ? null : (label: fixed, keep: const <String>{});
+    if (fixed != null) return (label: fixed, keep: const <String>{});
+    final channel = slot ?? order;
+    if (fileImport || channel == null) return null;
+    for (final c in {?computer, ?diveComputer}) {
+      final applied = applySlots[(c, channel)];
+      if (applied != null) return (label: applied, keep: const <String>{});
+    }
+    return null;
   }
 }
 
