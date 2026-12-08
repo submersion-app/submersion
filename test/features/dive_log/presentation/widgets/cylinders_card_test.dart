@@ -476,6 +476,23 @@ void main() {
       );
     });
 
+    testWidgets('a number title that says the role shows no role line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([
+            const DiveTank(id: 'tank-1', name: 'Cylinder 2'),
+            const DiveTank(id: 'tank-2', order: 1),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Back Gas 2'), findsOneWidget);
+      expect(find.byKey(const Key('tank-role-tank-2')), findsNothing);
+    });
+
     testWidgets('an unnamed tank goes by its role, its size under it', (
       tester,
     ) async {

@@ -106,7 +106,7 @@ class CylinderNamer {
   /// then the number title counted on, "Cylinder 2 2". The number stays the
   /// cylinder's place throughout; numbers differ between cylinders, so two
   /// number titles never meet.
-  _RoleTitle _numberTitle(DiveTank tank) {
+  _NumberTitle _numberTitle(DiveTank tank) {
     final number = _numbers[tank.id] ?? 1;
     final plain = l10n.diveLog_tank_title(number);
     final byRole = l10n.diveLog_tank_roleNumbered(
@@ -114,11 +114,12 @@ class CylinderNamer {
       number,
     );
     for (final candidate in [
-      _RoleTitle(plain, hasGas: false),
-      _RoleTitle(byRole, hasGas: false),
-      _RoleTitle(
-        l10n.diveLog_tank_roleWithGas(tank.gasMix.name, byRole),
+      (title: plain, hasGas: false, namesRole: false),
+      (title: byRole, hasGas: false, namesRole: true),
+      (
+        title: l10n.diveLog_tank_roleWithGas(tank.gasMix.name, byRole),
         hasGas: true,
+        namesRole: true,
       ),
     ]) {
       if (!_otherTitles.contains(_key(candidate.title))) return candidate;
@@ -126,7 +127,7 @@ class CylinderNamer {
     for (var count = 2; ; count++) {
       final candidate = l10n.diveLog_tank_roleNumbered(plain, count);
       if (!_otherTitles.contains(_key(candidate))) {
-        return _RoleTitle(candidate, hasGas: false);
+        return (title: candidate, hasGas: false, namesRole: false);
       }
     }
   }
@@ -176,6 +177,14 @@ class CylinderNamer {
   /// Whether [tank] goes by its role, so a label of the role beside the
   /// title would say it twice.
   bool titledByRole(DiveTank tank) => _roleTitles.containsKey(tank.id);
+
+  /// Whether [tank]'s title says its role, by its role or by the number
+  /// with its role ("Back Gas 2"), so a role line beneath would repeat it.
+  bool titleNamesRole(DiveTank tank) =>
+      titledByRole(tank) ||
+      (name(tank) == null &&
+          _sizeTitle(tank) == null &&
+          _numberTitle(tank).namesRole);
 
   /// [title] with the gas it held, for the places that show the cylinder
   /// without its gas chip beside it: "EAN50 Deco" for one called by its
@@ -321,6 +330,10 @@ class CylinderNamer {
     for (final (index, tank) in tanks.indexed) tank.id: index + 1,
   };
 }
+
+/// A cylinder's number title, whether it names the gas already, and whether
+/// it names the role.
+typedef _NumberTitle = ({String title, bool hasGas, bool namesRole});
 
 /// A cylinder's title from its role, and whether it names the gas already.
 class _RoleTitle {

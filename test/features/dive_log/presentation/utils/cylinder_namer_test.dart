@@ -68,6 +68,18 @@ void main() {
     expect(n.titleWithGas(unnamed), 'Back Gas 2 (Air)');
   });
 
+  test('titleNamesRole tells a title that says the role', () {
+    const named = DiveTank(id: 'a', name: 'Cylinder 2');
+    const unnamed = DiveTank(id: 'b', order: 1);
+    const deco = DiveTank(id: 'd', role: TankRole.deco, order: 2);
+    const plain = DiveTank(id: 'p', order: 3);
+    final n = namer([named, unnamed, deco, plain]);
+    expect(n.titleNamesRole(unnamed), isTrue);
+    expect(n.titleNamesRole(deco), isTrue);
+    expect(n.titleNamesRole(plain), isFalse);
+    expect(n.titleNamesRole(named), isFalse);
+  });
+
   test('and its gas too when another cylinder goes by that as well', () {
     const first = DiveTank(id: 'a', name: 'Cylinder 2');
     const unnamed = DiveTank(id: 'b', order: 1);

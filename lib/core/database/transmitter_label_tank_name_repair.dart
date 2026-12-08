@@ -102,7 +102,10 @@ Future<int> clearTransmitterLabelTankNames(
     registries: registries,
     mayClear: mayClear,
     nameFromOlderPeer: knownOlderWritersOnly && writerSchemas != null
-        ? (String tankId) => _namedByOlderPeer(db, tankId, writerSchemas)
+        // With no change log, no name's history can be placed: all kept.
+        ? await _hasChangeLog(db)
+              ? (String tankId) => _namedByOlderPeer(db, tankId, writerSchemas)
+              : (String _) async => false
         : null,
     legacy: await _legacySlotSql(db),
   );
@@ -441,18 +444,13 @@ Future<int> _clear(
 /// Whether the newest change log entry that set cylinder [tankId]'s name
 /// (its insert, or a change of `tank_name`) came in by sync from a device
 /// [writerSchemas] knows to run a build older than
-/// [transmitterLabelClearSchemaVersion]. False with no such entry, or no
-/// change log.
+/// [transmitterLabelClearSchemaVersion]. False with no such entry. Needs a
+/// change log ([_hasChangeLog]).
 Future<bool> _namedByOlderPeer(
   DatabaseConnectionUser db,
   String tankId,
   Map<String, int> writerSchemas,
 ) async {
-  final operations = await tableColumnNames(db, 'change_log_operations');
-  if (!operations.containsAll(const {'id', 'source', 'device_id'}) ||
-      (await tableColumnNames(db, 'change_log_fields')).isEmpty) {
-    return false;
-  }
   final row = await db
       .customSelect(
         'SELECT o.source AS source, o.device_id AS device '
@@ -470,6 +468,15 @@ Future<bool> _namedByOlderPeer(
   final schema = device == null ? null : writerSchemas[device];
   return schema != null && schema < transmitterLabelClearSchemaVersion;
 }
+
+/// Whether the database keeps the change log [_namedByOlderPeer] reads.
+Future<bool> _hasChangeLog(DatabaseConnectionUser db) async =>
+    (await tableColumnNames(
+      db,
+      'change_log_operations',
+    )).containsAll(const {'id', 'source', 'device_id'}) &&
+    (await tableColumnNames(db, 'change_log_fields')).isNotEmpty &&
+    (await tableColumnNames(db, 'change_log_events')).isNotEmpty;
 
 /// The device that last wrote a row stamped [hlc], or null for a row with
 /// no readable clock.
