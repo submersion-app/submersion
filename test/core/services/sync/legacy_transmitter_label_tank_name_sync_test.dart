@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
@@ -217,6 +218,44 @@ void main() {
     )..where((t) => t.id.equals('tank'))).getSingle();
     expect(row.startPressure, 210.0);
     expect(row.tankName, 'Swift GPS');
+  });
+
+  group('after a sync from a peer whose build is now known', () {
+    /// A cylinder an older or newer peer named after its transmitter before
+    /// this device upgraded, which the upgrade left as it was.
+    Future<void> namedByPeer() async {
+      await labelledTankPayload();
+      await db.customStatement(
+        "UPDATE dive_tanks SET tank_name = 'Swift GPS', "
+        "hlc = '${peerHlc()}' WHERE id = 'tank'",
+      );
+    }
+
+    test('an older peer\'s filed label is cleared', () async {
+      await namedByPeer();
+
+      await buildService().applyNearbyPayload(
+        payloadOf(const SyncData()),
+        lastSync: null,
+        peerDeviceId: 'peer-dev',
+        peerSchemaVersion: transmitterLabelClearSchemaVersion - 1,
+      );
+
+      expect(await nameNow(), isNull);
+    });
+
+    test('a newer peer\'s chosen name is kept', () async {
+      await namedByPeer();
+
+      await buildService().applyNearbyPayload(
+        payloadOf(const SyncData()),
+        lastSync: null,
+        peerDeviceId: 'peer-dev',
+        peerSchemaVersion: AppDatabase.currentSchemaVersion,
+      );
+
+      expect(await nameNow(), 'Swift GPS');
+    });
   });
 
   test('a label filed as a name in an older base file is cleared', () async {

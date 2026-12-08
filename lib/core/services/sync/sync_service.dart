@@ -332,6 +332,39 @@ class SyncService {
     _writerSchemas = {..._writerSchemas, deviceId: schema};
   }
 
+  /// The devices whose cylinders [_sweepPeerTankLabels] has cleared against.
+  Set<String> _labelSweptWriters = const {};
+
+  /// Clears the transmitter labels an older peer filed as cylinder names
+  /// before this device reached v430 (issue #5353). The upgrade clears only
+  /// this device's own rows, since it knows no peer's build; once a sync has
+  /// read a peer's manifest or hello, the rows that peer last wrote are
+  /// cleared if its build is older, and kept if it is newer, as a newer
+  /// build files no label. Runs again only when a device it has not swept
+  /// against becomes known; best-effort.
+  Future<void> _sweepPeerTankLabels() async {
+    final writers = _writerSchemas;
+    if (writers.keys.every(_labelSweptWriters.contains)) return;
+    _labelSweptWriters = writers.keys.toSet();
+    try {
+      final db = DatabaseService.instance.database;
+      if (await clearTransmitterLabelTankNames(
+            db,
+            writerSchemas: writers,
+            knownOlderWritersOnly: true,
+          ) >
+          0) {
+        db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
+      }
+    } catch (e, st) {
+      _log.warning(
+        'Clearing transmitter labels from older peers failed (non-fatal)',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
   final _log = LoggerService.forClass(SyncService);
   final _uuid = const Uuid();
 
@@ -476,6 +509,7 @@ class SyncService {
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
       final r = await _applyRemotePayload(payload, lastSync);
+      await _sweepPeerTankLabels();
       return (
         recordsApplied: r.recordsApplied,
         conflictsFound: r.conflictsFound,
@@ -504,6 +538,7 @@ class SyncService {
         onProgress: onProgress,
         gzipped: true,
       );
+      await _sweepPeerTankLabels();
       return (
         recordsApplied: r.recordsApplied,
         conflictsFound: r.conflictsFound,
@@ -852,6 +887,8 @@ class SyncService {
           recordsFailed += r.recordsFailed;
         },
       );
+      // Every peer's manifest is read now, so its build is known.
+      await _sweepPeerTankLabels();
 
       // Acks to publish: the highest HLC applied from each peer, as recorded
       // by the reader (including this very pull).

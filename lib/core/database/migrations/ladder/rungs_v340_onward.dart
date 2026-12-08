@@ -626,7 +626,12 @@ extension RungsFromV340 on AppDatabase {
     // and the clear runs again after each inbound sync apply and on a
     // reverted cylinder. Numbered 430: main holds 429, and open work
     // (#5419, #5506) claims 427 and 428.
-    if (from < 430) await clearTransmitterLabelTankNames(this);
+    // Only this device's own rows: the upgrade cannot tell a newer peer's
+    // name from an older peer's filed label, so those wait for the first
+    // sync, which knows each peer's build.
+    if (from < 430) {
+      await clearTransmitterLabelTankNames(this, ownRowsOnly: true);
+    }
     if (from < 430) await reportProgress();
   }
 }

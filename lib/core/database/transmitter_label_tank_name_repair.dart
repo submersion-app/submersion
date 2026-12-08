@@ -44,16 +44,25 @@ const transmitterLabelClearSchemaVersion = 430;
 ///
 /// Raw SQL, as the other ladder helpers, so it keeps compiling against any
 /// later shape of the generated classes. [diveIds] scopes it to those
-/// dives' cylinders; [tankIds], when given, to those cylinders alone. With
-/// [writerSchemas] (each device's schema, by id), a cylinder last written
-/// by a build at or past [transmitterLabelClearSchemaVersion] is kept: that
-/// build files no label, so a name it wrote is one the diver chose, even
-/// one equal to the label.
+/// dives' cylinders; [tankIds], when given, to those cylinders alone.
+///
+/// Who last wrote a cylinder decides whether its name may be cleared: a
+/// build at or past [transmitterLabelClearSchemaVersion] files no label, so
+/// a name it wrote is one the diver chose, even one equal to the label.
+/// With [writerSchemas] (each device's schema, by id), a cylinder such a
+/// build last wrote is kept; with [knownOlderWritersOnly] too, only one a
+/// device known to be older last wrote is cleared, as a writer not known
+/// may be newer. [ownRowsOnly], for the upgrade, which knows no other
+/// device's build, clears only what this device wrote itself or what
+/// carries no clock; the rest waits for the first sync
+/// (`SyncService._sweepPeerTankLabelsOnce`).
 Future<int> clearTransmitterLabelTankNames(
   DatabaseConnectionUser db, {
   Iterable<String>? diveIds,
   Iterable<String>? tankIds,
   Map<String, int>? writerSchemas,
+  bool knownOlderWritersOnly = false,
+  bool ownRowsOnly = false,
 }) async {
   final tankColumns = await tableColumnNames(db, 'dive_tanks');
   if (!tankColumns.containsAll(const {
@@ -71,9 +80,24 @@ Future<int> clearTransmitterLabelTankNames(
   if (!(await tableColumnNames(db, 'dives')).contains('diver_id')) return 0;
   final registries = await _registries(db);
   if (registries.isEmpty) return 0;
+  final ownNode = ownRowsOnly ? await _ownDeviceId(db) : null;
+  bool mayClear(String? hlc) {
+    final node = _writerOf(hlc);
+    if (ownRowsOnly) {
+      // Before any sync there is no other device's row to keep.
+      return node == null || ownNode == null || node == ownNode;
+    }
+    if (writerSchemas == null) return true;
+    final schema = node == null ? null : writerSchemas[node];
+    if (knownOlderWritersOnly) {
+      return schema != null && schema < transmitterLabelClearSchemaVersion;
+    }
+    return schema == null || schema < transmitterLabelClearSchemaVersion;
+  }
+
   final scope = (
     registries: registries,
-    writerSchemas: writerSchemas,
+    mayClear: mayClear,
     legacy: await _legacySlotSql(db),
   );
   // The narrowest key given: the cylinders themselves, else their dives.
@@ -174,7 +198,7 @@ typedef _Registries = Map<String?, _Registry>;
 /// (`NULL` and `0` on a schema without them).
 typedef _Scope = ({
   _Registries registries,
-  Map<String, int>? writerSchemas,
+  bool Function(String? hlc) mayClear,
   ({String diveComputer, String fileImport}) legacy,
 });
 
@@ -315,7 +339,6 @@ Future<int> _clear(
   _Scope scope,
   ({String column, List<String> ids})? filter,
 ) async {
-  final writerSchemas = scope.writerSchemas;
   final ids = filter?.ids;
   final scoped = filter == null
       ? ''
@@ -343,10 +366,7 @@ Future<int> _clear(
 
   var cleared = 0;
   for (final row in rows) {
-    if (writerSchemas != null &&
-        _writtenSinceLabelClear(row.read<String?>('hlc'), writerSchemas)) {
-      continue;
-    }
+    if (!scope.mayClear(row.read<String?>('hlc'))) continue;
     final hit = scope.registries[row.read<String?>('diver')]?.match(
       serial: row.read<String?>('serial'),
       computer: row.read<String?>('computer'),
@@ -368,19 +388,27 @@ Future<int> _clear(
   return cleared;
 }
 
-/// Whether a row stamped [hlc] was last written by a device that
-/// [writerSchemas] says runs [transmitterLabelClearSchemaVersion] or later.
-/// A row with no clock, or from a device not known, may be an older build's.
-bool _writtenSinceLabelClear(String? hlc, Map<String, int> writerSchemas) {
-  if (hlc == null || hlc.isEmpty) return false;
-  final String deviceId;
+/// The device that last wrote a row stamped [hlc], or null for a row with
+/// no readable clock.
+String? _writerOf(String? hlc) {
+  if (hlc == null || hlc.isEmpty) return null;
   try {
-    deviceId = Hlc.parse(hlc).nodeId;
+    return Hlc.parse(hlc).nodeId;
   } on FormatException {
-    return false;
+    return null;
   }
-  final schema = writerSchemas[deviceId];
-  return schema != null && schema >= transmitterLabelClearSchemaVersion;
+}
+
+/// This device's id, the node its clock stamps rows with, or null when it
+/// has never synced.
+Future<String?> _ownDeviceId(DatabaseConnectionUser db) async {
+  if (!(await tableColumnNames(db, 'sync_metadata')).contains('device_id')) {
+    return null;
+  }
+  final row = await db
+      .customSelect('SELECT device_id FROM sync_metadata LIMIT 1')
+      .getSingleOrNull();
+  return row?.read<String?>('device_id');
 }
 
 /// The label an import's match would have filed on a cylinder, and the

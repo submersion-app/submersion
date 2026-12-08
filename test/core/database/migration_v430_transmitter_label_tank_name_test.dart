@@ -508,6 +508,38 @@ void main() {
       },
     );
 
+    test('with known-older writers only, a row an older peer wrote is '
+        'cleared and one from a newer or unknown device kept', () async {
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
+      for (final (id, node) in [
+        ('older', 'tablet'),
+        ('newer', 'phone'),
+        ('unknown', 'laptop'),
+      ]) {
+        await insertTank(
+          db,
+          id,
+          name: 'Swift GPS',
+          serial: '173691',
+          hlc: Hlc(1, 0, node).toString(),
+        );
+      }
+
+      final cleared = await clearTransmitterLabelTankNames(
+        db,
+        writerSchemas: {
+          'tablet': transmitterLabelClearSchemaVersion - 1,
+          'phone': transmitterLabelClearSchemaVersion,
+        },
+        knownOlderWritersOnly: true,
+      );
+
+      expect(cleared, 1);
+      expect(await nameOf(db, 'older'), isNull);
+      expect(await nameOf(db, 'newer'), 'Swift GPS');
+      expect(await nameOf(db, 'unknown'), 'Swift GPS');
+    });
+
     test('scoped to the cylinders it is given', () async {
       await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
       await insertTank(db, 'restored', name: 'Swift GPS', serial: '173691');
@@ -581,7 +613,29 @@ void main() {
       await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
       await insertTank(db, 'tank', name: 'Swift GPS', serial: '173691');
       await insertTank(db, 'mine', name: 'Left', serial: '173691');
+      await insertTank(db, 'own', name: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'peer', name: 'Swift GPS', serial: '173691');
       await db.customStatement("UPDATE dive_tanks SET hlc = 'hlc-old'");
+      await db
+          .into(db.syncMetadata)
+          .insert(
+            SyncMetadataCompanion.insert(
+              id: 'global',
+              deviceId: 'this-device',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      // Last written here, and by a peer whose build this device cannot
+      // know until it syncs.
+      await db.customStatement(
+        "UPDATE dive_tanks SET hlc = '${const Hlc(1, 0, 'this-device')}' "
+        "WHERE id = 'own'",
+      );
+      await db.customStatement(
+        "UPDATE dive_tanks SET hlc = '${const Hlc(1, 0, 'peer-device')}' "
+        "WHERE id = 'peer'",
+      );
       seededEvents = await changeLogEvents(db);
       await db.customStatement('PRAGMA user_version = $userVersion');
       await db.close();
@@ -608,6 +662,14 @@ void main() {
 
       expect(await nameOf(db, 'tank'), isNull);
       expect(await nameOf(db, 'mine'), 'Left');
+    });
+
+    test('an upgrade clears this device\'s own rows and leaves a peer\'s for '
+        'the first sync, which knows the peer\'s build', () async {
+      final db = reopen(await databaseAt(429));
+
+      expect(await nameOf(db, 'own'), isNull);
+      expect(await nameOf(db, 'peer'), 'Swift GPS');
     });
 
     test('the rung leaves the sync stamp and the change log alone', () async {
