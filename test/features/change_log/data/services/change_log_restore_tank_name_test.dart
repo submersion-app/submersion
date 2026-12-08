@@ -103,4 +103,24 @@ void main() {
     expect(result.reverted, greaterThan(0));
     expect((await tank('filed')).tankName, 'Swift GPS');
   });
+
+  test('reverting another field of a cylinder logged before v430 leaves its '
+      'name as it stands', () async {
+    await db.customStatement(
+      "UPDATE dive_tanks SET start_pressure = 200 WHERE id = 'filed'",
+    );
+    final operation = await newestOperation();
+    await db.customStatement(
+      'UPDATE change_log_events SET schema_version = 429',
+    );
+
+    final result = await service.execute(
+      await service.planOperation(operation),
+    );
+
+    expect(result.reverted, greaterThan(0));
+    final row = await tank('filed');
+    expect(row.startPressure, isNull);
+    expect(row.tankName, 'Swift GPS');
+  });
 }

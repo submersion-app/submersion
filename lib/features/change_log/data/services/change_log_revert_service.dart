@@ -589,9 +589,11 @@ class ChangeLogRevertService {
   /// cylinder put back from then gets the clear the rung gave it. One logged
   /// since keeps its name: no build from v430 on files a label.
   Future<void> _repairRestoredTanks(List<ChangeLogRevertItem> applied) async {
+    // A record put back, or its name put back: a revert of another field
+    // (a pressure edit) leaves the name as it stands, the diver's or not.
     final restored = [
       for (final item in applied)
-        if (!item.removesRecord &&
+        if ((item.restoresRecord || item.column == 'tank_name') &&
             item.event.table == 'dive_tanks' &&
             item.event.root.table == 'dives' &&
             item.event.schemaVersion < transmitterLabelClearSchemaVersion)

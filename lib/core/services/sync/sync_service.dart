@@ -332,22 +332,29 @@ class SyncService {
     _writerSchemas = {..._writerSchemas, deviceId: schema};
   }
 
-  /// The devices whose cylinders [_sweepPeerTankLabels] has cleared against.
+  /// The devices whose cylinders [_sweepPeerTankLabels] has cleared against,
+  /// and the registry it cleared with ([transmitterRegistryStamp]).
   Set<String> _labelSweptWriters = const {};
+  String? _labelSweptRegistry;
 
   /// Clears the transmitter labels an older peer filed as cylinder names
   /// before this device reached v430 (issue #5353). The upgrade clears only
   /// this device's own rows, since it knows no peer's build; once a sync has
   /// read a peer's manifest or hello, the rows that peer last wrote are
   /// cleared if its build is older, and kept if it is newer, as a newer
-  /// build files no label. Runs again only when a device it has not swept
-  /// against becomes known; best-effort.
+  /// build files no label. Runs again when a device it has not swept against
+  /// becomes known, or when the registry it matches against changes (an
+  /// older peer's cylinder can arrive before the transmitter entry that
+  /// names it). Best-effort: a sweep that fails is tried again next time.
   Future<void> _sweepPeerTankLabels() async {
     final writers = _writerSchemas;
-    if (writers.keys.every(_labelSweptWriters.contains)) return;
-    _labelSweptWriters = writers.keys.toSet();
     try {
       final db = DatabaseService.instance.database;
+      final registry = await transmitterRegistryStamp(db);
+      if (registry == _labelSweptRegistry &&
+          writers.keys.every(_labelSweptWriters.contains)) {
+        return;
+      }
       if (await clearTransmitterLabelTankNames(
             db,
             writerSchemas: writers,
@@ -356,6 +363,8 @@ class SyncService {
           0) {
         db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
       }
+      _labelSweptWriters = writers.keys.toSet();
+      _labelSweptRegistry = registry;
     } catch (e, st) {
       _log.warning(
         'Clearing transmitter labels from older peers failed (non-fatal)',

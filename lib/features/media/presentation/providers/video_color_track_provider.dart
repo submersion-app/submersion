@@ -219,12 +219,19 @@ Future<void> _gate = Future<void>.value();
 /// at a time whatever their zone. A turn that has started holds the gate
 /// until it finishes, however long. Only when none is running and those
 /// queued still have not started after [timeout] are they let go: a turn
-/// queued in a zone that stopped never starts.
+/// queued in a zone that stopped never starts. A turn let go is abandoned
+/// for good: should its zone run again, it answers [abandoned] instead of
+/// starting, so it never runs beside the turns after it.
 Zone? _gateZone;
 final Set<Object> _pending = {};
 final Set<Object> _running = {};
+final Set<Object> _abandoned = {};
 
-Future<T> _serially<T>(Future<T> Function() work, {required Duration timeout}) {
+Future<T> _serially<T>(
+  Future<T> Function() work, {
+  required Duration timeout,
+  required T Function() abandoned,
+}) {
   if (!identical(_gateZone, Zone.current)) {
     _gateZone = Zone.current;
     _gate = _pending.isEmpty
@@ -234,6 +241,7 @@ Future<T> _serially<T>(Future<T> Function() work, {required Duration timeout}) {
   final turn = Object();
   _pending.add(turn);
   final run = _gate.then((_) async {
+    if (_abandoned.remove(turn)) return abandoned();
     _running.add(turn);
     try {
       return await work();
@@ -261,7 +269,9 @@ Future<void> _afterOtherZone(
       return;
     } on TimeoutException {
       if (_running.any(ahead.contains)) continue;
-      _pending.removeAll(ahead);
+      final unstarted = ahead.intersection(_pending);
+      _pending.removeAll(unstarted);
+      _abandoned.addAll(unstarted);
       return;
     }
   }
@@ -285,20 +295,26 @@ Future<List<Uint8List?>> extractFramesGated(
   int maxDimension = 160,
   bool exact = false,
   bool Function()? stillWanted,
-}) => _serially(timeout: timeout, () async {
-  final none = List<Uint8List?>.filled(times.length, null);
-  if (stillWanted != null && !stillWanted()) return none;
-  Future<List<Uint8List?>> read(String file) => engine
-      .extractFrames(
-        source: File(file),
-        times: times,
-        maxDimension: maxDimension,
-        exact: exact,
-      )
-      .timeout(timeout);
-  if (access == null) return path == null ? none : read(path);
-  return await access(path: path, bookmarkRef: bookmarkRef, read: read) ?? none;
-});
+}) => _serially(
+  timeout: timeout,
+  // A turn let go of answers as one with no frames.
+  abandoned: () => List<Uint8List?>.filled(times.length, null),
+  () async {
+    final none = List<Uint8List?>.filled(times.length, null);
+    if (stillWanted != null && !stillWanted()) return none;
+    Future<List<Uint8List?>> read(String file) => engine
+        .extractFrames(
+          source: File(file),
+          times: times,
+          maxDimension: maxDimension,
+          exact: exact,
+        )
+        .timeout(timeout);
+    if (access == null) return path == null ? none : read(path);
+    return await access(path: path, bookmarkRef: bookmarkRef, read: read) ??
+        none;
+  },
+);
 
 /// The colour of one frame sampled [seconds] into a clip.
 typedef VideoFrameStats = ({double seconds, ChannelStats stats});

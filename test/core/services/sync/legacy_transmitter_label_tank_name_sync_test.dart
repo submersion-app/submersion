@@ -244,6 +244,27 @@ void main() {
       expect(await nameNow(), isNull);
     });
 
+    test('a filed label whose transmitter entry arrives later is cleared '
+        'then, not marked done before it', () async {
+      await namedByPeer();
+      final entry = (await serializer.fetchRecord('transmitters', 'swift'))!;
+      await db.customStatement("DELETE FROM transmitters WHERE id = 'swift'");
+      final service = buildService();
+      Future<void> syncFromOlderPeer(SyncData data) =>
+          service.applyNearbyPayload(
+            payloadOf(data),
+            lastSync: null,
+            peerDeviceId: 'peer-dev',
+            peerSchemaVersion: transmitterLabelClearSchemaVersion - 1,
+          );
+
+      await syncFromOlderPeer(const SyncData());
+      expect(await nameNow(), 'Swift GPS', reason: 'no entry names it yet');
+
+      await syncFromOlderPeer(SyncData(transmitters: [entry]));
+      expect(await nameNow(), isNull);
+    });
+
     test('a newer peer\'s chosen name is kept', () async {
       await namedByPeer();
 

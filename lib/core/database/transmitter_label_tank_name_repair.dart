@@ -121,6 +121,27 @@ Future<int> clearTransmitterLabelTankNames(
   return cleared;
 }
 
+/// A fingerprint of what the clear matches against: the transmitter
+/// registry and the configuration cylinders that place transmitters. It
+/// changes when a row is added, removed or written, so a caller that
+/// cleared against one can tell when to clear again.
+Future<String> transmitterRegistryStamp(DatabaseConnectionUser db) async {
+  final parts = <String>[];
+  for (final table in const ['transmitters', 'cylinder_config_items']) {
+    if (!(await tableColumnNames(db, table)).contains('updated_at')) {
+      parts.add('-');
+      continue;
+    }
+    final row = await db
+        .customSelect(
+          'SELECT COUNT(*) AS n, TOTAL(updated_at) AS t FROM $table',
+        )
+        .getSingle();
+    parts.add('${row.read<int>('n')}:${row.read<double>('t')}');
+  }
+  return parts.join('|');
+}
+
 /// The name each of [tankIds] holds now: null for a cylinder with none, or
 /// one not stored. Read before and after a sync apply, so the label clear
 /// reads only the names it changed ([renamedTankIds]).

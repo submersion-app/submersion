@@ -114,4 +114,35 @@ void main() {
     await second;
     expect(next.calls, 1);
   });
+
+  test('a turn let go never starts, even when its zone runs again', () async {
+    // A zone that holds its microtasks until they are run by hand, as a
+    // test's zone that stopped and then, against the odds, went on.
+    final held = <void Function()>[];
+    final engine = _Engine();
+    List<Uint8List?>? firstResult;
+    runZoned(
+      () => _extract(engine).then((frames) => firstResult = frames),
+      zoneSpecification: ZoneSpecification(
+        scheduleMicrotask: (_, _, _, f) => held.add(f),
+      ),
+    );
+
+    final second = await _extract(
+      _Engine(),
+      const Duration(milliseconds: 200),
+    ).timeout(const Duration(seconds: 5));
+    expect(second, hasLength(1));
+
+    for (var round = 0; round < 10 && held.isNotEmpty; round++) {
+      final batch = [...held];
+      held.clear();
+      for (final f in batch) {
+        f();
+      }
+      await pumpEventQueue();
+    }
+    expect(engine.calls, 0, reason: 'the abandoned turn never reads frames');
+    expect(firstResult, [null]);
+  });
 }
