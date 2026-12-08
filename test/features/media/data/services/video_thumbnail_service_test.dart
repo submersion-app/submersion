@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
 import 'package:submersion/features/media/data/services/video_thumbnail_service.dart';
@@ -67,7 +68,7 @@ void main() {
     service = VideoThumbnailService(
       platform: platform,
       bookmarkStorage: bookmarks,
-      cacheDir: () async => Directory('${tmp.path}/cache'),
+      cacheDir: () async => Directory(p.join(tmp.path, 'cache')),
     );
   });
 
@@ -76,7 +77,7 @@ void main() {
   });
 
   Future<File> makeVideoFile() async {
-    final f = File('${tmp.path}/clip.mp4');
+    final f = File(p.join(tmp.path, 'clip.mp4'));
     await f.writeAsBytes(List<int>.filled(1024, 7));
     return f;
   }
@@ -85,7 +86,7 @@ void main() {
     final f = await makeVideoFile();
     platform.toReturn = Uint8List.fromList([9, 9, 9]);
 
-    final bytes = await service.posterFor(_videoItem(localPath: f.path));
+    final bytes = await service.generate(_videoItem(localPath: f.path));
 
     expect(bytes, isNotNull);
     expect(bytes!.toList(), [9, 9, 9]);
@@ -93,19 +94,89 @@ void main() {
   });
 
   test(
-    'second call is served from cache without calling the platform',
+    'a generated poster is found again without calling the platform',
     () async {
       final f = await makeVideoFile();
       platform.toReturn = Uint8List.fromList([9, 9, 9]);
 
-      await service.posterFor(_videoItem(localPath: f.path));
-      platform.toReturn = Uint8List.fromList([1]); // would differ if re-called
-      final second = await service.posterFor(_videoItem(localPath: f.path));
+      await service.generate(_videoItem(localPath: f.path));
+      final hit = await service.cached(_videoItem(localPath: f.path));
 
-      expect(platform.calls, 1); // still 1: cache hit
-      expect(second!.toList(), [9, 9, 9]);
+      expect(platform.calls, 1);
+      expect(hit, isNotNull);
+      expect(await hit!.readAsBytes(), [9, 9, 9]);
     },
   );
+
+  test('nothing is cached before a poster is generated', () async {
+    final f = await makeVideoFile();
+    expect(await service.cached(_videoItem(localPath: f.path)), isNull);
+  });
+
+  // Issue #5546: the lookup must not touch the source. A video on a network
+  // share that is unmounted, or mounted but slow, still has its poster.
+  test(
+    'a cached poster is found while the source file is unreachable',
+    () async {
+      final f = await makeVideoFile();
+      platform.toReturn = Uint8List.fromList([3, 1]);
+      final item = _videoItem(localPath: f.path);
+      await service.generate(item);
+
+      await f.delete();
+
+      final hit = await service.cached(item);
+      expect(hit, isNotNull);
+      expect(await hit!.readAsBytes(), [3, 1]);
+    },
+  );
+
+  test('each size is cached apart', () async {
+    final f = await makeVideoFile();
+    platform.toReturn = Uint8List.fromList([5]);
+    final item = _videoItem(localPath: f.path);
+    await service.generate(item, maxDimension: 256);
+
+    expect(await service.cached(item, maxDimension: 256), isNotNull);
+    expect(await service.cached(item, maxDimension: 512), isNull);
+  });
+
+  test('remove drops every size of the item and no other item', () async {
+    final f = await makeVideoFile();
+    final other = File(p.join(tmp.path, 'other.mp4'))..writeAsBytesSync([1]);
+    platform.toReturn = Uint8List.fromList([5]);
+    final item = _videoItem(localPath: f.path);
+    final otherItem = _videoItem(localPath: other.path);
+    await service.generate(item, maxDimension: 256);
+    await service.generate(item, maxDimension: 512);
+    await service.generate(otherItem);
+
+    await service.remove(item);
+
+    expect(await service.cached(item, maxDimension: 256), isNull);
+    expect(await service.cached(item, maxDimension: 512), isNull);
+    expect(await service.cached(otherItem), isNotNull);
+  });
+
+  test('remove of an item with no poster is a no-op', () async {
+    final f = await makeVideoFile();
+    await service.remove(_videoItem(localPath: f.path));
+    expect(await service.cached(_videoItem(localPath: f.path)), isNull);
+  });
+
+  test('an empty cache entry is not served', () async {
+    // The debris of a write that did not finish: serving it would draw a
+    // broken tile on every render.
+    final f = await makeVideoFile();
+    platform.toReturn = Uint8List.fromList([5]);
+    final item = _videoItem(localPath: f.path);
+    final made = await service.generate(item);
+    expect(made, isNotNull);
+    final hit = (await service.cached(item))!;
+    await hit.writeAsBytes(const []);
+
+    expect(await service.cached(item), isNull);
+  });
 
   test(
     'returns null (no cache write) when the platform returns null',
@@ -113,12 +184,10 @@ void main() {
       final f = await makeVideoFile();
       platform.toReturn = null;
 
-      final bytes = await service.posterFor(_videoItem(localPath: f.path));
+      final bytes = await service.generate(_videoItem(localPath: f.path));
 
       expect(bytes, isNull);
-      // A subsequent call still hits the platform (nothing was cached).
-      await service.posterFor(_videoItem(localPath: f.path));
-      expect(platform.calls, 2);
+      expect(await service.cached(_videoItem(localPath: f.path)), isNull);
     },
   );
 
@@ -127,9 +196,7 @@ void main() {
     bookmarks.blob = Uint8List.fromList([5, 5]);
     platform.toReturn = Uint8List.fromList([9]);
 
-    await service.posterFor(
-      _videoItem(localPath: f.path, bookmarkRef: 'ref-1'),
-    );
+    await service.generate(_videoItem(localPath: f.path, bookmarkRef: 'ref-1'));
 
     expect(platform.lastArgs!['blob'], isNotNull);
   });
@@ -143,7 +210,7 @@ void main() {
     bookmarks.throwOnRead = const FormatException('bad base64');
     platform.toReturn = Uint8List.fromList([7, 7]);
 
-    final bytes = await service.posterFor(
+    final bytes = await service.generate(
       _videoItem(localPath: f.path, bookmarkRef: 'ref-1'),
     );
 
@@ -160,7 +227,7 @@ void main() {
       bookmarks.throwOnRead = Exception('keychain unavailable');
       platform.toReturn = null;
 
-      final bytes = await service.posterFor(
+      final bytes = await service.generate(
         _videoItem(localPath: f.path, bookmarkRef: 'ref-1'),
       );
 
@@ -180,58 +247,33 @@ void main() {
       cacheDir: () async => throw Exception('no support dir'),
     );
 
-    final bytes = await failing.posterFor(_videoItem(localPath: f.path));
+    final bytes = await failing.generate(_videoItem(localPath: f.path));
 
     expect(bytes, isNotNull);
     expect(bytes!.toList(), [4, 2]);
     expect(platform.calls, 1);
+    expect(await failing.cached(_videoItem(localPath: f.path)), isNull);
   });
 
   test('returns null when the item has no readable path', () async {
-    final bytes = await service.posterFor(_videoItem(localPath: null));
+    final bytes = await service.generate(_videoItem(localPath: null));
     expect(bytes, isNull);
     expect(platform.calls, 0);
+    expect(await service.cached(_videoItem(localPath: null)), isNull);
   });
 
-  test('cacheKeyFor changes with mtime, size, and dimension', () {
-    final base = VideoThumbnailService.cacheKeyFor(
-      path: '/a.mp4',
-      mtimeMs: 1,
-      sizeBytes: 2,
-      maxDimension: 512,
+  test('keyFor depends on where the file is, not on reading it', () {
+    final base = VideoThumbnailService.keyFor(_videoItem(localPath: '/a.mp4'));
+    expect(VideoThumbnailService.keyFor(_videoItem(localPath: '/a.mp4')), base);
+    expect(
+      VideoThumbnailService.keyFor(_videoItem(localPath: '/b.mp4')),
+      isNot(base),
     );
     expect(
-      base,
-      isNot(
-        VideoThumbnailService.cacheKeyFor(
-          path: '/a.mp4',
-          mtimeMs: 9,
-          sizeBytes: 2,
-          maxDimension: 512,
-        ),
+      VideoThumbnailService.keyFor(
+        _videoItem(localPath: '/a.mp4', bookmarkRef: 'ref-1'),
       ),
-    );
-    expect(
-      base,
-      isNot(
-        VideoThumbnailService.cacheKeyFor(
-          path: '/a.mp4',
-          mtimeMs: 1,
-          sizeBytes: 9,
-          maxDimension: 512,
-        ),
-      ),
-    );
-    expect(
-      base,
-      isNot(
-        VideoThumbnailService.cacheKeyFor(
-          path: '/a.mp4',
-          mtimeMs: 1,
-          sizeBytes: 2,
-          maxDimension: 256,
-        ),
-      ),
+      isNot(base),
     );
   });
 }

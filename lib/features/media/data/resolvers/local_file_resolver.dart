@@ -21,6 +21,8 @@ import 'package:submersion/features/media/domain/services/media_source_resolver.
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 
+part 'local_file_resolver_cached_thumbnails.dart';
+
 /// How long a mount-root probe is trusted before it is re-run (#1182).
 ///
 /// Short because the cost of being wrong is a stale "volume offline" tile
@@ -531,37 +533,34 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     MediaItem item, {
     required Size target,
   }) async {
-    // Videos cannot be decoded as images; ask the OS for a poster frame and
-    // return it as bytes. On any failure fall back to the raw-video FileData,
-    // which MediaItemView renders as the movie-icon placeholder.
+    // Videos cannot be decoded as images; serve the poster frame made for
+    // one before, or ask the OS for one (see _resolveVideoPoster). Without a
+    // poster fall back to resolve: the raw-video FileData, which
+    // MediaItemView renders as the movie-icon placeholder, or the offline
+    // placeholder for a video on a share that is not mounted.
     //
     // Desktop-gated on purpose: native handlers exist only for macOS, Windows
     // and Linux, so on mobile the channel call could only ever end in a
     // MissingPluginException -> null. Locally-imported mobile media exits
-    // posterFor immediately anyway (iOS and Android both leave localPath null
+    // the poster path immediately anyway (iOS and Android both leave localPath null
     // and key off a bookmark / content URI), but a row synced from a desktop
     // device carries a localPath that means nothing here - without this gate
     // that row would pay a stat, a cache lookup and a channel round-trip per
     // render to reach the placeholder it was always going to show. The gate
     // also puts the spec's desktop-only scope in the code rather than leaving
     // it implied.
+    final posters = _videoThumbnails;
     if (item.isVideo &&
-        _videoThumbnails != null &&
+        posters != null &&
         (HostPlatform.isMacOS ||
             HostPlatform.isWindows ||
             HostPlatform.isLinux)) {
-      final maxDim = target.longestSide.round().clamp(1, 4096);
-      final poster = await _videoThumbnails.posterFor(
+      final poster = await _resolveVideoPoster(
         item,
-        maxDimension: maxDim,
+        posters,
+        target.longestSide.round().clamp(1, 4096),
       );
-      if (poster != null) {
-        return BytesData(
-          bytes: poster,
-          servedFrom: ServedFrom.localDisk,
-          servedTier: ServedTier.thumbnail,
-        );
-      }
+      if (poster != null) return poster;
     }
     final thumbnails = _thumbnails;
     if (thumbnails != null && item.mediaType == MediaType.photo) {
@@ -586,7 +585,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   ) async {
     final hit = await thumbnails.cached(item);
     if (hit != null && !item.isOrphaned) {
-      _checkOriginOnce(item, hit, thumbnails);
+      _checkOriginOnce(item, hit, drop: () => thumbnails.remove(item));
       return FileData(
         file: hit,
         originUntouched: true,
@@ -630,52 +629,6 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
       servedFrom: ServedFrom.localDisk,
       servedTier: ServedTier.thumbnail,
     );
-  }
-
-  /// Looks at [item]'s original behind the cached [thumbnail] just served,
-  /// off the tile's critical path and once per row.
-  void _checkOriginOnce(
-    MediaItem item,
-    File thumbnail,
-    LocalThumbnailCache thumbnails,
-  ) {
-    if (!_originChecked.add(item.id)) return;
-    unawaited(_checkOrigin(item, thumbnail, thumbnails));
-  }
-
-  Future<void> _checkOrigin(
-    MediaItem item,
-    File thumbnail,
-    LocalThumbnailCache thumbnails,
-  ) async {
-    try {
-      // A stat and an open, no read. Null for a row only a read could
-      // settle (a bookmark with no usable path): those are left to the
-      // verification sweep, since reading the file is the cost being saved.
-      final verdict = await probe(item);
-      if (verdict == null) return;
-      await _onOriginChecked?.call(item, verdict);
-      if (verdict == VerifyResult.available &&
-          await _changedSince(item, thumbnail)) {
-        // Edited or replaced in place. The next request makes a new one.
-        await thumbnails.remove(item);
-        await _onThumbnailDropped?.call(item);
-      }
-    } on Object catch (e) {
-      _log.debug('Origin check failed for item ${item.id}', error: e);
-    }
-  }
-
-  /// Whether [item]'s file was modified after [thumbnail] was written.
-  Future<bool> _changedSince(MediaItem item, File thumbnail) async {
-    final localPath = item.localPath ?? item.filePath;
-    if (localPath == null || localPath.isEmpty) return false;
-    try {
-      final original = await File(localPath).lastModified();
-      return original.isAfter(await thumbnail.lastModified());
-    } on FileSystemException {
-      return false;
-    }
   }
 
   /// The same decision tree as [verify], stopped before any byte read.
