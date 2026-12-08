@@ -111,7 +111,7 @@ class _MarkerEditorState extends State<_MarkerEditor> {
                 helperText: turnBack
                     ? l10n.plannerOverhead_marker_turnBackHelp
                     : l10n.plannerOverhead_marker_labelHelp,
-                helperMaxLines: 3,
+                helperMaxLines: 8,
               ),
               onChanged: (_) => setState(() {}),
             ),

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -155,6 +157,35 @@ void main() {
     expect(_keyStartsWith('overheadMarker-'), findsOneWidget);
     // One marker per segment: the add action is gone for that segment.
     expect(add, findsNothing);
+  });
+
+  testWidgets('a segment with marker chips shows one drag handle on desktop', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      final container = await _open(tester);
+      _addWayIn(container);
+      await _turnOn(tester);
+      container
+          .read(divePlanNotifierProvider.notifier)
+          .editOverhead(
+            (o) => o.copyWith(
+              markers: [
+                const RouteMarker(
+                  id: 'm1',
+                  afterSegmentId: 'descent',
+                  kind: RouteMarkerKind.junction,
+                  label: 'T1',
+                ),
+              ],
+            ),
+          );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.drag_handle), findsNWidgets(2));
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('the result card and the sketch show for a planned way in', (

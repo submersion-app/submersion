@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -23,6 +24,15 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
     show planEngineConfigProvider, resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Whether a long press anywhere on a segment starts a reorder: on the
+/// platforms where Flutter's own reorderable list does so.
+bool get _reorderOnLongPress => switch (defaultTargetPlatform) {
+  TargetPlatform.android ||
+  TargetPlatform.iOS ||
+  TargetPlatform.fuchsia => true,
+  _ => false,
+};
 
 /// Widget for displaying and managing plan segments.
 ///
@@ -173,6 +183,9 @@ class SegmentList extends ConsumerWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: planState.segments.length,
+                // The list's own handles sit at the middle of each item, which
+                // is off the tile's handle once marker chips sit under it.
+                buildDefaultDragHandles: false,
                 onReorderItem: (oldIndex, newIndex) {
                   ref
                       .read(divePlanNotifierProvider.notifier)
@@ -213,8 +226,7 @@ class SegmentList extends ConsumerWidget {
                         ? () => addOverheadMarker(context, ref, segment.id)
                         : null,
                   );
-                  return Column(
-                    key: ValueKey(segment.id),
+                  final item = Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -222,6 +234,15 @@ class SegmentList extends ConsumerWidget {
                       if (overhead) OverheadMarkerChips(segmentId: segment.id),
                     ],
                   );
+                  // The tile's own handle drags on every platform; a phone
+                  // also drags on a long press, as the list's default did.
+                  return _reorderOnLongPress
+                      ? ReorderableDelayedDragStartListener(
+                          key: ValueKey(segment.id),
+                          index: index,
+                          child: item,
+                        )
+                      : KeyedSubtree(key: ValueKey(segment.id), child: item);
                 },
               ),
           ],
