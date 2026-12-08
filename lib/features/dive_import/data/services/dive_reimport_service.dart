@@ -342,6 +342,9 @@ class DiveReimportService {
   ///
   /// A value the diver set by hand stays unless its field is in
   /// [replaceHandSet] (issue #4909).
+  ///
+  /// A file that changes no value writes nothing and stages nothing, so the
+  /// row keeps its clock (issue #5529).
   Future<void> _updateDiveRow({
     required Dive diveRow,
     required Map<String, dynamic> diveData,
@@ -991,9 +994,10 @@ class DiveReimportService {
   /// Every column is written, as `ReparseService._updateSourceRow` writes
   /// them: these columns record what this parse reported, so a value it
   /// stops reporting has to go. A parse that changes none of them leaves the
-  /// row and its clock alone. The window and the duration are derived the way the
-  /// first import derived them for the row it synthesised -- `duration` holds
-  /// the bottom time, and UDDF never sets the `duration` key at all.
+  /// row and its clock alone (issue #5529). The window and the duration are
+  /// derived the way the first import derived them for the row it
+  /// synthesised: `duration` holds the runtime the parse reports, never the
+  /// bottom time (issue #2421).
   Future<void> _updateDataSourceSnapshot({
     required DiveDataSourcesData? primary,
     required Map<String, dynamic> diveData,
