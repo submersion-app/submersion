@@ -423,8 +423,10 @@ class ReparseService {
         // switch rewrite below.
         final switches = resolveGasSwitches(parsed);
         // The switches still on the dive: every one on a dive whose list the
-        // diver edited, otherwise those the scoped delete above left (the
-        // diver's own, with no computer).
+        // diver edited, otherwise every one not stamped with this source's
+        // computer, which the scoped delete above left (the diver's own, one
+        // the v258 backfill could not place, or all of a source whose
+        // computer was deleted).
         final keptSwitches = await (db.select(
           db.gasSwitches,
         )..where((t) => t.diveId.equals(diveId))).get();

@@ -261,6 +261,59 @@ void main() {
     expect(stagedIds, [rows.first.id]);
   });
 
+  test('on an unedited dive, a cylinder the diver switched to survives a '
+      'parse that no longer reports it', () async {
+    await seedDive(edited: false);
+    // The diver's switch is onto the computer's second cylinder, which the
+    // one-gas parse below no longer reads.
+    await (db.update(db.gasSwitches)..where((t) => t.id.equals('gs-mine')))
+        .write(const GasSwitchesCompanion(tankId: Value('tank-1')));
+
+    await service.applyParsedUpdate(
+      diveId: 'dive-1',
+      sourceRowId: 'src-1',
+      parsed: pigeon.ParsedDive(
+        fingerprint: 'test-fp',
+        dateTimeYear: 2026,
+        dateTimeMonth: 1,
+        dateTimeDay: 15,
+        dateTimeHour: 10,
+        dateTimeMinute: 0,
+        dateTimeSecond: 0,
+        maxDepthMeters: 25.0,
+        avgDepthMeters: 14.0,
+        durationSeconds: 1200,
+        samples: [
+          pigeon.ProfileSample(
+            timeSeconds: 0,
+            depthMeters: 0.0,
+            gasMixIndex: 0,
+          ),
+          pigeon.ProfileSample(
+            timeSeconds: 1200,
+            depthMeters: 0.0,
+            gasMixIndex: 0,
+          ),
+        ],
+        tanks: [pigeon.TankInfo(index: 0, gasMixIndex: 0)],
+        gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21.0, hePercent: 0.0)],
+        events: [],
+      ),
+      descriptorVendor: null,
+      descriptorProduct: null,
+      descriptorModel: null,
+      libdivecomputerVersion: null,
+    );
+
+    final tankIds = (await (db.select(
+      db.diveTanks,
+    )..where((t) => t.diveId.equals('dive-1'))).get()).map((t) => t.id);
+    expect(tankIds, contains('tank-1'));
+    final rows = await switches();
+    expect(rows.map((s) => s.id), ['gs-mine']);
+    expect(rows.single.tankId, 'tank-1');
+  });
+
   test(
     'a parsed switch a kept switch already holds is not added twice',
     () async {
@@ -287,7 +340,8 @@ void main() {
     // (each reference is ON DELETE SET NULL).
     for (final table in ['dive_data_sources', 'dive_tanks', 'gas_switches']) {
       await db.customStatement(
-        "UPDATE $table SET computer_id = NULL WHERE dive_id = 'dive-1'",
+        'UPDATE $table SET computer_id = NULL WHERE dive_id = ?',
+        ['dive-1'],
       );
     }
 
