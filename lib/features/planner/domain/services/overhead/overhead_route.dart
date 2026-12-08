@@ -31,6 +31,41 @@ String? overheadReturnMarkerId(PlanSegment segment, String planId) {
 /// The node every route starts and ends at.
 const overheadEntranceNode = '';
 
+/// What a point of the route the team passes is.
+enum RouteWaypointKind { junction, bend }
+
+/// A junction or bend the team passes, and when: for the deco schedule,
+/// which marks where the direction changes (#5540).
+class RouteWaypoint {
+  final RouteWaypointKind kind;
+
+  /// The junction's label; empty for a bend.
+  final String label;
+
+  /// The heading the team swims on in from here, when the diver gave one;
+  /// null on the way back and in the exit.
+  final double? headingDeg;
+
+  /// Run time, seconds from the start of the dive.
+  final int seconds;
+
+  /// Whether the exit passes it, rather than the way in.
+  final bool onExit;
+
+  const RouteWaypoint({
+    required this.kind,
+    required this.label,
+    required this.headingDeg,
+    required this.seconds,
+    required this.onExit,
+  });
+}
+
+/// The node name the route gives a bend: one of its own, which no other
+/// passage reaches. Every node the route names itself starts with a NUL
+/// character, which no label the diver types holds.
+const _bendNodePrefix = '\u0000bend';
+
 /// One straight piece of depth over time: what a resolved segment is, without
 /// its place in a chain.
 class RouteLeg {
@@ -293,6 +328,54 @@ class OverheadRoute {
       clock += seconds;
     }
     return spans;
+  }
+
+  /// The junctions and bends the team passes, in time order: on the way
+  /// in, the planner's returns included, and in the exit. The entrance and
+  /// the ends of side passages are no waypoints.
+  List<RouteWaypoint> get waypoints {
+    final result = <RouteWaypoint>[];
+    void pass(
+      String node,
+      int seconds, {
+      double? heading,
+      bool onExit = false,
+    }) {
+      final bend = node.startsWith(_bendNodePrefix);
+      if (!bend &&
+          (node == overheadEntranceNode || node.startsWith('\u0000'))) {
+        return;
+      }
+      result.add(
+        RouteWaypoint(
+          kind: bend ? RouteWaypointKind.bend : RouteWaypointKind.junction,
+          label: bend ? '' : node,
+          headingDeg: heading,
+          seconds: seconds,
+          onExit: onExit,
+        ),
+      );
+    }
+
+    for (var i = 0; i + 1 < wayIn.length; i++) {
+      final here = wayIn[i].step;
+      final next = wayIn[i + 1].step;
+      if (here.passage.index == next.passage.index &&
+          here.forward == next.forward) {
+        continue;
+      }
+      pass(
+        here.endNode,
+        wayIn[i].endSeconds,
+        heading: next.forward ? next.passage.info.headingDeg : null,
+      );
+    }
+    var clock = wayInSeconds;
+    for (final step in exitSteps) {
+      clock += _stepsSeconds([step], paceMpm, withCurrent: true) ?? 0;
+      pass(step.endNode, clock, onExit: true);
+    }
+    return result;
   }
 
   /// Whether any passage of the way in cannot be swum against its current.
@@ -570,7 +653,7 @@ class OverheadRoute {
           case RouteMarkerKind.bend:
             // A node of its own that no other passage reaches: the exit
             // runs straight through it.
-            final bend = '\u0000bend${bends++}';
+            final bend = '$_bendNodePrefix${bends++}';
             closePassage(bend);
             currentFrom = bend;
             currentInfo = marker.next;

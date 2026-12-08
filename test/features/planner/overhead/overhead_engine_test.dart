@@ -278,6 +278,65 @@ void main() {
       expect(spans[first]!.last.end, greaterThan(route.wayInSeconds));
     });
 
+    test('the deco schedule learns every junction and bend passed (#5540)', () {
+      final plan = withOverheadSegments(
+        _plan(minutesIn: 20).copyWith(
+          segments: [
+            _seg('down', 12, 60, 0),
+            _seg('main', 12, 600, 1),
+            _seg('side', 12, 300, 2),
+            _seg('on', 12, 300, 3),
+          ],
+          overhead: const PlanOverhead(
+            markers: [
+              RouteMarker(
+                id: 'k',
+                afterSegmentId: 'down',
+                kind: RouteMarkerKind.bend,
+                label: '',
+                next: PassageInfo(headingDeg: 90),
+              ),
+              RouteMarker(
+                id: 'm1',
+                afterSegmentId: 'main',
+                kind: RouteMarkerKind.junction,
+                label: 'T1',
+              ),
+              RouteMarker(
+                id: 'm2',
+                afterSegmentId: 'side',
+                kind: RouteMarkerKind.turnBack,
+                label: 'T1',
+              ),
+            ],
+          ),
+        ),
+      );
+      final route = overheadRouteFor(plan)!;
+      final points = route.waypoints;
+      expect(points.map((w) => w.kind), [
+        RouteWaypointKind.bend,
+        RouteWaypointKind.junction,
+        RouteWaypointKind.junction,
+        RouteWaypointKind.junction,
+        RouteWaypointKind.bend,
+      ]);
+      expect(points.map((w) => w.onExit), [false, false, false, true, true]);
+      // In at the bend after the descent, taking its heading; at T1 after
+      // the main line; at T1 again back from the side passage.
+      expect(points[0].seconds, 60);
+      expect(points[0].headingDeg, 90);
+      expect(points[1].seconds, 660);
+      expect(points[1].label, 'T1');
+      expect(points[2].seconds, greaterThan(960));
+      expect(points[2].seconds, lessThan(route.wayInSeconds));
+      // Out past T1 and the bend, never back at the entrance or at the end
+      // of the side passage.
+      expect(points[3].seconds, greaterThan(route.wayInSeconds));
+      expect(points[4].seconds, greaterThan(points[3].seconds));
+      expect(points[4].headingDeg, isNull);
+    });
+
     test('a heading is drawn as entered', () {
       final sketch = OverheadSketch.layout(
         route(const [], entrance: const PassageInfo(headingDeg: 90)),

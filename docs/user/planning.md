@@ -191,7 +191,10 @@ sketch draws the passages, to scale when every passage has a heading, and the
 slate PDF carries the team table, the sketch and the assumptions. The cross
 in the sketch is the turn: where the team turns back, at the latest where the
 turn rule leaves just enough gas to get everyone out. A line under the sketch
-says so, and says in red when the plan goes on past it.
+says so, and says in red when the plan goes on past it. The decompression
+schedule marks the same points in time: a short line with its runtime under
+the schedule line it falls in, for every junction and bend the team passes on
+the way in and on the way out, and for the turn.
 
 ### Plan settings
 
@@ -241,7 +244,9 @@ or a line of the decompression schedule shades its stretch on the chart and
 lights the rows it overlaps; hovering the chart lights the segment and the
 schedule line it falls in; and on a cave plan, a passage in the route sketch
 lights while its time is hovered, and hovering it shades when it is swum. On
-a touch screen, tap a segment, a schedule line or a passage to hold that
+a cave plan, a segment or a "back to" chip stands for every time the team is
+in its passage: hovering it also shades the way back and the exit through
+that passage, and hovering those lights it. On a touch screen, tap a segment, a schedule line or a passage to hold that
 moment across the views, also on the other tabs of a phone; tap it again, or
 an empty spot of the sketch, to let go.
 

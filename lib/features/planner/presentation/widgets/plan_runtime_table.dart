@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -65,6 +67,7 @@ class PlanRuntimeTable extends ConsumerWidget {
     );
     Widget glyph(String text) =>
         SizedBox(width: 20, child: Text(text, style: glyphStyle));
+    final marks = _routeMarks(lines);
 
     return Column(
       children: [
@@ -88,7 +91,7 @@ class PlanRuntimeTable extends ConsumerWidget {
           ],
         ),
         const Divider(height: 12),
-        for (final (i, line) in lines.indexed)
+        for (final (i, line) in lines.indexed) ...[
           // Each line stands for its stretch of run time, from the end of
           // the line before it, in the shared hover (#5540).
           PlanHoverTarget(
@@ -109,7 +112,98 @@ class PlanRuntimeTable extends ConsumerWidget {
               ),
             ),
           ),
+          for (final mark in marks[i] ?? const <_RouteMark>[])
+            _buildMarkRow(context, mark, cell),
+        ],
       ],
+    );
+  }
+
+  /// The overhead route's junctions, bends and turn under the line each
+  /// falls in, by line index (#5540): where the team changes direction, as
+  /// the sketch shows it. A point on the boundary of two lines goes under
+  /// the one it ends; [_markSlackSeconds] absorbs the rounding between the
+  /// route's clock and the schedule's.
+  Map<int, List<_RouteMark>> _routeMarks(List<ScheduleLine> lines) {
+    final overhead = outcome.overhead;
+    if (overhead == null || overhead.route.wayIn.isEmpty) return const {};
+    final marks = <int, List<_RouteMark>>{};
+    void put(_RouteMark mark) {
+      var at = lines.indexWhere(
+        (l) => l.row.runtimeSeconds >= mark.seconds - _markSlackSeconds,
+      );
+      if (at < 0) at = lines.length - 1;
+      marks.putIfAbsent(at, () => []).add(mark);
+    }
+
+    for (final w in overhead.route.waypoints) {
+      put(_RouteMark(seconds: w.seconds, waypoint: w));
+    }
+    put(
+      _RouteMark(
+        seconds: overhead.turnSeconds,
+        turn: true,
+        pastTurn: overhead.pastTurn,
+      ),
+    );
+    for (final list in marks.values) {
+      list.sort((a, b) => a.seconds.compareTo(b.seconds));
+    }
+    return marks;
+  }
+
+  Widget _buildMarkRow(
+    BuildContext context,
+    _RouteMark mark,
+    Widget Function(String, {TextStyle? style, int flex}) cell,
+  ) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final color = mark.pastTurn
+        ? StatusColors.of(context).alert.accent
+        : mark.turn
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    final style = theme.textTheme.labelMedium?.copyWith(color: color);
+    final waypoint = mark.waypoint;
+    final (icon, label) = switch (waypoint) {
+      null => (Icons.close, l10n.plannerOverhead_sketch_turn),
+      RouteWaypoint(kind: RouteWaypointKind.junction) => (
+        Icons.call_split,
+        l10n.plannerOverhead_marker_junctionChip(waypoint.label),
+      ),
+      RouteWaypoint(kind: RouteWaypointKind.bend) => (
+        Icons.turn_right,
+        switch (waypoint.headingDeg) {
+          final heading? => l10n.plannerOverhead_marker_bendChip(
+            heading.round().toString(),
+          ),
+          null => l10n.plannerOverhead_marker_bend,
+        },
+      ),
+    };
+    return Padding(
+      key: ValueKey(
+        'planRouteMark-${waypoint?.kind.name ?? 'turn'}-${mark.seconds}',
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Row(
+        children: [
+          SizedBox(width: 20, child: Icon(icon, size: 14, color: color)),
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: style,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          cell('${(mark.seconds / 60).round()}′', style: style),
+          const Spacer(flex: 4),
+        ],
+      ),
     );
   }
 
@@ -173,6 +267,28 @@ class PlanRuntimeTable extends ConsumerWidget {
       child: row,
     );
   }
+}
+
+/// How far, in seconds, a route mark may lie past a line's end and still
+/// belong under it.
+const _markSlackSeconds = 30;
+
+/// A junction or bend of the route ([waypoint]), or the team's [turn], at
+/// [seconds] of run time.
+class _RouteMark {
+  const _RouteMark({
+    required this.seconds,
+    this.waypoint,
+    this.turn = false,
+    this.pastTurn = false,
+  });
+
+  final int seconds;
+  final RouteWaypoint? waypoint;
+  final bool turn;
+
+  /// The plan goes on past this turn: flagged as the sketch flags it.
+  final bool pastTurn;
 }
 
 /// Owns the minutes field so the controller is disposed with the route,

@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -12,6 +13,7 @@ import 'package:submersion/features/planner/presentation/mission/mission_toggle_
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_runtime_table.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/test_app.dart';
@@ -178,6 +180,77 @@ void main() {
       container.read(divePlanNotifierProvider).overheadReturnsInProfile,
       isFalse,
     );
+  });
+
+  testWidgets('the deco schedule marks junctions and the turn (#5540)', (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    _addWayIn(container);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    notifier.addSegment(
+      PlanSegment.hold(
+        id: 'on',
+        depth: 20,
+        durationMinutes: 10,
+        tankId: tank.id,
+        gasMix: tank.gasMix,
+        order: 2,
+      ),
+    );
+    notifier.setOverheadEnabled(true);
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        markers: const [
+          RouteMarker(
+            id: 'j',
+            afterSegmentId: 'passage',
+            kind: RouteMarkerKind.junction,
+            label: 'T1',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final outcome = container.read(planOutcomeProvider);
+    expect(outcome.overhead, isNotNull);
+
+    await tester.pumpWidget(
+      testApp(
+        // The same overrides as the editor: the scope stays the same.
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+        child: SingleChildScrollView(
+          child: PlanRuntimeTable(
+            outcome: outcome,
+            units: const UnitFormatter(AppSettings()),
+            editable: false,
+            stopMinimums: const {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // T1 on the way in and again on the way out, and the turn between.
+    final junctions = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith(
+            'planRouteMark-junction-',
+          ),
+    );
+    expect(junctions, findsNWidgets(2));
+    expect(find.text('At T1'), findsNWidgets(2));
+    expect(
+      find.byKey(
+        ValueKey('planRouteMark-turn-${outcome.overhead!.turnSeconds}'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Turn'), findsOneWidget);
   });
 
   testWidgets('a segment after a return starts at the junction (#5540)', (
