@@ -72216,6 +72216,30 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esta junção não é alcançada antes deste ponto, por isso o marcador é ignorado';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Há marcadores que voltam para $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count marcadores voltam para $label. Sem esta junção não encontram caminho e são ignorados.',
+      one:
+          'Um marcador volta para $label. Sem esta junção não encontra caminho e é ignorado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Remover também';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Manter';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'A equipe retorna aos $minutes min';
   }

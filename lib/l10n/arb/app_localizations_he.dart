@@ -70770,6 +70770,30 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצומת הזה לא מושג לפני הנקודה הזו, ולכן הסימון מתעלם';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'סימונים מובילים חזרה אל $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count סימונים מובילים חזרה אל $label. בלי הצומת הזה אין להם דרך לשם, ולכן הם מתעלמים.',
+      one:
+          'סימון אחד מוביל חזרה אל $label. בלי הצומת הזה אין לו דרך לשם, ולכן הוא מתעלם.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'להסיר גם אותם';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'להשאיר אותם';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'הצוות פונה בדקה $minutes';
   }

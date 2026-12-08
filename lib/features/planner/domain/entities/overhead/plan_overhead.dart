@@ -307,6 +307,36 @@ class PlanOverhead extends Equatable {
     );
   }
 
+  /// The "back to" markers that find their junction among these markers
+  /// but would not among [after]: a junction removed, or turned into a bend
+  /// or a "back to", leaves them pointing at a name the route no longer
+  /// reaches before them. In the order of [markers].
+  List<RouteMarker> markersCutOff(
+    List<RouteMarker> after, {
+    required List<String> segmentOrder,
+  }) {
+    final index = {for (final (i, id) in segmentOrder.indexed) id: i};
+    bool reaches(List<RouteMarker> all, RouteMarker back) {
+      final at = index[back.afterSegmentId];
+      if (at == null) return false;
+      return all.any(
+        (m) =>
+            m.kind == RouteMarkerKind.junction &&
+            m.label == back.label &&
+            (index[m.afterSegmentId] ?? at) < at,
+      );
+    }
+
+    return [
+      for (final m in markers)
+        if (m.kind == RouteMarkerKind.turnBack && reaches(markers, m))
+          if (after.where((a) => a.id == m.id).firstOrNull case final kept?
+              when kept.kind == RouteMarkerKind.turnBack &&
+                  !reaches(after, kept))
+            m,
+    ];
+  }
+
   /// The junction marker that first uses [label], in [segmentOrder].
   RouteMarker? _firstJunctionNamed(String label, List<String> segmentOrder) {
     for (final segmentId in segmentOrder) {

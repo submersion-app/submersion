@@ -72250,6 +72250,30 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo bivio non viene raggiunto prima di questo punto, quindi il segnaposto viene ignorato';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Alcuni segnaposto riportano a $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segnaposto riportano a $label. Senza questo bivio non trovano più la strada e vengono ignorati.',
+      one:
+          'Un segnaposto riporta a $label. Senza questo bivio non trova più la strada e viene ignorato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Rimuovi anche questi';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Mantienili';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'Il team inverte a $minutes min';
   }

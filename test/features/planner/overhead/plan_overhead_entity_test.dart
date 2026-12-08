@@ -49,6 +49,74 @@ void main() {
     expect(decodePlanOverhead(''), isNull);
   });
 
+  group('markers a junction edit cuts off', () {
+    const order = ['s1', 's2', 's3', 's4'];
+    const overhead = PlanOverhead(
+      markers: [
+        RouteMarker(
+          id: 'j',
+          afterSegmentId: 's1',
+          kind: RouteMarkerKind.junction,
+          label: 'T1',
+        ),
+        RouteMarker(
+          id: 'back',
+          afterSegmentId: 's2',
+          kind: RouteMarkerKind.turnBack,
+          label: 'T1',
+        ),
+        RouteMarker(
+          id: 'again',
+          afterSegmentId: 's3',
+          kind: RouteMarkerKind.junction,
+          label: 'T1',
+        ),
+        RouteMarker(
+          id: 'late',
+          afterSegmentId: 's4',
+          kind: RouteMarkerKind.turnBack,
+          label: 'T1',
+        ),
+      ],
+    );
+
+    test('a junction turned into a bend strands the returns before the '
+        'next junction of its name', () {
+      final edited = overhead.withMarkerEdited(
+        overhead.markers.first.copyWith(kind: RouteMarkerKind.bend, label: ''),
+        segmentOrder: order,
+      );
+      expect(
+        overhead
+            .markersCutOff(edited.markers, segmentOrder: order)
+            .map((m) => m.id),
+        ['back'],
+      );
+    });
+
+    test('a removed junction does the same', () {
+      final after = [
+        for (final m in overhead.markers)
+          if (m.id != 'j') m,
+      ];
+      expect(
+        overhead.markersCutOff(after, segmentOrder: order).map((m) => m.id),
+        ['back'],
+      );
+    });
+
+    test('a renamed junction strands none: its returns follow it', () {
+      final edited = overhead.withMarkerEdited(
+        overhead.markers.first.copyWith(label: 'A'),
+        segmentOrder: order,
+      );
+      expect(
+        overhead.markersCutOff(edited.markers, segmentOrder: order),
+        isEmpty,
+      );
+    });
+  });
+
   group('renaming a junction', () {
     RouteMarker marker(
       String id,

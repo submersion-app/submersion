@@ -71815,6 +71815,30 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze splitsing wordt voor dit punt niet bereikt, dus de markering wordt genegeerd';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Markeringen leiden terug naar $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count markeringen leiden terug naar $label. Zonder deze splitsing vinden ze geen weg meer en worden ze genegeerd.',
+      one:
+          'Eén markering leidt terug naar $label. Zonder deze splitsing vindt ze geen weg meer en wordt ze genegeerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Ook verwijderen';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Behouden';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'Het team keert om na $minutes min';
   }

@@ -71803,6 +71803,30 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ezt az elágazást ez előtt a pont előtt nem éri el a terv, ezért a jelölőt figyelmen kívül hagyja';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Jelölők vezetnek vissza ide: $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count jelölő vezet vissza ide: $label. Ezen elágazás nélkül nem találnak oda utat, ezért figyelmen kívül maradnak.',
+      one:
+          'Egy jelölő vezet vissza ide: $label. Ezen elágazás nélkül nem talál oda utat, ezért figyelmen kívül marad.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Ezeket is törli';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Megtartja';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'A csapat $minutes percnél fordul vissza';
   }

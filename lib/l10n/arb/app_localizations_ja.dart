@@ -69259,6 +69259,27 @@ class AppLocalizationsJa extends AppLocalizations {
       'このジャンクションはこの地点より前に到達しないため、マーカーは無視されます';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return '$labelへ戻るマーカーがあります';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のマーカーが$labelへ戻ります。このジャンクションがないとそこへの経路がなくなり、無視されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'それらも削除';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => '残す';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'チームは$minutes分でターンします';
   }

@@ -170,7 +170,10 @@ The **Overhead** section holds the rest:
 - **Junctions**: the pin button on a segment adds a marker after it. A new
   name marks a junction; a name already used means you are back at that
   junction by another passage (a loop). **Back to** swims the passages since
-  that junction back the same way, to plan a side passage. **Bend** marks a
+  that junction back the same way, to plan a side passage. Removing a
+  junction, or making it a bend, asks first when a **Back to** leads to it:
+  remove those markers too, or keep them, flagged, to point at a junction
+  you name again later. **Bend** marks a
   change of direction or current with no junction: it needs no name, and the
   heading and current you give it apply to the passage from there on. The
   exit runs straight back through it. The exit is the

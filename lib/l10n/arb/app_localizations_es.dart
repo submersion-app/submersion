@@ -72284,6 +72284,30 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este cruce no se alcanza antes de este punto, así que el marcador se ignora';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Hay marcadores que vuelven a $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count marcadores vuelven a $label. Sin este cruce no encuentran el camino y se ignoran.',
+      one:
+          'Un marcador vuelve a $label. Sin este cruce no encuentra el camino y se ignora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Quitarlos también';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Conservarlos';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'El equipo da la vuelta a los $minutes min';
   }

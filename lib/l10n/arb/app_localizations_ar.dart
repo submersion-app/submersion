@@ -73416,6 +73416,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يُبلغ هذا التقاطع قبل هذه النقطة، لذا تُتجاهل العلامة';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'علامات تعود إلى $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count علامة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
+      many:
+          '$count علامة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
+      few:
+          '$count علامات تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
+      two:
+          'علامتان تعودان إلى $label. من دون هذا التقاطع لا تجدان طريقًا إليه فتُتجاهلان.',
+      one:
+          'علامة واحدة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'إزالتها أيضًا';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'الإبقاء عليها';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'يستدير الفريق عند $minutes د';
   }

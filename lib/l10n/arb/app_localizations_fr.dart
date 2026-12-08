@@ -72383,6 +72383,30 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette jonction n\'est pas atteinte avant ce point, le repère est donc ignoré';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Des repères ramènent à $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count repères ramènent à $label. Sans cette jonction, ils ne trouvent plus de chemin et sont ignorés.',
+      one:
+          'Un repère ramène à $label. Sans cette jonction, il ne trouve plus de chemin et est ignoré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Les supprimer aussi';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Les conserver';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'L\'équipe fait demi-tour à $minutes min';
   }

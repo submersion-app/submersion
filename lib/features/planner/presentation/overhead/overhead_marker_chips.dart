@@ -187,22 +187,73 @@ class OverheadMarkerChips extends ConsumerWidget {
     );
     if (edit == null) return;
     final segmentOrder = [for (final s in state.segments) s.id];
-    ref
-        .read(divePlanNotifierProvider.notifier)
-        .editOverhead(
-          (o) => switch (edit) {
-            // A renamed junction takes its "back to" markers with it.
-            MarkerSaved(:final marker) => o.withMarkerEdited(
-              marker,
-              segmentOrder: segmentOrder,
+    PlanOverhead apply(PlanOverhead o) => switch (edit) {
+      // A renamed junction takes its "back to" markers with it.
+      MarkerSaved(:final marker) => o.withMarkerEdited(
+        marker,
+        segmentOrder: segmentOrder,
+      ),
+      MarkerRemoved() => o.copyWith(
+        markers: [
+          for (final m in o.markers)
+            if (m.id != marker.id) m,
+        ],
+      ),
+    };
+    // A junction that goes away strands the "back to" markers that lead to
+    // it: ask whether they go too.
+    final before = state.overhead!;
+    final cut = before.markersCutOff(
+      apply(before).markers,
+      segmentOrder: segmentOrder,
+    );
+    var removeCut = false;
+    if (cut.isNotEmpty) {
+      if (!context.mounted) return;
+      final choice = await _askAboutCutOff(context, marker.label, cut.length);
+      if (choice == null) return;
+      removeCut = choice;
+    }
+    final cutIds = {for (final m in cut) m.id};
+    ref.read(divePlanNotifierProvider.notifier).editOverhead((o) {
+      final next = apply(o);
+      if (!removeCut) return next;
+      return next.copyWith(
+        markers: [
+          for (final m in next.markers)
+            if (!cutIds.contains(m.id)) m,
+        ],
+      );
+    });
+  }
+
+  /// Whether the [count] "back to" markers that lead to [label] go with
+  /// it (true) or stay, flagged as ignored (false); null cancels the edit.
+  Future<bool?> _askAboutCutOff(BuildContext context, String label, int count) {
+    final l10n = context.l10n;
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('overheadCutOffDialog'),
+        title: Text(l10n.plannerOverhead_marker_dependentsTitle(label)),
+        content: Text(l10n.plannerOverhead_marker_dependentsBody(count, label)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(
+              MaterialLocalizations.of(dialogContext).cancelButtonLabel,
             ),
-            MarkerRemoved() => o.copyWith(
-              markers: [
-                for (final m in o.markers)
-                  if (m.id != marker.id) m,
-              ],
-            ),
-          },
-        );
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.plannerOverhead_marker_dependentsKeep),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.plannerOverhead_marker_dependentsRemove),
+          ),
+        ],
+      ),
+    );
   }
 }

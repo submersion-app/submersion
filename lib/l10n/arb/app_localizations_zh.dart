@@ -67712,6 +67712,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_marker_ignored => '在此点之前不会到达这个岔口，因此该标记被忽略';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return '有标记返回至 $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个标记返回至 $label。没有这个岔口，它们无法到达那里，将被忽略。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => '一并删除';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => '保留';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return '团队在 $minutes 分钟折返';
   }

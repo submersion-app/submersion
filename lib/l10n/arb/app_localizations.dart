@@ -112265,6 +112265,30 @@ abstract class AppLocalizations {
   /// **'This junction is not reached before this point, so the marker is ignored'**
   String get plannerOverhead_marker_ignored;
 
+  /// No description provided for @plannerOverhead_marker_dependentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers lead back to {label}'**
+  String plannerOverhead_marker_dependentsTitle(String label);
+
+  /// No description provided for @plannerOverhead_marker_dependentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{A marker leads back to {label}. Without this junction it finds no way there and is ignored.} other{{count} markers lead back to {label}. Without this junction they find no way there and are ignored.}}'**
+  String plannerOverhead_marker_dependentsBody(int count, String label);
+
+  /// No description provided for @plannerOverhead_marker_dependentsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove them too'**
+  String get plannerOverhead_marker_dependentsRemove;
+
+  /// No description provided for @plannerOverhead_marker_dependentsKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them'**
+  String get plannerOverhead_marker_dependentsKeep;
+
   /// No description provided for @plannerOverhead_result_turnAt.
   ///
   /// In en, this message translates to:

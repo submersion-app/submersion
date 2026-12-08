@@ -72098,6 +72098,30 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Abzweigung wird vor diesem Punkt nicht erreicht, die Markierung wird ignoriert';
 
   @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Markierungen führen zu $label zurück';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Markierungen führen zu $label zurück. Ohne diese Abzweigung finden sie keinen Weg mehr dorthin und werden ignoriert.',
+      one:
+          'Eine Markierung führt zu $label zurück. Ohne diese Abzweigung findet sie keinen Weg mehr dorthin und wird ignoriert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Mit entfernen';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Behalten';
+
+  @override
   String plannerOverhead_result_turnAt(String minutes) {
     return 'Das Team kehrt nach $minutes min um';
   }
