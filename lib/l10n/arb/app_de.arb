@@ -3074,7 +3074,7 @@
   "diveLog_detail_stat_bottomTime": "Grundzeit",
   "diveLog_detail_stat_maxDepth": "Max. Tiefe",
   "diveLog_detail_stat_runtime": "Laufzeit",
-  "diveLog_detail_stat_minWaterTemp": "Min. Wassertemp.",
+  "diveLog_detail_stat_minTemp": "Min. Temp.",
   "diveLog_detail_tagCount": "{count} {count, plural, =1{Tag} other{Tags}}",
   "diveLog_detail_tideCalculated": "Berechnet aus Gezeitenmodell",
   "diveLog_detail_tooltip_addToFavorites": "Zu Favoriten hinzufügen",

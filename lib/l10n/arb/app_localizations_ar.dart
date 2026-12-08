@@ -8684,7 +8684,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'وقت التشغيل';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'أدنى حرارة للماء';
+  String get diveLog_detail_stat_minTemp => 'أدنى درجة حرارة';
 
   @override
   String diveLog_detail_tagCount(int count) {

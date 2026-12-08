@@ -8345,7 +8345,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'זמן ריצה';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
+  String get diveLog_detail_stat_minTemp => 'טמפ\' מזערית';
 
   @override
   String diveLog_detail_tagCount(int count) {

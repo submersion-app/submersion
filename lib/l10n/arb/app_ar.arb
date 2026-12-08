@@ -3048,7 +3048,7 @@
   "diveLog_detail_stat_bottomTime": "وقت القاع",
   "diveLog_detail_stat_maxDepth": "أقصى عمق",
   "diveLog_detail_stat_runtime": "وقت التشغيل",
-  "diveLog_detail_stat_minWaterTemp": "أدنى حرارة للماء",
+  "diveLog_detail_stat_minTemp": "أدنى درجة حرارة",
   "diveLog_detail_tagCount": "{count, plural, =1{وسم واحد} two{وسمان} few{{count} وسوم} many{{count} وسمًا} other{{count} وسم}}",
   "diveLog_detail_tideCalculated": "محسوب من نموذج المد والجزر",
   "diveLog_detail_tooltip_addToFavorites": "إضافة إلى المفضلة",

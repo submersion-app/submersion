@@ -3048,7 +3048,7 @@
   "diveLog_detail_stat_bottomTime": "Bodemtijd",
   "diveLog_detail_stat_maxDepth": "Max diepte",
   "diveLog_detail_stat_runtime": "Looptijd",
-  "diveLog_detail_stat_minWaterTemp": "Min. watertemp.",
+  "diveLog_detail_stat_minTemp": "Min temp.",
   "diveLog_detail_tagCount": "{count} {count, plural, =1{tag} other{tags}}",
   "diveLog_detail_tideCalculated": "Berekend op basis van getijmodel",
   "diveLog_detail_tooltip_addToFavorites": "Aan favorieten toevoegen",

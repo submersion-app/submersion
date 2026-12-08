@@ -8521,7 +8521,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Tiempo total';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Temp. mín. del agua';
+  String get diveLog_detail_stat_minTemp => 'Temp. mínima';
 
   @override
   String diveLog_detail_tagCount(int count) {
