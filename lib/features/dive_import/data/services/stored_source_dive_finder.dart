@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -35,6 +37,13 @@ class StoredSourceLookup {
 /// diver and the copies score almost identically, so the source's stored
 /// `sourceDiverKey` restricts the candidates; a source imported before that
 /// key was stored is refused when more than one diver has a match (#1921).
+///
+/// A logbook can also hold one dive twice, as duplicate rows or as the same
+/// dive from two computers, and both copies score alike. Among the matches
+/// the copy whose source UUID, then computer serial, is the one the source
+/// stored is preferred; copies nothing tells apart are refused rather than
+/// picked by file order, since a resync replaces the profile and clears what
+/// the wrong copy lacks (#5517).
 class StoredSourceDiveFinder {
   StoredSourceDiveFinder({
     required this.db,
@@ -183,8 +192,8 @@ class StoredSourceDiveFinder {
     // shallow stops, so scoring a total time against it spends the margin on a
     // difference that is not a disagreement. It is still the fallback, because
     // a dive imported before `runtime` was filled has nothing else.
-    Map<String, dynamic>? best;
-    var bestScore = 0.0;
+    // Every probable match with its score, in file order.
+    final matches = <({Map<String, dynamic> dive, double score})>[];
     // Every diver key with a probable match, for the no-stored-key check.
     final matchingDivers = <String?>{};
     for (final candidate in candidates) {
@@ -205,14 +214,11 @@ class StoredSourceDiveFinder {
       );
       if (_matcher.isProbableDuplicate(score)) {
         matchingDivers.add(candidate[SourceDiver.mapKey] as String?);
-      }
-      if (score > bestScore) {
-        bestScore = score;
-        best = candidate;
+        matches.add((dive: candidate, score: score));
       }
     }
 
-    if (best == null || !_matcher.isProbableDuplicate(bestScore)) {
+    if (matches.isEmpty) {
       return const StoredSourceLookup.failed(DiveResyncFailure.noMatchingDive);
     }
     // With a stored key every candidate is already the same diver's, so the
@@ -220,6 +226,44 @@ class StoredSourceDiveFinder {
     if (matchingDivers.length > 1) {
       return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousDiver);
     }
-    return StoredSourceLookup.found(best);
+
+    final own = _ownCopies(matches, source);
+    final bestScore = own.map((m) => m.score).reduce(math.max);
+    final best = [
+      for (final m in own)
+        if (m.score == bestScore) m.dive,
+    ];
+    // The scorer is coarse (time within 5 minutes, depth within 10%,
+    // duration within 3 minutes all score full), so two copies of one dive
+    // tie at 1.0 and the first in the file would win every time.
+    if (best.length > 1) {
+      return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousCopy);
+    }
+    return StoredSourceLookup.found(best.single);
+  }
+
+  /// The [matches] that [source] recorded as its own: narrowed to the copies
+  /// carrying its source UUID, then within those to its computer serial. A
+  /// value no match carries narrows nothing, so a parser that stopped
+  /// emitting it (or a source that never stored it) falls back to them all.
+  /// Identity only chooses among dives that already match by content: it
+  /// never makes a different dive match (#5517).
+  static List<({Map<String, dynamic> dive, double score})> _ownCopies(
+    List<({Map<String, dynamic> dive, double score})> matches,
+    DiveDataSourcesData source,
+  ) {
+    var own = matches;
+    for (final (key, stored) in [
+      ('sourceUuid', source.sourceUuid),
+      ('diveComputerSerial', source.computerSerial),
+    ]) {
+      if (stored == null || stored.isEmpty) continue;
+      final narrowed = [
+        for (final m in own)
+          if (m.dive[key] == stored) m,
+      ];
+      if (narrowed.isNotEmpty) own = narrowed;
+    }
+    return own;
   }
 }

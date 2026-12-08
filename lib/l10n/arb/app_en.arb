@@ -26370,6 +26370,10 @@
   "@diveLog_detail_resyncFailed_ambiguousDiver": {
     "description": "Snackbar shown when the original file holds a matching dive for several divers and this dive, imported before its diver was recorded, cannot say which copy is its own"
   },
+  "diveLog_detail_resyncFailed_ambiguousCopy": "Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from",
+  "@diveLog_detail_resyncFailed_ambiguousCopy": {
+    "description": "Snackbar shown when the original file holds this dive more than once (duplicate rows, or the same dive from two computers) and nothing the dive recorded about its source tells the copies apart"
+  },
   "diveLog_detail_resyncFailed_unexpectedError": "Could not resync: an unexpected error occurred while reading the original file",
   "@diveLog_detail_resyncFailed_unexpectedError": {
     "description": "Snackbar shown when reading or parsing the stored original file threw"

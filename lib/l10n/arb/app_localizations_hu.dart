@@ -43345,6 +43345,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nem sikerült újraszinkronizálni: az eredeti fájlban több búvárnak is van megfelelő merülése, és ennél a merülésnél nincs rögzítve, melyiktől származik';
 
   @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Nem sikerült újraszinkronizálni: az eredeti fájl többször is tartalmazza ezt a merülést, és ennél a merülésnél nincs rögzítve, melyik példányból származik';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'Nem sikerült újraszinkronizálni: váratlan hiba történt az eredeti fájl olvasása közben';
 

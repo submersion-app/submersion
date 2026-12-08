@@ -93,6 +93,8 @@ void main() {
     String? diverKey,
     String? importedFileId = 'file-uddf',
     String sourceFileFormat = 'uddf',
+    String? sourceUuid,
+    String? computerSerial,
   }) async {
     final at = dateTime ?? when;
     await db
@@ -120,15 +122,24 @@ void main() {
             sourceFileFormat: Value(sourceFileFormat),
             importedFileId: Value(importedFileId),
             sourceDiverKey: Value(diverKey),
+            sourceUuid: Value(sourceUuid),
+            computerSerial: Value(computerSerial),
           ),
         );
   }
 
-  Map<String, dynamic> parsedAt(DateTime at, {String? diverKey}) => {
+  Map<String, dynamic> parsedAt(
+    DateTime at, {
+    String? diverKey,
+    String? uuid,
+    String? serial,
+  }) => {
     'dateTime': at,
     'maxDepth': 18.2,
     'duration': const Duration(minutes: 41),
     ...?(diverKey == null ? null : {SourceDiver.mapKey: diverKey}),
+    ...?(uuid == null ? null : {'sourceUuid': uuid}),
+    ...?(serial == null ? null : {'diveComputerSerial': serial}),
   };
 
   StoredSourceDiveFinder finder(
@@ -206,6 +217,117 @@ void main() {
 
     expect(lookup.failure, isNull);
     expect(lookup.parsedDive!['dateTime'], when);
+  });
+
+  // A logbook can hold one dive twice: duplicate rows, or the same dive from
+  // two computers. Both copies score alike against the stored dive, so the
+  // copy is told apart by what the stored source recorded about itself, and
+  // never by file order (issue #5517).
+  group('a file holding the dive twice', () {
+    test('the stored source UUID picks its own copy', () async {
+      await seedDive('d1', sourceUuid: 'uuid-b');
+
+      final lookup = await finder([
+        parsedAt(when, uuid: 'uuid-a'),
+        parsedAt(when, uuid: 'uuid-b'),
+      ]).find('d1');
+
+      expect(lookup.failure, isNull);
+      expect(lookup.parsedDive!['sourceUuid'], 'uuid-b');
+    });
+
+    test('the stored computer serial picks its own copy', () async {
+      await seedDive('d1', computerSerial: 'SN-2');
+
+      final lookup = await finder([
+        parsedAt(when, serial: 'SN-1'),
+        parsedAt(when, serial: 'SN-2'),
+      ]).find('d1');
+
+      expect(lookup.parsedDive!['diveComputerSerial'], 'SN-2');
+    });
+
+    test('the UUID outranks the serial', () async {
+      // One computer, the dive logged twice with different UUIDs: the serial
+      // matches both copies and only the UUID names the right one.
+      await seedDive('d1', sourceUuid: 'uuid-b', computerSerial: 'SN-1');
+
+      final lookup = await finder([
+        parsedAt(when, uuid: 'uuid-a', serial: 'SN-1'),
+        parsedAt(when, uuid: 'uuid-b', serial: 'SN-1'),
+      ]).find('d1');
+
+      expect(lookup.parsedDive!['sourceUuid'], 'uuid-b');
+    });
+
+    test('a UUID no copy carries falls back to the serial', () async {
+      await seedDive('d1', sourceUuid: 'uuid-gone', computerSerial: 'SN-2');
+
+      final lookup = await finder([
+        parsedAt(when, serial: 'SN-1'),
+        parsedAt(when, serial: 'SN-2'),
+      ]).find('d1');
+
+      expect(lookup.parsedDive!['diveComputerSerial'], 'SN-2');
+    });
+
+    test('copies nothing tells apart are ambiguousCopy', () async {
+      await seedDive('d1');
+
+      final lookup = await finder([
+        {...parsedAt(when), 'avgDepth': 11.0},
+        parsedAt(when),
+      ]).find('d1');
+
+      expect(lookup.failure, DiveResyncFailure.ambiguousCopy);
+      expect(lookup.parsedDive, isNull);
+    });
+
+    test('copies sharing the stored UUID are ambiguousCopy', () async {
+      await seedDive('d1', sourceUuid: 'uuid-a', computerSerial: 'SN-1');
+
+      final lookup = await finder([
+        parsedAt(when, uuid: 'uuid-a', serial: 'SN-1'),
+        parsedAt(when, uuid: 'uuid-a', serial: 'SN-1'),
+      ]).find('d1');
+
+      expect(lookup.failure, DiveResyncFailure.ambiguousCopy);
+    });
+
+    test('a closer copy still wins over a weaker match', () async {
+      // Only a tie is ambiguous: a copy the scorer ranks higher is still the
+      // dive, as before.
+      await seedDive('d1');
+
+      final lookup = await finder([
+        parsedAt(when.add(const Duration(minutes: 8))),
+        parsedAt(when),
+      ]).find('d1');
+
+      expect(lookup.failure, isNull);
+      expect(lookup.parsedDive!['dateTime'], when);
+    });
+
+    test('a matching UUID never makes a different dive match', () async {
+      await seedDive('d1', sourceUuid: 'uuid-a');
+
+      final lookup = await finder([
+        parsedAt(when.add(const Duration(days: 3)), uuid: 'uuid-a'),
+      ]).find('d1');
+
+      expect(lookup.failure, DiveResyncFailure.noMatchingDive);
+    });
+
+    test('findMany leaves an ambiguous copy out', () async {
+      await seedDive('d1');
+
+      final found = await finder([
+        parsedAt(when),
+        parsedAt(when),
+      ]).findMany(['d1']);
+
+      expect(found, isEmpty);
+    });
   });
 
   test('findMany parses a shared file once and skips dives it cannot '

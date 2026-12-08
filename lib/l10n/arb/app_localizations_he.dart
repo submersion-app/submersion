@@ -42540,6 +42540,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה לסנכרן מחדש: בקובץ המקורי יש צלילה תואמת ליותר מצולל אחד, ובצלילה הזו לא נשמר מאיזו מהן היא הגיעה';
 
   @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'לא ניתן היה לסנכרן מחדש: הקובץ המקורי מכיל את הצלילה הזו יותר מפעם אחת, ובצלילה הזו לא נשמר מאיזה עותק היא הגיעה';
+
+  @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
       'לא ניתן היה לסנכרן מחדש: אירעה שגיאה בלתי צפויה בעת קריאת הקובץ המקורי';
 
