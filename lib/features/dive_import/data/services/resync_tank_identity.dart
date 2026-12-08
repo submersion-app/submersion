@@ -290,24 +290,26 @@ Future<ResyncTankPairing> pairResyncTanks(
     tanksData: tanksData,
   );
 
-  final matched = List<DiveTank?>.filled(tanksData.length, null);
+  final allIndexes = [for (var i = 0; i < tanksData.length; i++) i];
   final stored = _pairWith(
     existing,
+    fileIndexes: allIndexes,
     tanksData: tanksData,
-    matched: matched,
     serials: serials,
     starts: starts,
   );
-  final byRemoved = List<DiveTank?>.of(matched);
   final removedPass = _pairWith(
     removed,
+    fileIndexes: [
+      for (final i in allIndexes)
+        if (!stored.placed.containsKey(i)) i,
+    ],
     tanksData: tanksData,
-    matched: byRemoved,
     serials: serials,
     starts: starts,
   );
   return ResyncTankPairing(
-    matched: matched,
+    matched: [for (final i in allIndexes) stored.placed[i]],
     storedLeftUnplaced: stored.leftUnplaced,
     serials: serials,
     starts: starts,
@@ -315,58 +317,56 @@ Future<ResyncTankPairing> pairResyncTanks(
       for (var i = 0; i < existing.length; i++) existing[i].id: i + 1,
     },
     hasStored: existing.isNotEmpty,
-    removedIndexes: {
-      for (var i = 0; i < tanksData.length; i++)
-        if (matched[i] == null && byRemoved[i] != null) i,
-    },
+    removedIndexes: removedPass.placed.keys.toSet(),
     removedLeftUnplaced: removedPass.leftUnplaced,
   );
 }
 
-/// Pairs the file cylinders [matched] leaves empty with [rows]: an explicit
+/// Pairs the file cylinders at [fileIndexes] with [rows]: an explicit
 /// `order` claims the row with that `tank_order` first, unless the row's
 /// serial or start pressure says it is another cylinder, and whatever is
-/// left is paired by [pairUnorderedTanks]. Fills [matched] in place and
-/// says whether a row is left that no file cylinder took.
-({bool leftUnplaced}) _pairWith(
+/// left is paired by [pairUnorderedTanks]. Returns the row each file index
+/// it places takes, and whether a row is left that no file cylinder took.
+({Map<int, DiveTank> placed, bool leftUnplaced}) _pairWith(
   List<DiveTank> rows, {
+  required List<int> fileIndexes,
   required List<Map<String, dynamic>> tanksData,
-  required List<DiveTank?> matched,
   required List<String?> serials,
   required List<List<double?>> starts,
 }) {
-  final claimed = <String>{};
-  for (var i = 0; i < tanksData.length; i++) {
-    if (matched[i] != null) continue;
+  final byOrder = <int, DiveTank>{};
+  for (final i in fileIndexes) {
     final order = tanksData[i]['order'];
     if (order is! int) continue;
     for (final row in rows) {
-      if (row.tankOrder != order || claimed.contains(row.id)) continue;
+      if (row.tankOrder != order ||
+          byOrder.values.any((taken) => taken.id == row.id)) {
+        continue;
+      }
       // Subsurface and MacDive number tanks by file position, and the
       // editor renumbers cylinders when one is removed: an order is taken
       // only where nothing says the row is another cylinder (#4665).
       if (contradictsStoredCylinder(row, serials[i], starts[i])) break;
-      matched[i] = row;
-      claimed.add(row.id);
+      byOrder[i] = row;
       break;
     }
   }
 
   final unclaimed = [
     for (final row in rows)
-      if (!claimed.contains(row.id)) row,
+      if (!byOrder.values.any((taken) => taken.id == row.id)) row,
   ];
-  final placed = pairUnorderedTanks(
+  final byIdentity = pairUnorderedTanks(
     fileIndexes: [
-      for (var i = 0; i < tanksData.length; i++)
-        if (matched[i] == null) i,
+      for (final i in fileIndexes)
+        if (!byOrder.containsKey(i)) i,
     ],
     rows: unclaimed,
     serials: serials,
     starts: starts,
   );
-  for (final MapEntry(key: i, value: row) in placed.entries) {
-    matched[i] = row;
-  }
-  return (leftUnplaced: unclaimed.length > placed.length);
+  return (
+    placed: {...byOrder, ...byIdentity},
+    leftUnplaced: unclaimed.length > byIdentity.length,
+  );
 }

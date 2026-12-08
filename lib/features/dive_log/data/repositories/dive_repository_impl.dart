@@ -3262,15 +3262,17 @@ class DiveRepository {
         final tanksToDelete = existingTankIds.difference(updatedTankIds);
         // A cylinder the diver removed stays removed through a resync or
         // re-parse that still reads it (issue #5520).
-        await recordRemovedCylinders(
-          _db,
-          _syncRepository,
-          diveId: dive.id,
-          rows: await (_db.select(
-            _db.diveTanks,
-          )..where((t) => t.id.isIn(tanksToDelete))).get(),
-          now: now,
-        );
+        if (tanksToDelete.isNotEmpty) {
+          await recordRemovedCylinders(
+            _db,
+            _syncRepository,
+            diveId: dive.id,
+            rows: await (_db.select(
+              _db.diveTanks,
+            )..where((t) => t.id.isIn(tanksToDelete))).get(),
+            now: now,
+          );
+        }
         for (final tankId in tanksToDelete) {
           // SQLite cascades the cylinder's gas switches without Drift seeing
           // a write, so their tombstones are logged here, whichever computer

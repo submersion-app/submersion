@@ -440,6 +440,7 @@ class ReparseService {
           switchedTankIds: switchedTankIds,
           seriesStarts: seriesStarts,
           replaceCylinders: replaceHandSet.whereType<CylinderHandSetChange>(),
+          now: now,
         );
         final tankIdsByIndex = carried.tankIdsByIndex;
         // A tank this parse gained is new, with no source yet (v251, issue
@@ -1297,7 +1298,8 @@ class ReparseService {
   /// gained, unless it is one the diver removed (issue #5520, see
   /// [RemovedCylinders]). On a dive not yet checked against [sourceId],
   /// every such cylinder is taken for one the diver removed and recorded
-  /// when every stored cylinder matched one of the parse's.
+  /// when every stored cylinder matched one of the parse's; until then the
+  /// dive does not count as checked.
   ///
   /// [cylinderNumbers] numbers the dive's cylinders as they stood before
   /// this re-parse, as the review numbered them.
@@ -1318,6 +1320,7 @@ class ReparseService {
     required Set<String> switchedTankIds,
     required Map<String, double?> seriesStarts,
     required Iterable<CylinderHandSetChange> replaceCylinders,
+    required DateTime now,
   }) async {
     final tankIdsByIndex = <int, String>{};
     final kept = <CylinderHandSetChange>[];
@@ -1527,6 +1530,9 @@ class ReparseService {
     final removedRecord = await RemovedCylinders.read(db, diveId);
     final accounted = removedRecord.isReconciled(sourceId);
     final newlyRemoved = <RemovedCylinder>[];
+    final allStoredMatched = existingTanks.every(
+      (row) => matchedIds.contains(row.id),
+    );
 
     // Claimed cylinders are gone from [claim.tanks]; a role overlaid above
     // is only on rows whose role this loop leaves alone.
@@ -1579,9 +1585,7 @@ class ReparseService {
       )) {
         // The diver removed this cylinder: it is not added back.
         continue;
-      } else if (!accounted &&
-          existingTanks.isNotEmpty &&
-          existingTanks.every((row) => matchedIds.contains(row.id))) {
+      } else if (!accounted && existingTanks.isNotEmpty && allStoredMatched) {
         // Nothing records what the diver removed before the record arrived,
         // so the gap is the only sign: take it for a removal, and keep it.
         // A stored cylinder the parse did not match may be this one read at
@@ -1682,16 +1686,13 @@ class ReparseService {
       if (claimerId != null) tankIdsByIndex[entry.key] = claimerId;
     }
 
-    if (!accounted) {
+    // A stored cylinder the parse did not match leaves the dive unsettled:
+    // it may be one the parse reads at a new index.
+    if (!accounted && allStoredMatched) {
       await removedRecord
           .reconciledFor(sourceId)
           .withRemoved(newlyRemoved)
-          .write(
-            db,
-            _sync,
-            diveId: diveId,
-            now: DateTime.now().millisecondsSinceEpoch,
-          );
+          .write(db, _sync, diveId: diveId, now: now.millisecondsSinceEpoch);
     }
 
     return (

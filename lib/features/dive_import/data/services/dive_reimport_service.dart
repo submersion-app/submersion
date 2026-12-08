@@ -532,7 +532,9 @@ class DiveReimportService {
   /// cylinder the file names, or one a removed cylinder left unnamed may
   /// be, adds nothing. On a dive not yet checked against [sourceId], every
   /// file tank nothing pairs with is taken for one the diver removed and
-  /// recorded, unless the dive has no cylinder at all.
+  /// recorded, unless the dive has no cylinder at all; the dive counts as
+  /// checked only once no file tank is left that an unplaced cylinder may
+  /// be.
   ///
   /// An existing tank the fresh parse no longer reports is KEPT. `dive_tanks`
   /// carries no provenance, so a stage cylinder the diver added by hand is
@@ -565,6 +567,9 @@ class DiveReimportService {
       ],
     );
     final newlyRemoved = <RemovedCylinder>[];
+    // A file cylinder left unplaced because a stored or removed cylinder
+    // may be it: the dive cannot be accounted for until that is settled.
+    var undecided = false;
     final matched = pairing.matched;
     final serials = pairing.serials;
     final starts = pairing.starts;
@@ -643,10 +648,14 @@ class DiveReimportService {
         // No stored cylinder is known to be this tank, and one is left that
         // might be: write nothing to either, and add no copy.
         idsByIndex.add(null);
-      } else if (pairing.removedIndexes.contains(i) ||
-          pairing.removedLeftUnplaced) {
-        // The diver removed this cylinder, or one that may be it.
+        undecided = true;
+      } else if (pairing.removedIndexes.contains(i)) {
+        // The diver removed this cylinder.
         idsByIndex.add(null);
+      } else if (pairing.removedLeftUnplaced) {
+        // A cylinder the diver removed is left that may be this one.
+        idsByIndex.add(null);
+        undecided = true;
       } else if (!accounted && pairing.hasStored) {
         // Nothing records what the diver removed before the record arrived,
         // so the gap is the only sign: take it for a removal, and keep it.
@@ -689,7 +698,7 @@ class DiveReimportService {
       }
     }
 
-    if (!accounted) {
+    if (!accounted && !undecided) {
       await record
           .reconciledFor(sourceId)
           .withRemoved(newlyRemoved)

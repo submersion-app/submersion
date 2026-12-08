@@ -188,6 +188,9 @@ void main() {
     await reparse();
 
     expect(await rows(), hasLength(2));
-    expect((await RemovedCylinders.read(db, 'dive-1')).removed, isEmpty);
+    final record = await RemovedCylinders.read(db, 'dive-1');
+    expect(record.removed, isEmpty);
+    // Nor does the dive count as accounted for yet.
+    expect(record.isReconciled('src-1'), isFalse);
   });
 }

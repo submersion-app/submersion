@@ -109,6 +109,31 @@ void main() {
     expect(stored.removed.single.startPressure, 150.0);
   });
 
+  test('a dive stays unaccounted for while a stored cylinder may be the '
+      'file\'s unplaced one', () async {
+    // The diver corrected A's start pressure by hand, so nothing pairs it;
+    // C was removed before the record existed.
+    await seed('tank-a', 0, start: 180);
+    const file = [
+      {'startPressure': 200.0, 'endPressure': 50.0},
+      {'startPressure': 150.0, 'endPressure': 100.0},
+    ];
+
+    await resync(file);
+    final first = await RemovedCylinders.read(db, diveId);
+    // The diver puts A's pressure back: A now pairs, and C is the gap.
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('tank-a'))).write(
+      const DiveTanksCompanion(startPressure: Value(200)),
+    );
+    await resync(file);
+
+    expect(first.isReconciled(null), isFalse);
+    expect((await rows()).map((t) => t.id), ['tank-a']);
+    final second = await RemovedCylinders.read(db, diveId);
+    expect(second.isReconciled(null), isTrue);
+    expect(second.removed.single.startPressure, 150.0);
+  });
+
   test('a dive with no cylinders takes every one the file lists', () async {
     await resync(twoTanks);
 
