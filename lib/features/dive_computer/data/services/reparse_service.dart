@@ -1247,13 +1247,15 @@ class ReparseService {
 
   /// Re-inserts gas switches derived from per-sample gas-mix transitions.
   ///
-  /// The gas-usage timeline is driven solely by the `gas_switches` table; this
-  /// computer's switches were cleared by the single-source replace step above,
-  /// so without this the dive would show the starting gas for its whole
-  /// duration even when the diver switched mixes. Each switch maps its
-  /// cylinder index (assigned by the shared resolver) to the freshly
-  /// carried-over tank id. A switch whose (tank id, seconds) is in [held] is
-  /// already on the dive and is skipped. Returns the ids inserted.
+  /// The gas-usage timeline is driven solely by the `gas_switches` table; the
+  /// switches stamped with this source's computer were cleared by the
+  /// single-source replace step above, so without this the dive would show the
+  /// starting gas for its whole duration even when the diver switched mixes.
+  /// Each switch maps its cylinder index (assigned by the shared resolver) to
+  /// the freshly carried-over tank id. A switch whose (tank id, seconds) is in
+  /// [held] is already on the dive and is skipped: for a source with no
+  /// computer nothing was cleared, so [held] is what keeps a re-parse from
+  /// doubling its switches. Returns the ids inserted.
   Future<List<String>> _insertGasSwitches({
     required String diveId,
     required String? computerId,
