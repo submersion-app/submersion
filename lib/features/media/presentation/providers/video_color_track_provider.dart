@@ -119,9 +119,21 @@ final videoFrameTimeoutProvider = Provider<Duration>(
 
 /// One extraction at a time across the app: each decodes a whole clip's
 /// worth of seeks, and a grid of videos must not start them all at once.
-Future<void> _gate = Future.value();
+Future<void> _gate = Future<void>.value();
+
+/// The zone [_gate] was chained in. A future runs its listeners in the
+/// zone it was made in, and a widget test's fake async zone stops running
+/// them when the test ends. CI and the pre-push hook share one isolate
+/// across many test files, so a gate a widget test left behind held every
+/// later extraction there. A caller from another zone starts a fresh gate;
+/// the app's callers share one zone, so it still runs them one at a time.
+Zone? _gateZone;
 
 Future<T> _serially<T>(Future<T> Function() work) {
+  if (!identical(_gateZone, Zone.current)) {
+    _gateZone = Zone.current;
+    _gate = Future<void>.value();
+  }
   final run = _gate.then((_) => work());
   _gate = run.then((_) {}, onError: (_) {});
   return run;
