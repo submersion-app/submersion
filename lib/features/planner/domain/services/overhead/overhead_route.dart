@@ -9,7 +9,9 @@ import 'package:submersion/features/planner/domain/services/segment_rate_split.d
 
 /// Every segment id the planner generates for an overhead plan starts with
 /// this prefix (issue #5534). Such segments are a cache of the route: never
-/// the diver's own, stripped on load and regenerated on every change.
+/// the diver's own, stripped on load and regenerated on every change. The
+/// plan id follows the prefix: segment ids are unique across all plans, and
+/// the store renames an id another plan holds, which would drop the prefix.
 const overheadSegmentIdPrefix = 'overhead-';
 
 bool isOverheadGeneratedSegment(PlanSegment segment) =>
@@ -507,7 +509,9 @@ class OverheadRoute {
                 clock += leg.durationSeconds;
                 generated.add(
                   PlanSegment(
-                    id: '${overheadSegmentIdPrefix}back-${marker.id}-${n++}',
+                    id:
+                        '$overheadSegmentIdPrefix${plan.id}-back-'
+                        '${marker.id}-${n++}',
                     targetDepth: leg.endDepth,
                     durationSeconds: leg.durationSeconds,
                     tankId: leg.tankId,
@@ -547,7 +551,7 @@ class OverheadRoute {
         if (leg.durationSeconds <= 0) continue;
         exitSegments.add(
           PlanSegment(
-            id: '${overheadSegmentIdPrefix}exit-${n++}',
+            id: '$overheadSegmentIdPrefix${plan.id}-exit-${n++}',
             targetDepth: leg.endDepth,
             durationSeconds: leg.durationSeconds,
             tankId: leg.tankId,

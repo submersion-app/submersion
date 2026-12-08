@@ -42,6 +42,7 @@ import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.
     show kDefaultBatteryReserveFraction, kDefaultWalkSpeedMps;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/scr_flow_check.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
 
@@ -800,7 +801,11 @@ class PlanEngine {
   /// [config] against the plan's own gas-option overrides (ppO2Bottom,
   /// ppO2Deco, o2Narcotic, sacFactor, bestMixEndMeters) so every call site
   /// that constructs a `PlanEngine` picks those overrides up automatically.
-  PlanOutcome compute(domain.DivePlan inputPlan, {TissueState? startState}) {
+  PlanOutcome compute(domain.DivePlan plan, {TissueState? startState}) {
+    // An overhead plan's exit follows its way in: a caller that changed the
+    // segments (a contingency, a solver probe, an agent write) gets the exit
+    // of the dive it computes, not the one cached in the plan (issue #5534).
+    final inputPlan = withOverheadSegments(plan);
     final resolvedConfig = config.resolvedFor(inputPlan);
     final outcome = PlanEngine(
       config: resolvedConfig,

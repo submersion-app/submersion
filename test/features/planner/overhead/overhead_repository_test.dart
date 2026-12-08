@@ -1,0 +1,110 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+
+import '../../../helpers/test_database.dart';
+
+const _air = GasMix(o2: 21);
+
+PlanSegment _seg(String id, int order) => PlanSegment(
+  id: id,
+  targetDepth: 20,
+  durationSeconds: 600,
+  tankId: 't',
+  gasMix: _air,
+  order: order,
+);
+
+/// An overhead plan with a side passage and a turn back to T1, its
+/// generated segments in place as the editor saves it (issue #5534).
+domain.DivePlan _cavePlan(String id) => withOverheadSegments(
+  domain.DivePlan(
+    id: id,
+    name: 'Cave',
+    mode: domain.PlanMode.oc,
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    tanks: const [
+      DiveTank(
+        id: 't',
+        volume: 24,
+        startPressure: 220,
+        gasMix: _air,
+        role: TankRole.backGas,
+      ),
+    ],
+    // The diver's own ids are unique per plan, as the editor makes them.
+    segments: [_seg('$id-main', 0), _seg('$id-side', 1), _seg('$id-on', 2)],
+    overhead: PlanOverhead(
+      enabled: true,
+      markers: [
+        RouteMarker(
+          id: 'm1',
+          afterSegmentId: '$id-main',
+          kind: RouteMarkerKind.junction,
+          label: 'T1',
+        ),
+        RouteMarker(
+          id: 'm2',
+          afterSegmentId: '$id-side',
+          kind: RouteMarkerKind.turnBack,
+          label: 'T1',
+        ),
+      ],
+    ),
+  ),
+);
+
+List<String> _own(domain.DivePlan plan) => [
+  for (final s in plan.segments)
+    if (!isOverheadGeneratedSegment(s)) s.id,
+];
+
+void main() {
+  late DivePlanRepository plans;
+
+  setUp(() async {
+    await setUpTestDatabase();
+    plans = DivePlanRepository();
+  });
+
+  tearDown(tearDownTestDatabase);
+
+  test('two overhead plans keep their generated segments apart', () async {
+    await plans.savePlan(_cavePlan('a'));
+    await plans.savePlan(_cavePlan('b'));
+
+    final b = (await plans.getPlan('b'))!;
+    expect(_own(b), ['b-main', 'b-side', 'b-on']);
+    expect(b.segments, withOverheadSegments(b).segments);
+  });
+
+  test('a duplicate plans the same dive as its source', () async {
+    await plans.savePlan(_cavePlan('a'));
+
+    final copy = (await plans.duplicatePlan('a'))!;
+    final source = (await plans.getPlan('a'))!;
+
+    // Only the diver's three segments are the copy's own.
+    expect(_own(copy), hasLength(3));
+    // Every marker names a segment of the copy.
+    final ownIds = _own(copy).toSet();
+    expect(
+      copy.overhead!.markers.every((m) => ownIds.contains(m.afterSegmentId)),
+      isTrue,
+    );
+    // The same dive: as many segments, the same times and depths.
+    expect(
+      copy.segments.map((s) => (s.targetDepth, s.durationSeconds)),
+      source.segments.map((s) => (s.targetDepth, s.durationSeconds)),
+    );
+    expect(overheadRouteFor(copy)!.ignoredMarkers, isEmpty);
+  });
+}

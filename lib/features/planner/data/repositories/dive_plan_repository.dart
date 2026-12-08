@@ -19,6 +19,7 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -832,27 +833,41 @@ class DivePlanRepository {
     final newTanks = source.tanks
         .map((t) => t.copyWith(id: tankIdMap[t.id]))
         .toList();
-    final newSegments = source.segments
+    // An overhead plan's generated segments are regenerated below, never
+    // copied: a new id would make them the diver's own (issue #5534).
+    final ownSegments = withoutOverheadSegments(source.segments);
+    final segmentIdMap = {for (final s in ownSegments) s.id: _uuid.v4()};
+    final newSegments = ownSegments
         .map(
           (s) => s.copyWith(
-            id: _uuid.v4(),
+            id: segmentIdMap[s.id],
             tankId: tankIdMap[s.tankId] ?? s.tankId,
           ),
         )
         .toList();
+    final overhead = source.overhead;
 
-    final copy = source.copyWith(
-      id: _uuid.v4(),
-      name: '${source.name} (copy)',
-      diverId: diverId,
-      createdAt: now,
-      updatedAt: now,
-      tanks: newTanks,
-      segments: newSegments,
-      mission: source.mission == null
-          ? null
-          : _missions.remint(source.mission!, _uuid.v4),
-      clearLinkedDiveId: true,
+    final copy = withOverheadSegments(
+      source.copyWith(
+        id: _uuid.v4(),
+        name: '${source.name} (copy)',
+        diverId: diverId,
+        createdAt: now,
+        updatedAt: now,
+        tanks: newTanks,
+        segments: newSegments,
+        mission: source.mission == null
+            ? null
+            : _missions.remint(source.mission!, _uuid.v4),
+        overhead: overhead?.copyWith(
+          markers: [
+            for (final m in overhead.markers)
+              if (segmentIdMap.containsKey(m.afterSegmentId))
+                m.copyWith(afterSegmentId: segmentIdMap[m.afterSegmentId]),
+          ],
+        ),
+        clearLinkedDiveId: true,
+      ),
     );
     final sourceRow = await (_db.select(
       _db.divePlans,

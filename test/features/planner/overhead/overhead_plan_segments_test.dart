@@ -79,10 +79,10 @@ void main() {
       final plan = withOverheadSegments(_plan());
       final ids = plan.segments.map((s) => s.id).toList();
       expect(ids.take(3), ['down', 'main', 'side']);
-      expect(ids[3], startsWith('overhead-back-m2'));
+      expect(ids[3], startsWith('overhead-cave-back-m2'));
       expect(ids[4], 'on');
       expect(
-        ids.skip(5).every((id) => id.startsWith('overhead-exit-')),
+        ids.skip(5).every((id) => id.startsWith('overhead-cave-exit-')),
         isTrue,
       );
       expect(plan.segments.map((s) => s.order), [

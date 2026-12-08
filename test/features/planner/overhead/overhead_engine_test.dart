@@ -1,12 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/features/agent_access/data/writes/families/dive_plan_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
@@ -229,6 +233,49 @@ void main() {
       final sketch = OverheadSketch.layout(r, turnSeconds: r.wayInSeconds ~/ 2);
       final end = sketch.passages.single.to;
       expect(sketch.turnPoint!.y, closeTo(end.y / 2, end.y.abs() * 0.01));
+    });
+  });
+
+  group('a changed way in', () {
+    test('a stale exit is rebuilt before the computation', () {
+      final stale = _plan(minutesIn: 20);
+      final longer = stale.copyWith(
+        segments: [
+          for (final s in stale.segments)
+            s.id == 'in' ? s.copyWith(durationSeconds: 40 * 60) : s,
+        ],
+      );
+      expect(
+        _compute(longer).runtimeSeconds,
+        _compute(_plan(minutesIn: 40)).runtimeSeconds,
+      );
+    });
+
+    test('a contingency lengthens the way in, never the exit', () {
+      final plan = _plan(minutesIn: 20);
+      final longer = deviatePlan(plan, descentRate: 18, timeDeltaMinutes: 3);
+      final own = {
+        for (final s in longer.segments)
+          if (!isOverheadGeneratedSegment(s)) s.id: s.durationSeconds,
+      };
+      expect(own['in'], 23 * 60);
+      expect(longer.segments, _plan(minutesIn: 23).segments);
+    });
+
+    test('an agent write keeps its segments the diver\'s own', () {
+      final plan = _plan(minutesIn: 20);
+      final written = applyPlanValues(plan, {
+        'segments': jsonEncode([
+          for (final minutes in [1, 10, 10])
+            {'target_depth_m': 12, 'duration_s': minutes * 60, 'tank': 0},
+        ]),
+      });
+      final own = [
+        for (final s in written.segments)
+          if (!isOverheadGeneratedSegment(s)) s,
+      ];
+      expect(own.map((s) => s.durationSeconds), [60, 600, 600]);
+      expect(written.segments, withOverheadSegments(written).segments);
     });
   });
 }

@@ -99,8 +99,22 @@ void main() {
     test('the whole dive keeps the diver segments first, numbered', () {
       final all = _route(segments).allSegments;
       // The climb to the surface is left to the engine's ascent.
-      expect(all.map((s) => s.id), ['down', 'in', 'overhead-exit-0']);
+      expect(all.map((s) => s.id), ['down', 'in', 'overhead-cave-exit-0']);
       expect(all.map((s) => s.order), [0, 1, 2]);
+    });
+
+    test('generated ids carry the plan id, so two plans never share one', () {
+      final other = OverheadRoute.build(
+        segments: segments,
+        overhead: const PlanOverhead(),
+        plan: _plan(segments).copyWith(id: 'other'),
+        descentRate: 18,
+        ascentRate: 9,
+      );
+      final mine = _route(segments).generatedAfter['']!.map((s) => s.id);
+      final theirs = other.generatedAfter['']!.map((s) => s.id);
+      expect(mine.toSet().intersection(theirs.toSet()), isEmpty);
+      expect(theirs.every((id) => id.startsWith('overhead-other-')), isTrue);
     });
 
     test('generated segments from a saved plan are ignored', () {
@@ -129,7 +143,7 @@ void main() {
       final route = _route(segments, markers: markers);
       final back = route.generatedAfter['side']!;
       expect(back.single.durationSeconds, 300);
-      expect(back.single.id, startsWith('overhead-back-m2'));
+      expect(back.single.id, startsWith('overhead-cave-back-m2'));
       expect(route.wayInSeconds, 600 + 300 + 300 + 400);
     });
 
