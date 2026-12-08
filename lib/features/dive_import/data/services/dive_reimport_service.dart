@@ -398,7 +398,9 @@ class DiveReimportService {
     )..where((t) => t.diveId.equals(diveId))).get();
     final writesDive = sourceRows.isEmpty || sourceRows.any((r) => r.isPrimary);
     final primary = sourceRows.where((r) => r.isPrimary).firstOrNull;
-    final editDepths = await _profileSeries.liveEditDepthSummary(diveId);
+    final editDepths = writesDive
+        ? await _profileSeries.liveEditDepthSummary(diveId)
+        : null;
     final depthsFromEdit = editDepths != null;
     return [
       if (writesDive &&

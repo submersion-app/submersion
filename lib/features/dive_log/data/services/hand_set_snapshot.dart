@@ -32,6 +32,13 @@ const _timeSlackSeconds = 60;
 /// [depthsFromEdit] says the dive's depths are those of a live profile
 /// edit, which a re-parse or resync writes on purpose: they sit off the
 /// snapshot because the profile was edited, not because a depth was typed.
+///
+/// An exit at the dive's start plus its runtime only followed them, so it
+/// is no correction of its own: left unnamed, the write puts it at the
+/// kept start plus the runtime it writes. A source re-based onto the
+/// dive's timeline (a nonzero `time_offset_seconds`) records its own
+/// clock's entry and exit, which the dive's need not match, so neither is
+/// read.
 Set<HandSetField> correctedBeforeMarks(
   Dive stored,
   DiveDataSourcesData? source, {
@@ -42,6 +49,11 @@ Set<HandSetField> correctedBeforeMarks(
       a != null && b != null && (a - b).abs() > slack;
   bool differs(Object? a, Object? b) => a != null && b != null && a != b;
   final start = stored.entryTime ?? stored.diveDateTime;
+  final ownClock = (source.timeOffsetSeconds ?? 0) == 0;
+  final runtime = stored.runtime;
+  final exitFollows =
+      runtime != null &&
+      !apart(stored.exitTime, start + runtime * 1000, _timeSlackSeconds * 1000);
   return {
     if (!depthsFromEdit &&
         apart(stored.maxDepth, source.maxDepth, _depthSlackMeters))
@@ -51,17 +63,20 @@ Set<HandSetField> correctedBeforeMarks(
       HandSetField.avgDepth,
     if (apart(stored.runtime, source.duration, _timeSlackSeconds))
       HandSetField.runtime,
-    if (apart(
-      start,
-      source.entryTime?.millisecondsSinceEpoch,
-      _timeSlackSeconds * 1000,
-    ))
+    if (ownClock &&
+        apart(
+          start,
+          source.entryTime?.millisecondsSinceEpoch,
+          _timeSlackSeconds * 1000,
+        ))
       HandSetField.entryTime,
-    if (apart(
-      stored.exitTime,
-      source.exitTime?.millisecondsSinceEpoch,
-      _timeSlackSeconds * 1000,
-    ))
+    if (ownClock &&
+        !exitFollows &&
+        apart(
+          stored.exitTime,
+          source.exitTime?.millisecondsSinceEpoch,
+          _timeSlackSeconds * 1000,
+        ))
       HandSetField.exitTime,
     if (apart(stored.waterTemp, source.waterTemp, _temperatureSlackCelsius))
       HandSetField.waterTemp,

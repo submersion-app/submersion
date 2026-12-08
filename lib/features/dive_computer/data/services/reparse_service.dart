@@ -589,6 +589,12 @@ class ReparseService {
     pigeon.ParsedDive parsed,
     String? descriptorVendor,
   ) async {
+    final marked = HandSetMarks.decode(diveRow.handSetFields).isNotEmpty;
+    // An edit only takes fields away, so with none named before reading the
+    // series there is nothing to read them for.
+    if (!marked && correctedBeforeMarks(diveRow, sourceRow).isEmpty) {
+      return const [];
+    }
     final diveId = diveRow.id;
     final keptEdits = _keptEdits(
       await _profileSeries.getIdentitiesForDive(diveId),
@@ -597,7 +603,7 @@ class ReparseService {
       sourceRow.computerId,
       [for (final r in sourceRows) (id: r.id, computerId: r.computerId)],
     );
-    if (HandSetMarks.decode(diveRow.handSetFields).isEmpty &&
+    if (!marked &&
         correctedBeforeMarks(
           diveRow,
           sourceRow,

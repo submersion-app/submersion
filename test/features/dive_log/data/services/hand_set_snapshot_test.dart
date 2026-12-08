@@ -170,6 +170,18 @@ void main() {
       });
     });
 
+    test('reads no start or end against a source re-based onto the '
+        'dive\'s timeline', () async {
+      final dive = await insertDive();
+      final source = (await insertSource()).copyWith(
+        timeOffsetSeconds: const Value(-600),
+        entryTime: Value(start.add(const Duration(minutes: 10))),
+        exitTime: Value(start.add(const Duration(seconds: 3600))),
+      );
+
+      expect(correctedBeforeMarks(dive, source), isEmpty);
+    });
+
     test('names no field the snapshot does not record', () async {
       final dive = await insertDive();
       final source = await insertSource();
@@ -226,7 +238,8 @@ void main() {
       expect(result.kept, isEmpty);
     });
 
-    test('keeps the exit with a corrected start and end', () async {
+    test('moves an exit that followed a corrected start with the kept start '
+        'and the parse\'s runtime', () async {
       final shifted = start.millisecondsSinceEpoch + 3600 * 1000;
       final dive = (await insertDive()).copyWith(
         entryTime: Value(shifted),
@@ -247,8 +260,9 @@ void main() {
       );
 
       expect(result.companion.entryTime.present, isFalse);
-      expect(result.companion.exitTime.present, isFalse);
       expect(result.companion.runtime, const Value<int?>(3100));
+      expect(result.companion.exitTime, Value<int?>(shifted + 3100 * 1000));
+      expect([for (final c in result.kept) c.field], [HandSetField.entryTime]);
     });
   });
 
