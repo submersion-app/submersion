@@ -305,6 +305,7 @@ class ChangeLogRevertService {
         event.table,
         column,
         field.oldValue,
+        schemaVersion: event.schemaVersion,
         rewrittenValues: _rewrittenValues,
       );
       final returning = restoring.contains(
@@ -338,6 +339,7 @@ class ChangeLogRevertService {
         event.table,
         column,
         logged,
+        schemaVersion: event.schemaVersion,
         rewrittenValues: _rewrittenValues,
       );
       final current = returning
@@ -511,6 +513,7 @@ class ChangeLogRevertService {
             table,
             field.column,
             field.oldValue,
+            schemaVersion: event.schemaVersion,
             rewrittenValues: _rewrittenValues,
           ),
       if (columns.contains('updated_at')) 'updated_at': now,

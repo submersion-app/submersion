@@ -14608,23 +14608,11 @@ abstract class AppLocalizations {
   /// **'Favorites Only'**
   String get diveLog_filter_favoritesOnly;
 
-  /// No description provided for @diveLog_filter_gasAir.
-  ///
-  /// In en, this message translates to:
-  /// **'Air (21%)'**
-  String get diveLog_filter_gasAir;
-
   /// No description provided for @diveLog_filter_gasAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
   String get diveLog_filter_gasAll;
-
-  /// No description provided for @diveLog_filter_gasNitrox.
-  ///
-  /// In en, this message translates to:
-  /// **'Nitrox (>21%)'**
-  String get diveLog_filter_gasNitrox;
 
   /// No description provided for @diveLog_filter_max.
   ///
@@ -14743,7 +14731,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_filter_sectionGasMix.
   ///
   /// In en, this message translates to:
-  /// **'Gas Mix (O₂%)'**
+  /// **'Gas Mix'**
   String get diveLog_filter_sectionGasMix;
 
   /// No description provided for @diveLog_filter_sectionTankConfiguration.
@@ -17587,12 +17575,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any'**
   String get diveLog_search_filter_any;
-
-  /// No description provided for @diveLog_search_gasTrimix.
-  ///
-  /// In en, this message translates to:
-  /// **'Trimix (<21% O₂)'**
-  String get diveLog_search_gasTrimix;
 
   /// No description provided for @diveLog_search_label_deco.
   ///
@@ -99805,6 +99787,12 @@ abstract class AppLocalizations {
   /// **'Has profile'**
   String get query_dives_hasProfile;
 
+  /// Field label in the query builder: a dive's gas class (Air, Nitrox, Trimix) from its bottom gas
+  ///
+  /// In en, this message translates to:
+  /// **'Gas mix'**
+  String get query_dives_gas;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
@@ -107543,13 +107531,13 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_gasMixCounting_label.
   ///
   /// In en, this message translates to:
-  /// **'Several mixes'**
+  /// **'Bottom gas'**
   String get info_term_gasMixCounting_label;
 
   /// No description provided for @info_term_gasMixCounting_body.
   ///
   /// In en, this message translates to:
-  /// **'A dive that breathed more than one mix counts once under each, so the bars can add up to more than the number of dives.'**
+  /// **'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco bottle counts as Air.'**
   String get info_term_gasMixCounting_body;
 
   /// No description provided for @info_term_cylinderRole_label.
@@ -108029,7 +108017,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_insights_gasMix_summary.
   ///
   /// In en, this message translates to:
-  /// **'How many dives breathed each gas mix.'**
+  /// **'How many dives used each gas mix as their bottom gas.'**
   String get info_insights_gasMix_summary;
 
   /// No description provided for @info_insights_tankConfig_summary.

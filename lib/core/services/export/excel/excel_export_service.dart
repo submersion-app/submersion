@@ -23,6 +23,7 @@ import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.da
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 /// Handles Excel export with multiple worksheet sheets.
 class ExcelExportService {
@@ -680,16 +681,16 @@ class ExcelExportService {
           ccrCount++;
         } else if (dive.diveMode == DiveMode.scr) {
           scrCount++;
-        } else if (dive.breathingTanks case [final primaryTank, ...]) {
-          if (primaryTank.gasMix.he > 0) {
-            trimixCount++;
-          } else if (primaryTank.gasMix.o2 > 22) {
-            eanCount++;
-          } else {
-            airCount++;
-          }
         } else {
-          airCount++;
+          // Its bottom gas names the dive, as Insights counts it (#5510).
+          switch (DiveGasClass.of(dive.tanks, diveMode: dive.diveMode)) {
+            case DiveGasClass.trimix:
+              trimixCount++;
+            case DiveGasClass.nitrox:
+              eanCount++;
+            case DiveGasClass.air || null:
+              airCount++;
+          }
         }
       }
 

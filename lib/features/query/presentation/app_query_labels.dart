@@ -80,6 +80,13 @@ class AppQueryLabels implements QueryLabels {
         return byName(EntryMethod.values)?.localizedName(_l10n) ?? value;
       case 'query_dives_diveMode':
         return byName(DiveMode.values)?.localizedName(_l10n) ?? value;
+      case 'query_dives_gas':
+        return switch (value) {
+          'air' => _l10n.insights_focus_gas_air,
+          'nitrox' => _l10n.insights_focus_gas_nitrox,
+          'trimix' => _l10n.insights_focus_gas_trimix,
+          _ => value,
+        };
       case 'query_dives_tankConfig':
         final configuration = byName(TankBaseConfiguration.values);
         return configuration == null

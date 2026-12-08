@@ -9335,13 +9335,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Alleen favorieten';
 
   @override
-  String get diveLog_filter_gasAir => 'Lucht (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Alle';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9402,7 +9396,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Duur (minuten)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Gasmix (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Gasmix';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'Flesconfiguratie';
@@ -11138,9 +11132,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Alle';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Decompressie';
@@ -63645,6 +63636,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_hasProfile => 'Heeft profiel';
 
   @override
+  String get query_dives_gas => 'Gasmix';
+
+  @override
   String get query_dives_tankConfig => 'Flesconfiguratie';
 
   @override
@@ -68666,11 +68660,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een duik met meerdere typen telt onder elk één keer, dus de balken kunnen samen meer zijn dan het aantal duiken.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Meerdere mengsels';
+  String get info_term_gasMixCounting_label => 'Bodemgas';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Een duik met meer dan één mengsel telt onder elk één keer, dus de balken kunnen samen meer zijn dan het aantal duiken.';
+      'Elke duik telt één keer, naar het gas in zijn bodemgasflessen: rugfles, dubbelset, sidemount, een Avelo-Hydrotank of de diluent bij een CCR-duik. Stage-, deco- en bailoutflessen veranderen dat niet, dus een duik op lucht met een EAN50-decofles telt als Lucht.';
 
   @override
   String get info_term_cylinderRole_label => 'Flesrol';
@@ -68969,7 +68963,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Hoeveel duiken elk gasmengsel ademden.';
+      'Hoeveel duiken elk gasmengsel als bodemgas gebruikten.';
 
   @override
   String get info_insights_tankConfig_summary =>

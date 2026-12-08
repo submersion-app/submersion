@@ -9367,13 +9367,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Csak kedvencek';
 
   @override
-  String get diveLog_filter_gasAir => 'Levegő (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Összes';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9437,7 +9431,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Időtartam (perc)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Gázkeverék (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Gázkeverék';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'Palackkonfiguráció';
@@ -11182,9 +11176,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Bármely';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Dekompresszió';
@@ -63681,6 +63672,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_hasProfile => 'Van profil';
 
   @override
+  String get query_dives_gas => 'Gázkeverék';
+
+  @override
   String get query_dives_tankConfig => 'Palackkonfiguráció';
 
   @override
@@ -68671,11 +68665,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A több típusú merülés mindegyik alatt egyszer számít, ezért az oszlopok összege több lehet a merülések számánál.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Több keverék';
+  String get info_term_gasMixCounting_label => 'Fenékgáz';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'Az egynél több keveréket használó merülés mindegyik alatt egyszer számít, ezért az oszlopok összege több lehet a merülések számánál.';
+      'Minden merülés egyszer számít, a fenékgázpalackjaiban lévő gáz szerint: hátpalack, ikerpalack, sidemount, Avelo Hydrotank, vagy CCR-merülésnél a diluens. A stage-, dekó- és bailout-palackok ezen nem változtatnak, így egy levegős merülés EAN50 dekópalackkal Levegőnek számít.';
 
   @override
   String get info_term_cylinderRole_label => 'Palack szerepe';
@@ -68974,7 +68968,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'Hány merülésen használták az egyes gázkeverékeket.';
+      'Hány merülésen volt az egyes gázkeverék a fenékgáz.';
 
   @override
   String get info_insights_tankConfig_summary =>

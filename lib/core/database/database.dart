@@ -365,7 +365,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 426;
+  static const int currentSchemaVersion = 429;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2031,6 +2031,10 @@ class AppDatabase extends _$AppDatabase {
     // Additive columns defaulting to off, no backfill; the floor does not
     // move. Numbered 426: main holds 422 to 425.
     426,
+    // v429: saved searches the old Refine gas chips made become the dive's
+    // gas class (issue #5510). Data only; the floor does not move. Numbered
+    // 429: open work claims 427 and 428.
+    429,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

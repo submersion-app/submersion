@@ -6,10 +6,12 @@ import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_relation.dart';
 import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/derived_metrics.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/dive_log/query/dive_child_query_entities.dart';
 import 'package:submersion/features/dive_log/query/dive_number_query.dart';
 import 'package:submersion/features/dive_log/query/dive_word_meanings.dart';
@@ -546,6 +548,17 @@ final QueryEntity diveQueryEntity = QueryEntity(
       tables: kTankConfigurationTables,
     ),
     for (final extra in TankConfigurationExtra.values) _tankExtra(extra),
+    // The dive's gas class from its bottom gas (issue #5510), as Insights
+    // counts it: a deco or stage bottle does not make an air dive nitrox.
+    QueryField(
+      key: 'gas',
+      type: FieldType.enumName,
+      sql: diveGasClassSql('{r}'),
+      emptySql: "${diveGasClassSql('{r}')} IS NULL",
+      labelKey: _label('gas'),
+      enumValues: _names(DiveGasClass.values),
+      tables: kDiveGasClassTables,
+    ),
     _num(
       'sac',
       kDiveSacSql,

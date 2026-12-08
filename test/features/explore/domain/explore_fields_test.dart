@@ -28,6 +28,7 @@ void main() {
       'swell',
       'rating',
       'o2',
+      'gas',
       'diveNumber',
       'waterType',
       'diveMode',
@@ -66,6 +67,8 @@ void main() {
       diveQueryEntity.field('waterType')!.enumValues,
     );
     expect(exploreField('weekday')!.enumValues, kWeekdayTokens);
+    // The dive's gas class from its bottom gas (issue #5510).
+    expect(exploreField('gas')!.enumValues, ['air', 'nitrox', 'trimix']);
   });
 
   test(

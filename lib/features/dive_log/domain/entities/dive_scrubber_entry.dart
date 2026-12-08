@@ -1,24 +1,22 @@
 import 'package:equatable/equatable.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
-/// The richest breathing gas across a dive's tanks, poorest first.
+/// A dive's gas class in the scrubber, poorest first.
 enum DiveScrubberGas {
   air,
   nitrox,
   trimix;
 
-  /// From the highest O2 and helium percentages across the tanks, classed by
-  /// [GasMix] like the profile chart. Null when the dive has no tank.
-  ///
-  /// The scrubber has no oxygen class: pure oxygen counts as nitrox, the
-  /// richest class without helium.
-  static DiveScrubberGas? of({double? maxO2, double? maxHe}) {
-    if (maxO2 == null && maxHe == null) return null;
-    final mix = GasMix(o2: maxO2 ?? 0, he: maxHe ?? 0);
-    if (mix.isTrimix) return trimix;
-    if (mix.isOxygen || mix.isNitrox) return nitrox;
-    return air;
-  }
+  /// The tick for a dive of [gas], its class from its bottom gas (issue
+  /// #5510), as Insights and the `gas` query field read it: a deco or stage
+  /// bottle does not make an air dive nitrox. Null when no cylinder names the
+  /// dive.
+  static DiveScrubberGas? ofClass(DiveGasClass? gas) => switch (gas) {
+    DiveGasClass.air => air,
+    DiveGasClass.nitrox => nitrox,
+    DiveGasClass.trimix => trimix,
+    null => null,
+  };
 }
 
 /// One dive in the scrubber index: just what the scrubber's value and
