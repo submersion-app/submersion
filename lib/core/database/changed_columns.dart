@@ -30,8 +30,12 @@ bool _sameValue(Expression<Object> written, Expression<Object>? stored) {
   final a = written.value;
   final b = stored.value;
   // The same instant, whether one side was read back local and the other
-  // built in UTC: DateTime's own == tells those apart.
-  if (a is DateTime && b is DateTime) return a.isAtSameMomentAs(b);
+  // built in UTC: DateTime's own == tells those apart. Drift stores a
+  // DateTime as whole Unix seconds, so a written value with milliseconds
+  // reads back without them; compared any finer, it would never match.
+  if (a is DateTime && b is DateTime) {
+    return a.millisecondsSinceEpoch ~/ 1000 == b.millisecondsSinceEpoch ~/ 1000;
+  }
   // Blobs (raw dive data) are compared by content, not identity.
   if (a is List<int> && b is List<int>) {
     return const ListEquality<int>().equals(a, b);

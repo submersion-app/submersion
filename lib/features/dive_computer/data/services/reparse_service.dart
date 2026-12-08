@@ -530,7 +530,9 @@ class ReparseService {
       //    a valid review alone, rather than tombstoning it on every peer.
       //    Both reparseDive and ReparseBatchService.run land here.
       // ------------------------------------------------------------------
-      if (sourceRow.isPrimary || ownsStrand || filledSurfacePressure != null) {
+      // diveChanged covers both dive-row cases: a primary that changed a
+      // value, and any source that filled the surface pressure.
+      if (diveChanged || ownsStrand) {
         await SafetyFindingsRepository.clearReviewForDive(db, _sync, diveId);
       }
 

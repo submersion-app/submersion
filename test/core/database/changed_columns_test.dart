@@ -75,6 +75,20 @@ void main() {
     );
   });
 
+  test('milliseconds the column cannot store are no change', () {
+    // Drift keeps whole seconds, so a file's 10:00:00.500 reads back as
+    // 10:00:00 and must not count as a change on every resync.
+    expect(
+      changedColumns(
+        DiveDataSourcesCompanion(
+          entryTime: Value(at.add(const Duration(milliseconds: 500))),
+        ),
+        stored(entry: at),
+      ),
+      isEmpty,
+    );
+  });
+
   test('blobs compare by content', () {
     expect(
       changedColumns(

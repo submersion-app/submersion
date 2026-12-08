@@ -126,44 +126,58 @@ void main() {
     return base.toHlc!;
   }
 
-  pigeon.ParsedDive parsedDive() => pigeon.ParsedDive(
-    fingerprint: 'fp',
-    dateTimeYear: 2026,
-    dateTimeMonth: 1,
-    dateTimeDay: 15,
-    dateTimeHour: 10,
-    dateTimeMinute: 0,
-    dateTimeSecond: 0,
-    maxDepthMeters: 25,
-    avgDepthMeters: 14,
-    durationSeconds: 3000,
-    gasMixes: [pigeon.GasMix(index: 0, o2Percent: 32, hePercent: 0)],
-    tanks: [
-      pigeon.TankInfo(
-        index: 0,
-        gasMixIndex: 0,
-        startPressureBar: 200,
-        endPressureBar: 50,
-      ),
-    ],
-    samples: [
-      pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0, gasMixIndex: 0),
-      pigeon.ProfileSample(timeSeconds: 120, depthMeters: 25, gasMixIndex: 0),
-      pigeon.ProfileSample(timeSeconds: 2900, depthMeters: 5, gasMixIndex: 0),
-      pigeon.ProfileSample(timeSeconds: 3000, depthMeters: 0, gasMixIndex: 0),
-    ],
-    events: [pigeon.DiveEvent(timeSeconds: 60, type: 'bookmark')],
-  );
+  /// [airIntegrated]: the cylinder's pressure comes only from the sample
+  /// stream, as an air-integrated transmitter reports it, so the re-parse
+  /// backfills the start and end from the samples.
+  pigeon.ParsedDive parsedDive({bool airIntegrated = false}) =>
+      pigeon.ParsedDive(
+        fingerprint: 'fp',
+        dateTimeYear: 2026,
+        dateTimeMonth: 1,
+        dateTimeDay: 15,
+        dateTimeHour: 10,
+        dateTimeMinute: 0,
+        dateTimeSecond: 0,
+        maxDepthMeters: 25,
+        avgDepthMeters: 14,
+        durationSeconds: 3000,
+        gasMixes: [pigeon.GasMix(index: 0, o2Percent: 32, hePercent: 0)],
+        tanks: [
+          pigeon.TankInfo(
+            index: 0,
+            gasMixIndex: 0,
+            startPressureBar: airIntegrated ? null : 200,
+            endPressureBar: airIntegrated ? null : 50,
+          ),
+        ],
+        samples: [
+          for (final (t, depth, bar) in [
+            (0, 0.0, 200.0),
+            (120, 25.0, 190.0),
+            (2900, 5.0, 60.0),
+            (3000, 0.0, 55.0),
+          ])
+            pigeon.ProfileSample(
+              timeSeconds: t,
+              depthMeters: depth,
+              gasMixIndex: 0,
+              pressureBar: airIntegrated ? bar : null,
+              tankIndex: airIntegrated ? 0 : null,
+            ),
+        ],
+        events: [pigeon.DiveEvent(timeSeconds: 60, type: 'bookmark')],
+      );
 
-  Future<void> reparse() => service.applyParsedUpdate(
-    diveId: 'd1',
-    sourceRowId: 'src-1',
-    parsed: parsedDive(),
-    descriptorVendor: null,
-    descriptorProduct: null,
-    descriptorModel: null,
-    libdivecomputerVersion: null,
-  );
+  Future<void> reparse({bool airIntegrated = false}) =>
+      service.applyParsedUpdate(
+        diveId: 'd1',
+        sourceRowId: 'src-1',
+        parsed: parsedDive(airIntegrated: airIntegrated),
+        descriptorVendor: null,
+        descriptorProduct: null,
+        descriptorModel: null,
+        libdivecomputerVersion: null,
+      );
 
   Future<String?> hlcOf(String table, String id) async =>
       (await db
@@ -212,6 +226,23 @@ void main() {
     expect(await hlcOf('dives', 'd1'), dive);
     expect(await hlcOf('dive_data_sources', 'src-1'), source);
     expect(await hlcOf('dive_tanks', 'computers'), computers);
+  });
+
+  test('a cylinder whose pressure the samples backfill is not restamped '
+      'when the backfill changes nothing', () async {
+    await seedDive();
+    await reparse(airIntegrated: true);
+    final backfilled = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('computers'))).getSingle();
+    expect(backfilled.startPressure, 200, reason: 'filled from the samples');
+    await publishEverything();
+    final clock = await hlcOf('dive_tanks', 'computers');
+
+    await reparse(airIntegrated: true);
+
+    expect(await pending('diveTanks'), isEmpty);
+    expect(await hlcOf('dive_tanks', 'computers'), clock);
   });
 
   test('a peer\'s unsynced edit to the dive survives a re-parse that '
