@@ -275,6 +275,37 @@ void main() {
     expect(changed!.gasMix.o2, 28);
   });
 
+  testWidgets('a tank that already holds nitrox keeps it (#5509)', (
+    tester,
+  ) async {
+    // The rental's last fill was air; the tank was logged on EAN28.
+    await tester.runAsync(() async {
+      final t = DateTime(2026, 11, 1);
+      await CylinderFillRepository().create(
+        CylinderFill(
+          id: '',
+          passportId: '2b7e4d10-3c5a-4f6b-9d8e-0a1b2c3d4e5f',
+          equipmentId: bare.id,
+          filledAt: t,
+          o2Percent: 21,
+          createdAt: t,
+          updatedAt: t,
+        ),
+      );
+    });
+    DiveTank? changed;
+    await pump(
+      tester,
+      onChanged: (t) => changed = t,
+      onOwnCylinderUsed: (_) async {},
+      tank: const DiveTank(id: 'tank-1', gasMix: GasMix(o2: 28)),
+    );
+    await pick(tester, bare);
+
+    expect(changed!.volume, 11.1);
+    expect((changed!.gasMix.o2, changed!.gasMix.he), (28.0, 0.0));
+  });
+
   testWidgets('offers only the tank gear in use, and says what picking does', (
     tester,
   ) async {
