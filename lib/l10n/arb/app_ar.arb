@@ -17026,6 +17026,7 @@
   "universalImport_compare_importAsNewSubtitle": "الحفظ كغوصة منفصلة",
   "universalImport_compare_consolidateSubtitle": "الإضافة كقراءة حاسوب ثانٍ",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "تخفيف ضغط، بدون توقف",
   "diveLog_tooltip_interpolated": "{value} (بالاستيفاء)",
   "enum_profileMetric_ascentRate_short": "المعدل",
   "enum_profileMetric_cns_short": "CNS",

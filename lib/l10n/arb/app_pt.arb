@@ -17026,6 +17026,7 @@
   "universalImport_compare_importAsNewSubtitle": "Salvar como mergulho separado",
   "universalImport_compare_consolidateSubtitle": "Adicionar como leitura do 2º computador",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "Deco, sem parada",
   "diveLog_tooltip_interpolated": "{value} (interpolado)",
   "enum_profileMetric_ascentRate_short": "Taxa",
   "enum_profileMetric_cns_short": "CNS",

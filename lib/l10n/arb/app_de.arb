@@ -17203,6 +17203,7 @@
   "universalImport_compare_importAsNewSubtitle": "Als separaten Tauchgang speichern",
   "universalImport_compare_consolidateSubtitle": "Als 2. Computermessung hinzufügen",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "Deko, kein Stopp",
   "diveLog_tooltip_interpolated": "{value} (interpoliert)",
   "enum_profileMetric_ascentRate_short": "Rate",
   "enum_profileMetric_cns_short": "CNS",

@@ -17343,6 +17343,7 @@
   "universalImport_compare_importAsNewSubtitle": "別のダイブとして保存",
   "universalImport_compare_consolidateSubtitle": "2台目のコンピューターの記録として追加",
   "diveLog_tooltip_ndlOverMax": ">60分",
+  "diveLog_tooltip_ndlDecoNoStop": "減圧、停止不要",
   "diveLog_tooltip_interpolated": "{value}（補間）",
   "enum_profileMetric_ascentRate_short": "速度",
   "enum_profileMetric_cns_short": "CNS",
