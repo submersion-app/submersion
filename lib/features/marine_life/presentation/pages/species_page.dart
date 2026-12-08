@@ -7,6 +7,7 @@ import 'package:submersion/features/marine_life/presentation/providers/seen_spec
 import 'package:submersion/features/marine_life/presentation/pages/species_detail_page.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_master_pane.dart';
+import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -103,47 +104,65 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
                 ref.read(seenSpeciesQueryProvider.notifier).state = q,
             hintText: l10n.marineLife_speciesPage_searchHint,
           ),
-          Expanded(
-            child: QueryChipsFrame(
-              root: speciesQueryEntity,
-              query: ref.watch(seenSpeciesQueryProvider),
-              onChanged: (q) =>
-                  ref.read(seenSpeciesQueryProvider.notifier).state = q,
-              child: entriesAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => _ErrorState(
-                  message: l10n.marineLife_speciesPage_error(error.toString()),
-                  retryLabel: l10n.marineLife_speciesPage_retry,
-                  onRetry: () {
-                    // An id-set error shows here too: run the query again.
-                    ref.invalidate(entityQueryIdsProvider);
-                    ref.invalidate(seenSpeciesProvider);
-                  },
-                ),
-                data: _buildList,
-              ),
-            ),
-          ),
+          Expanded(child: _buildContent(entriesAsync)),
         ],
       ),
     );
   }
 
-  Widget _buildList(List<SeenSpecies> entries) {
-    // A query that hid every sighted species is not "nothing seen yet".
-    if (entries.isEmpty && ref.watch(seenSpeciesQueryProvider) != null) {
-      return QueryNoMatchState(
-        onClear: () => ref.read(seenSpeciesQueryProvider.notifier).state = null,
-      );
-    }
+  /// The list's own states under its query's chips: loading, an error,
+  /// nothing seen, a query that keeps nothing, or [list] of the species it
+  /// keeps.
+  Widget _states(
+    AsyncValue<List<SeenSpecies>> entriesAsync,
+    Widget Function(List<SeenSpecies> entries) list,
+  ) => QueryChipsFrame(
+    root: speciesQueryEntity,
+    query: ref.watch(seenSpeciesQueryProvider),
+    onChanged: (q) => ref.read(seenSpeciesQueryProvider.notifier).state = q,
+    child: _stateOf(entriesAsync, list),
+  );
+
+  Widget _stateOf(
+    AsyncValue<List<SeenSpecies>> entriesAsync,
+    Widget Function(List<SeenSpecies> entries) list,
+  ) {
     final l10n = context.l10n;
-    if (entries.isEmpty) {
-      return _EmptyState(
-        title: l10n.marineLife_speciesPage_emptyTitle,
-        hint: l10n.marineLife_speciesPage_emptyHint,
-      );
-    }
-    Widget list({
+    // A reload (a sighting or species written) keeps the list it replaces.
+    return entriesAsync.when(
+      skipLoadingOnReload: true,
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => _ErrorState(
+        message: l10n.marineLife_speciesPage_error(error.toString()),
+        retryLabel: l10n.marineLife_speciesPage_retry,
+        onRetry: () {
+          // An id-set error shows here too: run the query again.
+          ref.invalidate(entityQueryIdsProvider);
+          ref.invalidate(seenSpeciesProvider);
+        },
+      ),
+      data: (entries) {
+        // A query that hid every sighted species is not "nothing seen yet".
+        if (entries.isEmpty && ref.watch(seenSpeciesQueryProvider) != null) {
+          return QueryNoMatchState(
+            onClear: () =>
+                ref.read(seenSpeciesQueryProvider.notifier).state = null,
+          );
+        }
+        if (entries.isEmpty) {
+          return _EmptyState(
+            title: l10n.marineLife_speciesPage_emptyTitle,
+            hint: l10n.marineLife_speciesPage_emptyHint,
+          );
+        }
+        return list(entries);
+      },
+    );
+  }
+
+  Widget _buildContent(AsyncValue<List<SeenSpecies>> entriesAsync) {
+    Widget list(
+      List<SeenSpecies> entries, {
       required bool split,
       required ValueChanged<String> onOpen,
       String? selectedId,
@@ -156,23 +175,43 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
       onState: (state) => setState(() => _browse = state),
     );
     if (!ResponsiveBreakpoints.isMasterDetail(context)) {
-      return list(split: false, onOpen: (id) => context.push('/species/$id'));
+      return _states(
+        entriesAsync,
+        (entries) => list(
+          entries,
+          split: false,
+          onOpen: (id) => context.push('/species/$id'),
+        ),
+      );
     }
     // A wide window: the list beside the species it opens, as Dives and
     // Sites are (issue #5531). The section opens on the life list summary;
-    // it does not reopen the species last looked at.
+    // it does not reopen the species last looked at. The split stays up
+    // whatever the list is doing (loading a new search, finding nothing),
+    // and the query's chips sit over the list alone, so the species open
+    // beside it, and any unsaved edit there, stays.
+    // Its addresses change in place: a Species pushed over Insights or the
+    // dashboard keeps its way back (#3292).
+    String here(BuildContext context) => GoRouterState.of(context).uri.path;
     return MasterDetailScaffold(
       sectionId: 'species',
-      masterBuilder: (context, onItemSelected, selectedId) =>
-          list(split: true, selectedId: selectedId, onOpen: onItemSelected),
+      masterBuilder: (context, onItemSelected, selectedId) => _states(
+        entriesAsync,
+        (entries) => list(
+          entries,
+          split: true,
+          selectedId: selectedId,
+          onOpen: onItemSelected,
+        ),
+      ),
       detailBuilder: (context, id) => SpeciesDetailPage(
         key: ValueKey(id),
         speciesId: id,
         embedded: true,
-        onDeleted: () => context.go('/species'),
+        onDeleted: () => context.goInPlace(here(context)),
       ),
       summaryBuilder: (context) => LifeListSummaryPane(
-        onOpen: (id) => context.go('/species?selected=$id'),
+        onOpen: (id) => context.goInPlace('${here(context)}?selected=$id'),
       ),
     );
   }

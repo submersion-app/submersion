@@ -167,6 +167,56 @@ void main() {
     expect(find.text('4 dives'), findsOneWidget);
   });
 
+  testWidgets('a plate narrower than its text padding does not throw', (
+    tester,
+  ) async {
+    await _pumpPlate(
+      tester,
+      SpeciesCard(entry: _named('Grouper'), picture: const NoPicture()),
+      width: 12,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('when nothing fits, the dive count is what stays in view', (
+    tester,
+  ) async {
+    await _pumpPlate(
+      tester,
+      SpeciesCard(
+        entry: _named('Grouper', dives: 7),
+        picture: const NoPicture(),
+        rarity: SpeciesRarity.newSpecies,
+      ),
+      width: 90,
+      scaler: const TextScaler.linear(3),
+    );
+    expect(tester.takeException(), isNull);
+    final plate = tester.getRect(find.byType(SpeciesCard));
+    expect(
+      tester.getRect(find.text('7 dives')).bottom,
+      lessThanOrEqualTo(plate.bottom),
+    );
+  });
+
+  testWidgets('a long badge stays inside a narrow plate', (tester) async {
+    await _pumpPlate(
+      tester,
+      SpeciesCard(
+        entry: _named('Grouper'),
+        picture: const NoPicture(),
+        rarity: SpeciesRarity.notSeenLately,
+      ),
+      width: 100,
+      scaler: const TextScaler.linear(2),
+    );
+    expect(tester.takeException(), isNull);
+    final plate = tester.getRect(find.byType(SpeciesCard));
+    final badge = find.text('Not seen lately');
+    expect(tester.getRect(badge).right, lessThanOrEqualTo(plate.right));
+    expect(tester.widget<Text>(badge).overflow, TextOverflow.ellipsis);
+  });
+
   testWidgets('first seen here shows its marker when it fits', (tester) async {
     await _pumpPlate(
       tester,

@@ -22,7 +22,11 @@ import 'package:submersion/features/marine_life/presentation/widgets/life_list_h
 import 'package:submersion/features/marine_life/presentation/widgets/life_list_summary_pane.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/seen_species_tile.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/query/presentation/providers/entity_search_providers.dart';
+import 'package:submersion/features/query/presentation/providers/query_id_set_providers.dart';
+import 'package:submersion/features/query/presentation/widgets/entity_search_header.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
@@ -71,6 +75,7 @@ Future<FakeSpeciesRepository> _pump(
   double? masterWidth,
   double textScale = 1,
   List<SeenSpecies>? entries,
+  bool pushed = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -85,8 +90,17 @@ Future<FakeSpeciesRepository> _pump(
   await prefs.setBool(kSpeciesBrowseGridKey, grid);
   final repository = FakeSpeciesRepository();
   _router = GoRouter(
-    initialLocation: '/species',
+    initialLocation: pushed ? '/home' : '/species',
     routes: [
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => Scaffold(
+          body: TextButton(
+            onPressed: () => context.push('/species'),
+            child: const Text('OPEN SPECIES'),
+          ),
+        ),
+      ),
       GoRoute(
         path: '/species',
         builder: (context, state) => const SpeciesPage(),
@@ -122,6 +136,20 @@ Future<FakeSpeciesRepository> _pump(
           (ref) async => const <String, MediaItem>{},
         ),
         speciesPracticeStatesProvider.overrideWith((ref) async => const {}),
+        // A typed word keeps the species whose name has it, answered a
+        // frame later as the database would.
+        entityQueryIdsProvider.overrideWith((ref, key) async {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          final node = key.query;
+          if (node is! TextNode) return const <String>{};
+          return {
+            for (final e in entries ?? _entries)
+              if (node.words.every(
+                (w) => e.species.commonName.toLowerCase().contains(w),
+              ))
+                e.species.id,
+          };
+        }),
         speciesRepositoryProvider.overrideWithValue(repository),
         speciesEditSaveServiceProvider.overrideWith(
           (ref) => _PaneSave(ref.watch(_store.notifier)),
@@ -153,6 +181,10 @@ Future<FakeSpeciesRepository> _pump(
     ),
   );
   await tester.pumpAndSettle();
+  if (pushed) {
+    await tester.tap(find.text('OPEN SPECIES'));
+    await tester.pumpAndSettle();
+  }
   return repository;
 }
 
@@ -401,5 +433,89 @@ void main() {
       ),
       findsNWidgets(12),
     );
+  });
+
+  testWidgets('a new search keeps the open species and its unsaved edit', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byTooltip(
+        l.recordEdit_editCardTooltip(l.settings_conflict_ref_species),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('species_header_common_name')),
+      'Big Shark',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey('entity-search-action-species')),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(EntitySearchHeader),
+        matching: find.byType(TextField),
+      ),
+      'zzz',
+    );
+    // Every frame of the search, not only the settled one, keeps the pane.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(kEntitySearchDebounce ~/ 2);
+      expect(find.byType(SpeciesDetailPage), findsOneWidget);
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SpeciesDetailPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SpeciesDetailPage),
+        matching: find.text('Big Shark'),
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('a pushed Species keeps its back arrow after a summary tap', (
+    tester,
+  ) async {
+    await _pump(tester, pushed: true);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(LifeListSummaryPane),
+        matching: _plate('Green Sea Turtle'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SpeciesDetailPage), findsOneWidget);
+    expect(_router.canPop(), isTrue);
+  });
+
+  testWidgets('a pushed Species keeps its back arrow after a delete', (
+    tester,
+  ) async {
+    await _pump(tester, pushed: true);
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('species_detail_menu')).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.marineLife_speciesManage_deleteButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.marineLife_speciesManage_deleteButton).last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LifeListSummaryPane), findsOneWidget);
+    expect(_router.canPop(), isTrue);
   });
 }

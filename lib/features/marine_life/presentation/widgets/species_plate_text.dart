@@ -42,13 +42,21 @@ class SpeciesPlateText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final nameStyle = theme.textTheme.titleSmall?.copyWith(color: color);
-    final smallStyle = theme.textTheme.bodySmall?.copyWith(color: color);
-    final scientificStyle = smallStyle?.copyWith(fontStyle: FontStyle.italic);
-    final markerStyle = theme.textTheme.labelSmall?.copyWith(color: color);
+    // Measured as drawn: a Text draws the ambient style merged with its own,
+    // with the ambient height behaviour.
+    final ambient = DefaultTextStyle.of(context);
+    TextStyle styled(TextStyle? style) =>
+        ambient.style.merge(style).copyWith(color: color);
+    final nameStyle = styled(theme.textTheme.titleSmall);
+    final smallStyle = styled(theme.textTheme.bodySmall);
+    final scientificStyle = smallStyle.copyWith(fontStyle: FontStyle.italic);
+    final markerStyle = styled(theme.textTheme.labelSmall);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth - padding.horizontal;
+        final width = (constraints.maxWidth - padding.horizontal).clamp(
+          0.0,
+          double.infinity,
+        );
         final scaler = MediaQuery.textScalerOf(context);
         final direction = Directionality.of(context);
         double height(String text, TextStyle? style, int lines) {
@@ -58,6 +66,7 @@ class SpeciesPlateText extends StatelessWidget {
             ellipsis: '…',
             textScaler: scaler,
             textDirection: direction,
+            textHeightBehavior: ambient.textHeightBehavior,
           )..layout(maxWidth: width);
           final h = painter.height;
           painter.dispose();
@@ -86,14 +95,15 @@ class SpeciesPlateText extends StatelessWidget {
           orElse: () => layouts.last,
         );
         // Clipped rather than overflowing when even the barest layout is
-        // too tall (a very narrow plate at a very large text size).
+        // too tall (a very narrow plate at a very large text size): from the
+        // top, so the dive count at the foot is what stays.
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
           child: ClipRect(
             child: OverflowBox(
               fit: OverflowBoxFit.deferToChild,
               maxHeight: double.infinity,
-              alignment: AlignmentDirectional.topStart,
+              alignment: AlignmentDirectional.bottomStart,
               child: Padding(
                 padding: padding,
                 child: Column(

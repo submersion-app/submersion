@@ -207,7 +207,7 @@ A new widget, shown when nothing is selected:
 
 Checked at both ends before the work is called done: 0, 1, 5 and 2,000
 species; species with and without pictures; names of 4 and 60 characters;
-text scale 1.0 and 2.0; phone width, an 800 point window, and a wide desktop
+text scale 1.0 and 2.0; phone width, a window just past the app's master-detail breakpoint (1100 points), and a wide desktop
 window with the master pane at its minimum (280) and maximum (700) widths;
 light and dark. The grid stays lazily built (`SliverGrid.builder`).
 

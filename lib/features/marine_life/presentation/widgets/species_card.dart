@@ -145,7 +145,14 @@ class SpeciesCard extends StatelessWidget {
                     PositionedDirectional(
                       top: _Badge.inset,
                       start: _Badge.inset,
-                      child: _Badge(label: badgeLabel),
+                      child: ConstrainedBox(
+                        // Within the plate, however long the label.
+                        constraints: BoxConstraints(
+                          maxWidth: (constraints.maxWidth - 2 * _Badge.inset)
+                              .clamp(0.0, double.infinity),
+                        ),
+                        child: _Badge(label: badgeLabel),
+                      ),
                     ),
                   if (selected)
                     IgnorePointer(
@@ -216,6 +223,7 @@ class _Badge extends StatelessWidget {
         child: Text(
           label,
           maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: _style(context)?.copyWith(color: scheme.onSecondaryContainer),
         ),
       ),
