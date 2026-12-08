@@ -233,6 +233,12 @@ and the deco zone when **Deco zone** is switched on under **Settings >
 Appearance > Default Visible Metrics**, or in the chart
 options on a dive's own page in the dive log.
 
+With a mouse, the views of a plan point at the same moment: hovering a segment
+or a line of the decompression schedule shades its stretch on the chart and
+lights the rows it overlaps; hovering the chart lights the segment and the
+schedule line it falls in; and on a cave plan, a passage in the route sketch
+lights while its time is hovered, and hovering it shades when it is swum.
+
 - **Decompression Schedule** lists each stop's depth, duration, runtime and gas,
   or "No decompression required". Tap a stop to set a minimum time for it.
   "Deco zone from" gives the depth where the ascent starts to decompress you,

@@ -253,6 +253,38 @@ class OverheadRoute {
   int? exitSeconds({bool withCurrent = true}) =>
       _stepsSeconds(exitSteps, paceMpm, withCurrent: withCurrent);
 
+  /// Each passage's stretches of run time, by passage index: when the way
+  /// in swims it, the planner's returns included, and when the exit does.
+  /// For the shared hover of the route sketch (#5540).
+  Map<int, List<({int start, int end})>> get passageSpans {
+    final spans = <int, List<({int start, int end})>>{};
+    void add(int index, int start, int end) {
+      if (end <= start) return;
+      final list = spans.putIfAbsent(index, () => []);
+      // Pieces of one passage swum back to back are one stretch.
+      if (list.isNotEmpty && list.last.end == start) {
+        list[list.length - 1] = (start: list.last.start, end: end);
+      } else {
+        list.add((start: start, end: end));
+      }
+    }
+
+    for (final piece in wayIn) {
+      add(
+        piece.step.passage.index,
+        piece.startSeconds,
+        piece.startSeconds + piece.leg.durationSeconds,
+      );
+    }
+    var clock = wayInSeconds;
+    for (final step in exitSteps) {
+      final seconds = _stepsSeconds([step], paceMpm, withCurrent: true) ?? 0;
+      add(step.passage.index, clock, clock + seconds);
+      clock += seconds;
+    }
+    return spans;
+  }
+
   /// Whether any passage of the way in cannot be swum against its current.
   bool get blockedByCurrent =>
       passages.any((p) => p.forwardBlocked(paceMpm)) ||

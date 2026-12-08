@@ -20,6 +20,7 @@ import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_marker_chips.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
     show planEngineConfigProvider, resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -121,6 +122,21 @@ class SegmentList extends ConsumerWidget {
       printedMinutes[leg.segment.id] = previousMinutes;
     }
     int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;
+    // Each segment's stretch of run time, for the shared hover (#5540).
+    final spans = <String, (int, int)>{
+      for (final leg in adjustedLegs)
+        leg.segment.id: (leg.startRuntimeSeconds, leg.runtimeSeconds),
+    };
+    Widget hoverable(String segmentId, Widget Function(bool) tile) {
+      final span = spans[segmentId];
+      if (span == null) return tile(false);
+      return PlanHoverTarget(
+        start: span.$1,
+        end: span.$2,
+        builder: (_, hovered) => tile(hovered),
+      );
+    }
+
     int flownSecondsFor(PlanSegment segment) =>
         flownSeconds[segment.id] ?? segment.durationSeconds;
     // A rate-split descent from the surface that still holds at its target
@@ -162,17 +178,23 @@ class SegmentList extends ConsumerWidget {
 
             if (readOnly)
               for (final (index, leg) in legs.indexed)
-                _SegmentTile(
+                KeyedSubtree(
                   key: ValueKey(leg.segment.id),
-                  leg: leg,
-                  runtimeMinutes: runtimeMinutesFor(leg.segment.id),
-                  flownSeconds: flownSecondsFor(leg.segment),
-                  bottomWithDescent: holdsAtDepth(leg),
-                  switchedGas:
-                      index > 0 && legs[index - 1].tankId != leg.tankId,
-                  units: units,
-                  index: index,
-                  selected: false,
+                  child: hoverable(
+                    leg.segment.id,
+                    (hovered) => _SegmentTile(
+                      leg: leg,
+                      runtimeMinutes: runtimeMinutesFor(leg.segment.id),
+                      flownSeconds: flownSecondsFor(leg.segment),
+                      bottomWithDescent: holdsAtDepth(leg),
+                      switchedGas:
+                          index > 0 && legs[index - 1].tankId != leg.tankId,
+                      units: units,
+                      index: index,
+                      selected: false,
+                      hovered: hovered,
+                    ),
+                  ),
                 )
             else if (planState.segments.isEmpty)
               _EmptyState(
@@ -202,29 +224,34 @@ class SegmentList extends ConsumerWidget {
                       !planState.overhead!.markers.any(
                         (m) => m.afterSegmentId == segment.id,
                       );
-                  final tile = _SegmentTile(
-                    leg: leg,
-                    runtimeMinutes: runtimeMinutesFor(segment.id),
-                    flownSeconds: flownSecondsFor(segment),
-                    bottomWithDescent: holdsAtDepth(leg),
-                    // A gas switch is not a segment: it is this leg
-                    // breathing a different tank than the one before it.
-                    switchedGas:
-                        index > 0 && legs[index - 1].tankId != leg.tankId,
-                    units: units,
-                    index: index,
-                    selected:
-                        ref.watch(selectedSegmentIdProvider) == segment.id,
-                    onSelect: () =>
-                        ref.read(selectedSegmentIdProvider.notifier).state =
-                            segment.id,
-                    onEdit: () => _showEditSegmentDialog(context, ref, segment),
-                    onDelete: () => ref
-                        .read(divePlanNotifierProvider.notifier)
-                        .removeSegment(segment.id),
-                    onAddMarker: canAddMarker
-                        ? () => addOverheadMarker(context, ref, segment.id)
-                        : null,
+                  final tile = hoverable(
+                    segment.id,
+                    (hovered) => _SegmentTile(
+                      hovered: hovered,
+                      leg: leg,
+                      runtimeMinutes: runtimeMinutesFor(segment.id),
+                      flownSeconds: flownSecondsFor(segment),
+                      bottomWithDescent: holdsAtDepth(leg),
+                      // A gas switch is not a segment: it is this leg
+                      // breathing a different tank than the one before it.
+                      switchedGas:
+                          index > 0 && legs[index - 1].tankId != leg.tankId,
+                      units: units,
+                      index: index,
+                      selected:
+                          ref.watch(selectedSegmentIdProvider) == segment.id,
+                      onSelect: () =>
+                          ref.read(selectedSegmentIdProvider.notifier).state =
+                              segment.id,
+                      onEdit: () =>
+                          _showEditSegmentDialog(context, ref, segment),
+                      onDelete: () => ref
+                          .read(divePlanNotifierProvider.notifier)
+                          .removeSegment(segment.id),
+                      onAddMarker: canAddMarker
+                          ? () => addOverheadMarker(context, ref, segment.id)
+                          : null,
+                    ),
                   );
                   final item = Column(
                     mainAxisSize: MainAxisSize.min,
@@ -363,6 +390,9 @@ class _SegmentTile extends StatelessWidget {
   final int index;
   final bool selected;
 
+  /// Whether another view points at this segment's run time (#5540).
+  final bool hovered;
+
   /// All three null show the segment read-only: no selecting, editing,
   /// deleting or dragging.
   final VoidCallback? onSelect;
@@ -374,7 +404,6 @@ class _SegmentTile extends StatelessWidget {
   final VoidCallback? onAddMarker;
 
   const _SegmentTile({
-    super.key,
     required this.leg,
     required this.runtimeMinutes,
     required this.flownSeconds,
@@ -383,6 +412,7 @@ class _SegmentTile extends StatelessWidget {
     required this.units,
     required this.index,
     required this.selected,
+    this.hovered = false,
     this.onSelect,
     this.onEdit,
     this.onDelete,
@@ -446,6 +476,7 @@ class _SegmentTile extends StatelessWidget {
           selectedTileColor: theme.colorScheme.primaryContainer.withValues(
             alpha: 0.35,
           ),
+          tileColor: hovered ? planHoverFill(theme) : null,
           onTap: onSelect,
           leading: _SegmentIcon(
             phase: bottomWithDescent ? SegmentPhase.level : leg.phase,

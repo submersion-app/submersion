@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
@@ -87,15 +88,26 @@ class PlanRuntimeTable extends ConsumerWidget {
           ],
         ),
         const Divider(height: 12),
-        for (final line in lines)
-          _buildLineRow(
-            context,
-            ref,
-            line,
-            stopMinimums,
-            cell,
-            glyph,
-            switchStyle,
+        for (final (i, line) in lines.indexed)
+          // Each line stands for its stretch of run time, from the end of
+          // the line before it, in the shared hover (#5540).
+          PlanHoverTarget(
+            start: i == 0 ? 0 : lines[i - 1].row.runtimeSeconds,
+            end: line.row.runtimeSeconds,
+            builder: (context, hovered) => DecoratedBox(
+              decoration: BoxDecoration(
+                color: hovered ? planHoverFill(Theme.of(context)) : null,
+              ),
+              child: _buildLineRow(
+                context,
+                ref,
+                line,
+                stopMinimums,
+                cell,
+                glyph,
+                switchStyle,
+              ),
+            ),
           ),
       ],
     );

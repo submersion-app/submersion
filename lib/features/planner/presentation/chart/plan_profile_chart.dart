@@ -26,6 +26,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_plot_clipper
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_worst_case_marker_layer.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_issue_marker_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
@@ -684,8 +685,40 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
                       child: Consumer(
                         builder: (context, ref, _) {
                           final scrubTime = ref.watch(scrubTimeProvider);
+                          // The stretch another view points at (#5540).
+                          final hoverRange = ref.watch(planHoverRangeProvider);
+                          final plot = geometry.plotRect;
+                          final bandLeft = hoverRange == null
+                              ? null
+                              : geometry
+                                    .xFor(hoverRange.start.toDouble())
+                                    .clamp(plot.left, plot.right)
+                                    .toDouble();
+                          final bandRight = hoverRange == null
+                              ? null
+                              : geometry
+                                    .xFor(hoverRange.end.toDouble())
+                                    .clamp(plot.left, plot.right)
+                                    .toDouble();
                           return Stack(
                             children: [
+                              if (bandLeft != null &&
+                                  bandRight != null &&
+                                  bandRight > bandLeft)
+                                Positioned(
+                                  key: const Key('planChartHoverBand'),
+                                  left: bandLeft,
+                                  top: plot.top,
+                                  width: bandRight - bandLeft,
+                                  height: plot.height,
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: planHoverFill(Theme.of(context)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               // Under the handles sharing its point, and the
                               // warnings, whose card covers it.
                               if (placedWorstCase != null)

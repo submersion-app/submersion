@@ -225,6 +225,15 @@ void main() {
       expect(sketch.toScale, isFalse);
     });
 
+    test('a passage swum in and out is one stretch of run time (#5540)', () {
+      final r = route(const []);
+      final spans = r.passageSpans;
+      expect(spans.keys, [r.passages.single.index]);
+      final stretch = spans.values.single.single;
+      expect(stretch.start, 0);
+      expect(stretch.end, greaterThan(r.wayInSeconds));
+    });
+
     test('a side passage turns off the main line', () {
       final plan = withOverheadSegments(
         _plan(minutesIn: 20).copyWith(
@@ -257,6 +266,16 @@ void main() {
       expect(side.to.x, isNot(closeTo(side.from.x, 1e-6)));
       final main = sketch.passages.where((p) => p.onExit);
       expect(main.every((p) => p.to.x.abs() < 1e-6), isTrue);
+
+      // The side passage is swum only on the way in, the main line on the
+      // way in and again on the exit (#5540).
+      final route = overheadRouteFor(plan)!;
+      final spans = route.passageSpans;
+      final sideSpans = spans[side.index]!;
+      expect(sideSpans.every((s) => s.end <= route.wayInSeconds), isTrue);
+      final first = main.first.index;
+      expect(spans[first]!.first.start, 0);
+      expect(spans[first]!.last.end, greaterThan(route.wayInSeconds));
     });
 
     test('a heading is drawn as entered', () {

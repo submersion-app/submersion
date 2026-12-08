@@ -1,0 +1,231 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_route_sketch.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
+
+import '../../helpers/test_app.dart';
+
+/// The shared hover of the planner (issue #5540): a row of the segment
+/// list, a line of the deco schedule or a passage of the route sketch points
+/// at a stretch of run time, and every view lights what lies in it.
+void main() {
+  group('planHoverHits', () {
+    test('nothing is lit without a pointer', () {
+      expect(
+        planHoverHits(range: null, scrub: null, start: 0, end: 60),
+        isFalse,
+      );
+    });
+
+    test('a hovered range lights the stretches it overlaps', () {
+      const range = (start: 60, end: 120);
+      bool hits(int start, int end) =>
+          planHoverHits(range: range, scrub: null, start: start, end: end);
+      expect(hits(0, 60), isFalse, reason: 'ends where the range starts');
+      expect(hits(30, 90), isTrue);
+      expect(hits(60, 120), isTrue);
+      expect(hits(100, 200), isTrue);
+      expect(hits(120, 180), isFalse, reason: 'starts where the range ends');
+    });
+
+    test('a range of no length lights the stretch it ends', () {
+      const range = (start: 60, end: 60);
+      expect(
+        planHoverHits(range: range, scrub: null, start: 0, end: 60),
+        isTrue,
+      );
+      expect(
+        planHoverHits(range: range, scrub: null, start: 60, end: 120),
+        isFalse,
+      );
+    });
+
+    test('the profile pointer lights the stretch that holds it', () {
+      expect(
+        planHoverHits(range: null, scrub: 90, start: 60, end: 120),
+        isTrue,
+      );
+      expect(
+        planHoverHits(range: null, scrub: 60, start: 60, end: 120),
+        isFalse,
+        reason: 'a waypoint belongs to the stretch it ends',
+      );
+      expect(planHoverHits(range: null, scrub: 60, start: 0, end: 60), isTrue);
+      expect(
+        planHoverHits(range: null, scrub: 0, start: 0, end: 60),
+        isTrue,
+        reason: 'the start of the dive belongs to the first stretch',
+      );
+    });
+
+    test('a hovered range wins over the profile pointer', () {
+      expect(
+        planHoverHits(
+          range: (start: 200, end: 300),
+          scrub: 90,
+          start: 60,
+          end: 120,
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('PlanHoverTarget', () {
+    Future<ProviderContainer> pump(WidgetTester tester) async {
+      await tester.pumpWidget(
+        testApp(
+          child: Column(
+            children: [
+              for (final (start, end) in [(0, 60), (60, 120)])
+                PlanHoverTarget(
+                  key: Key('row$start'),
+                  start: start,
+                  end: end,
+                  builder: (_, hovered) => SizedBox(
+                    height: 40,
+                    width: 200,
+                    child: Text(hovered ? 'lit $start' : 'dark $start'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+      return ProviderScope.containerOf(
+        tester.element(find.byKey(const Key('row0'))),
+      );
+    }
+
+    testWidgets('pointing at a row sets its range and lights it', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byKey(const Key('row60'))));
+      await tester.pump();
+
+      expect(container.read(planHoverRangeProvider), (start: 60, end: 120));
+      expect(find.text('lit 60'), findsOneWidget);
+      expect(find.text('dark 0'), findsOneWidget);
+
+      await mouse.moveTo(const Offset(390, 590));
+      await tester.pump();
+      expect(container.read(planHoverRangeProvider), isNull);
+      expect(find.text('dark 60'), findsOneWidget);
+    });
+
+    testWidgets('the profile pointer lights the row it lies in', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      container.read(scrubTimeProvider.notifier).state = 30;
+      await tester.pump();
+      expect(find.text('lit 0'), findsOneWidget);
+      expect(find.text('dark 60'), findsOneWidget);
+      container.read(scrubTimeProvider.notifier).state = null;
+      await tester.pump();
+    });
+  });
+
+  group('route sketch', () {
+    // Two passages: south from the entrance, then east.
+    const sketch = OverheadSketch(
+      nodes: {'': (x: 0, y: 0), 'T1': (x: 0, y: -100), 'T2': (x: 100, y: -100)},
+      passages: [
+        SketchPassage(
+          index: 0,
+          from: (x: 0, y: 0),
+          to: (x: 0, y: -100),
+          onExit: true,
+          byHeading: false,
+        ),
+        SketchPassage(
+          index: 1,
+          from: (x: 0, y: -100),
+          to: (x: 100, y: -100),
+          onExit: true,
+          byHeading: false,
+        ),
+      ],
+      turnPoint: (x: 100, y: -100),
+      toScale: false,
+    );
+    const spans = {
+      0: [(start: 0, end: 300), (start: 900, end: 1200)],
+      1: [(start: 300, end: 600), (start: 600, end: 900)],
+    };
+
+    Finder paint() => find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is OverheadSketchPainter,
+    );
+    Set<int> lit(WidgetTester tester) =>
+        (tester.widget<CustomPaint>(paint()).painter! as OverheadSketchPainter)
+            .highlighted;
+
+    Future<ProviderContainer> pump(WidgetTester tester) async {
+      await tester.pumpWidget(
+        testApp(
+          child: const SizedBox(
+            width: 400,
+            child: OverheadRouteSketch(sketch: sketch, spans: spans),
+          ),
+        ),
+      );
+      return ProviderScope.containerOf(tester.element(paint()));
+    }
+
+    testWidgets('a passage lights while its time is pointed at', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      expect(lit(tester), isEmpty);
+
+      container.read(planHoverRangeProvider.notifier).state = (
+        start: 400,
+        end: 500,
+      );
+      await tester.pump();
+      expect(lit(tester), {1});
+
+      // The exit swims the first passage again.
+      container.read(planHoverRangeProvider.notifier).state = null;
+      container.read(scrubTimeProvider.notifier).state = 1000;
+      await tester.pump();
+      expect(lit(tester), {0});
+      container.read(scrubTimeProvider.notifier).state = null;
+      await tester.pump();
+    });
+
+    testWidgets('pointing at a passage sets its first stretch', (tester) async {
+      final container = await pump(tester);
+      final box = tester.getRect(paint());
+      final frame = sketch.fit(
+        box.width,
+        box.height,
+        OverheadSketchPainter.margin,
+      );
+      final middle = frame.map((x: 50, y: -100));
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(box.topLeft + Offset(middle.x, middle.y));
+      await tester.pump();
+      expect(container.read(planHoverRangeProvider), (start: 300, end: 600));
+      expect(lit(tester), {1});
+
+      // Away from every line, inside the sketch: nothing is pointed at.
+      final empty = frame.map((x: 100, y: 0));
+      await mouse.moveTo(box.topLeft + Offset(empty.x, empty.y));
+      await tester.pump();
+      expect(container.read(planHoverRangeProvider), isNull);
+    });
+  });
+}
