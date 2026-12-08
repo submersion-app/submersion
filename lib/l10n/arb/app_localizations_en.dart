@@ -524,6 +524,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_tab_view => 'View';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => 'Also usable as bailout';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Shared diluent/bailout or offboard diluent. Enter a lower fill pressure if it also feeds the drysuit.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout from the diluent cylinder';
+
+  @override
   String get equipment_filter_owner_all => 'All';
 
   @override
@@ -729,6 +740,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'Transferred from $from to $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Right-click or long-press the profile where a note belongs, or add one here and set its runtime and depth. Tap a note to edit or delete it.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notes pinned to points of the profile: where to drop a stage, a junction, where to turn. They show on the chart and print on the slate, and never change the plan\'s numbers.';
+
+  @override
+  String get planAnnotation_action_add => 'Add note';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Note at $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Depth';
+
+  @override
+  String get planAnnotation_field_description => 'Description (optional)';
+
+  @override
+  String get planAnnotation_field_icon => 'Icon';
+
+  @override
+  String get planAnnotation_field_tag => 'Tag';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Short, as on a slate: drop stage, first T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Enter a tag';
+
+  @override
+  String get planAnnotation_field_time => 'Runtime (min)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Flag';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Gas switch';
+
+  @override
+  String get planAnnotation_icon_junction => 'Junction';
+
+  @override
+  String get planAnnotation_icon_none => 'None';
+
+  @override
+  String get planAnnotation_icon_note => 'Note';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Drop stage';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Pick up stage';
+
+  @override
+  String get planAnnotation_icon_turn => 'Turn';
+
+  @override
+  String get planAnnotation_icon_warning => 'Caution';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'No notes yet. Add one here, or right-click or long-press the profile where it belongs.';
+
+  @override
+  String get planAnnotation_section_title => 'Notes';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'New note';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Edit note';
+
+  @override
+  String get planAnnotation_slate_note => 'Note';
+
+  @override
+  String get planAnnotation_slate_title => 'Notes';
 
   @override
   String get plannerMission_buddyPicker_empty => 'No buddies yet';
@@ -1215,6 +1315,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV team';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Profile notes';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluent also bailout';
 
   @override
   String get settings_shareAllEquipment_title => 'Share all my equipment...';
@@ -23942,6 +24049,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'None';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'Quarters';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Sixths';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'Thirds';

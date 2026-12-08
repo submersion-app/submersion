@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
@@ -938,6 +939,7 @@ class DivePlanRepository {
               )
             : null,
       ),
+      annotationsJson: Value(encodePlanAnnotations(plan.annotations)),
       sacFactor: Value(plan.sacFactor),
       problemSolvingMinutes: Value(plan.problemSolvingMinutes),
       ppO2Bottom: Value(plan.ppO2Bottom),
@@ -991,6 +993,7 @@ class DivePlanRepository {
       presetName: Value(tank.presetName),
       decoSwitchDepth: Value(tank.decoSwitchDepth),
       isTravelGas: Value(tank.isTravelGas),
+      diluentAlsoBailout: Value(tank.diluentAlsoBailout),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt ?? now),
       updatedAt: Value(now),
@@ -1137,6 +1140,8 @@ class DivePlanRepository {
               (k, v) => MapEntry(int.parse(k), (v as num).toInt()),
             )
           : const {},
+      // Tolerant: a synced row may come from a newer build (issue #3533).
+      annotations: decodePlanAnnotations(row.annotationsJson),
       tanks: tankRows
           .map(
             (t) => DiveTank(
@@ -1156,6 +1161,7 @@ class DivePlanRepository {
               presetName: t.presetName,
               decoSwitchDepth: t.decoSwitchDepth,
               isTravelGas: t.isTravelGas,
+              diluentAlsoBailout: t.diluentAlsoBailout,
             ),
           )
           .toList(),

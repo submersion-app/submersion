@@ -958,6 +958,24 @@ abstract class AppLocalizations {
   /// **'View'**
   String get connections_tab_view;
 
+  /// No description provided for @divePlanner_field_diluentAlsoBailout.
+  ///
+  /// In en, this message translates to:
+  /// **'Also usable as bailout'**
+  String get divePlanner_field_diluentAlsoBailout;
+
+  /// No description provided for @divePlanner_field_diluentAlsoBailoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared diluent/bailout or offboard diluent. Enter a lower fill pressure if it also feeds the drysuit.'**
+  String get divePlanner_field_diluentAlsoBailoutHint;
+
+  /// No description provided for @divePlanner_label_bailoutFromDiluent.
+  ///
+  /// In en, this message translates to:
+  /// **'Bailout from the diluent cylinder'**
+  String get divePlanner_label_bailoutFromDiluent;
+
   /// No description provided for @equipment_filter_owner_all.
   ///
   /// In en, this message translates to:
@@ -1221,6 +1239,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transferred from {from} to {to}'**
   String equipment_history_transferred(String from, String to);
+
+  /// No description provided for @info_plannerSetup_notes_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click or long-press the profile where a note belongs, or add one here and set its runtime and depth. Tap a note to edit or delete it.'**
+  String get info_plannerSetup_notes_howToUse;
+
+  /// No description provided for @info_plannerSetup_notes_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes pinned to points of the profile: where to drop a stage, a junction, where to turn. They show on the chart and print on the slate, and never change the plan\'s numbers.'**
+  String get info_plannerSetup_notes_summary;
+
+  /// No description provided for @planAnnotation_action_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get planAnnotation_action_add;
+
+  /// No description provided for @planAnnotation_chart_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Note at {time}, {depth}: {tag}'**
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time);
+
+  /// No description provided for @planAnnotation_field_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get planAnnotation_field_depth;
+
+  /// No description provided for @planAnnotation_field_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get planAnnotation_field_description;
+
+  /// No description provided for @planAnnotation_field_icon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get planAnnotation_field_icon;
+
+  /// No description provided for @planAnnotation_field_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get planAnnotation_field_tag;
+
+  /// No description provided for @planAnnotation_field_tagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short, as on a slate: drop stage, first T'**
+  String get planAnnotation_field_tagHint;
+
+  /// No description provided for @planAnnotation_field_tagRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a tag'**
+  String get planAnnotation_field_tagRequired;
+
+  /// No description provided for @planAnnotation_field_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime (min)'**
+  String get planAnnotation_field_time;
+
+  /// No description provided for @planAnnotation_icon_flag.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag'**
+  String get planAnnotation_icon_flag;
+
+  /// No description provided for @planAnnotation_icon_gasSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas switch'**
+  String get planAnnotation_icon_gasSwitch;
+
+  /// No description provided for @planAnnotation_icon_junction.
+  ///
+  /// In en, this message translates to:
+  /// **'Junction'**
+  String get planAnnotation_icon_junction;
+
+  /// No description provided for @planAnnotation_icon_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get planAnnotation_icon_none;
+
+  /// No description provided for @planAnnotation_icon_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get planAnnotation_icon_note;
+
+  /// No description provided for @planAnnotation_icon_stageDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop stage'**
+  String get planAnnotation_icon_stageDrop;
+
+  /// No description provided for @planAnnotation_icon_stagePickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up stage'**
+  String get planAnnotation_icon_stagePickup;
+
+  /// No description provided for @planAnnotation_icon_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get planAnnotation_icon_turn;
+
+  /// No description provided for @planAnnotation_icon_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution'**
+  String get planAnnotation_icon_warning;
+
+  /// No description provided for @planAnnotation_list_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {depth}'**
+  String planAnnotation_list_subtitle(Object depth, Object time);
+
+  /// No description provided for @planAnnotation_section_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Add one here, or right-click or long-press the profile where it belongs.'**
+  String get planAnnotation_section_empty;
+
+  /// No description provided for @planAnnotation_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get planAnnotation_section_title;
+
+  /// No description provided for @planAnnotation_sheet_addTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get planAnnotation_sheet_addTitle;
+
+  /// No description provided for @planAnnotation_sheet_editTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get planAnnotation_sheet_editTitle;
+
+  /// No description provided for @planAnnotation_slate_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get planAnnotation_slate_note;
+
+  /// No description provided for @planAnnotation_slate_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get planAnnotation_slate_title;
 
   /// No description provided for @plannerMission_buddyPicker_empty.
   ///
@@ -1965,6 +2145,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'DPV team'**
   String get plannerMission_team_title;
+
+  /// No description provided for @settings_conflict_field_annotationsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile notes'**
+  String get settings_conflict_field_annotationsJson;
+
+  /// No description provided for @settings_conflict_field_diluentAlsoBailout.
+  ///
+  /// In en, this message translates to:
+  /// **'Diluent also bailout'**
+  String get settings_conflict_field_diluentAlsoBailout;
 
   /// No description provided for @settings_shareAllEquipment_title.
   ///
@@ -37934,6 +38126,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get plannerCanvas_turnRule_none;
+
+  /// No description provided for @plannerCanvas_turnRule_quarters.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarters'**
+  String get plannerCanvas_turnRule_quarters;
+
+  /// No description provided for @plannerCanvas_turnRule_sixths.
+  ///
+  /// In en, this message translates to:
+  /// **'Sixths'**
+  String get plannerCanvas_turnRule_sixths;
 
   /// No description provided for @plannerCanvas_turnRule_thirds.
   ///

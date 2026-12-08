@@ -503,6 +503,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_tab_view => '视图';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => '也可用作应急气源';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      '稀释气与应急气共用气瓶或外接稀释气。如果它还为干衣供气，请输入较低的充气压力。';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent => '从稀释气瓶应急';
+
+  @override
   String get equipment_filter_owner_all => '全部';
 
   @override
@@ -702,6 +712,93 @@ class AppLocalizationsZh extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return '已从 $from 转给 $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      '在剖面上相应位置右键单击或长按，或在此添加备注并设置时间和深度。点按备注即可编辑或删除。';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      '固定在剖面某一点上的备注：在哪里放下 stage 气瓶、岔路口、在哪里折返。它们显示在图表上并打印在潜水板上，从不改变计划的数值。';
+
+  @override
+  String get planAnnotation_action_add => '添加备注';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return '$time、$depth处的备注：$tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => '深度';
+
+  @override
+  String get planAnnotation_field_description => '说明（可选）';
+
+  @override
+  String get planAnnotation_field_icon => '图标';
+
+  @override
+  String get planAnnotation_field_tag => '标签';
+
+  @override
+  String get planAnnotation_field_tagHint => '简短，如写字板上：放下备用气瓶、第一个T';
+
+  @override
+  String get planAnnotation_field_tagRequired => '请输入标签';
+
+  @override
+  String get planAnnotation_field_time => '运行时间（分钟）';
+
+  @override
+  String get planAnnotation_icon_flag => '旗标';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => '换气';
+
+  @override
+  String get planAnnotation_icon_junction => '岔口';
+
+  @override
+  String get planAnnotation_icon_none => '无';
+
+  @override
+  String get planAnnotation_icon_note => '备注';
+
+  @override
+  String get planAnnotation_icon_stageDrop => '放下备用气瓶';
+
+  @override
+  String get planAnnotation_icon_stagePickup => '取回备用气瓶';
+
+  @override
+  String get planAnnotation_icon_turn => '折返';
+
+  @override
+  String get planAnnotation_icon_warning => '注意';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty => '还没有备注。在此添加，或在剖面上的相应位置右键单击或长按。';
+
+  @override
+  String get planAnnotation_section_title => '备注';
+
+  @override
+  String get planAnnotation_sheet_addTitle => '新备注';
+
+  @override
+  String get planAnnotation_sheet_editTitle => '编辑备注';
+
+  @override
+  String get planAnnotation_slate_note => '备注';
+
+  @override
+  String get planAnnotation_slate_title => '备注';
 
   @override
   String get plannerMission_buddyPicker_empty => '暂无潜伴';
@@ -1170,6 +1267,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV 队伍';
+
+  @override
+  String get settings_conflict_field_annotationsJson => '剖面备注';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout => '稀释气兼作应急气源';
 
   @override
   String get settings_shareAllEquipment_title => '共享我的全部装备...';
@@ -23055,6 +23158,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => '无';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => '四分之一';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => '六分之一';
 
   @override
   String get plannerCanvas_turnRule_thirds => '三分之一';

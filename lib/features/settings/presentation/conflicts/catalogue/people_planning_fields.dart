@@ -38,6 +38,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.divePlanner_label_airBreaks,
     FieldKind.boolean,
   ),
+  // A plan's profile notes (issue #3533): a JSON list, compared as a whole.
+  'annotationsJson': ConflictField(
+    (l) => l.settings_conflict_field_annotationsJson,
+    FieldKind.opaque,
+  ),
   'allergies': ConflictField(
     (l) => l.settings_conflict_field_allergies,
     FieldKind.longText,
@@ -146,6 +151,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'deviationTimeMinutes': ConflictField(
     (l) => l.settings_conflict_field_deviationTimeMinutes,
     FieldKind.durationMinutes,
+  ),
+  // A plan's diluent cylinder that is also the bailout (issue #5499).
+  'diluentAlsoBailout': ConflictField(
+    (l) => l.settings_conflict_field_diluentAlsoBailout,
+    FieldKind.boolean,
   ),
   'distanceM': ConflictField(
     (l) => l.settings_conflict_field_distanceM,

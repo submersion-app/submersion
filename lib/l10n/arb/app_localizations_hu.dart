@@ -528,6 +528,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_tab_view => 'Nézet';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'Bailoutként is használható';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Közös hígító/bailout palack vagy külső hígító. Ha a szárazruhát is táplálja, adj meg alacsonyabb töltőnyomást.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout a hígítópalackból';
+
+  @override
   String get equipment_filter_owner_all => 'Összes';
 
   @override
@@ -734,6 +746,95 @@ class AppLocalizationsHu extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'Átadva $from részéről $to részére';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Kattints jobb gombbal vagy nyomd hosszan a profilt ott, ahová a jegyzet tartozik, vagy adj hozzá egyet itt, és állítsd be az időt és a mélységet. Koppints egy jegyzetre a szerkesztéshez vagy törléshez.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'A profil pontjaihoz rögzített jegyzetek: hol marad a stage, egy elágazás, hol kell visszafordulni. A diagramon látszanak és a táblára nyomtatódnak, a terv számait sosem változtatják meg.';
+
+  @override
+  String get planAnnotation_action_add => 'Jegyzet hozzáadása';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Jegyzet: $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Mélység';
+
+  @override
+  String get planAnnotation_field_description => 'Leírás (nem kötelező)';
+
+  @override
+  String get planAnnotation_field_icon => 'Ikon';
+
+  @override
+  String get planAnnotation_field_tag => 'Címke';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Röviden, mint a táblán: stage lerakása, első T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Adj meg egy címkét';
+
+  @override
+  String get planAnnotation_field_time => 'Futási idő (perc)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Zászló';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Gázváltás';
+
+  @override
+  String get planAnnotation_icon_junction => 'Elágazás';
+
+  @override
+  String get planAnnotation_icon_none => 'Nincs';
+
+  @override
+  String get planAnnotation_icon_note => 'Jegyzet';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Stage lerakása';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Stage felvétele';
+
+  @override
+  String get planAnnotation_icon_turn => 'Fordulás';
+
+  @override
+  String get planAnnotation_icon_warning => 'Figyelem';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'Még nincs jegyzet. Adj hozzá egyet itt, vagy kattints jobb gombbal, illetve nyomj hosszan a profilra a megfelelő helyen.';
+
+  @override
+  String get planAnnotation_section_title => 'Jegyzetek';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'Új jegyzet';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Jegyzet szerkesztése';
+
+  @override
+  String get planAnnotation_slate_note => 'Jegyzet';
+
+  @override
+  String get planAnnotation_slate_title => 'Jegyzetek';
 
   @override
   String get plannerMission_buddyPicker_empty => 'Még nincsenek búvártársak';
@@ -1227,6 +1328,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV-csapat';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Profiljegyzetek';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Hígító bailoutként is';
 
   @override
   String get settings_shareAllEquipment_title =>
@@ -24192,6 +24300,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'Nincs';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'Negyedek';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Hatodok';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'Harmadok';

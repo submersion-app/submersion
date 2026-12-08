@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_edits.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_engine.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_scenario_service.dart';
@@ -344,6 +345,39 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   void updateNotes(String notes) {
     state = state.copyWith(
       notes: notes,
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // Profile notes (issue #3533)
+  // --------------------------------------------------------------------------
+
+  /// Adds [annotation], keeping the notes in runtime order.
+  void addAnnotation(PlanAnnotation annotation) =>
+      _setAnnotations([...state.annotations, annotation]);
+
+  /// Replaces the note with [annotation]'s id; no change when there is none.
+  void updateAnnotation(PlanAnnotation annotation) {
+    if (!state.annotations.any((a) => a.id == annotation.id)) return;
+    _setAnnotations([
+      for (final a in state.annotations) a.id == annotation.id ? annotation : a,
+    ]);
+  }
+
+  /// Removes the note with [id]; no change when there is none.
+  void removeAnnotation(String id) {
+    if (!state.annotations.any((a) => a.id == id)) return;
+    _setAnnotations([
+      for (final a in state.annotations)
+        if (a.id != id) a,
+    ]);
+  }
+
+  void _setAnnotations(List<PlanAnnotation> annotations) {
+    state = state.copyWith(
+      annotations: sortedAnnotations(annotations),
       isDirty: true,
       updatedAt: DateTime.now(),
     );

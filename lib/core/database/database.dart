@@ -2031,6 +2031,14 @@ class AppDatabase extends _$AppDatabase {
     // Additive columns defaulting to off, no backfill; the floor does not
     // move. Numbered 426: main holds 422 to 425.
     426,
+    // v427: dive_plan_tanks.diluent_also_bailout, a plan's diluent cylinder
+    // that is also the bailout (issue #5499). Additive, defaulting to off, no
+    // backfill; the floor does not move. Numbered 427: main holds 426.
+    427,
+    // v428: dive_plans.annotations_json, notes pinned to points of a plan's
+    // profile (issue #3533). Additive and nullable, no backfill; the floor
+    // does not move. Numbered 428: main holds 426.
+    428,
     // v429: saved searches the old Refine gas chips made become the dive's
     // gas class (issue #5510). Data only; the floor does not move. Numbered
     // 429: open work claims 427 and 428.

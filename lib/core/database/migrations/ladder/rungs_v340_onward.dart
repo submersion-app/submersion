@@ -608,6 +608,19 @@ extension RungsFromV340 on AppDatabase {
     if (from < 426) await _assertDiveComputerStandInColumns();
     if (from < 426) await reportProgress();
 
+    // v427 (issue #5499): dive_plan_tanks.diluent_also_bailout, a plan's
+    // diluent cylinder that is also the bailout, defaulting to off. Additive,
+    // no backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 427: main holds 426.
+    if (from < 427) await _assertDiluentAlsoBailoutColumn();
+    if (from < 427) await reportProgress();
+
+    // v428 (issue #3533): dive_plans.annotations_json, notes pinned to points
+    // of a plan's profile. Additive and nullable, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 428: main holds 426.
+    if (from < 428) await _assertPlanAnnotationsColumn();
+    if (from < 428) await reportProgress();
+
     // v429 (issue #5510): saved searches the Refine sheet's old gas chips
     // made, an O2 range on any cylinder, become the dive's gas class
     // (`gas = nitrox`), each as an edit the next sync publishes (its hlc

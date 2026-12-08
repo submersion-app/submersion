@@ -545,6 +545,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connections_tab_view => 'العرض';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'قابل للاستخدام كغاز إنقاذ أيضًا';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'أسطوانة مشتركة للمخفِّف وغاز الإنقاذ أو مخفِّف خارجي. أدخل ضغط تعبئة أقل إذا كانت تغذي البدلة الجافة أيضًا.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'غاز الإنقاذ من أسطوانة المخفِّف';
+
+  @override
   String get equipment_filter_owner_all => 'الكل';
 
   @override
@@ -771,6 +783,95 @@ class AppLocalizationsAr extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'نُقل من $from إلى $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'انقر بزر الفأرة الأيمن أو اضغط مطولاً على المقطع حيث تنتمي الملاحظة، أو أضفها هنا وحدد وقتها وعمقها. اضغط على ملاحظة لتعديلها أو حذفها.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'ملاحظات مثبتة على نقاط من المقطع: أين تُترك أسطوانة المرحلة، تفرّع، أين تعود. تظهر على المخطط وتُطبع على اللوح، ولا تغيّر أرقام الخطة أبداً.';
+
+  @override
+  String get planAnnotation_action_add => 'إضافة ملاحظة';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'ملاحظة عند $time، $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'العمق';
+
+  @override
+  String get planAnnotation_field_description => 'الوصف (اختياري)';
+
+  @override
+  String get planAnnotation_field_icon => 'أيقونة';
+
+  @override
+  String get planAnnotation_field_tag => 'وسم';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'قصير، كما على اللوح: ترك الأسطوانة الإضافية، أول تقاطع T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'أدخل وسمًا';
+
+  @override
+  String get planAnnotation_field_time => 'زمن الغوص (دقيقة)';
+
+  @override
+  String get planAnnotation_icon_flag => 'علم';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'تبديل الغاز';
+
+  @override
+  String get planAnnotation_icon_junction => 'تقاطع';
+
+  @override
+  String get planAnnotation_icon_none => 'بلا';
+
+  @override
+  String get planAnnotation_icon_note => 'ملاحظة';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'ترك الأسطوانة';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'استعادة الأسطوانة';
+
+  @override
+  String get planAnnotation_icon_turn => 'العودة';
+
+  @override
+  String get planAnnotation_icon_warning => 'تنبيه';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'لا توجد ملاحظات بعد. أضف واحدة هنا، أو انقر بزر الفأرة الأيمن أو اضغط مطولًا على المقطع في الموضع المناسب.';
+
+  @override
+  String get planAnnotation_section_title => 'ملاحظات';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'ملاحظة جديدة';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'تعديل الملاحظة';
+
+  @override
+  String get planAnnotation_slate_note => 'ملاحظة';
+
+  @override
+  String get planAnnotation_slate_title => 'ملاحظات';
 
   @override
   String get plannerMission_buddyPicker_empty => 'لا يوجد رفاق بعد';
@@ -1251,6 +1352,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'فريق DPV';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'ملاحظات المقطع';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'المخفِّف غاز إنقاذ أيضًا';
 
   @override
   String get settings_shareAllEquipment_title => 'مشاركة كل معداتي...';
@@ -24759,6 +24867,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'بدون';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'أرباع';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'أسداس';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'أثلاث';

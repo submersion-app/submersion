@@ -194,6 +194,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'dive_plan_tanks': {
     'deco_switch_depth': 'MOD set by hand in meters, for any role',
+    'diluent_also_bailout': 'Whether this diluent cylinder is also the open-circuit bailout: a shared diluent/bailout cylinder or an offboard diluent',
     'is_travel_gas': 'Whether this cylinder also doubles as travel gas, breathed on the descent before switching to its primary role\'s gas',
     'material': 'TankMaterial enum name',
     'role': 'TankRole enum name',
@@ -203,6 +204,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   'dive_plans': {
     'air_break_o2_seconds': 'Air-break policy',
     'air_breaks_explicitly_off': 'True = no air breaks for this plan regardless of the diver\'s Settings default',
+    'annotations_json': 'Notes pinned to points of the profile',
     'ascent_rate': 'Null = use the diver\'s Settings default',
     'descent_rate': 'Null = use the diver\'s Settings default',
     'deviation_depth_delta': 'Contingency config (Phase 5 UI)',

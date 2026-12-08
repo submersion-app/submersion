@@ -528,6 +528,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get connections_tab_view => 'Weergave';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout =>
+      'Ook bruikbaar als bailout';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Gedeelde diluent-/bailoutfles of offboard diluent. Vul een lagere vuldruk in als hij ook het droogpak voedt.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout uit de diluentfles';
+
+  @override
   String get equipment_filter_owner_all => 'Alle';
 
   @override
@@ -734,6 +746,95 @@ class AppLocalizationsNl extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'Overgedragen van $from aan $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Klik met rechts of druk lang op het profiel waar een notitie hoort, of voeg er hier een toe en stel looptijd en diepte in. Tik op een notitie om haar te bewerken of te verwijderen.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notities bij punten van het profiel: waar een stage blijft, een splitsing, waar je omkeert. Ze staan in de grafiek en op de slate, en veranderen nooit de getallen van het plan.';
+
+  @override
+  String get planAnnotation_action_add => 'Notitie toevoegen';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Notitie op $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Diepte';
+
+  @override
+  String get planAnnotation_field_description => 'Beschrijving (optioneel)';
+
+  @override
+  String get planAnnotation_field_icon => 'Pictogram';
+
+  @override
+  String get planAnnotation_field_tag => 'Label';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Kort, zoals op een slate: stage afzetten, eerste T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Voer een label in';
+
+  @override
+  String get planAnnotation_field_time => 'Looptijd (min)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Vlag';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Gaswissel';
+
+  @override
+  String get planAnnotation_icon_junction => 'Splitsing';
+
+  @override
+  String get planAnnotation_icon_none => 'Geen';
+
+  @override
+  String get planAnnotation_icon_note => 'Notitie';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Stage afzetten';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Stage oppakken';
+
+  @override
+  String get planAnnotation_icon_turn => 'Keerpunt';
+
+  @override
+  String get planAnnotation_icon_warning => 'Let op';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'Nog geen notities. Voeg er hier een toe, of klik met rechts of druk lang op het profiel op de juiste plek.';
+
+  @override
+  String get planAnnotation_section_title => 'Notities';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'Nieuwe notitie';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Notitie bewerken';
+
+  @override
+  String get planAnnotation_slate_note => 'Notitie';
+
+  @override
+  String get planAnnotation_slate_title => 'Notities';
 
   @override
   String get plannerMission_buddyPicker_empty => 'Nog geen buddy’s';
@@ -1223,6 +1324,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerMission_team_title => 'DPV-team';
+
+  @override
+  String get settings_conflict_field_annotationsJson => 'Profielnotities';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluent ook bailout';
 
   @override
   String get settings_shareAllEquipment_title => 'Al mijn uitrusting delen...';
@@ -24153,6 +24261,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerCanvas_turnRule_none => 'Geen';
+
+  @override
+  String get plannerCanvas_turnRule_quarters => 'Kwarten';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Zesden';
 
   @override
   String get plannerCanvas_turnRule_thirds => 'Derden';
