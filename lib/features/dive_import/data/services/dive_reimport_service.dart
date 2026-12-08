@@ -29,7 +29,7 @@ import 'package:submersion/features/dive_log/domain/services/source_ownership.da
 import 'package:submersion/features/dive_log/data/repositories/stored_tank_serial_fill.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
-import 'package:submersion/features/universal_import/data/services/tank_pressure_glitch_normalizer.dart';
+import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 import 'package:submersion/features/dive_import/data/services/resync_tank_identity.dart';
 
 /// Outcome of one [DiveReimportService.applyReimport] call.
@@ -90,6 +90,7 @@ class DiveReimportService {
 
   DiveReimportService({
     required this.db,
+    this.trimTankPressureAtSurfacing = true,
     SyncRepository? syncRepository,
     ProfileSeriesRepository? profileSeries,
     TankPressureRepository? tankPressureRepository,
@@ -99,6 +100,12 @@ class DiveReimportService {
        _tankPressureRepository =
            tankPressureRepository ?? TankPressureRepository(database: db),
        _missingComputers = missingComputers ?? MissingComputerAttacher(db: db);
+
+  /// The diver's preference for reading cylinder end pressure at the moment
+  /// of surfacing rather than at the end of the recording (issue #1092). The
+  /// import applies it, so a resync applies it too (issue #5519), as a
+  /// dive-computer re-parse does.
+  final bool trimTankPressureAtSurfacing;
 
   final SyncRepository _syncRepository;
   final ProfileSeriesRepository _profileSeries;
@@ -120,10 +127,7 @@ class DiveReimportService {
     if (diveRow == null) {
       return const DiveReimportResult.skipped(DiveResyncFailure.diveMissing);
     }
-    // The file's cylinder pressures as an import writes them, with each
-    // signal dropout or lead-in reading the import replaced (issue #2441)
-    // replaced again, so a resync never puts one back (issue #4665).
-    final fileData = deglitchDiveTankPressures(diveData);
+    final fileData = _withImportPressureCleanUp(diveData);
 
     var profilePreserved = false;
     DiveDataSourcesData? primarySource;
@@ -398,6 +402,16 @@ class DiveReimportService {
     ];
   }
 
+  /// [diveData] with its cylinder pressures as an import writes them, so a
+  /// resync never puts back a reading the import replaced (issues #4665 and
+  /// #5519).
+  Map<String, dynamic> _withImportPressureCleanUp(
+    Map<String, dynamic> diveData,
+  ) => importedDiveTankPressures(
+    diveData,
+    trimAtSurfacing: trimTankPressureAtSurfacing,
+  );
+
   /// The cylinder values the diver set by hand that [_carryOverTanks] would
   /// replace with [diveData]'s, pairing the cylinders as it does.
   Future<List<CylinderHandSetChange>> _previewCylinderChanges({
@@ -405,7 +419,7 @@ class DiveReimportService {
     required Map<String, dynamic> diveData,
   }) async {
     if (!await hasCylinderHandSetMarks(db, diveId)) return const [];
-    final fileData = deglitchDiveTankPressures(diveData);
+    final fileData = _withImportPressureCleanUp(diveData);
     final tanksData = _tanksDataOf(fileData);
     final pairing = await pairResyncTanks(
       db,
@@ -1040,12 +1054,14 @@ class _ParsedTanks {
     required List<Map<String, dynamic>> tanksData,
     required List<String?> idsByIndex,
   }) {
-    final idByTankRef = <String, String>{};
-    final idByGasMixRef = <String, String>{};
+    // A file tank resync could place on no stored cylinder has no id, but it
+    // stays in both maps as null: a switch that names it, or whose mix it
+    // carries first, belongs to it and must not move to a placed sibling
+    // (issue #5522).
+    final idByTankRef = <String, String?>{};
+    final idByGasMixRef = <String, String?>{};
     for (var i = 0; i < idsByIndex.length && i < tanksData.length; i++) {
-      // A file tank resync could place on no stored cylinder has no id.
       final id = idsByIndex[i];
-      if (id == null) continue;
       final ref = (tanksData[i]['uddfTankId'] as String?)?.trim();
       if (ref != null && ref.isNotEmpty) idByTankRef[ref] = id;
       // First tank on a given gas wins, matching the import path: several
@@ -1065,8 +1081,12 @@ class _ParsedTanks {
   }
 
   final List<String?> idsByIndex;
-  final Map<String, String> idByTankRef;
-  final Map<String, String> idByGasMixRef;
+
+  /// A null value is a file tank this resync left unplaced.
+  final Map<String, String?> idByTankRef;
+
+  /// A null value is a mix whose first file tank this resync left unplaced.
+  final Map<String, String?> idByGasMixRef;
 
   /// `tankIndex` is a position in `diveData['tanks']`, never a `tank_order`.
   String? idAt(int? index) =>
@@ -1074,16 +1094,22 @@ class _ParsedTanks {
       ? idsByIndex[index]
       : null;
 
+  /// Resolves a switch the way the import did: `tankRef`, then the first tank
+  /// on `gasMixRef`, then `tankIndex`. A key that names a file tank decides
+  /// the switch even when that tank was left unplaced: the switch is then
+  /// skipped rather than written onto another cylinder (issue #5522).
   String? idForSwitch(Map<String, dynamic> gasSwitch) {
     final tankRef = (gasSwitch['tankRef'] as String?)?.trim();
-    if (tankRef != null && tankRef.isNotEmpty) {
-      final id = idByTankRef[tankRef];
-      if (id != null && id.isNotEmpty) return id;
+    if (tankRef != null &&
+        tankRef.isNotEmpty &&
+        idByTankRef.containsKey(tankRef)) {
+      return idByTankRef[tankRef];
     }
     final gasMixRef = (gasSwitch['gasMixRef'] as String?)?.trim();
-    if (gasMixRef != null && gasMixRef.isNotEmpty) {
-      final id = idByGasMixRef[gasMixRef];
-      if (id != null && id.isNotEmpty) return id;
+    if (gasMixRef != null &&
+        gasMixRef.isNotEmpty &&
+        idByGasMixRef.containsKey(gasMixRef)) {
+      return idByGasMixRef[gasMixRef];
     }
     return idAt(gasSwitch['tankIndex'] as int?);
   }

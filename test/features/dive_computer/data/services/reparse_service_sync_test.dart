@@ -114,6 +114,7 @@ void main() {
             diveId: Value('d1'),
             timestamp: Value(10),
             tankId: Value('kept'),
+            computerId: Value('c1'),
             createdAt: Value(nowMs),
           ),
         );

@@ -14,10 +14,36 @@ import 'package:submersion/features/universal_import/data/parsers/import_parser.
 
 class _FakeImportedFiles extends ImportedFileRepository {
   final Map<String, Uint8List> files;
-  _FakeImportedFiles(this.files);
+  final Map<String, String> names;
+  _FakeImportedFiles(this.files, {this.names = const {}});
 
   @override
-  Future<Uint8List?> read(String id) async => files[id];
+  Future<StoredImportedFile?> readFile(String id) async {
+    final bytes = files[id];
+    return bytes == null
+        ? null
+        : StoredImportedFile(bytes: bytes, fileName: names[id]);
+  }
+}
+
+/// Keeps the options of every parse, so a test can check what the parser
+/// was told about the file.
+class _RecordingParser implements ImportParser {
+  final ImportPayload payload;
+  final options = <ImportOptions?>[];
+  _RecordingParser(this.payload);
+
+  @override
+  List<ImportFormat> get supportedFormats => [ImportFormat.ratioXml];
+
+  @override
+  Future<ImportPayload> parse(
+    Uint8List fileBytes, {
+    ImportOptions? options,
+  }) async {
+    this.options.add(options);
+    return payload;
+  }
 }
 
 class _ThrowingParser implements ImportParser {
@@ -93,6 +119,7 @@ void main() {
     String? diverKey,
     String? importedFileId = 'file-uddf',
     String sourceFileFormat = 'uddf',
+    String? sourceFileName,
   }) async {
     final at = dateTime ?? when;
     await db
@@ -118,6 +145,7 @@ void main() {
             importedAt: at,
             createdAt: at,
             sourceFileFormat: Value(sourceFileFormat),
+            sourceFileName: Value(sourceFileName),
             importedFileId: Value(importedFileId),
             sourceDiverKey: Value(diverKey),
           ),
@@ -298,5 +326,121 @@ void main() {
     ).findMany(['d1']);
 
     expect(found, isEmpty);
+  });
+
+  group('parses the stored file with the options the import built '
+      '(issue #5521)', () {
+    // A Ratio file carries the computer model, serial and dive number only in
+    // its name, so a parse without the name loses them.
+    const ratioName = 'IX3M_2_PRO_012345-dive_16-19880819_165840.xml';
+    final ratioBytes = Uint8List.fromList(
+      '<?xml version="1.0"?><diveSegment><segmentHeader/></diveSegment>'
+          .codeUnits,
+    );
+
+    StoredSourceDiveFinder recordingFinder(
+      _RecordingParser parser, {
+      Uint8List? bytes,
+      String? storedName,
+    }) => StoredSourceDiveFinder(
+      db: db,
+      importedFiles: _FakeImportedFiles(
+        {'file-uddf': bytes ?? ratioBytes},
+        names: {'file-uddf': ?storedName},
+      ),
+      parserFor: (_) => parser,
+    );
+
+    _RecordingParser parserOf(List<Map<String, dynamic>> dives) =>
+        _RecordingParser(
+          ImportPayload(entities: {ImportEntityType.dives: dives}),
+        );
+
+    test('names the file as this dive was imported, with its format and '
+        'the source app the import detected', () async {
+      await seedDive(
+        'd1',
+        sourceFileFormat: 'ratioXml',
+        sourceFileName: ratioName,
+      );
+      final parser = parserOf([parsedAt(when)]);
+
+      final lookup = await recordingFinder(
+        parser,
+        storedName: 'renamed-later.xml',
+      ).find('d1');
+
+      expect(lookup.failure, isNull);
+      expect(parser.options, [
+        const ImportOptions(
+          sourceApp: SourceApp.ratio,
+          format: ImportFormat.ratioXml,
+          fileName: ratioName,
+        ),
+      ]);
+    });
+
+    test('falls back to the stored file\'s own name when the source has '
+        'none', () async {
+      await seedDive('d1', sourceFileFormat: 'ratioXml');
+      final parser = parserOf([parsedAt(when)]);
+
+      await recordingFinder(parser, storedName: ratioName).find('d1');
+
+      expect(parser.options.single?.fileName, ratioName);
+    });
+
+    test('a file the detector cannot place parses as a generic source, in '
+        'the stored format', () async {
+      await seedDive('d1', sourceFileName: 'logbook.uddf');
+      final parser = parserOf([parsedAt(when)]);
+
+      await recordingFinder(parser, bytes: Uint8List(0)).find('d1');
+
+      expect(
+        parser.options.single,
+        const ImportOptions(
+          sourceApp: SourceApp.generic,
+          format: ImportFormat.uddf,
+          fileName: 'logbook.uddf',
+        ),
+      );
+    });
+
+    test('findMany parses a shared file once per name it was imported '
+        'under', () async {
+      final second = when.add(const Duration(days: 1));
+      final third = when.add(const Duration(days: 2));
+      await seedDive(
+        'd1',
+        sourceFileFormat: 'ratioXml',
+        sourceFileName: 'a.xml',
+      );
+      await seedDive(
+        'd2',
+        dateTime: second,
+        sourceFileFormat: 'ratioXml',
+        sourceFileName: 'b.xml',
+      );
+      await seedDive(
+        'd3',
+        dateTime: third,
+        sourceFileFormat: 'ratioXml',
+        sourceFileName: 'a.xml',
+      );
+      final parser = parserOf([
+        parsedAt(when),
+        parsedAt(second),
+        parsedAt(third),
+      ]);
+
+      final found = await recordingFinder(parser).findMany(['d1', 'd2', 'd3']);
+
+      expect(found.keys, unorderedEquals(['d1', 'd2', 'd3']));
+      expect(
+        parser.options.map((o) => o?.fileName),
+        unorderedEquals(['a.xml', 'b.xml']),
+      );
+    });
   });
 }
