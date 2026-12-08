@@ -184,12 +184,12 @@ void main() {
         ),
       );
 
-  Future<Set<(String, int)>> switches() async {
-    final all = await (db.select(
-      db.gasSwitches,
-    )..where((t) => t.diveId.equals(diveId))).get();
-    return {for (final s in all) (s.tankId, s.timestamp)};
-  }
+  Future<List<GasSwitche>> switchRows() =>
+      (db.select(db.gasSwitches)..where((t) => t.diveId.equals(diveId))).get();
+
+  Future<Set<(String, int)>> switches() async => {
+    for (final s in await switchRows()) (s.tankId, s.timestamp),
+  };
 
   test('a switch naming a cylinder left as it was is not moved onto its '
       'sibling on the same gas', () async {
@@ -227,7 +227,13 @@ void main() {
       now: DateTime(2026, 11, 28),
     );
 
+    // The left cylinder was placed and the right one left as it was.
+    expect((await row('left')).endPressure, 60.0);
+    expect((await row('right')).startPressure, 180.0);
+    expect((await row('right')).endPressure, isNull);
     expect(await switches(), {('left', 0), ('right', 600)});
+    final kept = (await switchRows()).where((s) => s.tankId == 'right');
+    expect(kept.single.id, 'gs-right');
   });
 
   test('a switch by gas alone is not moved off the first cylinder on that '
@@ -286,7 +292,11 @@ void main() {
       now: DateTime(2026, 11, 28),
     );
 
+    // The back gas was placed and the deco cylinder left as it was.
+    expect((await row('back')).endPressure, 60.0);
+    expect((await row('deco')).endPressure, isNull);
     expect(await switches(), {('deco', 600)});
+    expect((await switchRows()).single.id, 'gs-deco');
   });
 
   test(
