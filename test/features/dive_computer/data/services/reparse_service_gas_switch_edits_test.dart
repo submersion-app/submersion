@@ -227,10 +227,76 @@ void main() {
     await reparse();
 
     final rows = await switches();
-    expect(rows.map((s) => s.id), isNot(contains('gs-mine')));
-    expect(rows, hasLength(1));
-    expect(rows.single.timestamp, 120);
-    expect(rows.single.tankId, 'tank-1');
-    expect(rows.single.computerId, 'comp-1');
+    expect(rows.map((s) => s.id), isNot(contains('gs-dc')));
+    final computers = rows.where((s) => s.computerId == 'comp-1').toList();
+    expect(computers, hasLength(1));
+    expect(computers.single.timestamp, 120);
+    expect(computers.single.tankId, 'tank-1');
+  });
+
+  // Issue #5525: a switch with no computer is the diver's, whether or not
+  // the edited flag was set when it reached the dive.
+  test('an unedited dive keeps the switch the diver added', () async {
+    await seedDive(edited: false);
+
+    await reparse();
+
+    final rows = await switches();
+    expect(rows.map((s) => s.timestamp), [120, 900]);
+    expect(rows.map((s) => s.computerId), ['comp-1', null]);
+    expect(rows.last.id, 'gs-mine');
+    expect(rows.last.tankId, 'tank-0');
+    // Only the computer's own switch is tombstoned, and only the switch the
+    // parse wrote is staged: the diver's row is left as it was.
+    final tombstoned = await (db.select(
+      db.deletionLog,
+    )..where((t) => t.entityType.equals('gasSwitches'))).get();
+    expect(tombstoned.map((t) => t.recordId), ['gs-dc']);
+    final stagedIds =
+        (await (db.select(
+          db.syncRecords,
+        )..where((t) => t.entityType.equals('gasSwitches'))).get()).map(
+          (r) => r.recordId,
+        );
+    expect(stagedIds, [rows.first.id]);
+  });
+
+  test(
+    'a parsed switch a kept switch already holds is not added twice',
+    () async {
+      await seedDive(edited: false);
+      // The computer's switch reached the dive unattributed (the v258
+      // backfill could not place it), at the moment and cylinder the parse
+      // reports.
+      await (db.update(db.gasSwitches)..where((t) => t.id.equals('gs-dc')))
+          .write(const GasSwitchesCompanion(computerId: Value(null)));
+
+      await reparse();
+
+      final rows = await switches();
+      expect(rows.map((s) => s.id), ['gs-dc', 'gs-mine']);
+      expect(await tombstones(), 0);
+      expect(await staged(), 0);
+    },
+  );
+
+  test('a source whose computer was deleted keeps every switch and adds no '
+      'duplicate', () async {
+    await seedDive(edited: false);
+    // Deleting the computer sets every computer_id on the dive to null
+    // (each reference is ON DELETE SET NULL).
+    for (final table in ['dive_data_sources', 'dive_tanks', 'gas_switches']) {
+      await db.customStatement(
+        "UPDATE $table SET computer_id = NULL WHERE dive_id = 'dive-1'",
+      );
+    }
+
+    await reparse();
+    await reparse();
+
+    final rows = await switches();
+    expect(rows.map((s) => s.id), ['gs-dc', 'gs-mine']);
+    expect(rows.map((s) => s.computerId), [null, null]);
+    expect(await tombstones(), 0);
   });
 }

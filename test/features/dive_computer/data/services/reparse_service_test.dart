@@ -3302,7 +3302,8 @@ void main() {
         isPrimary: true,
       );
 
-      // A stale switch that must be cleared and replaced by the re-parse.
+      // A stale switch the computer logged, which the re-parse must clear
+      // and replace (only the computer's own switches are replaced, #5525).
       await db
           .into(db.diveTanks)
           .insert(
@@ -3322,6 +3323,7 @@ void main() {
               diveId: const Value('dive-1'),
               timestamp: const Value(10),
               tankId: const Value('stale-tank'),
+              computerId: const Value('comp-1'),
               createdAt: Value(nowMs),
             ),
           );
