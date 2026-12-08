@@ -1,40 +1,35 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path/path.dart' as p;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/domain/query_json.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
-import 'package:submersion/core/services/sync/sync_saved_query_gas_class.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 
 import '../../../helpers/test_database.dart';
 
-/// Issue #5510. The v429 rung stamps nothing, so a sync store keeps a saved
-/// search the old gas chips made, and a peer below v429 still saves one. A
-/// device past the rung never runs it again and a new device never ran it,
-/// so applying such a row rewrites it.
+/// Issue #5510. The v429 rung publishes each search it rewrites as an edit:
+/// it clears the row's stamp, and the next sync's backfill stamps and sends
+/// it. Nothing rewrites a row as it arrives, so a search a diver saves after
+/// v429 with the same shape (`tanks[o2 <= 21]`, on purpose) reads the same on
+/// every device.
 void main() {
+  late AppDatabase db;
   late SyncDataSerializer serializer;
 
-  final chip = ScopedNode(
+  final chipShape = ScopedNode(
     FieldPath(['tanks']),
     ConditionNode(FieldPath(['o2']), QueryOp.lte, const NumberValue(21, null)),
-  );
-  final trimix = ConditionNode(
-    FieldPath(['gas']),
-    QueryOp.eq,
-    const EnumValue('trimix'),
   );
 
   setUp(() async {
     SyncClock.instance.reset();
-    await setUpTestDatabase();
+    db = await setUpTestDatabase();
     serializer = SyncDataSerializer();
   });
 
@@ -43,76 +38,59 @@ void main() {
     await tearDownTestDatabase();
   });
 
-  SyncService buildService() =>
-      SyncService(syncRepository: SyncRepository(), serializer: serializer);
-
-  Map<String, dynamic> legacyRow() {
+  test('a search that arrives keeps the shape it was saved with', () async {
     final updatedAt = DateTime.now().millisecondsSinceEpoch + 60000;
-    return {
-      'id': 'peer-query',
-      'diverId': null,
-      'subject': 'dives',
-      'name': 'Trimix dives',
-      'queryJson': jsonEncode(queryNodeToJson(chip)),
-      'sortOrder': 0,
-      'createdAt': updatedAt,
-      'updatedAt': updatedAt,
-      'hlc': Hlc(updatedAt, 0, 'peer-dev').toString(),
-    };
-  }
-
-  SyncPayload legacyPeerPayload() {
-    final data = SyncData(savedQueries: [legacyRow()]);
-    return SyncPayload(
-      version: syncFormatVersion,
-      exportedAt: 9000,
-      deviceId: 'peer-dev',
-      checksum: sha256
-          .convert(utf8.encode(jsonEncode(data.toJson())))
-          .toString(),
-      data: data,
-      deletions: const {},
+    final data = SyncData(
+      savedQueries: [
+        {
+          'id': 'peer-query',
+          'diverId': null,
+          'subject': 'dives',
+          'name': 'Any air cylinder',
+          'queryJson': jsonEncode(queryNodeToJson(chipShape)),
+          'sortOrder': 0,
+          'createdAt': updatedAt,
+          'updatedAt': updatedAt,
+          'hlc': Hlc(updatedAt, 0, 'peer-dev').toString(),
+        },
+      ],
     );
-  }
+    await SyncService(
+      syncRepository: SyncRepository(),
+      serializer: serializer,
+    ).debugApplyPayload(
+      SyncPayload(
+        version: syncFormatVersion,
+        exportedAt: 9000,
+        deviceId: 'peer-dev',
+        checksum: sha256
+            .convert(utf8.encode(jsonEncode(data.toJson())))
+            .toString(),
+        data: data,
+        deletions: const {},
+      ),
+    );
 
-  Future<void> expectRewritten() async {
     final row = (await serializer.fetchRecord('savedQueries', 'peer-query'))!;
-    expect(
-      queryNodeFromJson(
-        (jsonDecode(row['queryJson'] as String) as Map).cast<String, Object?>(),
-      ),
-      trimix,
-    );
-  }
-
-  test('a payload applied from an older peer is rewritten', () async {
-    await buildService().debugApplyPayload(legacyPeerPayload());
-
-    await expectRewritten();
+    expect(row['queryJson'], jsonEncode(queryNodeToJson(chipShape)));
   });
 
-  test('a base file applied from an older peer is rewritten', () async {
-    final dir = await Directory.systemTemp.createTemp('legacy_saved_query');
-    addTearDown(() => dir.delete(recursive: true));
-    final file = File(p.join(dir.path, 'base.json'));
-    await file.writeAsBytes(
-      utf8.encode(jsonEncode(legacyPeerPayload().toJson())),
+  test('the backfill stamps and publishes a rewritten search', () async {
+    await db.customStatement(
+      'INSERT INTO saved_queries (id, subject, name, query_json, sort_order, '
+      "created_at, updated_at, hlc) VALUES ('q1', 'dives', 'Nitrox', "
+      "'{}', 0, 1000, 2000, NULL)",
     );
 
-    await buildService().debugApplyBaseFile(file.path);
+    await SyncRepository().backfillMissingHlc();
 
-    await expectRewritten();
-  });
-
-  test('a stored conflict shows the remote side rewritten', () {
-    final row = withSavedQueryGasClass('savedQueries', legacyRow());
-    expect(
-      queryNodeFromJson(
-        (jsonDecode(row['queryJson'] as String) as Map).cast<String, Object?>(),
-      ),
-      trimix,
-    );
-    final dive = {'id': 'd', 'rating': 3};
-    expect(identical(withSavedQueryGasClass('dives', dive), dive), isTrue);
+    final stamped = await db
+        .customSelect("SELECT hlc FROM saved_queries WHERE id = 'q1'")
+        .getSingle();
+    expect(stamped.read<String?>('hlc'), isNotNull);
+    final pending = await (db.select(
+      db.syncRecords,
+    )..where((t) => t.entityType.equals('savedQueries'))).get();
+    expect(pending.map((r) => r.recordId), contains('q1'));
   });
 }

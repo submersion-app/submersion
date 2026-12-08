@@ -13,8 +13,9 @@ import 'package:submersion/core/query/domain/query_node.dart';
 
 /// v429 (issue #5510): a saved search made with the Refine sheet's old gas
 /// chips held an O2 range on any cylinder. The rung rewrites it to the dive's
-/// gas class, leaving the sync clocks and the change log alone, as every
-/// device makes the same rewrite.
+/// gas class as an edit the next sync publishes (its stamp cleared for
+/// backfillMissingHlc), so a peer takes it by its clock and no device has to
+/// rewrite what it receives. It adds nothing to the change log.
 void main() {
   late int seededEvents;
 
@@ -100,12 +101,15 @@ void main() {
     expect((await row(db, 'other'))['query_json'], otherJson);
   });
 
-  test('the rung leaves the sync clocks alone', () async {
+  test('the rung clears the stamp of a rewritten search only', () async {
     final db = reopen(await databaseAt(428));
 
     final chipRow = await row(db, 'chip');
-    expect(chipRow['updated_at'], 22);
-    expect(chipRow['hlc'], 'hlc-chip');
+    expect(chipRow['hlc'], isNull);
+    expect(chipRow['updated_at'] as int, greaterThan(22));
+    final otherRow = await row(db, 'other');
+    expect(otherRow['hlc'], 'hlc-other');
+    expect(otherRow['updated_at'], 22);
   });
 
   test('the rung adds nothing to the change log', () async {

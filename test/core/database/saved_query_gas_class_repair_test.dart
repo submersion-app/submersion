@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
@@ -112,27 +113,23 @@ void main() {
       expect(identical(rewriteLegacyGasChipQueryJson(other), other), isTrue);
     });
 
-    test('the change log repairs a logged query, never refuses it', () {
+    // A query saved after v429 may hold the same shape on purpose, so a
+    // logged value is never rewritten: one logged before v429 is refused, and
+    // one logged after it reverts exactly (review of #5510).
+    test('the change log refuses a query logged before v429 only', () {
       expect(changeLogRewrittenColumns['saved_queries.query_json'], 429);
       expect(
-        changeLogValueRewritten(
-          changeLogRewrittenColumns,
-          'saved_queries',
-          'query_json',
-          428,
-        ),
+        changeLogRewrittenValues.containsKey('saved_queries.query_json'),
         isFalse,
       );
-      final logged = jsonEncode(queryNodeToJson(airChip));
-      expect(
-        changeLogRepairedValue(
-          changeLogRewrittenColumns,
-          'saved_queries',
-          'query_json',
-          logged,
-        ),
-        rewriteLegacyGasChipQueryJson(logged),
+      bool refused(int version) => changeLogValueRewritten(
+        changeLogRewrittenColumns,
+        'saved_queries',
+        'query_json',
+        version,
       );
+      expect(refused(428), isTrue);
+      expect(refused(429), isFalse);
     });
   });
 
@@ -141,20 +138,26 @@ void main() {
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
     addTearDown(db.close);
-    Future<void> saved(String id, QueryNode node) => db
-        .into(db.savedQueries)
-        .insert(
-          SavedQueriesCompanion.insert(
-            id: id,
-            subject: 'dives',
-            name: id,
-            queryJson: jsonEncode(queryNodeToJson(node)),
-            createdAt: 1,
-            updatedAt: 2,
-          ),
-        );
+    Future<void> saved(String id, QueryNode node, {String subject = 'dives'}) =>
+        db
+            .into(db.savedQueries)
+            .insert(
+              SavedQueriesCompanion.insert(
+                id: id,
+                subject: subject,
+                name: id,
+                queryJson: jsonEncode(queryNodeToJson(node)),
+                createdAt: 1,
+                updatedAt: 2,
+                hlc: Value('hlc-$id'),
+              ),
+            );
     await saved('chip', AndNode([favourite, nitroxChip]));
     await saved('other', favourite);
+    // The chips lived on the dive filter only (spec): another subject's
+    // search is left as saved.
+    final tripScope = ScopedNode(FieldPath(['dives']), nitroxChip);
+    await saved('trip', tripScope, subject: 'trips');
 
     expect(await repairLegacyGasChipSavedQueries(db), 1);
     final rows = {
@@ -167,7 +170,14 @@ void main() {
       AndNode([favourite, gas('nitrox')]),
     );
     expect(rows['other']!.queryJson, jsonEncode(queryNodeToJson(favourite)));
-    expect(rows['chip']!.updatedAt, 2);
+    expect(rows['trip']!.queryJson, jsonEncode(queryNodeToJson(tripScope)));
+    // A rewritten search is an edit the next sync publishes: its stamp is
+    // cleared for backfillMissingHlc and its updated_at moves. The others
+    // keep theirs.
+    expect(rows['chip']!.hlc, isNull);
+    expect(rows['chip']!.updatedAt, greaterThan(2));
+    expect(rows['other']!.hlc, 'hlc-other');
+    expect(rows['other']!.updatedAt, 2);
     expect(await repairLegacyGasChipSavedQueries(db), 0);
   });
 }

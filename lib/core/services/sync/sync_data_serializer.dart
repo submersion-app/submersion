@@ -39,7 +39,6 @@ import 'package:submersion/core/services/sync/changeset_log/sync_temp_dir.dart';
 import 'package:submersion/core/services/sync/changeset_log/gzip_temp_sink.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_files.dart';
 import 'package:submersion/core/services/sync/sync_dive_rating.dart';
-import 'package:submersion/core/services/sync/sync_saved_query_gas_class.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
@@ -6515,12 +6514,9 @@ class SyncDataSerializer {
         entityType,
         _withDerivedDistanceUnit(
           entityType,
-          withSavedQueryGasClass(
+          withDiveRatingInScale(
             entityType,
-            withDiveRatingInScale(
-              entityType,
-              (await _withLocalForOmitted(entityType, [data])).single,
-            ),
+            (await _withLocalForOmitted(entityType, [data])).single,
           ),
         ),
       ),
@@ -7694,10 +7690,7 @@ class SyncDataSerializer {
             entityType,
             _withDerivedDistanceUnit(
               entityType,
-              withSavedQueryGasClass(
-                entityType,
-                withDiveRatingInScale(entityType, record),
-              ),
+              withDiveRatingInScale(entityType, record),
             ),
           ),
         ),

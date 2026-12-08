@@ -85,8 +85,7 @@ bool _same(List<QueryNode> a, List<QueryNode> b) {
 
 /// A saved query's stored JSON with [rewriteLegacyGasChipRanges] applied.
 /// Returns [value] itself when it is not a String of query JSON this build
-/// reads, or when nothing in it changed, so it serves as the change log's
-/// value repair for `saved_queries.query_json` as well.
+/// reads, or when nothing in it changed.
 Object? rewriteLegacyGasChipQueryJson(Object? value) {
   if (value is! String) return value;
   final QueryNode node;
@@ -102,29 +101,38 @@ Object? rewriteLegacyGasChipQueryJson(Object? value) {
   return jsonEncode(queryNodeToJson(rewritten));
 }
 
-/// Rewrites every saved query the old gas chips made (v429, issue #5510)
+/// Rewrites every dive search the old gas chips made (v429, issue #5510)
 /// and returns how many it rewrote.
 ///
-/// The sync stamp (`updated_at`, `hlc`) does not move: every device runs this
-/// same rewrite, so they agree without a sync round. A row that arrives later
-/// from a peer below v429 is rewritten as the serializer writes it
-/// (`withSavedQueryGasClass`).
-Future<int> repairLegacyGasChipSavedQueries(DatabaseConnectionUser db) async {
+/// Each rewrite is an edit the next sync publishes: `updated_at` moves to
+/// [nowMs] (now by default) and `hlc` is cleared, so `backfillMissingHlc`
+/// stamps it and a peer takes it by its clock. Nothing rewrites a row as it
+/// arrives or as a revert puts it back, because a search saved after v429
+/// may hold the same shape on purpose (`tanks[o2 <= 21]`, typed or from
+/// Explore's O2 range); every device then reads that one the same way. The
+/// chips lived on the dive filter only, so only `dives` searches are read.
+Future<int> repairLegacyGasChipSavedQueries(
+  DatabaseConnectionUser db, {
+  int? nowMs,
+}) async {
   final rows = await db
       .customSelect(
-        "SELECT id, query_json FROM saved_queries "
-        "WHERE query_json LIKE '%\"tanks\"%' AND query_json LIKE '%\"o2\"%'",
+        "SELECT id, query_json FROM saved_queries WHERE subject = 'dives' "
+        "AND query_json LIKE '%\"tanks\"%' AND query_json LIKE '%\"o2\"%'",
       )
       .get();
+  final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
   var rewritten = 0;
   for (final row in rows) {
     final json = row.read<String>('query_json');
     final next = rewriteLegacyGasChipQueryJson(json);
     if (identical(next, json)) continue;
     await db.customUpdate(
-      'UPDATE saved_queries SET query_json = ? WHERE id = ?',
+      'UPDATE saved_queries SET query_json = ?, updated_at = ?, hlc = NULL '
+      'WHERE id = ?',
       variables: [
         Variable<String>(next! as String),
+        Variable<int>(now),
         Variable<String>(row.read<String>('id')),
       ],
     );
