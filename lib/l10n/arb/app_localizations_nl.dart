@@ -8472,7 +8472,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Looptijd';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Min. watertemp.';
+  String get diveLog_detail_stat_minTemp => 'Min temp.';
 
   @override
   String diveLog_detail_tagCount(int count) {

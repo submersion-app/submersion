@@ -1040,12 +1040,14 @@ class _ParsedTanks {
     required List<Map<String, dynamic>> tanksData,
     required List<String?> idsByIndex,
   }) {
-    final idByTankRef = <String, String>{};
-    final idByGasMixRef = <String, String>{};
+    // A file tank resync could place on no stored cylinder has no id, but it
+    // stays in both maps as null: a switch that names it, or whose mix it
+    // carries first, belongs to it and must not move to a placed sibling
+    // (issue #5522).
+    final idByTankRef = <String, String?>{};
+    final idByGasMixRef = <String, String?>{};
     for (var i = 0; i < idsByIndex.length && i < tanksData.length; i++) {
-      // A file tank resync could place on no stored cylinder has no id.
       final id = idsByIndex[i];
-      if (id == null) continue;
       final ref = (tanksData[i]['uddfTankId'] as String?)?.trim();
       if (ref != null && ref.isNotEmpty) idByTankRef[ref] = id;
       // First tank on a given gas wins, matching the import path: several
@@ -1065,8 +1067,12 @@ class _ParsedTanks {
   }
 
   final List<String?> idsByIndex;
-  final Map<String, String> idByTankRef;
-  final Map<String, String> idByGasMixRef;
+
+  /// A null value is a file tank this resync left unplaced.
+  final Map<String, String?> idByTankRef;
+
+  /// A null value is a mix whose first file tank this resync left unplaced.
+  final Map<String, String?> idByGasMixRef;
 
   /// `tankIndex` is a position in `diveData['tanks']`, never a `tank_order`.
   String? idAt(int? index) =>
@@ -1074,16 +1080,22 @@ class _ParsedTanks {
       ? idsByIndex[index]
       : null;
 
+  /// Resolves a switch the way the import did: `tankRef`, then the first tank
+  /// on `gasMixRef`, then `tankIndex`. A key that names a file tank decides
+  /// the switch even when that tank was left unplaced: the switch is then
+  /// skipped rather than written onto another cylinder (issue #5522).
   String? idForSwitch(Map<String, dynamic> gasSwitch) {
     final tankRef = (gasSwitch['tankRef'] as String?)?.trim();
-    if (tankRef != null && tankRef.isNotEmpty) {
-      final id = idByTankRef[tankRef];
-      if (id != null && id.isNotEmpty) return id;
+    if (tankRef != null &&
+        tankRef.isNotEmpty &&
+        idByTankRef.containsKey(tankRef)) {
+      return idByTankRef[tankRef];
     }
     final gasMixRef = (gasSwitch['gasMixRef'] as String?)?.trim();
-    if (gasMixRef != null && gasMixRef.isNotEmpty) {
-      final id = idByGasMixRef[gasMixRef];
-      if (id != null && id.isNotEmpty) return id;
+    if (gasMixRef != null &&
+        gasMixRef.isNotEmpty &&
+        idByGasMixRef.containsKey(gasMixRef)) {
+      return idByGasMixRef[gasMixRef];
     }
     return idAt(gasSwitch['tankIndex'] as int?);
   }

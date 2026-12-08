@@ -8,9 +8,11 @@ import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart'
 import 'package:submersion/features/dive_import/domain/resyncable_import_formats.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
+import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
 import 'package:submersion/features/universal_import/data/parsers/parser_registry.dart';
+import 'package:submersion/features/universal_import/data/services/format_detector.dart';
 
 /// What [StoredSourceDiveFinder.find] found: the dive as the original file
 /// parses it now, or why it could not be found.
@@ -44,6 +46,11 @@ class StoredSourceLookup {
 /// stored is preferred; copies nothing tells apart are refused rather than
 /// picked by file order, since a resync replaces the profile and clears what
 /// the wrong copy lacks (#5517).
+///
+/// The file is parsed with the [ImportOptions] the import built (#5521),
+/// because some parsers read them: Ratio XML takes the computer model, serial
+/// and dive number from the file name, FIT the dive name, and UDDF stamps the
+/// source app.
 class StoredSourceDiveFinder {
   StoredSourceDiveFinder({
     required this.db,
@@ -109,7 +116,7 @@ class StoredSourceDiveFinder {
       sourceByDive.putIfAbsent(source.diveId, () => source);
     }
 
-    final parsedFiles = <String, Future<List<Map<String, dynamic>>?>>{};
+    final parsedFiles = <_ParseKey, Future<List<Map<String, dynamic>>?>>{};
     for (final dive in dives) {
       try {
         final lookup = await _match(dive, sourceByDive[dive.id], parsedFiles);
@@ -126,12 +133,13 @@ class StoredSourceDiveFinder {
   }
 
   /// [dive] found in the stored file its primary [source] names. With
-  /// [parsedFiles], each file is parsed once and a parse failure reads as a
-  /// missing file; without it a parse failure is thrown, as resync reports.
+  /// [parsedFiles], each file is parsed once per name it was imported under
+  /// and a parse failure reads as a missing file; without it a parse failure
+  /// is thrown, as resync reports.
   Future<StoredSourceLookup> _match(
     Dive dive,
     DiveDataSourcesData? source,
-    Map<String, Future<List<Map<String, dynamic>>?>>? parsedFiles,
+    Map<_ParseKey, Future<List<Map<String, dynamic>>?>>? parsedFiles,
   ) async {
     final storedFileId = source?.importedFileId;
     if (source == null || storedFileId == null) {
@@ -146,16 +154,25 @@ class StoredSourceDiveFinder {
     }
 
     Future<List<Map<String, dynamic>>?> parse() async {
-      final bytes = await importedFiles.read(storedFileId);
-      if (bytes == null) return null;
-      final payload = await parserFor(format).parse(bytes);
+      final file = await importedFiles.readFile(storedFileId);
+      if (file == null) return null;
+      final payload = await parserFor(format).parse(
+        file.bytes,
+        options: _importOptionsFor(
+          file,
+          format: format,
+          sourceFileName: source.sourceFileName,
+        ),
+      );
       return payload.entitiesOf(ImportEntityType.dives);
     }
 
     final parsed = await (parsedFiles == null
         ? parse()
         : parsedFiles.putIfAbsent(
-            '$storedFileId/${format.name}',
+            // The name is part of the key: a parser that reads it can parse
+            // the same bytes differently under another name.
+            (storedFileId, format, source.sourceFileName),
             // A file that fails to parse is logged once and then reads as
             // missing for every dive it holds, not once per dive.
             () => parse().catchError((Object e, StackTrace st) {
@@ -267,4 +284,28 @@ class StoredSourceDiveFinder {
     }
     return own;
   }
+
+  /// The [ImportOptions] the import parsed [file] with (issue #5521).
+  ///
+  /// The name is the one this dive's source was imported under, which is the
+  /// name the import handed the parser; the stored row's own name is only a
+  /// fallback, because the row is shared by every import of the same bytes
+  /// and keeps the first name. The source app is not stored, so it is
+  /// detected from the bytes as the import detected it, with the import's
+  /// fallback when nothing is recognised.
+  static ImportOptions _importOptionsFor(
+    StoredImportedFile file, {
+    required ImportFormat format,
+    required String? sourceFileName,
+  }) => ImportOptions(
+    sourceApp:
+        const FormatDetector().detect(file.bytes).sourceApp ??
+        SourceApp.generic,
+    format: format,
+    fileName: sourceFileName ?? file.fileName,
+  );
 }
+
+/// One parse of a stored file: the bytes, the parser, and the name the parser
+/// is told.
+typedef _ParseKey = (String storedFileId, ImportFormat format, String? name);

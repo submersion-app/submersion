@@ -2647,7 +2647,7 @@
   "diveLog_detail_stat_bottomTime": "ボトムタイム",
   "diveLog_detail_stat_maxDepth": "最大水深",
   "diveLog_detail_stat_runtime": "ランタイム",
-  "diveLog_detail_stat_minWaterTemp": "最低水温",
+  "diveLog_detail_stat_minTemp": "最低温度",
   "diveLog_detail_tagCount": "タグ{count}{count, plural, =1{件} other{件}}",
   "diveLog_detail_tideCalculated": "潮汐モデルから計算",
   "diveLog_detail_tooltip_addToFavorites": "お気に入りに追加",

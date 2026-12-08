@@ -19,7 +19,10 @@ class _FakeImportedFiles extends ImportedFileRepository {
   _FakeImportedFiles(this.files);
 
   @override
-  Future<Uint8List?> read(String id) async => files[id];
+  Future<StoredImportedFile?> readFile(String id) async {
+    final bytes = files[id];
+    return bytes == null ? null : StoredImportedFile(bytes: bytes);
+  }
 }
 
 class _FakeParser implements ImportParser {

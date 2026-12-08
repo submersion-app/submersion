@@ -8522,7 +8522,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Tempo totale';
 
   @override
-  String get diveLog_detail_stat_minWaterTemp => 'Temp. min. acqua';
+  String get diveLog_detail_stat_minTemp => 'Temp. minima';
 
   @override
   String diveLog_detail_tagCount(int count) {

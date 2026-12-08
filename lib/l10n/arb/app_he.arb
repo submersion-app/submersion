@@ -2767,7 +2767,7 @@
   "diveLog_detail_stat_bottomTime": "זמן תחתית",
   "diveLog_detail_stat_maxDepth": "עומק מרבי",
   "diveLog_detail_stat_runtime": "זמן ריצה",
-  "diveLog_detail_stat_minWaterTemp": "טמפ' מים מזערית",
+  "diveLog_detail_stat_minTemp": "טמפ' מזערית",
   "diveLog_detail_tagCount": "{count} {count, plural, =1{תגית} other{תגיות}}",
   "diveLog_detail_tideCalculated": "חושב ממודל גאות ושפל",
   "diveLog_detail_tooltip_addToFavorites": "הוספה למועדפים",

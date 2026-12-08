@@ -3143,7 +3143,7 @@
   "diveLog_detail_stat_bottomTime": "底部时间",
   "diveLog_detail_stat_maxDepth": "最大深度",
   "diveLog_detail_stat_runtime": "运行时间",
-  "diveLog_detail_stat_minWaterTemp": "最低水温",
+  "diveLog_detail_stat_minTemp": "最低温度",
   "diveLog_detail_subsection_diveConditions": "潜水条件",
   "diveLog_detail_subsection_weather": "天气",
   "diveLog_detail_tagCount": "{count} {count, plural, =1{个标签} other{个标签}}",
