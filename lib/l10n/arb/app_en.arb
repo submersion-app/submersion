@@ -26189,6 +26189,8 @@
   "@reparseBatch_confirmSkipped": {"description": "Bulk re-parse (issue #224)", "placeholders": {"count": {"type": "int"}}},
   "reparseBatch_confirmHandSetKept": "Values you set by hand are kept.",
   "@reparseBatch_confirmHandSetKept": {"description": "Bulk re-parse confirmation: values set by hand are kept (issue #4909)"},
+  "reparseBatch_confirmOlderEditsMayChange": "Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.",
+  "@reparseBatch_confirmOlderEditsMayChange": {"description": "Bulk re-parse confirmation: values the snapshot does not record, changed before hand-set values were tracked, may be replaced (issue #5528)"},
   "reparseBatch_noneWithRawData": "None of the selected dives have stored raw data to re-parse.",
   "@reparseBatch_noneWithRawData": {"description": "Bulk re-parse (issue #224)"},
   "diveLog_selection_tooltip_fetchConditions": "Fetch Conditions",

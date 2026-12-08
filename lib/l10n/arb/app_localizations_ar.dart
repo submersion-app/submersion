@@ -43968,6 +43968,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتم الاحتفاظ بالقيم التي عيّنتها يدويًا.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'قد يتم استبدال وضع الغوص والمخفف والتحفظ ووقت القاع وقيم الأسطوانات التي غيّرتها في إصدار أقدم من التطبيق.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'لا توجد بيانات أولية مخزنة لإعادة التحليل في أي من الغطسات المحددة.';
 

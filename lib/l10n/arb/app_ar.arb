@@ -12021,6 +12021,7 @@
   "reparseBatch_confirmMessage": "إعادة تشغيل محلل الغطسات على {count} غطسة لها بيانات أولية مخزنة. يُحدِّث ذلك بيانات الملف الشخصي والمستشعرات لكنه يحافظ على الملاحظات والمواقع والشركاء والتعديلات الأخرى.",
   "reparseBatch_confirmSkipped": "غطسات محددة بلا بيانات أولية (سيتم تخطيها): {count}",
   "reparseBatch_confirmHandSetKept": "يتم الاحتفاظ بالقيم التي عيّنتها يدويًا.",
+  "reparseBatch_confirmOlderEditsMayChange": "قد يتم استبدال وضع الغوص والمخفف والتحفظ ووقت القاع وقيم الأسطوانات التي غيّرتها في إصدار أقدم من التطبيق.",
   "reparseBatch_noneWithRawData": "لا توجد بيانات أولية مخزنة لإعادة التحليل في أي من الغطسات المحددة.",
   "diveLog_selection_tooltip_fetchConditions": "جلب الظروف",
   "diveLog_selection_tooltip_reparse": "إعادة التحليل",

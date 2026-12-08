@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_import/data/repositories/imported_file_
 import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
 import 'package:submersion/features/universal_import/data/parsers/parser_registry.dart';
@@ -89,7 +90,8 @@ class DiveResyncOrchestrator {
   /// says why.
   Future<List<HandSetReviewChange>> previewHandSetChanges(String diveId) async {
     if (!await hasHandSetMarks(db, diveId) &&
-        !await hasCylinderHandSetMarks(db, diveId)) {
+        !await hasCylinderHandSetMarks(db, diveId) &&
+        !await hasUnmarkedCorrections(db, diveId)) {
       return const [];
     }
     final best = (await _finder.find(diveId)).parsedDive;

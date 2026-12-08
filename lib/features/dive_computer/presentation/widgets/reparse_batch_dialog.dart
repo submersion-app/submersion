@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/reparse_batch_provider.dart';
@@ -63,6 +64,10 @@ Future<bool> confirmBatchReparse(
           // A batch asks nothing per dive (issue #4909).
           const SizedBox(height: 12),
           Text(l10n.reparseBatch_confirmHandSetKept),
+          // No snapshot records these, so an older edit carries no sign
+          // (issue #5528).
+          const SizedBox(height: Spacing.s8),
+          Text(l10n.reparseBatch_confirmOlderEditsMayChange),
           if (skipped > 0) ...[
             const SizedBox(height: 12),
             Text(l10n.reparseBatch_confirmSkipped(skipped)),

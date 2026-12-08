@@ -357,5 +357,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Values you set by hand are kept.'), findsOneWidget);
+    // No snapshot records these, so the confirmation promises nothing for
+    // an older edit to them (issue #5528).
+    expect(
+      find.text(
+        'Dive mode, diluent, conservatism, bottom time and cylinder values '
+        'you changed in an older version of the app may be replaced.',
+      ),
+      findsOneWidget,
+    );
   });
 }

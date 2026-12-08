@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
 
 /// A computer-written value of a dive that the diver can set by hand (issue
 /// #4909). A re-parse and a resync write these from the fresh parse; once
@@ -239,13 +240,24 @@ class HandSetChange extends HandSetReviewChange {
 /// have changed: what the preview offers and the bulk re-parse counts. A
 /// field in [replace] takes the parse and loses its mark, written in the
 /// returned companion; with no mark lost, the marks column is left alone.
+///
+/// [source], the primary source as read before this write, names the
+/// fields the diver corrected before marks existed (issue #5528): each is
+/// kept and listed as a marked one is, and replacing one writes no mark.
+/// [depthsFromEdit] says [parse] takes its depths from a live profile edit,
+/// so the depths are not read against [source].
 ({DivesCompanion companion, List<HandSetChange> kept}) keepHandSetFields(
   DivesCompanion parse,
   Dive stored, {
   Iterable<HandSetChange> replace = const [],
+  DiveDataSourcesData? source,
+  bool depthsFromEdit = false,
 }) {
   final keys = HandSetMarks.decode(stored.handSetFields);
-  final marked = HandSetMarks.fieldsOf(keys);
+  final marked = {
+    ...HandSetMarks.fieldsOf(keys),
+    ...correctedBeforeMarks(stored, source, depthsFromEdit: depthsFromEdit),
+  };
   if (marked.isEmpty) return (companion: parse, kept: const []);
   final written = stored.copyWithCompanion(parse);
   final replacing = {

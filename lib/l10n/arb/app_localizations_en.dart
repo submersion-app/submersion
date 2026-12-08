@@ -42635,6 +42635,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Values you set by hand are kept.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'None of the selected dives have stored raw data to re-parse.';
 

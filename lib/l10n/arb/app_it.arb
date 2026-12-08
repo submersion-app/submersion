@@ -12021,6 +12021,7 @@
   "reparseBatch_confirmMessage": "Riesegui il parser delle immersioni su {count} immersioni con dati grezzi salvati. Questa azione aggiorna i dati di profilo e dei sensori, ma conserva note, siti, compagni e altre modifiche.",
   "reparseBatch_confirmSkipped": "Immersioni selezionate senza dati grezzi (saltate): {count}",
   "reparseBatch_confirmHandSetKept": "I valori impostati a mano vengono mantenuti.",
+  "reparseBatch_confirmOlderEditsMayChange": "Modalità immersione, diluente, conservatorismo, tempo di fondo e valori delle bombole modificati in una versione precedente dell'app possono essere sostituiti.",
   "reparseBatch_noneWithRawData": "Nessuna delle immersioni selezionate ha dati grezzi salvati da rianalizzare.",
   "diveLog_selection_tooltip_fetchConditions": "Recupera le condizioni",
   "diveLog_selection_tooltip_reparse": "Rianalizza",

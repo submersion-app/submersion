@@ -43372,6 +43372,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los valores que fijaste a mano se conservan.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'El modo de buceo, el diluyente, el conservadurismo, el tiempo de fondo y los valores de botella que cambiaste en una versión anterior de la app pueden reemplazarse.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'Ninguna de las inmersiones seleccionadas tiene datos sin procesar almacenados para reanalizar.';
 

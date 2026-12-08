@@ -42297,6 +42297,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reparseBatch_confirmHandSetKept => 'ערכים שהגדרת ידנית נשמרים.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'מצב צלילה, מדלל, שמרנות, זמן תחתית וערכי מכלים ששינית בגרסה ישנה יותר של האפליקציה עשויים להיות מוחלפים.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'לאף אחת מהצלילות שנבחרו אין נתונים גולמיים שמורים לניתוח מחדש.';
 

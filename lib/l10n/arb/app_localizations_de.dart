@@ -43249,6 +43249,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Von Hand gesetzte Werte bleiben erhalten.';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Tauchmodus, Diluent, Konservatismus, Grundzeit und Flaschenwerte, die du in einer älteren Version der App geändert hast, können ersetzt werden.';
+
+  @override
   String get reparseBatch_noneWithRawData =>
       'Keiner der ausgewählten Tauchgänge hat gespeicherte Rohdaten zum Neu-Auswerten.';
 

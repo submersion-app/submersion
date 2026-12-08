@@ -41450,6 +41450,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reparseBatch_confirmHandSetKept => '手動で設定した値はそのまま残ります。';
 
   @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      '以前のバージョンのアプリで変更したダイブモード、ディリュエント、保守性、ボトムタイム、シリンダーの値は置き換えられる場合があります。';
+
+  @override
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
 
   @override
