@@ -172,6 +172,123 @@ void main() {
     expect((await row('deco')).startPressure, 180.0);
   });
 
+  Future<void> seedSwitch(String id, String tankId, int timestamp) => db
+      .into(db.gasSwitches)
+      .insert(
+        GasSwitchesCompanion.insert(
+          id: id,
+          diveId: diveId,
+          tankId: tankId,
+          timestamp: timestamp,
+          createdAt: 1000,
+        ),
+      );
+
+  Future<Set<(String, int)>> switches() async {
+    final all = await (db.select(
+      db.gasSwitches,
+    )..where((t) => t.diveId.equals(diveId))).get();
+    return {for (final s in all) (s.tankId, s.timestamp)};
+  }
+
+  test('a switch naming a cylinder left as it was is not moved onto its '
+      'sibling on the same gas', () async {
+    // Sidemount on air: the diver corrected the right cylinder's start
+    // pressure, so the file's right tank is left out. Its switch names that
+    // tank and must not land on the left cylinder because they share a mix
+    // (issue #5522).
+    await seed('left', 0, start: 200);
+    await seed('right', 1, start: 180);
+    await seedSwitch('gs-left', 'left', 0);
+    await seedSwitch('gs-right', 'right', 600);
+
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: {
+        'tanks': [
+          {
+            'startPressure': 200.0,
+            'endPressure': 60.0,
+            'uddfTankId': 'tank-left',
+            'uddfGasMixRef': 'mix-air',
+          },
+          {
+            'startPressure': 210.0,
+            'endPressure': 70.0,
+            'uddfTankId': 'tank-right',
+            'uddfGasMixRef': 'mix-air',
+          },
+        ],
+        'gasSwitches': [
+          {'timestamp': 0, 'tankRef': 'tank-left', 'gasMixRef': 'mix-air'},
+          {'timestamp': 600, 'tankRef': 'tank-right', 'gasMixRef': 'mix-air'},
+        ],
+      },
+      now: DateTime(2026, 11, 28),
+    );
+
+    expect(await switches(), {('left', 0), ('right', 600)});
+  });
+
+  test('a switch by gas alone is not moved off the first cylinder on that '
+      'gas when it is left as it was', () async {
+    // The import puts a mix-only switch on the first tank carrying the mix.
+    // That cylinder is left out of this resync, so the switch must not slide
+    // onto the second one (issue #5522).
+    await seed('first', 0, start: 180);
+    await seed('second', 1, start: 200);
+    await seedSwitch('gs-first', 'first', 0);
+
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: {
+        'tanks': [
+          {
+            'startPressure': 210.0,
+            'endPressure': 60.0,
+            'uddfGasMixRef': 'mix-air',
+          },
+          {
+            'startPressure': 200.0,
+            'endPressure': 70.0,
+            'uddfGasMixRef': 'mix-air',
+          },
+        ],
+        'gasSwitches': [
+          {'timestamp': 0, 'gasMixRef': 'mix-air'},
+        ],
+      },
+      now: DateTime(2026, 11, 28),
+    );
+
+    expect(await switches(), {('first', 0)});
+    expect((await row('second')).endPressure, 70.0);
+  });
+
+  test('a switch naming a cylinder left as it was does not fall back to '
+      'its tank index', () async {
+    await seed('back', 0, start: 200);
+    await seed('deco', 1, start: 180);
+    await seedSwitch('gs-deco', 'deco', 600);
+
+    await service.applyReimport(
+      diveId: diveId,
+      diveData: {
+        'tanks': [
+          {'startPressure': 200.0, 'endPressure': 60.0, 'uddfTankId': 'b'},
+          {'startPressure': 210.0, 'endPressure': 150.0, 'uddfTankId': 'd'},
+        ],
+        'gasSwitches': [
+          // A stale index that points at the placed back gas.
+          {'timestamp': 600, 'tankRef': 'd', 'tankIndex': 0},
+        ],
+      },
+      now: DateTime(2026, 11, 28),
+    );
+
+    expect(await switches(), {('deco', 600)});
+  });
+
   test(
     'an order the editor renumbered does not pair another cylinder',
     () async {
