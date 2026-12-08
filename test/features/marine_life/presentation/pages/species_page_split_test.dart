@@ -518,4 +518,93 @@ void main() {
     expect(find.byType(LifeListSummaryPane), findsOneWidget);
     expect(_router.canPop(), isTrue);
   });
+
+  Future<void> openAndEdit(WidgetTester tester) async {
+    await tester.tap(_inMaster(_plate('Whale Shark')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byTooltip(
+        l.recordEdit_editCardTooltip(l.settings_conflict_ref_species),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('species_header_common_name')),
+      'Big Shark',
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder typedName() => find.descendant(
+    of: find.byType(SpeciesDetailPage),
+    matching: find.text('Big Shark'),
+  );
+
+  testWidgets('narrowing mid-edit keeps the species and its unsaved edit', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await openAndEdit(tester);
+
+    tester.view.physicalSize = const Size(700, 900);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(MasterDetailScaffold), findsNothing);
+    expect(find.byType(SpeciesDetailPage), findsOneWidget);
+    expect(typedName(), findsWidgets);
+    expect(find.byType(LifeListHeader), findsNothing);
+
+    // Wide again, it goes back into the pane, still being edited.
+    tester.view.physicalSize = const Size(1400, 900);
+    await tester.pumpAndSettle();
+    expect(find.byType(MasterDetailScaffold), findsOneWidget);
+    expect(typedName(), findsWidgets);
+  });
+
+  testWidgets('back from the kept species asks about the unsaved edit', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await openAndEdit(tester);
+    tester.view.physicalSize = const Size(700, 900);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(l.common_action_back));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(_location(), '/species?selected=shark');
+  });
+
+  testWidgets('after Cancel, back from the kept species shows the list', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await openAndEdit(tester);
+    tester.view.physicalSize = const Size(700, 900);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.common_action_cancel).first);
+    await tester.pumpAndSettle();
+    // Cancel with changes asks to discard them.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(l.forms_discard_discard),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    // The species stays in view once its edit has ended.
+    expect(find.byType(SpeciesDetailPage), findsOneWidget);
+
+    await tester.tap(find.byTooltip(l.common_action_back));
+    await tester.pumpAndSettle();
+
+    expect(_location(), '/species');
+    expect(find.byType(SpeciesDetailPage), findsNothing);
+    expect(find.byType(LifeListHeader), findsOneWidget);
+  });
 }

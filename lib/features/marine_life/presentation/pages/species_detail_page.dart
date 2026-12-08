@@ -81,12 +81,22 @@ class SpeciesDetailPage extends ConsumerStatefulWidget {
   /// of leaving the page.
   final VoidCallback? onDeleted;
 
+  /// Told whether the species' sitting is open each time it changes, so the
+  /// list can keep a species being edited in view when the window narrows.
+  final ValueChanged<bool>? onSittingOpenChanged;
+
+  /// A back arrow in the pane's header, where the pane stands alone (a
+  /// species kept in view while the window is narrow).
+  final VoidCallback? onClose;
+
   const SpeciesDetailPage({
     super.key,
     required this.speciesId,
     this.openUnlocked = false,
     this.embedded = false,
     this.onDeleted,
+    this.onSittingOpenChanged,
+    this.onClose,
   }) : newSpecies = false;
 
   /// A new species' page.
@@ -95,6 +105,8 @@ class SpeciesDetailPage extends ConsumerStatefulWidget {
       openUnlocked = false,
       embedded = false,
       onDeleted = null,
+      onSittingOpenChanged = null,
+      onClose = null,
       newSpecies = true;
 
   @override
@@ -151,6 +163,12 @@ class _SpeciesDetailPageState extends ConsumerState<SpeciesDetailPage>
         ),
         child: Row(
           children: [
+            if (widget.onClose case final onClose?)
+              IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: context.l10n.common_action_back,
+                onPressed: onClose,
+              ),
             Expanded(
               child: Text(
                 shown.localizedCommonName(context.l10n),

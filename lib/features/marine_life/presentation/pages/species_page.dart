@@ -45,6 +45,46 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
   /// and the split view, so opening a species keeps them.
   SpeciesBrowseState _browse = const SpeciesBrowseState();
 
+  /// The species whose sitting is open in the details pane, if any.
+  String? _sittingOpenFor;
+
+  /// The species kept in view on its own after the window narrowed while
+  /// it was being edited (Copilot review on PR #5532).
+  String? _keptNarrow;
+
+  /// The open species' page, under one key wherever it is laid out, so
+  /// crossing the breakpoint moves its state (an unsaved edit included)
+  /// rather than building it afresh.
+  GlobalKey? _speciesKey;
+  String? _speciesKeyFor;
+
+  GlobalKey _keyFor(String id) {
+    if (_speciesKeyFor != id) {
+      _speciesKeyFor = id;
+      _speciesKey = GlobalKey(debugLabel: 'species-$id');
+    }
+    return _speciesKey!;
+  }
+
+  /// The open species' page, in the pane or kept in view on its own.
+  Widget _speciesPage(String id, {VoidCallback? onClose}) => SpeciesDetailPage(
+    key: _keyFor(id),
+    speciesId: id,
+    embedded: true,
+    onClose: onClose,
+    onSittingOpenChanged: (open) {
+      if (open) {
+        _sittingOpenFor = id;
+      } else if (_sittingOpenFor == id) {
+        _sittingOpenFor = null;
+      }
+    },
+    onDeleted: () {
+      if (_keptNarrow == id) _keptNarrow = null;
+      context.goInPlace(GoRouterState.of(context).uri.path);
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -176,6 +216,22 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
       onState: (state) => setState(() => _browse = state),
     );
     if (!ResponsiveBreakpoints.isMasterDetail(context)) {
+      // A species being edited in the pane when the window narrowed stays in
+      // view on its own, with its unsaved edit, rather than giving way to
+      // the list; back returns to the list, asking about the edit first.
+      final selected = GoRouterState.of(
+        context,
+      ).uri.queryParameters['selected'];
+      if (selected != null &&
+          (selected == _sittingOpenFor || selected == _keptNarrow)) {
+        _keptNarrow = selected;
+        return _speciesPage(
+          selected,
+          onClose: () =>
+              context.goInPlaceGuarded(GoRouterState.of(context).uri.path),
+        );
+      }
+      _keptNarrow = null;
       return _states(
         entriesAsync,
         (entries) => list(
@@ -205,12 +261,7 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
           onOpen: onItemSelected,
         ),
       ),
-      detailBuilder: (context, id) => SpeciesDetailPage(
-        key: ValueKey(id),
-        speciesId: id,
-        embedded: true,
-        onDeleted: () => context.goInPlace(here(context)),
-      ),
+      detailBuilder: (context, id) => _speciesPage(id),
       summaryBuilder: (context) => LifeListSummaryPane(
         onOpen: (id) => context.goInPlace('${here(context)}?selected=$id'),
       ),

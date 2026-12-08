@@ -23,6 +23,7 @@ mixin _SpeciesDetailPageEditing
   @override
   void onEditChanged() {
     noteOpenedSittingEnded();
+    widget.onSittingOpenChanged?.call(isSittingOpen);
     super.onEditChanged();
   }
 
