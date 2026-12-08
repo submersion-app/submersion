@@ -200,12 +200,15 @@ class DiveReimportService {
         );
 
         // A tank the file gained is new, with no source yet (v251, issue
-        // #2716); the dive's sources are already in place.
+        // #2716); the dive's sources are already in place. Only a cylinder
+        // this resync wrote: one the diver added and the file left alone
+        // keeps its clock (issue #5529).
         await attributeTankSources(
           db,
           _syncRepository,
           diveId,
           now: now.millisecondsSinceEpoch,
+          only: tanks.written,
         );
       }
 
@@ -569,6 +572,7 @@ class DiveReimportService {
     final starts = pairing.starts;
 
     final idsByIndex = <String?>[];
+    final written = <String>{};
     for (var i = 0; i < tanksData.length; i++) {
       final t = tanksData[i];
       final startPressure = _asDouble(t['startPressure']);
@@ -629,6 +633,7 @@ class DiveReimportService {
         );
         // A cylinder the file leaves as it is keeps its clock (issue #5529).
         if (changedColumns(write, row).isEmpty) continue;
+        written.add(row.id);
         await (db.update(
           db.diveTanks,
         )..where((tank) => tank.id.equals(row.id))).write(write);
@@ -646,6 +651,7 @@ class DiveReimportService {
       } else {
         final newId = _uuid.v4();
         idsByIndex.add(newId);
+        written.add(newId);
         await db
             .into(db.diveTanks)
             .insert(
@@ -672,7 +678,11 @@ class DiveReimportService {
       }
     }
 
-    return _ParsedTanks.from(tanksData: tanksData, idsByIndex: idsByIndex);
+    return _ParsedTanks.from(
+      tanksData: tanksData,
+      idsByIndex: idsByIndex,
+      written: written,
+    );
   }
 
   /// The file's cylinders in [diveData], as a parser writes them.
@@ -1059,11 +1069,13 @@ class _ParsedTanks {
     required this.idsByIndex,
     required this.idByTankRef,
     required this.idByGasMixRef,
+    required this.written,
   });
 
   factory _ParsedTanks.from({
     required List<Map<String, dynamic>> tanksData,
     required List<String?> idsByIndex,
+    Set<String> written = const {},
   }) {
     final idByTankRef = <String, String>{};
     final idByGasMixRef = <String, String>{};
@@ -1086,10 +1098,15 @@ class _ParsedTanks {
       idsByIndex: idsByIndex,
       idByTankRef: idByTankRef,
       idByGasMixRef: idByGasMixRef,
+      written: Set.unmodifiable(written),
     );
   }
 
   final List<String?> idsByIndex;
+
+  /// The cylinders this resync added or changed a value on: the only ones
+  /// it attributes to a source (issue #5529).
+  final Set<String> written;
   final Map<String, String> idByTankRef;
   final Map<String, String> idByGasMixRef;
 

@@ -57,7 +57,19 @@ void main() {
             id: 'tank-a',
             diveId: diveId,
             tankOrder: const Value(0),
-            startPressure: const Value(190),
+            startPressure: const Value(200),
+          ),
+        );
+    // A stage the diver added in the editor: no source, and at an order the
+    // file never names, so the resync leaves it alone.
+    await db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion.insert(
+            id: 'divers-stage',
+            diveId: diveId,
+            tankOrder: const Value(3),
+            tankName: const Value('Stage'),
           ),
         );
   }
@@ -101,6 +113,21 @@ void main() {
     expect(await pending('dives'), {diveId});
     expect(await pending('diveTanks'), contains('tank-a'));
     expect(await pending('diveDataSources'), {'src-1'});
+  });
+
+  test('a cylinder the diver added is neither attributed, stamped nor '
+      'staged', () async {
+    await seedDive();
+    final before = await hlcOf('dive_tanks', 'divers-stage');
+
+    await resync();
+
+    expect(await pending('diveTanks'), isNot(contains('divers-stage')));
+    expect(await hlcOf('dive_tanks', 'divers-stage'), before);
+    final stage = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('divers-stage'))).getSingle();
+    expect(stage.sourceId, isNull);
   });
 
   test('a resync that changes nothing stamps and stages nothing on the '

@@ -450,12 +450,15 @@ class ReparseService {
         final tankIdsByIndex = carried.tankIdsByIndex;
         cylindersWritten.addAll(carried.written);
         // A tank this parse gained is new, with no source yet (v251, issue
-        // #2716); a single-source dive's one source is it.
+        // #2716); a single-source dive's one source is it. Only a cylinder
+        // this parse wrote: one the diver added and the parse left alone
+        // keeps its clock (issue #5529).
         await attributeTankSources(
           db,
           _sync,
           diveId,
           now: now.millisecondsSinceEpoch,
+          only: carried.written,
         );
         final backfill = await _replaceTankPressureProfiles(
           diveId: diveId,

@@ -84,9 +84,9 @@ void main() {
           ),
         );
     // The diver's stage: no source index, at an order the parse never
-    // reports, so the re-parse keeps it and writes nothing to it. Already
-    // attributed to the dive's one source, as any earlier write leaves it
-    // (attributeTankSources), so this is a dive at rest.
+    // reports, so the re-parse keeps it and writes nothing to it. No source
+    // either, as the editor adds one: the re-parse's source attribution
+    // must not stamp it.
     await db
         .into(db.diveTanks)
         .insert(
@@ -95,7 +95,6 @@ void main() {
             diveId: Value('d1'),
             tankOrder: Value(3),
             tankName: Value('Stage'),
-            sourceId: Value('src-1'),
             o2Percent: Value(50),
           ),
         );
