@@ -466,6 +466,25 @@ class BulkDiveEditService {
     return gear;
   }
 
+  /// [ids] that still name an equipment row, in order. An extra regulator
+  /// is kept as JSON on its cylinder with no foreign key, so one deleted
+  /// since the form loaded must not fail the gear row it would write.
+  Future<List<String>> _existingEquipmentIds(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    final found = {
+      for (final row
+          in await (_db.selectOnly(_db.equipment)
+                ..addColumns([_db.equipment.id])
+                ..where(_db.equipment.id.isIn(ids)))
+              .get())
+        row.read(_db.equipment.id),
+    };
+    return [
+      for (final id in ids)
+        if (found.contains(id)) id,
+    ];
+  }
+
   /// The dives of [ids] with no cylinder.
   Future<List<String>> _divesWithoutTanks(List<String> ids) async {
     final withTanks = {
@@ -600,7 +619,10 @@ class BulkDiveEditService {
             // field mask a plain tank list cannot express.
             throw UnsupportedError('Use TankSpecsOp to update tanks in place');
         }
-        await _diveRepo.bulkAddEquipment(receiving, regulatorIds);
+        await _diveRepo.bulkAddEquipment(
+          receiving,
+          await _existingEquipmentIds(regulatorIds),
+        );
       case TankSpecsOp(:final specs, :final fields, :final slotRoles):
         // Read here, inside the transaction, so only what this edit set is
         // compared: a cylinder value it changes is the diver's from now on,

@@ -112,6 +112,25 @@ void main() {
     expect(await gearOf('d1'), ['bcd', 'reg1']);
   });
 
+  test('an extra regulator no longer in the library is left out, and the '
+      'edit still lands', () async {
+    await service.apply(
+      BulkEditRequest(
+        diveIds: const ['d1'],
+        ops: [
+          TanksOp(
+            mode: BulkCollectionMode.add,
+            tanks: [
+              const domain.DiveTank(id: '').withRegulators(['reg1', 'gone']),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    expect(await gearOf('d1'), ['reg1']);
+  });
+
   test('cylinders with no regulator leave the gear alone', () async {
     final snapshot = await service.apply(
       const BulkEditRequest(
