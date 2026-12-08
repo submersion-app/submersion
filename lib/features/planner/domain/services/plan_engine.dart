@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
@@ -797,6 +798,28 @@ class PlanEngine {
     PlanSegment? segment,
   }) => breathingFor(plan, gas, depth, config: config, segment: segment);
 
+  /// The deepest stop [outcome] makes after [plan]'s segments end, metres;
+  /// null when its ascent holds no stop.
+  @visibleForTesting
+  static double? firstAscentStopMeters(
+    PlanOutcome outcome,
+    domain.DivePlan plan,
+  ) {
+    final segmentsEnd = plan.segments.fold<int>(
+      0,
+      (sum, s) => sum + s.durationSeconds,
+    );
+    double? deepest;
+    for (final row in outcome.schedule) {
+      if (row.kind != PlanScheduleRowKind.stop) continue;
+      if (row.runtimeSeconds <= segmentsEnd) continue;
+      if (deepest == null || row.depthMeters > deepest) {
+        deepest = row.depthMeters;
+      }
+    }
+    return deepest;
+  }
+
   /// Computes the schedule for [inputPlan], first resolving this engine's
   /// [config] against the plan's own gas-option overrides (ppO2Bottom,
   /// ppO2Deco, o2Narcotic, sacFactor, bestMixEndMeters) so every call site
@@ -805,7 +828,31 @@ class PlanEngine {
     // An overhead plan's exit follows its way in: a caller that changed the
     // segments (a contingency, a solver probe, an agent write) gets the exit
     // of the dive it computes, not the one cached in the plan (issue #5534).
-    final inputPlan = withOverheadSegments(plan);
+    var inputPlan = withOverheadSegments(plan);
+    if (overheadRouteFor(plan)?.endsWithClimb ?? false) {
+      // D25: the exit follows its passage to the surface unless the dive
+      // owes a stop. A first pass without the final climb finds the
+      // deepest stop the ascent needs from its foot; the climb then ends
+      // there and the engine flies the rest.
+      final probePlan = withOverheadSegments(
+        plan,
+        climbFloorMeters: double.infinity,
+      );
+      final stop = firstAscentStopMeters(
+        _computeOverhead(probePlan, startState),
+        probePlan,
+      );
+      if (stop != null) {
+        inputPlan = withOverheadSegments(plan, climbFloorMeters: stop);
+      }
+    }
+    return _computeOverhead(inputPlan, startState);
+  }
+
+  PlanOutcome _computeOverhead(
+    domain.DivePlan inputPlan,
+    TissueState? startState,
+  ) {
     final resolvedConfig = config.resolvedFor(inputPlan);
     final outcome = PlanEngine(
       config: resolvedConfig,

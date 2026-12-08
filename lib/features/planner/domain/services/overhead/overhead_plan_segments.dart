@@ -36,10 +36,16 @@ OverheadRoute? overheadRouteFor(domain.DivePlan plan) {
 /// [plan] with the segments the planner generates for an overhead plan: the
 /// returns from side passages and the exit, after the diver's own. Any
 /// generated segments already in [plan] are replaced; a plan that is not an
-/// overhead plan loses them.
-domain.DivePlan withOverheadSegments(domain.DivePlan plan) {
+/// overhead plan loses them. The exit's final climb follows its passage up
+/// to [climbFloorMeters] (see [OverheadRoute.segmentsClimbingTo]).
+domain.DivePlan withOverheadSegments(
+  domain.DivePlan plan, {
+  double climbFloorMeters = 0,
+}) {
   final route = overheadRouteFor(plan);
-  if (route != null) return plan.copyWith(segments: route.allSegments);
+  if (route != null) {
+    return plan.copyWith(segments: route.segmentsClimbingTo(climbFloorMeters));
+  }
   if (!plan.segments.any(isOverheadGeneratedSegment)) return plan;
   return plan.copyWith(segments: withoutOverheadSegments(plan.segments));
 }

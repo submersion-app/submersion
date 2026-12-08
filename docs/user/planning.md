@@ -151,6 +151,10 @@ the profile from a scooter route.
 On open circuit, **Plan as overhead dive** plans a cave or overhead dive with
 the team's turn rule. The segments you enter are the way in; the planner adds
 the exit back to the entrance, then the ascent and its stops as for any plan.
+Where the way in slopes down from the entrance, the exit swims that slope back
+up as long as it took on the way in, never faster than the ascent rate. When
+the ascent owes a stop, the exit follows the slope only down to the deepest
+stop, and the ascent with its stops continues from there.
 It is not offered on a rebreather or together with a DPV mission.
 
 The **Overhead** section holds the rest:

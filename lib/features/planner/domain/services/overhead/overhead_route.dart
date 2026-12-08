@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:math' as math;
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -161,6 +162,10 @@ class OverheadRoute {
 
   final double paceMpm;
 
+  /// The plan's ascent rate, metres per minute: the exit's final climb
+  /// never rises faster.
+  final double ascentRate;
+
   const OverheadRoute._({
     required this.userSegments,
     required this.wayIn,
@@ -169,38 +174,75 @@ class OverheadRoute {
     required this.generatedAfter,
     required this.ignoredMarkers,
     required this.paceMpm,
+    required this.ascentRate,
   });
 
   int get wayInSeconds => wayIn.isEmpty ? 0 : wayIn.last.endSeconds;
 
   /// The whole dive as segments: the diver's own with the planner's returns
-  /// and exit, numbered in order.
-  ///
-  /// An exit that ends by climbing to the surface stops at the bottom of
-  /// that climb, every leg of it: the engine flies the ascent from there
-  /// with its stops, as
-  /// for any plan, so a deco obligation is never breached by a segment
-  /// (D10: ascent and deco are computed by the engine and shown separately).
-  List<PlanSegment> get allSegments {
-    final result = <PlanSegment>[];
-    for (final segment in userSegments) {
-      result.add(segment);
-      result.addAll(generatedAfter[segment.id] ?? const []);
-    }
+  /// and exit, numbered in order. The exit follows the passage to the
+  /// surface; see [segmentsClimbingTo].
+  List<PlanSegment> get allSegments => segmentsClimbingTo();
+
+  /// The index in the exit where its final climb to the surface begins:
+  /// the legs from there on all rise, and the last one surfaces. Null when
+  /// the exit does not end at the surface.
+  int? get _finalClimbStart {
     final exit = generatedAfter[''] ?? const <PlanSegment>[];
-    var keep = exit.length;
-    if (exit.isNotEmpty && exit.last.targetDepth <= 0) {
-      // Drop the whole climb at the end, from the last point the exit is
-      // level or going down: a reversed descent would otherwise rise at the
-      // descent rate, past any stop.
-      double startOf(int i) => i > 0
-          ? exit[i - 1].targetDepth
-          : (result.isEmpty ? 0 : result.last.targetDepth);
-      while (keep > 0 && exit[keep - 1].targetDepth < startOf(keep - 1)) {
-        keep--;
-      }
+    if (exit.isEmpty || exit.last.targetDepth > 0) return null;
+    final before = _beforeExit;
+    double startOf(int i) => i > 0
+        ? exit[i - 1].targetDepth
+        : (before.isEmpty ? 0 : before.last.targetDepth);
+    var start = exit.length;
+    while (start > 0 && exit[start - 1].targetDepth < startOf(start - 1)) {
+      start--;
     }
-    result.addAll(exit.sublist(0, keep));
+    return start;
+  }
+
+  /// Whether the exit ends by climbing to the surface along a passage.
+  bool get endsWithClimb {
+    final start = _finalClimbStart;
+    return start != null && start < (generatedAfter['']?.length ?? 0);
+  }
+
+  List<PlanSegment> get _beforeExit => [
+    for (final segment in userSegments) ...[
+      segment,
+      ...?generatedAfter[segment.id],
+    ],
+  ];
+
+  /// The whole dive as segments with the exit's final climb followed up to
+  /// [floorMeters] (D25). The climb takes as long as the way in did, but
+  /// never rises faster than the plan's ascent rate. With [floorMeters] at
+  /// a deco stop the climb ends there, a leg crossing it cut short, and the
+  /// engine flies the rest with its stops; 0 follows the passage all the
+  /// way out, for a dive that owes no stop.
+  List<PlanSegment> segmentsClimbingTo([double floorMeters = 0]) {
+    final result = _beforeExit;
+    final exit = generatedAfter[''] ?? const <PlanSegment>[];
+    final start = _finalClimbStart ?? exit.length;
+    result.addAll(exit.sublist(0, start));
+    var depth = result.isEmpty ? 0.0 : result.last.targetDepth;
+    for (final leg in exit.sublist(start)) {
+      if (depth <= floorMeters) break;
+      final target = math.max(leg.targetDepth, floorMeters);
+      // The share of the leg swum before the floor.
+      final share = (depth - target) / (depth - leg.targetDepth);
+      final atRate = ((depth - target) / ascentRate * 60).ceil();
+      result.add(
+        leg.copyWith(
+          targetDepth: target,
+          durationSeconds: math.max(
+            (leg.durationSeconds * share).round(),
+            atRate,
+          ),
+        ),
+      );
+      depth = target;
+    }
     return [
       for (var i = 0; i < result.length; i++) result[i].copyWith(order: i),
     ];
@@ -588,6 +630,7 @@ class OverheadRoute {
       generatedAfter: generatedAfter,
       ignoredMarkers: ignored,
       paceMpm: pace,
+      ascentRate: ascentRate,
     );
   }
 

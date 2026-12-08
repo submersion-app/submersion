@@ -302,6 +302,46 @@ void main() {
     });
   });
 
+  group('the final climb follows the passage (D25)', () {
+    domain.DivePlan climbPlan(List<PlanSegment> segments) =>
+        withOverheadSegments(_plan(minutesIn: 1).copyWith(segments: segments));
+
+    test('without a stop owed, the exit swims the slope out', () {
+      // A passage sloping to 3 m over three minutes, ten minutes along it.
+      final plan = climbPlan([_seg('slope', 3, 180, 0), _seg('in', 3, 600, 1)]);
+      final outcome = _compute(plan);
+      final last = outcome.segmentOutcomes.last;
+      expect(last.segmentId, startsWith(overheadSegmentIdPrefix));
+      // 3 + 10 in, 10 + 3 out: the climb takes the three minutes it did in.
+      expect(last.endRuntime, 26 * 60);
+      expect(outcome.runtimeSeconds, 26 * 60);
+    });
+
+    test('with a stop owed, the climb ends at the first stop', () {
+      final plan = climbPlan([
+        _seg('down', 40, 120, 0),
+        _seg('in', 40, 1800, 1),
+      ]);
+      final probePlan = withOverheadSegments(
+        plan,
+        climbFloorMeters: double.infinity,
+      );
+      final stop = PlanEngine.firstAscentStopMeters(
+        _compute(probePlan),
+        probePlan,
+      );
+      expect(stop, isNotNull);
+      final outcome = _compute(plan);
+      final climbed = withOverheadSegments(plan, climbFloorMeters: stop!);
+      expect(climbed.segments.last.targetDepth, stop);
+      expect(outcome.segmentOutcomes.map((s) => s.segmentId), [
+        for (final s in climbed.segments) s.id,
+      ]);
+      // The engine still flies the stops from there.
+      expect(PlanEngine.firstAscentStopMeters(outcome, climbed), isNotNull);
+    });
+  });
+
   test('a flat leg of the generated exit is not a deco stop', () {
     final plan = _loopPlan();
     final legs = const SegmentChain().resolve(plan.segments);

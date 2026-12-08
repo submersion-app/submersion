@@ -98,30 +98,71 @@ void main() {
 
     test('the whole dive keeps the diver segments first, numbered', () {
       final all = _route(segments).allSegments;
-      // The climb to the surface is left to the engine's ascent.
-      expect(all.map((s) => s.id), ['down', 'in', 'overhead-cave-exit-0']);
-      expect(all.map((s) => s.order), [0, 1, 2]);
-    });
-
-    test('the engine flies the whole final climb, with its stops', () {
-      // Down in two legs: the exit climbs 30 to 6 m, then 6 m to the surface.
-      final all = _route([
-        _seg('shaft', 6, 20, 0),
-        _seg('down', 30, 80, 1),
-        _seg('in', 30, 1800, 2),
-      ]).allSegments;
       expect(all.map((s) => s.id), [
-        'shaft',
         'down',
         'in',
         'overhead-cave-exit-0',
+        'overhead-cave-exit-1',
       ]);
-      expect(all.last.targetDepth, 30);
+      expect(all.map((s) => s.order), [0, 1, 2, 3]);
     });
 
-    test('an exit that only climbs is left to the engine', () {
-      final all = _route([_seg('down', 30, 100, 0)]).allSegments;
-      expect(all.map((s) => s.id), ['down']);
+    group('the final climb (D25)', () {
+      // Down in two legs: the exit climbs 30 to 6 m, then 6 m to the surface.
+      final shaft = [
+        _seg('shaft', 6, 20, 0),
+        _seg('down', 30, 80, 1),
+        _seg('in', 30, 1800, 2),
+      ];
+
+      test('follows the passage out, never faster than the ascent rate', () {
+        final route = _route(shaft);
+        expect(route.endsWithClimb, isTrue);
+        final all = route.allSegments;
+        expect(all.last.targetDepth, 0);
+        // 24 m at 9 m/min is 160 s, slower than the 80 s swum down; the
+        // last 6 m took 20 s down and 40 s at the ascent rate.
+        expect(all.skip(4).map((s) => (s.targetDepth, s.durationSeconds)), [
+          (6.0, 160),
+          (0.0, 40),
+        ]);
+      });
+
+      test('a slow passage up takes as long as it did on the way in', () {
+        final all = _route([
+          _seg('slope', 3, 180, 0),
+          _seg('in', 3, 600, 1),
+        ]).allSegments;
+        expect(all.last.targetDepth, 0);
+        expect(all.last.durationSeconds, 180);
+      });
+
+      test('ends at a deco stop, the leg across it cut short', () {
+        final all = _route(shaft).segmentsClimbingTo(9);
+        expect(all.map((s) => s.id).last, 'overhead-cave-exit-1');
+        expect(all.last.targetDepth, 9);
+        // 21 m of the 24 m climb: 70 s of the 80 s, 140 s at 9 m/min.
+        expect(all.last.durationSeconds, 140);
+      });
+
+      test('a stop at the bottom of the climb leaves it all to the engine', () {
+        final all = _route(shaft).segmentsClimbingTo(30);
+        expect(all.map((s) => s.id), [
+          'shaft',
+          'down',
+          'in',
+          'overhead-cave-exit-0',
+        ]);
+      });
+    });
+
+    test('an exit that only climbs follows the climb', () {
+      final route = _route([_seg('down', 30, 100, 0)]);
+      expect(route.allSegments.map((s) => (s.targetDepth, s.durationSeconds)), [
+        (30.0, 100),
+        (0.0, 200),
+      ]);
+      expect(route.segmentsClimbingTo(30).map((s) => s.id), ['down']);
     });
 
     test('generated ids carry the plan id, so two plans never share one', () {
