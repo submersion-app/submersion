@@ -54,6 +54,7 @@ void main() {
     int? runtimeSeconds,
     String? sourceDiverKey,
     DateTime? sourceEntryTime,
+    DateTime? entryTime,
   }) async {
     const diveId = 'dive-1';
     await db
@@ -65,6 +66,7 @@ void main() {
             maxDepth: Value(maxDepth),
             bottomTime: Value(bottomTimeSeconds),
             runtime: Value(runtimeSeconds),
+            entryTime: Value(entryTime?.millisecondsSinceEpoch),
             createdAt: dateTime.millisecondsSinceEpoch,
             updatedAt: dateTime.millisecondsSinceEpoch,
           ),
@@ -811,6 +813,40 @@ void main() {
       );
       expect((await source()).entryTime, corrected);
       expect(dive.handSetFields, isNull);
+    });
+
+    DiveResyncOrchestrator neverParses() => DiveResyncOrchestrator(
+      db: db,
+      importedFiles: _FakeImportedFiles({'file-uddf': Uint8List(0)}),
+      parserFor: (_) => throw StateError('must not parse'),
+    );
+
+    test('the preview of an unmoved dive with nothing marked reads no '
+        'file', () async {
+      await seedDiveWithSource(
+        dateTime: fileStart,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+        sourceEntryTime: fileStart,
+      );
+
+      expect(await neverParses().previewHandSetChanges('dive-1'), isEmpty);
+    });
+
+    test('nor does one whose recorded start is its entry time', () async {
+      // The app's UDDF records an entry time ahead of the start.
+      final entry = fileStart.subtract(const Duration(minutes: 1));
+      await seedDiveWithSource(
+        dateTime: fileStart,
+        entryTime: entry,
+        maxDepth: 18.0,
+        bottomTimeSeconds: 40 * 60,
+        importedFileId: 'file-uddf',
+        sourceEntryTime: entry,
+      );
+
+      expect(await neverParses().previewHandSetChanges('dive-1'), isEmpty);
     });
 
     group('a start moved by hand with no mark', () {

@@ -322,6 +322,37 @@ void main() {
       expect(lookup.startSetByHand, isTrue);
     });
 
+    test('a start nudged by hand within the match window is still the '
+        'diver\'s', () async {
+      await seedDive(
+        'd1',
+        dateTime: when.add(const Duration(minutes: 8)),
+        sourceEntryTime: when,
+      );
+
+      final lookup = await finder([parsedAt(when)]).find('d1');
+
+      expect(lookup.failure, isNull);
+      expect(lookup.startSetByHand, isTrue);
+    });
+
+    test('the recorded start is compared with the file\'s entry time, the '
+        'value an import records it from', () async {
+      final entry = when.subtract(const Duration(minutes: 20));
+      await seedDive(
+        'd1',
+        dateTime: when.add(const Duration(hours: 3, minutes: 20)),
+        sourceEntryTime: entry,
+      );
+
+      final lookup = await finder([
+        {...parsedAt(when), 'entryTime': entry},
+      ]).find('d1');
+
+      expect(lookup.failure, isNull);
+      expect(lookup.startSetByHand, isTrue);
+    });
+
     test('a whole-hour clock repair matches, and the file\'s times move onto '
         'the corrected clock', () async {
       final corrected = when.add(const Duration(hours: 2));

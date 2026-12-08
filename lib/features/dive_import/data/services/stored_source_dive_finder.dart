@@ -105,15 +105,18 @@ class StoredSourceDiveFinder {
   }
 
   /// Whether [find] may say [diveId]'s start was set by hand, without
-  /// reading its file: the start its primary source recorded is not the
-  /// dive's. A preview of a dive with no mark asks this before parsing.
+  /// reading its file: the start its primary source recorded is neither the
+  /// dive's start nor its entry time, which an import records it from and
+  /// the editor moves with the start. A preview of a dive with no mark asks
+  /// this before parsing.
   Future<bool> startMayBeSetByHand(String diveId) async {
     final (dive, source) = await _diveAndPrimary(diveId);
     final recordedStart = source?.entryTime;
     if (dive == null || recordedStart == null) return false;
     // Seconds: the source's start is stored to the second.
-    return recordedStart.millisecondsSinceEpoch ~/ 1000 !=
-        dive.diveDateTime ~/ 1000;
+    final recorded = recordedStart.millisecondsSinceEpoch ~/ 1000;
+    return recorded != dive.diveDateTime ~/ 1000 &&
+        (dive.entryTime == null || recorded != dive.entryTime! ~/ 1000);
   }
 
   /// [diveId]'s row and its primary source, either null when missing.
@@ -238,37 +241,49 @@ class StoredSourceDiveFinder {
     ];
 
     final diveStart = wallClockUtcFromMillis(dive.diveDateTime);
-    if (_matchAt(candidates, dive, diveStart) case final lookup?) {
-      return lookup;
-    }
+    final atDiveStart = _matchAt(candidates, dive, diveStart);
     // A start the diver moved: the source's window still reads the file's
-    // clock, and the dive keeps the diver's start.
-    if (source.entryTime case final recordedStart?) {
-      if (_matchAt(candidates, dive, recordedStart) case final lookup?) {
-        return lookup.parsedDive == null
-            ? lookup
-            : StoredSourceLookup.found(
-                lookup.parsedDive!,
-                startSetByHand: true,
-              );
-      }
+    // clock, and the dive keeps the diver's start. Taken only when it
+    // matches better than the dive's own start, so a start nudged within
+    // the matcher's window is kept too, and a tie is an unmoved dive.
+    final recordedStart = source.entryTime;
+    final atRecordedStart = recordedStart == null
+        ? null
+        : _matchAt(candidates, dive, recordedStart, byEntryTime: true);
+    if (atRecordedStart?.lookup.parsedDive case final parsed?
+        when atDiveStart == null ||
+            atRecordedStart!.score > atDiveStart.score) {
+      return StoredSourceLookup.found(parsed, startSetByHand: true);
+    }
+    if ((atDiveStart ?? atRecordedStart)?.lookup case final lookup?) {
+      return lookup;
     }
     return _matchWholeHoursAway(candidates, dive, diveStart);
   }
 
-  /// The candidate that matches [dive] started at [start], failed with
-  /// ambiguousDiver when divers' copies both match, or null when none does.
-  StoredSourceLookup? _matchAt(
+  /// The candidate that matches [dive] started at [start] with its score,
+  /// failed with ambiguousDiver when divers' copies both match, or null when
+  /// none does. [byEntryTime] compares each candidate's entry time, falling
+  /// back to its start: the value an import records as the source's start.
+  ({StoredSourceLookup lookup, double score})? _matchAt(
     List<Map<String, dynamic>> candidates,
     Dive dive,
-    DateTime start,
-  ) {
+    DateTime start, {
+    bool byEntryTime = false,
+  }) {
     Map<String, dynamic>? best;
     var bestScore = 0.0;
     // Every diver key with a probable match, for the no-stored-key check.
     final matchingDivers = <String?>{};
     for (final candidate in candidates) {
-      final score = _score(candidate, dive, start);
+      final score = _score(
+        candidate,
+        dive,
+        start,
+        candidateStart: byEntryTime
+            ? (candidate['entryTime'] ?? candidate['dateTime']) as DateTime?
+            : null,
+      );
       if (score == null) continue;
       if (_matcher.isProbableDuplicate(score)) {
         matchingDivers.add(candidate[SourceDiver.mapKey] as String?);
@@ -283,9 +298,14 @@ class StoredSourceDiveFinder {
     // With a stored key every candidate is already the same diver's, so the
     // set can only exceed one entry for a source that predates the key.
     if (matchingDivers.length > 1) {
-      return const StoredSourceLookup.failed(DiveResyncFailure.ambiguousDiver);
+      return (
+        lookup: const StoredSourceLookup.failed(
+          DiveResyncFailure.ambiguousDiver,
+        ),
+        score: bestScore,
+      );
     }
-    return StoredSourceLookup.found(best);
+    return (lookup: StoredSourceLookup.found(best), score: bestScore);
   }
 
   /// The one candidate that matches [dive] once its clock is moved back by a
@@ -329,7 +349,8 @@ class StoredSourceDiveFinder {
   }
 
   /// How well [candidate] matches [dive] started at [start], or null for a
-  /// candidate with no start to compare.
+  /// candidate with no start to compare. [candidateStart] stands in for the
+  /// candidate's own `dateTime`.
   ///
   /// Scoring quirk worth knowing before touching thresholds: maxDepth
   /// carries 30% of the weight, so a parser fix to a depth bug (the classic
@@ -342,8 +363,13 @@ class StoredSourceDiveFinder {
   /// shallow stops, so scoring a total time against it spends the margin on a
   /// difference that is not a disagreement. It is still the fallback, because
   /// a dive imported before `runtime` was filled has nothing else.
-  double? _score(Map<String, dynamic> candidate, Dive dive, DateTime start) {
-    final candidateTime = candidate['dateTime'] as DateTime?;
+  double? _score(
+    Map<String, dynamic> candidate,
+    Dive dive,
+    DateTime start, {
+    DateTime? candidateStart,
+  }) {
+    final candidateTime = candidateStart ?? candidate['dateTime'] as DateTime?;
     if (candidateTime == null) return null;
     final candidateDepth = (candidate['maxDepth'] as num?)?.toDouble() ?? 0.0;
     final candidateDuration =

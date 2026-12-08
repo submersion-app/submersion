@@ -254,7 +254,11 @@ class DiveReimportService {
     try {
       return await _missingComputers.attach(
         diveId: diveId,
-        diveData: diveData,
+        // Without the file's start: the attacher re-bases a computer by how
+        // far another file's clock puts the dive, but this file is the
+        // dive's own recording, so a start the diver kept is a correction,
+        // not a later reading (issue #5523).
+        diveData: {...diveData}..remove('dateTime'),
         sourceFileName: primary.sourceFileName,
         sourceFileFormat: primary.sourceFileFormat ?? 'uddf',
         now: now,
