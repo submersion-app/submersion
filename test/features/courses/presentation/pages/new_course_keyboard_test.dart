@@ -46,6 +46,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    addTearDown(tester.view.resetViewInsets);
     final router = GoRouter(
       initialLocation: '/settings',
       routes: [
@@ -115,7 +116,6 @@ void main() {
   /// What the keyboard opening does to the window.
   Future<void> keyboardOpens(WidgetTester tester) async {
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    addTearDown(tester.view.resetViewInsets);
     await tester.pumpAndSettle();
   }
 
@@ -128,9 +128,13 @@ void main() {
   String typedName(WidgetTester tester) =>
       tester.widget<TextField>(nameField()).controller!.text;
 
+  // Both widths are below the master-detail split, where the list's Add
+  // pushes the new course: an iPad in landscape adds it in the list's pane
+  // (`?mode=new`) instead, a location that is gone to, not pushed, which a
+  // parse again leaves as it was.
   for (final (device, size) in [
     ('a phone', const Size(400, 900)),
-    ('an iPad', const Size(1024, 1366)),
+    ('an iPad in portrait', const Size(1024, 1366)),
   ]) {
     testWidgets('on $device, with a name typed, the keyboard opening and '
         'closing asks nothing and keeps the course', (tester) async {
