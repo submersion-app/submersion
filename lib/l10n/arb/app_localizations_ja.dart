@@ -9025,13 +9025,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'お気に入りのみ';
 
   @override
-  String get diveLog_filter_gasAir => '空気（21%）';
-
-  @override
   String get diveLog_filter_gasAll => 'すべて';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'ナイトロックス（>21%）';
 
   @override
   String get diveLog_filter_max => '最大';
@@ -9091,7 +9085,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_filter_sectionDuration => '時間（分）';
 
   @override
-  String get diveLog_filter_sectionGasMix => '混合ガス（O₂%）';
+  String get diveLog_filter_sectionGasMix => '混合ガス';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'タンク構成';
@@ -10778,9 +10772,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => '指定なし';
-
-  @override
-  String get diveLog_search_gasTrimix => 'トライミックス（O₂ <21%）';
 
   @override
   String get diveLog_search_label_deco => '減圧';

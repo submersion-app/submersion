@@ -9367,13 +9367,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Csak kedvencek';
 
   @override
-  String get diveLog_filter_gasAir => 'Levegő (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Összes';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9437,7 +9431,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Időtartam (perc)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Gázkeverék (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Gázkeverék';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'Palackkonfiguráció';
@@ -11182,9 +11176,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Bármely';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Dekompresszió';

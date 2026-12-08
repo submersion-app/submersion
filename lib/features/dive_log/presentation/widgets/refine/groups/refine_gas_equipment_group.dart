@@ -23,6 +23,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 const kRefineTankConfigAllChipKey = ValueKey('refine-tank-config-all');
 const kRefineTankExtrasAllChipKey = ValueKey('refine-tank-extras-all');
@@ -99,8 +100,7 @@ class RefineGasEquipmentGroup extends ConsumerStatefulWidget {
   /// The DiveFilterState fields this group edits (read by the axis guard).
   static const fields = {
     'diveTypeId',
-    'minO2Percent',
-    'maxO2Percent',
+    'gasClass',
     'tankConfigurations',
     'tankExtras',
     'equipmentIds',
@@ -110,7 +110,7 @@ class RefineGasEquipmentGroup extends ConsumerStatefulWidget {
 
   static int activeCount(DiveFilterState f) => [
     f.diveTypeId != null,
-    f.minO2Percent != null || f.maxO2Percent != null,
+    f.gasClass != null,
     f.tankConfigurations.isNotEmpty,
     f.tankExtras.isNotEmpty,
     f.equipmentIds.isNotEmpty,
@@ -202,14 +202,8 @@ class _RefineGasEquipmentGroupState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final d = widget.draft;
-    void setGas(double? min, double? max) => widget.onChanged(
-      d.copyWith(
-        minO2Percent: min,
-        clearMinO2Percent: min == null,
-        maxO2Percent: max,
-        clearMaxO2Percent: max == null,
-      ),
-    );
+    void setGas(DiveGasClass? gas) =>
+        widget.onChanged(d.copyWith(gasClass: gas, clearGasClass: gas == null));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -249,17 +243,19 @@ class _RefineGasEquipmentGroupState
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final (label, min, max) in <(String, double?, double?)>[
-              (l10n.diveLog_filter_gasAll, null, null),
-              (l10n.diveLog_filter_gasAir, 20, 22),
-              (l10n.diveLog_filter_gasNitrox, 22, null),
-              (l10n.diveLog_search_gasTrimix, null, 21),
+            // A dive's gas class from its bottom gas (issue #5510), as
+            // Insights counts it.
+            for (final (label, gas) in <(String, DiveGasClass?)>[
+              (l10n.diveLog_filter_gasAll, null),
+              (l10n.insights_focus_gas_air, DiveGasClass.air),
+              (l10n.insights_focus_gas_nitrox, DiveGasClass.nitrox),
+              (l10n.insights_focus_gas_trimix, DiveGasClass.trimix),
             ])
               ChoiceChip(
                 label: Text(label),
-                selected: d.minO2Percent == min && d.maxO2Percent == max,
+                selected: d.gasClass == gas,
                 onSelected: (selected) {
-                  if (selected) setGas(min, max);
+                  if (selected) setGas(gas);
                 },
               ),
           ],

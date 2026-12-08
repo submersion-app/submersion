@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
@@ -29,8 +30,7 @@ void main() {
         expect(filter.buddyNameFilter, isNull);
         expect(filter.buddyId, isNull);
         expect(filter.diveIds, isEmpty);
-        expect(filter.minO2Percent, isNull);
-        expect(filter.maxO2Percent, isNull);
+        expect(filter.gasClass, isNull);
         expect(filter.minRating, isNull);
         expect(filter.minBottomTimeMinutes, isNull);
         expect(filter.maxBottomTimeMinutes, isNull);
@@ -601,8 +601,7 @@ void main() {
         const DiveFilterState(buddyNameFilter: 'a'),
         const DiveFilterState(buddyId: 'b'),
         const DiveFilterState(diveIds: ['d']),
-        const DiveFilterState(minO2Percent: 21),
-        const DiveFilterState(maxO2Percent: 40),
+        const DiveFilterState(gasClass: DiveGasClass.nitrox),
         const DiveFilterState(minRating: 1),
         const DiveFilterState(minBottomTimeMinutes: 1),
         const DiveFilterState(maxBottomTimeMinutes: 1),

@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 /// One active-filter chip: its label and how to clear just that axis.
 class ActiveFilterChip {
@@ -206,25 +207,13 @@ List<ActiveFilterChip> activeFilterChipLabels(
       ),
     );
   }
-  if (f.minO2Percent != null || f.maxO2Percent != null) {
-    final lo = f.minO2Percent;
-    final hi = f.maxO2Percent;
-    final label = lo != null && hi != null
-        ? l10n.explore_chip_between(
-            l10n.explore_field_o2,
-            '${lo.round()}',
-            '${hi.round()}%',
-          )
-        : l10n.explore_chip_numeric(
-            l10n.explore_field_o2,
-            lo != null ? l10n.explore_op_gte : l10n.explore_op_lte,
-            '${(lo ?? hi)!.round()}%',
-          );
+  if (f.gasClass case final gas?) {
     chips.add(
-      ActiveFilterChip(
-        label,
-        (x) => x.copyWith(clearMinO2Percent: true, clearMaxO2Percent: true),
-      ),
+      ActiveFilterChip(switch (gas) {
+        DiveGasClass.air => l10n.insights_focus_gas_air,
+        DiveGasClass.nitrox => l10n.insights_focus_gas_nitrox,
+        DiveGasClass.trimix => l10n.insights_focus_gas_trimix,
+      }, (x) => x.copyWith(clearGasClass: true)),
     );
   }
   if (f.customFieldKey != null && f.customFieldKey!.isNotEmpty) {

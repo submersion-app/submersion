@@ -8894,13 +8894,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => '仅收藏';
 
   @override
-  String get diveLog_filter_gasAir => '空气 (21%)';
-
-  @override
   String get diveLog_filter_gasAll => '全部';
-
-  @override
-  String get diveLog_filter_gasNitrox => '高氧空气 (>21%)';
 
   @override
   String get diveLog_filter_max => '最大';
@@ -8960,7 +8954,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_filter_sectionDuration => '时长（分钟）';
 
   @override
-  String get diveLog_filter_sectionGasMix => '气体混合 (O₂%)';
+  String get diveLog_filter_sectionGasMix => '气体混合';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => '气瓶配置';
@@ -10626,9 +10620,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => '任意';
-
-  @override
-  String get diveLog_search_gasTrimix => '三混气 (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => '减压';

@@ -9410,13 +9410,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Favoris uniquement';
 
   @override
-  String get diveLog_filter_gasAir => 'Air (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'Tous';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9482,7 +9476,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Durée (minutes)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Mélange gazeux (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Mélange gazeux';
 
   @override
   String get diveLog_filter_sectionTankConfiguration =>
@@ -11239,9 +11233,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'Indifférent';
-
-  @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'Décompression';

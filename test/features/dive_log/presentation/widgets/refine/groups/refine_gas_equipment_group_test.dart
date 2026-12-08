@@ -15,6 +15,7 @@ import 'package:submersion/features/equipment/domain/models/equipment_attr_condi
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 import '../../../../../../helpers/mock_providers.dart';
 import 'group_test_host.dart';
@@ -74,17 +75,22 @@ void main() {
     ],
   );
 
-  testWidgets('gas chips: Air, Trimix, All', (tester) async {
+  // The chips pick a dive's gas class from its bottom gas (issue #5510).
+  testWidgets('gas chips: Air, Nitrox, Trimix, All', (tester) async {
     final h = await pump(tester);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Air (21%)'));
+    expect(find.text('Gas Mix'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Air'));
     await tester.pump();
-    expect((h.draft.minO2Percent, h.draft.maxO2Percent), (20.0, 22.0));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Trimix (<21% O₂)'));
+    expect(h.draft.gasClass, DiveGasClass.air);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Nitrox'));
     await tester.pump();
-    expect((h.draft.minO2Percent, h.draft.maxO2Percent), (null, 21.0));
+    expect(h.draft.gasClass, DiveGasClass.nitrox);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Trimix'));
+    await tester.pump();
+    expect(h.draft.gasClass, DiveGasClass.trimix);
     await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
     await tester.pump();
-    expect((h.draft.minO2Percent, h.draft.maxO2Percent), (null, null));
+    expect(h.draft.gasClass, isNull);
   });
 
   testWidgets('suit thickness writes beside a gear condition', (tester) async {
@@ -225,8 +231,7 @@ void main() {
   test('declares its fields', () {
     expect(RefineGasEquipmentGroup.fields, {
       'diveTypeId',
-      'minO2Percent',
-      'maxO2Percent',
+      'gasClass',
       'tankConfigurations',
       'tankExtras',
       'equipmentIds',

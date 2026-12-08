@@ -14608,23 +14608,11 @@ abstract class AppLocalizations {
   /// **'Favorites Only'**
   String get diveLog_filter_favoritesOnly;
 
-  /// No description provided for @diveLog_filter_gasAir.
-  ///
-  /// In en, this message translates to:
-  /// **'Air (21%)'**
-  String get diveLog_filter_gasAir;
-
   /// No description provided for @diveLog_filter_gasAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
   String get diveLog_filter_gasAll;
-
-  /// No description provided for @diveLog_filter_gasNitrox.
-  ///
-  /// In en, this message translates to:
-  /// **'Nitrox (>21%)'**
-  String get diveLog_filter_gasNitrox;
 
   /// No description provided for @diveLog_filter_max.
   ///
@@ -14743,7 +14731,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_filter_sectionGasMix.
   ///
   /// In en, this message translates to:
-  /// **'Gas Mix (O₂%)'**
+  /// **'Gas Mix'**
   String get diveLog_filter_sectionGasMix;
 
   /// No description provided for @diveLog_filter_sectionTankConfiguration.
@@ -17587,12 +17575,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any'**
   String get diveLog_search_filter_any;
-
-  /// No description provided for @diveLog_search_gasTrimix.
-  ///
-  /// In en, this message translates to:
-  /// **'Trimix (<21% O₂)'**
-  String get diveLog_search_gasTrimix;
 
   /// No description provided for @diveLog_search_label_deco.
   ///

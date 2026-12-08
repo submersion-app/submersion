@@ -9185,13 +9185,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'מועדפים בלבד';
 
   @override
-  String get diveLog_filter_gasAir => 'אוויר (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'הכל';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'ניטרוקס (>21%)';
 
   @override
   String get diveLog_filter_max => 'מרבי';
@@ -9251,7 +9245,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'משך (דקות)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'תערובת גזים (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'תערובת גזים';
 
   @override
   String get diveLog_filter_sectionTankConfiguration => 'תצורת בלונים';
@@ -10960,9 +10954,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_search_filter_any => 'הכול';
-
-  @override
-  String get diveLog_search_gasTrimix => 'טריימיקס (<21% O₂)';
 
   @override
   String get diveLog_search_label_deco => 'דקומפרסיה';
