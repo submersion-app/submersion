@@ -49,6 +49,51 @@ void main() {
     expect(decodePlanOverhead(''), isNull);
   });
 
+  group('renaming a junction', () {
+    RouteMarker marker(
+      String id,
+      String after,
+      RouteMarkerKind kind,
+      String label,
+    ) => RouteMarker(id: id, afterSegmentId: after, kind: kind, label: label);
+    const order = ['s1', 's2', 's3', 's4'];
+    final overhead = PlanOverhead(
+      markers: [
+        marker('j', 's1', RouteMarkerKind.junction, 'T1'),
+        marker('back', 's2', RouteMarkerKind.turnBack, 'T1'),
+        marker('again', 's3', RouteMarkerKind.junction, 'T1'),
+        marker('other', 's4', RouteMarkerKind.turnBack, 'T2'),
+      ],
+    );
+
+    test('takes the markers that name it along', () {
+      final edited = overhead.withMarkerEdited(
+        overhead.markers.first.copyWith(label: 'A'),
+        segmentOrder: order,
+      );
+      expect(edited.markers.map((m) => m.label), ['A', 'A', 'A', 'T2']);
+    });
+
+    test('a later junction that reused the name only renames itself', () {
+      final edited = overhead.withMarkerEdited(
+        overhead.markers[2].copyWith(label: 'B'),
+        segmentOrder: order,
+      );
+      expect(edited.markers.map((m) => m.label), ['T1', 'T1', 'B', 'T2']);
+    });
+
+    test('an edit that keeps the name changes only that marker', () {
+      final edited = overhead.withMarkerEdited(
+        overhead.markers.first.copyWith(
+          next: const PassageInfo(headingDeg: 10),
+        ),
+        segmentOrder: order,
+      );
+      expect(edited.markers.first.next.headingDeg, 10);
+      expect(edited.markers.skip(1), overhead.markers.skip(1));
+    });
+  });
+
   test('a bend is read without a label, whatever the file says', () {
     final read = RouteMarker.tryFromJson({
       'id': 'm',

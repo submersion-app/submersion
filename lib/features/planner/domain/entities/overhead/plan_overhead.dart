@@ -274,6 +274,53 @@ class PlanOverhead extends Equatable {
         : (teamPaceMetersPerMinute ?? this.teamPaceMetersPerMinute),
   );
 
+  /// These settings with the marker of [edited]'s id replaced by [edited].
+  ///
+  /// When the marker was the junction that first used its name, in the
+  /// diver's [segmentOrder], a new name renames the junction itself: every
+  /// later marker that named it, a "back to" or a return to the same
+  /// junction, follows. A later junction that only reused the name is just
+  /// that marker taking another name.
+  PlanOverhead withMarkerEdited(
+    RouteMarker edited, {
+    required List<String> segmentOrder,
+  }) {
+    final old = markers.where((m) => m.id == edited.id).firstOrNull;
+    final renamed =
+        old != null &&
+        old.kind == RouteMarkerKind.junction &&
+        edited.kind == RouteMarkerKind.junction &&
+        old.label != edited.label &&
+        _firstJunctionNamed(old.label, segmentOrder)?.id == old.id;
+    return copyWith(
+      markers: [
+        for (final m in markers)
+          if (m.id == edited.id)
+            edited
+          else if (renamed &&
+              m.kind != RouteMarkerKind.bend &&
+              m.label == old.label)
+            m.copyWith(label: edited.label)
+          else
+            m,
+      ],
+    );
+  }
+
+  /// The junction marker that first uses [label], in [segmentOrder].
+  RouteMarker? _firstJunctionNamed(String label, List<String> segmentOrder) {
+    for (final segmentId in segmentOrder) {
+      for (final m in markers) {
+        if (m.afterSegmentId == segmentId &&
+            m.kind == RouteMarkerKind.junction &&
+            m.label == label) {
+          return m;
+        }
+      }
+    }
+    return null;
+  }
+
   Map<String, Object?> toJson() => {
     'enabled': enabled,
     if (team.isNotEmpty) 'team': [for (final b in team) b.toJson()],

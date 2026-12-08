@@ -158,18 +158,23 @@ class OverheadMarkerChips extends ConsumerWidget {
       isNew: false,
     );
     if (edit == null) return;
+    final segmentOrder = [for (final s in state.segments) s.id];
     ref
         .read(divePlanNotifierProvider.notifier)
         .editOverhead(
-          (o) => o.copyWith(
-            markers: [
-              for (final m in o.markers)
-                if (m.id != marker.id)
-                  m
-                else if (edit is MarkerSaved)
-                  edit.marker,
-            ],
-          ),
+          (o) => switch (edit) {
+            // A renamed junction takes its "back to" markers with it.
+            MarkerSaved(:final marker) => o.withMarkerEdited(
+              marker,
+              segmentOrder: segmentOrder,
+            ),
+            MarkerRemoved() => o.copyWith(
+              markers: [
+                for (final m in o.markers)
+                  if (m.id != marker.id) m,
+              ],
+            ),
+          },
         );
   }
 }
