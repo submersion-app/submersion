@@ -28602,6 +28602,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'Kézzel megadott értékek';
 
   @override
+  String get settings_conflict_field_removedCylinders =>
+      'Eltávolított palackok';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Média időeltolása';
 

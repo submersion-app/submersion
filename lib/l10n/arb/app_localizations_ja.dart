@@ -27531,6 +27531,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_handSetFields => '手動で設定した値';
 
   @override
+  String get settings_conflict_field_removedCylinders => '削除したタンク';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => 'メディアの時刻のずれ';
 
   @override

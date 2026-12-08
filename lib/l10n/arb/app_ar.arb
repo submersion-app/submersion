@@ -8353,6 +8353,7 @@
   "settings_conflict_field_evidenceFingerprint": "بصمة الدليل",
   "settings_conflict_field_gasSwitchesEdited": "تبديلات الغاز معدّلة يدويًا",
   "settings_conflict_field_handSetFields": "قيم معدّلة يدويًا",
+  "settings_conflict_field_removedCylinders": "أسطوانات تمت إزالتها",
   "settings_conflict_field_mediaTimeOffsetSeconds": "إزاحة وقت الوسائط",
   "settings_conflict_field_excludedFromGasStats": "مستبعد من إحصاءات الغاز",
   "settings_conflict_field_excludedFromStats": "مستبعد من الإحصاءات",

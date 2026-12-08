@@ -8072,6 +8072,7 @@
   "settings_conflict_field_evidenceFingerprint": "Empreinte de la preuve",
   "settings_conflict_field_gasSwitchesEdited": "Changements de gaz modifiés à la main",
   "settings_conflict_field_handSetFields": "Valeurs saisies à la main",
+  "settings_conflict_field_removedCylinders": "Blocs retirés",
   "settings_conflict_field_mediaTimeOffsetSeconds": "Décalage horaire des médias",
   "settings_conflict_field_excludedFromGasStats": "Exclu des statistiques de gaz",
   "settings_conflict_field_excludedFromStats": "Exclu des statistiques",

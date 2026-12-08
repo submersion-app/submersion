@@ -8072,6 +8072,7 @@
   "settings_conflict_field_evidenceFingerprint": "Bizonyíték ujjlenyomata",
   "settings_conflict_field_gasSwitchesEdited": "Gázváltások kézzel szerkesztve",
   "settings_conflict_field_handSetFields": "Kézzel megadott értékek",
+  "settings_conflict_field_removedCylinders": "Eltávolított palackok",
   "settings_conflict_field_mediaTimeOffsetSeconds": "Média időeltolása",
   "settings_conflict_field_excludedFromGasStats": "Kihagyva a gázstatisztikából",
   "settings_conflict_field_excludedFromStats": "Kihagyva a statisztikából",

@@ -28059,6 +28059,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'ערכים שהוגדרו ידנית';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'בלונים שהוסרו';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => 'הסטת זמן המדיה';
 
   @override

@@ -28787,6 +28787,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Valeurs saisies à la main';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Blocs retirés';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Décalage horaire des médias';
 

@@ -148,6 +148,11 @@ class Dives extends Table {
   // and resync (issue #4909). A JSON list of HandSetField keys, written by
   // the dive page's Save and by bulk edit; null when none is marked.
   TextColumn get handSetFields => text().nullable()();
+  // v432: the cylinders the diver removed, so a resync or re-parse does not
+  // add them back (issue #5520), and the sources whose cylinders a resync or
+  // re-parse has accounted for. JSON written by RemovedCylinders; null on a
+  // dive no source has been checked against since the column arrived.
+  TextColumn get removedCylinders => text().nullable()();
   // v367: seconds added to each photo's capture time before it is placed on
   // the dive (issue #4539). Negative for a camera running ahead of the dive
   // computer, positive for one behind; 0 places media unshifted.

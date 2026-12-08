@@ -17563,6 +17563,8 @@
   "settings_conflict_field_gasSwitchesEdited": "Gas switches edited by hand",
   "settings_conflict_field_handSetFields": "Values set by hand",
   "@settings_conflict_field_handSetFields": {"description": "Sync conflict field: the dive values the diver set by hand (issue #4909)"},
+  "settings_conflict_field_removedCylinders": "Removed cylinders",
+  "@settings_conflict_field_removedCylinders": {"description": "Sync conflict field: the cylinders the diver removed from a dive, kept so a resync does not add them back (issue #5520)"},
   "settings_conflict_field_mediaTimeOffsetSeconds": "Media time shift",
   "settings_conflict_field_excludedFromGasStats": "Left out of gas statistics",
   "settings_conflict_field_excludedFromStats": "Left out of statistics",

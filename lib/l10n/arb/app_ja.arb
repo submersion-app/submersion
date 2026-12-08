@@ -8386,6 +8386,7 @@
   "settings_conflict_field_evidenceFingerprint": "根拠のフィンガープリント",
   "settings_conflict_field_gasSwitchesEdited": "手動で編集したガス切り替え",
   "settings_conflict_field_handSetFields": "手動で設定した値",
+  "settings_conflict_field_removedCylinders": "削除したタンク",
   "settings_conflict_field_mediaTimeOffsetSeconds": "メディアの時刻のずれ",
   "settings_conflict_field_excludedFromGasStats": "ガス統計から除外",
   "settings_conflict_field_excludedFromStats": "統計から除外",

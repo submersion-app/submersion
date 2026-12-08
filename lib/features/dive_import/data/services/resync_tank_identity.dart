@@ -217,6 +217,9 @@ class ResyncTankPairing {
     required this.serials,
     required this.starts,
     required Map<String, int> cylinderNumbers,
+    this.hasStored = false,
+    this.removedIndexes = const {},
+    this.removedLeftUnplaced = false,
   }) : _cylinderNumbers = cylinderNumbers;
 
   final List<DiveTank?> matched;
@@ -224,6 +227,17 @@ class ResyncTankPairing {
   /// Whether a stored cylinder is left that no file cylinder took: a file
   /// cylinder that names none then adds nothing.
   final bool storedLeftUnplaced;
+
+  /// Whether the dive has any stored cylinder.
+  final bool hasStored;
+
+  /// The file indexes no stored cylinder took that name a cylinder the
+  /// diver removed (issue #5520): those add nothing.
+  final Set<int> removedIndexes;
+
+  /// Whether a removed cylinder is left that no file cylinder named: a file
+  /// cylinder that names nothing then adds nothing, since it may be that one.
+  final bool removedLeftUnplaced;
 
   final List<String?> serials;
   final List<List<double?>> starts;
@@ -243,11 +257,17 @@ class ResyncTankPairing {
 /// another cylinder, and whatever is left is paired by what tells the
 /// cylinders apart, never by position alone (see [pairUnorderedTanks],
 /// issue #4665). Writes nothing.
+///
+/// The file cylinders no stored one takes are then paired, by the same
+/// rules, with [removed], the cylinders the diver removed as rows (issue
+/// #5520). A stored cylinder always comes first, so one the diver added
+/// back takes its tank from the record of its removal.
 Future<ResyncTankPairing> pairResyncTanks(
   AppDatabase db, {
   required String diveId,
   required List<Map<String, dynamic>> tanksData,
   required Map<String, dynamic> rawDiveData,
+  List<DiveTank> removed = const [],
 }) async {
   // tank_order ties are real: a parser that emits no `order` had every one
   // of its tanks written at 0, so insertion order is the only thing left to
@@ -271,12 +291,56 @@ Future<ResyncTankPairing> pairResyncTanks(
   );
 
   final matched = List<DiveTank?>.filled(tanksData.length, null);
-  final claimed = <String>{};
+  final stored = _pairWith(
+    existing,
+    tanksData: tanksData,
+    matched: matched,
+    serials: serials,
+    starts: starts,
+  );
+  final byRemoved = List<DiveTank?>.of(matched);
+  final removedPass = _pairWith(
+    removed,
+    tanksData: tanksData,
+    matched: byRemoved,
+    serials: serials,
+    starts: starts,
+  );
+  return ResyncTankPairing(
+    matched: matched,
+    storedLeftUnplaced: stored.leftUnplaced,
+    serials: serials,
+    starts: starts,
+    cylinderNumbers: {
+      for (var i = 0; i < existing.length; i++) existing[i].id: i + 1,
+    },
+    hasStored: existing.isNotEmpty,
+    removedIndexes: {
+      for (var i = 0; i < tanksData.length; i++)
+        if (matched[i] == null && byRemoved[i] != null) i,
+    },
+    removedLeftUnplaced: removedPass.leftUnplaced,
+  );
+}
 
+/// Pairs the file cylinders [matched] leaves empty with [rows]: an explicit
+/// `order` claims the row with that `tank_order` first, unless the row's
+/// serial or start pressure says it is another cylinder, and whatever is
+/// left is paired by [pairUnorderedTanks]. Fills [matched] in place and
+/// says whether a row is left that no file cylinder took.
+({bool leftUnplaced}) _pairWith(
+  List<DiveTank> rows, {
+  required List<Map<String, dynamic>> tanksData,
+  required List<DiveTank?> matched,
+  required List<String?> serials,
+  required List<List<double?>> starts,
+}) {
+  final claimed = <String>{};
   for (var i = 0; i < tanksData.length; i++) {
+    if (matched[i] != null) continue;
     final order = tanksData[i]['order'];
     if (order is! int) continue;
-    for (final row in existing) {
+    for (final row in rows) {
       if (row.tankOrder != order || claimed.contains(row.id)) continue;
       // Subsurface and MacDive number tanks by file position, and the
       // editor renumbers cylinders when one is removed: an order is taken
@@ -289,7 +353,7 @@ Future<ResyncTankPairing> pairResyncTanks(
   }
 
   final unclaimed = [
-    for (final row in existing)
+    for (final row in rows)
       if (!claimed.contains(row.id)) row,
   ];
   final placed = pairUnorderedTanks(
@@ -304,13 +368,5 @@ Future<ResyncTankPairing> pairResyncTanks(
   for (final MapEntry(key: i, value: row) in placed.entries) {
     matched[i] = row;
   }
-  return ResyncTankPairing(
-    matched: matched,
-    storedLeftUnplaced: unclaimed.length > placed.length,
-    serials: serials,
-    starts: starts,
-    cylinderNumbers: {
-      for (var i = 0; i < existing.length; i++) existing[i].id: i + 1,
-    },
-  );
+  return (leftUnplaced: unclaimed.length > placed.length);
 }

@@ -27113,6 +27113,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_handSetFields => '手动设置的数值';
 
   @override
+  String get settings_conflict_field_removedCylinders => '已移除的气瓶';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds => '媒体时间平移';
 
   @override

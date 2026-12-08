@@ -43,6 +43,7 @@ import 'package:submersion/features/dive_log/data/repositories/source_profile_gr
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample_point.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart'
@@ -3259,6 +3260,17 @@ class DiveRepository {
         // Delete tanks that are no longer present
         // This will cascade to both tank_pressure_series and gas_switches for removed tanks
         final tanksToDelete = existingTankIds.difference(updatedTankIds);
+        // A cylinder the diver removed stays removed through a resync or
+        // re-parse that still reads it (issue #5520).
+        await recordRemovedCylinders(
+          _db,
+          _syncRepository,
+          diveId: dive.id,
+          rows: await (_db.select(
+            _db.diveTanks,
+          )..where((t) => t.id.isIn(tanksToDelete))).get(),
+          now: now,
+        );
         for (final tankId in tanksToDelete) {
           // SQLite cascades the cylinder's gas switches without Drift seeing
           // a write, so their tombstones are logged here, whichever computer
@@ -9589,6 +9601,15 @@ class DiveRepository {
       final existing = await (_db.select(
         _db.diveTanks,
       )..where((t) => t.diveId.equals(diveId))).get();
+      // The replaced cylinders stay gone through a resync or re-parse that
+      // still reads them (issue #5520).
+      await recordRemovedCylinders(
+        _db,
+        _syncRepository,
+        diveId: diveId,
+        rows: existing,
+        now: now,
+      );
       await (_db.delete(
         _db.diveTanks,
       )..where((t) => t.diveId.equals(diveId))).go();

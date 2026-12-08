@@ -28680,6 +28680,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_handSetFields => 'Von Hand gesetzte Werte';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Entfernte Flaschen';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Zeitverschiebung der Medien';
 

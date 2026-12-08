@@ -28562,6 +28562,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Handmatig ingestelde waarden';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Verwijderde flessen';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Tijdverschuiving van media';
 

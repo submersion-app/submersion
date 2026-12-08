@@ -28712,6 +28712,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Valores definidos manualmente';
 
   @override
+  String get settings_conflict_field_removedCylinders => 'Cilindros removidos';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Deslocamento horário da mídia';
 
