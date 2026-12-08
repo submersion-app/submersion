@@ -20916,6 +20916,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'A fajlista növekedése';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'Fajlista';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'Legújabb fajok';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

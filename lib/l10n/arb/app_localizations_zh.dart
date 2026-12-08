@@ -19934,6 +19934,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => '物种清单增长';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => '物种清单';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => '最新添加';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

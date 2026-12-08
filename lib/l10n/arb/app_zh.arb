@@ -6373,6 +6373,8 @@
   "marineLife_speciesPage_headerSpecies": "物种",
   "marineLife_speciesPage_headerNewIn": "{year}年新增",
   "marineLife_speciesPage_headerGrowth": "物种清单增长",
+  "marineLife_speciesPage_lifeListTitle": "物种清单",
+  "marineLife_speciesPage_newestAdditions": "最新添加",
   "marineLife_speciesPage_withoutPhoto": "{count, plural, other{{count} 种没有照片}}",
   "marineLife_speciesPage_groupByTooltip": "分组方式",
   "marineLife_speciesPage_groupBy_none": "不分组",

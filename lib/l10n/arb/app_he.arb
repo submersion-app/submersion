@@ -5954,6 +5954,8 @@
   "marineLife_speciesPage_headerSpecies": "מינים",
   "marineLife_speciesPage_headerNewIn": "חדשים ב-{year}",
   "marineLife_speciesPage_headerGrowth": "צמיחת רשימת המינים",
+  "marineLife_speciesPage_lifeListTitle": "רשימת המינים",
+  "marineLife_speciesPage_newestAdditions": "התוספות האחרונות",
   "marineLife_speciesPage_withoutPhoto": "{count, plural, =1{מין אחד ללא תמונה} other{{count} ללא תמונה}}",
   "marineLife_speciesPage_groupByTooltip": "קיבוץ לפי",
   "marineLife_speciesPage_groupBy_none": "ללא קיבוץ",

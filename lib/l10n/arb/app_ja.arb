@@ -6040,6 +6040,8 @@
   "marineLife_speciesPage_headerSpecies": "種",
   "marineLife_speciesPage_headerNewIn": "{year}年の新種",
   "marineLife_speciesPage_headerGrowth": "種リストの推移",
+  "marineLife_speciesPage_lifeListTitle": "種リスト",
+  "marineLife_speciesPage_newestAdditions": "最近追加された種",
   "marineLife_speciesPage_withoutPhoto": "{count, plural, other{写真なし{count}種}}",
   "marineLife_speciesPage_groupByTooltip": "グループ化",
   "marineLife_speciesPage_groupBy_none": "グループ化しない",

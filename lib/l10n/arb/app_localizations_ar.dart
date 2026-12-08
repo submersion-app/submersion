@@ -21349,6 +21349,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_headerGrowth => 'نمو قائمة الأنواع';
 
   @override
+  String get marineLife_speciesPage_lifeListTitle => 'قائمة الأنواع';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'أحدث الإضافات';
+
+  @override
   String marineLife_speciesPage_withoutPhoto(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

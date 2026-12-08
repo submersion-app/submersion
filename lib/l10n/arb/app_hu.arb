@@ -5954,6 +5954,8 @@
   "marineLife_speciesPage_headerSpecies": "Fajok",
   "marineLife_speciesPage_headerNewIn": "Új fajok, {year}",
   "marineLife_speciesPage_headerGrowth": "A fajlista növekedése",
+  "marineLife_speciesPage_lifeListTitle": "Fajlista",
+  "marineLife_speciesPage_newestAdditions": "Legújabb fajok",
   "marineLife_speciesPage_withoutPhoto": "{count, plural, =1{1 fotó nélkül} other{{count} fotó nélkül}}",
   "marineLife_speciesPage_groupByTooltip": "Csoportosítás",
   "marineLife_speciesPage_groupBy_none": "Nincs csoportosítás",

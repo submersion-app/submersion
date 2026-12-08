@@ -6235,6 +6235,8 @@
   "marineLife_speciesPage_headerSpecies": "الأنواع",
   "marineLife_speciesPage_headerNewIn": "جديدة في {year}",
   "marineLife_speciesPage_headerGrowth": "نمو قائمة الأنواع",
+  "marineLife_speciesPage_lifeListTitle": "قائمة الأنواع",
+  "marineLife_speciesPage_newestAdditions": "أحدث الإضافات",
   "marineLife_speciesPage_withoutPhoto": "{count, plural, =1{نوع واحد بلا صورة} two{نوعان بلا صورة} few{{count} أنواع بلا صورة} many{{count} نوعًا بلا صورة} other{{count} نوع بلا صورة}}",
   "marineLife_speciesPage_groupByTooltip": "التجميع حسب",
   "marineLife_speciesPage_groupBy_none": "بدون تجميع",
