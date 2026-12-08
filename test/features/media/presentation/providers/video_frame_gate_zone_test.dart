@@ -39,11 +39,14 @@ class _Engine implements TranscodeEngine {
   }) async {}
 }
 
-Future<List<Uint8List?>> _extract([_Engine? engine]) => extractFramesGated(
+Future<List<Uint8List?>> _extract([
+  _Engine? engine,
+  Duration timeout = const Duration(seconds: 5),
+]) => extractFramesGated(
   engine ?? _Engine(),
   path: '/v/dive.mp4',
   times: const [Duration.zero],
-  timeout: const Duration(seconds: 5),
+  timeout: timeout,
 );
 
 /// The app's one-at-a-time frame gate is process-wide. CI and the pre-push
@@ -76,5 +79,20 @@ void main() {
     await first;
     await second;
     expect(next.calls, 1);
+  });
+
+  test('a turn left queued in a zone that stopped is let go after one '
+      'extraction\'s time', () async {
+    // A zone that runs no microtasks, as a finished widget test's.
+    runZoned(
+      () => _extract(_Engine(Completer<void>().future)),
+      zoneSpecification: ZoneSpecification(scheduleMicrotask: (_, _, _, _) {}),
+    );
+
+    final frames = await _extract(
+      _Engine(),
+      const Duration(milliseconds: 200),
+    ).timeout(const Duration(seconds: 5));
+    expect(frames, hasLength(1));
   });
 }

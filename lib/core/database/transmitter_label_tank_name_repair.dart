@@ -23,9 +23,11 @@ const transmitterLabelClearSchemaVersion = 430;
 /// them; never another diver's), placed on a configuration's cylinder
 /// first, then configured, by the cylinder's normalized serial first and
 /// its slot (dive computer and tank index) only when the serial finds
-/// none, the most recently updated
-/// winning where two share a key. A name equal to any other entry's label
-/// was never filed by either path, so it is the diver's and is kept.
+/// none, the most recently updated winning where two share a key. A name
+/// equal to any other entry's label was never filed by either path, so it
+/// is the diver's and is kept. So is one equal to the label of a
+/// configuration cylinder a placed transmitter sits on, which an import
+/// files since issue #5323.
 ///
 /// Runs again after each inbound sync apply
 /// (`SyncService._repairLegacyPeerRows`), since a peer still on an older
@@ -114,14 +116,37 @@ Future<Map<String, String?>> tankNamesOf(
   return names;
 }
 
-/// The cylinders of [before] (each with the name [tankNamesOf] read) that
-/// now hold a name they did not hold then.
+/// Every named cylinder's name, by id: what a base file or an adopted
+/// library may overwrite, read before it is applied ([renamedTankIds]).
+Future<Map<String, String?>> namedTanksOf(DatabaseConnectionUser db) async {
+  if (!(await tableColumnNames(db, 'dive_tanks')).contains('tank_name')) {
+    return const {};
+  }
+  final rows = await db
+      .customSelect(
+        'SELECT id, tank_name FROM dive_tanks '
+        "WHERE tank_name IS NOT NULL AND TRIM(tank_name) != ''",
+      )
+      .get();
+  return {
+    for (final row in rows)
+      row.read<String>('id'): row.read<String?>('tank_name'),
+  };
+}
+
+/// The cylinders that now hold a name they did not hold in [before]: of
+/// [before]'s cylinders ([tankNamesOf]), or of every named cylinder when
+/// [before] covers them all ([namedTanksOf], [coversAll]), so a cylinder
+/// a base file added counts too.
 Future<Set<String>> renamedTankIds(
   DatabaseConnectionUser db,
-  Map<String, String?> before,
-) async {
-  if (before.isEmpty) return const {};
-  final after = await tankNamesOf(db, before.keys);
+  Map<String, String?> before, {
+  bool coversAll = false,
+}) async {
+  if (!coversAll && before.isEmpty) return const {};
+  final after = coversAll
+      ? await namedTanksOf(db)
+      : await tankNamesOf(db, before.keys);
   return {
     for (final MapEntry(key: id, value: name) in after.entries)
       if (name != null && name.trim().isNotEmpty && name != before[id]) id,
@@ -183,10 +208,13 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
     final item = row.read<String?>('gear');
     final registry = byDiver.putIfAbsent(diver, _Registry.new);
     // A transmitter on a configuration's cylinder gives the cylinder that
-    // cylinder's label, never its own, configured or not.
-    if (item != null && (placed[diver]?.contains(item) ?? false)) {
-      if (serial != null) registry.placedSerials.add(serial);
-      if (slot != null) registry.placedSlots.add(slot);
+    // cylinder's label, never its own, configured or not. Its own label is
+    // still one a fixed fill may have filed before it was placed.
+    final cylinderLabels = item == null ? null : placed[diver]?[item];
+    if (cylinderLabels != null) {
+      final hit = (label: label, keep: cylinderLabels);
+      if (serial != null) registry.placedSerials[serial] = hit;
+      if (slot != null) registry.placedSlots[slot] = hit;
       continue;
     }
     if (!isConfigured) continue;
@@ -197,39 +225,47 @@ Future<_Registries> _registries(DatabaseConnectionUser db) async {
   // placed one.
   for (final registry in byDiver.values) {
     registry.bySerial.removeWhere(
-      (key, _) => registry.placedSerials.contains(key),
+      (key, _) => registry.placedSerials.containsKey(key),
     );
     registry.byChannel.removeWhere(
-      (key, _) => registry.placedSlots.contains(key),
+      (key, _) => registry.placedSlots.containsKey(key),
     );
   }
   return byDiver;
 }
 
 /// The Transmitter gear items each diver's configurations put on a
-/// cylinder (issue #5323), by the configuration's diver.
-Future<Map<String?, Set<String>>> _placedTransmitters(
+/// cylinder (issue #5323), by the configuration's diver, each with the
+/// labels (keyed as [_key]) of the cylinders it sits on: the names an
+/// import files for it.
+Future<Map<String?, Map<String, Set<String>>>> _placedTransmitters(
   DatabaseConnectionUser db,
 ) async {
   final items = await tableColumnNames(db, 'cylinder_config_items');
   final configs = await tableColumnNames(db, 'cylinder_configs');
-  if (!items.containsAll(const {'config_id', 'transmitter_equipment_id'}) ||
+  if (!items.containsAll(const {
+        'config_id',
+        'transmitter_equipment_id',
+        'label',
+      }) ||
       !configs.containsAll(const {'id', 'diver_id'})) {
-    return const <String?, Set<String>>{};
+    return const <String?, Map<String, Set<String>>>{};
   }
   final rows = await db
       .customSelect(
-        'SELECT c.diver_id AS diver, i.transmitter_equipment_id AS item '
-        'FROM cylinder_config_items i '
+        'SELECT c.diver_id AS diver, i.transmitter_equipment_id AS item, '
+        'i.label AS label FROM cylinder_config_items i '
         'JOIN cylinder_configs c ON c.id = i.config_id '
         'WHERE i.transmitter_equipment_id IS NOT NULL',
       )
       .get();
-  final byDiver = <String?, Set<String>>{};
+  final byDiver = <String?, Map<String, Set<String>>>{};
   for (final row in rows) {
-    byDiver
+    final labels = byDiver
         .putIfAbsent(row.read<String?>('diver'), () => {})
-        .add(row.read<String>('item'));
+        .putIfAbsent(row.read<String>('item'), () => {});
+    final label = row.read<String?>('label');
+    if (label != null && label.trim().isNotEmpty) labels.add(_key(label));
   }
   return byDiver;
 }
@@ -267,14 +303,15 @@ Future<int> _clear(
         _writtenSinceLabelClear(row.read<String?>('hlc'), writerSchemas)) {
       continue;
     }
-    final label = scope.registries[row.read<String?>('diver')]?.match(
+    final hit = scope.registries[row.read<String?>('diver')]?.match(
       serial: row.read<String?>('serial'),
       computer: row.read<String?>('computer'),
       slot: row.read<int?>('slot'),
     );
-    if (label == null) continue;
-    final key = _key(label);
-    if (key.isEmpty || _key(row.read<String>('name')) != key) continue;
+    if (hit == null) continue;
+    final key = _key(hit.label);
+    final name = _key(row.read<String>('name'));
+    if (key.isEmpty || name != key || hit.keep.contains(name)) continue;
     await db.customUpdate(
       'UPDATE dive_tanks SET tank_name = NULL WHERE id = ?',
       variables: [Variable<String>(row.read<String>('id'))],
@@ -299,33 +336,38 @@ bool _writtenSinceLabelClear(String? hlc, Map<String, int> writerSchemas) {
   return schema != null && schema >= transmitterLabelClearSchemaVersion;
 }
 
-/// One diver's configured registry entries' labels, by normalized serial
-/// and by (dive computer, channel index).
+/// The label an import's match would have filed on a cylinder, and the
+/// names that match leaves the diver: a placed transmitter's cylinders'
+/// labels (keyed as [_key]), which an import files since issue #5323.
+typedef _Hit = ({String label, Set<String> keep});
+
+/// One diver's registry entries, indexed as an import indexes them: the
+/// configured fixed entries' labels, and the placed entries, by normalized
+/// serial and by (dive computer, channel index).
 class _Registry {
   final bySerial = <String, String>{};
   final byChannel = <(String, int), String>{};
 
-  /// The keys of transmitters placed on a configuration's cylinder, which
-  /// an import looks up first and which name no cylinder by their label.
-  final placedSerials = <String>{};
-  final placedSlots = <(String, int)>{};
+  /// Transmitters placed on a configuration's cylinder, which an import
+  /// looks up first.
+  final placedSerials = <String, _Hit>{};
+  final placedSlots = <(String, int), _Hit>{};
 
-  bool get isEmpty => bySerial.isEmpty && byChannel.isEmpty;
-
-  /// The label of the entry an import takes for a cylinder, as
-  /// `TransmitterMatcher` resolves it: a placed transmitter first (by
-  /// [serial], then by its [computer] and [slot]), which gives no label,
-  /// then a fixed entry the same way. Null when none names the cylinder.
-  String? match({String? serial, String? computer, int? slot}) {
+  /// The entry an import takes for a cylinder, as `TransmitterMatcher`
+  /// resolves it: a placed transmitter first (by [serial], then by its
+  /// [computer] and [slot]), then a fixed entry the same way. Null when
+  /// none names the cylinder.
+  _Hit? match({String? serial, String? computer, int? slot}) {
     final normalized = normalizeTransmitterSerial(serial);
     final key = computer != null && slot != null ? (computer, slot) : null;
-    if (normalized != null && placedSerials.contains(normalized)) return null;
-    if (key != null && placedSlots.contains(key)) return null;
-    if (normalized != null) {
-      final hit = bySerial[normalized];
-      if (hit != null) return hit;
-    }
-    return key == null ? null : byChannel[key];
+    final placed =
+        (normalized == null ? null : placedSerials[normalized]) ??
+        (key == null ? null : placedSlots[key]);
+    if (placed != null) return placed;
+    final fixed =
+        (normalized == null ? null : bySerial[normalized]) ??
+        (key == null ? null : byChannel[key]);
+    return fixed == null ? null : (label: fixed, keep: const <String>{});
   }
 }
 

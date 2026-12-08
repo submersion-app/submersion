@@ -1548,12 +1548,11 @@ class SyncService {
         body: () => _serializer.applyInDeferredFkTransaction(() async {
           // The names the payload's cylinders held here, so the label clear
           // reads only a name this apply changed (issue #5353).
-          final tankNamesBefore = await tankNamesOf(
-            DatabaseService.instance.database,
-            {
+          final tankNamesBefore = await _tankNamesSnapshot(
+            () => tankNamesOf(DatabaseService.instance.database, {
               for (final tank in remotePayload.data.diveTanks)
                 ?tank['id'] as String?,
-            },
+            }),
           );
           final result = await _applyRemotePayloadInner(
             remotePayload,
@@ -1577,6 +1576,28 @@ class SyncService {
       );
     } finally {
       await _handOnDeletedIdentifications();
+    }
+  }
+
+  /// What [_tankNamesSnapshot] returns when it could not read the names:
+  /// the label clear then clears none.
+  static final Map<String, String?> _noTankNames = Map.unmodifiable({});
+
+  /// The cylinder names [read] returns, for the label clear in
+  /// [_repairLegacyPeerRows] to compare against: best-effort, as that clear
+  /// is. On a failure the clear treats nothing as renamed and clears none.
+  Future<Map<String, String?>> _tankNamesSnapshot(
+    Future<Map<String, String?>> Function() read,
+  ) async {
+    try {
+      return await read();
+    } catch (e, st) {
+      _log.warning(
+        'Reading cylinder names before an apply failed (non-fatal)',
+        error: e,
+        stackTrace: st,
+      );
+      return _noTankNames;
     }
   }
 
@@ -1627,11 +1648,14 @@ class SyncService {
   /// changed: a name the row already held was checked when it arrived, or is
   /// the diver's, and an older peer that edits only a pressure carries it
   /// back unchanged under its own clock. Of those it also keeps a cylinder
-  /// whose clock names this device or a peer past v430. Null, for a base
-  /// file or an adopted library, sweeps every named cylinder.
+  /// whose clock names this device or a peer past v430. A base file or an
+  /// adopted library passes every named cylinder ([tankNamesCoverAll]), so
+  /// a cylinder it added counts as renamed; with neither, the clear sweeps
+  /// every named cylinder.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,
     Map<String, String?>? tankNamesBefore,
+    bool tankNamesCoverAll = false,
   }) async {
     try {
       final db = DatabaseService.instance.database;
@@ -1669,9 +1693,16 @@ class SyncService {
       }
       // Only a name this apply changed; and a cylinder last written here,
       // or by a peer past the rung, carries a name the diver chose.
+      // A snapshot that failed leaves nothing known to be renamed.
       final renamed = tankNamesBefore == null
           ? null
-          : await renamedTankIds(db, tankNamesBefore);
+          : identical(tankNamesBefore, _noTankNames)
+          ? const <String>{}
+          : await renamedTankIds(
+              db,
+              tankNamesBefore,
+              coversAll: tankNamesCoverAll,
+            );
       final selfNode = SyncClock.instance.current?.nodeId;
       if ((renamed == null || renamed.isNotEmpty) &&
           await clearTransmitterLabelTankNames(
@@ -2638,6 +2669,11 @@ class SyncService {
     final totalBytes = await SyncTempFiles.length(filePath);
     final stopwatch = Stopwatch()..start();
     _log.info('Applying peer base: $totalBytes bytes');
+    // Every named cylinder as it stands, so the label clear reads only the
+    // names the base changed or added (issue #5353).
+    final tankNamesBefore = await _tankNamesSnapshot(
+      () => namedTanksOf(DatabaseService.instance.database),
+    );
     final progress = BaseApplyProgress(totalBytes, onProgress);
     BaseParseClient? client;
     _MergeResult result;
@@ -2675,7 +2711,10 @@ class SyncService {
     } finally {
       await client?.dispose();
     }
-    await _repairLegacyPeerRows();
+    await _repairLegacyPeerRows(
+      tankNamesBefore: tankNamesBefore,
+      tankNamesCoverAll: true,
+    );
     progress.done();
     _log.info(
       'Peer base applied in ${stopwatch.elapsed.inSeconds}s: '
@@ -6023,6 +6062,11 @@ class SyncService {
     List<SyncPayload> payloads,
     SyncPayload localSnapshot,
   ) async {
+    // Every named cylinder as it stands, so the label clear reads only the
+    // names the adopted library changed or added (issue #5353).
+    final tankNamesBefore = await _tankNamesSnapshot(
+      () => namedTanksOf(DatabaseService.instance.database),
+    );
     // Union the restored records; for ids present in several files the latest
     // export wins (payloads are sorted ascending).
     final cloudIds = <String, Set<String>>{};
@@ -6071,7 +6115,10 @@ class SyncService {
     }
 
     await _serializer.repairDanglingForeignKeys();
-    await _repairLegacyPeerRows();
+    await _repairLegacyPeerRows(
+      tankNamesBefore: tankNamesBefore,
+      tankNamesCoverAll: true,
+    );
   }
 
   /// Lands the explicit fact clears an adopt's upsert would drop.
@@ -6185,6 +6232,11 @@ class SyncService {
     required List<int> baseExportedAt,
     required List<SyncPayload> changesets,
   }) async {
+    // Every named cylinder as it stands, so the label clear reads only the
+    // names the adopted library changed or added (issue #5353).
+    final tankNamesBefore = await _tankNamesSnapshot(
+      () => namedTanksOf(DatabaseService.instance.database),
+    );
     try {
       await _adoptApplyStreamingRows(
         baseFilePaths: baseFilePaths,
@@ -6194,7 +6246,10 @@ class SyncService {
       // An adopted library is rows from peers like any other apply's, so
       // the data rungs run over them too, inside the caller's transaction
       // and change-log scope.
-      await _repairLegacyPeerRows();
+      await _repairLegacyPeerRows(
+        tankNamesBefore: tankNamesBefore,
+        tankNamesCoverAll: true,
+      );
     } finally {
       // The device-local values the table clears remembered belong to this
       // adopt's refill only (issue #2947).

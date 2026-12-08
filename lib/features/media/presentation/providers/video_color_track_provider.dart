@@ -208,28 +208,41 @@ final videoFrameTimeoutProvider = Provider<Duration>(
 /// worth of seeks, and a grid of videos must not start them all at once.
 Future<void> _gate = Future<void>.value();
 
-/// The zone [_gate] was chained in, and how many turns are queued on it or
-/// running. A future runs its listeners in the zone it was made in, and a
-/// widget test's fake async zone stops running them when the test ends. CI
-/// and the pre-push hook share one isolate across many test files, so an
-/// idle gate a widget test left behind held every later extraction there.
-/// A caller from another zone starts a fresh gate only when nothing is
-/// queued: turns that overlap still run one at a time, whatever their zone.
+/// The zone [_gate] was chained in, and the turns queued on it or running.
+/// A future runs its listeners in the zone it was made in, and a widget
+/// test's fake async zone stops running them when the test ends. CI and the
+/// pre-push hook share one isolate across many test files, so a gate a
+/// widget test left behind held every later extraction there.
+///
+/// A caller from another zone starts a fresh gate when nothing is queued.
+/// When turns are, it waits for them, so turns that overlap still run one
+/// at a time whatever their zone, but no longer than one extraction may
+/// take ([timeout]): a turn queued in a zone that stopped never finishes,
+/// and it is let go.
 Zone? _gateZone;
-int _queued = 0;
+final Set<Object> _pending = {};
 
-Future<T> _serially<T>(Future<T> Function() work) {
-  if (_queued == 0 && !identical(_gateZone, Zone.current)) {
+Future<T> _serially<T>(Future<T> Function() work, {required Duration timeout}) {
+  if (!identical(_gateZone, Zone.current)) {
     _gateZone = Zone.current;
-    _gate = Future<void>.value();
+    if (_pending.isEmpty) {
+      _gate = Future<void>.value();
+    } else {
+      final ahead = {..._pending};
+      _gate = _gate.timeout(
+        timeout,
+        onTimeout: () => _pending.removeAll(ahead),
+      );
+    }
   }
-  _queued++;
+  final turn = Object();
+  _pending.add(turn);
   final run = _gate.then((_) async {
     try {
       return await work();
     } finally {
-      // Counted down by the turn itself, while its caller still awaits it.
-      _queued--;
+      // Let go by the turn itself, while its caller still awaits it.
+      _pending.remove(turn);
     }
   });
   _gate = run.then((_) {}, onError: (_) {});
@@ -254,7 +267,7 @@ Future<List<Uint8List?>> extractFramesGated(
   int maxDimension = 160,
   bool exact = false,
   bool Function()? stillWanted,
-}) => _serially(() async {
+}) => _serially(timeout: timeout, () async {
   final none = List<Uint8List?>.filled(times.length, null);
   if (stillWanted != null && !stillWanted()) return none;
   Future<List<Uint8List?>> read(String file) => engine

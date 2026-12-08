@@ -311,6 +311,24 @@ void main() {
       expect(await nameOf(db, 'tank'), 'Left');
     });
 
+    test('a placed transmitter\'s own label, filed on its cylinder before '
+        'it was placed, is still cleared', () async {
+      await placeOnConfiguration('gps', 'Doubles left');
+      await insertTransmitter(
+        db,
+        'e1',
+        label: 'Swift GPS',
+        serial: '173691',
+        gearId: 'gps',
+      );
+      await insertTank(db, 'filed', name: 'Swift GPS', serial: '173691');
+      await insertTank(db, 'config', name: 'Doubles left', serial: '173691');
+
+      expect(await clearTransmitterLabelTankNames(db), 1);
+      expect(await nameOf(db, 'filed'), isNull);
+      expect(await nameOf(db, 'config'), 'Doubles left');
+    });
+
     test('a key moved from a fixed entry to a placed one is the placed '
         'one\'s, as an import reads it', () async {
       await placeOnConfiguration('gps', 'Doubles left');
