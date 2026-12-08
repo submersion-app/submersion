@@ -113,23 +113,32 @@ void main() {
       expect(identical(rewriteLegacyGasChipQueryJson(other), other), isTrue);
     });
 
-    // A query saved after v429 may hold the same shape on purpose, so a
-    // logged value is never rewritten: one logged before v429 is refused, and
-    // one logged after it reverts exactly (review of #5510).
-    test('the change log refuses a query logged before v429 only', () {
+    // A query saved after v429 may hold the same shape on purpose, so only a
+    // value logged before v429 is repaired, as the rung rewrote it; one
+    // logged after reverts exactly. Nothing is refused, so a search deleted
+    // before the update can still be restored (review of #5510).
+    test('the change log repairs a query logged before v429 only', () {
       expect(changeLogRewrittenColumns['saved_queries.query_json'], 429);
-      expect(
-        changeLogRewrittenValues.containsKey('saved_queries.query_json'),
-        isFalse,
-      );
       bool refused(int version) => changeLogValueRewritten(
         changeLogRewrittenColumns,
         'saved_queries',
         'query_json',
         version,
       );
-      expect(refused(428), isTrue);
+      expect(refused(428), isFalse);
       expect(refused(429), isFalse);
+      Object? now(Object? value, int version) => changeLogRepairedValue(
+        changeLogRewrittenColumns,
+        'saved_queries',
+        'query_json',
+        value,
+        schemaVersion: version,
+      );
+      final chip = jsonEncode(queryNodeToJson(airChip));
+      expect(now(chip, 428), jsonEncode(queryNodeToJson(gas('air'))));
+      expect(now(chip, 429), chip);
+      final other = jsonEncode(queryNodeToJson(favourite));
+      expect(now(other, 428), other);
     });
   });
 

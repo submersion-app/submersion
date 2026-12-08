@@ -136,8 +136,10 @@ anyway, knowing an identical hand-typed condition is rewritten too:
   chose this after the final review found that rewriting inbound rows made
   devices disagree for good.
 - **Change log:** `saved_queries.query_json` joins
-  `changeLogRewrittenColumns` without a value repair, so a value logged
-  before v429 is refused on revert and a later one reverts exactly.
+  `changeLogRewrittenColumns` with a repair gated on the logged version
+  (`changeLogValuesRewrittenBefore`): a value logged before v429 comes back
+  rewritten, as the rung left it, and a later one exactly as logged. Nothing
+  is refused, so a search deleted before the update can still be restored.
 - An older build that receives a rewritten query cannot read `gas` and shows
   it as invalid until it updates, as with any new field.
 
