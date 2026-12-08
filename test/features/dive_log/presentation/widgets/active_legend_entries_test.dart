@@ -16,6 +16,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_legend
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/cylinder_namer_fixture.dart';
+
 const _tanks = [
   DiveTank(id: 'tank-1', name: 'D80', gasMix: GasMix(o2: 21), order: 0),
   DiveTank(id: 'tank-2', name: 'AL80', gasMix: GasMix(o2: 50), order: 1),
@@ -44,6 +46,7 @@ Future<List<ActiveLegendEntry>> _entries(
           result = activeLegendEntries(
             context,
             config: config,
+            cylinderNamer: testCylinderNamer(config.tanks ?? const []),
             state: state,
             palette: ProfileMetricPalette(
               overrides: overrides,
@@ -167,16 +170,17 @@ void main() {
     testWidgets('numbers each cylinder as the cylinder card does (#5500)', (
       tester,
     ) async {
-      // A stage without a transmitter listed first: the two sidemount
-      // cylinders are 2 and 3 on the card, so they are 2 and 3 here too.
+      // A stage without a transmitter listed first: the two back-gas
+      // cylinders after it, which go by their numbers (no name, role or
+      // size), are 2 and 3 on the card, so they are 2 and 3 here too.
       final entries = await _entries(
         tester,
         config: const ProfileLegendConfig(
           hasMultiTankPressure: true,
           tanks: [
             DiveTank(id: 'stage', role: TankRole.stage),
-            DiveTank(id: 'right', role: TankRole.sidemountRight, order: 1),
-            DiveTank(id: 'left', role: TankRole.sidemountLeft, order: 2),
+            DiveTank(id: 'right', order: 1),
+            DiveTank(id: 'left', order: 2),
           ],
           tankPressures: {
             'left': [

@@ -206,12 +206,75 @@ final videoFrameTimeoutProvider = Provider<Duration>(
 
 /// One extraction at a time across the app: each decodes a whole clip's
 /// worth of seeks, and a grid of videos must not start them all at once.
-Future<void> _gate = Future.value();
+Future<void> _gate = Future<void>.value();
 
-Future<T> _serially<T>(Future<T> Function() work) {
-  final run = _gate.then((_) => work());
+/// The zone [_gate] was chained in, the turns queued on it, and those of
+/// them running. A future runs its listeners in the zone it was made in,
+/// and a widget test's fake async zone stops running them when the test
+/// ends. CI and the pre-push hook share one isolate across many test files,
+/// so a gate a widget test left behind held every later extraction there.
+///
+/// A caller from another zone starts a fresh gate when nothing is queued.
+/// When turns are, it waits for them, so turns that overlap still run one
+/// at a time whatever their zone. A turn that has started holds the gate
+/// until it finishes, however long. Only when none is running and those
+/// queued still have not started after [timeout] are they let go: a turn
+/// queued in a zone that stopped never starts. A turn let go is abandoned
+/// for good: should its zone run again, it answers [abandoned] instead of
+/// starting, so it never runs beside the turns after it.
+Zone? _gateZone;
+final Set<Object> _pending = {};
+final Set<Object> _running = {};
+final Set<Object> _abandoned = {};
+
+Future<T> _serially<T>(
+  Future<T> Function() work, {
+  required Duration timeout,
+  required T Function() abandoned,
+}) {
+  if (!identical(_gateZone, Zone.current)) {
+    _gateZone = Zone.current;
+    _gate = _pending.isEmpty
+        ? Future<void>.value()
+        : _afterOtherZone(_gate, {..._pending}, timeout);
+  }
+  final turn = Object();
+  _pending.add(turn);
+  final run = _gate.then((_) async {
+    if (_abandoned.remove(turn)) return abandoned();
+    _running.add(turn);
+    try {
+      return await work();
+    } finally {
+      // Let go by the turn itself, while its caller still awaits it.
+      _running.remove(turn);
+      _pending.remove(turn);
+    }
+  });
   _gate = run.then((_) {}, onError: (_) {});
   return run;
+}
+
+/// [gate], chained in another zone, once it opens, or once the turns
+/// [ahead] on it are found not started after [timeout] with none running,
+/// when those turns are let go.
+Future<void> _afterOtherZone(
+  Future<void> gate,
+  Set<Object> ahead,
+  Duration timeout,
+) async {
+  while (true) {
+    try {
+      await gate.timeout(timeout);
+      return;
+    } on TimeoutException {
+      if (_running.any(ahead.contains)) continue;
+      final unstarted = ahead.intersection(_pending);
+      _pending.removeAll(unstarted);
+      _abandoned.addAll(unstarted);
+      return;
+    }
+  }
 }
 
 /// One frame extraction behind the app's one-at-a-time gate, given up
@@ -232,20 +295,26 @@ Future<List<Uint8List?>> extractFramesGated(
   int maxDimension = 160,
   bool exact = false,
   bool Function()? stillWanted,
-}) => _serially(() async {
-  final none = List<Uint8List?>.filled(times.length, null);
-  if (stillWanted != null && !stillWanted()) return none;
-  Future<List<Uint8List?>> read(String file) => engine
-      .extractFrames(
-        source: File(file),
-        times: times,
-        maxDimension: maxDimension,
-        exact: exact,
-      )
-      .timeout(timeout);
-  if (access == null) return path == null ? none : read(path);
-  return await access(path: path, bookmarkRef: bookmarkRef, read: read) ?? none;
-});
+}) => _serially(
+  timeout: timeout,
+  // A turn let go of answers as one with no frames.
+  abandoned: () => List<Uint8List?>.filled(times.length, null),
+  () async {
+    final none = List<Uint8List?>.filled(times.length, null);
+    if (stillWanted != null && !stillWanted()) return none;
+    Future<List<Uint8List?>> read(String file) => engine
+        .extractFrames(
+          source: File(file),
+          times: times,
+          maxDimension: maxDimension,
+          exact: exact,
+        )
+        .timeout(timeout);
+    if (access == null) return path == null ? none : read(path);
+    return await access(path: path, bookmarkRef: bookmarkRef, read: read) ??
+        none;
+  },
+);
 
 /// The colour of one frame sampled [seconds] into a clip.
 typedef VideoFrameStats = ({double seconds, ChannelStats stats});

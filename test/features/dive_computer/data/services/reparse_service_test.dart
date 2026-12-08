@@ -2142,7 +2142,7 @@ void main() {
       expect(tank.tankRole, 'diluent');
       expect(tank.volume, 3.0);
       expect(tank.equipmentId, 'g1');
-      expect(tank.tankName, 'Dil');
+      expect(tank.tankName, isNull);
       expect(tank.sourceTankIndex, 0);
     });
 

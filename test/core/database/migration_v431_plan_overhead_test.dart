@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v430: dive_plans.overhead_json, the overhead (cave) settings of an
+/// Schema v431: dive_plans.overhead_json, the overhead (cave) settings of an
 /// open-circuit plan (issue #5534). Additive and nullable, so the sync floor
 /// holds.
 void main() {
@@ -35,13 +35,13 @@ void main() {
               .getSingle())
           .data;
 
-  test('v430 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(430));
-    expect(AppDatabase.migrationVersions, contains(430));
+  test('v431 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(431));
+    expect(AppDatabase.migrationVersions, contains(431));
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(430));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(431));
   });
 
   test(
@@ -53,7 +53,7 @@ void main() {
     },
   );
 
-  for (final version in [429, 430]) {
+  for (final version in [430, 431]) {
     test(
       'a database at v$version already carrying the column keeps its settings',
       () async {

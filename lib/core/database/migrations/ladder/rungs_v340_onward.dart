@@ -631,11 +631,27 @@ extension RungsFromV340 on AppDatabase {
     if (from < 429) await _rewriteLegacyGasChipSavedQueries();
     if (from < 429) await reportProgress();
 
-    // v430 (issue #5534): dive_plans.overhead_json, the overhead (cave)
-    // settings of an open-circuit plan. Additive and nullable, no backfill;
-    // re-asserted in beforeOpen. The floor does not move. Numbered 430: main
-    // holds 429.
-    if (from < 430) await _assertPlanOverheadColumn();
+    // v430 (issue #5353): a cylinder name that is only the label of the
+    // transmitter feeding it, which a download or "Apply to dives" filed
+    // there until now, is cleared: a label names the transmitter, not the
+    // cylinder. Data only, so the floor does not move; the column is left
+    // out of changeLogRewrittenColumns (see clearTransmitterLabelTankNames),
+    // and the clear runs again after each inbound sync apply and on a
+    // reverted cylinder. Numbered 430: main holds 429, and open work
+    // (#5419, #5506) claims 427 and 428.
+    // Only this device's own rows: the upgrade cannot tell a newer peer's
+    // name from an older peer's filed label, so those wait for the first
+    // sync, which knows each peer's build.
+    if (from < 430) {
+      await clearTransmitterLabelTankNames(this, ownRowsOnly: true);
+    }
     if (from < 430) await reportProgress();
+
+    // v431 (issue #5534): dive_plans.overhead_json, the overhead (cave)
+    // settings of an open-circuit plan. Additive and nullable, no backfill;
+    // re-asserted in beforeOpen. The floor does not move. Numbered 431: main
+    // holds 430.
+    if (from < 431) await _assertPlanOverheadColumn();
+    if (from < 431) await reportProgress();
   }
 }

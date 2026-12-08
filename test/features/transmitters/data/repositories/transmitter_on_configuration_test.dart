@@ -210,7 +210,8 @@ void main() {
 
     final tank = await tank1();
     expect(tank.volume, 24);
-    expect(tank.tankName, 'Loose');
+    // The key's label names the transmitter, not the cylinder (#5353).
+    expect(tank.tankName, isNull);
   });
 
   test(
