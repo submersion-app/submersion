@@ -299,9 +299,17 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
       case 1:
         return Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: locked
-              ? SegmentList(plan: ref.watch(divePlanNotifierProvider))
-              : const SegmentList(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The overhead rows the editor pane shows on a wide screen
+              // (issue #5534).
+              OverheadEditorRows(locked: locked),
+              locked
+                  ? SegmentList(plan: ref.watch(divePlanNotifierProvider))
+                  : const SegmentList(),
+            ],
+          ),
         );
       case 2:
         return const Padding(

@@ -56,7 +56,11 @@ class OverheadResultCard extends StatelessWidget {
     );
 
     Widget cell(String text, {TextStyle? style, TextAlign? align}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
+      padding: const EdgeInsetsDirectional.only(
+        start: Spacing.s8,
+        top: Spacing.s4,
+        bottom: Spacing.s4,
+      ),
       child: Text(text, style: style, textAlign: align ?? TextAlign.end),
     );
 
@@ -81,7 +85,15 @@ class OverheadResultCard extends StatelessWidget {
           ),
         const SizedBox(height: Spacing.s8),
         Table(
-          columnWidths: const {0: FlexColumnWidth(1.4)},
+          // The pressures take what they need; the name and the worst case,
+          // with its status word, share the rest, so neither breaks inside
+          // a word on a narrow pane.
+          columnWidths: const {
+            0: FlexColumnWidth(),
+            1: IntrinsicColumnWidth(),
+            2: IntrinsicColumnWidth(),
+            3: FlexColumnWidth(1.6),
+          },
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           children: [
             TableRow(
