@@ -225,12 +225,14 @@ class OverheadCalculator {
   };
 
   /// The active diver from the plan: its back-gas cylinders summed, the
-  /// plan's SAC, and the plan reserve on each cylinder. Null when no
+  /// plan's working RMV [sacLitersPerMinute] (resolved against the diver's
+  /// settings), and the plan reserve on each cylinder. Null when no
   /// back-gas cylinder has a volume and a start pressure.
   static OverheadDiver? activeDiver({
     required domain.DivePlan plan,
     required String name,
     required double reserveBar,
+    required double sacLitersPerMinute,
     required double stressFactor,
   }) {
     final cylinders = <String, ({double volume, double start})>{};
@@ -252,7 +254,7 @@ class OverheadCalculator {
       startLiters += c.volume * c.start;
       floorLiters += c.volume * math.min(reserveBar, c.start);
     }
-    final sac = plan.sacBottomEffective;
+    final sac = sacLitersPerMinute;
     return OverheadDiver(
       buddyId: null,
       name: name,
@@ -276,12 +278,15 @@ class OverheadCalculator {
         stressedSacLitersPerMinute: buddy.sacLitersPerMinute * stressFactor,
       );
 
-  /// The stress factor of [plan]: its stressed SAC over its working SAC,
-  /// never below 1. A diver who sets both alike plans without stress.
-  static double stressFactorFor(domain.DivePlan plan) {
-    final bottom = plan.sacBottomEffective;
-    if (bottom <= 0) return 1;
-    return math.max(1, plan.sacStressedEffective / bottom);
+  /// The stress factor: the stressed RMV over the working RMV, both as the
+  /// engine resolves them for the plan, never below 1. A diver who sets
+  /// both alike plans without stress.
+  static double stressFactorOf({
+    required double sacLitersPerMinute,
+    required double stressedSacLitersPerMinute,
+  }) {
+    if (sacLitersPerMinute <= 0) return 1;
+    return math.max(1, stressedSacLitersPerMinute / sacLitersPerMinute);
   }
 
   OverheadOutcome compute({

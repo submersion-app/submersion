@@ -814,6 +814,10 @@ class PlanEngine {
       customFraction: resolvedConfig.turnPressureFractionFor(inputPlan),
       reserveBar: resolvedConfig.reservePressure,
       problemSolvingMinutes: resolvedConfig.problemSolvingMinutes,
+      // The RMVs the rest of the plan uses, the diver's settings filling
+      // what the plan leaves open (#3552).
+      sacLitersPerMinute: resolvedConfig.sacBottom,
+      stressedSacLitersPerMinute: resolvedConfig.sacStressedFor(inputPlan),
     );
   }
 

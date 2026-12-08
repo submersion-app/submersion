@@ -28,14 +28,20 @@ PlanOutcome applyOverhead({
   required double? customFraction,
   required double reserveBar,
   required int problemSolvingMinutes,
+  required double sacLitersPerMinute,
+  required double stressedSacLitersPerMinute,
 }) {
   final route = overheadRouteFor(plan);
   if (route == null) return outcome;
-  final stress = OverheadCalculator.stressFactorFor(plan);
+  final stress = OverheadCalculator.stressFactorOf(
+    sacLitersPerMinute: sacLitersPerMinute,
+    stressedSacLitersPerMinute: stressedSacLitersPerMinute,
+  );
   final active = OverheadCalculator.activeDiver(
     plan: plan,
     name: '',
     reserveBar: reserveBar,
+    sacLitersPerMinute: sacLitersPerMinute,
     stressFactor: stress,
   );
   final divers = [

@@ -204,6 +204,7 @@ void main() {
       plan: plan,
       name: 'Me',
       reserveBar: 50,
+      sacLitersPerMinute: 15,
       stressFactor: 1,
     )!;
     expect(me.volumeLiters, 22);

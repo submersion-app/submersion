@@ -124,6 +124,24 @@ void main() {
     expect(shortfall.threshold, greaterThan(shortfall.value!));
   });
 
+  test('the RMV and stress factor come from the settings when the plan '
+      'sets none', () {
+    final plan = _plan(
+      minutesIn: 20,
+    ).copyWith(clearSacBottom: true, clearSacStressed: true);
+    final outcome = const PlanEngine(
+      config: PlanEngineConfig(
+        gasModel: GasModel.ideal,
+        sacBottom: 12,
+        sacStressedFactor: 1.5,
+      ),
+    ).compute(plan);
+    final me = outcome.overhead!.divers.single.diver;
+    expect(me.sacLitersPerMinute, 12);
+    expect(me.stressedSacLitersPerMinute, closeTo(18, 1e-9));
+    expect(outcome.overhead!.stressFactor, closeTo(1.5, 1e-9));
+  });
+
   test('a current the team cannot swim against is critical', () {
     final outcome = _compute(
       _plan(
