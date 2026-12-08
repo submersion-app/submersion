@@ -628,11 +628,14 @@ class InsightsRepository with InsightsChartDives {
       final params = diverId != null ? [diverId, ...df.params] : [...df.params];
 
       final results = await _db.customSelect('''
-        SELECT
-          ${_gasTypeSql('d')} AS gas_type,
-          COUNT(*) AS dive_count
-        FROM dives d
-        WHERE ${diveGasClassSql('d')} IS NOT NULL $diverFilter ${df.clause}
+        SELECT gas_type, COUNT(*) AS dive_count
+        FROM (
+          -- Each dive classed once, then counted (issue #5510).
+          SELECT ${_gasTypeSql('d')} AS gas_type
+          FROM dives d
+          WHERE 1=1 $diverFilter ${df.clause}
+        )
+        WHERE gas_type IS NOT NULL
         GROUP BY gas_type
         ORDER BY dive_count DESC
         ''', variables: params.map((p) => Variable(p)).toList()).get();

@@ -127,6 +127,23 @@ void main() {
       'nitrox',
     ),
     'CCR untagged oxygen only': ([('backGas', 100, 0)], 'ccr', null),
+    // SCR and gauge dives read their cylinders as open circuit does.
+    'SCR EAN40 supply with an air bailout': (
+      [('backGas', 40, 0), ('bailout', 21, 0)],
+      'scr',
+      'nitrox',
+    ),
+    'gauge air back gas with EAN50 deco': (
+      [('backGas', 21, 0), ('deco', 50, 0)],
+      'gauge',
+      'air',
+    ),
+    // A newer app's role on a CCR dive reads as an untagged cylinder.
+    "CCR newer app's role at 100% is the oxygen supply": (
+      [('futureRole', 100, 0), ('diluent', 21, 0)],
+      'ccr',
+      'air',
+    ),
   };
 
   for (final MapEntry(key: name, value: (tanks, mode, expected))
