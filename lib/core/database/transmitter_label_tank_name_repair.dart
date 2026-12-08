@@ -121,25 +121,43 @@ Future<int> clearTransmitterLabelTankNames(
   return cleared;
 }
 
-/// A fingerprint of what the clear matches against: the transmitter
-/// registry and the configuration cylinders that place transmitters. It
-/// changes when a row is added, removed or written, so a caller that
-/// cleared against one can tell when to clear again.
+/// A fingerprint of what the clear matches against: every column of the
+/// transmitter registry it reads, and of the configuration cylinders that
+/// place transmitters, with each configuration's diver. It changes with
+/// any of them, so a caller that cleared against one can tell when to
+/// clear again. The tables hold a diver's handful of transmitters and
+/// cylinders, so their contents are the fingerprint itself.
 Future<String> transmitterRegistryStamp(DatabaseConnectionUser db) async {
+  final transmitters = await tableColumnNames(db, 'transmitters');
+  final items = await tableColumnNames(db, 'cylinder_config_items');
+  final configs = await tableColumnNames(db, 'cylinder_configs');
+  String column(Set<String> columns, String alias, String name) =>
+      columns.contains(name) ? '$alias.$name' : 'NULL';
   final parts = <String>[];
-  for (final table in const ['transmitters', 'cylinder_config_items']) {
-    if (!(await tableColumnNames(db, table)).contains('updated_at')) {
-      parts.add('-');
-      continue;
-    }
-    final row = await db
+  if (transmitters.contains('id')) {
+    final rows = await db
         .customSelect(
-          'SELECT COUNT(*) AS n, TOTAL(updated_at) AS t FROM $table',
+          'SELECT ${[
+            for (final name in const ['id', 'diver_id', 'transmitter_serial', 'dive_computer_id', 'channel_index', 'label', 'is_configured', 'transmitter_equipment_id', 'updated_at']) column(transmitters, 't', name),
+          ].join(', ')} FROM transmitters t ORDER BY t.id',
         )
-        .getSingle();
-    parts.add('${row.read<int>('n')}:${row.read<double>('t')}');
+        .get();
+    parts.addAll(rows.map((r) => r.data.values.join('\u0001')));
   }
-  return parts.join('|');
+  parts.add('\u0002');
+  if (items.containsAll(const {'id', 'config_id'}) && configs.contains('id')) {
+    final rows = await db
+        .customSelect(
+          'SELECT i.id, ${column(items, 'i', 'transmitter_equipment_id')}, '
+          '${column(items, 'i', 'label')}, '
+          '${column(configs, 'c', 'diver_id')} '
+          'FROM cylinder_config_items i '
+          'JOIN cylinder_configs c ON c.id = i.config_id ORDER BY i.id',
+        )
+        .get();
+    parts.addAll(rows.map((r) => r.data.values.join('\u0001')));
+  }
+  return parts.join('\n');
 }
 
 /// The name each of [tankIds] holds now: null for a cylinder with none, or

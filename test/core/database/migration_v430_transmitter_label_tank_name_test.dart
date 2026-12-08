@@ -540,6 +540,25 @@ void main() {
       expect(await nameOf(db, 'unknown'), 'Swift GPS');
     });
 
+    test('the registry stamp changes with a label or a configuration\'s '
+        'diver, though counts and times stay', () async {
+      await placeOnConfiguration('gps', 'Doubles left');
+      await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '111');
+      final first = await transmitterRegistryStamp(db);
+      expect(await transmitterRegistryStamp(db), first);
+
+      await db.customStatement(
+        "UPDATE transmitters SET label = 'Swift' WHERE id = 'e1'",
+      );
+      final relabelled = await transmitterRegistryStamp(db);
+      expect(relabelled, isNot(first));
+
+      await db.customStatement(
+        "UPDATE cylinder_configs SET diver_id = 'buddy' WHERE id = 'config'",
+      );
+      expect(await transmitterRegistryStamp(db), isNot(relabelled));
+    });
+
     test('scoped to the cylinders it is given', () async {
       await insertTransmitter(db, 'e1', label: 'Swift GPS', serial: '173691');
       await insertTank(db, 'restored', name: 'Swift GPS', serial: '173691');
