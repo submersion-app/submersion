@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/dive_reimport_service.dart';
 import 'package:submersion/features/dive_import/data/services/stored_source_dive_finder.dart';
@@ -51,6 +53,11 @@ class DiveResyncOrchestrator {
   }) : importedFiles = importedFiles ?? ImportedFileRepository(),
        parserFor = parserFor ?? parserForFormat,
        _writer = writer ?? DiveReimportService(db: db);
+
+  /// The service [resync] writes through, so a test can check which one the
+  /// provider handed in.
+  @visibleForTesting
+  DiveReimportService get writer => _writer;
 
   StoredSourceDiveFinder get _finder => StoredSourceDiveFinder(
     db: db,
