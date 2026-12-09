@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/record_sitting_writer.dart';
-import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/shared_library/library_document_stamper.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
@@ -225,6 +224,6 @@ final documentEditSaveServiceProvider = Provider<DocumentEditSaveService>(
     ref.watch(documentRepositoryProvider),
     ref.watch(tagLinkRepositoryProvider(domain.TagScope.documents)),
     // A document the diver already has is filed, not saved twice (#5272).
-    existing: ExistingDocumentMatcher(DatabaseService.instance.database),
+    existing: ExistingDocumentMatcher(),
   ),
 );

@@ -70,6 +70,14 @@ class TripMediaRepository {
       )
       .debounce(MediaRepository.changeTickDebounce);
 
+  /// The first of a photo `m`'s dives that is one of `trip_dives`: a photo
+  /// can be on a dive off the trip too (issue #5272), and is shown under
+  /// the trip's.
+  static const _firstTripDive =
+      '(SELECT ol.dive_id FROM media_owner_links ol '
+      'WHERE ol.media_id = m.id AND ol.dive_id IN (SELECT id FROM trip_dives) '
+      'ORDER BY ol.created_at, ol.id LIMIT 1)';
+
   /// The earliest [tripMediaPreviewLimit] items of each dive, and of each
   /// day's photos on the trip itself, with the counts of everything in each,
   /// so the row count is capped by the dives and days however many photos
@@ -97,8 +105,8 @@ class TripMediaRepository {
         ),
         grouped AS (
           SELECT m.id, m.taken_at, m.file_type,
-            CASE WHEN ${mediaFirstOwnerSql('m', 'dive_id')} IS NOT NULL
-              THEN 'd:' || ${mediaFirstOwnerSql('m', 'dive_id')}
+            CASE WHEN $_firstTripDive IS NOT NULL
+              THEN 'd:' || $_firstTripDive
               ELSE 't:' || date(COALESCE(m.taken_at, m.created_at) / 1000,
                 'unixepoch')
             END AS part

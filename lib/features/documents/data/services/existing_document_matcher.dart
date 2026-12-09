@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/core/services/database_service.dart';
 
 /// Finds a document the diver already has with the same pages, so one made
 /// again from another record is filed under it too instead of being saved
@@ -13,9 +14,13 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 /// never a shared library's, and of several copies the oldest is the one
 /// every device picks.
 class ExistingDocumentMatcher {
-  ExistingDocumentMatcher(this._db);
+  /// Reads [db] when given, else the database open at each call: a
+  /// restore, a storage move or demo mode swaps it while the app runs.
+  ExistingDocumentMatcher([AppDatabase? db]) : _dbOverride = db;
 
-  final AppDatabase _db;
+  final AppDatabase? _dbOverride;
+
+  AppDatabase get _db => _dbOverride ?? DatabaseService.instance.database;
 
   /// The id of the oldest of [diverId]'s documents whose pages are [pages],
   /// or null. No pages, no match.

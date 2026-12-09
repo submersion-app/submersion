@@ -554,6 +554,36 @@ void main() {
       expect(created.id, 'n1');
     });
 
+    // A restore, a storage move or demo mode swaps the database while the
+    // service lives on.
+    test('the matcher reads the database open at each call', () async {
+      final matcher = ExistingDocumentMatcher();
+      await tearDownTestDatabase();
+      db = await setUpTestDatabase();
+      await db.customStatement(
+        'INSERT INTO divers (id, name, created_at, updated_at) '
+        "VALUES ('d1', 'Ana', 0, 0)",
+      );
+      await documents.save(
+        Document(
+          id: 'fresh',
+          diverId: 'd1',
+          owner: const DocumentOwner.personal(),
+          type: DocumentType.permit,
+          title: 'After the swap',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+        [_page(0)],
+        notify: false,
+      );
+
+      expect(
+        await matcher.matchPages([_page(0).bytes!], diverId: 'd1'),
+        'fresh',
+      );
+    });
+
     test('a certification card is never filed under another record', () async {
       await db.customStatement(
         "UPDATE documents SET type = 'certificationCard' WHERE id = 'doc'",

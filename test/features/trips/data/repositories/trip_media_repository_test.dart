@@ -172,6 +172,27 @@ void main() {
       expect(preview.mediaCount, 1);
     });
 
+    // Issue #5272: a photo first on a dive off the trip, then on one of
+    // the trip's, is shown under the trip's dive.
+    test(
+      'a photo first on a dive off the trip is under its trip dive',
+      () async {
+        await trip('other');
+        await dive('o1', 'other');
+        await dive('d1', 'T');
+        await media('both', 'o1');
+        await db.customStatement(
+          'INSERT INTO media_owner_links (id, media_id, dive_id, created_at) '
+          "VALUES ('both:dive:d1', 'both', 'd1', 9)",
+        );
+
+        final preview = await repository.getPreview('T');
+
+        expect(preview.byDiveId.keys, ['d1']);
+        expect(preview.byDiveId['d1']!.items.map((m) => m.id), ['both']);
+      },
+    );
+
     test('a diver sees only their own dives on a shared trip', () async {
       await diver('me');
       await diver('buddy');

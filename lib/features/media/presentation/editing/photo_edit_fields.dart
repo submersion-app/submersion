@@ -256,7 +256,9 @@ MediaItem photoShownItem(
     enrichment: MediaEnrichment(
       id: existing?.id ?? '',
       mediaId: item.id,
-      diveId: item.diveId ?? existing?.diveId ?? '',
+      // The dive in view, whose enrichment this is: a photo can be on
+      // several, and its first need not be this one (issue #5272).
+      diveId: existing?.diveId ?? item.diveId ?? '',
       depthMeters: result.depthMeters,
       temperatureCelsius: result.temperatureCelsius,
       elapsedSeconds: result.elapsedSeconds,

@@ -441,6 +441,33 @@ void main() {
     expect(await mediaOwner(db, 'pic', 'equipment_id'), 'into');
   });
 
+  // A check-in photo belongs to one gear item for good (issue #5272): the
+  // fold moves it rather than giving it a second owner.
+  test('a check-in photo moves to the surviving item', () async {
+    await db
+        .into(db.media)
+        .insert(
+          MediaCompanion.insert(
+            id: 'checkin',
+            filePath: '/photos/checkin.jpg',
+            observationId: const Value('obs'),
+            legacyEquipmentId: const Value('from'),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+
+    expect(await fold(), isTrue);
+
+    expect(await mediaOwner(db, 'checkin', 'equipment_id'), 'into');
+    expect(
+      (await db.customSelect('SELECT id FROM equipment').get()).map(
+        (r) => r.read<String>('id'),
+      ),
+      isNot(contains('from')),
+    );
+  });
+
   test('the emptied item is deleted and tombstoned; the surviving item takes '
       'what it lacked and keeps both sets of notes', () async {
     await (db.update(db.equipment)..where((t) => t.id.equals('into'))).write(

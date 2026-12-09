@@ -41,7 +41,8 @@ Future<void> moveMediaDiveLinks(
   final links = MediaOwnerLinkRepository(db: db, syncRepository: sync);
   final target = MediaOwnerRef(MediaOwnerKind.dive, toDiveId);
   for (final MapEntry(key: mediaId, value: dives) in byMedia.entries) {
-    await links.link(mediaId, target, notify: false);
+    // Off the sources first: a signature belongs to one dive for good, so
+    // it can take the merged dive only once it is on none.
     for (final dive in dives) {
       if (dive == toDiveId) continue;
       await links.unlink(
@@ -50,6 +51,7 @@ Future<void> moveMediaDiveLinks(
         notify: false,
       );
     }
+    await links.link(mediaId, target, notify: false);
   }
 }
 
@@ -63,17 +65,19 @@ Future<void> restoreMediaDiveLinks(
 ) async {
   final links = MediaOwnerLinkRepository(db: db, syncRepository: sync);
   for (final MapEntry(key: mediaId, value: dives) in byMedia.entries) {
-    for (final dive in dives) {
-      await links.link(
-        mediaId,
-        MediaOwnerRef(MediaOwnerKind.dive, dive),
-        notify: false,
-      );
-    }
+    // Off the merged dive first, as [moveMediaDiveLinks] leaves the
+    // sources first, for a signature's one dive.
     if (!dives.contains(movedTo)) {
       await links.unlink(
         mediaId,
         MediaOwnerRef(MediaOwnerKind.dive, movedTo),
+        notify: false,
+      );
+    }
+    for (final dive in dives) {
+      await links.link(
+        mediaId,
+        MediaOwnerRef(MediaOwnerKind.dive, dive),
         notify: false,
       );
     }

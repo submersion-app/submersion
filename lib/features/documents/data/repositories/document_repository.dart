@@ -605,14 +605,26 @@ class DocumentRepository with _DocumentClearanceQueries {
       throw ArgumentError.value(kind, 'kind', 'needs an owner kind');
     }
     if (ownerIds.isEmpty) return;
-    final affected = <String>{};
-    for (final ownerId in ownerIds.toSet()) {
-      affected.addAll(await _links.unlinkAllOf(DocumentOwner(kind, ownerId)));
+    final byOwner = {
+      for (final ownerId in ownerIds.toSet())
+        DocumentOwner(kind, ownerId): await _links.documentIdsOf(
+          DocumentOwner(kind, ownerId),
+        ),
+    };
+    final affected = {for (final ids in byOwner.values) ...ids};
+    // A shared library document never touches personal sync (issue
+    // #4713), its links included: it goes whole below, untombstoned, and
+    // only a diver's own document is unlinked here, tombstoned.
+    final library = await _libraryAmong(affected.toList());
+    for (final MapEntry(key: owner, value: ids) in byOwner.entries) {
+      for (final id in ids) {
+        if (!library.contains(id)) await _links.unlink(id, owner);
+      }
     }
     final stillFiled = await _links.ownersOfMany(affected);
     await _deleteIds([
       for (final id in affected)
-        if (stillFiled[id]?.isEmpty ?? true) id,
+        if (library.contains(id) || (stillFiled[id]?.isEmpty ?? true)) id,
     ]);
   }
 
