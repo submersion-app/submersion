@@ -1529,6 +1529,7 @@ class SiteRepository {
         await DocumentRepository().restoreOwners(
           DocumentOwnerKind.site,
           snapshot.documentOriginalSiteIds,
+          movedTo: snapshot.originalSurvivor.id,
         );
 
         // 4b. Re-point site features back to their original sites

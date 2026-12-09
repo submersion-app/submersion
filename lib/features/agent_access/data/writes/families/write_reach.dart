@@ -275,7 +275,8 @@ Future<int> countDocuments(List<DocumentOwner> owners) async {
     final column = kDocumentOwnerColumns[owner.kind];
     final id = owner.id;
     if (column == null || id == null) continue;
-    count += await countRows('documents', '"$column" = ?1', id);
+    // Filed under the owner by a link (issue #5272).
+    count += await countRows('document_owner_links', '"$column" = ?1', id);
   }
   return count;
 }

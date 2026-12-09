@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart';
+
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/media/data/repositories/media_dive_relink.dart';
@@ -205,12 +207,7 @@ class DiveMergeSnapshot {
         db.diveBuddyRoles,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
       mediaDiveIds: await readMediaDiveIds(db, diveIds),
-      documentDiveIds: {
-        for (final d in await (db.select(
-          db.documents,
-        )..where((t) => t.diveId.isIn(diveIds))).get())
-          d.id: d.diveId!,
-      },
+      documentDiveIds: await _documentDiveIds(db, diveIds),
       profileSeriesRows: await series.getRowsForDives(diveIds),
       tankSeriesRows: await TankPressureSeriesRepository(
         database: db,
@@ -224,4 +221,22 @@ class DiveMergeSnapshot {
       linkedRows: await DiveFoldLinks().read(diveIds),
     );
   }
+}
+
+/// Document id -> its first source dive among [diveIds] (issue #5272: a
+/// document can be filed under several).
+Future<Map<String, String>> _documentDiveIds(
+  AppDatabase db,
+  List<String> diveIds,
+) async {
+  final links =
+      await (db.select(db.documentOwnerLinks)
+            ..where((t) => t.diveId.isIn(diveIds))
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+          .get();
+  final out = <String, String>{};
+  for (final l in links) {
+    out.putIfAbsent(l.documentId, () => l.diveId!);
+  }
+  return out;
 }

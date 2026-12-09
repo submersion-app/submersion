@@ -1028,6 +1028,7 @@ class DiveMergeService {
       await DocumentRepository().restoreOwners(
         DocumentOwnerKind.dive,
         snapshot.documentDiveIds,
+        movedTo: snapshot.mergedDiveId,
       );
 
       // Restore media links.

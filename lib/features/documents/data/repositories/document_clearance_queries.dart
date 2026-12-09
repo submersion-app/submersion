@@ -69,7 +69,19 @@ mixin _DocumentClearanceQueries {
     String? diverId,
   }) async {
     final q = _db.select(_db.documents)
-      ..where((t) => t.type.equals(_clearance) & t.buddyId.isNull());
+      ..where(
+        (t) =>
+            t.type.equals(_clearance) &
+            // Not filed under a buddy (issue #5272).
+            existsQuery(
+              _db.selectOnly(_db.documentOwnerLinks)
+                ..addColumns([_db.documentOwnerLinks.id])
+                ..where(
+                  _db.documentOwnerLinks.documentId.equalsExp(t.id) &
+                      _db.documentOwnerLinks.buddyId.isNotNull(),
+                ),
+            ).not(),
+      );
     if (diverId != null) q.where((t) => t.diverId.equals(diverId));
     final current = currentClearances((await q.get()).map(documentFromRow));
     return {
@@ -98,23 +110,3 @@ String _documentOrder([String prefix = '']) {
     '${prefix}created_at',
   ].join(', ');
 }
-
-/// [_documentOrder] for the typed personal-documents query.
-List<OrderClauseGenerator<$DocumentsTable>> get _documentOrderTerms => [
-  (t) => OrderingTerm(expression: t.type),
-  (t) => _newestClearance(t, coalesce([t.expiryDate, t.issueDate])),
-  (t) => _newestClearance(t, t.issueDate),
-  (t) => _newestClearance(t, t.createdAt),
-  (t) => _newestClearance(t, t.id),
-  (t) => OrderingTerm(expression: t.title),
-  (t) => OrderingTerm(expression: t.createdAt),
-];
-
-OrderingTerm _newestClearance<T extends Object>(
-  $DocumentsTable t,
-  Expression<T> key,
-) => OrderingTerm.desc(
-  CaseWhenExpression<T>(
-    cases: [CaseWhen(t.type.equals(_clearance), then: key)],
-  ),
-);
